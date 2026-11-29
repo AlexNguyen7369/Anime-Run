@@ -1,0 +1,664 @@
+--!nonstrict
+-- UI audit 2026-11-29 (commit a1e72285, findings U01-U25): red-first checks, one scenario per finding a script can
+-- reach. Owned by ui-test-writer. Each asserts what the rules require (design doc 4.20, 4.42, 4.46; the server decides
+-- every number and the client only displays it), not what the code does today.
+--   ui_daily_missed_day_shows_day_1        U01  a missed day: the popup offers the day the server will pay (Day 1)
+--   ui_upgrades_hud_stays_hidden           U02  RacerHud stays off while the Upgrades tree is open, across a roll
+--   ui_rebirth_footer_follows_level        U03  the Rebirth footer follows RebirthLevel
+--   ui_emphasized_roll_never_over_panel    U04  the enlarged roll view never shows over an open panel
+--   ui_item_menu_gamepad_focus             U06  Back (gamepad B, Escape) closes the Backpack's item dialog first;
+--                                               with a gamepad the dialog takes the selection
+--   ui_duel_invite_not_shown_after_expiry  U07  an invite held by a close guard and then cancelled never opens later
+--   ui_daily_auto_open_waits_for_panel     U08  the Daily auto-open never closes the player's open panel
+--   ui_quests_open_view_follows_progress   U09  an open Quests view redraws when quest progress changes
+--   full_bleed_guis_cover_screen           U10  the full-bleed guis use ScreenInsets None (edge to edge)
+--   ui_roll_options_gamepad_focus          U11  Back closes the Auto Sell popup before Settings; gamepad selection
+--   ui_bonus_and_loading_do_not_overlap    U12  the checkpoint bonus pill and "Loading next track" use separate rows
+--   ui_backpack_copies_badge               U15  an open Characters grid redraws a card when its Copies change
+--   reduced_tutorial_ring_still            U20  REDUCED EFFECTS turned on after a spotlight exists stops its ring pulse
+--   ui_duel_toast_text_fits                U21  every duel cancel text fits its toast plate
+-- U16 and U17 are clicks (UiSpec.Clicks ui_upgrade_refused_tile_recovers, ui_settings_footer_follows_tab), judged by
+-- the After conditions here. Local attribute writes on the LocalPlayer never replicate and are put back; no gameplay
+-- remote is fired; fixtures come from UiTestSetup.
+
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Spec = require(script.Parent.UiSpec)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local HudFormat = require(Shared:WaitForChild("HudFormat"))
+local QuestConfig = require(Shared:WaitForChild("QuestConfig"))
+local CharacterCatalog = require(Shared:WaitForChild("CharacterCatalog"))
+
+local Audit = {}
+
+-- h: check, checkList, find, visible, rect, intersects, rstr, pathOf, frames, waitGuis, setPanels, requestSetup,
+-- switch (Client/PanelSwitch), player, playerGui. Returns { Scenarios, After, Names, Alone }.
+function Audit.Build(h)
+	local player, playerGui, switch = h.player, h.playerGui, h.switch
+	local scenarios, after = {}, {}
+	local DAILY = Spec.DailyBoosts
+
+	local function today()
+		return math.floor(os.time() / 86400)
+	end
+	-- Sets LocalPlayer attributes locally (never replicated); returns a function that puts them back.
+	local function setAttrs(values)
+		local saved = {}
+		for name, value in values do
+			saved[name] = { v = player:GetAttribute(name) }
+			player:SetAttribute(name, value)
+		end
+		return function()
+			for name, s in saved do
+				player:SetAttribute(name, s.v)
+			end
+		end
+	end
+	local function waitUntil(fn, seconds)
+		local deadline = os.clock() + seconds
+		while not fn() and os.clock() < deadline do
+			task.wait()
+		end
+		return fn()
+	end
+	local function usesGamepad()
+		local ok, preferred = pcall(function()
+			return UserInputService.PreferredInput
+		end)
+		if ok and preferred then
+			return preferred == Enum.PreferredInput.Gamepad
+		end
+		return string.find(UserInputService:GetLastInputType().Name, "^Gamepad") ~= nil
+	end
+	local function closeDaily()
+		if switch.IsOpen("Daily") then
+			switch.Close("Daily")
+		end
+		local backdrop = h.find(DAILY.Panel)
+		if backdrop then
+			waitUntil(function()
+				return not backdrop.Visible
+			end, Spec.Waits.PanelClose)
+		end
+	end
+	local function json(value)
+		return game:GetService("HttpService"):JSONEncode(value)
+	end
+	local function decode(name)
+		local raw = player:GetAttribute(name)
+		local ok, value = pcall(function()
+			return game:GetService("HttpService"):JSONDecode(raw)
+		end)
+		return ok and type(value) == "table" and value or {}
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U01: the server restarts the streak at Day 1 unless DailyLast is yesterday (Server/DailyLoginService Claim), so the
+	-- popup must offer Day 1 and seal no day. Today it draws from DailyStreak + 1 alone: "CLAIM DAY 7", Days 1-6 sealed.
+	function scenarios.ui_daily_missed_day_shows_day_1(res)
+		h.waitGuis()
+		local restorePanels = h.setPanels({})
+		local restoreAttrs = setAttrs({ DailyStreak = 6, DailyLast = today() - 2 })
+		switch.Action("Daily")
+		h.frames(3)
+		local claim = h.find(DAILY.Content .. "/Claim")
+		local text = claim and claim.Text or "missing"
+		h.check(res, "daily_missed_day_claim_text", text, "CLAIM DAY 1", text == "CLAIM DAY 1")
+		local sealed = {}
+		local cards = h.find(DAILY.Content .. "/RewardCards")
+		for day = 1, 7 do
+			local card = cards and cards:FindFirstChild("Day" .. day)
+			if card and card:FindFirstChild("Seal") then
+				table.insert(sealed, "Day" .. day)
+			end
+		end
+		h.check(res, "daily_missed_day_cards_present", cards ~= nil, true, cards ~= nil)
+		h.checkList(res, "daily_missed_day_no_sealed_card", sealed)
+		closeDaily()
+		restoreAttrs()
+		restorePanels()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U02: RacerUiController hides RacerHud while Upgrades is open (design doc 4.42 "hides the HUD buttons while open");
+	-- RollToast's refreshToast sets RacerHud.Enabled = true on every roll phase with no Upgrades check.
+	function scenarios.ui_upgrades_hud_stays_hidden(res)
+		h.waitGuis()
+		local ok = h.requestSetup("auto_roll_on")
+		h.check(res, "setup_auto_roll_on", ok == true, true, ok == true)
+		local hud = playerGui:FindFirstChild("RacerHud")
+		local toast = h.find("RollToast/Toast")
+		h.check(res, "racer_hud_present", hud ~= nil, true, hud ~= nil)
+		h.check(res, "roll_toast_present", toast ~= nil, true, toast ~= nil)
+		if not (hud and toast) then
+			return
+		end
+		local restore = h.setPanels({ "RacerUpgrades/Panel" })
+		h.check(res, "upgrades_open", switch.IsOpen("Upgrades"), true, switch.IsOpen("Upgrades"))
+		local shownFrames, sampled, leftIdle, backIdle = 0, 0, false, false
+		local deadline = os.clock() + Spec.Accessibility.RollWait
+		while os.clock() < deadline and not backIdle do
+			if switch.IsOpen("Upgrades") then
+				sampled += 1
+				if hud.Enabled then
+					shownFrames += 1
+				end
+			end
+			local phase = toast:GetAttribute("Phase")
+			leftIdle = leftIdle or (phase ~= nil and phase ~= "Idle")
+			backIdle = leftIdle and phase == "Idle"
+			h.frames(1)
+		end
+		h.check(res, "upgrades_a_roll_played", backIdle, true, backIdle)
+		h.check(
+			res,
+			"upgrades_racer_hud_never_enabled",
+			("%d of %d frames"):format(shownFrames, sampled),
+			"0 of >= 1 frames",
+			sampled > 0 and shownFrames == 0
+		)
+		restore()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U03: the footer "REBIRTH LEVEL n" is written only in the layout callback, not when RebirthLevel changes.
+	function scenarios.ui_rebirth_footer_follows_level(res)
+		h.waitGuis()
+		local restorePanels = h.setPanels({ "RacerRebirth/Panel" })
+		local panel = h.find("RacerRebirth/Panel")
+		local level = (player:GetAttribute("RebirthLevel") or 0) + 3
+		local restoreAttrs = setAttrs({ RebirthLevel = level })
+		h.frames(2)
+		local footer = panel and panel:FindFirstChild("AnimeFooterLine", true)
+		local want = ("REBIRTH LEVEL %d"):format(level)
+		local text = footer and footer.Text or "missing"
+		h.check(res, "rebirth_footer_follows_level", text, want, text == want)
+		restoreAttrs()
+		h.frames(2)
+		restorePanels()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U04: openEnlarged closes only Index, Stats, Settings and Rebirth, so an emphasized roll opens RollShowcase over Shop.
+	-- Fixture emphasized_next makes the next auto roll emphasized and gives the characters back once it happened (as
+	-- ui_roll_emphasized). Not in the full run (ui_roll_emphasized would judge this roll); run it with UiTestScenario.
+	function scenarios.ui_emphasized_roll_never_over_panel(res)
+		h.waitGuis()
+		local remote = ReplicatedStorage:WaitForChild("Remotes"):FindFirstChild("RollResult")
+		local showcase = playerGui:FindFirstChild("RollShowcase")
+		h.check(res, "roll_result_remote_present", remote ~= nil, true, remote ~= nil)
+		h.check(res, "roll_showcase_present", showcase ~= nil, true, showcase ~= nil)
+		if not (remote and showcase) then
+			return
+		end
+		local okRoll = h.requestSetup("auto_roll_on")
+		h.check(res, "setup_auto_roll_on", okRoll == true, true, okRoll == true)
+		local emphasizedAt = nil
+		local conn = remote.OnClientEvent:Connect(function(_, _, _, emphasized)
+			if emphasized == true and not emphasizedAt then
+				emphasizedAt = os.clock()
+			end
+		end)
+		local restore = h.setPanels({ "ShopUi/Backdrop" })
+		h.check(res, "shop_open_before_roll", switch.IsOpen("Shop"), true, switch.IsOpen("Shop"))
+		task.spawn(h.requestSetup, "emphasized_next")
+		local both, sampled = 0, 0
+		local deadline = os.clock() + Spec.Waits.EmphasizedRoll
+		while os.clock() < deadline do
+			sampled += 1
+			if showcase.Enabled and switch.AnyOpen() then
+				both += 1
+			end
+			if emphasizedAt and os.clock() > emphasizedAt + 12 then
+				break
+			end
+			if emphasizedAt then
+				deadline = math.max(deadline, emphasizedAt + 12)
+			end
+			h.frames(1)
+		end
+		conn:Disconnect()
+		h.check(res, "emphasized_roll_received", emphasizedAt ~= nil, true, emphasizedAt ~= nil)
+		h.check(
+			res,
+			"showcase_never_over_open_panel",
+			("%d of %d frames"):format(both, sampled),
+			"0 frames with RollShowcase.Enabled and PanelSwitch.AnyOpen()",
+			emphasizedAt ~= nil and both == 0
+		)
+		restore()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U06 and U11: Back (PanelSwitch.Back, what gamepad B and Escape call) on a panel with its own popup open must close
+	-- the popup first and keep the panel (PanelSwitch.SetBack contract). Today neither the Backpack nor Settings
+	-- registers a Back for them: the panel closes and the popup stays. With a gamepad the popup must hold the selection.
+	local function popupBackChecks(res, tag, panelPath, panelName, open, gui, isShown, close)
+		local restore = h.setPanels({ panelPath })
+		h.check(res, tag .. "_panel_open", switch.IsOpen(panelName), true, switch.IsOpen(panelName))
+		open()
+		h.frames(Spec.Accessibility.FocusFrames)
+		h.check(res, tag .. "_popup_shown", isShown(), true, isShown())
+		if usesGamepad() then
+			local sel = GuiService.SelectedObject
+			h.check(
+				res,
+				tag .. "_gamepad_selection_in_popup",
+				sel and h.pathOf(sel) or "nil",
+				"a descendant of " .. gui.Name,
+				sel ~= nil and sel:IsDescendantOf(gui)
+			)
+		end
+		switch.Back(panelName)
+		waitUntil(function()
+			return not isShown()
+		end, 1)
+		h.frames(2)
+		h.check(res, tag .. "_back_closes_popup", isShown(), false, not isShown())
+		h.check(res, tag .. "_back_keeps_panel", switch.IsOpen(panelName), true, switch.IsOpen(panelName))
+		close()
+		restore()
+	end
+
+	function scenarios.ui_item_menu_gamepad_focus(res)
+		h.waitGuis()
+		local ItemMenu = require(script.Parent.Parent:WaitForChild("ItemMenu"))
+		local gui = playerGui:WaitForChild("RacerItemMenu", 5)
+		h.check(res, "item_menu_gui_present", gui ~= nil, true, gui ~= nil)
+		if not gui then
+			return
+		end
+		popupBackChecks(
+			res,
+			"item_menu",
+			"RacerBackpack/Panel",
+			"Backpack",
+			function()
+				-- A question with no remote behind it: its yes only closes the dialog
+				ItemMenu.Confirm({ Label = "Sell", Text = "UI test probe: nothing is sold" }, function()
+					return true
+				end)
+			end,
+			gui,
+			function()
+				return gui.Enabled
+			end,
+			ItemMenu.Close
+		)
+	end
+
+	function scenarios.ui_roll_options_gamepad_focus(res)
+		h.waitGuis()
+		local RollOptions = require(script.Parent.Parent:WaitForChild("RollOptions"))
+		local gui = playerGui:WaitForChild("RollOptions", 5)
+		local popup = gui and gui:FindFirstChild("AutoSell")
+		h.check(res, "auto_sell_popup_present", popup ~= nil, true, popup ~= nil)
+		if not popup then
+			return
+		end
+		popupBackChecks(res, "auto_sell", "RacerSettings/Panel", "Settings", RollOptions.OpenAutoSell, popup, function()
+			return popup.Visible
+		end, function()
+			popup.Visible = false
+		end)
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U07: Toggle("DuelInvite") stopped by another page's close guard is stored as afterGuard; a later server message that
+	-- ends the invite (Cancelled, or here Countdown: both run closePanels -> PanelSwitch.Close("DuelInvite"), a no-op for
+	-- a panel not open) leaves it there, so ForceClose opens a dead invite. A probe page with a close guard stands in for
+	-- Team Setup's unsaved-draft question (same PanelSwitch path). Fixture duel_countdown: Invite, 0.6 s, Countdown.
+	function scenarios.ui_duel_invite_not_shown_after_expiry(res)
+		h.waitGuis()
+		local invite = h.find(Spec.Duel.Invite)
+		local remote = ReplicatedStorage:WaitForChild("Remotes"):FindFirstChild("Duel")
+		h.check(res, "invite_panel_present", invite ~= nil, true, invite ~= nil)
+		h.check(res, "duel_remote_present", remote ~= nil, true, remote ~= nil)
+		if not (invite and remote) then
+			return
+		end
+		local restorePanels = h.setPanels({})
+		local NAME = "UiTestGuardProbe"
+		local probeGui = Instance.new("ScreenGui")
+		probeGui.Name = NAME
+		probeGui.ResetOnSpawn = false
+		probeGui.DisplayOrder = 1
+		local probe = Instance.new("Frame")
+		probe.Name = "Panel"
+		probe.Size = UDim2.fromOffset(10, 10)
+		probe.BackgroundTransparency = 1
+		probe.Visible = false
+		probe.Parent = probeGui
+		probeGui.Parent = playerGui
+		local guarded = true
+		switch.Register(NAME, probe)
+		switch.SetCloseGuard(NAME, function()
+			return guarded
+		end)
+		switch.Toggle(NAME)
+		h.frames(2)
+		h.check(res, "guard_page_open", switch.IsOpen(NAME), true, switch.IsOpen(NAME))
+		local got = {}
+		local conn = remote.OnClientEvent:Connect(function(message)
+			if type(message) == "table" then
+				got[message.Type] = true
+			end
+		end)
+		local ok = h.requestSetup("duel_countdown")
+		h.check(res, "setup_duel_countdown", ok == true, true, ok == true)
+		waitUntil(function()
+			return got.Invite and got.Countdown
+		end, 3)
+		conn:Disconnect()
+		h.check(res, "invite_then_countdown_received", got.Invite and got.Countdown, true, got.Invite and got.Countdown)
+		h.check(res, "invite_held_by_guard", invite.Visible, false, invite.Visible == false)
+		guarded = false -- the player answers Discard
+		switch.ForceClose(NAME)
+		task.wait(1.5) -- past UiTransition.Cover()
+		h.frames(2)
+		h.check(res, "ended_invite_never_opens", invite.Visible, false, invite.Visible == false)
+		if invite.Visible then
+			switch.Close("DuelInvite")
+		end
+		switch.SetCloseGuard(NAME, nil)
+		if switch.IsOpen(NAME) then
+			switch.Close(NAME)
+		end
+		probe.Visible = false
+		probeGui:Destroy()
+		restorePanels()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U08: the once-a-second auto-open calls showDaily (PanelSwitch.Toggle("Daily")) over any open panel. Seam needed:
+	-- BoostDailyUi keeps the day it last auto-opened in the DailyBoosts ScreenGui attribute AutoShownDay (a number, -1
+	-- before the first auto-open) and reads it back each tick, so a test can re-arm today's auto-open.
+	function scenarios.ui_daily_auto_open_waits_for_panel(res)
+		h.waitGuis()
+		local gui = playerGui:FindFirstChild("DailyBoosts")
+		local backdrop = h.find(DAILY.Panel)
+		local seam = gui and gui:GetAttribute("AutoShownDay")
+		h.check(
+			res,
+			"seam_daily_auto_shown_day_attribute",
+			typeof(seam),
+			"number (DailyBoosts attribute AutoShownDay)",
+			type(seam) == "number"
+		)
+		if not (gui and backdrop) then
+			return
+		end
+		closeDaily()
+		local restorePanels = h.setPanels({ "ShopUi/Backdrop" })
+		h.check(res, "shop_open_before", switch.IsOpen("Shop"), true, switch.IsOpen("Shop"))
+		local restoreAttrs = setAttrs({ DailyLast = today() - 1 })
+		gui:SetAttribute("AutoShownDay", -1)
+		local dailyShown, shopClosed = false, false
+		local deadline = os.clock() + 2.5
+		while os.clock() < deadline do
+			dailyShown = dailyShown or backdrop.Visible
+			shopClosed = shopClosed or not switch.IsOpen("Shop")
+			task.wait(0.05)
+		end
+		h.check(res, "auto_open_keeps_shop_open", shopClosed, false, not shopClosed)
+		h.check(res, "auto_open_not_over_panel", dailyShown, false, not dailyShown)
+		gui:SetAttribute("AutoShownDay", today()) -- no second auto-open later in the run
+		closeDaily()
+		restoreAttrs()
+		restorePanels()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U09: showQuests reads the quest attributes once; nothing redraws the open view when they change.
+	function scenarios.ui_quests_open_view_follows_progress(res)
+		h.waitGuis()
+		closeDaily()
+		local restorePanels = h.setPanels({})
+		local quest = QuestConfig.Daily[1]
+		local function setQuest(weekly, value)
+			local pName = weekly and "QuestWeeklyProgress" or "QuestDailyProgress"
+			local cName = weekly and "QuestWeeklyClaimed" or "QuestDailyClaimed"
+			local progress, claimed = decode(pName), decode(cName)
+			progress[quest.Id] = value
+			claimed[quest.Id] = nil
+			return setAttrs({ [pName] = json(progress), [cName] = json(claimed) })
+		end
+		switch.Action("Quests")
+		h.frames(3)
+		local content = h.find(DAILY.Content)
+		local weekly = not (content and content:FindFirstChild(QuestConfig.Daily[1].Id))
+		quest = weekly and QuestConfig.Weekly[1] or QuestConfig.Daily[1]
+		closeDaily()
+		local restoreZero = setQuest(weekly, 0)
+		switch.Action("Quests")
+		h.frames(3)
+		local row = content and content:FindFirstChild(quest.Id)
+		h.check(res, "quest_row_present", row ~= nil, true, row ~= nil)
+		local restoreFull = setQuest(weekly, quest.Target)
+		task.wait(0.5)
+		row = content and content:FindFirstChild(quest.Id)
+		local claim = row and row:FindFirstChild("Claim")
+		local progress = row and row:FindFirstChild("Progress")
+		h.check(res, "open_quest_claim_active", claim and claim.Active, true, claim ~= nil and claim.Active == true)
+		local want = HudFormat.Short(quest.Target) .. " / " .. HudFormat.Short(quest.Target)
+		local text = progress and progress.Text or "missing"
+		h.check(res, "open_quest_progress_text", text, want .. " ...", string.sub(text, 1, #want) == want)
+		closeDaily()
+		restoreFull()
+		restoreZero()
+		restorePanels()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U10: Client/SafeInsets says full-screen dims and overlays bleed edge to edge, but skipping them leaves the authored
+	-- IgnoreGuiInset = true, which is ScreenInsets.DeviceSafeInsets; only ScreenInsets.None covers the whole window.
+	function scenarios.full_bleed_guis_cover_screen(res)
+		h.waitGuis()
+		local names = {}
+		for name in Spec.Accessibility.FullBleed do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		local bad = {}
+		for _, name in names do
+			local gui = playerGui:FindFirstChild(name)
+			if not (gui and gui:IsA("ScreenGui")) then
+				table.insert(bad, name .. ": missing")
+			elseif gui.ScreenInsets ~= Enum.ScreenInsets.None then
+				table.insert(bad, name .. ": " .. gui.ScreenInsets.Name)
+			end
+		end
+		h.checkList(res, "full_bleed_screen_insets_none", bad)
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U12: both labels sit at (0.5, 0.3), 640 px wide, DisplayOrder 2, so they draw over each other when a bonus win lands
+	-- while the next track builds. Their layout rects are computed while hidden.
+	function scenarios.ui_bonus_and_loading_do_not_overlap(res)
+		h.waitGuis()
+		local bonus = h.find("CheckpointBonusPopup/Popup")
+		local loading = h.find("TrackLoadingLabel/Loading")
+		h.check(res, "bonus_popup_present", bonus ~= nil, true, bonus ~= nil)
+		h.check(res, "loading_label_present", loading ~= nil, true, loading ~= nil)
+		if not (bonus and loading) then
+			return
+		end
+		local a, b = h.rect(bonus), h.rect(loading)
+		h.check(
+			res,
+			"bonus_and_loading_rows_apart",
+			h.rstr(a) .. " vs " .. h.rstr(b),
+			"no overlap",
+			not h.intersects(a, b)
+		)
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U15: BackpackUi redraws the Characters grid on GachaData ChildAdded / ChildRemoved only, not on an entry's Copies.
+	-- Judged against a fresh draw of the same Copies, so it holds whatever the badge's wording is.
+	function scenarios.ui_backpack_copies_badge(res)
+		h.waitGuis()
+		local data = player:FindFirstChild("GachaData")
+		local team = string.split(player:GetAttribute("Team") or "", ",")
+		local entry = nil
+		for _, child in data and data:GetChildren() or {} do
+			if not table.find(team, child.Name) and CharacterCatalog.Get(child.Name) then
+				entry = child
+				break
+			end
+		end
+		h.check(res, "owned_character_off_team", entry and entry.Name, "an owned character off the Team", entry ~= nil)
+		if not entry then
+			return
+		end
+		local original = entry:GetAttribute("Copies")
+		local base = math.max(1, original or 0)
+		local grid = h.find(Spec.Backpack.Items)
+		local function badge()
+			local card = grid and grid:FindFirstChild(entry.Name)
+			local label = card and card:FindFirstChild("Badge")
+			return label and label.Text or "missing"
+		end
+		local function reopen()
+			h.setPanels({})
+			return h.setPanels({ Spec.Backpack.Panel })
+		end
+		entry:SetAttribute("Copies", base)
+		local restorePanels = reopen()
+		h.frames(3)
+		local first = badge()
+		h.check(res, "backpack_characters_tab_shows_card", first, "a card for " .. entry.Name, first ~= "missing")
+		entry:SetAttribute("Copies", base + 1)
+		task.wait(0.5)
+		local live = badge()
+		reopen()
+		h.frames(3)
+		local fresh = badge()
+		h.check(res, "copies_change_changes_badge", first .. " -> " .. fresh, "different", fresh ~= first)
+		h.check(res, "open_grid_badge_follows_copies", live, fresh, live == fresh)
+		entry:SetAttribute("Copies", original)
+		restorePanels()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U20: design doc 4.20, REDUCED EFFECTS lands every animation at once; UiMotion.Pulse only checks Reduced() when it
+	-- starts, so the spotlight ring started at script load keeps pulsing after the toggle turns on.
+	function scenarios.reduced_tutorial_ring_still(res)
+		h.waitGuis()
+		local UiMotion = require(script.Parent.Parent:WaitForChild("UiMotion"))
+		local TutorialSpotlight = require(script.Parent.Parent:WaitForChild("TutorialSpotlight"))
+		local restoreAttrs = setAttrs({ ReduceEffects = false })
+		local startsAnimated = not UiMotion.Reduced()
+		h.check(res, "motion_not_reduced_at_start", startsAnimated, true, startsAnimated)
+		local spot = TutorialSpotlight.new("UiTestSpotlightProbe", 1)
+		spot.Root.Parent = playerGui
+		spot.Root.Enabled = true
+		local target = h.find("HudChrome/Grid/Index")
+		if target then
+			pcall(spot.Aim, target, 1 / 60, { Quiet = true })
+		end
+		task.wait(0.3)
+		player:SetAttribute("ReduceEffects", true)
+		h.frames(2)
+		local low, high = math.huge, -math.huge
+		local deadline = os.clock() + 1
+		while os.clock() < deadline do
+			local t = spot.RingStroke.Thickness
+			low, high = math.min(low, t), math.max(high, t)
+			h.frames(1)
+		end
+		h.check(
+			res,
+			"reduced_ring_thickness_still",
+			("%.2f..%.2f"):format(low, high),
+			"one value over 1 s",
+			startsAnimated and high - low < 0.01
+		)
+		spot.Root:Destroy()
+		restoreAttrs()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- U21: the duel toast is a 200 x 62 plate at TextSize 25 with no TextScaled, wrap or truncate; the longer cancel
+	-- texts run past its edges. Each text is drawn into the real toast for two frames and measured there.
+	function scenarios.ui_duel_toast_text_fits(res)
+		h.waitGuis()
+		local toast = h.find(Spec.Duel.Toast)
+		h.check(res, "duel_toast_present", toast ~= nil, true, toast ~= nil)
+		if not toast then
+			return
+		end
+		local restorePanels = h.setPanels({}) -- an open panel hides the toast (DuelUi OnChange)
+		local savedText, savedVisible = toast.Text, toast.Visible
+		local texts = {}
+		for _, text in Spec.Duel.CancelText do
+			table.insert(texts, text)
+		end
+		table.sort(texts)
+		local bad = {}
+		toast.Visible = true
+		for _, text in texts do
+			toast.Text = text
+			h.frames(2)
+			local room = toast.AbsoluteSize.X - 16
+			if toast.TextBounds.X > room then
+				table.insert(bad, ("%s: %d > %d px"):format(text, math.ceil(toast.TextBounds.X), math.floor(room)))
+			end
+		end
+		toast.Text, toast.Visible = savedText, savedVisible
+		restorePanels()
+		h.checkList(res, "duel_toast_texts_fit_plate", bad)
+	end
+
+	---------------------------------------------------------------------------------------------------------------
+	-- Click post-conditions (UiSpec.Clicks ui_upgrade_refused_tile_recovers, ui_settings_footer_follows_tab)
+
+	-- U16: ProgressionUi sets the tile inactive before BuyUpgrade and never reactivates it on a refusal (the
+	-- progression_spy proxy answers false, "money"); it stays dead until Money changes.
+	function after.upgrade_refused_tile_recovers(res, ctx)
+		task.wait(0.5)
+		local path = ctx.spec and (ctx.spec.Gui .. "/" .. ctx.spec.Path) or "?"
+		local tile = h.find(path)
+		h.check(res, "refused_tile_active_again", tile and tile.Active, true, tile ~= nil and tile.Active == true)
+	end
+
+	-- U17: setSettingsCategory switches the rows but the footer keeps "<n> SETTINGS" until the next layout pass.
+	function after.settings_footer_follows_tab(res)
+		local panel = h.find("RacerSettings/Panel")
+		local footer = panel and panel:FindFirstChild("AnimeFooterLine", true)
+		local text = footer and footer.Text or "missing"
+		h.check(
+			res,
+			"settings_footer_profile_lines",
+			text,
+			"... PROFILE LINES",
+			string.find(text, "PROFILE LINES$") ~= nil
+		)
+	end
+
+	return {
+		Scenarios = scenarios,
+		After = after,
+		Names = {
+			"ui_daily_missed_day_shows_day_1",
+			"ui_upgrades_hud_stays_hidden",
+			"ui_rebirth_footer_follows_level",
+			"ui_item_menu_gamepad_focus",
+			"ui_roll_options_gamepad_focus",
+			"ui_duel_invite_not_shown_after_expiry",
+			"ui_daily_auto_open_waits_for_panel",
+			"ui_quests_open_view_follows_progress",
+			"full_bleed_guis_cover_screen",
+			"ui_bonus_and_loading_do_not_overlap",
+			"ui_backpack_copies_badge",
+			"reduced_tutorial_ring_still",
+			"ui_duel_toast_text_fits",
+		},
+		-- Run alone with UiTestScenario: ui_roll_emphasized would judge this emphasized roll in a full run
+		Alone = { "ui_emphasized_roll_never_over_panel" },
+	}
+end
+
+return Audit

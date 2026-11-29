@@ -156,6 +156,10 @@ local toast = make("TextLabel", "Toast", root, {
 	Active = false,
 	Visible = false,
 })
+-- The longer cancel texts ("PLAYER IS RACING") shrink to fit the plate, 8 px in from each side; short ones stay at 25.
+toast.TextScaled = true
+make("UITextSizeConstraint", "Fit", toast, { MaxTextSize = 25 })
+make("UIPadding", "Inset", toast, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
 -- A mini banner (docs/HUD_LAYOUT_SPEC.md sections 8 and 10): green on a win, red on a loss, navy otherwise; the
 -- white-to-grey gradient shades the background colour from top to bottom.
 UiTheme.Corner(toast, "M")

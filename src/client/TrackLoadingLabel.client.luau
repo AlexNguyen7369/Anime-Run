@@ -16,7 +16,9 @@ root.DisplayOrder = 2
 local label = Instance.new("TextLabel")
 label.Name = "Loading"
 label.AnchorPoint = Vector2.new(0.5, 0)
-label.Position = UDim2.fromScale(0.5, 0.3) -- placeholder: under the biome welcome popup
+-- Placeholder: under the biome welcome popup, one row below Client/CheckpointBonusPopup's 44 px pill (also at y 0.3,
+-- which can show at the same time) and 8 px clear of it.
+label.Position = UDim2.new(0.5, 0, 0.3, 44 + 8)
 label.Size = UDim2.fromOffset(640, 48)
 label.BackgroundTransparency = 1
 label.Font = UiTheme.Font

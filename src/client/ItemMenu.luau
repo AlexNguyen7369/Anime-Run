@@ -21,6 +21,7 @@ local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local DojoHandscroll = require(script.Parent:WaitForChild("DojoHandscroll"))
+local PopupFocus = require(script.Parent:WaitForChild("PopupFocus"))
 
 local Palette = UiTheme.Palette
 local ICON = require(script.Parent.RollToast.Ui:WaitForChild("HudIcons")).Items.Image -- the Backpack's logo
@@ -267,11 +268,13 @@ end)
 -- Flow -------------------------------------------------------------------------------------------------------------------
 local ItemMenu = {}
 local busy = false
+local focus = PopupFocus.new("ItemMenuFocus") -- a gamepad's selection sits in the shown popup
 local onConfirm = nil
 local onScrim = nil
 local stepValue, stepLimit, stepWords = 1, 1, nil
 
 local function hideAll()
+	focus.Release()
 	root.Enabled = false
 	scrim.Visible = true
 	for _, frame in { menu, confirm, picker } do
@@ -311,6 +314,15 @@ scrim.Activated:Connect(function()
 	end
 end)
 pickerClose.Activated:Connect(rollClose)
+
+-- Back (gamepad B, Escape) on the panel under it: closes the shown popup first. True when one was open.
+function ItemMenu.Back()
+	if not root.Enabled then
+		return false
+	end
+	rollClose()
+	return true
+end
 confirmNo.Activated:Connect(rollClose)
 
 local function drawStep()
@@ -375,6 +387,7 @@ function ItemMenu.Confirm(options, yes)
 	end
 	confirm.Visible = true
 	DojoHandscroll.Open(confirm) -- design doc 4.46: unrolls from its centre, input live
+	focus.Take(confirm, confirmNo)
 end
 confirmYes.Activated:Connect(function()
 	if onConfirm and not busy then
@@ -477,6 +490,7 @@ local function openPicker(kindName, entry)
 	fit(picker, PICKER_SIZE)
 	picker.Visible = true
 	DojoHandscroll.Open(picker)
+	focus.Take(picker, pickerGrid:FindFirstChildWhichIsA("GuiButton"))
 end
 
 local function openSale(kindName, entry, row)
@@ -574,6 +588,7 @@ function ItemMenu.Open(kindName, entry, anchor)
 	placeMenu(anchor)
 	menu.Visible = true
 	DojoHandscroll.Open(menu)
+	focus.Take(menu, menuEquip.Visible and menuEquip or menuOpen)
 end
 
 -- The menu of a chest tile, which stands for every entry of chest `id`: Open takes the first. Only the server's answer opens the reveal.
@@ -636,6 +651,7 @@ function ItemMenu.OpenChest(id, anchor)
 	placeMenu(anchor)
 	menu.Visible = true
 	DojoHandscroll.Open(menu)
+	focus.Take(menu, menuEquip.Visible and menuEquip or menuOpen)
 end
 
 -- From an Index tile, which stands for a catalog id: its first free entry, otherwise its first worn one (SIDEKICK_SPEC).

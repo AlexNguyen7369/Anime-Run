@@ -259,6 +259,7 @@ for _, close in { treeView.Refs.Close, treeView.Refs.Exit } do
 	end)
 end
 local pendingBuys = {}
+local refresh -- below: redraws every tile from the server's state
 for _, tile in Tree.Tiles() do
 	local entry = tiles[tile.Id]
 	if not entry then
@@ -283,9 +284,10 @@ for _, tile in Tree.Tiles() do
 		feedback.TextColor3 = ok and bought and GREEN or RED
 		pendingBuys[tile.Id] = nil
 		UiFeedback.Play((ok and bought) and "UpgradeBought" or "Denied", b)
+		refresh() -- a refused buy changes no Money, so nothing else would give the tile its Active back
 	end)
 end
-local function refresh()
+function refresh()
 	local money = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Money")
 	local balance = money and money.Value or 0
 	local owned = {}

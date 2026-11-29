@@ -488,6 +488,11 @@ function PanelSwitch.Back(name)
 end
 
 function PanelSwitch.Close(name)
+	-- A page still waiting behind another page's close guard is dropped, so a closed request (an ended duel invite)
+	-- never opens later.
+	if afterGuard == name then
+		afterGuard = nil
+	end
 	-- wanted false while still shown: a close is already under way (two Escape handlers), so it runs once.
 	if PanelSwitch.IsOpen(name) and wanted[name] then
 		if closeGuards[name] and closeGuards[name]() then
