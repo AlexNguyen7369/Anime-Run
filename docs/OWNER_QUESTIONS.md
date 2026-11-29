@@ -408,3 +408,7 @@ The rule is fixed, but the code may carry a later decision of yours that never r
 
 ## 2026-11-29 full-audit: duel busy state (S-08)
 While player A picks a track for a duel against B, B shows as "Busy" to everyone else, so repeated requests can keep B busy, or spam invites. Existing duel tests expect "busy for both players" while picking, and docs/DUEL_SPEC.md (cited by the code) is not in the repo. Should a player being picked against stay free for other invites until the duel is sent, or stay busy as today?
+
+## 2026-11-29 full-audit: from the rules audit of the security fixes
+- Admin equips mid-run: TEAM_AND_STAMINA_SPEC.md:211-213 says the single equip "(Index, roll toast, /kami)" is "Disabled during a run", while design doc 4.13 (line 188-190) gives /kami no run limit, and `/equip` is in no doc. The fix refuses the player's Equip mid-run and leaves /kami and /equip working mid-run, as before. Should the admin commands also be refused mid-run?
+- Gift spec: the only gift rules are design doc lines 193 and 341 ("a paid gift is not lost or paid twice"). The fix adds a `Released` flag in the GiftRoutes_v1 store (a closed, unpaid prompt lets the buyer start a new gift and a late receipt still routes). Should a gift spec be written (pending, Released, the 600 s timeout, receipts) for you to approve? (Joins the missing-spec question above.)
