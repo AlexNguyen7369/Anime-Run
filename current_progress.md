@@ -404,8 +404,11 @@
 401. 2026-11-27 — Alex Nguyen — Ground haze rests on the terrain under its anchor, uses only anchors 60-250 studs from its own road (lead's choice; Track 4 Portal to House, Track 10 Hill to Grass) and starts full on creation; rule and tests red first, track_fx 106/0 and 136/0, harness haze-band check added; LIVE stays false.
 402. 2026-11-29 — Alex Nguyen — Merged PR #33 (World 2 round 2: wide layout, scenery re-fit, rendering fixes, team of 3, boss gate and Gojio, spawn floor, arenas, skies, effects off) into main on the owner's word, World 1 Studio check skipped by the owner.
 403. 2026-11-29 — Alex Nguyen — Switched World 2's track effects on (TrackFxConfig.LIVE true) on the owner's "A approve, B approve": spec section marked approved and live, the LIVE-off test changed to the approved state as the test writer (red then green, track_fx 107/0 and 137/0), World 1 stays off.
+404. 2026-11-29 — Alex Nguyen — Fixed eight security findings from the full game audit (forged pass and gift signals, Equip mid-run, gift save spam, bag sell table, boss dodge index, harness Studio guard, auto-race toggle), red tests first, rules audit PASS, Studio 13/13 green.
+405. 2026-11-29 — Alex Nguyen — Fixed fifteen UI findings from the full game audit (Daily claim day, Quests redraw, HUD under Upgrades, rebirth and settings footers, gamepad Back on popups, full-screen dims at the notch, toast and label fit, Reduced Motion pulses), red UI tests first, rules audit PASS, Studio green.
+406. 2026-11-29 — Alex Nguyen — Fixed the saved-data findings of the full game audit (shutdown and leave-save order, unknown ids kept, stale-session saves refused via SessionSeq, leave-save retries, lock backoff) and the gift routing bug, red tests first, rules recorded by the owner, Studio green.
 
 ## What's next
-**Studio check of feature/alex/w2-fog-fx in World 2 with the effects live: haze on the ground (within 3 studs), Track 10 and Track 7 retakes, track_fx, world2_lighting and w2_mesh_turn, a ui_layout and run frame time, and the edge fog band.**
+**Land the remaining full-audit fixes (saved data, gift routing, UI, lifecycle, then rules edge cases and performance) on feature/alex/full-audit, each red-first with a rules audit and a Studio run.**
 
-**Why this is next:** the fresh review and the PR to main wait on that check.
+**Why this is next:** the audit PR into main waits on every fix branch, the owner's rulings in docs/OWNER_QUESTIONS.md, and a full harness run.

@@ -433,7 +433,11 @@ local workspace = service("Workspace", {
 data[game].Props.Workspace = workspace
 data[game].Props.PlaceId = 0
 data[game].Props.JobId = ""
-data[game].Props.BindToClose = function() end
+-- Test seam (lune only): BindToClose keeps its callbacks so a scenario can run the shutdown (shared.LuneMock).
+local closeCallbacks = {}
+data[game].Props.BindToClose = function(_, fn)
+	table.insert(closeCallbacks, fn)
+end
 
 local function mount(path, parent, name)
 	local instance
@@ -517,7 +521,10 @@ local globals = {
 	workspace = workspace,
 	Instance = { new = newInstance },
 	Random = Random,
-	task = task,
+	-- Test seam: writable views of lune's frozen task and os, so a scenario can fake task.wait / os.clock for a moment
+	-- (rawset a field, then rawset it back to nil). Untouched, they are lune's own.
+	task = setmetatable({}, { __index = task }),
+	os = setmetatable({}, { __index = os }),
 	typeof = function(value)
 		return isMock[value] and "Instance" or roblox.typeof and roblox.typeof(value) or typeof(value)
 	end,
@@ -553,7 +560,7 @@ globals.RaycastParams = {
 		return {}
 	end,
 }
-globals.shared = {}
+globals.shared = { LuneMock = { closeCallbacks = closeCallbacks } } -- test seam: shared.LuneMock (lune only)
 
 local loaded = {}
 local function requireMock(module)

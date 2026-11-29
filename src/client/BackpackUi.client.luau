@@ -114,6 +114,8 @@ local panel = make("Frame", "Panel", root, {
 corner(panel, 16)
 stroke(panel, OUTLINE, 4)
 PanelSwitch.Register("Backpack", panel)
+-- Back (gamepad B, Escape): the item menu, sale question or picker opened from a tile closes first, then the page.
+PanelSwitch.SetBack("Backpack", ItemMenu.Back)
 
 -- Header: the Index frame's logo, title and art close (PanelFrame.Attach lays them out).
 local header = make("Frame", "Header", panel, { BackgroundTransparency = 1 })
@@ -1086,8 +1088,18 @@ task.spawn(function()
 			renderSoon()
 		end
 	end
-	data.ChildAdded:Connect(changed)
+	-- A duplicate roll changes only the entry's Copies (Server/GachaService): the open grid redraws its badge too.
+	local function watchCopies(entry)
+		entry:GetAttributeChangedSignal("Copies"):Connect(changed)
+	end
+	data.ChildAdded:Connect(function(entry)
+		watchCopies(entry)
+		changed()
+	end)
 	data.ChildRemoved:Connect(changed)
+	for _, entry in data:GetChildren() do
+		watchCopies(entry)
+	end
 	-- The models load in the background: redraw an open grid once they arrive.
 	local models = ReplicatedStorage:WaitForChild("CharacterModels")
 	if models:GetAttribute("Ready") ~= true then

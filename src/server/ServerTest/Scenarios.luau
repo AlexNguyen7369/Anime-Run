@@ -12382,6 +12382,11 @@ Scenarios.track_fx = require(script.Parent.TrackFxTests).track_fx
 Scenarios.harness_save = require(script.Parent.HarnessSaveTests).harness_save -- design doc 4.24 "Harness saves"
 -- docs/OWNER_QUESTIONS.md "2026-11-24 w2-cast in game" item 1 (proposed): another world's models load on demand (Server/CharacterModelService)
 Scenarios.character_models = require(script.Parent.CharacterModelTests).character_models
+-- Saved-data audit 2026-11-29 (D-01 to D-08, D-11; red first): session-locked saves through UpdateAsync (design doc
+-- section 3). save_close and save_records drive lune mock seams; outside lune they report the missing seam.
+Scenarios.save_close = require(script.Parent.SaveCloseTests).save_close
+Scenarios.save_records = require(script.Parent.SaveCloseTests).save_records
+Scenarios.gift_stale_pending = require(script.Parent.GiftTests).gift_stale_pending
 -- docs/WORLDS_SPEC.md section 1: on-demand cruise speed probe for RaceConfig.MAX_CRUISE (TestConfig.OnDemand)
 Scenarios.speed_probe = require(script.Parent.SpeedProbeTests).speed_probe
 -- docs/PANEL_ART_GIFTING_SPEC.md: cosmetic effects on the runner, no mass/controls change, equip preserved
