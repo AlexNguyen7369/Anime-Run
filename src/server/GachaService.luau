@@ -1094,7 +1094,12 @@ function GachaService.StartAutoRoll(player, roller)
 				and player:GetAttribute("Travelling") ~= true
 				and os.clock() >= (rollHoldUntil[player] or 0)
 			then
-				local roll = GachaService.RollTick(player, roller)
+				-- A roll that errors warns and the loop goes on (lifecycle audit LC-08): the thread is the player's only one
+				local okRoll, roll = pcall(GachaService.RollTick, player, roller)
+				if not okRoll then
+					warn("GachaService auto-roll: " .. tostring(roll))
+					continue
+				end
 				if roll then
 					handle.Rolls += 1
 					wait = GachaService.WaitAfter(roll.Id, roll.Emphasized, player)

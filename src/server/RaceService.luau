@@ -367,7 +367,7 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		runEvent({ Kind = "CashOut", Amount = amount, Track = trackNumber })
 		return amount
 	end
-	local showdownToken = 0
+	local showdownToken, showdownOn = 0, false -- showdownOn: this run's ShowdownActive is still up
 	local setCruise, payShare, snapshotCruise -- forward declarations (defined below)
 	-- Makes `slot` the active runner: EquippedCharacter follows (RunnerService re-skins the runner) and its cruise applies at once
 	local function setSlot(slot)
@@ -449,9 +449,11 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			-- The VS banner's moment (design doc 4.28), not the race: Client/SidekickTutorial may show during a normal run.
 			showdownToken += 1
 			local mine = showdownToken
+			showdownOn = true
 			player:SetAttribute("ShowdownActive", true)
 			task.delay(SHOWDOWN_SECONDS, function()
 				if showdownToken == mine then
+					showdownOn = false
 					player:SetAttribute("ShowdownActive", nil)
 				end
 			end)
@@ -901,6 +903,20 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 					player:SetAttribute("Stamina" .. slot, nil)
 					player:SetAttribute("RunSeconds" .. slot, nil)
 				end
+				-- On foot the active runner is Team slot 1 (docs/TEAM_AND_STAMINA_SPEC.md "slot 1 on foot", C-04). An event's
+				-- run is the event's: BossEventService puts back what the player wore when it releases them.
+				if not boss then
+					local first = GachaService.TeamList(player)[1] or team[1]
+					if first and player:GetAttribute("EquippedCharacter") ~= first then
+						player:SetAttribute("EquippedCharacter", first)
+					end
+				end
+			end
+			-- A stopped run's showdown timer never touches the next run's ShowdownActive (C-09)
+			showdownToken += 1
+			if showdownOn then
+				showdownOn = false
+				player:SetAttribute("ShowdownActive", nil)
 			end
 			if npcMode then
 				emit({ Type = "Stop" })

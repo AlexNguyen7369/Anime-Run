@@ -513,7 +513,13 @@ caption("Label", redeem, "Item", { Size = UDim2.fromScale(1, 1), Text = "Redeem"
 local status = caption("Status", codeBox, "Caption", { Text = "", Visible = false })
 redeem.Activated:Connect(function()
 	redeem.Active = false
-	local ok, message = remotes:WaitForChild("RedeemCode"):InvokeServer(input.Text)
+	-- A call that throws is a failed reply, never a dead button (lifecycle audit LC-11)
+	local called, ok, message = pcall(function()
+		return remotes:WaitForChild("RedeemCode"):InvokeServer(input.Text)
+	end)
+	if not called then
+		ok, message = false, "Try again"
+	end
 	status.Text = tostring(message or (ok and "Code redeemed!" or "Try again"))
 	UiMotion.SlideIn(chrome.Frame.Footer(status.Text), Vector2.new(0, chrome.Frame.px(12))) -- the answer slides in (section 10)
 	if ok then

@@ -116,7 +116,10 @@ function WeatherService.Start()
 		while started do
 			task.wait(1)
 			if ReplicatedStorage:GetAttribute("ServerTestRunning") ~= true then
-				WeatherService.Tick()
+				local ok, err = pcall(WeatherService.Tick) -- one failed tick never ends weather (lifecycle audit LC-08)
+				if not ok then
+					warn("WeatherService.Tick: " .. tostring(err))
+				end
 			end
 		end
 	end)
