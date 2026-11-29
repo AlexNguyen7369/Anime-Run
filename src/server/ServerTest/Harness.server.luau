@@ -122,6 +122,18 @@ local function runAll()
 			trackTests = trackTests:FindFirstChild("World2")
 		end
 	end
+	-- Offline-only scenarios (TestConfig.OfflineOnly) need the lune mock's seams: in Studio they are always a SKIP.
+	if TestConfig.OfflineOnly then
+		local kept = {}
+		for _, name in names do
+			if TestConfig.OfflineOnly[name] then
+				table.insert(skipped, { name, TestConfig.OfflineOnly[name] })
+			else
+				table.insert(kept, name)
+			end
+		end
+		names = kept
+	end
 	for _, skip in skipped do
 		print("[SERVERTEST] SKIP " .. skip[1] .. " reason=" .. skip[2])
 	end
