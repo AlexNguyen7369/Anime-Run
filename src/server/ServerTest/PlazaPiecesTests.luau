@@ -173,8 +173,20 @@ function Tests.plaza_pieces()
 			fill(0)
 			Boss.LIVE = false
 			local off = Pieces.Plan(Layout, false)
-			local same = #off.Placed == #Layout.Placed and #off.Signs == #Layout.Signs
-			for i, row in Layout.Placed do
+			-- today's rows, less the exclusive pedestal while it is hidden (owner 2026-11-29)
+			local todays = {}
+			for _, row in Layout.Placed do
+				if not (row.Key == "LegendPedestal" and not Pieces.EXCLUSIVE_PEDESTAL_LIVE) then
+					table.insert(todays, row)
+				end
+			end
+			local pedestalShown = false
+			for _, row in off.Placed do
+				pedestalShown = pedestalShown or row.Key == "LegendPedestal"
+			end
+			flag(w .. "exclusive_pedestal_follows_switch", pedestalShown == Pieces.EXCLUSIVE_PEDESTAL_LIVE)
+			local same = #off.Placed == #todays and #off.Signs == #Layout.Signs
+			for i, row in todays do
 				local got = off.Placed[i]
 				same = same and got.Key == row.Key and got.Pos == row.Pos and got.Face == row.Face and got.Tag == nil
 			end

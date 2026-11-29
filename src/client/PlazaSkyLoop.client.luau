@@ -38,7 +38,8 @@ if models:GetAttribute("Ready") ~= true then
 end
 
 -- The exclusive pedestal: the rarity label where the rig's name was, the hero name as a plaza header above it
-do
+-- (hidden while PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE is false, owner 2026-11-29)
+if require(Shared:WaitForChild("PlazaPieces")).EXCLUSIVE_PEDESTAL_LIVE then
 	local row = Layout.Exclusive
 	local spec = CharacterCatalog.Get(row.Id)
 	local color = GachaConfig.RARITY_COLORS[spec.Rarity]
