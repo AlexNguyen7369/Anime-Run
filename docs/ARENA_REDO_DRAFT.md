@@ -240,3 +240,48 @@ are 92,131 of the triangles; the same hidden-face saving (an estimate, not measu
 14. The start band and lane medallions are drawn on the lane band. They are flat, but they share the floor with strike
     marks: check telegraph contrast on blue and gold before building.
 15. B2 light cap of 12 point lights, and baked light as vertex colour or emissive decals.
+
+## Pass 3 (2026-11-29, after the second blind review: "show A2", with three faults to fix)
+
+Review scores for pass 2: A2 8/8/6/8/8, B2 7/6/6/8/7. Pass 3 makes A3 from A2 and B3 from B2 with the same edits.
+Earlier files are kept.
+
+- Scripts: `tools/blender/arena/build_king_arena_v4.py` (on top of the unchanged pass-1 and pass-2 builds),
+  `build_king_arena_v4a3.py`, `build_king_arena_v4b3.py`. `king_model_for_arena.py` must have been run once.
+- Renders: `assets/arena_draft/redo/KingArenaV4<A3|B3>_<shot>.jpg` (JPEG quality 88): the 6 shots, the 07 and 08 extras,
+  and `09_event_cam_halo_faded`: 20 files. Counts: `build/arena/king_arena_v2<a3|b3>_report.json`.
+- The script's checks still pass, and it now also fails a run over 160,000 mesh triangles or 300 placed mesh pieces.
+
+### What changed
+
+1. Lane readability. The start band and the lane medallions stay where they were but are now low-contrast inlays: 30% of
+   their drawn colour over the lane's stone colour, matt. In 01 they read as worn stone carving; the gold lane lines and
+   the runners are the strongest things in the bottom third. Not tested against real strike marks.
+2. The halo. Idle look: radius 30 studs (was 46), so it stays inside the 40 to 60 stud portal dome; no rays; strength 0.8
+   (was 2.2). Faded state for his portal and beam moves: strength 0.16, shown in `09_event_cam_halo_faded`. How it fades
+   (time, trigger) is not designed here. He still reads without it: face, hair and armour against the violet sky.
+3. Half lap (08). The royal tower's gold sun disc is removed. The screen wall keeps its stepped crest and gets a red
+   canopy thrown forward over the box on two gold poles and three long banners; four glints sit on the empty throne. No
+   second gold circle under the halo. At 08's distance the canopy is small and the throne glints are not visible; they
+   show in the wide and near views.
+4. Budget. Bay meshes carry 4 material classes instead of 6 (the walk's paving and the niche gold join the palette
+   class), the teal and cream seat cushions are dropped (the crowd covers the seats), and the floor wear piece (lifted
+   slabs and sand blobs outside the lanes) is dropped.
+
+### Counts (A3 and B3 share their geometry)
+
+| | A3 | B3 |
+| --- | --- | --- |
+| Mesh triangles | 158,760 | 158,760 |
+| Placed mesh pieces | 269 | 269 |
+| Real point lights (plus sun or moon) | 5 | 12 |
+
+Both are under 160,000 and 300. Effect stand-ins (flames, lamp glows, glints, B3's light pools) are counted apart, as before.
+
+### Honest read
+
+- A3 fixes the three faults without losing A2's picture; the price is a quieter foreground and a king who relies on his
+  own model and light more than on the halo. A3 is the one to show.
+- B3 carries the same edits. Its weak points from pass 2 stand: dim stands and gate.
+- Rule items 12 and 14 above are eased, not closed: the halo's states and the inlays against strike marks still need the
+  owner's ruling.
