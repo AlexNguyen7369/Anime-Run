@@ -12433,4 +12433,12 @@ do
 	})
 end
 
+-- Rules audit 2026-11-29 (docs/audit/2026-11-29/rules.md), kinds e and f: red until the fixes land.
+do
+	local rulesAudit = require(script.Parent.RulesAuditTests).make({})
+	Scenarios.rules_audit_names = rulesAudit.rules_audit_names -- CORE-03, SIDE-02, CORE-04
+	Scenarios.rules_audit_arith = rulesAudit.rules_audit_arith -- CORE-06/07/08, ECON-08/11/15, SIDE-04, W2-03/04
+	Scenarios.rules_audit_boss = rulesAudit.rules_audit_boss -- BOSS-01, BOSS-02
+end
+
 return Scenarios

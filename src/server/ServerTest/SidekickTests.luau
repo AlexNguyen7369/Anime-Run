@@ -20,22 +20,51 @@ local UID = 990136000
 local VERSION = 19 -- 19: Dojos removed (design doc 4.43); 18: BossCredit (BossPaidTests); 17: pity (SidekickPityTests); 16: Relics (RelicTests)
 local CLOCK = 1800000123 -- one fixed rotation slot for the whole scenario
 -- Design doc section 5: the real names no id or name may show, from each docs/char_evidence/side_*.md "Based on" line.
-local SOURCE_NAMES = {
-	"pochita",
-	"igris",
-	"kaisel",
-	"beru",
-	"kasugai",
-	"rika",
-	"divine dog",
-	"divine dogs",
-	"star platinum",
-	"kurama",
-	"hawk",
-	"ryuk",
-	"chopper",
-	"mahoraga",
+-- Stored only as { length, hash } (CatalogTests' djb2 encoding, owner 2026-10-28: the names never ship, not even in tests).
+local SOURCE_NAME_HASHES = {
+	{ 7, 996327512 },
+	{ 5, 262503269 },
+	{ 6, 143515652 },
+	{ 4, 2090109301 },
+	{ 7, 452982226 },
+	{ 4, 2090688398 },
+	{ 10, 1988314233 },
+	{ 11, 1189860394 },
+	{ 13, 1736323879 },
+	{ 6, 167538156 },
+	{ 4, 2090320722 },
+	{ 4, 2090706162 },
+	{ 7, 1127691033 },
+	{ 8, 963842139 },
 }
+
+local function nameHash(s)
+	local x = 5381
+	for i = 1, #s do
+		x = (x * 33 + string.byte(s, i)) % 2147483647
+	end
+	return x
+end
+
+-- True when a SOURCE_NAME_HASHES name stands in `text` (lowercased) as a whole word: no letter right before or after it,
+-- as the pattern %f[%a]name%f[%A] matched.
+local function sourceWordIn(text)
+	for _, entry in SOURCE_NAME_HASHES do
+		local len, hash = entry[1], entry[2]
+		for i = 1, #text - len + 1 do
+			local before = i > 1 and string.sub(text, i - 1, i - 1) or ""
+			local after = string.sub(text, i + len, i + len)
+			if
+				not string.match(before, "%a")
+				and not string.match(after, "%a")
+				and nameHash(string.sub(text, i, i + len - 1)) == hash
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
 
 local function gems(p)
 	return tonumber(p:GetAttribute("Gems")) or 0
@@ -90,10 +119,8 @@ function Tests.sidekicks()
 			local text = string.lower(row.Id .. " " .. row.Name)
 			local clean = require(script.Parent.CatalogTests).realNameIn(string.lower(row.Id)) == nil
 				and require(script.Parent.CatalogTests).realNameIn(string.lower(row.Name)) == nil
-			for _, name in SOURCE_NAMES do
-				-- Whole words, lowercased: "Hawke" is the intended tweak of "Hawk"; "side_hawk" and "Hawk" still fail.
-				clean = clean and string.find(text, "%f[%a]" .. name .. "%f[%A]") == nil
-			end
+			-- Whole words, lowercased: a tweak that adds letters to a source name passes; the bare name or an id segment fails.
+			clean = clean and not sourceWordIn(text)
 			flag("no_real_name_" .. row.Id, clean)
 			-- Design doc 4.36: "well under a summon's cost", read as at most 60% of it.
 			flag(
