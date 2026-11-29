@@ -410,6 +410,25 @@ function Tests.relics()
 				local allowed = 5 * math.sqrt(p * (1 - p) / ROLLS) * 100 -- 5 standard deviations
 				flag("distribution_" .. row.Rarity, math.abs(share - row.Odds) < allowed, share, row.Odds)
 			end
+			-- audit 2026-11-29 T-03: Big Raga's odds as the spec's literals (docs/RELIC_SPEC.md:6-13, placeholders per :3),
+			-- not the config's own rows, and the sampled shares against those literals
+			local ODDS = { Common = 55, Rare = 28, Epic = 12, Legendary = 4, Mythic = 0.9, Secret = 0.1 }
+			local literalRows = 0
+			for _, row in rows do
+				local want = ODDS[row.Rarity]
+				literalRows += 1
+				flag("odds_literal_" .. row.Rarity, want ~= nil and row.Odds == want, row.Odds, want or -1)
+				local p = (want or 0) / 100
+				local share = (tally[row.Id] or 0) / ROLLS * 100
+				local allowed = 5 * math.sqrt(p * (1 - p) / ROLLS) * 100
+				flag(
+					"distribution_literal_" .. row.Rarity,
+					want ~= nil and math.abs(share - want) < allowed,
+					share,
+					want or -1
+				)
+			end
+			flag("odds_literal_row_count", literalRows == 6, literalRows, 6)
 
 			-- RELIC_SPEC: luck, potions and pity never change the odds. A worn Luck bonus included.
 			local function sequence(seed)
@@ -666,6 +685,10 @@ function Tests.relics()
 				local count = #bag(p)
 				local price = BagConfig.SELL_PRICE[row.Rarity]
 				flag("sell_price_exists_" .. row.Rarity, type(price) == "number" and price > 0, price, "> 0")
+				-- audit 2026-11-29 T-03: the spec's literal Relic sale price (docs/RELIC_SPEC.md:60 "Common 5, Rare 25, Epic 100,
+				-- Legendary 500, Mythic 2,500, Secret 10,000 (**proposed**)")
+				local SELL = { Common = 5, Rare = 25, Epic = 100, Legendary = 500, Mythic = 2500, Secret = 10000 }
+				flag("sell_price_literal_" .. row.Rarity, price == SELL[row.Rarity], price, SELL[row.Rarity] or -1)
 				local done, got = S.Sell(p, entry)
 				paid += price
 				flag("sell_ok_" .. row.Rarity, done == true and got == price, got, price)

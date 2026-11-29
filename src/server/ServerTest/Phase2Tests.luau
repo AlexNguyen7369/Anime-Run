@@ -405,6 +405,8 @@ function Tests.weather()
 				gacha.Copies(fresh, "starter_sea") >= 0 and gacha.Equip(fresh, "starter_sea") == true
 			)
 			flag("starter_pick_only_once", gacha.PickStarter(fresh, "starter_db") == false)
+			-- audit 2026-11-29 T-33: "Copies >= 0" above holds for anyone; owned means an entry in the save's Cars list
+			flag("starter_pick_in_save", table.find(gacha.Snapshot(fresh).Cars or {}, "starter_sea") ~= nil)
 		end
 		local inventory = fake("EntireCatalog", data, gacha)
 		table.insert(extraPlayers, inventory)

@@ -37,6 +37,40 @@ function Support.worldChar(id)
 	return best
 end
 
+-- Audit 2026-11-29 T-18: a production table patched by a test (a seam, a config value) is recorded with its original value
+-- so the harness can put it back after every scenario even when the test errors part way. A test still restores what
+-- it patched; Support.restoreAll() (Harness, after each scenario) returns how many entries it had to put back.
+local patches = {}
+function Support.patch(tbl, key, value)
+	for _, row in patches do
+		if row[1] == tbl and row[2] == key then
+			tbl[key] = value
+			return row[3]
+		end
+	end
+	local old = tbl[key]
+	table.insert(patches, { tbl, key, old })
+	tbl[key] = value
+	return old
+end
+-- Entries whose current value is not the original any more.
+function Support.pending()
+	local n = 0
+	for _, row in patches do
+		n += row[1][row[2]] ~= row[3] and 1 or 0
+	end
+	return n
+end
+function Support.restoreAll()
+	local restored = Support.pending()
+	for i = #patches, 1, -1 do
+		local row = patches[i]
+		row[1][row[2]] = row[3]
+	end
+	table.clear(patches)
+	return restored
+end
+
 function Support.report(name)
 	local result = { scenario = name, pass = true, checks = {}, metrics = {} }
 	local function flag(label, ok, value, limit)

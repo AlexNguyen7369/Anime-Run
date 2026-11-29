@@ -102,7 +102,23 @@ function ShopMarket.Build(h)
 		return (out:gsub("^,", ""))
 	end
 
-	-- Purchase prompts seen (a "Coming soon" click must not open one)
+	-- audit 2026-11-29 T-04: pass prices, docs/MONETIZATION_SPEC.md:13-22 (R$ column; placeholders except exclusive_runner)
+	local PASS_ROBUX = {
+		vip = 499,
+		auto_roll_2x = 199,
+		extra_roll_1 = 299,
+		extra_roll_2 = 599,
+		money_2x = 249,
+		luck_1 = 149,
+		luck_2 = 299,
+		deep_stamina = 199,
+		inventory = 199,
+		exclusive_runner = 999,
+	}
+	-- Purchase prompts seen (a "Coming soon" click must not open one). A LocalScript can not wrap MarketplaceService's
+	-- Prompt* methods (engine members), so the prompt CALL is judged by its only gate instead: Client/ShopUi prompts only
+	-- from an Active button (button.Activated: `if not button.Active then return end`). shop_no_purchase_prompt asserts
+	-- the clicked button is not Active as well as that no prompt closed.
 	local prompts = {}
 	for _, name in { "PromptGamePassPurchaseFinished", "PromptProductPurchaseFinished", "PromptPurchaseFinished" } do
 		pcall(function()
@@ -506,6 +522,15 @@ function ShopMarket.Build(h)
 				return
 			end
 			priceProblems(priceBad, "Gamepasses/" .. pass.Id, buy, pass.RobuxPrice, pass.GamepassId or 0, false)
+			-- audit 2026-11-29 T-04: the price the card is built from is the doc's literal (docs/MONETIZATION_SPEC.md:13-22;
+			-- placeholders except Saitamo 999, owner), so a wrong config price is red even where it is shown
+			local want = PASS_ROBUX[pass.Id]
+			if want ~= pass.RobuxPrice then
+				table.insert(
+					priceBad,
+					("Gamepasses/%s: RobuxPrice %s, doc %s"):format(pass.Id, tostring(pass.RobuxPrice), tostring(want))
+				)
+			end
 		end)
 		local bySection = { Potions = {}, Bundle = {}, ServerLuck = {} }
 		for _, product in MonetizationConfig.Products do
@@ -950,7 +975,7 @@ function ShopMarket.Build(h)
 		h.checkList(res, "market_detail_shows_tile", bad)
 	end
 
-	after.shop_no_purchase_prompt = function(res)
+	after.shop_no_purchase_prompt = function(res, ctx)
 		local recent = {}
 		for _, p in prompts do
 			if os.clock() - p.t <= Spec.Waits.ClickSettle + 3 then
@@ -958,6 +983,15 @@ function ShopMarket.Build(h)
 			end
 		end
 		h.checkList(res, "shop_no_purchase_prompt", recent)
+		local spec = ctx and ctx.spec
+		local target = spec and spec.Gui and spec.Path and h.find(spec.Gui .. "/" .. spec.Path)
+		h.check(
+			res,
+			"shop_coming_soon_not_active",
+			target and tostring(target.Active) or "missing",
+			"false",
+			target ~= nil and target:IsA("GuiButton") and target.Active == false
+		)
 	end
 
 	after.shop_redeem_status_from_server = function(res)

@@ -340,6 +340,8 @@ UiScenarios.Needs = {
 	ui_team = { "hud_unlock" },
 	ui_panels = { "hud_unlock" },
 	ui_relics = { "relic_states" },
+	-- audit 2026-11-29 T-17: ui_buttons judges the Summon tile, hidden below rebirth 1 (the "Summon tile at rebirth 0" red)
+	ui_buttons = { "hud_unlock" },
 	ui_boss_guide = { "quiet", "hud_unlock" }, -- he talks from rebirth 1; auto-rolls and runs move what grants_nothing watches
 	ui_bag_full = { "auto_roll_on" },
 	-- An undiscovered tile needs an unowned character: the reused test save can own them all (full_run5)
@@ -349,7 +351,10 @@ UiScenarios.Needs = {
 }
 -- Put back right after the scenario that asked (RestoreSetups runs only at the end of a full run), so later scenarios
 -- see the saved RebirthLevel again.
-FX.RESTORE_AFTER = { hud_unlock = true, team_full = true, index_states = true, quiet = true }
+-- audit 2026-11-29 T-32: auto_racing and auto_roll_on too, so the scenarios after ui_runner_smooth do not all run while
+-- racing and rolling (UiTestSetup restore:auto_racing / restore:auto_roll_on put back what the player had).
+FX.RESTORE_AFTER =
+	{ hud_unlock = true, team_full = true, index_states = true, quiet = true, auto_racing = true, auto_roll_on = true }
 UiScenarios.Applied = {} -- setup id -> true once asked for (restored by RestoreSetups)
 -- The attribute each state shows on the LocalPlayer once it holds (waited for after the request)
 UiScenarios.SetupAttr = { auto_racing = "AutoRacing", auto_roll_on = "AutoRoll", no_passes = "UiTestNoPasses" }
@@ -9496,9 +9501,17 @@ function UiScenarios.Run(name)
 		local ok, err = UiScenarios.RequestSetup(id)
 		if not ok then
 			res.setup_error = id .. ": " .. tostring(err) -- the scenario then reports state_missing:<id> itself
+			-- audit 2026-11-29 T-13: a fixture that failed is a failed check, not only a field
+			check(res, "setup_" .. id, tostring(err), "ok", false)
 		end
 	end
-	fn(res)
+	-- audit 2026-11-29 T-12: an error in a scenario is a failed check and still runs the restore loop below.
+	-- T-09: a scenario that recorded no check of its own (body skipped or emptied) fails.
+	local before = #res.checks
+	local ran, runErr = xpcall(fn, debug.traceback, res)
+	local own = #res.checks - before
+	check(res, "scenario_ran", ran and "no error" or tostring(runErr), "no error", ran)
+	check(res, "has_checks", own, ">= 1", own >= 1)
 	for _, id in UiScenarios.Needs[name] or {} do
 		local rf = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
 		if FX.RESTORE_AFTER[id] and UiScenarios.Applied[id] and rf then

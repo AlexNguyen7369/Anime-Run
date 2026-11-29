@@ -14,6 +14,12 @@ return {
 	-- docs/OWNER_QUESTIONS.md "World 2 test coverage gaps".
 	World1Only = {
 		environment = "names World 1's ten biomes; World 2's are checked offline only (tools/lune/biome_harness.luau, WORLD=2), no Studio scenario yet",
+		-- audit 2026-11-29 T-11: World 2 has no tunnel, so this checked nothing there and reported a literal pass
+		tunnel_clear = "World 1's tunnel (spec 3.5); World 2's tracks have none",
+	},
+	-- audit 2026-11-29 T-11: World 2's own scenarios; in World 1 the harness reports them as SKIP, never a pass.
+	World2Only = {
+		world2_lighting = 'World 2\'s track lighting floors (WORLD2_SPEC "Track lighting"); World 1 has its own lighting',
 	},
 	-- Every TrackTests file is the brief of one World 1 track (owner limits per track).
 	World1TrackTests = "briefs of World 1's ten tracks; World 2 runs its own, TrackTests/World2",
@@ -104,6 +110,7 @@ return {
 		"track_loading",
 		"team_fill", -- audit fixes 2026-11-20 (commit c80e4de): kept rolls fill empty Team slots
 		"auto_restart", -- audit fixes 2026-11-20 (commit c80e4de): Auto restarts 3 s after an exhausted run
+		"remote_guards", -- audit 2026-11-29 T-01: remote handlers with a loading player and junk (calls offline only)
 	},
 	-- Not in the full suite (each takes minutes). Run on demand during play:
 	--   ReplicatedStorage:SetAttribute("ServerTestOnly", "speed_probe"); ReplicatedStorage:SetAttribute("ServerTestRun", true)

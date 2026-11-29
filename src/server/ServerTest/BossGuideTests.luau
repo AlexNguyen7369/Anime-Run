@@ -93,7 +93,7 @@ function Tests.boss_guide()
 	local reach = Gate.PROMPT_DISTANCE + Gate.GUIDE_PROMPT_DISTANCE
 	flag("clear_of_the_gate_prompt", apart > reach, apart, reach)
 	local saved = Gate.POS
-	Gate.POS = saved + Vector2.new(-5, -3)
+	H.patch(Gate, "POS", saved + Vector2.new(-5, -3)) -- audit 2026-11-29 T-18: put back by the harness even on an error
 	flag("follows_gate_pos", (flatAt() - Gate.At(Gate.GUIDE_OFFSET)).Magnitude < 0.01)
 	local moved = (flatAt() - Gate.POS).Magnitude
 	flag("stands_at_the_moved_gate", moved <= GATE_NEAR, moved, GATE_NEAR)

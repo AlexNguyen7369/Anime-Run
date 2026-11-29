@@ -1492,7 +1492,9 @@ function Tests.tunnel_clear()
 	local tracks = tunnelTracks()
 	if #tracks == 0 and #folders == 0 then
 		r.metrics.note = "no tunnel"
-		flag("no_tunnel", true)
+		-- audit 2026-11-29 T-11: no tunnel is not a pass. World 2 has none and reports SKIP (TestConfig.World1Only);
+		-- in World 1 a missing tunnel (spec 3.5) is a fail.
+		flag("tunnel_found", false, "no tunnel", ">= 1")
 		return r
 	end
 	local Tunnel = require(Shared.Tunnel)

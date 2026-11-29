@@ -118,6 +118,18 @@ local function runAll()
 			trackTests = trackTests:FindFirstChild("World2")
 		end
 	end
+	-- audit 2026-11-29 T-11: World 2's own scenarios are a SKIP in World 1, as World 1's are in World 2
+	if world1 and TestConfig.World2Only then
+		local kept = {}
+		for _, name in names do
+			if TestConfig.World2Only[name] then
+				table.insert(skipped, { name, TestConfig.World2Only[name] })
+			else
+				table.insert(kept, name)
+			end
+		end
+		names = kept
+	end
 	for _, skip in skipped do
 		print("[SERVERTEST] SKIP " .. skip[1] .. " reason=" .. skip[2])
 	end
@@ -137,6 +149,19 @@ local function runAll()
 		local ok, res = pcall(Scenarios.Run, name)
 		if not ok then
 			res = { scenario = name, pass = false, error = tostring(res), checks = {}, metrics = {} }
+		end
+		-- audit 2026-11-29 T-18: put back every production value a test patched through AcceptanceSupport.patch; one
+		-- left patched by a scenario that did not error is a fail of that scenario (it would alter every later one)
+		local leftPatched = require(script.Parent.AcceptanceSupport).restoreAll()
+		if leftPatched > 0 and type(res.checks) == "table" then
+			table.insert(res.checks, { name = "patches_restored", value = leftPatched, limit = 0, pass = false })
+			res.pass = false
+		end
+		-- audit 2026-11-29 T-09: a scenario that ran zero checks (body skipped or emptied) is a fail, never a pass
+		if type(res.checks) ~= "table" or #res.checks == 0 then
+			res.checks = type(res.checks) == "table" and res.checks or {}
+			table.insert(res.checks, { name = "has_checks", value = 0, limit = 1, pass = false })
+			res.pass = false
 		end
 		if type(res.metrics) == "table" then
 			res.metrics.max_dt = math.floor(maxDt * 1000 + 0.5) / 1000

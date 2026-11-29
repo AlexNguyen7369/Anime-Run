@@ -2161,7 +2161,19 @@ setupRequest.OnServerInvoke = function(player, request)
 		elseif restoreId == "bag_full_sold" then
 			setups.bag_spares_clear(player)
 		elseif restoreId then
-			return -- lose_event, emphasized_next and turbo_next put themselves back
+			-- lose_event, emphasized_next and turbo_next put themselves back. Audit 2026-11-29 T-13: a restore of an id
+			-- no fixture knows (a typo, a renamed setup) is an error, not a silent ok.
+			local base = string.match(restoreId, "^[^:]+")
+			local family = string.match(base, "^boss_")
+				or string.match(base, "^sidekick_")
+				or string.match(base, "^run_visual")
+				or string.match(base, "^duel_")
+				or string.match(base, "^roll_odds_")
+				or string.match(base, "^weather_")
+			if not (setups[base] or CLIENT_SETUPS[base] or family) then
+				error("unknown restore id: " .. restoreId)
+			end
+			return
 		elseif CLIENT_SETUPS[request] then
 			if request == "auto_racing" and before.auto_racing == nil then
 				before.auto_racing = live("RunnerService").IsAutoRacing(player) == true
