@@ -88,7 +88,28 @@ local function recordOf(current)
 			end
 		end
 	end
+	-- Timed-out pending gifts replaced by a newer one (D-05): kept so a late receipt still routes to its own recipient.
+	record.Open = type(record.Open) == "table" and table.clone(record.Open) or {}
+	for index = #record.Open, 1, -1 do
+		local open = record.Open[index]
+		if
+			type(open) ~= "table" or (type(open.At) == "number" and now - open.At > GiftService.RECEIPT_DAYS * 86400)
+		then
+			table.remove(record.Open, index)
+		end
+	end
 	return record
+end
+-- A receipt with an unseen PurchaseId binds to the first unresolved gift of its product (current pending, then replaced).
+local function candidates(record)
+	local list = {}
+	if type(record.Pending) == "table" then
+		table.insert(list, record.Pending)
+	end
+	for _, open in record.Open do
+		table.insert(list, open)
+	end
+	return list
 end
 local function key(userId)
 	return "Buyer_" .. tostring(userId)
@@ -148,6 +169,22 @@ function GiftService.Prepare(player, id, recipientId)
 			if old and not stale then
 				blocked = true
 				return nil -- nothing changes, so nothing is written
+			end
+			-- A receipt names only its product, so two unresolved gifts of one product must share a recipient.
+			for _, open in candidates(record) do
+				local released = open == old and old.Released == true
+				if
+					not released
+					and not open.PurchaseId
+					and open.ProductId == pending.ProductId
+					and open.RecipientId ~= pending.RecipientId
+				then
+					blocked = true
+					return nil
+				end
+			end
+			if type(old) == "table" and old.Released ~= true then
+				table.insert(record.Open, old) -- timed out, maybe paid: its late receipt still routes to its recipient
 			end
 			record.Pending = pending
 			return record
@@ -227,20 +264,24 @@ function GiftService.ProcessReceipt(info)
 			if record.Receipts[info.PurchaseId] then
 				return record
 			end
-			local pending = record.Pending
-			if
-				not pending
-				or pending.ProductId ~= info.ProductId
-				or (pending.PurchaseId and pending.PurchaseId ~= info.PurchaseId)
-			then
-				return nil
+			for _, pending in candidates(record) do
+				if
+					pending.ProductId == info.ProductId
+					and (not pending.PurchaseId or pending.PurchaseId == info.PurchaseId)
+				then
+					local route = table.clone(pending)
+					route.PurchaseId = info.PurchaseId
+					route.At = os.time()
+					if pending == record.Pending then
+						record.Pending = route
+					else
+						record.Open[table.find(record.Open, pending)] = route
+					end
+					record.Receipts[info.PurchaseId] = route
+					return record
+				end
 			end
-			local route = table.clone(pending)
-			route.PurchaseId = info.PurchaseId
-			route.At = os.time()
-			record.Pending = route
-			record.Receipts[info.PurchaseId] = route
-			return record
+			return nil
 		end)
 	end)
 	local route = ok and routeRecord and routeRecord.Receipts[info.PurchaseId]
@@ -262,6 +303,11 @@ function GiftService.ProcessReceipt(info)
 			local record = recordOf(current)
 			if record.Pending and record.Pending.Token == route.Token then
 				record.Pending = nil
+			end
+			for index = #record.Open, 1, -1 do
+				if record.Open[index].Token == route.Token then
+					table.remove(record.Open, index)
+				end
 			end
 			return record
 		end)
