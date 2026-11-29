@@ -304,7 +304,23 @@ def gyre():
 	return sheet("gyre", "Thorn Gyre", gyre_pieces() + shrapnel(), trails)
 
 
-RENDITIONS = {"halo": halo, "gyre": gyre}
+def gyre2():
+	"""Pass 2 (review 2026-11-29): the closed gate is BARE, the approved draft as it was, with only the seam's glow
+	beating on the doors. The thorns and the small stones do not exist until the change: at the break they are thrown
+	out of the opening, growing as they fly, to the same open ring as gyre. (gyre keeps the floating-thorn closed look
+	as the owner's alternative.) Reduced Motion turns the open rings 16 times slower: 2 studs a second at most."""
+	pieces = gyre_pieces() + shrapnel()
+	for p in pieces:
+		to = p["blend"]["to"]
+		p["blend"]["from"] = {"centre": (0, -2.5, C), "axis": to["axis"], "radius": 2.5, "period": to["period"], "phase": to["phase"], "scale": 0.0001, "glow": 1.4, "face": "out", "gains": {}}
+	live = {"by": "open", "min": 0.5, "soft": 0.2}
+	trails = [{"name": f"ThornEmbers{k}", "at": f"Thorn{k:02d}", "dir": (0, 0, 1), "spread": 40, "speed": 1.6, "lifetime": 0.8, "rate": 5, "size": 0.34, "mat": "fxe2", "gate": live, "texture": "ember square", "reduced": "off"} for k in (1, 4, 7, 10)]
+	out = sheet("gyre2", "Thorn Gyre, pass 2 (bare closed gate)", pieces, trails)
+	out["reduced"]["slow"] = 16.0
+	return out
+
+
+RENDITIONS = {"halo": halo, "gyre": gyre, "gyre2": gyre2}
 CLIPS = {  # tag -> (event_at, frames, loop)
 	"closed": (None, 96, True),
 	"open": ({"open": -100.0}, 96, True),
