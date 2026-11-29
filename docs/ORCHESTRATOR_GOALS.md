@@ -395,7 +395,7 @@ Deliverables:
 Out of scope until approval: Awakening, the speed table.
 
 ## blender-redo: Golden King arena remodel, spawn layouts, moving portal effects, as Blender drafts (owner 2026-11-29)
-Status: active (phase 1, drafts only; the read-back of this entry is with the owner)
+Status: active (phase 1 drafts done 2026-11-29 and reviewed blind; owner approval page https://claude.ai/artifact/CaPY2cgKpvXSxBTGN5P5ss waits for the owner's picks)
 Owner-confirmed: 2026-11-29 (the owner's request in session: "full blender do over"; deliverables below are the orchestrator's reading and wait for the owner's yes)
 Branch: feature/alex/blender-redo
 Deliverables:
