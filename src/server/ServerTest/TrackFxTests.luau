@@ -65,7 +65,7 @@ function Tests.track_fx()
 	flag("presets_within_caps", presetsOk)
 
 	-- Track 10's red haze a little less opaque (owner 2026-11-26: "tone down track 10 red haze tiny bit", WORLD2_SPEC
-	-- "Track effects"): its Hill GroundHaze row's own keys replace the preset's; every other smoke row keeps its preset's
+	-- "Track effects"): its GroundHaze row's own keys replace the preset's; every other smoke row keeps its preset's
 	local function minT(keys)
 		local m = 1
 		for _, k in keys do
@@ -76,7 +76,7 @@ function Tests.track_fx()
 	local haze = Config.Presets.GroundHaze
 	local hellRow
 	for _, row in (Config.Tracks.HellGate or {}).Smoke or {} do
-		if row.Preset == "GroundHaze" and row.Prop == "Hill" then
+		if row.Preset == "GroundHaze" then
 			hellRow = row
 		end
 	end
@@ -84,8 +84,96 @@ function Tests.track_fx()
 	local hellMin = hellKeys and minT(hellKeys) or 0
 	local presetMin = minT(haze.Transparency)
 	flag("t10_haze_less_opaque", hellMin > presetMin, hellMin, presetMin)
-	flag("t10_haze_tiny_bit", hellMin - presetMin <= 0.06 + 1e-9, math.floor((hellMin - presetMin) * 1000) / 1000, 0.06)
-	flag("t10_haze_plateau_0_82", math.abs(hellMin - 0.82) < 1e-9, hellMin, 0.82)
+	-- the owner's "tiny bit" kept as a ratio: Track 10's haze opacity is 0.818 of the preset's (18% against 22%, 2026-11-26)
+	local ratio = (1 - hellMin) / math.max(1 - presetMin, 1e-6)
+	flag("t10_haze_opacity_ratio_0_818", math.abs(ratio - 0.18 / 0.22) <= 0.02, math.floor(ratio * 1000) / 1000, 0.818)
+	flag("t10_haze_plateau_0_63", math.abs(hellMin - 0.63) < 1e-9, hellMin, 0.63)
+
+	-- Seen in pictures (WORLD2_SPEC "Track effects", 2026-11-27): ground haze reads as light haze from the run camera
+	flag("haze_plateau_0_55", math.abs(presetMin - 0.55) < 1e-9, presetMin, 0.55)
+	flag("haze_rate_1_2", haze.Rate == 1.2, haze.Rate, 1.2)
+	-- every preset stays drawn to 300+ studs from the camera (the road sees it from 60 to 200)
+	local nearCull = {}
+	for name, p in Config.Presets do
+		if Plan.Cull(p) < 300 then
+			table.insert(nearCull, name .. " " .. Plan.Cull(p))
+		end
+	end
+	table.sort(nearCull)
+	flag("presets_drawn_from_the_road", #nearCull == 0, #nearCull == 0 and 0 or table.concat(nearCull, " "), 0)
+	-- a rising row starts at its prop's top or outside its box, never inside the mesh (Surface rows by design)
+	local RISING = { SmokeColumn = true, Chimney = true, RubbleSmoke = true, Steam = true, Embers = true }
+	local inside = {}
+	for key, track in Config.Tracks do
+		for _, row in track.Smoke or {} do
+			if RISING[row.Preset] and row.Prop and not row.Surface then
+				local o = row.Offset or Vector3.zero
+				if o.Y < 1 and math.abs(o.X) < 1 and math.abs(o.Z) < 1 then
+					table.insert(inside, key .. "/" .. row.Prop .. ":" .. row.Preset)
+				end
+			end
+		end
+	end
+	table.sort(inside)
+	flag("rising_rows_start_outside_their_prop", #inside == 0, #inside == 0 and 0 or table.concat(inside, " "), 0)
+
+	-- haze on the ground, read from the run, starting full (WORLD2_SPEC "Track effects", 2026-11-27)
+	local band = Config.Budget.HazeBand
+	flag(
+		"haze_band_60_250",
+		band ~= nil and band[1] == 60 and band[2] == 250,
+		band and (band[1] .. "-" .. band[2]) or "nil",
+		"60-250"
+	)
+	local mock = { -- track 1 along x at z 0, track 2 along x at z 600
+		Lines = {
+			{ Number = 1, Points = { Vector3.new(0, 0, 0), Vector3.new(1000, 0, 0) } },
+			{ Number = 2, Points = { Vector3.new(0, 0, 600), Vector3.new(1000, 0, 600) } },
+		},
+		Grid = {},
+	}
+	local hb = Plan.HazeBand
+	flag("haze_band_fn", hb ~= nil)
+	if hb then
+		flag("haze_band_too_near", hb(mock, Vector3.new(500, 0, 30), 1) == false)
+		flag(
+			"haze_band_inside",
+			hb(mock, Vector3.new(500, 0, 120), 1) == true and hb(mock, Vector3.new(500, 0, -240), 1) == true
+		)
+		flag("haze_band_too_far", hb(mock, Vector3.new(500, 0, -280), 1) == false)
+		flag("haze_band_other_ground", hb(mock, Vector3.new(500, 0, 400), 1) == false)
+	end
+	local gp = Plan.GroundPoint
+	flag("ground_point_fn", gp ~= nil)
+	if gp then
+		local area = haze.Area
+		local onGround = gp(Vector3.new(10, -15, 10), area, function()
+			return -1
+		end)
+		flag("haze_within_3_of_ground", math.abs(onGround.Y - -1) <= 3, math.floor(onGround.Y * 10) / 10, -1)
+		flag("haze_ground_keeps_xz", onGround.X == 10 and onGround.Z == 10)
+		local high = gp(Vector3.new(0, 40, 0), area, function()
+			return 12
+		end)
+		flag("haze_ground_lifts_and_drops", math.abs(high.Y - 12) <= 3, high.Y, 12)
+		local none = gp(Vector3.new(0, 5, 0), area, function()
+			return nil
+		end)
+		flag("haze_no_ground_keeps_anchor", none.Y == 5)
+	end
+	local pw = Plan.Prewarm
+	flag("prewarm_fn", pw ~= nil)
+	if pw then
+		local want = math.floor(haze.Rate * (haze.Lifetime[1] + haze.Lifetime[2]) / 2 + 0.5)
+		flag("haze_prewarm_one_lifetime", pw(haze) == want, pw(haze), want)
+		local others = 0
+		for name, p in Config.Presets do
+			if name ~= "GroundHaze" and pw(p) ~= 0 then
+				others += 1
+			end
+		end
+		flag("only_haze_prewarms", others == 0, others, 0)
+	end
 	local othersKeep = Plan.Transparency ~= nil
 	for key, track in Config.Tracks do
 		for _, row in track.Smoke or {} do
