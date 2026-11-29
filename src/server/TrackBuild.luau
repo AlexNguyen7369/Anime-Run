@@ -7,7 +7,7 @@ local RunService = game:GetService("RunService")
 
 local TrackBuild = {}
 
-local pending, override = {}, {}
+local pending, override, failed = {}, {}, {}
 
 -- Main.server: `number` is (true) or is no longer (nil) waiting to be built
 function TrackBuild.SetPending(number, on)
@@ -19,7 +19,37 @@ function TrackBuild.IsBuilt(number)
 	if forced ~= nil then
 		return forced
 	end
-	return not pending[number]
+	return not pending[number] and not failed[number]
+end
+
+-- True once `number` failed to build twice (design doc 4.25, owner 2026-11-29): it is never built this session, and a
+-- run held for it ends as a normal finish at the last built track (RaceService).
+function TrackBuild.IsFailed(number)
+	return failed[number] == true
+end
+
+-- Builds track `number` with buildOne(number), retried once on an error (design doc 4.25). A second error is logged and
+-- the track is marked failed (no longer pending, never built). Returns true if it built.
+function TrackBuild.TryBuild(number, buildOne)
+	local err
+	for attempt = 1, 2 do
+		local ok, result = pcall(buildOne, number)
+		if ok then
+			return true
+		end
+		err = result
+		warn(
+			string.format(
+				"[TrackBuild] track %s failed to build (try %d of 2): %s",
+				tostring(number),
+				attempt,
+				tostring(err)
+			)
+		)
+	end
+	failed[number] = true
+	pending[number] = nil
+	return false
 end
 
 -- Test hook: false forces `number` unbuilt, true built, nil clears. Does nothing on a live server.
@@ -52,18 +82,16 @@ function TrackBuild.Order(remaining, playerTracks)
 end
 
 -- Main.server's late-track loop: builds every number of `remaining` (a list, emptied as it goes) one per frame, in Order
--- of playerTracks() (a function returning that list; none: ascending). buildOne(number) builds one. Each build is isolated:
--- a track that fails warns and is released all the same, so a held run never waits on it and later tracks still build.
+-- of playerTracks() (a function returning that list; none: ascending). buildOne(number) builds one. Each build is isolated
+-- (TryBuild): a track that fails twice is marked failed and the later tracks still build.
 function TrackBuild.BuildLate(remaining, buildOne, playerTracks)
 	while #remaining > 0 do
 		local okOrder, order = pcall(TrackBuild.Order, remaining, playerTracks and playerTracks() or {})
 		local number = okOrder and order[1] or remaining[1]
 		table.remove(remaining, table.find(remaining, number))
-		local ok, err = pcall(buildOne, number)
-		if not ok then
-			warn(string.format("[TrackBuild] track %s failed to build: %s", tostring(number), tostring(err)))
+		if TrackBuild.TryBuild(number, buildOne) then
+			TrackBuild.SetPending(number, nil)
 		end
-		TrackBuild.SetPending(number, nil)
 		task.wait()
 	end
 end

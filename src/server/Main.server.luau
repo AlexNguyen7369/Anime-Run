@@ -110,10 +110,25 @@ do
 	end
 	BiomeDressing.Assets.Preload(biomes)
 end
+local trackModels = {} -- the built models; late tracks join it, so TerrainBuilder's final pass reaches them too
 -- Start-up (lifecycle audit LC-06): each step runs isolated (Server/Boot), so one that fails warns and the rest still start:
 -- the saves (PlayerData) and the receipt handler (ShopService) never wait on a track, the plaza or a cosmetic step.
 local track1Start, spawnArea, plate
-local trackModels = {} -- the built models; late tracks join it, so TerrainBuilder's final pass reaches them too
+-- One try at building `entry` with build(entry): a try that fails leaves no half-built model behind for the retry.
+local function buildOne(entry, build)
+	local ok, err = pcall(build, entry)
+	if not ok then
+		if entry.Model then
+			local at = table.find(trackModels, entry.Model)
+			if at then
+				table.remove(trackModels, at)
+			end
+			entry.Model:Destroy()
+			entry.Model = nil
+		end
+		error(err, 0)
+	end
+end
 local function plazaList()
 	return { spawnArea }
 end
@@ -123,10 +138,9 @@ local bootReport = require(script.Parent.Boot).Run({
 		Required = false,
 		Fn = function()
 			for i = 1, math.min(JOIN_TRACKS, #entries) do
-				local ok, err = pcall(buildTrack, entries[i])
-				if not ok then
-					warn(string.format("[BUILD] track %s failed: %s", tostring(entries[i].Number), tostring(err)))
-				end
+				TrackBuild.TryBuild(entries[i].Number, function()
+					buildOne(entries[i], buildTrack)
+				end) -- retried once; a second failure marks it failed (design doc 4.25)
 				task.wait() -- ~98k studs of road: one track per frame keeps Studio under its unyielding-script limit
 			end
 			for _, entry in entries do
@@ -268,7 +282,9 @@ local bootReport = require(script.Parent.Boot).Run({
 				model:SetAttribute("BuiltAt", os.clock())
 			end
 			for i = 1, math.min(JOIN_TRACKS, #entries) do
-				TrackBuild.SetPending(entries[i].Number, nil)
+				if entries[i].Model then -- a failed one stays failed: no run moves onto it (design doc 4.25)
+					TrackBuild.SetPending(entries[i].Number, nil)
+				end
 			end
 		end,
 	},
@@ -391,8 +407,8 @@ for i = JOIN_TRACKS + 1, #entries do
 	table.insert(remaining, entries[i].Number)
 	byNumber[entries[i].Number] = entries[i]
 end
-TrackBuild.BuildLate(remaining, function(number)
-	local entry = byNumber[number]
+local function buildLate(entry)
+	local number = entry.Number
 	buildTrack(entry)
 	local others = table.clone(trackModels)
 	table.insert(trackModels, entry.Model)
@@ -407,4 +423,7 @@ TrackBuild.BuildLate(remaining, function(number)
 		end
 	end
 	entry.Model:SetAttribute("BuiltAt", os.clock())
+end
+TrackBuild.BuildLate(remaining, function(number)
+	buildOne(byNumber[number], buildLate)
 end, playerTracks)

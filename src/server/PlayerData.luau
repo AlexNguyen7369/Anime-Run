@@ -108,6 +108,9 @@ function PlayerData.SetClock(fn)
 end
 
 local leaveHooks = {}
+-- LC-03: the load guard holds only players still here (Leaving drops them); releasing is weak, one release save each.
+local loading = {}
+local releasing = setmetatable({}, { __mode = "k" })
 
 local defaultSession = nil
 local sessionId = nil
@@ -320,8 +323,8 @@ function PlayerData.Load(player, userId)
 		end
 		task.wait(wait)
 	end
-	if updated and not player.Parent then
-		-- Left while the load was in flight: hand the lock back now instead of holding it for LOCK_TIMEOUT.
+	-- Hands this session's lock back now instead of holding it for LOCK_TIMEOUT.
+	local function handBack()
 		pcall(function()
 			dataStore:UpdateAsync(PlayerData.KeyFor(userId), function(current)
 				if type(current) ~= "table" or type(current.Lock) ~= "table" then
@@ -335,9 +338,12 @@ function PlayerData.Load(player, userId)
 				return record
 			end)
 		end)
+	end
+	if updated and not player.Parent then
+		handBack() -- left while the load was in flight
 		return false
 	end
-	if not updated then
+	local function failed()
 		player:SetAttribute("DataFailed", true)
 		-- Studio without API access plays on unsaved; a live player is told and sent back to rejoin.
 		if player.Parent and player:IsA("Player") and not RunService:IsStudio() then
@@ -345,12 +351,21 @@ function PlayerData.Load(player, userId)
 		end
 		return false
 	end
+	if not updated then
+		return failed()
+	end
 	if (tonumber(updated.Version) or 0) > VERSION then
 		-- Written by a newer server: play it, never write it (Save keeps only the lock up to date).
 		player:SetAttribute("DataReadOnly", true)
 		warn("PlayerData: save version " .. tostring(updated.Version) .. " is newer than " .. VERSION .. ", read-only")
 	end
-	apply(WorldSave.View(updated, WorldConfig.Id)) -- World 2 reads its own track progress (design doc 4.47)
+	-- LC-04: a service whose Apply errors fails the load cleanly: DataFailed, never DataLoaded, the lock handed back
+	local okApply, applyErr = pcall(apply, WorldSave.View(updated, WorldConfig.Id)) -- World 2 reads its own track progress (4.47)
+	if not okApply then
+		warn("PlayerData: the load could not be applied: " .. tostring(applyErr))
+		handBack()
+		return failed()
+	end
 	-- Read-only mirror of World 1's BestTrack (top level of the save) for the World 2 gate rule (Server/WorldTravel
 	-- .CanEnter, design doc 4.47); never saved.
 	player:SetAttribute("World1BestTrack", math.max(0, math.floor(tonumber(updated.BestTrack) or 0)))
@@ -750,38 +765,55 @@ function PlayerData.OnLeaving(fn)
 	table.insert(leaveHooks, fn)
 end
 
+-- PlayerAdded's body: the load guard (a player who joined between the connect and the GetPlayers loop loads once),
+-- then the load in its own thread. userId: for fake players (tests).
+function PlayerData.Joining(player, userId)
+	if loading[player] then
+		return
+	end
+	loading[player] = true
+	task.spawn(PlayerData.Load, player, userId)
+end
+
+-- How many players the load guard holds (LC-03: only players still in the server).
+function PlayerData.Tracked()
+	local count = 0
+	for _ in loading do
+		count += 1
+	end
+	return count
+end
+
+-- One release save per player: a shutdown's BindToClose and the PlayerRemoving it causes would otherwise both write.
+-- The leave hooks run here, on a leave and on a shutdown (D-11), each in its own thread: what a hook changes before
+-- it yields is in the save, and a hook that yields (LeaderboardService's SetAsync) never holds the save back, so
+-- the save is queued (counted in `pending`) before anything can yield (D-01). The load guard lets go of the player (LC-03).
+function PlayerData.Leaving(player, userId)
+	if releasing[player] then
+		return
+	end
+	releasing[player] = true
+	loading[player] = nil
+	for _, hook in leaveHooks do
+		task.spawn(function()
+			local ok, err = pcall(hook, player) -- e.g. RunnerService stops the run
+			if not ok then
+				warn("PlayerData leave hook failed: " .. tostring(err))
+			end
+		end)
+	end
+	PlayerData.Save(player, userId, true)
+end
+
 function PlayerData.Start()
-	local loading = {}
-	local function onPlayer(player)
-		if loading[player] then
-			return -- joined between the PlayerAdded connect and the GetPlayers loop
-		end
-		loading[player] = true
-		task.spawn(PlayerData.Load, player)
-	end
-	Players.PlayerAdded:Connect(onPlayer)
+	Players.PlayerAdded:Connect(function(player)
+		PlayerData.Joining(player)
+	end)
 	for _, player in Players:GetPlayers() do
-		onPlayer(player)
+		PlayerData.Joining(player)
 	end
-	-- One release save per player: a shutdown's BindToClose and the PlayerRemoving it causes would otherwise both write.
-	-- The leave hooks run here, on a leave and on a shutdown (D-11), each in its own thread: what a hook changes before
-	-- it yields is in the save, and a hook that yields (LeaderboardService's SetAsync) never holds the save back, so
-	-- the save is queued (counted in `pending`) before anything can yield (D-01).
-	local releasing = setmetatable({}, { __mode = "k" })
 	local function release(player)
-		if releasing[player] then
-			return
-		end
-		releasing[player] = true
-		for _, hook in leaveHooks do
-			task.spawn(function()
-				local ok, err = pcall(hook, player) -- e.g. RunnerService stops the run
-				if not ok then
-					warn("PlayerData leave hook failed: " .. tostring(err))
-				end
-			end)
-		end
-		PlayerData.Save(player, nil, true)
+		PlayerData.Leaving(player)
 	end
 	Players.PlayerRemoving:Connect(release)
 	game:BindToClose(function()

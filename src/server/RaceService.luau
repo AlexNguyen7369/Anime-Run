@@ -693,6 +693,25 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			local resume = holdResume
 			hold(nil)
 			resume()
+		elseif run.Holding and TrackBuild.IsFailed(run.Holding) then
+			-- Design doc 4.25 (owner 2026-11-29): a track that failed to build ends the run held for it as a normal finish at
+			-- the last built track. Every win was paid at its finish; nothing more is paid and the runner never moves on.
+			local number = run.Holding
+			warn(
+				string.format("RaceService: track %s failed to build; the run held for it ends here", tostring(number))
+			)
+			run.Finished = true
+			runEvent({ Kind = "TrackFailed", Track = number })
+			run:Destroy()
+			if isPlayer(player) then
+				task.defer(function()
+					local RunnerService = require(script.Parent.RunnerService)
+					if RunnerService.GetRun(player) == run then
+						RunnerService.SetAutoRace(player, false) -- back on foot at the walk spawn
+					end
+				end)
+			end
+			return
 		end
 		-- The rail: a test or admin that set driver.Index moves the runner there; then exactly cruise x time along it
 		if driver.Index ~= lastIndex then
