@@ -241,3 +241,37 @@ read as an added rim): it stays in the folder as a rejected draft.
 Recommendations after pass 2: **`tidal2`, `gyre2` (alternative closed look: `gyre`), `gyro`.** Decision 5 in the list
 above becomes "bare closed gate (drafted default) or floating thorns (`gyre`)"; decision 7 is unchanged for `gyro`.
 Still not run in Studio.
+
+## Pass 3 (2026-11-29, after the second blind review)
+Picks after review 2: `tidal2` with fixes, `gyro` for Race Start (`launch2` dropped), `gyre2`'s bare closed gate as the
+default with `gyre`'s floating thorns as the owner's alternative. Pass 3 adds `world_portal/tidal3` and
+`boss_gate/gyre3` (same files as before, `*_24fps.mp4`, sheets `motion/*3.json`); `check_sheets.py` passes.
+
+| Pass 3 | Pieces | MeshParts | Triangles | Emitters / particles | Top speed | Reduced top speed |
+|---|---|---|---|---|---|---|
+| World Portal `tidal3` | 24 | 37 | 968 | 5 / 35 | 20 studs/s | 1.9 |
+| Boss Gate `gyre3` | 31 (+4 from existing meshes) | 51 | 688 | 10 / 90 | 0.6 closed, 33 open | 2.0 |
+
+1. **`tidal3`: seven leaves, one solid glow, no leaf over the rift.** Seven leaves instead of nine, set further out
+   (radius 16.4, was 13.6) and in front of the eave, so the doors, pillars and lanterns show between them. Each ridge
+   is one colour (the two-tone stripes are gone). The tide is capped: 8% inward with the iris turn and a 12% shrink;
+   a replay of the sheet over the whole loop, near state included, finds the leaf outline never closer than 0.22
+   studs to the rift's outline. Honest cost: with the tide capped the tightening is smaller at 150 studs than in
+   `tidal2` (the glow pulse and the bright wave carry it), and the two top leaves stand in front of the roof's edge,
+   where the ring's slabs also pass, so the roof corners are busy.
+2. **`gyre3` change: the charge-in is back.** From 0.1 to 1.0 s the twelve thorns and eight stones push out of the
+   doors' seam as a tight upright cluster in front of the seal, growing from nothing and trembling; at 1.2 s the seal
+   breaks and they are blown out to the open ring. Nothing appears from nowhere (`strip_transition.jpg`, fourth and
+   fifth frames).
+3. **`gyre3` closed: motion with no added structure.** The gate's own seal and chains shudder on a soft heartbeat
+   (0.14 studs toward the viewer and a 0.8 degree twist; 0.6 studs/s at the seal's centre, about 2 at the chain
+   ends) and a small ember wisp rises from each horn tip (2 emitters, 8 particles each). Reduced Motion: no shudder, no
+   wisps. Honest result: inside that speed cap the closed gate still reads as almost still in a strip; the wisps are
+   a few red specks above the horns. It is alive in the video, not in a still. Louder closed motion means either a
+   faster shudder or the `gyre` alternative.
+   **Needs the owner's ruling:** the seal and chains are part of the approved closed mesh. Moving them changes no
+   shape, but it is motion on a gate ruled "as it was", and it needs the closed mesh uploaded in two parts (body; seal
+   and chains). Without the ruling, closed stays `gyre2` (bare, seam glow only) plus, if allowed, the wisps.
+
+Recommendations after pass 3: **`tidal3`, `gyre3` (fallback `gyre2`; alternative closed look `gyre`), `gyro`.**
+Still not run in Studio.

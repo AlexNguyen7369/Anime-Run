@@ -389,7 +389,8 @@ def bake(sheet, obs, frames, fps, states=None, event_at=None, t0=0.0, first=1):
 				o = motion.add(o, ((h[0] - 0.5) * jit[0], (h[1] - 0.5) * jit[1], (h[2] - 0.5) * jit[2]))
 				k = em["size"] * (0.6 + 0.8 * h[0]) * motion.smooth(u / 0.12) * (1 - u) ** 0.7
 				if gate:
-					k *= motion.smooth((E(born).get(gate["by"], 0.0) - gate["min"]) / gate.get("soft", 0.1))
+					v = E(born).get(gate["by"], 0.0)  # "min": on above it; "max": on below it
+					k *= motion.smooth((v - gate["min"]) / gate.get("soft", 0.1)) if "min" in gate else motion.smooth((gate["max"] - v) / gate.get("soft", 0.1))
 				spin = motion.qaxis((h[0] - 0.5, h[1] - 0.5, h[2] + 0.1), 5 * u + h[1] * 6)
 				poses.append((motion.add(o, off), spin, (k, k, k), 1.0, 1.0))
 			_track(ob, poses, first)
