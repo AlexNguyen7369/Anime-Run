@@ -425,3 +425,7 @@ Today's value in brackets. Approve, change or drop each:
 - Streaming hook cost ≤ 1.5x plus 1 ms; a far runner posed ≤ 2 times [every frame today]
 - Race route ≤ 1 + n/256 instances per client [8,549]
 - Runner particles ≤ 400 (WORLD2_SPEC:519) [585]; idle duel tick ≤ 16 KB [~935 KB]; theme payload ≤ 64 KB [961 / 185 KB]
+
+## 2026-11-29 full-audit: from the test-suite work
+- The Money stat point (+10% Money per point, pinned as 1.2 at 2 points in the new test) is in no doc. Write the rule, or tell me the right value?
+- Relic Common sell price: RELIC_SPEC.md:60 says 5, the code pays 2 (the 2026-11-20 change to 2 was for characters). Same as SIDE-03 / ECON-09 above; the new literal test `sell_price_literal_Common` stays red until you rule.
