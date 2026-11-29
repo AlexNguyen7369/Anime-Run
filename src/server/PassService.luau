@@ -108,13 +108,36 @@ local function onPlayer(player)
 	end)
 end
 
-function PassService.Start()
-	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, gamepassId, purchased)
-		local pass = purchased and PassService.ById(gamepassId)
-		if pass then
-			player:SetAttribute("Pass_" .. pass.Id, true)
+-- The PromptGamePassPurchaseFinished handler's body. The signal can be relayed by a client, so `purchased` alone never
+-- grants: Roblox is asked (UserOwnsGamePassAsync, in a pcall) and only a true answer sets the pass. A failed lookup is
+-- retried a few times; if none answers, the pass lands at the next join's lookup (Roblox owns it either way).
+PassService.FINISHED_TRIES = 3
+function PassService.PurchaseFinished(player, gamepassId, purchased)
+	if purchased ~= true or typeof(player) ~= "Instance" then
+		return false
+	end
+	local pass = PassService.ById(gamepassId)
+	if not pass or PassService.Owns(player, pass.Id) then
+		return PassService.Owns(player, pass and pass.Id or "")
+	end
+	for try = 1, PassService.FINISHED_TRIES do
+		local ok, owned = pcall(ownerCheck, player, pass.GamepassId)
+		if ok then
+			if owned == true and player.Parent then
+				player:SetAttribute("Pass_" .. pass.Id, true)
+				return true
+			end
+			return false
 		end
-	end)
+		if try < PassService.FINISHED_TRIES then
+			task.wait(2)
+		end
+	end
+	return false
+end
+
+function PassService.Start()
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(PassService.PurchaseFinished)
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayer, player)
