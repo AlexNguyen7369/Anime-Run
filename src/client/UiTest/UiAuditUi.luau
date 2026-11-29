@@ -29,7 +29,6 @@ local Spec = require(script.Parent.UiSpec)
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudFormat = require(Shared:WaitForChild("HudFormat"))
 local QuestConfig = require(Shared:WaitForChild("QuestConfig"))
-local CharacterCatalog = require(Shared:WaitForChild("CharacterCatalog"))
 
 local Audit = {}
 
@@ -372,31 +371,48 @@ function Audit.Build(h)
 	end
 
 	---------------------------------------------------------------------------------------------------------------
-	-- U08: the once-a-second auto-open calls showDaily (PanelSwitch.Toggle("Daily")) over any open panel. Seam needed:
-	-- BoostDailyUi keeps the day it last auto-opened in the DailyBoosts ScreenGui attribute AutoShownDay (a number, -1
-	-- before the first auto-open) and reads it back each tick, so a test can re-arm today's auto-open.
+	-- U08: the once-a-second auto-open (BoostDailyUi) calls showDaily -> PanelSwitch.Toggle("Daily") whenever today is
+	-- unclaimed and it has not auto-opened today, whatever panel is open. Its "already shown today" flag is a script
+	-- local, so the test re-arms it the way a new UTC day does: with Shop open and DailyLast = yesterday (local, never
+	-- replicated), BoostDailyUi is restarted (its old ScreenGui destroyed first, so its loops end), and its first tick
+	-- sees an unclaimed day it has not shown. NeedsStarter must be off (a new player's popup is held until the first run).
 	function scenarios.ui_daily_auto_open_waits_for_panel(res)
 		h.waitGuis()
-		local gui = playerGui:FindFirstChild("DailyBoosts")
-		local backdrop = h.find(DAILY.Panel)
-		local seam = gui and gui:GetAttribute("AutoShownDay")
+		local scripts = player:FindFirstChildOfClass("PlayerScripts")
+		local daily = scripts and scripts:FindFirstChild("BoostDailyUi", true)
 		h.check(
 			res,
-			"seam_daily_auto_shown_day_attribute",
-			typeof(seam),
-			"number (DailyBoosts attribute AutoShownDay)",
-			type(seam) == "number"
+			"boost_daily_ui_script_present",
+			daily and daily.ClassName or "missing",
+			"LocalScript",
+			daily ~= nil and daily:IsA("LocalScript")
 		)
-		if not (gui and backdrop) then
+		local picked = player:GetAttribute("NeedsStarter") ~= true
+		h.check(res, "starter_picked", picked, true, picked)
+		if not (daily and daily:IsA("LocalScript") and picked) then
 			return
 		end
 		closeDaily()
 		local restorePanels = h.setPanels({ "ShopUi/Backdrop" })
 		h.check(res, "shop_open_before", switch.IsOpen("Shop"), true, switch.IsOpen("Shop"))
 		local restoreAttrs = setAttrs({ DailyLast = today() - 1 })
-		gui:SetAttribute("AutoShownDay", -1)
+		-- Restart: a fresh BoostDailyUi with today's auto-open armed, as after a day rollover
+		local old = playerGui:FindFirstChild("DailyBoosts")
+		daily.Enabled = false
+		if old then
+			old:Destroy()
+		end
+		daily.Enabled = true
+		local gui = playerGui:WaitForChild("DailyBoosts", 5)
+		local backdrop = gui and gui:WaitForChild("ModalBackdrop", 5)
+		h.check(res, "daily_ui_restarted", backdrop ~= nil, true, backdrop ~= nil)
+		if not backdrop then
+			restoreAttrs()
+			restorePanels()
+			return
+		end
 		local dailyShown, shopClosed = false, false
-		local deadline = os.clock() + 2.5
+		local deadline = os.clock() + 3 -- the loop checks once a second
 		while os.clock() < deadline do
 			dailyShown = dailyShown or backdrop.Visible
 			shopClosed = shopClosed or not switch.IsOpen("Shop")
@@ -404,10 +420,9 @@ function Audit.Build(h)
 		end
 		h.check(res, "auto_open_keeps_shop_open", shopClosed, false, not shopClosed)
 		h.check(res, "auto_open_not_over_panel", dailyShown, false, not dailyShown)
-		gui:SetAttribute("AutoShownDay", today()) -- no second auto-open later in the run
-		closeDaily()
 		restoreAttrs()
 		restorePanels()
+		closeDaily()
 	end
 
 	---------------------------------------------------------------------------------------------------------------
@@ -438,6 +453,14 @@ function Audit.Build(h)
 		h.check(res, "quest_row_present", row ~= nil, true, row ~= nil)
 		local restoreFull = setQuest(weekly, quest.Target)
 		task.wait(0.5)
+		local reached = decode(weekly and "QuestWeeklyProgress" or "QuestDailyProgress")[quest.Id]
+		h.check(
+			res,
+			"fixture_quest_progress_at_target",
+			("%s / %s"):format(tostring(reached), tostring(quest.Target)),
+			("%d / %d"):format(quest.Target, quest.Target),
+			reached == quest.Target
+		)
 		row = content and content:FindFirstChild(quest.Id)
 		local claim = row and row:FindFirstChild("Claim")
 		local progress = row and row:FindFirstChild("Progress")
@@ -497,39 +520,54 @@ function Audit.Build(h)
 
 	---------------------------------------------------------------------------------------------------------------
 	-- U15: BackpackUi redraws the Characters grid on GachaData ChildAdded / ChildRemoved only, not on an entry's Copies.
-	-- Judged against a fresh draw of the same Copies, so it holds whatever the badge's wording is.
+	-- Judged against a fresh draw of the same Copies, so it holds whatever the badge's wording is. index_states (a
+	-- client setup; restore:index_states gives the GachaData back) grants every catalog character but the rarest, so
+	-- the save owns cards off the Team; the card is picked from the drawn grid.
 	function scenarios.ui_backpack_copies_badge(res)
 		h.waitGuis()
+		local granted = h.requestSetup("index_states")
+		h.check(res, "setup_index_states", granted == true, true, granted == true)
 		local data = player:FindFirstChild("GachaData")
 		local team = string.split(player:GetAttribute("Team") or "", ",")
-		local entry = nil
-		for _, child in data and data:GetChildren() or {} do
-			if not table.find(team, child.Name) and CharacterCatalog.Get(child.Name) then
-				entry = child
-				break
+		local grid = h.find(Spec.Backpack.Items)
+		local function reopen()
+			h.setPanels({})
+			return h.setPanels({ Spec.Backpack.Panel })
+		end
+		local restorePanels = reopen()
+		h.frames(3)
+		local entry, cards = nil, 0
+		for _, card in grid and grid:GetChildren() or {} do
+			if card:IsA("GuiButton") then
+				cards += 1
+				local owned = data and data:FindFirstChild(card.Name)
+				if not entry and owned and not table.find(team, card.Name) and card:FindFirstChild("Badge") then
+					entry = owned
+				end
 			end
 		end
-		h.check(res, "owned_character_off_team", entry and entry.Name, "an owned character off the Team", entry ~= nil)
+		h.check(
+			res,
+			"card_present",
+			entry and entry.Name or ("none of %d cards is an owned character off the Team"):format(cards),
+			"a Characters card of an owned character off the Team",
+			entry ~= nil
+		)
 		if not entry then
+			restorePanels()
 			return
 		end
 		local original = entry:GetAttribute("Copies")
 		local base = math.max(1, original or 0)
-		local grid = h.find(Spec.Backpack.Items)
 		local function badge()
 			local card = grid and grid:FindFirstChild(entry.Name)
 			local label = card and card:FindFirstChild("Badge")
 			return label and label.Text or "missing"
 		end
-		local function reopen()
-			h.setPanels({})
-			return h.setPanels({ Spec.Backpack.Panel })
-		end
 		entry:SetAttribute("Copies", base)
-		local restorePanels = reopen()
+		reopen()
 		h.frames(3)
 		local first = badge()
-		h.check(res, "backpack_characters_tab_shows_card", first, "a card for " .. entry.Name, first ~= "missing")
 		entry:SetAttribute("Copies", base + 1)
 		task.wait(0.5)
 		local live = badge()
@@ -540,6 +578,10 @@ function Audit.Build(h)
 		h.check(res, "open_grid_badge_follows_copies", live, fresh, live == fresh)
 		entry:SetAttribute("Copies", original)
 		restorePanels()
+		local rf = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
+		if rf then
+			pcall(rf.InvokeServer, rf, "restore:index_states")
+		end
 	end
 
 	---------------------------------------------------------------------------------------------------------------
