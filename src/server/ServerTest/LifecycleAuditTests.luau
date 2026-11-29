@@ -154,31 +154,126 @@ function Tests.make(helpers)
 		return r
 	end
 
-	-- LC-05: a throw building one late track stops the loop; that track and every later one stay pending forever.
+	-- LC-05: a throw building one late track stops the loop; that track and every later one stay pending forever. Owner ruling
+	-- (design doc 4.25, 2026-11-29): a failed build is retried once; a second failure is logged and marks the track failed (never
+	-- built); later tracks still build; a run held for it ends as a normal finish at the last built track (nothing extra paid,
+	-- the player on foot) and no run ever moves onto it.
 	function out.late_track_error_releases_hold()
 		local r, flag = H.report("late_track_error_releases_hold")
 		local TrackBuild = require(Server.TrackBuild)
-		local api = type(TrackBuild.BuildLate) == "function"
+		local api = type(TrackBuild.BuildLate) == "function" and type(TrackBuild.IsFailed) == "function"
 		flag("build_late_api_exists", api == true)
 		if not api then
 			return r
 		end
 		local BAD, GOOD = 906, 907 -- numbers no real route uses
+		-- The error log: LogService in Studio (offline the mock has no MessageOut, so that check runs in Studio only)
+		local logService = game:GetService("LogService")
+		local okSignal, messageOut = pcall(function()
+			return logService.MessageOut
+		end)
+		local logged, logConn = false, nil
+		if okSignal and messageOut and typeof(messageOut) == "RBXScriptSignal" then
+			logConn = messageOut:Connect(function(message)
+				if string.find(tostring(message), tostring(BAD), 1, true) then
+					logged = true
+				end
+			end)
+		end
 		local ok, err = pcall(function()
 			TrackBuild.SetPending(BAD, true)
 			TrackBuild.SetPending(GOOD, true)
-			local built = {}
+			local built, attempts = {}, 0
 			local okRun, runErr = pcall(TrackBuild.BuildLate, { BAD, GOOD }, function(number)
 				if number == BAD then
+					attempts += 1
 					error("test: track " .. BAD .. " fails to build")
 				end
 				built[number] = true
 			end)
 			flag("build_late_returns", okRun == true, okRun and 1 or tostring(runErr))
+			flag("build_late_failed_track_retried_once", attempts == 2, attempts, 2)
+			flag(
+				"build_late_failed_track_never_built",
+				TrackBuild.IsBuilt(BAD) == false,
+				TrackBuild.IsBuilt(BAD),
+				false
+			)
+			flag("build_late_failed_track_marked", TrackBuild.IsFailed(BAD) == true, TrackBuild.IsFailed(BAD), true)
 			flag("build_late_later_track_built", built[GOOD] == true)
 			flag("build_late_later_track_released", TrackBuild.IsBuilt(GOOD) == true, TrackBuild.IsBuilt(GOOD), true)
-			flag("build_late_failed_track_released", TrackBuild.IsBuilt(BAD) == true, TrackBuild.IsBuilt(BAD), true)
+			if logConn then
+				waitFor(1, function()
+					return logged
+				end)
+				flag("build_late_error_logged", logged == true)
+			end
+
+			-- A run held for the failed track (Studio: the run steps on PreSimulation, which the offline mock never fires)
+			if type(helpers.newFakeCharacter) ~= "function" then
+				return
+			end
+			local race = require(Server.RaceService)
+			local Money = require(Server.MoneyService)
+			local PlayerData = require(Server.PlayerData)
+			local gacha = require(Server.GachaService)
+			local factory = require(Shared.RunnerFactory)
+			local catalog = require(Shared.CharacterCatalog)
+			local live = race.GetRoute()
+			local routeOk = type(live) == "table" and type(live.Tracks) == "table" and #live.Tracks >= 1
+			flag("held_fixture_live_route", routeOk)
+			if not routeOk then
+				return
+			end
+			local route = table.clone(live)
+			route.Tracks = table.clone(live.Tracks)
+			route.Tracks[1] = table.clone(live.Tracks[1])
+			route.Tracks[1].Number = BAD -- the run's first track is the one that failed
+			local cleanup = {}
+			UID += 1
+			local p = H.player(cleanup, UID)
+			Money.Setup(p)
+			PlayerData.Setup(p)
+			gacha.Setup(p)
+			local runner = factory.build(catalog.STARTER_ID)
+			runner.Name = "ServerTestLifecycleFailedTrack"
+			runner.Parent = Workspace
+			table.insert(cleanup, runner)
+			local money0 = Money.Setup(p).Value
+			local events = {}
+			local okNew, run = pcall(race.NewRun, runner, route, p, {
+				Loop = true,
+				Npc = true,
+				OnRunEvent = function(ev)
+					table.insert(events, ev)
+				end,
+			})
+			flag("held_fixture_run", okNew == true and type(run) == "table", okNew and 1 or tostring(run))
+			if not (okNew and type(run) == "table") then
+				cleanupAll(cleanup)
+				return
+			end
+			local start = runner:GetPivot().Position
+			local ended = waitFor(2, function()
+				return run.Finished == true
+			end)
+			flag("held_run_ends_as_finish", ended)
+			local told = false
+			for _, ev in events do
+				told = told or (ev.Kind == "TrackFailed" and ev.Track == BAD)
+			end
+			flag("held_run_owner_told", told)
+			flag("held_run_nothing_paid", Money.Setup(p).Value == money0, Money.Setup(p).Value, money0)
+			flag("held_run_hold_released", runner:GetAttribute("RunHold") == nil, runner:GetAttribute("RunHold"), "nil")
+			task.wait(0.3)
+			local moved = (runner:GetPivot().Position - start).Magnitude
+			flag("held_run_never_moves_on", moved < 1, moved, "< 1")
+			pcall(run.Destroy, run)
+			cleanupAll(cleanup)
 		end)
+		if logConn then
+			logConn:Disconnect()
+		end
 		TrackBuild.SetPending(BAD, nil)
 		TrackBuild.SetPending(GOOD, nil)
 		flag("late_track_error_no_error", ok, ok and 1 or tostring(err))
