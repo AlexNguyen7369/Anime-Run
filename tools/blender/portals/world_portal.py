@@ -283,7 +283,24 @@ def tidal2():
 	}
 
 
-RENDITIONS = {"iris": (iris, "hero"), "stream": (stream, "hero"), "crown": (crown, "wide"), "tidal": (tidal, "wide"), "tidal2": (tidal2, "wide")}
+def tidal3():
+	"""Pass 3 (review 2026-11-29): seven leaves, not nine, set further out and in front of the eave so the doors, pillars
+	and lanterns show between them; each ridge one solid glow; the tide capped (8% inward, with the iris turn and a
+	12% shrink doing the rest) so no leaf ever crosses the rift's outline."""
+	out = tidal2()
+	out.update(rendition="tidal3", title="Tidal Crown, pass 3")
+	fresh = leaves(7, 16.4, -7.8)
+	for p in fresh:
+		p["mesh"]["size"] = (5.8, 1.6, 8.0)
+		p["mesh"]["add"][0].update(size=(4.4, 2.2, 6.1), mats=["fxv1"])
+		p["tilt_gains"][0]["deg"] = 50
+		p["glow"] = 1.0
+		p["gains"]["tide"] = {"radius": -0.08, "scale": -0.12, "glow": 0.9}
+	out["pieces"] = fresh + [p for p in out["pieces"] if not p["name"].startswith("Leaf")]
+	return out
+
+
+RENDITIONS = {"iris": (iris, "hero"), "stream": (stream, "hero"), "crown": (crown, "wide"), "tidal": (tidal, "wide"), "tidal2": (tidal2, "wide"), "tidal3": (tidal3, "wide")}
 
 
 def near_clip(t):

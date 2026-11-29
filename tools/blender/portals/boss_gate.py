@@ -75,14 +75,55 @@ def _chain(m, size, rng, mats, a=(0, 0, 0), b=(0, 0, -3)):
 stage.KINDS.update({"boss_leaf": _leaf, "boss_fire": _fire, "chain": _chain})
 
 
-def static(col):
+SEAL_AT = (0.0, -4.0, C)
+
+
+def _closed_split():
+	"""The approved closed gate cut in two by what built it: (body, seal and chains). draft_boss_gate builds the chains
+	with chain() and the seal last, so the faces are found by their place in the build, not by guessing at geometry."""
+	spans, real = [], db.chain
+
+	def rec(m, *a, **k):
+		n0 = len(m.f)
+		real(m, *a, **k)
+		spans.append((n0, len(m.f)))
+
+	db.chain = rec
+	try:
+		m = db.gate(True, Matrix.Identity(4), 1.0, "BossGateClosed")
+	finally:
+		db.chain = real
+	last = spans[-1][1]
+	moving = {i for a, b in spans for i in range(a, b)} | set(range(last, len(m.f)))
+	body, seal = bp.M("BossGateClosedBody"), bp.M("seal")
+	for i, (f, fm) in enumerate(zip(m.f, m.fm)):
+		(seal if i in moving else body).face([m.v[j] for j in f], m.mats[fm])
+	return body, seal
+
+
+def _seal(m, size, rng, mats):
+	"""The closed gate's seal and chains, the seal's middle at the origin."""
+	k = _closed_split()[1]
+	for f, fm in zip(k.f, k.fm):
+		m.face([k.v[i] - Vector(SEAL_AT) for i in f], k.mats[fm])
+
+
+stage.KINDS["boss_seal"] = _seal
+
+
+def static_split(col):
+	"""As static, but the closed body stands without its seal and chains: they are a piece of the sheet (gyre3)."""
+	return static(col, split=True)
+
+
+def static(col, split=False):
 	"""Both bodies stand in the scene; post() keys which one shows, and the fire's light, from the event curves."""
 	bp.PAL.update(db.PAL)
 	bp.GLOW.update(db.GLOW)
 	for n, (c, k) in FX.items():
 		stage.fx_mat(n, c, k, base="#3A1512")
 	I = Matrix.Identity(4)
-	closed = db.gate(True, I, 1.0, "BossGateClosed").build(col)
+	closed = (_closed_split()[0] if split else db.gate(True, I, 1.0, "BossGateClosed")).build(col)
 	opened = _without(lambda: db.gate(False, I, 1.0, "BossGateOpenBody"), "leaf", "fire").build(col)
 	lights = [stage.light(col, (0, y, C - 2), "#FF6A22", en, "BossLight") for y, en in ((-8, 4200), (8, 1500))]
 	stage.figure(col, (-13.4, -15.5, 0))
@@ -320,7 +361,39 @@ def gyre2():
 	return out
 
 
-RENDITIONS = {"halo": halo, "gyre": gyre, "gyre2": gyre2}
+def gyre3():
+	"""Pass 3 (review 2026-11-29). Closed: no added structure; the gate's own seal and chains shudder on the heartbeat
+	(cut out of the approved closed mesh: the owner's ruling on "as it was" and a split upload are needed), and a small
+	ember wisp rises from each horn tip. The change: for the first second the thorns and stones push out of the doors'
+	seam in a tight upright cluster, growing and trembling, and are then blown out to the open ring. Reduced Motion: no
+	shudder, no wisps, no emerging (the thorns grow on the way out), open rings 2 studs a second at most."""
+	pieces = gyre_pieces() + shrapnel()
+	for p in pieces:
+		to, thorn = p["blend"]["to"], p["name"].startswith("Thorn")
+		p["blend"]["from"] = {
+			"centre": (0, -7.2 if thorn else -6.4, C), "axis": (0, -1, 0), "ref": (0, 0, 1), "radius": 1.2, "ecc": 0.7, "phase": to["phase"], "scale": 0.0001, "glow": 1.3, "face": "out",
+			"gains": {"emerge": {"scale": 5200 if thorn else 7000, "radius": 3.6 if thorn else 5.5}, "tremble": {"angle": 0.012}, "charge": {"glow": 0.8}},
+		}
+	live = {"by": "open", "min": 0.5, "soft": 0.2}
+	shut = {"by": "swap", "max": 0.5, "soft": 0.2}
+	trails = [{"name": f"ThornEmbers{k}", "at": f"Thorn{k:02d}", "dir": (0, 0, 1), "spread": 40, "speed": 1.6, "lifetime": 0.8, "rate": 5, "size": 0.34, "mat": "fxe2", "gate": live, "texture": "ember square", "reduced": "off"} for k in (1, 4, 7, 10)]
+	wisps = [{"name": f"HornWisp{n}", "at": (x, -0.4, 34.9), "dir": (0, 0, 1), "spread": 22, "speed": 2.0, "lifetime": 2.0, "rate": 4, "size": 0.55, "mat": "fxe2", "gate": shut, "texture": "ember square, dull red", "reduced": "off", "note": "only while closed"} for n, x in (("L", -12.5), ("R", 12.5))]
+	seal = {
+		"name": "SealChains", "mesh": {"kind": "boss_seal", "size": (26.5, 12.0, 17.0), "mats": []}, "from_mesh": "BossGateClosed", "path": "fixed", "centre": SEAL_AT, "axis": (0, -1, 0),
+		"tilt_gains": [{"by": "thud", "axis": (0, 1, 0), "deg": 0.8}, {"by": "tremble", "axis": (0, 1, 0), "deg": 1.6}],
+		"gains": {"thud": {"axial": 0.14}, "charge": {"axial": 0.45}, "swap": {"scale": -1}},
+	}
+	out = sheet("gyre3", "Thorn Gyre, pass 3 (shuddering seal, thorns emerge from the seam)", pieces + [seal], trails + wisps)
+	out["events"] = {"open": {**EVENT, "curves": {**EVENT["curves"], "emerge": {"shape": "ramp", "t0": 0.1, "t1": 1.0}}}}
+	# the seal's own, softer heartbeat (0.4 s in, not 0.1): its chain ends stay near 2 studs a second
+	out["fields"] = {**FIELDS, "thud": {"shape": "beat", "period": 4, "width": 0.1, "hits": [[0.08, 1.0], [0.3, 0.6]]}}
+	out["reduced"]["slow"] = 16.0
+	out["reduced"]["zero"] = out["reduced"]["zero"] + ["emerge"]
+	return out
+
+
+RENDITIONS = {"halo": halo, "gyre": gyre, "gyre2": gyre2, "gyre3": gyre3}
+STATICS = {"gyre3": static_split}
 CLIPS = {  # tag -> (event_at, frames, loop)
 	"closed": (None, 96, True),
 	"open": ({"open": -100.0}, 96, True),
@@ -331,8 +404,8 @@ CLIPS = {  # tag -> (event_at, frames, loop)
 def main():
 	keys, flags = stage.args()
 	if "sheets" in flags:
-		for make in RENDITIONS.values():
-			stage.sheet_only(make(), static)
+		for key, make in RENDITIONS.items():
+			stage.sheet_only(make(), STATICS.get(key, static))
 		return
 	if "static" in flags:
 		stage.static_still(PORTAL, "closed", static, VIEWS["hero"])
@@ -344,9 +417,9 @@ def main():
 		for tag in only or list(CLIPS):
 			at, frames, loop = CLIPS[tag]
 			if "smooth" in flags:  # the same clip at 24 frames a second, mp4 only
-				stage.produce(PORTAL, key, RENDITIONS[key](), static, VIEWS, frames=frames * 2, fps=24, event_at=at, tag=f"_{tag}_24fps", loop=loop, video_only=True)
+				stage.produce(PORTAL, key, RENDITIONS[key](), STATICS.get(key, static), VIEWS, frames=frames * 2, fps=24, event_at=at, tag=f"_{tag}_24fps", loop=loop, video_only=True)
 				continue
-			stage.produce(PORTAL, key, RENDITIONS[key](), static, VIEWS, frames=frames, preview="preview" in flags, event_at=at, tag="_" + tag, loop=loop, write=tag == "open", n_strip=8 if loop else 12, strip_span=0.5 if tag == "open" else 1.0)
+			stage.produce(PORTAL, key, RENDITIONS[key](), STATICS.get(key, static), VIEWS, frames=frames, preview="preview" in flags, event_at=at, tag="_" + tag, loop=loop, write=tag == "open", n_strip=8 if loop else 12, strip_span=0.5 if tag == "open" else 1.0)
 
 
 if __name__ == "__main__":
