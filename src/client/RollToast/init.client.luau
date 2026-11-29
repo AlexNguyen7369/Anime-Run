@@ -1205,9 +1205,7 @@ local function play(roll)
 		resetBody(b, roll)
 		b.Reel:SetAttribute("ReelIds", table.concat(reelIds, ","))
 	end
-	-- An emphasized roll opens the screen-centre view only when no panel is open: over an open page it plays in the
-	-- compact view, which hides under panels (design doc 4.20), so the view never covers a page or takes its taps.
-	if roll.Emphasized and not isEnlarged() and not PanelSwitch.AnyOpen() then
+	if roll.Emphasized and not isEnlarged() then
 		setShown(reelIds[1]) -- the view opens on a figure, not the last roll's or "?"
 		openEnlarged(true)
 		-- The card settles first, so the cycle plays in a fixed spot (Duration already counts this SWITCH).
