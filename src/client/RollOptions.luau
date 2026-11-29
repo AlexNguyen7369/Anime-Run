@@ -14,6 +14,7 @@ local remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local DojoHandscroll = require(script.Parent:WaitForChild("DojoHandscroll"))
+local PopupFocus = require(script.Parent:WaitForChild("PopupFocus"))
 
 local D = AnimeSkin.Dojo
 local C = D.Colors
@@ -23,6 +24,8 @@ local U = AnimeSkin.Units
 local ROW_H, LINE_H, ROUNDING_H, PREFIX_W, INPUT_W, TOGGLE_W = 40, 34, 40, 90, 260, 180
 
 local RollOptions = {}
+local focus = PopupFocus.new("RollOptionsFocus") -- a gamepad's selection sits in the shown popup
+local firstFocus = {} -- popup -> the button a gamepad's selection starts on
 
 local function make(class, name, parent, props)
 	local object = Instance.new(class)
@@ -67,6 +70,11 @@ local function popup(name, title, size, maxSize)
 	close.Activated:Connect(function()
 		RollOptions.Shut(frame)
 	end)
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not RollOptions.IsOpen() then
+			focus.Release()
+		end
+	end)
 	return frame, g
 end
 
@@ -98,6 +106,19 @@ local function show(frame)
 	end
 	frame.Visible = true
 	DojoHandscroll.Open(frame) -- design doc 4.46: unrolls from its centre, every control live as it shows
+	focus.Take(frame, firstFocus[frame])
+end
+
+-- Back (gamepad B, Escape) on the panel it was opened from (Settings): the popup closes first. True when one was open.
+function RollOptions.Back()
+	local any = false
+	for _, child in root:GetChildren() do
+		if child:IsA("GuiObject") and child.Visible then
+			RollOptions.Shut(child)
+			any = true
+		end
+	end
+	return any
 end
 
 -- Auto Sell ------------------------------------------------------------------------------------------------------
@@ -120,6 +141,7 @@ local sellNote = label("Note", sell, {
 	TextYAlignment = Enum.TextYAlignment.Top,
 })
 local sellSave = button("Save", sell, "SAVE")
+firstFocus[sell] = sellToggle
 local noteColor = C.InkSoft
 local wantOn = false
 
@@ -193,6 +215,7 @@ local luckLine = label("Luck", details, { Text = "", TextXAlignment = Enum.TextX
 local normalTab = button("Normal", details, "NORMAL ROLL")
 local turboTab = button("Turbo", details, "TURBO ROLL")
 local lit = dg.Tabs({ normalTab, turboTab }) -- paper tabs; the shown one a red brush pill
+firstFocus[details] = normalTab
 local oddsList = make("ScrollingFrame", "List", details, {
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,

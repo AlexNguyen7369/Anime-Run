@@ -859,7 +859,7 @@ local function refreshToast()
 		and player:GetAttribute("BossEvent") ~= true
 	local hud = playerGui:FindFirstChild("RacerHud")
 	if hud and not isEnlarged() then
-		hud.Enabled = true
+		hud.Enabled = not PanelSwitch.IsOpen("Upgrades") -- the full-screen tree hides the HUD (RacerUiController)
 		if not playing then
 			showcase.Enabled = false
 		end
@@ -1036,7 +1036,7 @@ local function closeEnlarged()
 	blur.Enabled = false
 	local hud = playerGui:FindFirstChild("RacerHud")
 	if hud then
-		hud.Enabled = true
+		hud.Enabled = not PanelSwitch.IsOpen("Upgrades")
 	end
 	-- The reverse: shrink back towards the compact card's place, then hide
 	local to = Vector2.new(card.AbsolutePosition.X + card.AbsoluteSize.X / 2, A.COMPACT_TOP + toast.AbsoluteSize.Y / 2)
@@ -1205,7 +1205,9 @@ local function play(roll)
 		resetBody(b, roll)
 		b.Reel:SetAttribute("ReelIds", table.concat(reelIds, ","))
 	end
-	if roll.Emphasized and not isEnlarged() then
+	-- An emphasized roll opens the screen-centre view only when no panel is open: over an open page it plays in the
+	-- compact view, which hides under panels (design doc 4.20), so the view never covers a page or takes its taps.
+	if roll.Emphasized and not isEnlarged() and not PanelSwitch.AnyOpen() then
 		setShown(reelIds[1]) -- the view opens on a figure, not the last roll's or "?"
 		openEnlarged(true)
 		-- The card settles first, so the cycle plays in a fixed spot (Duration already counts this SWITCH).

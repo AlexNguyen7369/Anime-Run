@@ -138,27 +138,61 @@ function UiMotion.Shine(gui, duration)
 end
 
 -- Loops `instance` between its current properties and `goal` (reversing), one way in `period` seconds.
--- Returns a stop function that puts the starting values back. While reduced nothing loops.
+-- Returns a stop function that puts the starting values back. While reduced nothing loops: the loop follows the setting
+-- as it changes (a pulse made before REDUCED EFFECTS turned on stops and lands on its starting values, design doc 4.20).
 function UiMotion.Pulse(instance, goal, period)
 	local start = {}
 	for property in goal do
 		start[property] = instance[property]
 	end
-	if UiMotion.Reduced() then
-		return function() end
-	end
-	local tween = TweenService:Create(
-		instance,
-		TweenInfo.new(period or 0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		goal
-	)
-	tween:Play()
-	return function()
-		tween:Cancel()
-		for property, value in start do
-			instance[property] = value
+	local tween, stopped, connections = nil, false, {}
+	local function sync()
+		if stopped then
+			return
+		end
+		if UiMotion.Reduced() then
+			if tween then
+				tween:Cancel()
+				tween = nil
+				for property, value in start do
+					instance[property] = value
+				end
+			end
+		elseif not tween then
+			tween = TweenService:Create(
+				instance,
+				TweenInfo.new(period or 0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+				goal
+			)
+			tween:Play()
 		end
 	end
+	local function stop()
+		if stopped then
+			return
+		end
+		stopped = true
+		for _, connection in connections do
+			connection:Disconnect()
+		end
+		if tween then
+			tween:Cancel()
+			tween = nil
+			for property, value in start do
+				instance[property] = value
+			end
+		end
+	end
+	local player = Players.LocalPlayer
+	if player then
+		table.insert(connections, player:GetAttributeChangedSignal("ReduceEffects"):Connect(sync))
+	end
+	pcall(function()
+		table.insert(connections, GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(sync))
+	end)
+	table.insert(connections, instance.Destroying:Connect(stop))
+	sync()
+	return stop
 end
 
 -- Shakes the gui sideways by up to `px` for `duration` seconds, then puts it back. A shake over a running one takes
