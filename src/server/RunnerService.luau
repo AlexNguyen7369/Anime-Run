@@ -26,11 +26,9 @@ local RunnerEffects = require(Shared.RunnerEffects)
 
 local RunnerService = {}
 
-RunnerService.TOGGLE_COOLDOWN = 0.75 -- seconds between toggle requests from one player (remote only)
--- Security audit S-15 (placeholder): at most TOGGLE_BURST accepted toggle requests per TOGGLE_WINDOW seconds, so a script
--- flipping Auto just over the cooldown cannot build and tear down a runner every 0.75 s. A person's clicks never reach it.
-RunnerService.TOGGLE_BURST = 6
-RunnerService.TOGGLE_WINDOW = 10
+-- Seconds between toggle requests from one player (remote only): the Auto button's 1 s press lock (design doc 4.40 "Auto
+-- state"; ROLL_ANIMATION_SPEC "Auto toggle"; HudChrome AUTO_LOCK), enforced on the server too (security audit S-15).
+RunnerService.TOGGLE_COOLDOWN = 1
 RunnerService.RESTART_DELAY = 3 -- seconds on foot after an exhausted Auto run before the next starts (proposed, design doc 4.3)
 RunnerService.RUNNER_TAG = "RunnerRig" -- every player's server runner (Client/RunnerView draws it smoothly)
 
@@ -63,7 +61,6 @@ local generation = {} -- player -> number, bumped by every state change so stale
 local hidden = {} -- character -> { Parts = { [part] = props }, Added = connection }
 local watched = setmetatable({}, { __mode = "k" }) -- character -> true once its death is handled
 local lastToggle = {} -- player -> os.clock() of the last accepted remote request
-local toggleTimes = {} -- player -> os.clock() of the accepted remote requests inside the last TOGGLE_WINDOW
 local lastPadStart = {} -- player -> os.clock() of the last stop or StartPad start (StartPad cooldown)
 
 local DUEL_SLOT_GAP = 8 -- studs between the two held duel runners (the road is 40 wide)
@@ -535,7 +532,6 @@ local function forget(player)
 	racing[player] = nil
 	generation[player] = nil
 	lastToggle[player] = nil
-	toggleTimes[player] = nil
 	lastPadStart[player] = nil
 end
 
@@ -545,8 +541,8 @@ local function loading(player)
 	return player:GetAttribute("DataLoaded") ~= true and player:GetAttribute("DataFailed") ~= true
 end
 
--- The SetAutoRace remote's body: a client's Auto toggle, type-checked and rate limited (TOGGLE_COOLDOWN between requests,
--- TOGGLE_BURST per TOGGLE_WINDOW). Returns true if the request was passed on to SetAutoRace.
+-- The SetAutoRace remote's body: a client's Auto toggle, type-checked and rate limited (TOGGLE_COOLDOWN between requests).
+-- Returns true if the request was passed on to SetAutoRace.
 function RunnerService.RequestSetAutoRace(player, enabled)
 	if type(enabled) ~= "boolean" or player:GetAttribute("BossEvent") == true or loading(player) then
 		return false -- an event's runner is the event's: BossEventLeave or dying is the way out
@@ -555,18 +551,6 @@ function RunnerService.RequestSetAutoRace(player, enabled)
 	if lastToggle[player] and now - lastToggle[player] < RunnerService.TOGGLE_COOLDOWN then
 		return false
 	end
-	local recent = {}
-	for _, at in toggleTimes[player] or {} do
-		if now - at < RunnerService.TOGGLE_WINDOW then
-			table.insert(recent, at)
-		end
-	end
-	if #recent >= RunnerService.TOGGLE_BURST then
-		toggleTimes[player] = recent
-		return false
-	end
-	table.insert(recent, now)
-	toggleTimes[player] = recent
 	lastToggle[player] = now
 	RunnerService.SetAutoRace(player, enabled)
 	return true

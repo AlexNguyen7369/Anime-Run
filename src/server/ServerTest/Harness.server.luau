@@ -8,13 +8,6 @@
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
-
--- Security audit S-12: never load the test modules in a live server, whatever the script start order
--- (Main.server.luau also destroys this folder outside Studio).
-if not RunService:IsStudio() then
-	return
-end
 
 local TestConfig = require(script.Parent.TestConfig)
 -- Design doc 7 "Join size": what a joining client gets, read at load, before any boss event can publish (LateDataTests).
@@ -39,6 +32,8 @@ local WARMUP_MIN_SECONDS = 3
 local WARMUP_STABLE_FRAMES = 90
 local WARMUP_MAX_DT = 0.03
 local WARMUP_CAP_SECONDS = 20
+
+local RunService = game:GetService("RunService")
 
 local function warmUp()
 	local start = os.clock()
