@@ -429,3 +429,4 @@ Today's value in brackets. Approve, change or drop each:
 ## 2026-11-29 full-audit: from the test-suite work
 - The Money stat point (+10% Money per point, pinned as 1.2 at 2 points in the new test) is in no doc. Write the rule, or tell me the right value?
 - Relic Common sell price: RELIC_SPEC.md:60 says 5, the code pays 2 (the 2026-11-20 change to 2 was for characters). Same as SIDE-03 / ECON-09 above; the new literal test `sell_price_literal_Common` stays red until you rule.
+- Paid boss spawn refusal text: BOSS_EVENT_SPEC.md:203 only says a restricted player sees "an error"; the new UI test pins today's sentence "Paid spawns are not available on your account". Keep that exact wording as the rule?
