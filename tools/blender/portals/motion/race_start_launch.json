@@ -1,0 +1,2688 @@
+{
+	"portal": "race_start",
+	"rendition": "launch",
+	"title": "Launch Gate",
+	"loop": 8.0,
+	"fields": {
+		"turn": {
+			"shape": "step",
+			"period": 4.0,
+			"hold": 0.35
+		},
+		"set": {
+			"shape": "window",
+			"period": 4.0,
+			"a": 0.05,
+			"b": 0.37,
+			"e": 0.12
+		},
+		"go": {
+			"shape": "inhale",
+			"period": 4.0,
+			"rise": 0.33999999999999997,
+			"full": 0.35,
+			"release": 0.36,
+			"damp": 6.0,
+			"freq": 3.0
+		},
+		"gor": {
+			"shape": "ramp",
+			"period": 4.0,
+			"a": 0.35,
+			"b": 0.55
+		},
+		"gow": {
+			"shape": "window",
+			"period": 4.0,
+			"a": 0.35,
+			"b": 0.57,
+			"e": 0.05
+		},
+		"surge": {
+			"shape": "inhale",
+			"period": 4.0,
+			"rise": 0.02,
+			"full": 0.31999999999999995,
+			"release": 0.35,
+			"damp": 3.0,
+			"freq": 1.0
+		}
+	},
+	"states": {},
+	"pieces": [
+		{
+			"name": "Outer01",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.9,
+					0.75,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"black",
+					"verm",
+					"black"
+				],
+				"args": {
+					"R": 8.6,
+					"deg": 34.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.42,
+							1.05,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 8.6,
+							"deg": 28.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 8.6,
+			"period": 16.0,
+			"phase": 0.0,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0,
+					0,
+					1
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Outer02",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.9,
+					0.75,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"black",
+					"verm",
+					"black"
+				],
+				"args": {
+					"R": 8.6,
+					"deg": 34.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.42,
+							1.05,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 8.6,
+							"deg": 28.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 8.6,
+			"period": 16.0,
+			"phase": 0.125,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0,
+					0,
+					1
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Outer03",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.9,
+					0.75,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"black",
+					"verm",
+					"black"
+				],
+				"args": {
+					"R": 8.6,
+					"deg": 34.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.42,
+							1.05,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 8.6,
+							"deg": 28.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 8.6,
+			"period": 16.0,
+			"phase": 0.25,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0,
+					0,
+					1
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Outer04",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.9,
+					0.75,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"black",
+					"verm",
+					"black"
+				],
+				"args": {
+					"R": 8.6,
+					"deg": 34.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.42,
+							1.05,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 8.6,
+							"deg": 28.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 8.6,
+			"period": 16.0,
+			"phase": 0.375,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0,
+					0,
+					1
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Outer05",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.9,
+					0.75,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"black",
+					"verm",
+					"black"
+				],
+				"args": {
+					"R": 8.6,
+					"deg": 34.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.42,
+							1.05,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 8.6,
+							"deg": 28.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 8.6,
+			"period": 16.0,
+			"phase": 0.5,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0,
+					0,
+					1
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Outer06",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.9,
+					0.75,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"black",
+					"verm",
+					"black"
+				],
+				"args": {
+					"R": 8.6,
+					"deg": 34.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.42,
+							1.05,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 8.6,
+							"deg": 28.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 8.6,
+			"period": 16.0,
+			"phase": 0.625,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0,
+					0,
+					1
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Outer07",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.9,
+					0.75,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"black",
+					"verm",
+					"black"
+				],
+				"args": {
+					"R": 8.6,
+					"deg": 34.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.42,
+							1.05,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 8.6,
+							"deg": 28.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 8.6,
+			"period": 16.0,
+			"phase": 0.75,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0,
+					0,
+					1
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Outer08",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.9,
+					0.75,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"black",
+					"verm",
+					"black"
+				],
+				"args": {
+					"R": 8.6,
+					"deg": 34.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.42,
+							1.05,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 8.6,
+							"deg": 28.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 8.6,
+			"period": 16.0,
+			"phase": 0.875,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0,
+					0,
+					1
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Middle01",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.8,
+					0.65,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"verm",
+					"verm2",
+					"verm"
+				],
+				"args": {
+					"R": 6.6,
+					"deg": 49.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.36,
+							0.95,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 6.6,
+							"deg": 43.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 6.6,
+			"period": -12.0,
+			"phase": 0.0,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					1,
+					0,
+					0
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": -1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Middle02",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.8,
+					0.65,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"verm",
+					"verm2",
+					"verm"
+				],
+				"args": {
+					"R": 6.6,
+					"deg": 49.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.36,
+							0.95,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 6.6,
+							"deg": 43.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 6.6,
+			"period": -12.0,
+			"phase": 0.16666666666666666,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					1,
+					0,
+					0
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": -1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Middle03",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.8,
+					0.65,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"verm",
+					"verm2",
+					"verm"
+				],
+				"args": {
+					"R": 6.6,
+					"deg": 49.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.36,
+							0.95,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 6.6,
+							"deg": 43.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 6.6,
+			"period": -12.0,
+			"phase": 0.3333333333333333,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					1,
+					0,
+					0
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": -1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Middle04",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.8,
+					0.65,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"verm",
+					"verm2",
+					"verm"
+				],
+				"args": {
+					"R": 6.6,
+					"deg": 49.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.36,
+							0.95,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 6.6,
+							"deg": 43.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 6.6,
+			"period": -12.0,
+			"phase": 0.5,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					1,
+					0,
+					0
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": -1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Middle05",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.8,
+					0.65,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"verm",
+					"verm2",
+					"verm"
+				],
+				"args": {
+					"R": 6.6,
+					"deg": 49.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.36,
+							0.95,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 6.6,
+							"deg": 43.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 6.6,
+			"period": -12.0,
+			"phase": 0.6666666666666666,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					1,
+					0,
+					0
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": -1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Middle06",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.8,
+					0.65,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"verm",
+					"verm2",
+					"verm"
+				],
+				"args": {
+					"R": 6.6,
+					"deg": 49.0,
+					"k": 3
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.36,
+							0.95,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxg1",
+							"fxgw"
+						],
+						"args": {
+							"R": 6.6,
+							"deg": 43.0,
+							"k": 3
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 6.6,
+			"period": -12.0,
+			"phase": 0.8333333333333334,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					1,
+					0,
+					0
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": -1
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 56
+		},
+		{
+			"name": "Inner01",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.6,
+					0.6,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"fxg1",
+					"fxg2",
+					"fxgw"
+				],
+				"args": {
+					"R": 4.7,
+					"deg": 61.0,
+					"k": 3
+				}
+			},
+			"parts": 1,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 4.7,
+			"period": 10.0,
+			"phase": 0.0,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0.7071,
+					0,
+					0.7071
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 2
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 28
+		},
+		{
+			"name": "Inner02",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.6,
+					0.6,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"fxg1",
+					"fxg2",
+					"fxgw"
+				],
+				"args": {
+					"R": 4.7,
+					"deg": 61.0,
+					"k": 3
+				}
+			},
+			"parts": 1,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 4.7,
+			"period": 10.0,
+			"phase": 0.2,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0.7071,
+					0,
+					0.7071
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 2
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 28
+		},
+		{
+			"name": "Inner03",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.6,
+					0.6,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"fxg1",
+					"fxg2",
+					"fxgw"
+				],
+				"args": {
+					"R": 4.7,
+					"deg": 61.0,
+					"k": 3
+				}
+			},
+			"parts": 1,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 4.7,
+			"period": 10.0,
+			"phase": 0.4,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0.7071,
+					0,
+					0.7071
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 2
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 28
+		},
+		{
+			"name": "Inner04",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.6,
+					0.6,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"fxg1",
+					"fxg2",
+					"fxgw"
+				],
+				"args": {
+					"R": 4.7,
+					"deg": 61.0,
+					"k": 3
+				}
+			},
+			"parts": 1,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 4.7,
+			"period": 10.0,
+			"phase": 0.6,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0.7071,
+					0,
+					0.7071
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 2
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 28
+		},
+		{
+			"name": "Inner05",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					0.6,
+					0.6,
+					0
+				],
+				"seed": 1,
+				"mats": [
+					"fxg1",
+					"fxg2",
+					"fxgw"
+				],
+				"args": {
+					"R": 4.7,
+					"deg": 61.0,
+					"k": 3
+				}
+			},
+			"parts": 1,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				9.3
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 4.7,
+			"period": 10.0,
+			"phase": 0.8,
+			"face": "centre",
+			"gimbal": {
+				"axis": [
+					0.7071,
+					0,
+					0.7071
+				]
+			},
+			"gains": {
+				"turn": {
+					"gimbal": 2
+				},
+				"set": {
+					"glow": 0.9,
+					"radius": -0.04
+				},
+				"go": {
+					"radius": 0.1
+				}
+			},
+			"tris": 28
+		},
+		{
+			"name": "Dart01",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.3,
+					1.3,
+					7.0
+				],
+				"seed": 6,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				0,
+				-1.0,
+				9.3
+			],
+			"to": [
+				0,
+				24,
+				12.3
+			],
+			"period": 4.0,
+			"phase": 0.65,
+			"ease": 0.6,
+			"helix": {
+				"r0": 2.0,
+				"r1": 17.0,
+				"turns": 0.0,
+				"phase": -0.1111111111111111
+			},
+			"fade": [
+				0.03,
+				0.6
+			],
+			"face": "path",
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 1.0,
+				"phase": 0.0
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Dart02",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.3,
+					1.3,
+					7.0
+				],
+				"seed": 6,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				0,
+				-1.0,
+				9.3
+			],
+			"to": [
+				0,
+				24,
+				12.3
+			],
+			"period": 4.0,
+			"phase": 0.638,
+			"ease": 0.6,
+			"helix": {
+				"r0": 2.0,
+				"r1": 17.0,
+				"turns": 0.0,
+				"phase": -0.16666666666666666
+			},
+			"fade": [
+				0.03,
+				0.6
+			],
+			"face": "path",
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 1.0,
+				"phase": 0.16666666666666666
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Dart03",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.3,
+					1.3,
+					7.0
+				],
+				"seed": 6,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				0,
+				-1.0,
+				9.3
+			],
+			"to": [
+				0,
+				24,
+				12.3
+			],
+			"period": 4.0,
+			"phase": 0.626,
+			"ease": 0.6,
+			"helix": {
+				"r0": 2.0,
+				"r1": 17.0,
+				"turns": 0.0,
+				"phase": -0.2222222222222222
+			},
+			"fade": [
+				0.03,
+				0.6
+			],
+			"face": "path",
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 1.0,
+				"phase": 0.3333333333333333
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Dart04",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.3,
+					1.3,
+					7.0
+				],
+				"seed": 6,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				0,
+				-1.0,
+				9.3
+			],
+			"to": [
+				0,
+				24,
+				12.3
+			],
+			"period": 4.0,
+			"phase": 0.614,
+			"ease": 0.6,
+			"helix": {
+				"r0": 2.0,
+				"r1": 17.0,
+				"turns": 0.0,
+				"phase": -0.2777777777777778
+			},
+			"fade": [
+				0.03,
+				0.6
+			],
+			"face": "path",
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 1.0,
+				"phase": 0.5
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Dart05",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.3,
+					1.3,
+					7.0
+				],
+				"seed": 6,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				0,
+				-1.0,
+				9.3
+			],
+			"to": [
+				0,
+				24,
+				12.3
+			],
+			"period": 4.0,
+			"phase": 0.602,
+			"ease": 0.6,
+			"helix": {
+				"r0": 2.0,
+				"r1": 17.0,
+				"turns": 0.0,
+				"phase": -0.3333333333333333
+			},
+			"fade": [
+				0.03,
+				0.6
+			],
+			"face": "path",
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 1.0,
+				"phase": 0.6666666666666666
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Dart06",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.3,
+					1.3,
+					7.0
+				],
+				"seed": 6,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				0,
+				-1.0,
+				9.3
+			],
+			"to": [
+				0,
+				24,
+				12.3
+			],
+			"period": 4.0,
+			"phase": 0.5900000000000001,
+			"ease": 0.6,
+			"helix": {
+				"r0": 2.0,
+				"r1": 17.0,
+				"turns": 0.0,
+				"phase": -0.3888888888888889
+			},
+			"fade": [
+				0.03,
+				0.6
+			],
+			"face": "path",
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 1.0,
+				"phase": 0.8333333333333334
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "GoRing",
+			"mesh": {
+				"kind": "band",
+				"size": [
+					8.6,
+					0.05,
+					0
+				],
+				"mats": [
+					"fxgw"
+				],
+				"args": {
+					"n": 28
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				0.6,
+				9.3
+			],
+			"alpha": 0.0,
+			"glow": 1.5,
+			"gains": {
+				"gor": {
+					"scale": 0.22
+				},
+				"gow": {
+					"alpha": 0.8
+				}
+			},
+			"tris": 112,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow01",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				-5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.0,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow02",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				-5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.5,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow03",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				0.0,
+				-10,
+				0.45
+			],
+			"to": [
+				0.0,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.11,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow04",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				0.0,
+				-10,
+				0.45
+			],
+			"to": [
+				0.0,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.61,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow05",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.22,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow06",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.72,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Streak01",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				-9.5,
+				-13,
+				30.5
+			],
+			"to": [
+				-9.5,
+				36,
+				30.5
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.0,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak02",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				-6.0,
+				-13,
+				31.6
+			],
+			"to": [
+				-6.0,
+				36,
+				31.6
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.381,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak03",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				6.0,
+				-13,
+				31.6
+			],
+			"to": [
+				6.0,
+				36,
+				31.6
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.762,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak04",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				9.5,
+				-13,
+				30.5
+			],
+			"to": [
+				9.5,
+				36,
+				30.5
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.14300000000000002,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak05",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				-9.0,
+				-13,
+				41.2
+			],
+			"to": [
+				-9.0,
+				36,
+				41.2
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.524,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak06",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				9.0,
+				-13,
+				41.2
+			],
+			"to": [
+				9.0,
+				36,
+				41.2
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.905,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak07",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				-9.2,
+				-13,
+				16.6
+			],
+			"to": [
+				-9.2,
+				36,
+				16.6
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.28600000000000003,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak08",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				9.2,
+				-13,
+				16.6
+			],
+			"to": [
+				9.2,
+				36,
+				16.6
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.6669999999999998,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": -0.07
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		}
+	],
+	"emitters": [
+		{
+			"name": "PadSparks",
+			"at": [
+				0,
+				0,
+				0.5
+			],
+			"box": [
+				14,
+				14,
+				0
+			],
+			"dir": [
+				0,
+				0.5,
+				1
+			],
+			"spread": 15,
+			"speed": 3.5,
+			"lifetime": 1.0,
+			"rate": 8,
+			"size": 0.3,
+			"mat": "fxgw",
+			"texture": "soft gold glint",
+			"reduced": "off",
+			"particles": 8
+		},
+		{
+			"name": "DartTrail1",
+			"at": "Dart01",
+			"dir": [
+				0,
+				-1,
+				0
+			],
+			"spread": 25,
+			"speed": 2.0,
+			"lifetime": 0.5,
+			"rate": 8,
+			"size": 0.4,
+			"mat": "fxgw",
+			"texture": "soft gold glint",
+			"reduced": "off",
+			"particles": 4
+		},
+		{
+			"name": "DartTrail3",
+			"at": "Dart03",
+			"dir": [
+				0,
+				-1,
+				0
+			],
+			"spread": 25,
+			"speed": 2.0,
+			"lifetime": 0.5,
+			"rate": 8,
+			"size": 0.4,
+			"mat": "fxgw",
+			"texture": "soft gold glint",
+			"reduced": "off",
+			"particles": 4
+		},
+		{
+			"name": "DartTrail5",
+			"at": "Dart05",
+			"dir": [
+				0,
+				-1,
+				0
+			],
+			"spread": 25,
+			"speed": 2.0,
+			"lifetime": 0.5,
+			"rate": 8,
+			"size": 0.4,
+			"mat": "fxgw",
+			"texture": "soft gold glint",
+			"reduced": "off",
+			"particles": 4
+		}
+	],
+	"beams": [],
+	"reduced": {
+		"slow": 4.0,
+		"hide": [
+			"GoRing",
+			"Dart01",
+			"Dart02",
+			"Dart03",
+			"Dart04",
+			"Dart05",
+			"Dart06",
+			"Streak01",
+			"Streak02",
+			"Streak03",
+			"Streak04",
+			"Streak05",
+			"Streak06",
+			"Streak07",
+			"Streak08"
+		],
+		"note": "rings flat and slowly turning, floor arrows at a quarter speed; no tumble, lock, darts or streaks"
+	},
+	"counts": {
+		"pieces": 40,
+		"mesh_parts": 54,
+		"triangles": 1380,
+		"pieces_from_existing_meshes": 0,
+		"emitters": 4,
+		"particles": 20,
+		"beams": 0
+	},
+	"materials": {
+		"black": {
+			"colour": "#231F20",
+			"neon": false
+		},
+		"fxg1": {
+			"colour": "#FFC446",
+			"neon": true
+		},
+		"fxg2": {
+			"colour": "#FF9638",
+			"neon": true
+		},
+		"fxgw": {
+			"colour": "#FFF0B8",
+			"neon": true
+		},
+		"verm": {
+			"colour": "#D2341F",
+			"neon": false
+		},
+		"verm2": {
+			"colour": "#A92617",
+			"neon": false
+		}
+	},
+	"frame": "portal-local studs: x right, y back (front -y), z up. Roblox = (x, z, -y). Mesh long axis = local +z.",
+	"formulas": "tools/blender/portals/motion.py: field(), curve(), pose(), particle()"
+}

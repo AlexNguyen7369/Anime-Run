@@ -1,0 +1,2848 @@
+{
+	"portal": "boss_gate",
+	"rendition": "halo",
+	"title": "Broken Halo",
+	"loop": 8.0,
+	"fields": {
+		"pulse": {
+			"shape": "beat",
+			"period": 4,
+			"width": 0.025,
+			"hits": [
+				[
+					0.1,
+					1.0
+				],
+				[
+					0.19,
+					0.7
+				]
+			]
+		},
+		"lickA": {
+			"shape": "wave",
+			"period": 1.0
+		},
+		"lickB": {
+			"shape": "wave",
+			"period": 1.3333333333333333,
+			"phase": 0.3
+		},
+		"lickC": {
+			"shape": "wave",
+			"period": 2.0,
+			"phase": 0.6
+		},
+		"heat": {
+			"shape": "sine",
+			"period": 2.0
+		}
+	},
+	"states": {},
+	"events": {
+		"open": {
+			"note": "begins when the boss gate's open attribute turns true; seconds since then. Before it every curve is 0; long after, open, swap, doors and ignite are 1 and the rest 0.",
+			"curves": {
+				"charge": {
+					"shape": "bump",
+					"t0": 0.0,
+					"t1": 1.05,
+					"t2": 1.2
+				},
+				"tremble": {
+					"shape": "shake",
+					"t0": 0.15,
+					"t1": 1.2,
+					"freq": 9.0
+				},
+				"swap": {
+					"shape": "ramp",
+					"t0": 1.2,
+					"t1": 1.2009999999999998
+				},
+				"open": {
+					"shape": "ramp",
+					"t0": 1.2,
+					"t1": 1.75
+				},
+				"kick": {
+					"shape": "spring",
+					"t0": 1.2,
+					"freq": 1.15,
+					"damp": 2.4
+				},
+				"doors": {
+					"shape": "ramp",
+					"t0": 1.2,
+					"t1": 2.0
+				},
+				"ignite": {
+					"shape": "ramp",
+					"t0": 1.2,
+					"t1": 1.65
+				},
+				"shock": {
+					"shape": "ramp",
+					"t0": 1.2,
+					"t1": 1.95
+				},
+				"shockw": {
+					"shape": "bump",
+					"t0": 1.2,
+					"t1": 1.28,
+					"t2": 1.95
+				}
+			}
+		}
+	},
+	"pieces": [
+		{
+			"name": "Slab01",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					4.4,
+					4.4,
+					0
+				],
+				"seed": 10,
+				"mats": [
+					"r1",
+					"r2",
+					"r3"
+				],
+				"args": {
+					"R": 22.0,
+					"deg": 17.0,
+					"k": 2,
+					"jag": 0.45
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.55,
+							4.9,
+							0
+						],
+						"seed": 0,
+						"mats": [
+							"fxe2",
+							"fxe3"
+						],
+						"args": {
+							"R": 22.0,
+							"deg": 11.0,
+							"k": 2
+						}
+					},
+					{
+						"kind": "chain",
+						"size": [
+							0.9,
+							0.9,
+							4.2
+						],
+						"mats": [
+							"ir1",
+							"ir2"
+						],
+						"args": {
+							"a": [
+								1.8815093306089836,
+								0.0,
+								0.2644288918241244
+							],
+							"b": [
+								6.337715639946051,
+								0.0,
+								0.890707846144419
+							]
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"face": "centre",
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 22.6,
+					"phase": 0.022222222222222223,
+					"glow": 0.08,
+					"swing": {
+						"amp": 0.009,
+						"period": 8,
+						"phase": 0.0
+					},
+					"breathe": {
+						"amp": 0.03,
+						"period": 8,
+						"phase": 0.0
+					},
+					"gains": {
+						"pulse": {
+							"drift": 1.3,
+							"glow": 0.7
+						},
+						"charge": {
+							"radius": -0.13,
+							"glow": 1.0
+						},
+						"tremble": {
+							"angle": 0.0035
+						}
+					}
+				},
+				"to": {
+					"radius": 29.5,
+					"phase": 0.002777777777777778,
+					"glow": 1.0,
+					"tilt": [
+						-14,
+						0,
+						0
+					],
+					"swing": {
+						"amp": 0.012,
+						"period": 4,
+						"phase": 0.0
+					},
+					"breathe": {
+						"amp": 0.035,
+						"period": 2,
+						"phase": 0.0
+					},
+					"wobble": {
+						"axis": [
+							0,
+							1,
+							0
+						],
+						"amp": 9,
+						"period": 2,
+						"phase": 0.0
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.3
+						},
+						"heat": {
+							"glow": 0.5
+						}
+					}
+				}
+			},
+			"tris": 232
+		},
+		{
+			"name": "Slab02",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					4.4,
+					4.4,
+					0
+				],
+				"seed": 11,
+				"mats": [
+					"r1",
+					"r2",
+					"r3"
+				],
+				"args": {
+					"R": 22.0,
+					"deg": 17.0,
+					"k": 2,
+					"jag": 0.45
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.55,
+							4.9,
+							0
+						],
+						"seed": 1,
+						"mats": [
+							"fxe2",
+							"fxe3"
+						],
+						"args": {
+							"R": 22.0,
+							"deg": 11.0,
+							"k": 2
+						}
+					},
+					{
+						"kind": "chain",
+						"size": [
+							0.9,
+							0.9,
+							4.2
+						],
+						"mats": [
+							"ir1",
+							"ir2"
+						],
+						"args": {
+							"a": [
+								1.6848129479710436,
+								0.0,
+								0.8782968349875353
+							],
+							"b": [
+								5.675159403691937,
+								0.0,
+								2.958473549431698
+							]
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"face": "centre",
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 23.0,
+					"phase": 0.06944444444444445,
+					"glow": 0.08,
+					"swing": {
+						"amp": 0.009,
+						"period": 8,
+						"phase": 0.14285714285714285
+					},
+					"breathe": {
+						"amp": 0.03,
+						"period": 8,
+						"phase": 0.0
+					},
+					"gains": {
+						"pulse": {
+							"drift": 1.3,
+							"glow": 0.7
+						},
+						"charge": {
+							"radius": -0.13,
+							"glow": 1.0
+						},
+						"tremble": {
+							"angle": 0.0035
+						}
+					}
+				},
+				"to": {
+					"radius": 30.5,
+					"phase": 0.058333333333333334,
+					"glow": 1.0,
+					"tilt": [
+						14,
+						0,
+						0
+					],
+					"swing": {
+						"amp": 0.012,
+						"period": 4,
+						"phase": 0.14285714285714285
+					},
+					"breathe": {
+						"amp": 0.035,
+						"period": 2,
+						"phase": 0.29
+					},
+					"wobble": {
+						"axis": [
+							0,
+							1,
+							0
+						],
+						"amp": 9,
+						"period": 2,
+						"phase": 0.41
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.3
+						},
+						"heat": {
+							"glow": 0.5
+						}
+					}
+				}
+			},
+			"tris": 232
+		},
+		{
+			"name": "Slab03",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					4.4,
+					4.4,
+					0
+				],
+				"seed": 12,
+				"mats": [
+					"r1",
+					"r2",
+					"r3"
+				],
+				"args": {
+					"R": 22.0,
+					"deg": 17.0,
+					"k": 2,
+					"jag": 0.45
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.55,
+							4.9,
+							0
+						],
+						"seed": 2,
+						"mats": [
+							"fxe2",
+							"fxe3"
+						],
+						"args": {
+							"R": 22.0,
+							"deg": 11.0,
+							"k": 2
+						}
+					},
+					{
+						"kind": "chain",
+						"size": [
+							0.9,
+							0.9,
+							4.2
+						],
+						"mats": [
+							"ir1",
+							"ir2"
+						],
+						"args": {
+							"a": [
+								0.486668806796153,
+								0.0,
+								1.8366146771959568
+							],
+							"b": [
+								1.6393054544712524,
+								0.0,
+								6.186491544239013
+							]
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"face": "centre",
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 21.4,
+					"phase": 0.2,
+					"glow": 0.08,
+					"swing": {
+						"amp": 0.009,
+						"period": 8,
+						"phase": 0.2857142857142857
+					},
+					"breathe": {
+						"amp": 0.03,
+						"period": 8,
+						"phase": 0.0
+					},
+					"gains": {
+						"pulse": {
+							"drift": 1.3,
+							"glow": 0.7
+						},
+						"charge": {
+							"radius": -0.13,
+							"glow": 1.0
+						},
+						"tremble": {
+							"angle": 0.0035
+						}
+					}
+				},
+				"to": {
+					"radius": 27.5,
+					"phase": 0.19166666666666668,
+					"glow": 1.0,
+					"tilt": [
+						-14,
+						0,
+						0
+					],
+					"swing": {
+						"amp": 0.012,
+						"period": 4,
+						"phase": 0.2857142857142857
+					},
+					"breathe": {
+						"amp": 0.035,
+						"period": 2,
+						"phase": 0.58
+					},
+					"wobble": {
+						"axis": [
+							0,
+							1,
+							0
+						],
+						"amp": 9,
+						"period": 2,
+						"phase": 0.82
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.3
+						},
+						"heat": {
+							"glow": 0.5
+						}
+					}
+				}
+			},
+			"tris": 232
+		},
+		{
+			"name": "Slab04",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					5.28,
+					5.28,
+					0
+				],
+				"seed": 13,
+				"mats": [
+					"r1",
+					"r2",
+					"r3"
+				],
+				"args": {
+					"R": 22.0,
+					"deg": 20.4,
+					"k": 2,
+					"jag": 0.45
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.55,
+							5.88,
+							0
+						],
+						"seed": 3,
+						"mats": [
+							"fxe2",
+							"fxe3"
+						],
+						"args": {
+							"R": 22.0,
+							"deg": 13.2,
+							"k": 2
+						}
+					},
+					{
+						"kind": "chain",
+						"size": [
+							0.9,
+							0.9,
+							4.2
+						],
+						"mats": [
+							"ir1",
+							"ir2"
+						],
+						"args": {
+							"a": [
+								-0.046612862983778945,
+								0.0,
+								1.899428135256624
+							],
+							"b": [
+								-0.15701174899799225,
+								0.0,
+								6.398073718759155
+							]
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"face": "centre",
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 22.4,
+					"phase": 0.25,
+					"glow": 0.08,
+					"swing": {
+						"amp": 0.009,
+						"period": 8,
+						"phase": 0.42857142857142855
+					},
+					"breathe": {
+						"amp": 0.03,
+						"period": 8,
+						"phase": 0.0
+					},
+					"gains": {
+						"pulse": {
+							"drift": 1.3,
+							"glow": 0.7
+						},
+						"charge": {
+							"radius": -0.13,
+							"glow": 1.0
+						},
+						"tremble": {
+							"angle": 0.0035
+						}
+					}
+				},
+				"to": {
+					"radius": 29.5,
+					"phase": 0.25,
+					"glow": 1.0,
+					"tilt": [
+						14,
+						0,
+						0
+					],
+					"swing": {
+						"amp": 0.012,
+						"period": 4,
+						"phase": 0.42857142857142855
+					},
+					"breathe": {
+						"amp": 0.035,
+						"period": 2,
+						"phase": 0.8699999999999999
+					},
+					"wobble": {
+						"axis": [
+							0,
+							1,
+							0
+						],
+						"amp": 9,
+						"period": 2,
+						"phase": 1.23
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.3
+						},
+						"heat": {
+							"glow": 0.5
+						}
+					}
+				}
+			},
+			"tris": 232
+		},
+		{
+			"name": "Slab05",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					4.4,
+					4.4,
+					0
+				],
+				"seed": 14,
+				"mats": [
+					"r1",
+					"r2",
+					"r3"
+				],
+				"args": {
+					"R": 22.0,
+					"deg": 17.0,
+					"k": 2,
+					"jag": 0.45
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.55,
+							4.9,
+							0
+						],
+						"seed": 4,
+						"mats": [
+							"fxe2",
+							"fxe3"
+						],
+						"args": {
+							"R": 22.0,
+							"deg": 11.0,
+							"k": 2
+						}
+					},
+					{
+						"kind": "chain",
+						"size": [
+							0.9,
+							0.9,
+							4.2
+						],
+						"mats": [
+							"ir1",
+							"ir2"
+						],
+						"args": {
+							"a": [
+								-0.5426241063043162,
+								0.0,
+								1.8208676720886237
+							],
+							"b": [
+								-1.827786463340855,
+								0.0,
+								6.133449000719575
+							]
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"face": "centre",
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 21.4,
+					"phase": 0.3,
+					"glow": 0.08,
+					"swing": {
+						"amp": 0.009,
+						"period": 8,
+						"phase": 0.5714285714285714
+					},
+					"breathe": {
+						"amp": 0.03,
+						"period": 8,
+						"phase": 0.0
+					},
+					"gains": {
+						"pulse": {
+							"drift": 1.3,
+							"glow": 0.7
+						},
+						"charge": {
+							"radius": -0.13,
+							"glow": 1.0
+						},
+						"tremble": {
+							"angle": 0.0035
+						}
+					}
+				},
+				"to": {
+					"radius": 27.5,
+					"phase": 0.30833333333333335,
+					"glow": 1.0,
+					"tilt": [
+						-14,
+						0,
+						0
+					],
+					"swing": {
+						"amp": 0.012,
+						"period": 4,
+						"phase": 0.5714285714285714
+					},
+					"breathe": {
+						"amp": 0.035,
+						"period": 2,
+						"phase": 1.16
+					},
+					"wobble": {
+						"axis": [
+							0,
+							1,
+							0
+						],
+						"amp": 9,
+						"period": 2,
+						"phase": 1.64
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.3
+						},
+						"heat": {
+							"glow": 0.5
+						}
+					}
+				}
+			},
+			"tris": 232
+		},
+		{
+			"name": "Slab06",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					4.4,
+					4.4,
+					0
+				],
+				"seed": 15,
+				"mats": [
+					"r1",
+					"r2",
+					"r3"
+				],
+				"args": {
+					"R": 22.0,
+					"deg": 17.0,
+					"k": 2,
+					"jag": 0.45
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.55,
+							4.9,
+							0
+						],
+						"seed": 5,
+						"mats": [
+							"fxe2",
+							"fxe3"
+						],
+						"args": {
+							"R": 22.0,
+							"deg": 11.0,
+							"k": 2
+						}
+					},
+					{
+						"kind": "chain",
+						"size": [
+							0.9,
+							0.9,
+							4.2
+						],
+						"mats": [
+							"ir1",
+							"ir2"
+						],
+						"args": {
+							"a": [
+								-1.6751222707439097,
+								0.0,
+								0.896641164601407
+							],
+							"b": [
+								-5.642517122505802,
+								0.0,
+								3.0202649754994764
+							]
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"face": "centre",
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 23.0,
+					"phase": 0.4305555555555556,
+					"glow": 0.08,
+					"swing": {
+						"amp": 0.009,
+						"period": 8,
+						"phase": 0.7142857142857143
+					},
+					"breathe": {
+						"amp": 0.03,
+						"period": 8,
+						"phase": 0.0
+					},
+					"gains": {
+						"pulse": {
+							"drift": 1.3,
+							"glow": 0.7
+						},
+						"charge": {
+							"radius": -0.13,
+							"glow": 1.0
+						},
+						"tremble": {
+							"angle": 0.0035
+						}
+					}
+				},
+				"to": {
+					"radius": 30.5,
+					"phase": 0.44166666666666665,
+					"glow": 1.0,
+					"tilt": [
+						14,
+						0,
+						0
+					],
+					"swing": {
+						"amp": 0.012,
+						"period": 4,
+						"phase": 0.7142857142857143
+					},
+					"breathe": {
+						"amp": 0.035,
+						"period": 2,
+						"phase": 1.45
+					},
+					"wobble": {
+						"axis": [
+							0,
+							1,
+							0
+						],
+						"amp": 9,
+						"period": 2,
+						"phase": 2.05
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.3
+						},
+						"heat": {
+							"glow": 0.5
+						}
+					}
+				}
+			},
+			"tris": 232
+		},
+		{
+			"name": "Slab07",
+			"mesh": {
+				"kind": "arc",
+				"size": [
+					4.4,
+					4.4,
+					0
+				],
+				"seed": 16,
+				"mats": [
+					"r1",
+					"r2",
+					"r3"
+				],
+				"args": {
+					"R": 22.0,
+					"deg": 17.0,
+					"k": 2,
+					"jag": 0.45
+				},
+				"add": [
+					{
+						"kind": "arc",
+						"size": [
+							0.55,
+							4.9,
+							0
+						],
+						"seed": 6,
+						"mats": [
+							"fxe2",
+							"fxe3"
+						],
+						"args": {
+							"R": 22.0,
+							"deg": 11.0,
+							"k": 2
+						}
+					},
+					{
+						"kind": "chain",
+						"size": [
+							0.9,
+							0.9,
+							4.2
+						],
+						"mats": [
+							"ir1",
+							"ir2"
+						],
+						"args": {
+							"a": [
+								-1.867983777950701,
+								0.0,
+								0.347327806708627
+							],
+							"b": [
+								-6.292155883623415,
+								0.0,
+								1.169946296281691
+							]
+						}
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"face": "centre",
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 22.6,
+					"phase": 0.4777777777777778,
+					"glow": 0.08,
+					"swing": {
+						"amp": 0.009,
+						"period": 8,
+						"phase": 0.8571428571428571
+					},
+					"breathe": {
+						"amp": 0.03,
+						"period": 8,
+						"phase": 0.0
+					},
+					"gains": {
+						"pulse": {
+							"drift": 1.3,
+							"glow": 0.7
+						},
+						"charge": {
+							"radius": -0.13,
+							"glow": 1.0
+						},
+						"tremble": {
+							"angle": 0.0035
+						}
+					}
+				},
+				"to": {
+					"radius": 29.5,
+					"phase": 0.49722222222222223,
+					"glow": 1.0,
+					"tilt": [
+						-14,
+						0,
+						0
+					],
+					"swing": {
+						"amp": 0.012,
+						"period": 4,
+						"phase": 0.8571428571428571
+					},
+					"breathe": {
+						"amp": 0.035,
+						"period": 2,
+						"phase": 1.7399999999999998
+					},
+					"wobble": {
+						"axis": [
+							0,
+							1,
+							0
+						],
+						"amp": 9,
+						"period": 2,
+						"phase": 2.46
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.3
+						},
+						"heat": {
+							"glow": 0.5
+						}
+					}
+				}
+			},
+			"tris": 232
+		},
+		{
+			"name": "Rubble01",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.5,
+					1.5,
+					3.4
+				],
+				"seed": 30,
+				"mats": [
+					"r3",
+					"r1",
+					"fxe2"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-0.6,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 25.2,
+					"phase": 0.04583333333333333,
+					"face": "centre",
+					"bob": {
+						"amp": 0.3,
+						"period": 4,
+						"phase": 0.0
+					},
+					"gains": {
+						"pulse": {
+							"drift": 0.5
+						},
+						"charge": {
+							"radius": -0.2
+						},
+						"tremble": {
+							"angle": 0.005
+						}
+					}
+				},
+				"to": {
+					"radius": 34.0,
+					"phase": 0.019291666666666686,
+					"face": "out",
+					"swing": {
+						"amp": 0.02,
+						"period": 4,
+						"phase": 0.0
+					},
+					"breathe": {
+						"amp": 0.05,
+						"period": 2,
+						"phase": 0.0
+					},
+					"spin": {
+						"axis": [
+							1,
+							0,
+							0
+						],
+						"period": -2,
+						"phase": 0.0
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.42
+						}
+					}
+				}
+			},
+			"tris": 20,
+			"parts": 2
+		},
+		{
+			"name": "Rubble02",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.5,
+					1.5,
+					3.4
+				],
+				"seed": 31,
+				"mats": [
+					"r3",
+					"r1",
+					"fxe2"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0.6,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 25.9,
+					"phase": 0.09166666666666666,
+					"face": "centre",
+					"bob": {
+						"amp": 0.3,
+						"period": 4,
+						"phase": 0.37
+					},
+					"gains": {
+						"pulse": {
+							"drift": 0.5
+						},
+						"charge": {
+							"radius": -0.2
+						},
+						"tremble": {
+							"angle": 0.005
+						}
+					}
+				},
+				"to": {
+					"radius": 35.6,
+					"phase": 0.07108333333333335,
+					"face": "out",
+					"swing": {
+						"amp": 0.02,
+						"period": 4,
+						"phase": 0.125
+					},
+					"breathe": {
+						"amp": 0.05,
+						"period": 2,
+						"phase": 0.37
+					},
+					"spin": {
+						"axis": [
+							1,
+							0,
+							0
+						],
+						"period": 2,
+						"phase": 0.2
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.42
+						}
+					}
+				}
+			},
+			"tris": 20,
+			"parts": 2
+		},
+		{
+			"name": "Rubble03",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.5,
+					1.5,
+					3.4
+				],
+				"seed": 32,
+				"mats": [
+					"r3",
+					"r1",
+					"fxe2"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-0.6,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 26.599999999999998,
+					"phase": 0.175,
+					"face": "centre",
+					"bob": {
+						"amp": 0.3,
+						"period": 4,
+						"phase": 0.74
+					},
+					"gains": {
+						"pulse": {
+							"drift": 0.5
+						},
+						"charge": {
+							"radius": -0.2
+						},
+						"tremble": {
+							"angle": 0.005
+						}
+					}
+				},
+				"to": {
+					"radius": 37.2,
+					"phase": 0.16525,
+					"face": "out",
+					"swing": {
+						"amp": 0.02,
+						"period": 4,
+						"phase": 0.25
+					},
+					"breathe": {
+						"amp": 0.05,
+						"period": 2,
+						"phase": 0.74
+					},
+					"spin": {
+						"axis": [
+							1,
+							0,
+							0
+						],
+						"period": -2,
+						"phase": 0.4
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.42
+						}
+					}
+				}
+			},
+			"tris": 20,
+			"parts": 2
+		},
+		{
+			"name": "Rubble04",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.5,
+					1.5,
+					3.4
+				],
+				"seed": 33,
+				"mats": [
+					"r3",
+					"r1",
+					"fxe2"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0.6,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 25.2,
+					"phase": 0.225,
+					"face": "centre",
+					"bob": {
+						"amp": 0.3,
+						"period": 4,
+						"phase": 1.1099999999999999
+					},
+					"gains": {
+						"pulse": {
+							"drift": 0.5
+						},
+						"charge": {
+							"radius": -0.2
+						},
+						"tremble": {
+							"angle": 0.005
+						}
+					}
+				},
+				"to": {
+					"radius": 34.0,
+					"phase": 0.22175,
+					"face": "out",
+					"swing": {
+						"amp": 0.02,
+						"period": 4,
+						"phase": 0.375
+					},
+					"breathe": {
+						"amp": 0.05,
+						"period": 2,
+						"phase": 1.1099999999999999
+					},
+					"spin": {
+						"axis": [
+							1,
+							0,
+							0
+						],
+						"period": 2,
+						"phase": 0.6000000000000001
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.42
+						}
+					}
+				}
+			},
+			"tris": 20,
+			"parts": 2
+		},
+		{
+			"name": "Rubble05",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.5,
+					1.5,
+					3.4
+				],
+				"seed": 34,
+				"mats": [
+					"r3",
+					"r1",
+					"fxe2"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-0.6,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 25.9,
+					"phase": 0.275,
+					"face": "centre",
+					"bob": {
+						"amp": 0.3,
+						"period": 4,
+						"phase": 1.48
+					},
+					"gains": {
+						"pulse": {
+							"drift": 0.5
+						},
+						"charge": {
+							"radius": -0.2
+						},
+						"tremble": {
+							"angle": 0.005
+						}
+					}
+				},
+				"to": {
+					"radius": 35.6,
+					"phase": 0.27825,
+					"face": "out",
+					"swing": {
+						"amp": 0.02,
+						"period": 4,
+						"phase": 0.5
+					},
+					"breathe": {
+						"amp": 0.05,
+						"period": 2,
+						"phase": 1.48
+					},
+					"spin": {
+						"axis": [
+							1,
+							0,
+							0
+						],
+						"period": -2,
+						"phase": 0.8
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.42
+						}
+					}
+				}
+			},
+			"tris": 20,
+			"parts": 2
+		},
+		{
+			"name": "Rubble06",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.5,
+					1.5,
+					3.4
+				],
+				"seed": 35,
+				"mats": [
+					"r3",
+					"r1",
+					"fxe2"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0.6,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 26.599999999999998,
+					"phase": 0.325,
+					"face": "centre",
+					"bob": {
+						"amp": 0.3,
+						"period": 4,
+						"phase": 1.85
+					},
+					"gains": {
+						"pulse": {
+							"drift": 0.5
+						},
+						"charge": {
+							"radius": -0.2
+						},
+						"tremble": {
+							"angle": 0.005
+						}
+					}
+				},
+				"to": {
+					"radius": 37.2,
+					"phase": 0.33475,
+					"face": "out",
+					"swing": {
+						"amp": 0.02,
+						"period": 4,
+						"phase": 0.625
+					},
+					"breathe": {
+						"amp": 0.05,
+						"period": 2,
+						"phase": 1.85
+					},
+					"spin": {
+						"axis": [
+							1,
+							0,
+							0
+						],
+						"period": 2,
+						"phase": 1.0
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.42
+						}
+					}
+				}
+			},
+			"tris": 20,
+			"parts": 2
+		},
+		{
+			"name": "Rubble07",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.5,
+					1.5,
+					3.4
+				],
+				"seed": 36,
+				"mats": [
+					"r3",
+					"r1",
+					"fxe2"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-0.6,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 25.2,
+					"phase": 0.4083333333333333,
+					"face": "centre",
+					"bob": {
+						"amp": 0.3,
+						"period": 4,
+						"phase": 2.2199999999999998
+					},
+					"gains": {
+						"pulse": {
+							"drift": 0.5
+						},
+						"charge": {
+							"radius": -0.2
+						},
+						"tremble": {
+							"angle": 0.005
+						}
+					}
+				},
+				"to": {
+					"radius": 34.0,
+					"phase": 0.42891666666666667,
+					"face": "out",
+					"swing": {
+						"amp": 0.02,
+						"period": 4,
+						"phase": 0.75
+					},
+					"breathe": {
+						"amp": 0.05,
+						"period": 2,
+						"phase": 2.2199999999999998
+					},
+					"spin": {
+						"axis": [
+							1,
+							0,
+							0
+						],
+						"period": -2,
+						"phase": 1.2000000000000002
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.42
+						}
+					}
+				}
+			},
+			"tris": 20,
+			"parts": 2
+		},
+		{
+			"name": "Rubble08",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					1.5,
+					1.5,
+					3.4
+				],
+				"seed": 37,
+				"mats": [
+					"r3",
+					"r1",
+					"fxe2"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0.6,
+				13.4
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"drift": [
+				0,
+				0,
+				-1
+			],
+			"blend": {
+				"by": "open",
+				"from": {
+					"radius": 25.9,
+					"phase": 0.45416666666666666,
+					"face": "centre",
+					"bob": {
+						"amp": 0.3,
+						"period": 4,
+						"phase": 2.59
+					},
+					"gains": {
+						"pulse": {
+							"drift": 0.5
+						},
+						"charge": {
+							"radius": -0.2
+						},
+						"tremble": {
+							"angle": 0.005
+						}
+					}
+				},
+				"to": {
+					"radius": 35.6,
+					"phase": 0.48070833333333335,
+					"face": "out",
+					"swing": {
+						"amp": 0.02,
+						"period": 4,
+						"phase": 0.875
+					},
+					"breathe": {
+						"amp": 0.05,
+						"period": 2,
+						"phase": 2.59
+					},
+					"spin": {
+						"axis": [
+							1,
+							0,
+							0
+						],
+						"period": 2,
+						"phase": 1.4000000000000001
+					},
+					"gains": {
+						"kick": {
+							"radius": 0.42
+						}
+					}
+				}
+			},
+			"tris": 20,
+			"parts": 2
+		},
+		{
+			"name": "LeafL",
+			"mesh": {
+				"kind": "boss_leaf",
+				"size": [
+					8.8,
+					1.3,
+					17.6
+				],
+				"mats": [],
+				"args": {
+					"side": -1
+				}
+			},
+			"from_mesh": "BossGateOpen",
+			"path": "fixed",
+			"centre": [
+				-8.9,
+				2.9,
+				0.0
+			],
+			"scale": 0.0001,
+			"gains": {
+				"swap": {
+					"scale": 9999
+				}
+			},
+			"tilt_gains": [
+				{
+					"by": "doors",
+					"axis": [
+						0,
+						0,
+						1
+					],
+					"deg": 98
+				},
+				{
+					"by": "kick",
+					"axis": [
+						0,
+						0,
+						1
+					],
+					"deg": 9
+				}
+			],
+			"tris": 744,
+			"parts": 1
+		},
+		{
+			"name": "LeafR",
+			"mesh": {
+				"kind": "boss_leaf",
+				"size": [
+					8.8,
+					1.3,
+					17.6
+				],
+				"mats": [],
+				"args": {
+					"side": 1
+				}
+			},
+			"from_mesh": "BossGateOpen",
+			"path": "fixed",
+			"centre": [
+				8.9,
+				2.9,
+				0.0
+			],
+			"scale": 0.0001,
+			"gains": {
+				"swap": {
+					"scale": 9999
+				}
+			},
+			"tilt_gains": [
+				{
+					"by": "doors",
+					"axis": [
+						0,
+						0,
+						1
+					],
+					"deg": -98
+				},
+				{
+					"by": "kick",
+					"axis": [
+						0,
+						0,
+						1
+					],
+					"deg": -9
+				}
+			],
+			"tris": 744,
+			"parts": 1
+		},
+		{
+			"name": "FireSheet",
+			"mesh": {
+				"kind": "boss_fire",
+				"size": [
+					17.6,
+					1.8,
+					17.6
+				],
+				"mats": []
+			},
+			"from_mesh": "BossGateOpen",
+			"path": "fixed",
+			"centre": [
+				0,
+				0.2,
+				4.6
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"kick": {
+					"stretch": 0.3
+				},
+				"heat": {
+					"stretch": 0.03
+				}
+			},
+			"tris": 584,
+			"parts": 1
+		},
+		{
+			"name": "Flame01",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					8.297816580281829
+				],
+				"seed": 0,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				-7.2,
+				-1.0,
+				8.640355743730593
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickA": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 1.0,
+				"phase": 0.0
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "Flame02",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					11.395345014522377
+				],
+				"seed": 1,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				-5.4,
+				-1.25,
+				6.751618893583916
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickB": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 1.3333333333333333,
+				"phase": 0.37
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "Flame03",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					9.925173139654726
+				],
+				"seed": 2,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				-3.6,
+				-1.5,
+				5.670056040046107
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickC": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 2.0,
+				"phase": 0.74
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "Flame04",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					8.80810741472329
+				],
+				"seed": 3,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				-1.7999999999999998,
+				-1.0,
+				5.0860578130567875
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickA": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 1.0,
+				"phase": 1.1099999999999999
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "Flame05",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					7.502258574425355
+				],
+				"seed": 4,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				-1.25,
+				4.8999999999999995
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickB": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 1.3333333333333333,
+				"phase": 1.48
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "Flame06",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					10.814092814418839
+				],
+				"seed": 5,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				1.7999999999999998,
+				-1.5,
+				5.0860578130567875
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickC": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 2.0,
+				"phase": 1.85
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "Flame07",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					9.851271285322225
+				],
+				"seed": 6,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				3.6000000000000005,
+				-1.0,
+				5.670056040046107
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickA": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 1.0,
+				"phase": 2.2199999999999998
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "Flame08",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					11.298653175489466
+				],
+				"seed": 7,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				5.3999999999999995,
+				-1.25,
+				6.751618893583915
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickB": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 1.3333333333333333,
+				"phase": 2.59
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "Flame09",
+			"mesh": {
+				"kind": "flame",
+				"size": [
+					2.6,
+					0.3,
+					8.297816580281829
+				],
+				"seed": 8,
+				"mats": [
+					"fxe2",
+					"fxe1"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				7.2,
+				-1.5,
+				8.640355743730593
+			],
+			"scale": 0.0001,
+			"gains": {
+				"ignite": {
+					"scale": 9999
+				},
+				"lickC": {
+					"stretch": 0.3
+				},
+				"kick": {
+					"stretch": 0.5
+				}
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 5,
+				"period": 2.0,
+				"phase": 2.96
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "SeamGlow",
+			"mesh": {
+				"kind": "blade",
+				"size": [
+					0.5,
+					0.3,
+					16.4
+				],
+				"mats": [
+					"fxe3"
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				1.2,
+				13.4
+			],
+			"glow": 0.12,
+			"gains": {
+				"pulse": {
+					"glow": 1.1
+				},
+				"charge": {
+					"glow": 1.6
+				},
+				"swap": {
+					"scale": -1
+				}
+			},
+			"tris": 8,
+			"parts": 1
+		},
+		{
+			"name": "ShockRing",
+			"mesh": {
+				"kind": "band",
+				"size": [
+					8.8,
+					0.09,
+					0
+				],
+				"mats": [
+					"fxe1"
+				],
+				"args": {
+					"n": 28
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				-5.6,
+				13.4
+			],
+			"alpha": 0.0,
+			"glow": 1.6,
+			"gains": {
+				"shock": {
+					"scale": 1.9
+				},
+				"shockw": {
+					"alpha": 0.9
+				}
+			},
+			"tris": 112,
+			"parts": 1
+		}
+	],
+	"emitters": [
+		{
+			"name": "Embers",
+			"at": [
+				0,
+				-1.6,
+				10.4
+			],
+			"box": [
+				13,
+				1,
+				8
+			],
+			"dir": [
+				0,
+				0,
+				1
+			],
+			"spread": 22,
+			"speed": 5.5,
+			"lifetime": 2.0,
+			"rate": 12,
+			"size": 0.38,
+			"mat": "fxe1",
+			"gate": {
+				"by": "open",
+				"min": 0.5,
+				"soft": 0.2
+			},
+			"texture": "ember square, yellow to red",
+			"reduced": "off",
+			"particles": 24
+		},
+		{
+			"name": "BrazierL",
+			"at": [
+				-9.6,
+				-8.6,
+				7.2
+			],
+			"dir": [
+				0,
+				0,
+				1
+			],
+			"spread": 28,
+			"speed": 3.2,
+			"lifetime": 1.0,
+			"rate": 4,
+			"size": 0.3,
+			"mat": "fxe2",
+			"gate": {
+				"by": "open",
+				"min": 0.5,
+				"soft": 0.2
+			},
+			"texture": "ember square",
+			"reduced": "off",
+			"particles": 4
+		},
+		{
+			"name": "BrazierR",
+			"at": [
+				9.6,
+				-8.6,
+				7.2
+			],
+			"dir": [
+				0,
+				0,
+				1
+			],
+			"spread": 28,
+			"speed": 3.2,
+			"lifetime": 1.0,
+			"rate": 4,
+			"size": 0.3,
+			"mat": "fxe2",
+			"gate": {
+				"by": "open",
+				"min": 0.5,
+				"soft": 0.2
+			},
+			"texture": "ember square",
+			"reduced": "off",
+			"particles": 4
+		},
+		{
+			"name": "SealBurst",
+			"at": [
+				0,
+				-6,
+				13.4
+			],
+			"box": [
+				5,
+				1,
+				5
+			],
+			"dir": [
+				0,
+				-1,
+				0.35
+			],
+			"spread": 75,
+			"speed": 13,
+			"accel": [
+				0,
+				0,
+				-9
+			],
+			"lifetime": 1.0,
+			"rate": 26,
+			"size": 0.5,
+			"mat": "fxe1",
+			"gate": {
+				"by": "shockw",
+				"min": 0.25,
+				"soft": 0.2
+			},
+			"texture": "iron shard glint",
+			"reduced": "off",
+			"note": "one burst at the break (Emit(26)), not a steady rate",
+			"particles": 26
+		},
+		{
+			"name": "Dust1",
+			"at": "Slab03",
+			"box": [
+				3,
+				2,
+				1
+			],
+			"dir": [
+				0,
+				0,
+				-1
+			],
+			"spread": 12,
+			"speed": 2.2,
+			"accel": [
+				0,
+				0,
+				-5
+			],
+			"lifetime": 1.0,
+			"rate": 5,
+			"size": 0.3,
+			"mat": "c3",
+			"gate": {
+				"by": "pulse",
+				"min": 0.45,
+				"soft": 0.3
+			},
+			"texture": "grey dust puff",
+			"reduced": "off",
+			"note": "only while closed",
+			"particles": 5
+		},
+		{
+			"name": "Dust2",
+			"at": "Slab05",
+			"box": [
+				3,
+				2,
+				1
+			],
+			"dir": [
+				0,
+				0,
+				-1
+			],
+			"spread": 12,
+			"speed": 2.2,
+			"accel": [
+				0,
+				0,
+				-5
+			],
+			"lifetime": 1.0,
+			"rate": 5,
+			"size": 0.3,
+			"mat": "c3",
+			"gate": {
+				"by": "pulse",
+				"min": 0.45,
+				"soft": 0.3
+			},
+			"texture": "grey dust puff",
+			"reduced": "off",
+			"note": "only while closed",
+			"particles": 5
+		}
+	],
+	"beams": [],
+	"reduced": {
+		"slow": 4.0,
+		"zero": [
+			"charge",
+			"tremble",
+			"kick",
+			"shock",
+			"shockw"
+		],
+		"hide": [
+			"ShockRing",
+			"SeamGlow",
+			"Flame01",
+			"Flame02",
+			"Flame03",
+			"Flame04",
+			"Flame05",
+			"Flame06",
+			"Flame07",
+			"Flame08",
+			"Flame09"
+		],
+		"note": "closed and open keep their rest shapes and drift; the change is a plain 0.55 s cross-move with no charge, kick, tremble or ring"
+	},
+	"counts": {
+		"pieces": 26,
+		"mesh_parts": 41,
+		"triangles": 1976,
+		"pieces_from_existing_meshes": 3,
+		"emitters": 6,
+		"particles": 68,
+		"beams": 0
+	},
+	"materials": {
+		"c3": {
+			"colour": "#A8918A",
+			"neon": false
+		},
+		"fxe1": {
+			"colour": "#FFD35A",
+			"neon": true
+		},
+		"fxe2": {
+			"colour": "#FF7A1E",
+			"neon": true
+		},
+		"fxe3": {
+			"colour": "#DE2A16",
+			"neon": true
+		},
+		"ir1": {
+			"colour": "#77747E",
+			"neon": false
+		},
+		"ir2": {
+			"colour": "#5B5862",
+			"neon": false
+		},
+		"r1": {
+			"colour": "#8A3A32",
+			"neon": false
+		},
+		"r2": {
+			"colour": "#74302B",
+			"neon": false
+		},
+		"r3": {
+			"colour": "#BE6E5C",
+			"neon": false
+		}
+	},
+	"frame": "portal-local studs: x right, y back (front -y), z up. Roblox = (x, z, -y). Mesh long axis = local +z.",
+	"formulas": "tools/blender/portals/motion.py: field(), curve(), pose(), particle()"
+}

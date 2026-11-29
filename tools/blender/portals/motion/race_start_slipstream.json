@@ -1,0 +1,1661 @@
+{
+	"portal": "race_start",
+	"rendition": "slipstream",
+	"title": "Slipstream",
+	"loop": 8.0,
+	"fields": {
+		"surge": {
+			"shape": "wave",
+			"period": 4.0
+		}
+	},
+	"states": {},
+	"pieces": [
+		{
+			"name": "ScanRing",
+			"mesh": {
+				"kind": "blade",
+				"size": [
+					0.35,
+					0.35,
+					3.245408641462099
+				],
+				"mats": [
+					"fxg1"
+				],
+				"at": [
+					7.0,
+					0,
+					0.0
+				],
+				"rot": [
+					0,
+					180.0,
+					0
+				],
+				"add": [
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							6.306782075316934,
+							0,
+							3.0371861738229065
+						],
+						"rot": [
+							0,
+							154.28571428571428,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							4.364428613011135,
+							0,
+							5.472820377276208
+						],
+						"rot": [
+							0,
+							128.57142857142858,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							1.5576465376942012,
+							0,
+							6.8244953852727654
+						],
+						"rot": [
+							0,
+							102.85714285714286,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							-1.5576465376941988,
+							0,
+							6.8244953852727654
+						],
+						"rot": [
+							0,
+							77.14285714285715,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							-4.364428613011137,
+							0,
+							5.472820377276207
+						],
+						"rot": [
+							0,
+							51.428571428571416,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							-6.306782075316933,
+							0,
+							3.037186173822908
+						],
+						"rot": [
+							0,
+							25.714285714285722,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							-7.0,
+							0,
+							8.572527594031472e-16
+						],
+						"rot": [
+							0,
+							0.0,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							-6.306782075316936,
+							0,
+							-3.0371861738229033
+						],
+						"rot": [
+							0,
+							-25.714285714285694,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							-4.364428613011136,
+							0,
+							-5.472820377276208
+						],
+						"rot": [
+							0,
+							-51.428571428571445,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							-1.557646537694196,
+							0,
+							-6.824495385272766
+						],
+						"rot": [
+							0,
+							-77.14285714285717,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							1.5576465376941995,
+							0,
+							-6.8244953852727654
+						],
+						"rot": [
+							0,
+							-102.85714285714283,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							4.364428613011134,
+							0,
+							-5.472820377276209
+						],
+						"rot": [
+							0,
+							-128.57142857142856,
+							0
+						]
+					},
+					{
+						"kind": "blade",
+						"size": [
+							0.35,
+							0.35,
+							3.245408641462099
+						],
+						"mats": [
+							"fxg1"
+						],
+						"at": [
+							6.306782075316933,
+							0,
+							-3.0371861738229082
+						],
+						"rot": [
+							0,
+							-154.28571428571428,
+							0
+						]
+					}
+				]
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				0,
+				8.5
+			],
+			"alpha": 0.75,
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 8.0
+			},
+			"tris": 112,
+			"parts": 1
+		},
+		{
+			"name": "Arrow01",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				8.412069366310728,
+				-15,
+				10.746458202869178
+			],
+			"to": [
+				8.412069366310728,
+				24,
+				10.746458202869178
+			],
+			"period": 2.0,
+			"phase": 0.0,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-12
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow02",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				8.412069366310728,
+				-15,
+				10.746458202869178
+			],
+			"to": [
+				8.412069366310728,
+				24,
+				10.746458202869178
+			],
+			"period": 2.0,
+			"phase": 0.5,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-12
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow03",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.412155363028602,
+				-15,
+				15.528026076238556
+			],
+			"to": [
+				5.412155363028602,
+				24,
+				15.528026076238556
+			],
+			"period": 2.0,
+			"phase": 0.2,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-51
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow04",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.412155363028602,
+				-15,
+				15.528026076238556
+			],
+			"to": [
+				5.412155363028602,
+				24,
+				15.528026076238556
+			],
+			"period": 2.0,
+			"phase": 0.7,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-51
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow05",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.265981236333618e-16,
+				-15,
+				17.4
+			],
+			"to": [
+				5.265981236333618e-16,
+				24,
+				17.4
+			],
+			"period": 2.0,
+			"phase": 0.4,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow06",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.265981236333618e-16,
+				-15,
+				17.4
+			],
+			"to": [
+				5.265981236333618e-16,
+				24,
+				17.4
+			],
+			"period": 2.0,
+			"phase": 0.9,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow07",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-5.4121553630286,
+				-15,
+				15.528026076238557
+			],
+			"to": [
+				-5.4121553630286,
+				24,
+				15.528026076238557
+			],
+			"period": 2.0,
+			"phase": 0.6000000000000001,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-129
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow08",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-5.4121553630286,
+				-15,
+				15.528026076238557
+			],
+			"to": [
+				-5.4121553630286,
+				24,
+				15.528026076238557
+			],
+			"period": 2.0,
+			"phase": 1.1,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-129
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow09",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-8.412069366310728,
+				-15,
+				10.746458202869178
+			],
+			"to": [
+				-8.412069366310728,
+				24,
+				10.746458202869178
+			],
+			"period": 2.0,
+			"phase": 0.8,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-168
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Arrow10",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.4,
+					0.35,
+					5.0
+				],
+				"mats": [
+					"fxg1",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-8.412069366310728,
+				-15,
+				10.746458202869178
+			],
+			"to": [
+				-8.412069366310728,
+				24,
+				10.746458202869178
+			],
+			"period": 2.0,
+			"phase": 1.3,
+			"ease": 1.6,
+			"fade": [
+				0.2,
+				0.25
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				-168
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05,
+					"glow": 0.5
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow01",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				-5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.0,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow02",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				-5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.3333333333333333,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow03",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				-5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				-5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.6666666666666666,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow04",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				0.0,
+				-10,
+				0.45
+			],
+			"to": [
+				0.0,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.11,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow05",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				0.0,
+				-10,
+				0.45
+			],
+			"to": [
+				0.0,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.4433333333333333,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow06",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				0.0,
+				-10,
+				0.45
+			],
+			"to": [
+				0.0,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.7766666666666666,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow07",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.22,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow08",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.5533333333333333,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "FloorArrow09",
+			"mesh": {
+				"kind": "chevron",
+				"size": [
+					4.6,
+					0.22,
+					4.2
+				],
+				"mats": [
+					"fxgw",
+					"fxg2"
+				]
+			},
+			"path": "stream",
+			"from": [
+				5.2,
+				-10,
+				0.45
+			],
+			"to": [
+				5.2,
+				30,
+				0.45
+			],
+			"period": 2.0,
+			"phase": 0.8866666666666666,
+			"ease": 1.7,
+			"fade": [
+				0.2,
+				0.3
+			],
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				90
+			],
+			"gains": {
+				"surge": {
+					"angle": 0.05
+				}
+			},
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Streak01",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				-9.5,
+				-13,
+				30.5
+			],
+			"to": [
+				-9.5,
+				36,
+				30.5
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.0,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": 0.04
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak02",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				-6.0,
+				-13,
+				31.6
+			],
+			"to": [
+				-6.0,
+				36,
+				31.6
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.381,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": 0.04
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak03",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				6.0,
+				-13,
+				31.6
+			],
+			"to": [
+				6.0,
+				36,
+				31.6
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.762,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": 0.04
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak04",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				9.5,
+				-13,
+				30.5
+			],
+			"to": [
+				9.5,
+				36,
+				30.5
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.14300000000000002,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": 0.04
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak05",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				-9.0,
+				-13,
+				41.2
+			],
+			"to": [
+				-9.0,
+				36,
+				41.2
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.524,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": 0.04
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak06",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				9.0,
+				-13,
+				41.2
+			],
+			"to": [
+				9.0,
+				36,
+				41.2
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.905,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": 0.04
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak07",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				-9.2,
+				-13,
+				16.6
+			],
+			"to": [
+				-9.2,
+				36,
+				16.6
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.28600000000000003,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": 0.04
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		},
+		{
+			"name": "Streak08",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					0.75,
+					0.75,
+					10.0
+				],
+				"seed": 2,
+				"mats": [
+					"fxgw",
+					"fxg1",
+					"fxg2"
+				],
+				"args": {
+					"n": 4
+				}
+			},
+			"path": "stream",
+			"from": [
+				9.2,
+				-13,
+				16.6
+			],
+			"to": [
+				9.2,
+				36,
+				16.6
+			],
+			"period": 1.3333333333333333,
+			"phase": 0.6669999999999998,
+			"ease": 2.0,
+			"fade": [
+				0.25,
+				0.2
+			],
+			"face": "path",
+			"gains": {
+				"surge": {
+					"angle": 0.04
+				}
+			},
+			"tris": 16,
+			"parts": 1
+		}
+	],
+	"emitters": [
+		{
+			"name": "PadSparks",
+			"at": [
+				0,
+				0,
+				0.5
+			],
+			"box": [
+				14,
+				14,
+				0
+			],
+			"dir": [
+				0,
+				0.5,
+				1
+			],
+			"spread": 15,
+			"speed": 3.5,
+			"lifetime": 1.0,
+			"rate": 8,
+			"size": 0.3,
+			"mat": "fxgw",
+			"texture": "soft gold glint",
+			"reduced": "off",
+			"particles": 8
+		}
+	],
+	"beams": [],
+	"reduced": {
+		"slow": 4.0,
+		"hide": [
+			"Streak01",
+			"Streak02",
+			"Streak03",
+			"Streak04",
+			"Streak05",
+			"Streak06",
+			"Streak07",
+			"Streak08",
+			"Arrow01",
+			"Arrow02",
+			"Arrow03",
+			"Arrow04",
+			"Arrow05",
+			"Arrow06",
+			"Arrow07",
+			"Arrow08",
+			"Arrow09",
+			"Arrow10"
+		]
+	},
+	"counts": {
+		"pieces": 28,
+		"mesh_parts": 28,
+		"triangles": 620,
+		"pieces_from_existing_meshes": 0,
+		"emitters": 1,
+		"particles": 8,
+		"beams": 0
+	},
+	"materials": {
+		"fxg1": {
+			"colour": "#FFC446",
+			"neon": true
+		},
+		"fxg2": {
+			"colour": "#FF9638",
+			"neon": true
+		},
+		"fxgw": {
+			"colour": "#FFF0B8",
+			"neon": true
+		}
+	},
+	"frame": "portal-local studs: x right, y back (front -y), z up. Roblox = (x, z, -y). Mesh long axis = local +z.",
+	"formulas": "tools/blender/portals/motion.py: field(), curve(), pose(), particle()"
+}
