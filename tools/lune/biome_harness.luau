@@ -1075,6 +1075,185 @@ do
 	table.insert(clear, { Min = centre - half, Max = centre + half })
 end
 TS.Prepare(entries, clear, { spawnArea })
+-- EDGE (BIOME_ENVIRONMENT_SPEC 5.4, WORLD2_SPEC "Band-edge haze", owner 2026-11-27 "1a"): Shared/EdgeHaze's curtains
+-- from the published polylines (TerrainShape.ZonePolyline, as BiomeZone_<n>): off in World 1; in World 2 each curtain end
+-- stands near its midline (as far from another track's centre line as from its own, within MID_TOL) on its own ground,
+-- every curtain point ROAD_CLEAR or more from every centre line and outside the plaza, within budget.
+do
+	local pass, fail = 0, 0
+	local function check(ok, name)
+		if ok then
+			pass += 1
+		else
+			fail += 1
+			print("EDGE FAIL " .. name)
+		end
+	end
+	local mod = Shared:FindFirstChild("EdgeHaze")
+	check(mod ~= nil, "Shared/EdgeHaze exists")
+	if mod then
+		local EH = req(mod)
+		check(EH.Enabled(1) == false, "the edge haze is off in World 1")
+		check(EH.Enabled(2) == true, "the edge haze is on in World 2")
+		-- the dense fog band (owner 2026-11-27 "Dense fog band"): near solid at the ground, about 200 studs tall, steps
+		-- rising and fading to the top so it reads as fog; drawn as nested full-height layers whose transparencies
+		-- multiply to each step (no thin strip a far panel loses before the rest)
+		local bands = EH.BANDS or {}
+		local rising, fading = #bands >= 3, true
+		for i = 2, #bands do
+			rising = rising and bands[i][1] > bands[i - 1][1]
+			fading = fading and bands[i][2] > bands[i - 1][2]
+		end
+		check(rising and fading, "the fog band's steps rise and fade to the top")
+		check(#bands > 0 and bands[1][2] <= 0.1, "the fog band is near solid at the ground")
+		check(#bands > 0 and bands[#bands][2] >= 0.8, "the fog band's top step is faint")
+		check(
+			#bands > 0 and EH.HEIGHT == bands[#bands][1] and EH.HEIGHT >= 180 and EH.HEIGHT <= 260,
+			"the fog band is about 200 studs tall"
+		)
+		local layers = type(EH.Layers) == "function" and EH.Layers() or {}
+		local seen, tall = #layers == #bands and #layers > 0, #layers > 0
+		for k, band in bands do
+			local through = 1
+			for j = k, #layers do
+				through *= layers[j][2]
+			end
+			seen = seen and layers[k] ~= nil and layers[k][1] == band[1] and math.abs(through - band[2]) < 1e-6
+		end
+		for _, layer in layers do
+			tall = tall and layer[1] - (EH.BASE or 0) >= bands[1][1]
+		end
+		check(seen, "the nested layers multiply to every step's transparency")
+		check(tall, "every layer is at least the near-solid height (no thin strip)")
+		check(type(EH.Panels) == "function", "Shared/EdgeHaze.Panels exists")
+		if process.env.WORLD == "2" then
+			local polys = {}
+			for _, e in entries do
+				local list = {}
+				for x, z in string.gmatch(TS.ZonePolyline(e.Number) or "", "([^,;]+),([^;]+)") do
+					table.insert(list, R.Vector2.new(tonumber(x), tonumber(z)))
+				end
+				polys[e.Number] = list
+			end
+			local function lineDist(q, list)
+				local best = math.huge
+				for i = 2, #list do
+					local a2, b2 = list[i - 1], list[i]
+					local ab = b2 - a2
+					local t = math.clamp((q - a2):Dot(ab) / math.max(ab:Dot(ab), 1e-9), 0, 1)
+					best = math.min(best, (q - (a2 + ab * t)).Magnitude)
+				end
+				return best
+			end
+			local plaza = TS.PlazaRadius()
+			local total, worst, panelsAll = 0, 0, 0
+			local function onOwnGround(q, n)
+				local near, who = math.huge, nil
+				for m, other in polys do
+					local d = lineDist(q, other)
+					if d < near then
+						near, who = d, m
+					end
+				end
+				return not (near < EH.ROAD_CLEAR - 1 or who ~= n or q.Magnitude <= plaza), near, who
+			end
+			for n, list in polys do
+				local segs = EH.EdgesFor(polys, n, plaza)
+				total += #segs
+				check(
+					#segs <= EH.ZONE_MAX,
+					string.format("track %d has %d curtains (at most %d)", n, #segs, EH.ZONE_MAX)
+				)
+				local panels = type(EH.Panels) == "function" and EH.Panels(segs) or {}
+				panelsAll += #panels
+				check(
+					#panels > 0 and #panels * #bands <= (EH.ZONE_PARTS_MAX or 0),
+					string.format("track %d has %d fog parts (1 to %d)", n, #panels * #bands, EH.ZONE_PARTS_MAX or 0)
+				)
+				for k, pn in panels do
+					for _, q in { pn.A, pn.B, (pn.A + pn.B) / 2 } do
+						local ok, near, who = onOwnGround(q, n)
+						if not ok then
+							check(
+								false,
+								string.format(
+									"track %d panel %d point (%.0f, %.0f): %.0f from track %s's road",
+									n,
+									k,
+									q.X,
+									q.Y,
+									near,
+									tostring(who)
+								)
+							)
+						end
+					end
+				end
+				for k, sg in segs do
+					for _, q in { sg.A, sg.B, (sg.A + sg.B) / 2 } do
+						local near, who = math.huge, nil
+						for m, other in polys do
+							local d = lineDist(q, other)
+							if d < near then
+								near, who = d, m
+							end
+						end
+						if near < EH.ROAD_CLEAR - 1 or who ~= n or q.Magnitude <= plaza then
+							check(
+								false,
+								string.format(
+									"track %d curtain %d point (%.0f, %.0f): %.0f from track %s's road",
+									n,
+									k,
+									q.X,
+									q.Y,
+									near,
+									tostring(who)
+								)
+							)
+						end
+					end
+					-- its midline point: as far from another track's centre line as from its own
+					local own, other = lineDist(sg.MidA, list), math.huge
+					for m, o in polys do
+						if m ~= n then
+							other = math.min(other, lineDist(sg.MidA, o))
+						end
+					end
+					worst = math.max(worst, math.abs(own - other))
+					if math.abs(own - other) > EH.MID_TOL then
+						check(
+							false,
+							string.format(
+								"track %d curtain %d midline point (%.0f, %.0f): %.0f from its road, %.0f from the next",
+								n,
+								k,
+								sg.MidA.X,
+								sg.MidA.Y,
+								own,
+								other
+							)
+						)
+					end
+				end
+			end
+			check(
+				total > 0 and total <= EH.TOTAL_MAX,
+				string.format("%d curtains in all (1 to %d)", total, EH.TOTAL_MAX)
+			)
+			print(
+				string.format(
+					"EDGE curtains %d, panels %d (%d fog parts), worst midline offset %.1f studs",
+					total,
+					panelsAll,
+					panelsAll * #bands,
+					worst
+				)
+			)
+		end
+	end
+	print(string.format("EDGE CHECKS pass=%d fail=%d", pass, fail))
+end
 -- PLATE (WORLD_REDESIGN_SPEC 3: the safety baseplate covers every track part plus the margin, 20 placeholder): Main
 -- builds the plate before the late tracks have parts, so its box is TrackBuilder.PlateBox (the terrain box and every
 -- track's Ground rect, from the layouts). Every built Ground tile's world box, grown by 20, must lie inside it (Studio
