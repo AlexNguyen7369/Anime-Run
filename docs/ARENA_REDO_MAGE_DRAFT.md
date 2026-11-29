@@ -207,3 +207,67 @@ this geometry; that mix is not rendered.
     look": expect a visible gap here.
 11. Export work not done: face winding, hidden faces, UVs for the box-projected stone, collision (the deck only), and the
     renders use her 6-part model in the hover pose, not the jointed rig with its baked idle.
+
+## Pass 2 (2026-11-29, after the blind review: "iterate, one short pass")
+
+Review scores for pass 1, A / B: immersion 7 / 8, detail 6 / 7, readability 6 / 5, mood 7 / 8, improvement 8 / 7. Verdict: show
+A first, B as the mood alternative, and render A's light with B's meadow as C. Pass-1 files are kept. Not reviewed again yet.
+
+- Scripts: `tools/blender/arena/build_mage_arena_v3.py` (on top of the unchanged pass-1 build), `build_mage_arena_v3a.py`,
+  `build_mage_arena_v3b.py`, `build_mage_arena_v3c.py`, and `build_mage_arena_v3_today.py`.
+- Renders: `assets/arena_draft/redo_mage/MageArenaV3<A|B|C>_<shot>.jpg`, the same 11 shots: 33 files.
+- Today, for a side-by-side: `Today_01_event_cam.jpg`, `Today_wide.jpg`, `Today_plan.jpg`. They are the approved draft shell with
+  the in-game wall at 164, walkway and stands (`build_vault.py`'s plain shell of `build_colosseum.py`, both only imported), the
+  game's event camera, and that draft's block stand-in for her at 8 x. It is the Blender twin of the game's build, not a Studio capture.
+- The script's envelope checks still pass on all three.
+
+### What changed, by review point
+
+1. Rib shadows on the lanes. The sun or moon through the dome is gone. One spot from the open top lights a pool that ends at
+   radius 62, inside the lane ring, so no shadow stripe and no pool edge crosses a lane. Ambient is raised to make up for it.
+   Cost: the dome's holes no longer throw light, and the floor is more evenly lit than in pass 1.
+2. Her light. A key spot from the front and above, a cool rim spot from behind and above, the old three small lights removed.
+   The two torches behind her in the hero shot (pillars at 247.5 and 292.5 degrees) and their glow cards are halved.
+3. The lower 40%. Lane courses have a worn tone per slab (about 0.89 to 1.08), soft dark slab edges and slow mottling, still
+   with no decor and no props. The walkway's diamond border is at about a third of its pass-1 contrast.
+4. From behind. The frieze and cornice still span the breach and the dome above it is whole, so the lower dome is dark all
+   round; the windows glow at half strength. Her hair, tails and staff glow a little more than her body, and the staff head has
+   a small glow and light.
+5. Stands. A and C: 24 clusters of three iron lanterns, 1.3 to 1.9 studs high, each with a warm baked pool, instead of
+   candles. B: no flowers inside radius 70, motes halved (200 to 100), no glowing stars in the lower 42% of the dome, lane and
+   walkway stone 15% lighter.
+
+C is A's light, stone and lanterns with B's flower beds and blooms on the stands and blossom on the tree; no crystals, no
+glowing inlays, no flowers inside the ring.
+
+| | A | B | C |
+| --- | --- | --- | --- |
+| Mesh triangles | 57,210 | 86,360 | 84,978 |
+| Placed mesh pieces | 170 | 202 | 186 |
+| Unique meshes | 57 | 61 | 59 |
+| Real lights | 12, no sun | 12, no moon | 12, no sun |
+
+The 12 lights: 8 pillar torches, the pool spot, her key, her rim, the staff light. All three are under 90,000 and 220.
+
+### Honest read against the five points
+
+- 1 and 3 are met in every event shot: no stripes, the pool stays on the centre floor, the lanes show slabs and tone only.
+- 2: she is brighter than the wall behind her and the torches at her boots are quieter. The rim is fixed to the room's -Y
+  side, so it is a rim from the hero half of the lap and a second key from the other half.
+- 4: from behind she stands against dark dome in 04, 08 and 09; the staff glow is one bright point beside her. Her back is
+  still a white block: that is the model.
+- 5: weakest. Lanterns read as lanterns near the camera (03) and as specks with a faint warm pool across the room. A's stands
+  are better than candle dots but still quiet in 01. C's flowers fill them more.
+- Without the light through the dome, A lost some of its pass-1 drama; it is calmer and safer for strike marks.
+
+### Ranking after pass 2
+
+1. A: as the review asked, shown first. 2. C: A's safety with fuller stands, 49% more triangles. 3. B: the mood option;
+its two rulings (hour and palette, glow under the strike dim) still stand.
+
+### Rule items added or changed
+
+12. Replaces item 3: no sun angle is needed now. The pool is one spot light (SpotLight in game) on the centre disc.
+13. The staff glow, the hair and staff self-glow and the rim light are effects on the boss: do they obey the Effects toggle?
+14. Twelve lights use the whole cap; four of them are hers. On phones the two spots' shadows can be off with no loss on the lanes.
+15. The breach is now a hole under a standing cornice, not a gap into the dome.
