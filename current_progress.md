@@ -406,8 +406,9 @@
 403. 2026-11-29 — Alex Nguyen — Switched World 2's track effects on (TrackFxConfig.LIVE true) on the owner's "A approve, B approve": spec section marked approved and live, the LIVE-off test changed to the approved state as the test writer (red then green, track_fx 107/0 and 137/0), World 1 stays off.
 404. 2026-11-29 — Alex Nguyen — Recorded the goal blender-redo (Golden King arena remodel, spawn layouts and moving portal effects as Blender drafts) in docs/ORCHESTRATOR_GOALS.md on feature/alex/blender-redo.
 405. 2026-11-29 — Alex Nguyen — Drafted the current spawn plaza and 5 alternative layouts in Blender (all facing Race Start, with Saitamo and future pass pedestal slots), with plans, join views and a scored comparison in docs/SPAWN_LAYOUT_DRAFT.md.
+406. 2026-11-29 — Alex Nguyen — Remodelled the Golden King's arena in Blender over three passes (renditions A, B, C, then A2/B2 and A3/B3 from an independent review); A3 is the pick to show, at 158,760 triangles and 269 pieces.
 
 ## What's next
-**Finish the arena and portal-motion Blender drafts and give the owner one approval page for all three tracks, including the spawn layout pick.**
+**Finish the portal-motion Blender drafts and give the owner one approval page for the arena (A3, B3 as night option), the spawn layouts and the portal motion.**
 
-**Why this is next:** every in-game build of this goal waits on the owner's choice of layout, arena rendition and portal motion.
+**Why this is next:** every in-game build of this goal waits on the owner's picks and on the rules those picks need (arena mesh budget, plaza effects, pedestal slots).
