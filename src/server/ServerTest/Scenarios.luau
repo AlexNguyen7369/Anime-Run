@@ -8521,6 +8521,7 @@ function Scenarios.spawn_area()
 	local okSetup = pcall(function()
 		Money.Setup(player)
 		PlayerData.Setup(player)
+		player:SetAttribute("DataLoaded", true) -- as a loaded real player: the StartPad refuses a save still loading (C-03)
 	end)
 	check(checks, "spawn_fake_player_setup", okSetup and 1 or 0, 1, okSetup)
 
