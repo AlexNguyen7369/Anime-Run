@@ -391,3 +391,8 @@ The rule is fixed, but the code may carry a later decision of yours that never r
 - ECON-04: Potion numbers: design doc x1.5 for 15 minutes (Stamina) and x1.25 (Speed); code has 3 tiers x1.25 / x1.5 / x2 lasting 60 s
 - SIDE-01: The rotation's Mythic never rotates: 4 listed Mythics (2 per world) can never be summoned
 - BOSS-03: A death (or avatar reset) takes the player out of the event; the design doc allows only the leave option
+
+## 2026-11-29 full-audit: security items that need your rule
+- S-03: during a boss event a player can move their best Sidekick and Relic onto each team slot just before that slot hits (test: slot 2's hit goes from 6.25 to 36.66). No rule covers gear changes mid-event. Lock gear for the event, or allow it?
+- S-10: a player who leaves before teleporting closes takes 7,500 off both the boss's HP and the damage total, but the damage they did stays (BOSS_EVENT_SPEC, proposed). Keep it, or give back their own damage instead?
+- S-14: a paid gift receipt that arrives late cannot be matched to its prompt (a receipt carries only ProductId and PurchaseId). Pick a design: one pending gift per buyer at a time, or refund-by-grant to the buyer?
