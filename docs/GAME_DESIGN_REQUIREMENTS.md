@@ -190,7 +190,7 @@ when all 3 are empty, or when the player loses a track to the NPC.
   wears Narito's (`leaf_hero`) model and runs his NinjaRun (owner 2026-11-09).
 - Admin test commands (owner 2026-11-04): `/narito [player]` adds Narito (`leaf_hero`) to the index. `/newplayer` erases
   the sender's own save and kicks them, so the next join is a brand new player (starter popup, 4.21; arrival flow, 4.24).
-  It takes no target. Only pending gifts and their receipts stay, so a paid gift is not lost or paid twice. A receipt always reaches the recipient chosen when that purchase was prepared: a buyer has at most one unresolved gift per product per recipient; a new gift of the same product to a different recipient is refused with "Finish your pending gift first" until the earlier one resolves or expires after `RECEIPT_DAYS` (90) (owner 2026-11-29, accepted from the full audit, D-05). `/wipe` stays
+  It takes no target. Only pending gifts and their receipts stay, so a paid gift is not lost or paid twice. A receipt always reaches the recipient chosen when that purchase was prepared: a buyer has at most one unresolved gift per product; a new gift of the same product to a different recipient is refused with "Finish your pending gift first" until the earlier one resolves or expires after `RECEIPT_DAYS` (90) (owner 2026-11-29, accepted from the full audit, D-05). `/wipe` stays
   as it is: a live reset of progress with no starter popup.
 - HUD: the speedometer and the cruise read-out (`RacerHud/Speed`) are removed. The profile's CRUISE row and the
   character cards still show cruise.
