@@ -904,6 +904,12 @@ function BossEventService.Dodge(player, index, stamp)
 	if event.Minion then
 		return false, "No bar" -- her clock is paused: a press now would spare a moment after the resume
 	end
+	-- No moment past the next bar can be pressed yet: a larger index is refused before the schedule is read (a huge whole
+	-- index would round onto no row of it).
+	local reach = now() - (event.ScheduleStart + Cfg.IntroSeconds) + BossDodge.SweepFor(event.Stage) + DODGE_STAMP_SLACK
+	if index > BossDodge.IndexAtOrBefore(reach, event.Boss.Id) + 1 then
+		return false, "Invalid press"
+	end
 	local momentAt, name = BossDodge.Moment(index, event.Boss.Id)
 	if costless(event.Boss, name) then
 		return false, "No bar" -- Shield Gates and a move's start: nothing to dodge

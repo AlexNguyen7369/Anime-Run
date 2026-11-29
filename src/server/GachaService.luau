@@ -525,7 +525,19 @@ function GachaService.SellSparesMany(player, ids)
 	if player:GetAttribute("DataLoaded") ~= true or player:GetAttribute("DataFailed") then
 		return false, "Data not loaded"
 	end
-	if type(ids) ~= "table" or #ids > #CharacterCatalog.Everything() then
+	local limit = #CharacterCatalog.Everything()
+	if type(ids) ~= "table" or #ids > limit then
+		return false, "Invalid list"
+	end
+	-- A list only: whole keys 1..n with no gaps and no other keys (a dictionary's `#` is 0). Stops at the first extra key.
+	local entries = 0
+	for k in ids do
+		entries += 1
+		if type(k) ~= "number" or entries > limit then
+			return false, "Invalid list"
+		end
+	end
+	if entries ~= #ids then
 		return false, "Invalid list"
 	end
 	local data = player:FindFirstChild("GachaData")
@@ -585,8 +597,17 @@ function GachaService.SetAutoRoll(player, on)
 end
 
 -- Equips the starter or an owned character. Returns true if it is now equipped.
-function GachaService.Equip(player, id)
+-- The single equip is disabled during a run (TEAM_AND_STAMINA_SPEC "Team editor"; the run's cruise is fixed at its start,
+-- design doc 4.13): refused while AutoRacing, except admin /kami (AdminKami, Kami's id) and the admin /equip (`admin`).
+function GachaService.Equip(player, id, admin)
 	if type(id) ~= "string" or not CharacterCatalog.Get(id) or not owns(player, id) then
+		return false
+	end
+	if
+		player:GetAttribute("AutoRacing") == true
+		and admin ~= true
+		and not (id == CharacterCatalog.KAMI_ID and player:GetAttribute("AdminKami") == true)
+	then
 		return false
 	end
 	GachaService.Setup(player)

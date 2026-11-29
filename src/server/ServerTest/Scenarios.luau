@@ -12418,6 +12418,24 @@ do
 	Scenarios.team_fill = auditFix.team_fill
 	Scenarios.auto_restart = auditFix.auto_restart
 end
+-- Security audit 2026-11-29 (full-audit fa-sec), S-01 to S-15 less S-05, S-09, S-10, S-14: the server refuses what an
+-- exploiter's client sends. Red first. No new local here.
+do
+	local security = require(script.Parent.SecurityAuditTests).make({
+		newFakeCharacter = newFakeCharacter,
+		clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
+	})
+	Scenarios.passes_finished_signal_needs_ownership = security.passes_finished_signal_needs_ownership
+	Scenarios.equip_mid_run_keeps_slot_cruise = security.equip_mid_run_keeps_slot_cruise
+	Scenarios.boss_gear_locked_in_event = security.boss_gear_locked_in_event
+	Scenarios.gift_forged_cancel_keeps_route = security.gift_forged_cancel_keeps_route
+	Scenarios.gift_pending_prepare_no_write = security.gift_pending_prepare_no_write
+	Scenarios.bag_sell_many_refuses_dictionary = security.bag_sell_many_refuses_dictionary
+	Scenarios.duel_target_free_while_picking = security.duel_target_free_while_picking
+	Scenarios.harness_scripts_guard_studio = security.harness_scripts_guard_studio
+	Scenarios.boss_dodge_huge_index_refused = security.boss_dodge_huge_index_refused
+	Scenarios.auto_toggle_burst_limited = security.auto_toggle_burst_limited
+end
 -- docs/WORLD_REDESIGN_SPEC.md sections 1, 2 and 7: the placeholder anime runner and the car scrap list
 Scenarios.runner = require(script.Parent.RunnerTests).runner
 Scenarios.scrap = require(script.Parent.RunnerTests).scrap
