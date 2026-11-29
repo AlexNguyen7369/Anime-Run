@@ -345,12 +345,16 @@ function Audit.Build(h)
 				got[message.Type] = true
 			end
 		end)
+		local UiDuel = require(script.Parent.UiDuel)
+		UiDuel.SetQuiet(true) -- these messages are this scenario's, not ui_duel's
 		local ok = h.requestSetup("duel_countdown")
 		h.check(res, "setup_duel_countdown", ok == true, true, ok == true)
 		waitUntil(function()
 			return got.Invite and got.Countdown
 		end, 3)
 		conn:Disconnect()
+		task.wait(0.2)
+		UiDuel.SetQuiet(false)
 		h.check(res, "invite_then_countdown_received", got.Invite and got.Countdown, true, got.Invite and got.Countdown)
 		h.check(res, "invite_held_by_guard", invite.Visible, false, invite.Visible == false)
 		guarded = false -- the player answers Discard
