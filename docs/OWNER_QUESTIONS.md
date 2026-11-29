@@ -396,3 +396,9 @@ The rule is fixed, but the code may carry a later decision of yours that never r
 - S-03: during a boss event a player can move their best Sidekick and Relic onto each team slot just before that slot hits (test: slot 2's hit goes from 6.25 to 36.66). No rule covers gear changes mid-event. Lock gear for the event, or allow it?
 - S-10: a player who leaves before teleporting closes takes 7,500 off both the boss's HP and the damage total, but the damage they did stays (BOSS_EVENT_SPEC, proposed). Keep it, or give back their own damage instead?
 - S-14: a paid gift receipt that arrives late cannot be matched to its prompt (a receipt carries only ProductId and PurchaseId). Pick a design: one pending gift per buyer at a time, or refund-by-grant to the buyer?
+
+## 2026-11-29 full-audit: UI items that need your rule
+- Day 7 (also ECON-01): the design doc says "Daily rewards: 7 days; claimed days get a seal; today glows vermilion" and says nothing about after Day 7. Today an unbroken streak pays Day 7 (World 2: rarest unowned character up to Legendary) every day from then on. Should the streak loop back to Day 1 after Day 7, stay on Day 7, or something else?
+- U05: closing the duel track picker sends no cancel, so the other player sees "PLAYER IS BUSY" for 15 s and later a stray toast. The existing test expects closing to send nothing. Should closing the picker cancel the duel?
+- U15: the Backpack copies badge — should it count total owned or spares only?
+- U23: no rule on how roll odds are written (for example "1 in 50,000" or "0.002%"). Which format?
