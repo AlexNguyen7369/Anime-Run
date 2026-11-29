@@ -5268,4 +5268,24 @@ table.insert(UiSpec.Clicks, {
 	},
 })
 
+-- Lifecycle audit 2026-11-29 (Client/UiTest/LifecycleUiAuditTests, LC-11): its click, right after shop_redeem_invalid_code,
+-- with the Shop prepared alone (only) plus the module's own Prepare fields.
+do
+	local click = table.clone(require(script.Parent:WaitForChild("LifecycleUiAuditTests")).Click)
+	local prep = only("ShopUi/Backdrop")
+	for key, value in click.Prepare do
+		if key ~= "Open" then
+			prep[key] = value
+		end
+	end
+	click.Prepare = prep
+	local at = #UiSpec.Clicks + 1
+	for i, c in UiSpec.Clicks do
+		if c.Id == "shop_redeem_invalid_code" then
+			at = i + 1
+		end
+	end
+	table.insert(UiSpec.Clicks, at, click)
+end
+
 return UiSpec

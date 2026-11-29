@@ -9223,6 +9223,32 @@ end
 for _, name in K.audit.Names do
 	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
 end
+-- Lifecycle audit 2026-11-29, client findings LC-11 / LC-12 (LifecycleUiAuditTests). Its scenario fills its own result:
+-- its checks are copied into the harness's. Name before ui_roll_emphasized, which stays last.
+K.lifecycleUi = require(script.Parent.LifecycleUiAuditTests).Build({
+	check = check,
+	find = findPath,
+	player = player,
+	requestSetup = UiScenarios.RequestSetup,
+})
+for name, fn in K.lifecycleUi.Scenarios do
+	S[name] = function(res)
+		local own = fn(res)
+		if type(own) == "table" and own ~= res then
+			for _, record in own.checks or {} do
+				table.insert(res.checks, record)
+				if not record.pass then
+					res.pass = false
+				end
+			end
+		end
+	end
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
+end
+for cond, fn in K.lifecycleUi.After do
+	access.After[cond] = fn
+end
+UiScenarios.Needs.ui_runner_view_isolates_bad_rig = { "auto_racing" }
 
 -- bb96973 (D7): while this player's save is loading the guarded remotes answer false, "Data not loaded" and change
 -- nothing; (D8) GetRollLuck answers nil and UseBoost "Please wait" to a second call inside their cooldowns (0.15 s and
