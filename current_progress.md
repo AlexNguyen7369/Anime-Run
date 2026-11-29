@@ -396,8 +396,9 @@
 393. 2026-11-27 — Alex Nguyen — Moved World 2's Elf Mage and Golden King arena site to (0, 1200, -7700) so it keeps 1,500 studs from the wide layout's baseplate (rule first, harness row red then green, World 1 unchanged); reported the sky arena's fixed height against the ChainTower and the King's empty arena-id list as rulings for the lead.
 394. 2026-11-27 — Alex Nguyen — Raised World 2's sky boss arena to y 2,340 (owner "Raise World 2's arena"), rule and harness row first; World 2 Studio on 8664f262: boss_arena 155/0, boss_event 1870/0, boss_mage_arena 87/0, ui_boss 487/487, arena pictures saved; the King's empty arena-id list logged in BUGS as pre-existing.
 395. 2026-11-27 — Alex Nguyen — Fixed the full UI run's ui_sidekicks failures: ui_team left the Team page open after its fixture (its close stopped on the Deploy / Discard question); it now closes past it, with two new checks; Studio chain ui_team 73/0 and ui_sidekicks 212/0.
+396. 2026-11-29 — Alex Nguyen — Merged PR #33 (World 2 round 2: wide layout, scenery re-fit, rendering fixes, team of 3, boss gate and Gojio, spawn floor, arenas, skies, effects off) into main on the owner's word, World 1 Studio check skipped by the owner.
 
 ## What's next
-**The lead merges orch/world2/w2-sidekicks-order into feature/alex/world2-place and reruns the full World 2 UiTestRun with Server-side waits.**
+**Get the owner's answers on the approval page (edge fog band, track effects), then land orch/world2/w2-edge-haze and orch/world2/w2-fx-visible (after its Studio check) through a new PR.**
 
-**Why this is next:** ui_sidekicks was the full run's ordering failure; the full pass confirms no other scenario left a panel open.
+**Why this is next:** both are finished and waiting only on the owner's look; the effects stay off until approved.
