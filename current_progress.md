@@ -404,8 +404,9 @@
 401. 2026-11-27 — Alex Nguyen — Ground haze rests on the terrain under its anchor, uses only anchors 60-250 studs from its own road (lead's choice; Track 4 Portal to House, Track 10 Hill to Grass) and starts full on creation; rule and tests red first, track_fx 106/0 and 136/0, harness haze-band check added; LIVE stays false.
 402. 2026-11-29 — Alex Nguyen — Merged PR #33 (World 2 round 2: wide layout, scenery re-fit, rendering fixes, team of 3, boss gate and Gojio, spawn floor, arenas, skies, effects off) into main on the owner's word, World 1 Studio check skipped by the owner.
 403. 2026-11-29 — Alex Nguyen — Switched World 2's track effects on (TrackFxConfig.LIVE true) on the owner's "A approve, B approve": spec section marked approved and live, the LIVE-off test changed to the approved state as the test writer (red then green, track_fx 107/0 and 137/0), World 1 stays off.
+404. 2026-11-29 — Alex Nguyen — Recorded the goal blender-redo (Golden King arena remodel, spawn layouts and moving portal effects as Blender drafts) in docs/ORCHESTRATOR_GOALS.md on feature/alex/blender-redo.
 
 ## What's next
-**Studio check of feature/alex/w2-fog-fx in World 2 with the effects live: haze on the ground (within 3 studs), Track 10 and Track 7 retakes, track_fx, world2_lighting and w2_mesh_turn, a ui_layout and run frame time, and the edge fog band.**
+**Finish the three Blender draft tracks (br-arena, br-spawn, br-portals) and give the owner the approval set of renders, loops and draft docs.**
 
-**Why this is next:** the fresh review and the PR to main wait on that check.
+**Why this is next:** nothing of this goal is built in game until the owner approves the drafts and the rules for it are written.
