@@ -103,8 +103,8 @@ Nothing car-shaped stays in the game:
   - Floating headers move with their buildings; the altar gets a SIDEKICKS header like the row's.
 - **Replaced 2026-11-25 (owner, 4.2):** the Index, Team altar and Saitamo pedestal positions and the sky-loop posts below give way to the fuller layout of 4.2; every other position in this section stays.
 - **Spawn showpiece** (owner picked draft C "Terrace, wide court" 2026-11-11, design doc 4.43; built the same day): a raised landmark at the spawn, the six service buildings on a ring round it, every front facing the spawn. Roblox world (x, z) at the floor; sizes proposed, the arrangement fixed.
-  - Terrace (`Showpiece` mesh over `SpawnArea`'s Terrace1-3 cylinder stand-ins, which keep the collision): 3 steps of radius 26 / 20 / 14, each 0.8 tall, top at y 3.4 (`SpawnArea.SPAWN_TOP`); the SpawnLocation and the walk spawn on the top step; a spawn disc of radius 9.5 with a neon rim; a petal moat from radius 10 to 13.4 with 8 bloom jets and 8 small lanterns baked into the mesh. The spawn mosaic is retired. The path's stones start 27 studs out.
-  - Saitamo exclusive pedestal on the middle step at (11.6, 12.5), rig feet at y 5.2, facing the spawn (-0.68, -0.73).
+  - Terrace (`Showpiece` mesh over `SpawnArea`'s Terrace1-3 cylinder stand-ins, which keep the collision): 3 steps of radius 26 / 20 / 14, each 0.8 tall, top at y 3.4 (`SpawnArea.SPAWN_TOP`); the SpawnLocation and the walk spawn on the top step; a spawn disc of radius 9.5 with a neon rim; a petal moat from radius 10 to 13.4 with 8 bloom jets and 8 small lanterns baked into the mesh. The spawn mosaic is retired. The path's stones start 27 studs out (replaced 2026-11-29 by the owner's L5 deck, 4.3: they start at 56).
+  - Saitamo exclusive pedestal on the middle step at (11.6, 12.5), rig feet at y 5.2, facing the spawn (-0.68, -0.73) (moved 2026-11-25 to (-16.5, 4.4), 4.2; moved 2026-11-29 by the owner's L5 to slot 1 of the deck, 4.3, and still hidden).
   - Ring of radius 84 (`build_plaza.py` `ring_spot`): one slot every 45 degrees from the gate's angle, the slot on the gate axis empty and the one before it the Team altar (owner 2026-11-17, design doc 4.45: (-3.1, 83.9), a stacked octagonal shrine of 3 tiers with cyan edge light, prompt "Team", sizes **proposed**). Shop (-83.9, -3.1), Potions (-57.2, -61.6), Market (3.1, -83.9), Index (61.6, -57.2), Best Roll (83.9, 3.1), Sidekick summon altar (57.2, 61.6). The draft had the ring at 88, where the Shop and Best Roll backs touched the floor edge (x +-94).
   - Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei (-80.0, 57.9) facing the path, Great Sakura (80, 118), sky loop (radius 62: the ring stands outside it, the terrace inside), the 188 x 220 `Floor` part (the floor grows round it, "Plaza size" below).
   - Floating headers move with their buildings (Client/PlazaWayfinding). Positions are copied in `SpawnArea`, `LeaderboardConfig.BEST_ROLL`, `PlazaWayfinding`, the `spawn_area` scenario and `PlazaAssets` (generated).
@@ -120,7 +120,7 @@ anchored, non-colliding (CanCollide, CanTouch and CanQuery off) and casts no sha
 positions are **proposed**; warm gold, amber and paper, one pink accent, matching the HUD.
 - **Torii** (pad (-84, 78)): a gold neon line on both faces of the tie beam (26 wide, 27 up) and an amber line up the
   inner side of each post (22 tall, 3 to 25 up). 4 parts.
-- **RACE START scanning ring**: a vertical gold holo ring (radius 7, centre 8.5 up, 14 bars, 25% clear) in the gate's
+- **RACE START scanning ring** (replaced by the owner's portal pick `gyro`, owner 2026-11-29, `docs/PORTAL_MOTION_SPEC.md`; kept until that build ships): a vertical gold holo ring (radius 7, centre 8.5 up, 14 bars, 25% clear) in the gate's
   opening, turning about its vertical axis on near clients (tag `BiomeSpin`, `Client/BiomeAmbience`). 14 parts.
 - **Stall roofs**: a neon line under the lower roof's front eave of Shop (gold, 14.5 wide), Potions (pink, 14.5) and
   Market (amber, 20). 3 parts.
@@ -136,7 +136,7 @@ positions are **proposed**; warm gold, amber and paper, one pink accent, matchin
 The same in both worlds unless a line says otherwise (owner: "consistent with world"); replaces "services unchanged" in
 WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels stay; positions stay except those the fuller layout below replaces; every size **proposed**.
 - **Proposed**: a piece with any of its parts missing after loading counts as not loaded, so its stand-in stays (the sky loop has none and is absent).
-- World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged. Proposed: the label moves up,
+- World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged (position replaced 2026-11-29 by the owner's L5, 4.3: plaza (-40, 110), hub-local (78, 30); lock rule and destination unchanged). Proposed: the label moves up,
   a non-disc touch part, a locked and an open mesh.
 - Boss gate (new): gate draft A (stone ring). Owner 2026-11-25: stands next to the Summon altar (read of "spawn altar";
   spot S4 (2.5, 94.8) facing the spawn, full size, owner 2026-11-25 "approved all", orchestrator's reading), does the same as clicking the Bosses button (opens the Bosses
@@ -149,7 +149,7 @@ WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels s
   keeps his own switch (`BossGuideConfig.LIVE`): on in World 2 only too (owner 2026-11-26, "Approve 1-4", item 4), the same
   per-world table as the gate's.
 - Layout (owner 2026-11-25): the Saitamo statue and the Index board may move so they block nothing (the world gate, the
-  Summon altar and the boss gate from the spawn). Fuller layout approved (owner 2026-11-25, same words and reading): statue (-16.5, 4.4), Index (76.7, -34.2), Team altar (-35.0, 76.4), loop posts 45 to 19, 100 to 75, 315 to 322 degrees; to fix while building: the gate's left pillar cut on the join view, the statue over the RACE START sign. The
+  Summon altar and the boss gate from the spawn). Fuller layout approved (owner 2026-11-25, same words and reading): statue (-16.5, 4.4) (replaced 2026-11-29 by the owner's L5 slot 1, 4.3), Index (76.7, -34.2), Team altar (-35.0, 76.4), loop posts 45 to 19, 100 to 75, 315 to 322 degrees; to fix while building: the gate's left pillar cut on the join view, the statue over the RACE START sign. The
   Index keeps its prompt, panel and header. The sky loop and its posts stay in that
   layout. Owner, same day: "propose new format of spawn if needed": a fuller new layout may also be proposed; nothing
   moves until the owner approves it.
@@ -185,6 +185,64 @@ WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels s
   the gate opens, how to join, rewards), text only, nothing granted, usable whether the gate is open or closed (not below rebirth 1, owner 2026-11-25); names and
   wording in the tweaked forms, lines and popup layout B approved by the owner 2026-11-25; the E prompt is separate from the gate's own prompt so both can be reached.
 
+### 4.3 Balcony prow, spawn layout L5 (owner 2026-11-29, design doc 4.43 "Balcony prow")
+Owner 2026-11-29, approval page https://claude.ai/artifact/CaPY2cgKpvXSxBTGN5P5ss: "spawn L5"; follow-up on the Saitamo
+pedestal: "stays hidden". Source: `docs/SPAWN_LAYOUT_DRAFT.md` L5, `tools/blender/plaza/draft_spawn_layouts.py`, renders
+`assets/spawn_draft/L5_*.jpg`. The same in both worlds (4.2). Sizes **proposed**, the arrangement fixed (owner 2026-11-29).
+Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s hub-local frame is (x + 118, z - 80).
+- Spawn (owner 2026-11-29, unchanged): one `SpawnLocation` at the plaza centre on the terrace's top step, facing Race Start
+  along the path; the StartPad stays where it is (section 7 "Sight line"). Join view: Race Start ahead, the World Portal 27
+  degrees left, the Boss Gate 49 degrees left; the pedestal row on the right.
+- Landmarks (owner 2026-11-29): only the World Portal moves. Every other position is as in section 4 and 4.2.
+
+| Landmark | Plaza (x, z) | Hub-local (x, z) | Studs from spawn | Turn from the spawn facing |
+|---|---|---|---|---|
+| Spawn | (0, 0) | (118, -80) | 0 | |
+| Race Start (gate pad, torii) | (-84.0, 78.0) | (34.0, -2.0) | 115 | ahead |
+| World Portal (moved; was (76, -96), hub-local (194, -176)) | (-40.0, 110.0) | (78.0, 30.0) | 117 | 27 L |
+| Boss Gate, spot S4 (built 1.5 studs inward, `BossGateConfig.SHIFT`) | (2.5, 94.8) | (120.5, 14.8) | 93 (built spot (2.5, 93.3)) | 49 L |
+| Team altar | (-35.0, 76.4) | (83.0, -3.6) | 84 | 22 L |
+| Sensei | (-80.0, 57.9) | (38.0, -22.1) | 99 | 7 R |
+| Summon altar | (57.2, 61.6) | (175.2, -18.4) | 84 | 90 L |
+| Great Sakura | (80.0, 118.0) | (198.0, 38.0) | 143 | 81 L |
+| Best Roll | (83.9, 3.1) | (201.9, -76.9) | 84 | 135 L |
+| Index | (76.7, -34.2) | (194.7, -114.2) | 84 | 161 L |
+| Market | (3.1, -83.9) | (121.1, -163.9) | 84 | 135 R |
+| Potions | (-57.2, -61.6) | (60.8, -141.6) | 84 | 90 R |
+| Shop | (-83.9, -3.1) | (34.1, -83.1) | 84 | 45 R |
+
+- World Portal (owner 2026-11-29): gate draft B at plaza (-40, 110), hub-local (78, 30), facing the spawn as before; look,
+  label, lock rule, destination and touch box unchanged. It replaces the "Position ... unchanged" of 4.2, WORLD2_SPEC "Gate"
+  hub-local (194, -176) and `SpawnArea.WORLD_GATE_POS` (`src/shared/SpawnArea.luau`). In World 2 it is the return gate at the
+  same spot.
+- Boss Gate (owner 2026-11-29, unchanged): S4 (2.5, 94.8) as 4.2. L5 does not turn or move it.
+- Terrace deck (owner 2026-11-29): the three steps of radius 26 / 20 / 14 stay; a deck is added over their gate side, a raised
+  prow toward Race Start: 24 wide, at the spawn's height (y 3.4, `SpawnArea.SPAWN_TOP`), from 13.5 to 48 studs out along the
+  path, with a balustrade, ending in four broad steps down to the path at 56 studs. The path's stones start at 56 studs (was 27);
+  the path stays 12 wide and plain (section 7). The stairs end 6 studs before the sky loop's arch posts. It needs a new
+  `Showpiece` mesh and new collision stand-ins in `SpawnArea`.
+- Pedestal slots (owner 2026-11-29): four bastions on the deck's right-hand balustrade (the player's right, facing Race Start),
+  each 8.4 square with 1.6 between them; the left side stays open to the gates. Each slot is the Saitamo pedestal's plinth.
+  All four are built as sealed lotus buds: a slot with no statue shows a sleeping white glow and a sealed lotus bud on a gold
+  collar. Slot 1 is the Saitamo pedestal's place; it stays hidden (`PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`, owner
+  2026-11-29 "stays hidden"), so slot 1 shows the bud; turning the switch on puts the statue, header and prompt of section 7 on
+  slot 1. Slots 2 to 4 have no pass.
+
+| Slot | Plaza (x, z) | Hub-local (x, z) | Floor y | Studs from spawn | Turn | Along / beside the path |
+|---|---|---|---|---|---|---|
+| 1 Saitamo (hidden: bud) | (-23.7, 0.9) | (94.3, -79.1) | 3.4 | 24 | 41 R | 18 / 16 R |
+| 2 empty (bud) | (-31.1, 7.7) | (86.9, -72.3) | 3.4 | 32 | 29 R | 28 / 16 R |
+| 3 empty (bud) | (-38.4, 14.5) | (79.6, -65.5) | 3.4 | 41 | 22 R | 38 / 16 R |
+| 4 empty (bud) | (-45.7, 21.3) | (72.3, -58.7) | 3.4 | 50 | 18 R | 48 / 16 R |
+
+- What each fixed line becomes (owner 2026-11-29): section 4 "Terrace ... The path's stones start 27 studs out" and 7 "Spawn":
+  the deck above, stones from 56. Section 4 and 7 Saitamo pedestal spots, 4.2's statue (-16.5, 4.4), design doc 4.24
+  "Exclusive pedestal" and 4.43 "Spawn showpiece", MONETIZATION_SPEC's pedestal line: slot 1 above, hidden. 4.2 "World gate
+  ... Position ... unchanged" and WORLD2_SPEC "Gate": the World Portal row above. Kept word for word: one `SpawnLocation` at
+  the plaza centre (section 4); the spawn faces the gate, the path runs straight to the StartPad, the StartPad stays (section
+  7 "Sight line"); "Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei, Great Sakura, sky loop, the `Floor`
+  part" (section 4); the floor edges and every piece at least 2 studs inside them; the ring of 84 and its buildings.
+
 ## 5. Player plots: removed (owner 2026-11-11, design doc 4.43)
 
 - Removed: the 7 plots, the Dojo squad (Showcase), the workshop stat boost and levels, the WORKSHOP panel and the remotes `WorkshopOpen`, `WorkshopUpgrade`, `SetWorkshopStat` and `SetShowcase`.
@@ -207,9 +265,9 @@ before any Studio work. All values below are **proposed**. Mesh and tri counts: 
 - **Market** (owner 2026-11-04): one in-house stall built from the plaza kit in `build_plaza.py`, with auras and trails on display; it opens the same Market panel. No fork art (`SpawnMarketplace`, `MarketplaceBuilder` retired), no vendor stalls, no courtyard.
 - **Rebirth** (owner 2026-11-04): the shrine is removed; Rebirth opens from its HUD tile.
 - **Best Roll**: pedestal of radius 9 on the showpiece ring at (83.9, 3.1) (section 4, design doc 4.43; was the summon wing, before that (-8.5, -75)).
-- **Spawn**: the 3-step terrace (section 4 Spawn showpiece): the `Showpiece` mesh over `SpawnArea`'s Terrace steps, with the spawn disc, its neon rim and the petal moat on top. The stone mosaic is retired (design doc 4.43).
+- **Spawn**: the 3-step terrace (section 4 Spawn showpiece): the `Showpiece` mesh over `SpawnArea`'s Terrace steps, with the spawn disc, its neon rim and the petal moat on top. The stone mosaic is retired (design doc 4.43). The terrace gains the L5 deck toward Race Start (owner 2026-11-29, 4.3).
 - **Sky loop legs**: the leg in front of the MARKET sign moves to about 200 degrees (owner 2026-11-04).
-- **Exclusive pedestal** (owner 2026-11-10; replaces the 2 Legends, design doc 4.24 and 4.35): one pedestal about 9 studs tall on the terrace's middle step at (11.6, 12.5), facing the spawn (design doc 4.43; was the summon wing's gate end), glow ring in the Mythic colour. Client-only (`Client/PlazaSkyLoop`, `PlazaAssets.Exclusive`): Saitamo's model, a `Shared/PlazaHeader` header SAITAMO over a MYTHIC label, and a prompt that opens the 999 Robux pass and names 350 studs/s; the prompt is off once owned. No Legends remain. **Hidden for now** (owner 2026-11-29): `PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false` keeps the stand and statue out of the spawn; the pass and code stay.
+- **Exclusive pedestal** (owner 2026-11-10; replaces the 2 Legends, design doc 4.24 and 4.35; its place is L5 slot 1 since owner 2026-11-29, 4.3): one pedestal about 9 studs tall on the terrace's middle step at (11.6, 12.5), facing the spawn (design doc 4.43; was the summon wing's gate end), glow ring in the Mythic colour. Client-only (`Client/PlazaSkyLoop`, `PlazaAssets.Exclusive`): Saitamo's model, a `Shared/PlazaHeader` header SAITAMO over a MYTHIC label, and a prompt that opens the 999 Robux pass and names 350 studs/s; the prompt is off once owned. No Legends remain. **Hidden for now** (owner 2026-11-29): `PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false` keeps the stand and statue out of the spawn; the pass and code stay.
 - **Sky loop**: a raised ribbon above the plaza at radius about 62, height about 30, carrying the client-only runners.
 - **Wayfinding**: RACE START banner on the torii under its tie beam; large flat MARKET sign on the Market, facing +x (owner 2026-11-04; no arch). Client/PlazaWayfinding draws the floating labels (Race Start from `PlazaAssets.Landmarks`)
   as client-only attachments, so streaming never hides them.

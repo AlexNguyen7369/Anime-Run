@@ -351,3 +351,44 @@ In the World 2 place the server harness reports these as SKIP with a reason, cou
 37. Answered (owner 2026-11-26, "Approve 1-4", item 2, design log fe810a44: a hero with no spot at its approved scale stands at the largest scale that fits its own ground; placed at 3.45 ahead of the 0.62 camera). Asked by agent-3, 2026-11-26, World 2 re-fit round 2. Track 8 MonsterDen's LairTower (the white tentacle tower, the centre of the approved 0.62 view; at its approved scale 4.2 about 798 x 788 x 798 studs, in a band about 330 wide each side of the road) has no spot on its own ground that passes every game rule on the wide layout, so it is not placed. Options: a smaller scale that fits its band (renders first), or leave it out.
 38. Answered (owner 2026-11-26, "Approve 1-4", item 2, design log fe810a44: the largest size that fits; placed at radius 210, about 400 studs ahead of the 0.9 camera, before the finish (at radius 500 beyond the finish no run camera could see it)). Asked by agent-3, 2026-11-26, World 2 re-fit round 2. Track 10 HellGate's Abyss (the black dome beyond the finish, sized "as big as the loop allows", 800 to 2,600 radius) was never in the game Draft: on the approved and the wide layout alike it meets another road at every allowed radius and the export drops it. Options: allow a smaller floor than 800 or a flatter dome that fits its own ground (renders first), or leave it out.
 39. Withdrawn (2026-11-27, agent-2 Studio pictures): the plaza placement already turns its pieces back for the import (SkyLoop at yaw 180), so in game they face as drafted; nothing to decide. Was: the 14 spawn pieces went through the same Open Cloud GLB import that turns meshes 180 degrees about Y (SkyLoop measured by agent-2), so in game they face the other way from their Blender drafts. You approved them as seen in Studio, so they are unchanged (World 2 track props are now corrected in placement, WORLD2_SPEC "Blender first"). Keep the plaza as seen, or turn it to match the drafts?
+
+## 2026-11-29 blender-redo: the approval page's decisions (https://claude.ai/artifact/CaPY2cgKpvXSxBTGN5P5ss)
+Owner's line 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3; spawn L5; budgets yes", plus four follow-ups. Recorded in design doc 4.37, 4.43, 4.48 and the change log; specs BOSS_EVENT_SPEC, WORLD_REDESIGN_SPEC 4.3, PORTAL_MOTION_SPEC.
+1. Portals: pick per portal.
+   Answered 2026-11-29: World Portal `tidal3`, Race Start `gyro`, Boss Gate `gyre3` (open and change).
+2. Portals: Boss Gate closed look (A gyre3 shudder, B gyre2 bare, C gyre floating thorns).
+   Answered 2026-11-29: B, `gyre2` bare ("closed gyre2").
+3. Portals: plaza effect budget, per landmark or whole plaza.
+   Answered 2026-11-29 ("budgets yes"): whole plaza, at most 81 moving pieces and 16 emitters. Still open: the per-landmark 40 / 14 / 400, 30 Hz and 300-stud numbers stay proposed.
+4. Portals: Reduced Motion, slow drift or fully still.
+   Answered 2026-11-29: "Slow drift", at most about 2 studs/s, no pulses, flashes or embers.
+5. Portals: Race Start ring, ready/go beat tied to nothing or to the local player's run start.
+   Answered 2026-11-29 in part: `gyro` replaces the scanning ring. Still open: what the beat is tied to.
+6. Portals: swinging gate doors (open mesh re-uploaded in parts) or today's instant swap.
+   Answered 2026-11-29: "Swinging doors".
+7. Portals: dark thorns weak at 150 studs, accept or brighten.
+   Not answered.
+8. Arena: A3 or B3.
+   Answered 2026-11-29: A3.
+9. Arena: mesh budget in place of the 1,250-part cap.
+   Answered 2026-11-29 ("budgets yes"): 160,000 mesh triangles and 300 placed pieces. The test-writing agent changes `KING_ARENA_PARTS_MAX`.
+10. Arena: lighting rule for B3.
+    Answered 2026-11-29: not needed (A3 picked).
+11. Arena: new pieces (crowd cards, eight towers, royal box).
+    Answered 2026-11-29: accepted with A3, with the crest and canopy and the low-contrast lane inlays.
+12. Arena: does the halo follow the Effects toggle and Reduced Motion.
+    Answered 2026-11-29: "follow the toggle": REDUCED EFFECTS turns off the halo and the portal emitters; the moving pieces stay. Still open: the halo's fade timing and trigger.
+13. Arena: lane inlays against strike marks (untested).
+    Answered 2026-11-29 in part: the inlays are approved with A3. The contrast check against the strike marks has not been run.
+14. Spawn: layout.
+    Answered 2026-11-29: L5 Balcony Prow.
+15. Spawn: may the World Portal move.
+    Answered 2026-11-29: yes, by L5, to (-40, 110).
+16. Spawn: may the terrace change shape.
+    Answered 2026-11-29: yes, by L5 (the deck).
+17. Spawn: how many slots, and the sealed lotus bud for an empty one.
+    Answered 2026-11-29: L5's four slots, all built as sealed lotus buds.
+18. Spawn: does the Saitamo pedestal come back.
+    Answered 2026-11-29: "stays hidden" (`PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`).
+19. Spawn: turn the Boss Gate about 5 degrees to L3's spot.
+    Not answered; the Boss Gate stays at S4.
