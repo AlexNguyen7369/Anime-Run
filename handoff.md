@@ -1,3 +1,9 @@
+## RESUME HERE (2026-11-29 evening, lead): goals blender-redo and full-audit running
+- blender-redo (feature/alex/blender-redo, 3a89730d): 3 Fable agents drafting in ../AnimeRun-orch/br-arena, br-spawn, br-portals (drafts only, no commit by them). Portal agent holds the devbox live Blender. Next: collect renders into one owner approval page.
+- full-audit (feature/alex/full-audit, ab2cf290): 8 no-context audits of main a1e72285; reports in the lead scratchpad audit/*.md (data, security, lifecycle, ui, concurrency in; performance, rules, tests pending). Owner items logged in docs/OWNER_QUESTIONS.md (D-09, D-10, S-05, S-09, missing SAVE/LEADERBOARD specs).
+- Red-first test writers (Opus) in ../AnimeRun-orch/fa-data, fa-sec, fa-life, fa-ui; then Opus fixers per branch, Studio runs (World 1 window "Anime Run" on Rojo 34881, World 2 on 34882), rules audit, merge into feature/alex/full-audit.
+- Owner rule 2026-11-29: Fable only for Blender model work, Opus for every other agent (memory model-per-task).
+
 ## RESUME HERE (2026-11-27 morning, VM): PR #33 open and approved by a fresh reviewer, waiting for the owner
 - PR #33 (feature/alex/world2-place cf46ddc5 -> main): World 2 round 2 (wide layout, re-fit, rendering fixes, team of 3, boss gate + Gojio, spawn floor, arenas, skies, effects LIVE off). Fresh review APPROVE; notes fixed. Owner said they approve in the morning: do NOT merge without them. World 1 Studio pass (spawn_area, world_layout, plaza_build, ui_team) still owed before merge; World 1 Studio was never open this round.
 - World 2 Studio final pass on 3f2f7863: ServerTest 92/1/11 (only boss_king_arena ids, red on main), UiTest 80/3 (known: run_visual throttling, Summon tile at rebirth 0).
