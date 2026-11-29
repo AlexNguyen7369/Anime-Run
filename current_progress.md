@@ -405,8 +405,9 @@
 402. 2026-11-29 — Alex Nguyen — Merged PR #33 (World 2 round 2: wide layout, scenery re-fit, rendering fixes, team of 3, boss gate and Gojio, spawn floor, arenas, skies, effects off) into main on the owner's word, World 1 Studio check skipped by the owner.
 403. 2026-11-29 — Alex Nguyen — Switched World 2's track effects on (TrackFxConfig.LIVE true) on the owner's "A approve, B approve": spec section marked approved and live, the LIVE-off test changed to the approved state as the test writer (red then green, track_fx 107/0 and 137/0), World 1 stays off.
 404. 2026-11-29 — Alex Nguyen — Recorded the goal blender-redo (Golden King arena remodel, spawn layouts and moving portal effects as Blender drafts) in docs/ORCHESTRATOR_GOALS.md on feature/alex/blender-redo.
+405. 2026-11-29 — Alex Nguyen — Drafted the current spawn plaza and 5 alternative layouts in Blender (all facing Race Start, with Saitamo and future pass pedestal slots), with plans, join views and a scored comparison in docs/SPAWN_LAYOUT_DRAFT.md.
 
 ## What's next
-**Finish the three Blender draft tracks (br-arena, br-spawn, br-portals) and give the owner the approval set of renders, loops and draft docs.**
+**Finish the arena and portal-motion Blender drafts and give the owner one approval page for all three tracks, including the spawn layout pick.**
 
-**Why this is next:** nothing of this goal is built in game until the owner approves the drafts and the rules for it are written.
+**Why this is next:** every in-game build of this goal waits on the owner's choice of layout, arena rendition and portal motion.
