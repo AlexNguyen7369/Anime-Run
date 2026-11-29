@@ -168,3 +168,75 @@ because the fixed camera is wider now (FOV 80; the old approved stills used FOV 
 8. The 3-stud limit out to r 210 for the camera's path: adopt it as a rule or drop it.
 9. The king's approved jointed model was not in this worktree, so renders use a block stand-in at his size and height.
 10. Export work not done here: face winding, hidden-face removal, UVs for the box-projected stone, collision (floor only).
+
+## Pass 2 (2026-11-29, after the blind art review: "iterate")
+
+Review scores for pass 1 (immersion / detail / readability / mood / improvement): A 6/6/7/7/6, B 6/5/6/8/5, C 6/7/7/5/6.
+Pass 2 is based on A and makes A2 (golden hour) and B2 (dusk, fire light). C2 was not made. Pass-1 files are kept.
+
+- Scripts: `tools/blender/arena/build_king_arena_v3.py` (pass-2 build, on top of the unchanged pass-1 core),
+  `build_king_arena_v3a2.py`, `build_king_arena_v3b2.py`, and `king_model_for_arena.py` (run once: it builds the approved
+  king with `tools/blender/build_boss_king.py` `build()` and saves him to `build/arena/boss_king_for_arena.blend`; it writes
+  nothing else).
+- Renders: `assets/arena_draft/redo/KingArenaV3<A2|B2>_<shot>.jpg` (JPEG quality 88), the same 6 shots plus the 07 and 08
+  extras: 18 files. Counts: `build/arena/king_arena_v2<a2|b2>_report.json`.
+- The script's checks still pass: lane band empty, inner props under 12, mound top 35.00, foot 67.0, camera zone under 3.
+- The hero spot is now -72 degrees (was -58), so the start band lies in the foreground. The camera rule is unchanged.
+
+### What changed, by review point
+
+1. The king reads. The approved model replaces the block figure (2,254 triangles shown; Ea and the key hidden, as in the
+   approved 2026-11-12 draft). His scale (44 studs) and hover (feet 47) are untouched. Behind him is a gold halo: a soft
+   disc with a ring and 24 rays that always faces the camera. Three warm point lights stand round him at chest height, and
+   his own texture glows a little more (0.4). He is against open sky on every lane; the wall line is below his feet.
+   His height in the frame is set by the fixed camera and cannot grow: 104 px of 720 on lane 4, 119 on lane 1, 92 on lane 7.
+   The old 01b had 149 px only because it used FOV 60.
+2. The mound no longer blows out. Coin albedo is pushed to orange, the hill has three tones with dark gold in its hollows,
+   self-glow is cut from 0.32 to 0.16 / 0.08 / 0.02, and the five fill lights are now two.
+3. Landmarks all round the lap, about every 45 degrees: the gate (90), a 170-stud royal tower pair with a 15-stud gold sun
+   disc, a stepped crest and a banner over the royal box (270), a 138-stud tower with a 62-stud banner over each side door
+   (0 and 180), and four 196-stud stepped corner towers with 60-stud banners and fire bowls (the diagonals).
+4. The lower part of the event shot: lanes stay flat, with grimy, chipped borders and a worn running line in the lane
+   texture, an inlaid blue and gold start band, a sun medallion in each lane every 45 degrees, flat sand drifts over both
+   edges of the band, and the long shadows of the towers and banners across the lanes (A2).
+5. The stands: a seated crowd as one textured card per seat row (24 triangles a bay; robes in the arena's colours, no
+   faces), dark red and deep blue cloth with a gold sun on every parapet, and flag poles on the tiers. The royal box is
+   still empty.
+6. B2's lights: 12 real point lights and the moon (3 on the king, 2 on the mound, the 4 great braziers by the mound, the 2
+   braziers by the lions, 1 more). 20 other standing fires get a baked light pool instead: a flat glow card on the floor
+   and on the wall behind (vertex colour or an emissive decal in game). The remaining 105 flames and arcade lamps only
+   glow. Pass 1's B had 126 fire lights plus 8 on the king and mound. A2 uses 5 point lights and the sun.
+
+### Counts (A2 and B2 share their geometry)
+
+| | A2 | B2 |
+| --- | --- | --- |
+| Mesh triangles | 161,848 | 161,848 |
+| Placed pieces | 346 | 346 |
+| Unique meshes | 68 | 68 |
+| Largest mesh | 12,018 | 12,018 |
+| Effect stand-ins (particles, glow cards) | 7,208 tris in 77 pieces | 7,288 tris in 78 pieces |
+| Real point lights (plus sun or moon) | 5 | 12 |
+| Baked light pools / glow-only flames and lamps | none / 132 | 20 / 105 |
+
+This is over the budget I proposed in pass 1 (160,000 triangles, 300 pieces): by 1,848 triangles and 46 pieces. The bays
+are 92,131 of the triangles; the same hidden-face saving (an estimate, not measured) would bring it under.
+
+### Honest read against the old 01b and the review
+
+- A2 01 and 08: the king is the first thing the eye finds (halo, face, hair, armour), the mound is orange gold with dark
+  folds, and each direction has its own tower. I would put A2 in front of the owner.
+- B2: the mood holds on 12 lights for the court and the mound. The stands and the gate's tiles are dim, so the crowd and
+  the frieze mostly vanish; a small pale patch remains at the mound's left foot in 01. B2 is the weaker of the two.
+- Still weak in both: he is about 100 px tall and nothing in the arena can change that; the lions are block-built; the
+  crowd is flat cards and reads as texture, not people, at the wall.
+
+### Added rule items for the owner (pass 2)
+
+11. A crowd on the stands is new: static cards, no animation. Accept, or drop it for flags only.
+12. The halo is an effect on the boss (a billboard behind him): does it obey the Effects toggle and Reduced Motion? The
+    design doc already asks for "a soft gold glow and light on him"; the halo is stronger than that line.
+13. Eight landmarks: the royal towers, two side towers and four corner towers are new pieces, taller than the wall.
+14. The start band and lane medallions are drawn on the lane band. They are flat, but they share the floor with strike
+    marks: check telegraph contrast on blue and gold before building.
+15. B2 light cap of 12 point lights, and baked light as vertex colour or emissive decals.
