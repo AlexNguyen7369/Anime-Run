@@ -259,4 +259,74 @@ function Tests.gift_mailbox()
 	flag("gift_mailbox_no_error", ok, ok and 1 or tostring(err))
 	return r
 end
+
+-- Saved-data audit 2026-11-29, D-05 (red first): a paid gift whose first receipt try failed keeps its recipient when the
+-- buyer prepares another gift of the same product after PENDING_TIMEOUT; the second gift's receipt still completes.
+function Tests.gift_stale_pending()
+	local r, flag = H.report("gift_stale_pending")
+	local service = require(Server.GiftService)
+	local config = require(Shared.MonetizationConfig)
+	local product = config.Products[1]
+	local oldId, oldCooldown, oldTimeout = product.GiftProductId, service.COOLDOWN, service.PENDING_TIMEOUT
+	local grant = Enum.ProductPurchaseDecision.PurchaseGranted
+	local function player(id)
+		return {
+			UserId = id,
+			GetAttribute = function(_, name)
+				return name == "DataLoaded" and true or nil
+			end,
+		}
+	end
+	local sender, x, y = player(992211), player(992212), player(992213)
+	local online = { [sender.UserId] = sender, [x.UserId] = x, [y.UserId] = y }
+	local store = H.store()
+	local mailbox = {}
+	local ok, err = pcall(function()
+		product.GiftProductId = 99887767
+		service.COOLDOWN = 0
+		service.SetStore(store)
+		service.SetPlayers({
+			GetPlayerByUserId = function(_, id)
+				return online[id]
+			end,
+		})
+		service.SetMailbox(function(uid, purchaseId, gift)
+			mailbox[uid] = mailbox[uid] or {}
+			mailbox[uid][purchaseId] = mailbox[uid][purchaseId] or H.copy(gift)
+			return true
+		end)
+		local receiptA = { PlayerId = sender.UserId, ProductId = product.GiftProductId, PurchaseId = "paid-A" }
+		local receiptB = { PlayerId = sender.UserId, ProductId = product.GiftProductId, PurchaseId = "paid-B" }
+		flag("stale_fixture_prepare_a", service.Prepare(sender, product.Id, x.UserId) == true)
+		store.fail = true
+		local firstTry = service.ProcessReceipt(receiptA) -- the route write fails: Roblox will replay receipt A
+		store.fail = false
+		flag("stale_fixture_first_try_retries", firstTry ~= grant)
+		service.PENDING_TIMEOUT = -1 -- gift A's pending now looks stale and unpaid
+		local preparedB = service.Prepare(sender, product.Id, y.UserId) == true
+		local replayA = service.ProcessReceipt(receiptA)
+		local resultB = preparedB and service.ProcessReceipt(receiptB) or nil
+		local atX = (mailbox[x.UserId] or {})["paid-A"] ~= nil
+		local atY = (mailbox[y.UserId] or {})["paid-A"] ~= nil
+		-- a fix may refuse gift B while A is unresolved; if B was prepared, its receipt must complete
+		local bOk = not preparedB or (resultB == grant and (mailbox[y.UserId] or {})["paid-B"] ~= nil)
+		flag(
+			"gift_paid_receipt_keeps_its_recipient_after_stale_pending",
+			replayA == grant and atX and not atY and bOk,
+			("A->X=%s A->Y=%s preparedB=%s B=%s"):format(
+				tostring(atX),
+				tostring(atY),
+				tostring(preparedB),
+				tostring(resultB)
+			),
+			"A->X=true A->Y=false B granted"
+		)
+	end)
+	product.GiftProductId, service.COOLDOWN, service.PENDING_TIMEOUT = oldId, oldCooldown, oldTimeout
+	service.SetStore(nil)
+	service.SetPlayers(nil)
+	service.SetMailbox(nil)
+	flag("gift_stale_pending_no_error", ok, ok and 1 or tostring(err))
+	return r
+end
 return Tests
