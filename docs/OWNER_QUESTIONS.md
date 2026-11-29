@@ -405,3 +405,6 @@ The rule is fixed, but the code may carry a later decision of yours that never r
 
 ## 2026-11-29 full-audit: World 2 ids that keep words of the real names (CORE-04)
 34 World 2 ids start with or contain a word of the real source name (character ids `kaiju_*`, `punch_*`, `solo_*`, `saw_*`, `dan_granny`; series ids `kaiju`, `punch`, `solo`, `saw`). Design doc section 5 keeps real names out of ids, and renaming a saved id is forbidden without you. Keep them, or rename them with a save migration?
+
+## 2026-11-29 full-audit: duel busy state (S-08)
+While player A picks a track for a duel against B, B shows as "Busy" to everyone else, so repeated requests can keep B busy, or spam invites. Existing duel tests expect "busy for both players" while picking, and docs/DUEL_SPEC.md (cited by the code) is not in the repo. Should a player being picked against stay free for other invites until the duel is sent, or stay busy as today?
