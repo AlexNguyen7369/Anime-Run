@@ -1,0 +1,1828 @@
+{
+	"L0": {
+		"name": "Baseline (today's plaza)",
+		"idea": "The plaza as built and approved (WORLD_REDESIGN_SPEC 4 and 4.2). One pedestal, the Saitamo one, on the terrace's middle step; no place planned for more.",
+		"landmarks": [
+			{
+				"key": "pad",
+				"name": "Race Start",
+				"x": -84,
+				"z": 78,
+				"dist": 114.6,
+				"turn": 0.0,
+				"moved": false
+			},
+			{
+				"key": "world",
+				"name": "World Portal",
+				"x": 76.0,
+				"z": -96.0,
+				"dist": 122.4,
+				"turn": 171.2,
+				"moved": false
+			},
+			{
+				"key": "boss",
+				"name": "Boss Gate",
+				"x": 2.5,
+				"z": 93.3,
+				"dist": 93.3,
+				"turn": -48.6,
+				"moved": false
+			},
+			{
+				"key": "market",
+				"name": "Market",
+				"x": 3.1,
+				"z": -83.9,
+				"dist": 84.0,
+				"turn": 135.0,
+				"moved": false
+			},
+			{
+				"key": "sensei",
+				"name": "Sensei",
+				"x": -80.0,
+				"z": 57.9,
+				"dist": 98.7,
+				"turn": 7.0,
+				"moved": false
+			},
+			{
+				"key": "sakura",
+				"name": "Great Sakura",
+				"x": 80,
+				"z": 118,
+				"dist": 142.6,
+				"turn": -81.3,
+				"moved": false
+			},
+			{
+				"key": "altar",
+				"name": "Summon altar",
+				"x": 57.2,
+				"z": 61.6,
+				"dist": 84.0,
+				"turn": -90.0,
+				"moved": false
+			},
+			{
+				"key": "team",
+				"name": "Team altar",
+				"x": -35.0,
+				"z": 76.4,
+				"dist": 84.0,
+				"turn": -22.5,
+				"moved": false
+			},
+			{
+				"key": "best",
+				"name": "Best Roll",
+				"x": 83.9,
+				"z": 3.1,
+				"dist": 84.0,
+				"turn": -135.0,
+				"moved": false
+			},
+			{
+				"key": "shop",
+				"name": "Shop",
+				"x": -83.9,
+				"z": -3.1,
+				"dist": 84.0,
+				"turn": 45.0,
+				"moved": false
+			},
+			{
+				"key": "potions",
+				"name": "Potions",
+				"x": -57.2,
+				"z": -61.6,
+				"dist": 84.0,
+				"turn": 90.0,
+				"moved": false
+			},
+			{
+				"key": "index",
+				"name": "Index",
+				"x": 76.7,
+				"z": -34.2,
+				"dist": 84.0,
+				"turn": -161.2,
+				"moved": false
+			}
+		],
+		"pedestals": [
+			{
+				"slot": 1,
+				"x": -16.5,
+				"z": 4.4,
+				"y": 2.6,
+				"dist": 17.1,
+				"turn": 27.9,
+				"along_path": 15.1,
+				"off_path": -8.0,
+				"filled": true
+			}
+		],
+		"tight": [
+			{
+				"a": "Sensei",
+				"b": "Main path",
+				"gap": 0.9
+			}
+		],
+		"floor_edge": [
+			{
+				"a": "World Portal",
+				"inside_floor_by": 0.3
+			}
+		],
+		"join_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 0,
+				"seen_pct": 0,
+				"screen_x": 0.43,
+				"screen_y": 0.35,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.62,
+				"screen_y": 0.35,
+				"cover": {}
+			}
+		},
+		"arrival_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.46,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 82,
+				"screen_x": 0.5,
+				"screen_y": 0.47,
+				"cover": {
+					"Ctx_Player": 16,
+					"Lantern_0_-1": 2,
+					"Lantern_0_1": 2
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 0,
+				"seen_pct": 0,
+				"screen_x": 0.43,
+				"screen_y": 0.61,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 91,
+				"seen_pct": 91,
+				"screen_x": 0.12,
+				"screen_y": 0.44,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.62,
+				"screen_y": 0.51,
+				"cover": {}
+			}
+		},
+		"join_view_all_sold": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 0,
+				"seen_pct": 0,
+				"screen_x": 0.43,
+				"screen_y": 0.35,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.62,
+				"screen_y": 0.35,
+				"cover": {}
+			}
+		}
+	},
+	"L1": {
+		"name": "Terrace Crown",
+		"idea": "Nothing moves. The terrace's middle step becomes a crown of plinths: the Saitamo pedestal keeps its approved spot, a second mirrors it across the way down to the path, and two more stand at the sides of the step, toward the wings.",
+		"landmarks": [
+			{
+				"key": "pad",
+				"name": "Race Start",
+				"x": -84,
+				"z": 78,
+				"dist": 114.6,
+				"turn": 0.0,
+				"moved": false
+			},
+			{
+				"key": "world",
+				"name": "World Portal",
+				"x": 76.0,
+				"z": -96.0,
+				"dist": 122.4,
+				"turn": 171.2,
+				"moved": false
+			},
+			{
+				"key": "boss",
+				"name": "Boss Gate",
+				"x": 2.5,
+				"z": 93.3,
+				"dist": 93.3,
+				"turn": -48.6,
+				"moved": false
+			},
+			{
+				"key": "market",
+				"name": "Market",
+				"x": 3.1,
+				"z": -83.9,
+				"dist": 84.0,
+				"turn": 135.0,
+				"moved": false
+			},
+			{
+				"key": "sensei",
+				"name": "Sensei",
+				"x": -80.0,
+				"z": 57.9,
+				"dist": 98.7,
+				"turn": 7.0,
+				"moved": false
+			},
+			{
+				"key": "sakura",
+				"name": "Great Sakura",
+				"x": 80,
+				"z": 118,
+				"dist": 142.6,
+				"turn": -81.3,
+				"moved": false
+			},
+			{
+				"key": "altar",
+				"name": "Summon altar",
+				"x": 57.2,
+				"z": 61.6,
+				"dist": 84.0,
+				"turn": -90.0,
+				"moved": false
+			},
+			{
+				"key": "team",
+				"name": "Team altar",
+				"x": -35.0,
+				"z": 76.4,
+				"dist": 84.0,
+				"turn": -22.5,
+				"moved": false
+			},
+			{
+				"key": "best",
+				"name": "Best Roll",
+				"x": 83.9,
+				"z": 3.1,
+				"dist": 84.0,
+				"turn": -135.0,
+				"moved": false
+			},
+			{
+				"key": "shop",
+				"name": "Shop",
+				"x": -83.9,
+				"z": -3.1,
+				"dist": 84.0,
+				"turn": 45.0,
+				"moved": false
+			},
+			{
+				"key": "potions",
+				"name": "Potions",
+				"x": -57.2,
+				"z": -61.6,
+				"dist": 84.0,
+				"turn": 90.0,
+				"moved": false
+			},
+			{
+				"key": "index",
+				"name": "Index",
+				"x": 76.7,
+				"z": -34.2,
+				"dist": 84.0,
+				"turn": -161.2,
+				"moved": false
+			}
+		],
+		"pedestals": [
+			{
+				"slot": 1,
+				"x": -16.5,
+				"z": 4.4,
+				"y": 2.6,
+				"dist": 17.1,
+				"turn": 27.9,
+				"along_path": 15.1,
+				"off_path": -8.0,
+				"filled": true
+			},
+			{
+				"slot": 2,
+				"x": -5.6,
+				"z": 16.1,
+				"y": 2.6,
+				"dist": 17.0,
+				"turn": -28.0,
+				"along_path": 15.1,
+				"off_path": 8.0,
+				"filled": false
+			},
+			{
+				"slot": 3,
+				"x": -9.3,
+				"z": -14.3,
+				"y": 2.6,
+				"dist": 17.1,
+				"turn": 100.0,
+				"along_path": -3.0,
+				"off_path": -16.8,
+				"filled": false
+			},
+			{
+				"slot": 4,
+				"x": 13.6,
+				"z": 10.3,
+				"y": 2.6,
+				"dist": 17.1,
+				"turn": -100.0,
+				"along_path": -3.0,
+				"off_path": 16.8,
+				"filled": false
+			}
+		],
+		"tight": [
+			{
+				"a": "Sensei",
+				"b": "Main path",
+				"gap": 0.9
+			}
+		],
+		"floor_edge": [
+			{
+				"a": "World Portal",
+				"inside_floor_by": 0.3
+			}
+		],
+		"join_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 0,
+				"seen_pct": 0,
+				"screen_x": 0.43,
+				"screen_y": 0.35,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.62,
+				"screen_y": 0.35,
+				"cover": {}
+			}
+		},
+		"arrival_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.46,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 82,
+				"screen_x": 0.5,
+				"screen_y": 0.47,
+				"cover": {
+					"Ctx_Player": 16,
+					"Lantern_0_-1": 2,
+					"Lantern_0_1": 2
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 0,
+				"seen_pct": 0,
+				"screen_x": 0.43,
+				"screen_y": 0.61,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 91,
+				"seen_pct": 91,
+				"screen_x": 0.12,
+				"screen_y": 0.44,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.62,
+				"screen_y": 0.51,
+				"cover": {}
+			}
+		},
+		"join_view_all_sold": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 0,
+				"seen_pct": 0,
+				"screen_x": 0.43,
+				"screen_y": 0.35,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.62,
+				"screen_y": 0.35,
+				"cover": {}
+			}
+		}
+	},
+	"L2": {
+		"name": "Gate Row and Honour Avenue",
+		"idea": "One landmark moves: the World Portal comes round to the north edge, beside the Boss Gate, so all three ways out stand in a row ahead and to the right. The pedestals line the path as an avenue of honour between the terrace and Race Start.",
+		"landmarks": [
+			{
+				"key": "pad",
+				"name": "Race Start",
+				"x": -84,
+				"z": 78,
+				"dist": 114.6,
+				"turn": 0.0,
+				"moved": false
+			},
+			{
+				"key": "world",
+				"name": "World Portal",
+				"x": -40.0,
+				"z": 110.0,
+				"dist": 117.0,
+				"turn": -27.1,
+				"moved": true
+			},
+			{
+				"key": "boss",
+				"name": "Boss Gate",
+				"x": 2.5,
+				"z": 93.3,
+				"dist": 93.3,
+				"turn": -48.6,
+				"moved": false
+			},
+			{
+				"key": "market",
+				"name": "Market",
+				"x": 3.1,
+				"z": -83.9,
+				"dist": 84.0,
+				"turn": 135.0,
+				"moved": false
+			},
+			{
+				"key": "sensei",
+				"name": "Sensei",
+				"x": -80.0,
+				"z": 57.9,
+				"dist": 98.7,
+				"turn": 7.0,
+				"moved": false
+			},
+			{
+				"key": "sakura",
+				"name": "Great Sakura",
+				"x": 80,
+				"z": 118,
+				"dist": 142.6,
+				"turn": -81.3,
+				"moved": false
+			},
+			{
+				"key": "altar",
+				"name": "Summon altar",
+				"x": 57.2,
+				"z": 61.6,
+				"dist": 84.0,
+				"turn": -90.0,
+				"moved": false
+			},
+			{
+				"key": "team",
+				"name": "Team altar",
+				"x": -35.0,
+				"z": 76.4,
+				"dist": 84.0,
+				"turn": -22.5,
+				"moved": false
+			},
+			{
+				"key": "best",
+				"name": "Best Roll",
+				"x": 83.9,
+				"z": 3.1,
+				"dist": 84.0,
+				"turn": -135.0,
+				"moved": false
+			},
+			{
+				"key": "shop",
+				"name": "Shop",
+				"x": -83.9,
+				"z": -3.1,
+				"dist": 84.0,
+				"turn": 45.0,
+				"moved": false
+			},
+			{
+				"key": "potions",
+				"name": "Potions",
+				"x": -57.2,
+				"z": -61.6,
+				"dist": 84.0,
+				"turn": 90.0,
+				"moved": false
+			},
+			{
+				"key": "index",
+				"name": "Index",
+				"x": 76.7,
+				"z": -34.2,
+				"dist": 84.0,
+				"turn": -161.2,
+				"moved": false
+			}
+		],
+		"pedestals": [
+			{
+				"slot": 1,
+				"x": -40.9,
+				"z": 14.8,
+				"y": 1.0,
+				"dist": 43.5,
+				"turn": 23.0,
+				"along_path": 40.0,
+				"off_path": -17.0,
+				"filled": true
+			},
+			{
+				"slot": 2,
+				"x": -17.7,
+				"z": 39.7,
+				"y": 1.0,
+				"dist": 43.5,
+				"turn": -23.0,
+				"along_path": 40.0,
+				"off_path": 17.0,
+				"filled": false
+			},
+			{
+				"slot": 3,
+				"x": -49.7,
+				"z": 22.9,
+				"y": 1.0,
+				"dist": 54.7,
+				"turn": 18.1,
+				"along_path": 52.0,
+				"off_path": -17.0,
+				"filled": false
+			},
+			{
+				"slot": 4,
+				"x": -26.5,
+				"z": 47.8,
+				"y": 1.0,
+				"dist": 54.7,
+				"turn": -18.1,
+				"along_path": 52.0,
+				"off_path": 17.0,
+				"filled": false
+			},
+			{
+				"slot": 5,
+				"x": -65.8,
+				"z": 37.9,
+				"y": 1.0,
+				"dist": 75.9,
+				"turn": 12.9,
+				"along_path": 74.0,
+				"off_path": -17.0,
+				"filled": false
+			},
+			{
+				"slot": 6,
+				"x": -42.7,
+				"z": 62.8,
+				"y": 1.0,
+				"dist": 75.9,
+				"turn": -12.9,
+				"along_path": 74.0,
+				"off_path": 17.0,
+				"filled": false
+			}
+		],
+		"tight": [
+			{
+				"a": "Sensei",
+				"b": "Main path",
+				"gap": 0.9
+			}
+		],
+		"floor_edge": [],
+		"join_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 100,
+				"seen_pct": 99,
+				"screen_x": 0.31,
+				"screen_y": 0.25,
+				"cover": {
+					"N_Pedestal_2": 1
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.63,
+				"screen_y": 0.35,
+				"cover": {}
+			}
+		},
+		"arrival_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.46,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 82,
+				"screen_x": 0.5,
+				"screen_y": 0.47,
+				"cover": {
+					"Ctx_Player": 16,
+					"Lantern_0_-1": 2,
+					"Lantern_0_1": 2
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 100,
+				"seen_pct": 97,
+				"screen_x": 0.32,
+				"screen_y": 0.47,
+				"cover": {
+					"N_Pedestal_2": 4
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 91,
+				"seen_pct": 91,
+				"screen_x": 0.12,
+				"screen_y": 0.44,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.63,
+				"screen_y": 0.54,
+				"cover": {}
+			}
+		},
+		"join_view_all_sold": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 100,
+				"seen_pct": 92,
+				"screen_x": 0.31,
+				"screen_y": 0.25,
+				"cover": {
+					"N_Statue_Slot_2": 10
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.63,
+				"screen_y": 0.35,
+				"cover": {}
+			}
+		}
+	},
+	"L3": {
+		"name": "Three Gates Fan",
+		"idea": "Adventure ahead, services behind. The World Portal takes the Shop's place on the right and the Boss Gate comes 5 degrees toward the path, so Race Start stands in the middle of a fan of three gates, all inside the join frame. The Shop joins the other stalls behind the spawn. The pedestals stand on an arc of radius 44 inside the fan, under the sky loop.",
+		"landmarks": [
+			{
+				"key": "pad",
+				"name": "Race Start",
+				"x": -84,
+				"z": 78,
+				"dist": 114.6,
+				"turn": 0.0,
+				"moved": false
+			},
+			{
+				"key": "world",
+				"name": "World Portal",
+				"x": -75.7,
+				"z": 6.5,
+				"dist": 76.0,
+				"turn": 38.0,
+				"moved": true
+			},
+			{
+				"key": "boss",
+				"name": "Boss Gate",
+				"x": -6.9,
+				"z": 95.8,
+				"dist": 96.0,
+				"turn": -43.0,
+				"moved": true
+			},
+			{
+				"key": "market",
+				"name": "Market",
+				"x": 3.1,
+				"z": -83.9,
+				"dist": 84.0,
+				"turn": 135.0,
+				"moved": false
+			},
+			{
+				"key": "sensei",
+				"name": "Sensei",
+				"x": -80.0,
+				"z": 57.9,
+				"dist": 98.7,
+				"turn": 7.0,
+				"moved": false
+			},
+			{
+				"key": "sakura",
+				"name": "Great Sakura",
+				"x": 80,
+				"z": 118,
+				"dist": 142.6,
+				"turn": -81.3,
+				"moved": false
+			},
+			{
+				"key": "altar",
+				"name": "Summon altar",
+				"x": 57.2,
+				"z": 61.6,
+				"dist": 84.0,
+				"turn": -90.0,
+				"moved": false
+			},
+			{
+				"key": "team",
+				"name": "Team altar",
+				"x": -35.0,
+				"z": 76.4,
+				"dist": 84.0,
+				"turn": -22.5,
+				"moved": false
+			},
+			{
+				"key": "best",
+				"name": "Best Roll",
+				"x": 83.9,
+				"z": 3.1,
+				"dist": 84.0,
+				"turn": -135.0,
+				"moved": false
+			},
+			{
+				"key": "shop",
+				"name": "Shop",
+				"x": 48.2,
+				"z": -68.8,
+				"dist": 84.0,
+				"turn": 167.9,
+				"moved": true
+			},
+			{
+				"key": "potions",
+				"name": "Potions",
+				"x": -57.2,
+				"z": -61.6,
+				"dist": 84.0,
+				"turn": 90.0,
+				"moved": false
+			},
+			{
+				"key": "index",
+				"name": "Index",
+				"x": 76.7,
+				"z": -34.2,
+				"dist": 84.0,
+				"turn": -161.2,
+				"moved": false
+			}
+		],
+		"pedestals": [
+			{
+				"slot": 1,
+				"x": -39.9,
+				"z": 18.5,
+				"y": 1.0,
+				"dist": 44.0,
+				"turn": 18.0,
+				"along_path": 41.8,
+				"off_path": -13.6,
+				"filled": true
+			},
+			{
+				"slot": 2,
+				"x": -21.4,
+				"z": 38.4,
+				"y": 1.0,
+				"dist": 44.0,
+				"turn": -18.0,
+				"along_path": 41.8,
+				"off_path": 13.6,
+				"filled": false
+			},
+			{
+				"slot": 3,
+				"x": -43.2,
+				"z": 8.3,
+				"y": 1.0,
+				"dist": 44.0,
+				"turn": 32.0,
+				"along_path": 37.3,
+				"off_path": -23.3,
+				"filled": false
+			},
+			{
+				"slot": 4,
+				"x": -11.5,
+				"z": 42.5,
+				"y": 1.0,
+				"dist": 44.0,
+				"turn": -32.0,
+				"along_path": 37.3,
+				"off_path": 23.3,
+				"filled": false
+			},
+			{
+				"slot": 5,
+				"x": -42.5,
+				"z": -11.5,
+				"y": 1.0,
+				"dist": 44.0,
+				"turn": 58.0,
+				"along_path": 23.3,
+				"off_path": -37.3,
+				"filled": false
+			},
+			{
+				"slot": 6,
+				"x": 8.3,
+				"z": 43.2,
+				"y": 1.0,
+				"dist": 44.0,
+				"turn": -58.0,
+				"along_path": 23.3,
+				"off_path": 37.3,
+				"filled": false
+			}
+		],
+		"tight": [
+			{
+				"a": "Sensei",
+				"b": "Main path",
+				"gap": 0.9
+			}
+		],
+		"floor_edge": [],
+		"join_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 97,
+				"seen_pct": 90,
+				"screen_x": 0.78,
+				"screen_y": 0.21,
+				"cover": {
+					"N_SkyLoop": 7,
+					"N_Pedestal_3": 1
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 100,
+				"seen_pct": 98,
+				"screen_x": 0.16,
+				"screen_y": 0.23,
+				"cover": {
+					"N_Pedestal_6": 2
+				}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.6,
+				"screen_y": 0.35,
+				"cover": {}
+			}
+		},
+		"arrival_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.46,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 82,
+				"screen_x": 0.5,
+				"screen_y": 0.47,
+				"cover": {
+					"Ctx_Player": 16,
+					"Lantern_0_-1": 2,
+					"Lantern_0_1": 2
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 100,
+				"seen_pct": 97,
+				"screen_x": 0.76,
+				"screen_y": 0.43,
+				"cover": {
+					"N_SkyLoop": 2,
+					"N_Pedestal_3": 1,
+					"N_Terrace": 1
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 100,
+				"seen_pct": 97,
+				"screen_x": 0.18,
+				"screen_y": 0.45,
+				"cover": {
+					"N_Pedestal_6": 4
+				}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.6,
+				"screen_y": 0.54,
+				"cover": {}
+			}
+		},
+		"join_view_all_sold": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 97,
+				"seen_pct": 83,
+				"screen_x": 0.78,
+				"screen_y": 0.21,
+				"cover": {
+					"N_Statue_Slot_3": 8,
+					"N_SkyLoop": 7,
+					"N_Statue_Slot_5": 1
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 100,
+				"seen_pct": 92,
+				"screen_x": 0.16,
+				"screen_y": 0.23,
+				"cover": {
+					"N_Statue_Slot_6": 10
+				}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.6,
+				"screen_y": 0.35,
+				"cover": {}
+			}
+		}
+	},
+	"L4": {
+		"name": "Crossroads",
+		"idea": "A paved cross street meets the path 56 studs out from the spawn: right to the World Portal, which takes the Shop's place, left to the Boss Gate, which stays where it is, ahead to Race Start. The four corners of the crossing carry the pedestals, so every runner walks between them.",
+		"landmarks": [
+			{
+				"key": "pad",
+				"name": "Race Start",
+				"x": -84,
+				"z": 78,
+				"dist": 114.6,
+				"turn": 0.0,
+				"moved": false
+			},
+			{
+				"key": "world",
+				"name": "World Portal",
+				"x": -72.9,
+				"z": 0.8,
+				"dist": 72.9,
+				"turn": 42.2,
+				"moved": true
+			},
+			{
+				"key": "boss",
+				"name": "Boss Gate",
+				"x": 2.5,
+				"z": 93.3,
+				"dist": 93.3,
+				"turn": -48.6,
+				"moved": false
+			},
+			{
+				"key": "market",
+				"name": "Market",
+				"x": 3.1,
+				"z": -83.9,
+				"dist": 84.0,
+				"turn": 135.0,
+				"moved": false
+			},
+			{
+				"key": "sensei",
+				"name": "Sensei",
+				"x": -80.0,
+				"z": 57.9,
+				"dist": 98.7,
+				"turn": 7.0,
+				"moved": false
+			},
+			{
+				"key": "sakura",
+				"name": "Great Sakura",
+				"x": 80,
+				"z": 118,
+				"dist": 142.6,
+				"turn": -81.3,
+				"moved": false
+			},
+			{
+				"key": "altar",
+				"name": "Summon altar",
+				"x": 57.2,
+				"z": 61.6,
+				"dist": 84.0,
+				"turn": -90.0,
+				"moved": false
+			},
+			{
+				"key": "team",
+				"name": "Team altar",
+				"x": -35.0,
+				"z": 76.4,
+				"dist": 84.0,
+				"turn": -22.5,
+				"moved": false
+			},
+			{
+				"key": "best",
+				"name": "Best Roll",
+				"x": 83.9,
+				"z": 3.1,
+				"dist": 84.0,
+				"turn": -135.0,
+				"moved": false
+			},
+			{
+				"key": "shop",
+				"name": "Shop",
+				"x": 48.2,
+				"z": -68.8,
+				"dist": 84.0,
+				"turn": 167.9,
+				"moved": true
+			},
+			{
+				"key": "potions",
+				"name": "Potions",
+				"x": -57.2,
+				"z": -61.6,
+				"dist": 84.0,
+				"turn": 90.0,
+				"moved": false
+			},
+			{
+				"key": "index",
+				"name": "Index",
+				"x": 76.7,
+				"z": -34.2,
+				"dist": 84.0,
+				"turn": -161.2,
+				"moved": false
+			}
+		],
+		"pedestals": [
+			{
+				"slot": 1,
+				"x": -21.3,
+				"z": 41.0,
+				"y": 1.0,
+				"dist": 46.2,
+				"turn": -19.6,
+				"along_path": 43.5,
+				"off_path": 15.5,
+				"filled": true
+			},
+			{
+				"slot": 2,
+				"x": -42.4,
+				"z": 18.2,
+				"y": 1.0,
+				"dist": 46.2,
+				"turn": 19.6,
+				"along_path": 43.5,
+				"off_path": -15.5,
+				"filled": false
+			},
+			{
+				"slot": 3,
+				"x": -39.6,
+				"z": 58.0,
+				"y": 1.0,
+				"dist": 70.2,
+				"turn": -12.8,
+				"along_path": 68.5,
+				"off_path": 15.5,
+				"filled": false
+			},
+			{
+				"slot": 4,
+				"x": -60.7,
+				"z": 35.3,
+				"y": 1.0,
+				"dist": 70.2,
+				"turn": 12.8,
+				"along_path": 68.5,
+				"off_path": -15.5,
+				"filled": false
+			}
+		],
+		"tight": [
+			{
+				"a": "Sensei",
+				"b": "Main path",
+				"gap": 0.9
+			},
+			{
+				"a": "World Portal",
+				"b": "Loop post 200",
+				"gap": 2.4
+			},
+			{
+				"a": "Loop arch post R",
+				"b": "Pedestal 4",
+				"gap": 2.8
+			},
+			{
+				"a": "Loop arch post L",
+				"b": "Pedestal 3",
+				"gap": 2.9
+			}
+		],
+		"floor_edge": [],
+		"join_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 93,
+				"seen_pct": 85,
+				"screen_x": 0.82,
+				"screen_y": 0.21,
+				"cover": {
+					"N_SkyLoop": 9
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.39,
+				"screen_y": 0.34,
+				"cover": {}
+			}
+		},
+		"arrival_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.46,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 82,
+				"screen_x": 0.5,
+				"screen_y": 0.47,
+				"cover": {
+					"Ctx_Player": 16,
+					"Lantern_0_-1": 2,
+					"Lantern_0_1": 2
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 100,
+				"seen_pct": 93,
+				"screen_x": 0.8,
+				"screen_y": 0.42,
+				"cover": {
+					"N_SkyLoop": 9
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 91,
+				"seen_pct": 91,
+				"screen_x": 0.12,
+				"screen_y": 0.44,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.39,
+				"screen_y": 0.54,
+				"cover": {}
+			}
+		},
+		"join_view_all_sold": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 93,
+				"seen_pct": 85,
+				"screen_x": 0.82,
+				"screen_y": 0.21,
+				"cover": {
+					"N_SkyLoop": 9
+				}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.39,
+				"screen_y": 0.34,
+				"cover": {}
+			}
+		}
+	},
+	"L5": {
+		"name": "Balcony Prow",
+		"idea": "The terrace grows a raised prow toward Race Start: a deck at the spawn's own height with a balustrade, ending in broad stairs down to the path. The pedestals stand on four bastions of the right-hand balustrade, above the plaza and out of the walkway; the left side stays open to the gates. The World Portal stands on the north edge as in L2.",
+		"landmarks": [
+			{
+				"key": "pad",
+				"name": "Race Start",
+				"x": -84,
+				"z": 78,
+				"dist": 114.6,
+				"turn": 0.0,
+				"moved": false
+			},
+			{
+				"key": "world",
+				"name": "World Portal",
+				"x": -40.0,
+				"z": 110.0,
+				"dist": 117.0,
+				"turn": -27.1,
+				"moved": true
+			},
+			{
+				"key": "boss",
+				"name": "Boss Gate",
+				"x": 2.5,
+				"z": 93.3,
+				"dist": 93.3,
+				"turn": -48.6,
+				"moved": false
+			},
+			{
+				"key": "market",
+				"name": "Market",
+				"x": 3.1,
+				"z": -83.9,
+				"dist": 84.0,
+				"turn": 135.0,
+				"moved": false
+			},
+			{
+				"key": "sensei",
+				"name": "Sensei",
+				"x": -80.0,
+				"z": 57.9,
+				"dist": 98.7,
+				"turn": 7.0,
+				"moved": false
+			},
+			{
+				"key": "sakura",
+				"name": "Great Sakura",
+				"x": 80,
+				"z": 118,
+				"dist": 142.6,
+				"turn": -81.3,
+				"moved": false
+			},
+			{
+				"key": "altar",
+				"name": "Summon altar",
+				"x": 57.2,
+				"z": 61.6,
+				"dist": 84.0,
+				"turn": -90.0,
+				"moved": false
+			},
+			{
+				"key": "team",
+				"name": "Team altar",
+				"x": -35.0,
+				"z": 76.4,
+				"dist": 84.0,
+				"turn": -22.5,
+				"moved": false
+			},
+			{
+				"key": "best",
+				"name": "Best Roll",
+				"x": 83.9,
+				"z": 3.1,
+				"dist": 84.0,
+				"turn": -135.0,
+				"moved": false
+			},
+			{
+				"key": "shop",
+				"name": "Shop",
+				"x": -83.9,
+				"z": -3.1,
+				"dist": 84.0,
+				"turn": 45.0,
+				"moved": false
+			},
+			{
+				"key": "potions",
+				"name": "Potions",
+				"x": -57.2,
+				"z": -61.6,
+				"dist": 84.0,
+				"turn": 90.0,
+				"moved": false
+			},
+			{
+				"key": "index",
+				"name": "Index",
+				"x": 76.7,
+				"z": -34.2,
+				"dist": 84.0,
+				"turn": -161.2,
+				"moved": false
+			}
+		],
+		"pedestals": [
+			{
+				"slot": 1,
+				"x": -23.7,
+				"z": 0.9,
+				"y": 3.4,
+				"dist": 23.8,
+				"turn": 40.7,
+				"along_path": 18.0,
+				"off_path": -15.5,
+				"filled": true
+			},
+			{
+				"slot": 2,
+				"x": -31.1,
+				"z": 7.7,
+				"y": 3.4,
+				"dist": 32.0,
+				"turn": 29.0,
+				"along_path": 28.0,
+				"off_path": -15.5,
+				"filled": false
+			},
+			{
+				"slot": 3,
+				"x": -38.4,
+				"z": 14.5,
+				"y": 3.4,
+				"dist": 41.0,
+				"turn": 22.2,
+				"along_path": 38.0,
+				"off_path": -15.5,
+				"filled": false
+			},
+			{
+				"slot": 4,
+				"x": -45.7,
+				"z": 21.3,
+				"y": 3.4,
+				"dist": 50.4,
+				"turn": 17.9,
+				"along_path": 48.0,
+				"off_path": -15.5,
+				"filled": false
+			}
+		],
+		"tight": [
+			{
+				"a": "Sensei",
+				"b": "Main path",
+				"gap": 0.9
+			},
+			{
+				"a": "Pedestal 1",
+				"b": "Pedestal 2",
+				"gap": 2.4
+			},
+			{
+				"a": "Pedestal 2",
+				"b": "Pedestal 3",
+				"gap": 2.4
+			},
+			{
+				"a": "Pedestal 3",
+				"b": "Pedestal 4",
+				"gap": 2.4
+			}
+		],
+		"floor_edge": [],
+		"join_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.31,
+				"screen_y": 0.25,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.71,
+				"screen_y": 0.32,
+				"cover": {}
+			}
+		},
+		"arrival_view": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.46,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 82,
+				"screen_x": 0.5,
+				"screen_y": 0.47,
+				"cover": {
+					"Ctx_Player": 16,
+					"Lantern_0_-1": 2,
+					"Lantern_0_1": 2
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.32,
+				"screen_y": 0.47,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 91,
+				"seen_pct": 91,
+				"screen_x": 0.12,
+				"screen_y": 0.44,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.71,
+				"screen_y": 0.49,
+				"cover": {}
+			}
+		},
+		"join_view_all_sold": {
+			"RACE START sign": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.5,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Race Start torii": {
+				"in_frame_pct": 100,
+				"seen_pct": 88,
+				"screen_x": 0.5,
+				"screen_y": 0.24,
+				"cover": {
+					"N_SkyLoop": 11,
+					"N_SenseiFigure": 1,
+					"Lantern_0_-1": 1
+				}
+			},
+			"World Portal": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.31,
+				"screen_y": 0.25,
+				"cover": {}
+			},
+			"Boss Gate": {
+				"in_frame_pct": 80,
+				"seen_pct": 80,
+				"screen_x": 0.1,
+				"screen_y": 0.23,
+				"cover": {}
+			},
+			"Saitamo statue": {
+				"in_frame_pct": 100,
+				"seen_pct": 100,
+				"screen_x": 0.71,
+				"screen_y": 0.32,
+				"cover": {}
+			}
+		}
+	}
+}
