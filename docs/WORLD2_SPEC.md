@@ -325,15 +325,23 @@ written before the swap.
   changes, a full count (props and heroes per track) goes to the owner; the freezes and the re-export hold stand until
   then. By base centre (owner 2026-11-25, "yes to all"). The Devil Hunter HQ has no
   legal spot and is left out for now (owner, same words). **Open question**: the plaza's ground; the other heroes with no spot.
-- Sky props on the wide layout (**proposed**, agent-3, 2026-11-26, re-fit round 2; lead's ask, not yet owner-approved): a
-  prop that stands high off the ground (sky doors and arms, clouds, floating rocks and smoke, a tower's chains) stays inside
-  its own track's band: its base centre on its own ground (as every prop) and its whole box within the ground its road owns,
-  so nothing of one track hangs over another's land. Its top stays under SKY_TOP (**proposed** 300 studs over the ground)
-  unless it is at least SKY_FAR (**proposed** 1,500 studs) from every other track's road, so its silhouette is not seen above
-  another track's horizon through that track's fog. Checked by geometry on the Drafts (`tools/blender/world2/sky_check.py`;
-  a Blender fog render was tried and does not model the game's Atmosphere): 677 rows over SKY_TOP within SKY_FAR of
-  another road on the landed Drafts, 523 of them Track 10's sky doors (116 Track 8's rock pillars), so the numbers need the owner before they are enforced; the Studio
-  check decides what the game's fog hides.
+- Sky props on the wide layout: **dropped** (owner 2026-11-27, "2c": rely on the fog). The proposed height rule (SKY_TOP 300
+  unless SKY_FAR 1,500 from every other road) is not enforced and its geometry check (`sky_check.py`) is removed.
+- Band-edge haze (owner 2026-11-27, "1a", design log 2c31dbe1; then "Dense fog band (Recommended)", design log
+  8d2cded3; **proposed** values): where one World 2 track's land meets the next (the midline, where the nearer centre
+  line changes), a near-solid soft fog band stands so the next track's skyline does not show from a run camera; the
+  view along the road and the sky stay as they are (the Atmosphere is unchanged: Density 0.22 and Haze 0.5 while a track
+  sky shows, Kit `SKY_FOG`). Built client-only, World 2 only (`Client/EdgeHaze`, the panels from `Shared/EdgeHaze`):
+  thin Part layers `INSET` 25 studs inside the track's own edge, near solid (0.02) to 150 studs, then fading in 10-stud
+  steps (0.12 to 0.93) to the top at 230 (nested full-height layers, long panels: Roblox drops small parts sooner with
+  distance), in the current zone's horizon colour (`Atmosphere.Decay` of
+  `BiomeEnvironment.Profile`: the drawn sky about 2 degrees up where the track's own sky shows, Kit's lifted mid
+  colour elsewhere); only the current zone's are built. A curtain point is where the line square to the road
+  meets the midline with another track (looked for up to `REACH` 700 studs out); none where no other track is that
+  near, within `ROAD_CLEAR` 60 studs of any centre line (the joints between tracks) or inside the plaza. Checked offline
+  by the biome harness `EDGE` rows (on the midline, off every road, in budget, the band dense and soft-topped, World 1
+  untouched) and in Studio from the run cameras (T10 at 0.62 and 0.9 without T9's city; T7's sea side without T5's far
+  city; the road views unchanged); pictures, with one wide view of the band, go to the owner before it merges.
 - Track 6 lit landmark (owner 2026-11-25, "lit landmarj approved"; renders went to the owner, who approved the merge (choice E, 2026-11-26)): at the bend
   (0.06 run camera) and the finish (0.9), from meshes the track already places, unchanged, on its own ground by base
   centre, touching no other track's prop: a Mansion with its lit balcony face to the bend's axis in place of one Apaato,
@@ -408,16 +416,18 @@ written before the swap.
   - DemonCastle's castle plinth `PLINTH_CLEAR` 300 studs from its road (was 340; the wide layout's own ground ends about
     329 out).
 
-## Track effects (draft, owner approval pending)
+## Track effects (approved and live, owner 2026-11-29)
 Owner 2026-11-26 (design doc change log, verbatim): "Begin drafting vfx for dynamic smoke on tracks and vfx for moving
 dragons and dyanmic movement for some track assets to increase immersive experience. You can go ahead and approve the
 assets that you draft up for and i iwll approve the vfx and motions after it is fully finished." So the lead approves the
 new meshes and textures; the effects and motions stay drafts until the owner approves them. **Every number below is
 proposed.**
 
-- Off: `Shared/TrackFxConfig.LIVE = false`. `TrackFxConfig.Enabled(worldId)` is true only when LIVE and in World 2, so
-  World 1 never builds anything (its biome keys have no row either). Turning it on needs the owner's approval of the
-  previews, then the uploads below and their ids in the ledger.
+- Live (owner 2026-11-29, design doc change log: "A approve, B approve" on the approval page's track effects):
+  `Shared/TrackFxConfig.LIVE = true`. `TrackFxConfig.Enabled(worldId)` is true only when LIVE and in World 2, so World 1
+  never builds anything (its biome keys have no row either). The values below marked proposed stay tunable.
+  Before 2026-11-29 LIVE was false while the owner reviewed the previews; the uploads below and their ids are in the
+  ledger.
 - Client only (BIOME_ENVIRONMENT_SPEC 5): `Client/TrackFx` (started by `Client/TrackFxRun`), data in
   `Shared/TrackFxConfig`, math in `Shared/TrackFxPlan`. The server never reads them. Every instance is local; a moved
   prop is moved locally and put back at its server CFrame when the effect lets go of it.
@@ -465,22 +475,42 @@ proposed.**
 | 1 ElvenPlains | Cottage: Chimney 4; Forest: GroundHaze 3 | 1 drake, green-bronze | Pine sway (2 deg, 4.6 s), 30 |
 | 2 DemonCastle | Smoke: SmokeColumn 4 (violet-black, magenta below); RuinB: Embers 3 and RubbleSmoke 3; Rampart: brazier Chimney 4 | 2 drakes, black-violet | Wyvern statues bob (3 studs, 6 s), 6; lamps flicker (fire) |
 | 3 RuinedCityZ | Collapsed: RubbleSmoke 4; OfficeBroken: RubbleSmoke 3; Rubble: GroundHaze 3 (dust) | none | none |
-| 4 HauntedTunnel | Cedar: GroundHaze 5 (cold mist); Portal: GroundHaze 2 | 1 spirit eel, pale cyan, see-through | Cedar sway (1.5 deg, 5.5 s), 30; lamps stutter and cut out |
+| 4 HauntedTunnel | Cedar: GroundHaze 5 (cold mist); House: GroundHaze 2 (was Portal, 2026-11-27) | 1 spirit eel, pale cyan, see-through | Cedar sway (1.5 deg, 5.5 s), 30; lamps stutter and cut out |
 | 5 KaijuBase | Smoke: SmokeColumn 4 (grey); GiantCorpse: Steam 2; Rubble: RubbleSmoke 4 | none | none |
 | 6 DevilTokyo | Konbini, ShopHouse: roof-vent Steam 4 each | none | CrossWire sway (0.8 deg, 3.8 s), 16; lamps buzz |
 | 7 AntIsland | IslandVolcano: SmokeColumn 1 (when it is placed); Camp: RubbleSmoke 3; ThatchHouse: Chimney 4 | 1 drake, rust | Ship bob (0.8 studs, 3 deg roll, 5 s), 10; Brush sway (3 deg), 24 |
 | 8 MonsterDen | LavaChasm: Steam 3 and Embers 3 (spread over the river); RockPillar: GroundHaze 4 | none (low ceiling) | lamps flicker |
 | 9 GoldenCity | Square: gold Motes 4 | none | none: the city is turned to solid gold (townsfolk, wagons and trees are gold statues caught mid-step, the approved draft's story), so smoke or sway would contradict it |
-| 10 HellGate | Hill: red GroundHaze 4, a little less opaque than the preset (below) | none | SkyDoor bob (4 studs, 9 s), 24; ArmA / ArmB sway (1.2 deg), 8 each |
+| 10 HellGate | Grass: red GroundHaze 4 (was Hill, 2026-11-27), a little less opaque than the preset (below) | none | SkyDoor bob (4 studs, 9 s), 24; ArmA / ArmB sway (1.2 deg), 8 each |
 
 Every World 2 track's approved scenery stays frozen: the effects change no layout, mesh or placement; they only add
 local particles and local motion on the approved props.
-- Track 10's red haze (owner 2026-11-26, design doc change log: "tone down track 10 red haze tiny bit"): its Hill
-  GroundHaze row draws a little less opaque than the GroundHaze preset, its plateau transparency 0.82 (**proposed**;
-  the preset's 0.78, so at most 18% opaque instead of 22%). Only Track 10: the other tracks' haze rows keep the preset.
-  A smoke row may carry its own `Transparency` keys (TrackFxConfig), which replace its preset's.
+- Track 10's red haze (owner 2026-11-26, design doc change log: "tone down track 10 red haze tiny bit"): its
+  GroundHaze row draws a little less opaque than the GroundHaze preset, by the same ratio as first set (18% against 22%
+  opaque, 0.818 of the preset's opacity): plateau transparency 0.63 against the preset's 0.55 (**proposed**, 2026-11-27).
+  Only Track 10: the other tracks' haze rows keep the preset. A smoke row may carry its own `Transparency` keys
+  (TrackFxConfig), which replace its preset's.
+- Seen in pictures (2026-11-27, to make the effects approvable; all **proposed**): Studio pictures from the run cameras
+  showed the drakes and the eel but no smoke and no haze. So:
+  - Ground haze reads as light haze from the run camera: GroundHaze plateau transparency 0.55 (was 0.78) and Rate 1.2
+    (was 0.6).
+  - A rising row (SmokeColumn, Chimney, RubbleSmoke, Steam, Embers) starts at its prop's top or outside its box, never
+    inside the mesh (row Offset Y 1 or more, or X or Z 1 or more); the off-road rule still moves it. Exception: a row
+    marked `Surface` starts on a surface inside its prop's box by design (Track 8's lava river).
+  - Every preset stays drawn to at least 300 studs from the camera, so the road (60 to 200 studs off) always sees it.
+  - Ground haze sits on the ground (2026-11-27, **proposed**; Studio showed Track 10's haze emitters 9 to 16 studs under
+    the terrain): a GroundHaze emitter's box rests on the ground under its anchor (a downward ray from above the anchor
+    against the terrain; a tree or a roof is not ground; while the terrain is not loaded the anchor waits), its centre within 3 studs of that ground.
+  - Haze anchors read from the run (lead's choice 2026-11-27, **proposed**): a GroundHaze row uses only anchors on its
+    own track's ground whose distance to its own centre line is 60 to 250 studs (`Budget.HazeBand`), nearest the camera
+    first as before; a row's prop is one of its biome's props with anchors in that band. No portal on Track 4 and no hill on Track 10
+    stands in the band, so those rows move to the biome's prop with the most anchors there: Track 4 House (51 of 155),
+    Track 10 Grass (632 of 878). Offline: biome_harness WORLD=2 "W2 FX HAZE BAND CHECKS".
+  - A new GroundHaze emitter starts full (2026-11-27, **proposed**): on creation it emits one lifetime's worth at once
+    (Rate x mean Lifetime, rounded), so a re-pick while running never shows an empty patch for 15 seconds. The steady
+    budget is unchanged (the same particles a settled emitter holds).
 - Answered (owner 2026-11-26): the DemonCastle drakes stay as drafted ("demoncastle drakes are fine"), and the
-  effects stay out of the game until the owner approves them (`LIVE` false).
+  effects stay out of the game until the owner approves them (`LIVE` false). Approved 2026-11-29: LIVE true.
 - Review note (likeness), answered: the DemonCastle drakes (Track 2, a Solo Levelup biome) are black-violet winged
   drakes, near the look of Kaizel, the source show's black shadow wyvern mount; the mesh is generic (no rider, no armour,
   no show markings). The owner kept them as drafted (above).
@@ -516,7 +546,7 @@ lead's approval on the owner's word. Textures went up as Decals and were resolve
 delivery API; meshes went up as Models and their MeshIds were read from the downloaded Models
 (`tools/lune/trackfx_meshids.luau`), no Studio. Moderation: every Decal, image, Model and MeshId Approved. Ledger:
 `assets/world2_draft/track_fx/assets.json`; ids and `Reviewed = "2026-11-26 rules auditor"` in `TrackFxConfig.Assets`.
-The effects stay off (`LIVE = false`) until the owner approves them.
+The effects were off (`LIVE = false`) until the owner approved them on 2026-11-29; LIVE is now true.
 
 ### Previews for the owner
 `assets/world2_draft/track_fx/previews/`: `overview.jpg` (one frame of each), and per effect a 12-frame GIF and a
@@ -527,12 +557,11 @@ dragon_eel, motion_pine_sway, motion_ship_bob, motion_skydoor_bob, motion_flicke
 presets (the in-game look needs Studio).
 
 ### Tests
-- ServerTest `track_fx` (lune, both worlds; 2026-11-26: 80 checks in World 1, 106 in World 2 on today's routes, 110 on
-  the C layout): LIVE off by default, no real name in any ledger key or prompt, eel segments evenly spaced round the loop, World 1 never on, rows only for World 2 biomes, presets
+- ServerTest `track_fx` (lune, both worlds; 2026-11-27: 92 checks in World 1, 122 in World 2 on the landed layout): LIVE on (approved 2026-11-29; LIVE off by default until then), no real name in any ledger key or prompt, eel segments evenly spaced round the loop, World 1 never on, rows only for World 2 biomes, presets
   and every track's worst case inside the budget, anchors name props of the biome's approved draft, dragons capped and
   clear of the road, the nearest-first pick never past a cap, flicker in 0..1; since 2026-11-26 also every emitter's
   spread 24+ off every road, every dragon loop over its own ground, the eel's segments overlapping, and the chain
-  origins equal the live Starts in Studio (offline: biome_harness WORLD=2 "W2 FX ORIGIN CHECKS"); Track 10's haze row a little less opaque than its preset (at most 0.06 more transparent) and every other smoke row on its preset's keys.
+  origins equal the live Starts in Studio (offline: biome_harness WORLD=2 "W2 FX ORIGIN CHECKS"); Track 10's haze row 0.818 of its preset's opacity and every other smoke row on its preset's keys; since 2026-11-27 the haze plateau 0.55 at Rate 1.2, every preset drawn to 300+ studs, and every rising row starting at or outside its prop's box (Surface rows excepted); the effect meshes face as drafted (import turn).
 - Not run: Studio (needs LIVE on in a test session; the uploads are done), frame time on a phone.
 
 ## Cast in game (owner 2026-11-24; names, ids and the rules of design doc 4.47 approved; Chance values other than the Eternal cap **proposed**)

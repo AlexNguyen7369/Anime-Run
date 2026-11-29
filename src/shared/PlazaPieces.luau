@@ -13,6 +13,8 @@ local TODAYS_MODEL_SIZE = 7 -- studs, the turning Mythic's largest extent in tod
 -- The merchants' switch: on (owner 2026-11-25: "merchants can be added already to merge"). Cast, poses and rulings: owner 2026-11-25
 -- (Frierin may load in World 1, Kakashe is the smaller one). Off, the Sensei dummy stays and no merchant stands.
 PlazaPieces.MERCHANTS_LIVE = true
+-- The Saitamo exclusive pedestal (stand and statue): hidden from the spawn for now, code and game pass kept (owner 2026-11-29).
+PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false
 PlazaPieces.ALTAR_TAGS = { Locked = "PlazaAltarLocked", Unlocked = "PlazaAltarUnlocked" } -- Shared/PlazaPieceLook, per player
 
 -- The locked Mythic's silhouette. Today's altar: placeholder. Per new altar (below): the colours are the owner's (2026-11-25); opaque is
@@ -125,7 +127,10 @@ function PlazaPieces.Plan(layout, gateLocked)
 		assets.MarketSign = nil
 	end
 	for _, row in layout.Placed do
-		if not (row.Key == "MarketSign" and swapped.MarketStall) then
+		if
+			not (row.Key == "MarketSign" and swapped.MarketStall)
+			and not (row.Key == "LegendPedestal" and not PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE)
+		then
 			table.insert(placed, row)
 		end
 	end
