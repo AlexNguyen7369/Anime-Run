@@ -412,3 +412,16 @@ While player A picks a track for a duel against B, B shows as "Busy" to everyone
 ## 2026-11-29 full-audit: from the rules audit of the security fixes
 - Admin equips mid-run: TEAM_AND_STAMINA_SPEC.md:211-213 says the single equip "(Index, roll toast, /kami)" is "Disabled during a run", while design doc 4.13 (line 188-190) gives /kami no run limit, and `/equip` is in no doc. The fix refuses the player's Equip mid-run and leaves /kami and /equip working mid-run, as before. Should the admin commands also be refused mid-run?
 - Gift spec: the only gift rules are design doc lines 193 and 341 ("a paid gift is not lost or paid twice"). The fix adds a `Released` flag in the GiftRoutes_v1 store (a closed, unpaid prompt lets the buyer start a new gift and a late receipt still routes). Should a gift spec be written (pending, Released, the 600 s timeout, receipts) for you to approve? (Joins the missing-spec question above.)
+
+## 2026-11-29 full-audit: performance budgets to approve (all proposed; tests in orch/full-audit/fa-perf)
+Today's value in brackets. Approve, change or drop each:
+- Route lookup scaling ratio ≤ 3 and a partial lookup ≤ 2 ms for 200 calls [4.63; 11.3 ms]
+- Late track build yields at least once per 200 props, no stall over 0.1 s [0 yields; 3-22 s stretches offline]. Design doc 4.25 says late tracks build "one per frame": does that mean a whole track in one frame, or one track at a time with yields inside?
+- Terrain: no chunks past the skirt [225 World 1, 36 World 2]; no step over 0.05 s; whole build ≤ 45 s (BIOME_ENVIRONMENT_SPEC:145)
+- No one-part Model wrappers [up to 4,169 per track]
+- CanTouch only on WinPads [479-4,463 per track]; no shadows from flat road slabs [112-1,405]; ≤ 3,500 shadow casters within 1,024 studs [4,980 World 1]
+- Lights ≤ 24 within 256 studs, ≤ 128 within 1,024 [73 / 482 World 1]
+- World 2 edge haze ≤ 3 layers under REDUCED EFFECTS [9]
+- Streaming hook cost ≤ 1.5x plus 1 ms; a far runner posed ≤ 2 times [every frame today]
+- Race route ≤ 1 + n/256 instances per client [8,549]
+- Runner particles ≤ 400 (WORLD2_SPEC:519) [585]; idle duel tick ≤ 16 KB [~935 KB]; theme payload ≤ 64 KB [961 / 185 KB]
