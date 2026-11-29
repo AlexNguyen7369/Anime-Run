@@ -407,8 +407,9 @@
 404. 2026-11-29 — Alex Nguyen — Recorded the goal blender-redo (Golden King arena remodel, spawn layouts and moving portal effects as Blender drafts) in docs/ORCHESTRATOR_GOALS.md on feature/alex/blender-redo.
 405. 2026-11-29 — Alex Nguyen — Drafted the current spawn plaza and 5 alternative layouts in Blender (all facing Race Start, with Saitamo and future pass pedestal slots), with plans, join views and a scored comparison in docs/SPAWN_LAYOUT_DRAFT.md.
 406. 2026-11-29 — Alex Nguyen — Remodelled the Golden King's arena in Blender over three passes (renditions A, B, C, then A2/B2 and A3/B3 from an independent review); A3 is the pick to show, at 158,760 triangles and 269 pieces.
+407. 2026-11-29 — Alex Nguyen — Wrote the owner's Blender picks into the rules (Golden King arena A3 with a 160,000-triangle / 300-piece budget, spawn layout L5 with four hidden pedestal slots, portal motion tidal3 / gyro / gyre3 with a bare closed gate and swinging doors, a plaza effect budget, Reduced Motion slow drift), rules audit PASS.
 
 ## What's next
-**Finish the portal-motion Blender drafts and give the owner one approval page for the arena (A3, B3 as night option), the spawn layouts and the portal motion.**
+**Build the approved drafts in game: export and upload the A3 arena meshes as per-boss late data, move the plaza to layout L5, and replay the portal motion sheets in a client script, each red-test first with a Studio check.**
 
-**Why this is next:** every in-game build of this goal waits on the owner's picks and on the rules those picks need (arena mesh budget, plaza effects, pedestal slots).
+**Why this is next:** the rules are now written, and the uploads need the owner's word before any asset goes to Roblox.
