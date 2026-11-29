@@ -402,3 +402,6 @@ The rule is fixed, but the code may carry a later decision of yours that never r
 - U05: closing the duel track picker sends no cancel, so the other player sees "PLAYER IS BUSY" for 15 s and later a stray toast. The existing test expects closing to send nothing. Should closing the picker cancel the duel?
 - U15: the Backpack copies badge — should it count total owned or spares only?
 - U23: no rule on how roll odds are written (for example "1 in 50,000" or "0.002%"). Which format?
+
+## 2026-11-29 full-audit: World 2 ids that keep words of the real names (CORE-04)
+34 World 2 ids start with or contain a word of the real source name (character ids `kaiju_*`, `punch_*`, `solo_*`, `saw_*`, `dan_granny`; series ids `kaiju`, `punch`, `solo`, `saw`). Design doc section 5 keeps real names out of ids, and renaming a saved id is forbidden without you. Keep them, or rename them with a save migration?
