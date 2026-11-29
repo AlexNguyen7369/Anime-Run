@@ -5242,4 +5242,30 @@ if require(game:GetService("ReplicatedStorage").Shared.WorldConfig).Id == 2 then
 	end
 end
 
+-- UI audit 2026-11-29 (Client/UiTest/UiAuditUi): clicks judged by its After conditions.
+-- U16: a refused BuyUpgrade (the progression_spy proxy answers false, "money") gives the tile its Active back.
+table.insert(UiSpec.Clicks, {
+	Id = "ui_upgrade_refused_tile_recovers",
+	Gui = "RacerUpgrades",
+	Path = "Panel/Canvas/TreeWorld/money_1",
+	Prepare = only("RacerUpgrades/Panel"),
+	NeedSetup = { "on_foot", "auto_roll_off", "progression_buyable", "spy", "progression_spy" },
+	Expect = {
+		Remote = { Name = "BuyUpgrade", Arg = "upgrade_id" },
+		After = { "progression_not_optimistic", "upgrade_refused_tile_recovers" },
+	},
+})
+-- U17: the Settings footer counts the shown tab's lines.
+table.insert(UiSpec.Clicks, {
+	Id = "ui_settings_footer_follows_tab",
+	Gui = "RacerSettings",
+	Path = "Panel/Face/Header/Face/CategoryTabs/ProfileTab",
+	Prepare = only("RacerSettings/Panel"),
+	Expect = {
+		Panels = { ["RacerSettings/Panel"] = true },
+		Remote = false,
+		After = { "settings_profile_category", "settings_footer_follows_tab" },
+	},
+})
+
 return UiSpec
