@@ -358,3 +358,36 @@ In the World 2 place the server harness reports these as SKIP with a reason, cou
 - S-05: Dodge and Osu presses in the boss event accept the client's own time stamp, so a script can dodge perfectly and late presses count. The spec accepts client timing today. Keep it, or judge timing on the server? (`BossEventService.luau:890, 938`)
 - S-09: DuelWins can be traded by forfeiting on purpose. Fixing it changes a DUEL_SPEC rule. Keep as is, or stop forfeits from counting? (`DuelService.luau`)
 - `docs/SAVE_SPEC.md` and `docs/LEADERBOARD_SPEC.md` are cited by the code but do not exist. Should I write them from the code as it is, for you to approve?
+
+## 2026-11-29 full-audit: rules contradictions, rules with no code, and behaviour with no rule
+From docs/audit/2026-11-29/rules.md (each item has both sides quoted with file:line). For each: which side is right, or the rule to write.
+- CORE-05: Gameplay and economy tables cite 24 spec files that are not in the repo
+- CORE-09: Design doc cites a cruise cap and a damping function that do not exist
+- CORE-10: Design doc says the chain loops to Track 1 and also to the checkpoint
+- ECON-01: Daily login streak stays on Day 7: an unbroken streak gets the guaranteed rarest unowned character every day from day 7 on
+- ECON-03: Every track win gives a free potion; no rule lists track wins as a potion source
+- ECON-05: Potions are sold for Money in the Market ($5,000 / $10,000 / $20,000); the design doc's source list does not include it
+- ECON-06: A restricted player is prompted for luck potions through Gift; neither client nor server checks the policy there
+- ECON-09: RELIC_SPEC quotes `BagConfig.SELL_PRICE` Common as 5; BAG_AND_AUTOSELL_SPEC and the code say 2
+- ECON-10: Inventory branch: the design doc marks 50 per tier as proposed, the spec and the code mark it owner
+- ECON-13: Duels and weather ship with numbers that have no rule in this repo: the specs the code cites are absent
+- ECON-14: TEAM_AND_STAMINA_SPEC says the Stamina pack has ProductId 0; the config has a live id
+- SIDE-03: Relic Common sell price: RELIC_SPEC says 5, code pays 2 (BAG spec says 2)
+- SIDE-05: SIDEKICK_SPEC contradicts itself and section 6 on "exactly 100%"
+- BOSS-04: Phase 2 adds 2:06 to the event timer in the spec and code; the design doc says 2 minutes
+- BOSS-05: BOSS_EVENT_SPEC gives the Golden King's locked FOV as 60 in one place and 80 in another
+- BOSS-06: Design doc says the popup gives 3 minutes to teleport; spec and code close the invite popup after 3 seconds
+- W2-01: Boss events in World 2: a carried World 1 team hits weaker and runs at x0.1, while the rule says boss events run "unchanged"
+- W2-02: An arrival that may not enter World 2 plays there unfrozen until the arrival check decides, and keeps what it earned
+- W2-05: WORLD2_CAST.md still says the cast is drafts with no game code and every name, rarity and id proposed; the design doc and the code have it in game with names and ids final
+- W2-06: "A per-world cruise table" (design doc) has no code: one rarity table serves both worlds, with a x0.1 carry factor
+- W2-07: Design doc 4.47 calls the Eternal cruise 780 both "proposed" and owner-approved; the code comments say "proposed" for all four Eternal numbers
+
+## 2026-11-29 full-audit: code differs from a fixed rule (kind a)
+The rule is fixed, but the code may carry a later decision of yours that never reached the doc. A red test asserting the doc is written for each; no code changes until you say the doc or the code is right. (CORE-01, mid-run Equip, is fixed as exploit S-02.)
+- CORE-02: Night Race makes the Track 10 enemy faster than the cruise cap
+- CORE-11: Save version and field list in section 7 differ from the save code
+- ECON-02: Night Race multiplies NPC speed by 1.25: the Track 10 enemy runs at 974 studs/s, above MAX_CRUISE (800)
+- ECON-04: Potion numbers: design doc x1.5 for 15 minutes (Stamina) and x1.25 (Speed); code has 3 tiers x1.25 / x1.5 / x2 lasting 60 s
+- SIDE-01: The rotation's Mythic never rotates: 4 listed Mythics (2 per world) can never be summoned
+- BOSS-03: A death (or avatar reset) takes the player out of the event; the design doc allows only the leave option
