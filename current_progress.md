@@ -402,6 +402,7 @@
 399. 2026-11-27 — Alex Nguyen — Rules audit of the fog band branch (no rule broken; owner question: near solid to 150 then a soft top to 230, or near solid to about 200) and fixed the spec text it flagged: POLY_STEP named, the fade steps listed exactly, Decay described for tracks with and without their own sky, the remaining constants listed as proposed.
 400. 2026-11-27 — Alex Nguyen — Made World 2's track effects visible for the owner's pictures (074041ef): haze plateau 0.55 at rate 1.2 with Track 10 kept at 0.818 of its opacity, 9 smoke rows lifted to their prop tops, cull checked at 300+ studs; tests red first, track_fx 92/0 and 122/0; Studio pictures of Tracks 2, 4, 5 and 7 sent to the owner page.
 401. 2026-11-27 — Alex Nguyen — Ground haze rests on the terrain under its anchor, uses only anchors 60-250 studs from its own road (lead's choice; Track 4 Portal to House, Track 10 Hill to Grass) and starts full on creation; rule and tests red first, track_fx 106/0 and 136/0, harness haze-band check added; LIVE stays false.
+402. 2026-11-29 — Alex Nguyen — Merged PR #33 (World 2 round 2: wide layout, scenery re-fit, rendering fixes, team of 3, boss gate and Gojio, spawn floor, arenas, skies, effects off) into main on the owner's word, World 1 Studio check skipped by the owner.
 
 ## What's next
 **The lead merges orch/world2/w2-sidekicks-order into feature/alex/world2-place and reruns the full World 2 UiTestRun with Server-side waits.**
