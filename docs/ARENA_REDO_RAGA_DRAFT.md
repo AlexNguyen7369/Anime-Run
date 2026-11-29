@@ -208,3 +208,76 @@ A mix is possible and not rendered: B's open lanes and pylons under A's daylight
     bloom on the glows. Expect a flatter picture in game.
 15. Export work not done: face winding, hidden-face removal, UVs, collision (deck only), the boss's facing against the
     landmark layout (I set his front toward 258 degrees; the game fixes it).
+
+## Pass 2 (2026-11-29, after the blind art review: "iterate", show B first, A as the daylight fallback)
+
+Review scores for pass 1, A / B: immersion 6 / 8, detail 6 / 6, readability 8 / 7, mood Phase 1 5 / 9, mood Phase 2 3 / 6,
+improvement 7 / 8. The owner's rule on Phase 2 stands (darkish, no red tint); the brief was wrong, and the red variant is not
+in this set. Pass-1 files are kept.
+
+- Scripts (new): `tools/blender/arena/build_raga_arena_v3.py` (on top of the unchanged pass-1 core), `build_raga_arena_v3a.py`,
+  `build_raga_arena_v3b.py`, and `build_raga_arena_v3_today.py` (today's arena, see below).
+- Renders: `assets/arena_draft/redo_raga/RagaArenaV3<A|B>_<shot>.jpg`: the same shots without `02b` (A 9, B 8), and
+  `Today_01_event_cam.jpg`, `Today_02_wide.jpg`, `Today_03_plan.jpg`.
+- The script's checks still pass (lane band, camera zone, his sweep, boss height) and it still fails a run over the budget.
+
+### Today's arena, for the side-by-side
+
+`Today_*.jpg` is the approved draft `tools/blender/arena/build_arena.py` (imported, not edited) set to the game's present
+numbers (ring 550, boss 0.75 x, dais top 50 under the deck), with the real boss and seen through the same event camera, wide
+view and plan as the drafts. It is that script's own sky, light and clouds (Cycles). The game builds it from primitives with
+fewer arch and column pieces and its own cloud slabs, so the game is a little plainer than this picture, not richer.
+
+### What changed, by review point
+
+1. Great Rings. The Great Rings and the Hanging Garden swapped places (rings 225, garden 270). At the hero spot the low
+   garden with its cypresses is at the right edge and the rings are behind the camera. Every orb's glow is cut under the
+   seal's (A 0.5 against 0.6, B 1.8 against 2.2; was 4 and 14). The rings still enter the frame elsewhere on the lap, as any
+   landmark does 20 to 60 degrees ahead of the camera.
+2. Separation. Colonnade bays are 50 tall (were 74) and a tone darker, and A has more air between him and the far side.
+   B's sun moved from 70 to 118 degrees so it rakes the flank the camera sees. Landmarks, arches and islands cast no shadow
+   now, so no hard shape crosses the lanes (pass 1's A had none at the hero spot only by luck).
+3. Phase 2. A: about 35% darker overall, zenith navy. B: the world graded toward blue-violet, the horizon no longer orange.
+   In both the wheel keeps its gold with a little self-glow, so the crown reads over a dim body.
+4. Lower frame. A gold key band on the inner kerb's face and gold studs on its top (all inside r 550), lane courses with
+   slabs of four lengths and a faint worn line, a soft dark patch under every runner.
+5. Clouds. The sea's puffs are 46 large flat ones (were about 135), more displaced; the sea and the horizon bank take no
+   shadows and fade to the horizon colour from 1,400 studs out.
+
+### Counts (pass 2)
+
+| | A | B |
+| --- | --- | --- |
+| Mesh triangles (limit 100,000) | 90,534 | 88,230 |
+| Placed pieces (limit 200) | 162 | 162 |
+| Unique meshes | 23 | 23 |
+| Cloud puffs (limit 580) | 455 | 455 |
+| Real point lights (plus the sun) | 0 | 12, pooled |
+
+The kerb relief is the added 5,600 triangles and 16 pieces.
+
+### Honest read, point by point (every render looked at)
+
+1. Fixed at the hero spot and on lanes 1 and 7; no orb is the brightest point in any event shot.
+2. Half fixed. His torso, head and wheel are against sky in every shot. His legs still stand in front of the Great Temple
+   and a bay in A `01` and `03`; the lower bays help, the white temple does not. B's sun now warms his sword arm and
+   shoulder, but his front is still in shade in `01`: lighting his front three-quarter needs the sun on the camera's side,
+   which kills the sunset behind him. `05` (half lap) remains the shot where he is fully lit.
+3. A `02` now reads as a different, darker hour. B `02` is deep violet with a faint magenta band left at the horizon's left
+   end; no orange. The bright wheel works in both.
+4. Better, still the weakest part: the kerb band and the contact patches show, the slab variation is barely visible, and
+   the lower 30% is still mostly plain paving by design.
+5. B's wide shot is clearly better (a soft lilac sea). A's sea lost its snow-field shadows but went flat and grey-white;
+   the cloud peaks round the ring are unchanged lumps.
+
+Warning for B: its mood leans on things Roblox gives weakly. The window, seal, orb and fire glows are emission with bloom;
+the dusk gradient is a drawn sky; the violet shade is soft ambient light. In game the glows will be Neon parts with the
+engine's bloom, lights reach 60 studs, and only 12 are real. Expect B to lose more than A between render and game; a Studio
+capture should decide between them, not these stills.
+
+### Added rule items (pass 2)
+
+16. `CastShadow` off on landmarks, arches and islands (settles item 10 if accepted).
+17. The gold key band and studs on the inner kerb: new, flush with the lane band's edge.
+18. The wheel's self-glow in Phase 2: an effect on the boss (Effects toggle, Reduced Motion).
+19. Landmark order is now Temple, Sun Gate, Heaven's Gate, Round Temple, Beacon, Great Rings, Hanging Garden, Columns.
