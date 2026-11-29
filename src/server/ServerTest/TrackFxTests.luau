@@ -1,6 +1,6 @@
 --!nonstrict
--- BRIEF: docs/WORLD2_SPEC.md "Track effects (draft, owner approval pending)" (owner 2026-11-26, design doc change log).
--- The draft is off (TrackFxConfig.LIVE false) and never runs in World 1; every track's configured caps fit the budget;
+-- BRIEF: docs/WORLD2_SPEC.md "Track effects (approved and live, owner 2026-11-29)" (design doc change log).
+-- The effects are live in World 2 (TrackFxConfig.LIVE true, owner 2026-11-29) and never run in World 1; every track's configured caps fit the budget;
 -- every dragon loop keeps its clearance from its own track's centre line; every anchor names a prop of that biome's
 -- approved draft; nothing is uploaded or unreviewed. Pure data and math: runs offline (lune) and in Studio, either world.
 -- On demand: ReplicatedStorage attributes ServerTestOnly = "track_fx", then ServerTestRun = true.
@@ -15,11 +15,13 @@ function Tests.track_fx()
 	local Plan = require(Shared.TrackFxPlan)
 	local B = Config.Budget
 
-	-- Off by default, World 2 only
-	flag("live_off_by_default", Config.LIVE == false)
+	-- Live in World 2 since the owner's approval (2026-11-29, "A approve, B approve"); World 1 never
+	flag("live_approved_2026_11_29", Config.LIVE == true)
+	flag("on_world2_live", Config.Enabled(2) == true)
 	flag("off_world1", Config.Enabled(1) == false)
-	flag("off_world2_while_not_live", Config.Enabled(2) == false)
 	local saved = Config.LIVE
+	Config.LIVE = false
+	flag("off_world2_while_not_live", Config.Enabled(2) == false)
 	Config.LIVE = true
 	flag("world1_off_even_if_live", Config.Enabled(1) == false)
 	flag("world2_on_only_if_live", Config.Enabled(2) == true)

@@ -3,7 +3,7 @@
 -- smoke on tracks and vfx for moving dragons and dyanmic movement for some track assets ... i iwll approve the vfx and
 -- motions after it is fully finished"). docs/WORLD2_SPEC.md "Track effects (draft, owner approval pending)".
 -- Client only (Client/TrackFx, BIOME_ENVIRONMENT_SPEC 5): the server never reads this. Every number is **proposed**.
--- Off: LIVE stays false until the owner approves the effects; World 1 never runs them (Enabled).
+-- Live: the owner approved the effects 2026-11-29 ("A approve, B approve"); World 1 never runs them (Enabled).
 -- Anchors: a named placed prop (Prop = the draft prop key; Offset = a point of its box, -1..1 per axis) or a
 -- track-local spot (At = fraction of the track length on its centre line, Side +1 right / -1 left, Lateral studs from
 -- the centre line, Height studs above it). Never a world position: the World 2 tracks are being re-laid.
@@ -11,7 +11,7 @@ local v, hex = Vector3.new, Color3.fromHex
 
 local TrackFxConfig = {}
 
-TrackFxConfig.LIVE = false -- owner approval pending; nothing runs while false
+TrackFxConfig.LIVE = true -- owner 2026-11-29 approved (WORLD2_SPEC "Track effects"); World 1 stays off (Enabled)
 
 -- Budget (all proposed). Only the track the camera is in (BiomeEnvironment.ZoneAt) runs; the rest are torn down.
 TrackFxConfig.Budget = {
@@ -40,7 +40,7 @@ TrackFxConfig.Budget = {
 -- Asset ledger (BIOME_ENVIRONMENT_SPEC 4.4). Lane B: in-house (Blender meshes, numpy textures). Assets approved by the lead
 -- on the owner's 2026-11-26 word ("You can go ahead and approve the assets that you draft up"), IP review OK; uploaded
 -- 2026-11-26 under the owner's account (tools/blender/world2/upload_track_fx.py, assets/world2_draft/track_fx/assets.json).
--- The effects stay off (LIVE). An effect whose asset has no Id is not built (no fallback).
+-- An effect whose asset has no Id is not built (no fallback).
 TrackFxConfig.Assets = {
 	TrackFx_SmokePuff = {
 		Kind = "Texture",

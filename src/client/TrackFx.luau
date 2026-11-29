@@ -2,7 +2,7 @@
 -- World 2 track effects and motion: DRAFT, owner approval pending (docs/WORLD2_SPEC.md "Track effects (draft, owner
 -- approval pending)", data in Shared/TrackFxConfig, math in Shared/TrackFxPlan). Client only: every instance it makes
 -- is local, and every prop it moves is moved locally (the server's CFrame is restored when it lets go).
--- Start() does nothing unless TrackFxConfig.Enabled(WorldConfig.Id): LIVE false (the default) or World 1 builds nothing.
+-- Start() does nothing unless TrackFxConfig.Enabled(WorldConfig.Id): LIVE false or World 1 builds nothing.
 -- Only the track the camera is in runs (Shared/BiomeEnvironment.ZoneAt at the camera focus); a zone change tears the old
 -- track down. REDUCED EFFECTS (player attribute ReduceEffects, BIOME_ENVIRONMENT_SPEC 8) turns all of it off.
 local AssetService = game:GetService("AssetService")

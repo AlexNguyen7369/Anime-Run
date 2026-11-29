@@ -416,16 +416,18 @@ written before the swap.
   - DemonCastle's castle plinth `PLINTH_CLEAR` 300 studs from its road (was 340; the wide layout's own ground ends about
     329 out).
 
-## Track effects (draft, owner approval pending)
+## Track effects (approved and live, owner 2026-11-29)
 Owner 2026-11-26 (design doc change log, verbatim): "Begin drafting vfx for dynamic smoke on tracks and vfx for moving
 dragons and dyanmic movement for some track assets to increase immersive experience. You can go ahead and approve the
 assets that you draft up for and i iwll approve the vfx and motions after it is fully finished." So the lead approves the
 new meshes and textures; the effects and motions stay drafts until the owner approves them. **Every number below is
 proposed.**
 
-- Off: `Shared/TrackFxConfig.LIVE = false`. `TrackFxConfig.Enabled(worldId)` is true only when LIVE and in World 2, so
-  World 1 never builds anything (its biome keys have no row either). Turning it on needs the owner's approval of the
-  previews, then the uploads below and their ids in the ledger.
+- Live (owner 2026-11-29, design doc change log: "A approve, B approve" on the approval page's track effects):
+  `Shared/TrackFxConfig.LIVE = true`. `TrackFxConfig.Enabled(worldId)` is true only when LIVE and in World 2, so World 1
+  never builds anything (its biome keys have no row either). The values below marked proposed stay tunable.
+  Before 2026-11-29 LIVE was false while the owner reviewed the previews; the uploads below and their ids are in the
+  ledger.
 - Client only (BIOME_ENVIRONMENT_SPEC 5): `Client/TrackFx` (started by `Client/TrackFxRun`), data in
   `Shared/TrackFxConfig`, math in `Shared/TrackFxPlan`. The server never reads them. Every instance is local; a moved
   prop is moved locally and put back at its server CFrame when the effect lets go of it.
@@ -508,7 +510,7 @@ local particles and local motion on the approved props.
     (Rate x mean Lifetime, rounded), so a re-pick while running never shows an empty patch for 15 seconds. The steady
     budget is unchanged (the same particles a settled emitter holds).
 - Answered (owner 2026-11-26): the DemonCastle drakes stay as drafted ("demoncastle drakes are fine"), and the
-  effects stay out of the game until the owner approves them (`LIVE` false).
+  effects stay out of the game until the owner approves them (`LIVE` false). Approved 2026-11-29: LIVE true.
 - Review note (likeness), answered: the DemonCastle drakes (Track 2, a Solo Levelup biome) are black-violet winged
   drakes, near the look of Kaizel, the source show's black shadow wyvern mount; the mesh is generic (no rider, no armour,
   no show markings). The owner kept them as drafted (above).
@@ -544,7 +546,7 @@ lead's approval on the owner's word. Textures went up as Decals and were resolve
 delivery API; meshes went up as Models and their MeshIds were read from the downloaded Models
 (`tools/lune/trackfx_meshids.luau`), no Studio. Moderation: every Decal, image, Model and MeshId Approved. Ledger:
 `assets/world2_draft/track_fx/assets.json`; ids and `Reviewed = "2026-11-26 rules auditor"` in `TrackFxConfig.Assets`.
-The effects stay off (`LIVE = false`) until the owner approves them.
+The effects were off (`LIVE = false`) until the owner approved them on 2026-11-29; LIVE is now true.
 
 ### Previews for the owner
 `assets/world2_draft/track_fx/previews/`: `overview.jpg` (one frame of each), and per effect a 12-frame GIF and a
@@ -555,7 +557,7 @@ dragon_eel, motion_pine_sway, motion_ship_bob, motion_skydoor_bob, motion_flicke
 presets (the in-game look needs Studio).
 
 ### Tests
-- ServerTest `track_fx` (lune, both worlds; 2026-11-27: 92 checks in World 1, 122 in World 2 on the landed layout): LIVE off by default, no real name in any ledger key or prompt, eel segments evenly spaced round the loop, World 1 never on, rows only for World 2 biomes, presets
+- ServerTest `track_fx` (lune, both worlds; 2026-11-27: 92 checks in World 1, 122 in World 2 on the landed layout): LIVE on (approved 2026-11-29; LIVE off by default until then), no real name in any ledger key or prompt, eel segments evenly spaced round the loop, World 1 never on, rows only for World 2 biomes, presets
   and every track's worst case inside the budget, anchors name props of the biome's approved draft, dragons capped and
   clear of the road, the nearest-first pick never past a cap, flicker in 0..1; since 2026-11-26 also every emitter's
   spread 24+ off every road, every dragon loop over its own ground, the eel's segments overlapping, and the chain

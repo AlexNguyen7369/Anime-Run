@@ -403,8 +403,9 @@
 400. 2026-11-27 — Alex Nguyen — Made World 2's track effects visible for the owner's pictures (074041ef): haze plateau 0.55 at rate 1.2 with Track 10 kept at 0.818 of its opacity, 9 smoke rows lifted to their prop tops, cull checked at 300+ studs; tests red first, track_fx 92/0 and 122/0; Studio pictures of Tracks 2, 4, 5 and 7 sent to the owner page.
 401. 2026-11-27 — Alex Nguyen — Ground haze rests on the terrain under its anchor, uses only anchors 60-250 studs from its own road (lead's choice; Track 4 Portal to House, Track 10 Hill to Grass) and starts full on creation; rule and tests red first, track_fx 106/0 and 136/0, harness haze-band check added; LIVE stays false.
 402. 2026-11-29 — Alex Nguyen — Merged PR #33 (World 2 round 2: wide layout, scenery re-fit, rendering fixes, team of 3, boss gate and Gojio, spawn floor, arenas, skies, effects off) into main on the owner's word, World 1 Studio check skipped by the owner.
+403. 2026-11-29 — Alex Nguyen — Switched World 2's track effects on (TrackFxConfig.LIVE true) on the owner's "A approve, B approve": spec section marked approved and live, the LIVE-off test changed to the approved state as the test writer (red then green, track_fx 107/0 and 137/0), World 1 stays off.
 
 ## What's next
-**The lead merges orch/world2/w2-sidekicks-order into feature/alex/world2-place and reruns the full World 2 UiTestRun with Server-side waits.**
+**Studio check of feature/alex/w2-fog-fx in World 2 with the effects live: haze on the ground (within 3 studs), Track 10 and Track 7 retakes, track_fx, world2_lighting and w2_mesh_turn, a ui_layout and run frame time, and the edge fog band.**
 
-**Why this is next:** ui_sidekicks was the full run's ordering failure; the full pass confirms no other scenario left a panel open.
+**Why this is next:** the fresh review and the PR to main wait on that check.
