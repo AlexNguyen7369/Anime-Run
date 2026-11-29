@@ -9196,6 +9196,14 @@ end
 for cond, fn in K.sidekickTutorial.After do
 	access.After[cond] = fn
 end
+-- Performance audit 2026-11-29 (UiPerfAuditUi; PERF-01, 07, 08, 09). Names go before ui_roll_emphasized, which stays last.
+K.perf = require(script.Parent.UiPerfAuditUi).Build({ check = check })
+for name, fn in K.perf.Scenarios do
+	S[name] = fn
+end
+for _, name in K.perf.Names do
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
+end
 
 -- bb96973 (D7): while this player's save is loading the guarded remotes answer false, "Data not loaded" and change
 -- nothing; (D8) GetRollLuck answers nil and UseBoost "Please wait" to a second call inside their cooldowns (0.15 s and
