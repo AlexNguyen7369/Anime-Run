@@ -202,3 +202,42 @@ would create the pieces on the client from the sheet.
 Run: `blender -b --factory-startup --python tools/blender/portals/<file>.py -- <rendition>... [--preview] [--smooth] [--static] [--sheets]`
 (`boss_gate.py` also takes `closed`, `open`, `transition`). Frames go to `build/portal_draft` or `$PORTAL_TMP`.
 No ffmpeg on the machine: the mp4s are written by Blender's own encoder. Existing scripts are imported, not changed.
+
+## Pass 2 (2026-11-29, after a blind review of the strips: verdict "iterate")
+New renditions beside the pass 1 ones (nothing was overwritten): `world_portal/tidal2`, `boss_gate/gyre2`,
+`race_start/launch2`, each with the same files as before plus `*_24fps.mp4`; sheets `motion/*2.json`; `check_sheets.py`
+passes (seam 0.0000, all inside the yardstick). The review also found that `halo` fails the closed-look rule (its slabs
+read as an added rim): it stays in the folder as a rejected draft.
+
+| Pass 2 | Pieces | MeshParts | Triangles | Emitters / particles | Top speed | Reduced top speed |
+|---|---|---|---|---|---|---|
+| World Portal `tidal2` | 26 | 41 | 1,048 | 5 / 35 | 27 studs/s | 1.9 |
+| Boss Gate `gyre2` | 31 (+3 from the open mesh) | 51 | 688 | 8 / 74 | 33 | 2.0 |
+| Race Start `launch2` | 38 | 52 | 1,348 | 4 / 20 | 41 | 7.7 |
+
+1. **World Portal blades looked hostile, like the boss's thorns.** They are now nine violet crystal leaves with a
+   rounded tip, a lit ridge over about 60% of each face, and no stone anywhere on this gate (the ring's slabs are
+   crystal too). Stone and ember belong to the Boss Gate only. Seen: reads as a ring of petals round the arch, clearly
+   a different thing from the thorns. The two-tone ridge gives each leaf a slightly striped centre.
+2. **The main motion vanished at 150 studs.** Leaves 1.6 times wider (5.8 studs) and thicker, ridge glow raised, tide
+   35% instead of 20%. Seen in `tidal2/far_strip.jpg`: the leaf ring now registers at 150 studs and its tightening is
+   visible; it is still small at that distance (the whole gate is 17% of the screen's height).
+3. **The blades sat still between tides.** Loop and tide are 5 s (were 8), and every leaf turns 6 degrees to and fro
+   and slides along the row as a wave that runs round the arch every 2.5 s. Seen: no two strip frames are the same,
+   though between tides the difference is a gentle one, as asked, not a second event.
+4. **launch's streaks left the frame with no target.** In `launch2` six streaks, twice as thick, start at the eye of
+   the rings and come out toward the plaza 15 to 19 degrees above level. Honest result: close up they are now loud
+   and legible, but they still cross and leave the frame, pass in front of the sign, and at 150 studs are a small
+   flicker beside the rings. They also now travel **against** the running direction (darts and floor arrows still go
+   with it), which muddles "go". **Recommendation changed to `gyro`** (same still, 12 fewer pieces than `launch2`):
+   the lock, flash and tumble carry the idea alone.
+5. **Boss Gate closed look.** `gyre2`'s closed gate is bare: the approved closed draft as it was, plus only the
+   seam glow beating on the doors. The thorns and small stones do not exist until the change; at the break they are
+   thrown out of the opening, growing as they fly, to the same open ring. Honest note: from the front the seam glow
+   is almost hidden by the seal and chains, so `gyre2` closed is in effect still. The floating-thorn closed look is
+   kept as the owner's **alternative**: `boss_gate/gyre` (its open state and change are otherwise the same).
+   Reduced Motion for `gyre2` turns the open rings 16 times slower: 2.0 studs/s at most (was 8.2).
+
+Recommendations after pass 2: **`tidal2`, `gyre2` (alternative closed look: `gyre`), `gyro`.** Decision 5 in the list
+above becomes "bare closed gate (drafted default) or floating thorns (`gyre`)"; decision 7 is unchanged for `gyro`.
+Still not run in Studio.

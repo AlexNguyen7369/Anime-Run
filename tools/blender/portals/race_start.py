@@ -176,11 +176,37 @@ def launch():
 	}
 
 
+def streaks2(n=6, period=4 / 3, gains=None):
+	"""Pass 2 (review 2026-11-29): the streaks start at the eye of the rings and come out toward the plaza, 15 degrees
+	above level, in a fan 40 degrees wide, twice as thick: they grow as they near a viewer on the spawn side instead of
+	shrinking away up the road. NOTE: this is against the running direction (the darts and floor arrows still go with it)."""
+	out = []
+	for k in range(n):
+		a = math.radians(-20 + 40 * k / (n - 1))
+		up = math.radians(15 + 4 * (k % 2))
+		L = 34.0
+		to = (L * math.cos(up) * math.sin(a), -L * math.cos(up) * math.cos(a), CZ + L * math.sin(up))
+		out.append({
+			"name": f"Streak{k + 1:02d}", "mesh": {"kind": "shard", "size": (1.5, 1.5, 9.0), "seed": 2, "mats": ["fxg1", "fxgw", "fxg2"], "args": {"n": 4}}, "path": "stream", "from": (0, -0.8, CZ), "to": to,
+			"period": period, "phase": (k * 0.381) % 1, "ease": 0.8, "fade": (0.12, 0.3), "face": "path", "gains": gains or {},
+		})
+	return out
+
+
+def launch2():
+	pull = {"surge": {"angle": -0.07}}
+	return {
+		"portal": PORTAL, "rendition": "launch2", "title": "Launch Gate, pass 2", "loop": 8.0, "fields": beat_fields(), "states": {},
+		"pieces": gyro_rings() + darts() + [go_ring()] + floor_arrows(2.0, pull, 2) + streaks2(6, 4 / 3, pull), "emitters": [pad_sparks()] + dart_trails(), "beams": [],
+		"reduced": {"slow": 4.0, "hide": ["GoRing"] + [f"Dart{k + 1:02d}" for k in range(6)] + [f"Streak{k + 1:02d}" for k in range(6)], "note": "rings flat and slowly turning, floor arrows at a quarter speed; no tumble, lock, darts or streaks"},
+	}
+
+
 def today():
 	return {"portal": PORTAL, "rendition": "today", "title": "Today", "loop": 8.0, "fields": {}, "states": {}, "pieces": [scan_ring()], "emitters": [], "beams": [], "reduced": {"slow": 4.0}}
 
 
-RENDITIONS = {"slipstream": slipstream, "gyro": gyro, "launch": launch, "today": today}
+RENDITIONS = {"slipstream": slipstream, "gyro": gyro, "launch": launch, "launch2": launch2, "today": today}
 
 
 def main():

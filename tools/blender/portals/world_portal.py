@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage  # noqa: E402
+from mathutils import Vector  # noqa: E402
 from stage import bp, dg  # noqa: E402
 
 PORTAL = "world_portal"
@@ -48,6 +49,7 @@ stage.OUTLINES["arch"] = arch
 def static(locked=False, cyan=False):
 	def fn(col):
 		bp.GLOW.update(dg.COLOURS["cyan" if cyan else "violet"])
+		bp.PAL.update({"cv1": "#4FB4EE", "cv2": "#2A86D6", "cv3": "#A6E2FF"} if cyan else CRYSTAL)
 		for n, (c, k) in (FX_CYAN if cyan else FX).items():
 			stage.fx_mat(n, c, k)
 		m = bp.M("WorldGate")
@@ -205,7 +207,83 @@ def tidal():
 	}
 
 
-RENDITIONS = {"iris": (iris, "hero"), "stream": (stream, "hero"), "crown": (crown, "wide"), "tidal": (tidal, "wide")}
+# --- pass 2 (review 2026-11-29): crystal leaves, a 5 s tide, a sway that never stops ---
+LOOP2 = 5.0
+TIDE2 = {"shape": "inhale", "period": LOOP2, "rise": 0.42, "full": 0.56, "release": 0.66, "damp": 3.0, "freq": 2.0}
+CRYSTAL = {"cv1": "#9B6BF2", "cv2": "#7444D8", "cv3": "#C4A2FF"}  # the leaves' unlit violet body (not stone: stone and ember are the boss gate's)
+
+
+def _leaf(m, s, rng, mats):
+	"""A crystal leaf: a broad blade with a rounded tip (+z) and a ridge on both faces. 20 triangles."""
+	w, d, h = s
+	a, b = (mats * 2)[:2]
+	half = [(0.0, -0.5), (0.3, -0.27), (0.5, 0.04), (0.44, 0.28), (0.26, 0.44), (0.0, 0.5)]
+	o = half + [(-x, z) for x, z in half[-2:0:-1]]
+	P = lambda q, y: Vector((q[0] * w, y, q[1] * h))
+	for y, flip in ((-d / 2, False), (d / 2, True)):
+		r = Vector((0, y, 0.02 * h))
+		for k in range(len(o)):
+			p, q = P(o[k], 0), P(o[(k + 1) % len(o)], 0)
+			m.face([p, r, q] if flip else [p, q, r], a if (k < 5) == (k % 2 == 0) else b)
+
+
+stage.KINDS["leaf"] = _leaf
+
+
+def ripples2():
+	fields, pieces = ripples()
+	for k in ("rip", "riph", "rip2", "riph2"):
+		fields[k]["period"] = LOOP2 / 2
+	fields["wave"].update(period=LOOP2, a=0.66, b=0.9)
+	fields["wavew"].update(period=LOOP2, a=0.66, b=0.93)
+	return fields, pieces
+
+
+def leaves(n=9, radius=13.6, y=-5.2):
+	"""Nine violet crystal leaves round the arch, rounded tips to the rift, most of each face a lit ridge. They sway all
+	the time (a 6 degree turn in their own plane and a slide along the row, as a wave that runs round the arch every
+	2.5 s) and every 5 s the tide draws them in by 35% as each turns like an iris leaf."""
+	out = []
+	for k in range(n):
+		deg = -24 + 228 * k / (n - 1)
+		mesh = {"kind": "leaf", "size": (5.8, 1.6, 9.0), "seed": k, "mats": ["cv1", "cv2"], "add": [{"kind": "leaf", "size": (4.5, 2.2, 7.0), "mats": ["fxv1", "fxv2"], "at": (0, 0, 0.1)}]}
+		out.append({
+			"name": f"Leaf{k + 1:02d}", "mesh": mesh, "path": "orbit", "centre": (0, y, 13.0), "axis": (0, -1, 0), "ref": (1, 0, 0),
+			"radius": radius, "phase": deg / 360, "swing": {"amp": 0.012, "period": LOOP2 / 2, "phase": k / n + 0.25}, "breathe": {"amp": 0.04, "period": LOOP2 / 2, "phase": k / n},
+			"wobble": {"axis": (0, 1, 0), "amp": 6, "period": LOOP2 / 2, "phase": k / n}, "face": "centre", "glow": 1.3,
+			"tilt_gains": [{"by": "tide", "axis": (0, 1, 0), "deg": 42}, {"by": "dormant", "axis": (0, 1, 0), "deg": 52}, {"by": "near", "axis": (0, 1, 0), "deg": -62}],
+			"gains": {"tide": {"radius": -0.35, "glow": 0.7}, "dormant": {"glow": -0.9}, "near": {"radius": 0.18, "glow": 0.5}},
+		})
+	return out
+
+
+def rings2(slabs=6, crystals=8):
+	"""Pass 1's two crossing rings on the 5 s loop (a slab turn in 30 s, a crystal turn in 20 s); the slabs are crystal
+	too now, violet with a lit heart, so nothing on this gate is stone."""
+	out = rings(slabs, crystals, 0)
+	for p in out:
+		slab = p["name"].startswith("Slab")
+		p["period"] = LOOP2 * slabs if slab else -LOOP2 / 2 * crystals
+		p["bob"]["period"] = LOOP2 if slab else LOOP2 / 2
+		if slab:
+			p["wobble"]["period"] = LOOP2
+			p["mesh"]["mats"] = ["cv2", "cv1", "cv3"]
+		else:
+			p["spin"]["period"] = LOOP2
+	return out
+
+
+def tidal2():
+	fields, rip = ripples2()
+	fields["tide"] = TIDE2
+	glint = [dict(g, lifetime=1.25, rate=4) for g in glints()]
+	return {
+		"portal": PORTAL, "rendition": "tidal2", "title": "Tidal Crown, pass 2", "loop": LOOP2, "fields": fields, "states": STATES,
+		"pieces": leaves() + rings2() + rip, "emitters": [dict(motes(), lifetime=2.5, rate=6)] + glint, "beams": [], "reduced": {"slow": 4.0, "hide": ["RippleIn1", "RippleIn2", "RippleOut"]},
+	}
+
+
+RENDITIONS = {"iris": (iris, "hero"), "stream": (stream, "hero"), "crown": (crown, "wide"), "tidal": (tidal, "wide"), "tidal2": (tidal2, "wide")}
 
 
 def near_clip(t):
@@ -232,12 +310,13 @@ def main():
 		make, view = RENDITIONS[key]
 		views = {"hero": VIEWS[view], "far": VIEWS["far"]}
 		pre = "preview" in flags
+		n = round(make()["loop"] * 12)
 		if "smooth" in flags:  # the same loop at 24 frames a second, mp4 only
-			stage.produce(PORTAL, key, make(), static(), views, frames=192, fps=24, tag="_24fps", video_only=True)
+			stage.produce(PORTAL, key, make(), static(), views, frames=n * 2, fps=24, tag="_24fps", video_only=True)
 			continue
 		if "extras" not in flags:
-			stage.produce(PORTAL, key, make(), static("locked" in flags, "cyan" in flags), views, preview=pre)
-		if key == "tidal" and ("extras" in flags or not pre):
+			stage.produce(PORTAL, key, make(), static("locked" in flags, "cyan" in flags), views, frames=n, preview=pre)
+		if key.startswith("tidal") and ("extras" in flags or not pre):
 			# the reaction to a player, the locked gate (Reduced sheet, dormant), and the World 1 return gate's colours
 			stage.produce(PORTAL, key, make(), static(), views, preview=pre, states=near_clip, tag="_near", loop=False, write=False)
 			slow = motion.reduced(make())
