@@ -351,6 +351,7 @@ before any Studio work.
 ### 4.25 Track loading (owner 2026-11-03)
 - The server builds Tracks 1-5 before a player can load in. Tracks 6-10 then build behind the game, nearest the players first. A run must never reach a track that is not built yet.
 - Build after join (owner 2026-11-10): players can join once Tracks 1-5 are built; Tracks 6-10 then build one per frame, nearest the players first (a track a player is on or headed to jumps the queue). A run that would start on, or a runner who would cross into, a track not built yet holds at the spawn gate or that finish line, with a "Loading next track" label, until it is built; nothing is paid or lost while holding. Label text and timings are **proposed**.
+  A track whose build fails is retried once; if it fails again, every run held for it ends as a normal finish at the last built track (rewards as earned), the error is logged, and no run ever moves onto an unbuilt track (owner 2026-11-29, full audit LC-05).
 
 ### 4.26 Track enemies (owner 2026-11-03; replaces the 2026-10-28 rival list)
 - Every track's NPC is an enemy (a villain) from the anime of that track's biome, with a tweaked name (section 5). Cast
