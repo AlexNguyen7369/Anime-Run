@@ -136,7 +136,7 @@ positions are **proposed**; warm gold, amber and paper, one pink accent, matchin
 The same in both worlds unless a line says otherwise (owner: "consistent with world"); replaces "services unchanged" in
 WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels stay; positions stay except those the fuller layout below replaces; every size **proposed**.
 - **Proposed**: a piece with any of its parts missing after loading counts as not loaded, so its stand-in stays (the sky loop has none and is absent; the sky loop is removed 2026-11-30, 4.4).
-- World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged (position replaced 2026-11-29 by the owner's L5, 4.3: plaza (-40, 110), hub-local (78, 30); lock rule and destination unchanged). Proposed: the label moves up, (Position replaced 2026-11-30 by hub layout H1, 4.4: plaza (-71.4, 18.6), on the right.)
+- World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged (position replaced 2026-11-29 by the owner's L5, 4.3: plaza (-40, 110), hub-local (78, 30); lock rule and destination unchanged). Proposed: the label moves up (replaced 2026-11-30 by 4.4 "Gate label": it hangs in front of the roof, toward the spawn, so the roof still never hides it), (Position replaced 2026-11-30 by hub layout H1, 4.4: plaza (-71.4, 18.6), on the right.)
   a non-disc touch part, a locked and an open mesh.
 - Boss gate (new): gate draft A (stone ring). Owner 2026-11-25: stands next to the Summon altar (read of "spawn altar";
   spot S4 (2.5, 94.8) facing the spawn, full size, owner 2026-11-25 "approved all", orchestrator's reading), does the same as clicking the Bosses button (opens the Bosses
