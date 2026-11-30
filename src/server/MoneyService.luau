@@ -244,6 +244,7 @@ function MoneyService.Award(player, amount, exact)
 		balance = nextStorable(before)
 	end
 	money.Value = math.min(balance, MAX_MONEY)
+	publishRoom(player) -- at once, as setMoney does: the Changed signal may be deferred
 	local paid = math.max(0, money.Value - before)
 	-- Lifetime Money earned (leaderboard, docs/SAVE_SPEC.md): every award counts what it paid, spending never lowers it.
 	player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + paid, MAX_MONEY))
