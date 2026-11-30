@@ -739,6 +739,41 @@ function Tests.bigmoney_service()
 			flag("off_balance_is_leaderstat", BigMoney.eq(Money.Balance(p), 7))
 			p:SetAttribute("Gems", 50)
 			flag("off_gems_as_before", Money.SpendGems(p, 45) == 5 and Money.AddGems(p, 1) == 6)
+			-- LIVE off (design doc 4.41, owner 2026-11-30): past 2^53 a sale goes through and pays the nearest storable
+			-- amount, never $0 below the cap (a sum that rounds back adds one storable step); at the cap it pays what fits.
+			-- An award that is not a sale keeps today's rounding. The second return is what was paid.
+			local step60 = 2 ^ (61 - 53) -- one storable step at 2^60: 256
+			money.Value = 2 ^ 60
+			local shownSale, paidSale = Money.Award(p, 2, true)
+			flag(
+				"off_sale_past_2_53_pays_nearest_storable",
+				shownSale == 2 ^ 60 + step60 and paidSale == step60,
+				tostring(paidSale),
+				step60
+			)
+			money.Value = 2 ^ 60
+			local _, paidBig = Money.Award(p, 1000, true) -- 1000 rounds to 1024, four steps
+			flag(
+				"off_sale_rounds_to_nearest",
+				money.Value == 2 ^ 60 + 1024 and paidBig == 1024,
+				tostring(paidBig),
+				1024
+			)
+			money.Value = 2 ^ 60
+			Money.Award(p, 2)
+			flag("off_award_not_sale_rounds_as_before", money.Value == 2 ^ 60, money.Value, 2 ^ 60)
+			money.Value = 1e30
+			p:SetAttribute("MoneyEarned", 0)
+			local shownCap, paidCap = Money.Award(p, 2, true)
+			flag(
+				"off_sale_at_cap_pays_what_fits",
+				shownCap == 1e30 and paidCap == 0 and p:GetAttribute("MoneyEarned") == 0,
+				tostring(paidCap),
+				0
+			)
+			money.Value = 500
+			local _, paidSmall = Money.Award(p, 7, true)
+			flag("off_sale_small_exact", money.Value == 507 and paidSmall == 7, money.Value, 507)
 		end)
 	end, debug.traceback)
 	for _, inst in cleanup do
