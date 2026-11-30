@@ -1,11 +1,12 @@
 --!nonstrict
 -- Cyber accents on the plaza (design doc 4.24 "Dojo with cyber accents", owner 2026-11-10; WORLD_REDESIGN_SPEC 4.1
 -- "Cyber accents"). The plaza keeps its look as built: these parts only sit on top of it and move or hide nothing.
--- Neon trim on the torii and the stall roofs, a small wall screen in each stall, a holo scanning ring in the RACE START
--- gate and 4 warm-lit drones over the stone lanterns. Places come from Shared/PlazaAssets (read only) and the
--- geometry of tools/blender/plaza/build_plaza.py (hero_torii, stall, market_stall). Every part is anchored, does not
--- collide, touch or query, and casts no shadow. The ring spins and the drones bob on near clients (Client/BiomeAmbience,
--- tags BiomeSpin and BiomeBob). Sizes, colours and amounts are proposed.
+-- Neon trim on the torii and the stall roofs, a small wall screen in each stall and 4 warm-lit drones over the stone
+-- lanterns. The holo scanning ring in the RACE START gate is gone: the portal pick gyro replaces it (owner 2026-11-29,
+-- design doc 4.48 and 4.24; built on the client by Client/PortalMotionView). Places come from Shared/PlazaAssets
+-- (read only) and the geometry of tools/blender/plaza/build_plaza.py (hero_torii, stall, market_stall). Every part is anchored,
+-- does not collide, touch or query, and casts no shadow. The drones bob on near clients (Client/BiomeAmbience, tag
+-- BiomeBob; World 2's rift disc spins, tag BiomeSpin). Sizes, colours and amounts are proposed.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -42,9 +43,6 @@ local PIECE_STALLS = {
 	POTIONSStall = { Eave = Vector3.new(6, -8.25, 8.8), Screen = { 0, 4.7, 6.2, 4, 2.2 }, Color = PINK },
 	MarketStall = { Eave = Vector3.new(15, -5.5, 8.9), Screen = { 0, 4.4, 6.8, 5, 1.6 }, Color = AMBER },
 }
-local SCAN_RADIUS = 7
-local SCAN_HEIGHT = 8.5 -- ring centre above the floor
-local SCAN_SEGMENTS = 14
 local DRONE_HEIGHTS = { 15, 17, 16, 18 } -- above the floor, one per lantern
 
 local PlazaAccents = {}
@@ -95,29 +93,6 @@ local function torii(parent, frame)
 		part(parent, "TieBeamTrim", Vector3.new(26, 0.3, 0.1), at(frame, 0, s * 0.85, 27), GOLD, true)
 		part(parent, "PostTrim", Vector3.new(0.2, 22, 0.4), at(frame, s * (12 - 1.9), 0, 14), AMBER, true)
 	end
-end
-
--- A vertical ring across the gate's opening, turning about its vertical axis on near clients.
-local function scanRing(parent, frame)
-	local ring = Instance.new("Model")
-	ring.Name = "ScanRing"
-	local centre = at(frame, 0, 0, SCAN_HEIGHT)
-	local length = 2 * SCAN_RADIUS * math.tan(math.pi / SCAN_SEGMENTS) + 0.05
-	for i = 0, SCAN_SEGMENTS - 1 do
-		local bar = part(
-			ring,
-			"Scan",
-			Vector3.new(length, 0.35, 0.35),
-			centre * CFrame.Angles(0, 0, i * 2 * math.pi / SCAN_SEGMENTS) * CFrame.new(0, SCAN_RADIUS, 0),
-			GOLD,
-			true
-		)
-		bar.Transparency = 0.25
-	end
-	ring.WorldPivot = centre
-	ring:SetAttribute("BasePivot", centre)
-	ring.Parent = parent
-	CollectionService:AddTag(ring, "BiomeSpin")
 end
 
 -- A neon line under the lower roof's front eave, and a lit screen in a neon frame on the back wall.
@@ -286,8 +261,7 @@ function PlazaAccents.Build()
 	local gate = rows("HeroTorii")[1]
 	if gate then
 		local frame = frameOf(gate)
-		torii(folder, frame)
-		scanRing(folder, frame)
+		torii(folder, frame) -- Race Start's motion is the client's gyro (design doc 4.48, Client/PortalMotionView)
 	end
 	for key, spec in STALLS do
 		for _, row in rows(key) do

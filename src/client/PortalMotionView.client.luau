@@ -1,0 +1,602 @@
+--!nonstrict
+-- The plaza portal motion in game (design doc 4.48 "Plaza portal motion", owner 2026-11-29; docs/PORTAL_MOTION_SPEC.md).
+-- Display only: the client builds the moving pieces round the World Portal, Race Start and the Boss Gate (the hub streams
+-- out during a race, so they are the client's) and replays the motion sheets from the clock alone (Client/PortalMotion);
+-- the server decides nothing about it.
+--   - workspace.PortalMotion: one Model per landmark ("WorldPortal", "RaceStart", "BossGate"); every BasePart or Model child
+--     is one moving piece, named as its sheet's piece. The Boss Gate's door leaves and fire (pieces cut from its open mesh,
+--     counted apart from the budget) sit in its Folder "GateParts"; the emitters' anchors in each landmark's "Emitters".
+--   - A piece whose mesh key has an uploaded mesh (Server/PortalPieceLoader, ReplicatedStorage.PortalPieces) is MeshParts;
+--     otherwise stand-in Parts sized from the exporter's boxes (Client/PortalPieceKeys) or the sheet.
+--   - Places: Race Start at the torii (Shared/PlazaAssets HeroTorii), the World Portal and the Boss Gate where SpawnArea's
+--     WorldGate and BossGate stand now, facing the spawn (they move with SpawnArea).
+--   - Poses 30 times a second (proposed), only within 300 studs of the camera (proposed, BiomeAmbience's distance).
+--   - Roblox Reduced Motion: each sheet's Reduced sheet (owner 2026-11-29, "Slow drift"). REDUCED EFFECTS (ReduceEffects):
+--     every portal emitter off, the pieces still move (owner 2026-11-29, "follow the toggle").
+--   - World Portal: `near` while this player stands within the sheet's distance of the doorway (eased); locked, it plays
+--     its Reduced sheet with `dormant` (the sheet's note).
+--   - Boss Gate: closed (Shared/BossGateConfig.IsOpen false) plays gyre2, bare; when it opens for this player the change
+--     plays gyre3 from that moment (charge-in, burst, the leaves swing); open already when first seen, the open loop.
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local PortalMotion = require(script.Parent:WaitForChild("PortalMotion"))
+local Sheets = require(script.Parent:WaitForChild("PortalMotionSheets"))
+local Keys = require(script.Parent:WaitForChild("PortalPieceKeys"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local GateConfig = require(Shared:WaitForChild("BossGateConfig"))
+local Layout = require(Shared:WaitForChild("PlazaAssets"))
+
+local player = Players.LocalPlayer
+
+local STEP = 1 / 30 -- s between poses (proposed)
+local CULL_DISTANCE = 300 -- studs from the camera (proposed)
+local ANCHOR_POLL = 1 -- s between looks for the gates' places
+local TOP = 1 -- SpawnArea.TOP_Y: the floor's top, the sheets' z = 0
+local LONG_OPEN = 100 -- s: a gate already open when first seen plays the open loop
+local VISIBLE = 1e-3 -- a piece scaled under this is not there
+local BAR = 0.35 -- studs: a stand-in outline's bar
+local IMPORT_TURN = CFrame.Angles(0, math.pi, 0) -- the glTF import turns a mesh 180 degrees (Server/PlazaDressing)
+local DEFAULT_BODY = Color3.fromRGB(46, 40, 41)
+local BURST = { SealBurst = true } -- one burst at the break (the sheet's note: Emit, not a steady rate)
+local LANDS = { "WorldPortal", "RaceStart", "BossGate" }
+local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
+
+local folder = Instance.new("Folder")
+folder.Name = "PortalMotion"
+folder.Parent = Workspace
+
+local landmarks = {} -- land -> state (below)
+local nameIndex = setmetatable({}, { __mode = "k" }) -- sheet -> piece name -> index
+local emitterIndex = setmetatable({}, { __mode = "k" }) -- sheet -> emitter name -> index
+
+local function indexOf(cache, sheet, list)
+	local map = cache[sheet]
+	if not map then
+		map = {}
+		for i, x in sheet[list] or {} do
+			map[x.name] = i
+		end
+		cache[sheet] = map
+	end
+	return map
+end
+
+local function v3(t)
+	return Vector3.new(t[1], t[2], t[3])
+end
+local function sheetVec(t) -- a sheet-frame vector in Roblox's frame
+	return Vector3.new(t[1], t[3], -t[2])
+end
+
+-- Settings ---------------------------------------------------------------------------------------------------------------
+local function reducedMotion()
+	return GuiService.ReducedMotionEnabled == true
+end
+local function reduceEffects()
+	return player:GetAttribute("ReduceEffects") == true
+end
+
+-- The Boss Gate's open moment for this player. Until its landmark has been near the camera once (the join, the attributes
+-- still arriving), a gate that is open already plays the open loop, not the change.
+local gateOpen, openAt, seenGate = false, nil, false
+local function refreshGate()
+	local open = GateConfig.IsOpen(
+		ReplicatedStorage:GetAttribute(GateConfig.OPEN_ATTRIBUTE),
+		player:GetAttribute("RebirthLevel")
+	)
+	if open and not gateOpen then
+		openAt = seenGate and os.clock() or os.clock() - LONG_OPEN
+	elseif not open then
+		openAt = nil
+	end
+	gateOpen = open
+end
+ReplicatedStorage:GetAttributeChangedSignal(GateConfig.OPEN_ATTRIBUTE):Connect(refreshGate)
+player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshGate)
+refreshGate()
+
+-- Pieces -----------------------------------------------------------------------------------------------------------------
+local function newPart(parent, name, size, color, neon)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.Size = size
+	p.Color = color
+	p.Material = neon and Enum.Material.Neon or Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+local function hexOr(hex, fallback)
+	return hex and Color3.fromHex(hex) or fallback
+end
+
+-- The parts of one piece: { Part, Center (studs in the piece frame at scale 1), Size, Color, Neon, Turn }
+local function buildParts(parent, sheet, sp, key)
+	local parts = {}
+	local templates = ReplicatedStorage:FindFirstChild("PortalPieces")
+	local template = key and templates and templates:FindFirstChild(key)
+	if template then
+		for _, t in template:GetChildren() do
+			if t:IsA("MeshPart") then
+				local part = t:Clone()
+				part.Parent = parent
+				table.insert(parts, {
+					Part = part,
+					Center = part:GetAttribute("Center") or Vector3.zero,
+					Size = part.Size,
+					Color = part.Color,
+					Neon = part.Material == Enum.Material.Neon,
+					Turn = IMPORT_TURN,
+				})
+			end
+		end
+		return parts
+	end
+	local band = sp.mesh and sp.mesh.kind == "band"
+	local boxes = {}
+	local row = key and Keys.Pieces[key]
+	if row then
+		local names = {}
+		for name in row.Parts do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		for _, name in names do
+			local p = row.Parts[name]
+			table.insert(boxes, {
+				Name = name,
+				Size = v3(p.Size),
+				Center = v3(p.Center),
+				Color = p.Glow and Color3.fromHex(p.Glow) or hexOr(p.Colour, DEFAULT_BODY),
+				Neon = p.Glow ~= nil,
+			})
+		end
+	else
+		local size = sp.mesh and sp.mesh.size or { 1, 1, 1 }
+		local mats = sp.mesh and sp.mesh.mats or {}
+		local mat = mats[1] and sheet.materials and sheet.materials[mats[1]]
+		table.insert(boxes, {
+			Name = "Body",
+			Size = Vector3.new(size[1], size[3], size[2]),
+			Center = Vector3.zero,
+			Color = hexOr(mat and mat.colour, DEFAULT_BODY),
+			Neon = mat ~= nil and mat.neon == true,
+		})
+	end
+	for _, b in boxes do
+		local size = Vector3.new(math.max(b.Size.X, 0.05), math.max(b.Size.Y, 0.05), math.max(b.Size.Z, 0.05))
+		if band then -- an outline or a ring of light: four bars round its box, not a filled plate
+			local w, h = size.X, size.Y
+			for _, bar in
+				{
+					{ Vector3.new(w, BAR, BAR), Vector3.new(0, h / 2, 0) },
+					{ Vector3.new(w, BAR, BAR), Vector3.new(0, -h / 2, 0) },
+					{ Vector3.new(BAR, h, BAR), Vector3.new(w / 2, 0, 0) },
+					{ Vector3.new(BAR, h, BAR), Vector3.new(-w / 2, 0, 0) },
+				}
+			do
+				table.insert(parts, {
+					Part = newPart(parent, b.Name, bar[1], b.Color, b.Neon),
+					Center = b.Center + bar[2],
+					Size = bar[1],
+					Color = b.Color,
+					Neon = b.Neon,
+					Turn = CFrame.identity,
+				})
+			end
+		else
+			table.insert(parts, {
+				Part = newPart(parent, b.Name, size, b.Color, b.Neon),
+				Center = b.Center,
+				Size = size,
+				Color = b.Color,
+				Neon = b.Neon,
+				Turn = CFrame.identity,
+			})
+		end
+	end
+	return parts
+end
+
+-- One moving piece: a lone part is the piece itself (named after it), several sit in a Model of that name
+local function buildPiece(parent, sheet, sp, key)
+	local model = Instance.new("Model")
+	model.Name = sp.name
+	local parts = buildParts(model, sheet, sp, key)
+	local root
+	if #parts == 1 then
+		root = parts[1].Part
+		root.Name = sp.name
+		root.Parent = parent
+		model:Destroy()
+	else
+		model.PrimaryPart = parts[1] and parts[1].Part
+		model.Parent = parent
+		root = model
+	end
+	for _, p in parts do
+		p.Part.Transparency = 1
+	end
+	return { Name = sp.name, Root = root, Parts = parts, Hidden = true }
+end
+
+local function shade(base, glow)
+	if glow <= 1 then
+		return base:Lerp(BLACK, (1 - glow) * 0.8)
+	end
+	return base:Lerp(WHITE, math.min((glow - 1) * 0.35, 0.6))
+end
+
+local function hide(piece)
+	if not piece.Hidden then
+		piece.Hidden = true
+		for _, p in piece.Parts do
+			p.Part.Transparency = 1
+		end
+	end
+end
+
+-- Moves one piece to its pose (gathers the moves for one BulkMoveTo)
+local function place(piece, frame, cf, scale, glow, alpha, moveParts, moveCFrames)
+	if scale.X <= VISIBLE or alpha <= 0.01 then
+		hide(piece)
+		return
+	end
+	local at = frame * cf
+	local resize = piece.Scale == nil or (piece.Scale - scale).Magnitude > 1e-3
+	local relook = piece.Hidden or math.abs((piece.Alpha or -1) - alpha) > 0.005
+	local reglow = piece.Hidden or math.abs((piece.Glow or -1) - glow) > 0.02
+	for _, p in piece.Parts do
+		table.insert(moveParts, p.Part)
+		table.insert(moveCFrames, at * CFrame.new(p.Center * scale) * p.Turn)
+		if resize then
+			local s = p.Size * scale
+			p.Part.Size = Vector3.new(math.max(s.X, 0.001), math.max(s.Y, 0.001), math.max(s.Z, 0.001))
+		end
+		if relook then
+			p.Part.Transparency = 1 - alpha
+		end
+		if reglow and p.Neon then
+			p.Part.Color = shade(p.Color, glow)
+		end
+	end
+	if resize then
+		piece.Scale = scale
+	end
+	piece.Alpha, piece.Glow, piece.Hidden = alpha, glow, false
+end
+
+-- Emitters ---------------------------------------------------------------------------------------------------------------
+local function nearestFace(dir)
+	local ax, ay, az = math.abs(dir.X), math.abs(dir.Y), math.abs(dir.Z)
+	if ay >= ax and ay >= az then
+		return dir.Y >= 0 and Enum.NormalId.Top or Enum.NormalId.Bottom
+	elseif ax >= az then
+		return dir.X >= 0 and Enum.NormalId.Right or Enum.NormalId.Left
+	end
+	return dir.Z >= 0 and Enum.NormalId.Back or Enum.NormalId.Front
+end
+
+local function buildEmitter(parent, sheet, em)
+	local box = em.box and sheetVec(em.box) or Vector3.new(0.2, 0.2, 0.2)
+	local anchor = newPart(
+		parent,
+		em.name,
+		Vector3.new(math.max(math.abs(box.X), 0.2), math.max(math.abs(box.Y), 0.2), math.max(math.abs(box.Z), 0.2)),
+		WHITE,
+		false
+	)
+	anchor.Transparency = 1
+	local mat = sheet.materials and sheet.materials[em.mat]
+	local e = Instance.new("ParticleEmitter")
+	e.Name = em.name
+	e.Enabled = false
+	e.Rate = em.rate
+	e.Lifetime = NumberRange.new(em.lifetime * 0.8, em.lifetime)
+	e.Speed = NumberRange.new(em.speed * 0.7, em.speed * 1.3)
+	e.SpreadAngle = Vector2.new(em.spread or 20, em.spread or 20)
+	e.EmissionDirection = nearestFace(sheetVec(em.dir or { 0, 0, 1 }))
+	e.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.12, em.size),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	e.Color = ColorSequence.new(hexOr(mat and mat.colour, WHITE))
+	e.LightEmission = 1
+	e.Parent = anchor
+	return { Name = em.name, At = em.at, Rate = em.rate, Accel = em.accel, Anchor = anchor, Emitter = e }
+end
+
+-- Landmarks --------------------------------------------------------------------------------------------------------------
+local function usedPieces(row)
+	local skip, seen, out = {}, {}, {}
+	for _, n in row.Skip or {} do
+		skip[n] = true
+	end
+	for _, sheetName in { row.Sheet, row.Closed } do
+		local sheet = sheetName and Sheets[sheetName]
+		for _, sp in sheet and sheet.pieces or {} do
+			if not skip[sp.name] and not seen[sp.name] then
+				seen[sp.name] = true
+				table.insert(out, { Sheet = sheet, SheetName = sheetName, Piece = sp })
+			end
+		end
+	end
+	return out
+end
+
+local function usedEmitters(row)
+	local skip, seen, out = {}, {}, {}
+	for _, n in row.Skip or {} do
+		skip[n] = true
+	end
+	for _, sheetName in { row.Sheet, row.Closed } do
+		local sheet = sheetName and Sheets[sheetName]
+		for _, em in sheet and sheet.emitters or {} do
+			if not skip[em.name] and not seen[em.name] then
+				seen[em.name] = true
+				table.insert(out, { Sheet = sheet, Emitter = em })
+			end
+		end
+	end
+	return out
+end
+
+local function build(land)
+	local row = PortalMotion.LANDMARKS[land]
+	local model = Instance.new("Model")
+	model.Name = land
+	local gateParts, anchors = Instance.new("Folder"), Instance.new("Folder")
+	gateParts.Name, anchors.Name = "GateParts", "Emitters"
+	local state = { Land = land, Model = model, Pieces = {}, Emitters = {}, Near = 0, Locked = false }
+	for _, u in usedPieces(row) do
+		local key = Keys.Sheets[u.SheetName] and Keys.Sheets[u.SheetName][u.Piece.name]
+		local parent = u.Piece.from_mesh and gateParts or model
+		table.insert(state.Pieces, buildPiece(parent, u.Sheet, u.Piece, key))
+	end
+	for _, u in usedEmitters(row) do
+		table.insert(state.Emitters, buildEmitter(anchors, u.Sheet, u.Emitter))
+	end
+	if #gateParts:GetChildren() > 0 then
+		gateParts.Parent = model
+	else
+		gateParts:Destroy()
+	end
+	anchors.Parent = model
+	model.Parent = folder
+	return state
+end
+
+local function flatFrame(position, toward)
+	local here = Vector3.new(position.X, TOP, position.Z)
+	local face = Vector3.new(toward.X - here.X, 0, toward.Z - here.Z)
+	face = face.Magnitude > 1e-3 and face.Unit or Vector3.zAxis
+	return CFrame.lookAt(here, here - face) -- local +Z, the sheets' front, faces the spawn
+end
+
+local function rowFrame(key)
+	for _, r in Layout.Placed do
+		if r.Key == key then
+			local here = Vector3.new(r.Pos.X, TOP, r.Pos.Z)
+			return CFrame.lookAt(here, here - r.Face)
+		end
+	end
+	return nil
+end
+
+-- Where each landmark stands now, or nil while its gate is not here
+local function anchorFrames()
+	local frames = { RaceStart = rowFrame("HeroTorii") }
+	local area = Workspace:FindFirstChild("SpawnArea")
+	if not area then
+		return frames, nil
+	end
+	local spawn = area:FindFirstChild("Spawn")
+	local toward = spawn and spawn:IsA("BasePart") and spawn.CFrame.Position or area:GetPivot().Position
+	local locked = false
+	for land, name in { WorldPortal = "WorldGate", BossGate = "BossGate" } do
+		local gate = area:FindFirstChild(name)
+		if gate and gate:IsA("Model") then
+			local at = gate.PrimaryPart and gate.PrimaryPart.CFrame.Position or gate:GetPivot().Position
+			frames[land] = flatFrame(at, toward)
+			if land == "WorldPortal" then
+				local portal = gate:FindFirstChild("Portal")
+				locked = portal ~= nil and portal:GetAttribute("Locked") == true
+			end
+		end
+	end
+	return frames, locked
+end
+
+local function refreshAnchors()
+	local frames, locked = anchorFrames()
+	for _, land in LANDS do
+		local frame = frames[land]
+		if frame then
+			local state = landmarks[land] or build(land)
+			landmarks[land] = state
+			state.Frame = frame
+			if land == "WorldPortal" then
+				state.Locked = locked == true
+			end
+		end
+	end
+end
+
+local function rebuild(key)
+	for land, state in landmarks do
+		local uses = false
+		for sheetName, map in Keys.Sheets do
+			local row = PortalMotion.LANDMARKS[land]
+			if sheetName == row.Sheet or sheetName == row.Closed then
+				for _, k in map do
+					uses = uses or k == key
+				end
+			end
+		end
+		if uses then
+			state.Model:Destroy()
+			local fresh = build(land)
+			fresh.Frame, fresh.Locked, fresh.Near = state.Frame, state.Locked, state.Near
+			landmarks[land] = fresh
+		end
+	end
+end
+task.spawn(function()
+	local templates = ReplicatedStorage:WaitForChild("PortalPieces", 60)
+	if templates then
+		templates.ChildAdded:Connect(function(child)
+			rebuild(child.Name)
+		end)
+		for _, child in templates:GetChildren() do
+			rebuild(child.Name)
+		end
+	end
+end)
+
+-- Which sheet a landmark plays now, and with what
+local function play(state)
+	local row = PortalMotion.LANDMARKS[state.Land]
+	local slow = reducedMotion()
+	if state.Land == "BossGate" then
+		local sheet = Sheets[openAt and row.Sheet or row.Closed]
+		return slow and PortalMotion.Reduced(sheet) or sheet, { eventAt = openAt and { open = openAt } or nil }
+	end
+	local sheet = Sheets[row.Sheet]
+	if state.Land == "WorldPortal" and state.Locked then
+		return PortalMotion.Reduced(sheet), { states = { dormant = 1 } }
+	end
+	if slow then
+		return PortalMotion.Reduced(sheet), {}
+	end
+	return sheet, { states = sheet.states and sheet.states.near and { near = PortalMotion.Smooth(state.Near) } or nil }
+end
+
+local function easeNear(state, dt)
+	local st = Sheets[PortalMotion.LANDMARKS[state.Land].Sheet].states
+	local near = st and st.near
+	if not near or not state.Frame then
+		return
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local inside = root ~= nil and (root.Position - state.Frame.Position).Magnitude <= near.distance
+	local step = dt / math.max(near.seconds or 0.9, 1e-3)
+	state.Near = math.clamp(state.Near + (inside and step or -step), 0, 1)
+end
+
+local function emittersOff(state)
+	for _, em in state.Emitters do
+		em.Emitter.Enabled = false
+	end
+end
+
+local function update(state, t, dt, eye)
+	local frame = state.Frame
+	if not frame or (frame.Position - eye).Magnitude > CULL_DISTANCE then
+		if not state.Culled then
+			state.Culled = true
+			emittersOff(state)
+		end
+		return
+	end
+	state.Culled = false
+	if state.Land == "BossGate" then
+		seenGate = true
+	end
+	easeNear(state, dt)
+	local sheet, opts = play(state)
+	local e = PortalMotion.Env(sheet, t, opts)
+	local names = indexOf(nameIndex, sheet, "pieces")
+	local moveParts, moveCFrames = {}, {}
+	local poses = {}
+	for _, piece in state.Pieces do
+		local i = names[piece.Name]
+		if i then
+			local cf, scale, glow, alpha = PortalMotion.PoseWith(sheet.pieces[i], t, e)
+			poses[piece.Name] = cf
+			place(piece, frame, cf, scale, glow, alpha, moveParts, moveCFrames)
+		else
+			hide(piece)
+		end
+	end
+	-- Emitters: off under REDUCED EFFECTS and Reduced Motion (the Reduced sheets have none)
+	local off = reduceEffects()
+	local emIndex = indexOf(emitterIndex, sheet, "emitters")
+	for _, em in state.Emitters do
+		local i = emIndex[em.Name]
+		local rate = (not off and i) and PortalMotion.Emission(sheet, i, t, opts) or 0
+		local at = nil -- the emitter's place: on its piece, or a point of the sheet
+		if type(em.At) == "string" then
+			at = poses[em.At]
+		elseif type(em.At) == "table" then
+			at = CFrame.new(sheetVec(em.At))
+		end
+		if at then
+			table.insert(moveParts, em.Anchor)
+			table.insert(moveCFrames, frame * CFrame.new(at.Position))
+		end
+		if em.Accel then
+			em.Emitter.Acceleration = frame:VectorToWorldSpace(sheetVec(em.Accel))
+		end
+		if BURST[em.Name] then
+			em.Emitter.Enabled = false
+			local burst = rate > 0.5 and at ~= nil
+			if burst and em.BurstFor ~= openAt then
+				em.BurstFor = openAt
+				em.Emitter:Emit(em.Rate)
+			end
+		else
+			local on = rate > 0.01 and at ~= nil
+			if on then
+				em.Emitter.Rate = em.Rate * rate
+			end
+			if em.Emitter.Enabled ~= on then
+				em.Emitter.Enabled = on
+			end
+		end
+	end
+	if #moveParts > 0 then
+		Workspace:BulkMoveTo(moveParts, moveCFrames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
+local pollAt, last = -math.huge, os.clock()
+RunService.Heartbeat:Connect(function()
+	local now = os.clock()
+	if now - pollAt >= ANCHOR_POLL then
+		pollAt = now
+		refreshAnchors()
+	end
+	if now - last < STEP then
+		return
+	end
+	local dt = math.min(now - last, 0.5)
+	last = now
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local eye = camera.CFrame.Position
+	for _, land in LANDS do
+		local state = landmarks[land]
+		if state then
+			local ok, err = pcall(update, state, now, dt, eye)
+			if not ok and not state.Warned then
+				state.Warned = true
+				warn("[PortalMotionView] " .. land .. ": " .. tostring(err))
+			end
+		end
+	end
+end)
