@@ -564,3 +564,18 @@ Design: `docs/BIG_MONEY_DESIGN.md` on branch `orch/full-audit/fa-bigmoney` (0d39
 
 ## 2026-11-30 fa-bigmoney: sale preview in the rollback mode (nothing blocked)
 With exact Money on (the shipped setting), the Backpack sale preview is exact. Only with exact Money switched off (rollback), past 2^53 below the cap, the preview shows the list price while the sale pays the nearest storable amount. Recorded as a proposed exception in BAG_AND_AUTOSELL_SPEC. Should the rollback mode also preview the rounded payout? (Recommended: no; it is a fallback mode only.)
+
+## 2026-11-30 full-audit: boss rejoin before 3:00, and a sale $1 under the cap (rules-auditor, needs owner)
+1. Boss rejoin (BOSS_EVENT_SPEC 1:00-3:00 row; rules audit BOSS-01 found no rejoin rule). The spec says "a joiner adds
+   7,500 to both max and current HP". fa-rules' BOSS-01 fix (already on this branch before the merge) closes a heal
+   exploit: a rejoin gives back only what the same player's leave took. With S-10 (a leave gives back the leaver's own
+   damage) merged from fa-duelboss (987ebfb4), the branch now does: a rejoin adds 7,500 to max HP and undoes exactly the
+   current-HP change of that player's leave (which lowers HP if the leave raised it), never below 1 and never a defeat;
+   the rejoiner's earlier boss damage still counts as their own in a later leave's S-10 sum, but their reward damage
+   (the 5% share) restarts at 0. Pinned by BossEventTests `leave_rejoin_combined`. Recommended: (a) approve as built
+   and write it into the 1:00-3:00 row. Other options: (b) a rejoin is a plain join (+7,500 to both; the heal exploit
+   reopens); (c) as (a), and the rejoiner's earlier damage also counts toward their reward share.
+2. A sale with exact Money on, $1 under the cap (design doc 4.41 "Huge balances"). "With exact Money on, every sale below
+   the cap pays exactly" and "at the cap ... pays whatever fits" disagree for a balance less than one price under the
+   cap. The code (fa-bigmoney) pays what fits ($1 for a $2 Common) and stops at the cap; RulesAuditTests `bag_sale_huge`
+   pins that. Recommended: (a) a sale that would cross the cap pays what fits, as built (the cap never breaks).
