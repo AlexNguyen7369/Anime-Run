@@ -15,6 +15,13 @@ return {
 	World1Only = {
 		environment = "names World 1's ten biomes; World 2's are checked offline only (tools/lune/biome_harness.luau, WORLD=2), no Studio scenario yet",
 	},
+	-- Scenarios that need the offline lune mock (tools/lune/server_scenarios.luau seams: BindToClose callbacks, faked
+	-- task.wait / os.clock, Folder players with a UserId): in Studio, in any world and also when named in ServerTestOnly,
+	-- the harness reports them as SKIP with this reason. They run fully offline only; a SKIP here is never a pass.
+	OfflineOnly = {
+		save_close = "needs the lune mock's BindToClose seam; run offline: lune run tools/lune/server_scenarios <1|2> SaveCloseTests.save_close",
+		save_records = "fakes task.wait / os.clock and Folder UserIds through the lune mock; run offline: lune run tools/lune/server_scenarios <1|2> SaveCloseTests.save_records",
+	},
 	-- Every TrackTests file is the brief of one World 1 track (owner limits per track).
 	World1TrackTests = "briefs of World 1's ten tracks; World 2 runs its own, TrackTests/World2",
 	Scenarios = {
@@ -117,6 +124,9 @@ return {
 		"pad_start_waits_for_load", -- C-03: the StartPad waits for the save to load
 		"run_end_restores_slot1", -- C-04: slot 1's character on foot after a run
 		"showdown_survives_previous_run", -- C-09: a stopped run's timer keeps the next run's showdown
+		"gift_stale_pending", -- saved-data audit 2026-11-29 D-05: a paid gift keeps its recipient
+		"save_close", -- saved-data audit 2026-11-29 D-01, D-11: OfflineOnly, a SKIP in Studio
+		"save_records", -- saved-data audit 2026-11-29 D-02..D-04, D-06..D-08: OfflineOnly, a SKIP in Studio
 	},
 	-- Not in the full suite (each takes minutes). Run on demand during play:
 	--   ReplicatedStorage:SetAttribute("ServerTestOnly", "speed_probe"); ReplicatedStorage:SetAttribute("ServerTestRun", true)
