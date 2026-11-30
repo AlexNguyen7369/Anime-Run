@@ -1,6 +1,6 @@
 # Spawn layout L5: exported pieces (stream bg-spawn, 2026-11-29)
 
-Status: meshes exported and checked in Blender. **Nothing is uploaded** and no game file is changed. The owner's word
+Status: meshes exported and checked in Blender. **Nothing is uploaded**; the game has the layout with stand-ins (below). The owner's word
 (2026-11-29, "Yes, upload when green"): the set uploads after its Studio check with stand-in parts is green.
 Rules: `docs/WORLD_REDESIGN_SPEC.md` 4.3 (owner 2026-11-29). Draft: `docs/SPAWN_LAYOUT_DRAFT.md` L5,
 `tools/blender/plaza/draft_spawn_layouts.py`.
@@ -45,6 +45,19 @@ flicker against the `Floor` part, so the export lifts that one face by 0.05 stud
 | 2 | (-31.1, 7.7) | (86.9, -72.3) | 3.4 |
 | 3 | (-38.4, 14.5) | (79.6, -65.5) | 3.4 |
 | 4 | (-45.7, 21.3) | (72.3, -58.7) | 3.4 |
+
+## In game with stand-ins (2026-11-30)
+
+Nothing uploaded; the three new rows stand in `Shared/PlazaPieceAssets` with Asset 0, so the plaza keeps today's meshes and these stand-ins:
+- `SpawnArea.Deck` (`SpawnArea.DECK`, built from the `Deck` numbers): the deck, two `Balustrade`s, four `Step`s to 56 and a
+  `Bastion` under each slot; the TerraceDeck mesh hides them and they keep the collision. **Proposed**: the lowest step's
+  collision top is 0.1 over the floor (the mesh's 0.05 lift would leave it flush).
+- `SpawnArea.PedestalSlots`: a plinth, a white glow and a bud per slot (slot 1 left out once `EXCLUSIVE_PEDESTAL_LIVE`), hidden by
+  the PedestalBud mesh. `PlazaPieces.L5_SLOTS` / `L5_SLOT_FACE` are the slots' places and their facing (owner 2026-11-30).
+- `MainPath` is in `PlazaPieces`' same-key list: once uploaded it replaces today's path.
+- Moves: `SpawnArea.WORLD_GATE_POS` (78, 30). The writers apply this table's `Moved` rows (`upload_plaza.apply_l5`, `upload_pieces.table`):
+  the gate meshes' rows, `LegendPedestal` and the Saitamo statue (`PlazaAssets.Exclusive`, feet at 6.0, facing the path). The two
+  tables were rewritten with those writers from today's tables plus `l5.json` (the other sets' build files are not on the devbox).
 
 ## How to run
 
