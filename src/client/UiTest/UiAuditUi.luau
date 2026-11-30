@@ -521,18 +521,21 @@ function Audit.Build(h)
 		local restorePanels = h.setPanels({})
 		local UiDuel = require(script.Parent.UiDuel)
 		UiDuel.SetQuiet(true) -- these messages are this scenario's, not ui_duel's
-		local toastSeen = false
+		local toastSeen, pickSeen = false, false
 		local watching = true
 		task.spawn(function()
 			while watching do
 				toastSeen = toastSeen or h.visible(toast)
+				-- The fixture returns only after both messages (PickTrack, then Cancelled 0.6 s later), so the picker
+				-- may already be closing when requestSetup returns: judge "shown" on what the picker actually showed.
+				pickSeen = pickSeen or h.visible(pick)
 				task.wait()
 			end
 		end)
 		local ok = h.requestSetup("duel_pick_target_left")
 		h.check(res, "setup_duel_pick_target_left", ok == true, true, ok == true)
 		local opened = waitUntil(function()
-			return h.visible(pick)
+			return pickSeen
 		end, 3)
 		h.check(res, "pick_panel_shown", opened == true, true, opened == true)
 		local closed = waitUntil(function()
@@ -982,8 +985,17 @@ function Audit.Build(h)
 		player:SetAttribute("PaidRandomRestricted", true)
 		h.frames(3)
 		local items = h.find(SH.Items)
+		local bundleIds = {}
+		for _, product in MonetizationConfig.Products do
+			if product.Section == "Bundle" then
+				bundleIds[product.Id] = true
+			end
+		end
 		local function giftOf(id)
-			local box = items and items:FindFirstChild(id, true)
+			-- ECON-06 / MONETIZATION_SPEC "Restricted players": "a restricted buyer's Gift button shows the same message
+			-- and never prompts" applies to every paid-luck product, the bundle too. ShopUi names the bundle's card by
+			-- its UI name (UiSpec.Shop.Bundle), not its product id, so the bundle is looked up by that name.
+			local box = items and items:FindFirstChild(bundleIds[id] and SH.Bundle or id, true)
 			return box, box and box:FindFirstChild("Gift", true)
 		end
 		local function boxText(box)

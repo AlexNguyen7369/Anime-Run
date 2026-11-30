@@ -193,11 +193,21 @@ function Tests.weather()
 						table.insert(eligible, spec)
 					end
 				end
-				local index = 0
+				local index, firstDraw = 0, nil
 				return {
 					NextNumber = function()
 						index += 1
-						return eligible[index] == target and 1.5 * baseLuck / target.Chance or 0.999999
+						if eligible[index] == target then
+							firstDraw = index
+						end
+						-- One uniform u = 1.5 * baseLuck / Chance through GachaConfig.Hits' stages (CORE-07): the k-th
+						-- draw of the target's check is u / DRAW_STEP^(k-1), so each stage compares u with the chance.
+						return firstDraw
+								and math.min(
+									0.999999,
+									1.5 * baseLuck / target.Chance / gachaConfig.DRAW_STEP ^ (index - firstDraw)
+								)
+							or 0.999999
 					end,
 				}
 			end
@@ -359,14 +369,18 @@ function Tests.weather()
 				local allowed = candidate.Event == nil -- owner 2026-11-03: event characters are never rolled
 				if candidate.Chance ~= 1 then
 					for _, boundary in { "below", "equal" } do
-						local index = 0
+						local index, firstDraw = 0, nil
 						local rng = {
 							NextNumber = function()
 								index += 1
 								local order = allowed and eligible or catalog.Rollable()
-								return order[index] == candidate
-										and (boundary == "below" and 0.5 or 1) / candidate.Chance
-									or 1
+								if order[index] == candidate then
+									firstDraw = index
+								end
+								-- One uniform u through GachaConfig.Hits' stages (CORE-07): u / DRAW_STEP^(k-1) on the
+								-- k-th draw of the candidate's check, so "below" hits and "equal" misses at every chance.
+								local u = (boundary == "below" and 0.5 or 1) / candidate.Chance
+								return firstDraw and math.min(1, u / gachaConfig.DRAW_STEP ^ (index - firstDraw)) or 1
 							end,
 						}
 						local got = gachaConfig.Roll(rng, 1, active)

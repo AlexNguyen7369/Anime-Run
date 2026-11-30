@@ -636,16 +636,30 @@ local function applyPanelState(open)
 		end
 	end
 	waitHidden(closed)
+	-- Every panel in `open` was just closed, so each one shown here replays its open motion: count them
+	local reopened = 0
 	for _, path in open do
 		local object = findPath(path)
 		local name = UiSpec.PanelSwitch.Names[path]
 		if object and object:IsA("GuiObject") then
 			if switch and name and type(switch.Toggle) == "function" and not object.Visible then
 				switch.Toggle(name)
+				reopened += 1
 			elseif not (switch and name) then
 				object.Visible = true
+				reopened += 1
 			end
 		end
+	end
+	return reopened
+end
+
+-- A (re)opened panel animates in (UiMotion, HUD spec section 10; the handscroll unroll and ink-in): measure it once
+-- settled, unless reduced. A panel that was already open counts too: applyPanelState closed and reopened it.
+local function settleOpened(reopened)
+	if reopened > 0 and not (GuiService.ReducedMotionEnabled or player:GetAttribute("ReduceEffects") == true) then
+		task.wait(UiSpec.Waits.PanelMotion)
+		frames(1)
 	end
 end
 
@@ -659,20 +673,13 @@ local function setPanels(open)
 			table.insert(savedOpen, p)
 		end
 	end
-	applyPanelState(open)
+	local reopened = applyPanelState(open)
 	frames(2)
-	-- A newly opened panel animates in (UiMotion, HUD spec section 10): measure it once settled, unless reduced
-	local opened = false
-	for _, p in open do
-		opened = opened or not table.find(savedOpen, p)
-	end
-	if opened and not (GuiService.ReducedMotionEnabled or player:GetAttribute("ReduceEffects") == true) then
-		task.wait(UiSpec.Waits.PanelMotion)
-		frames(1)
-	end
+	settleOpened(reopened)
 	return function()
-		applyPanelState(savedOpen)
+		local back = applyPanelState(savedOpen)
 		frames(1)
+		settleOpened(back) -- the next measurement must never start inside a reopen
 	end
 end
 

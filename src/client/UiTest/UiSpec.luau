@@ -1478,7 +1478,8 @@ UiSpec.Waits = {
 	LoadingScreen = 95, -- s: LoadingScreen must be gone by then (its own safety limit is 90 s, design doc 4.24)
 	HudSettle = 2.5, -- HUD counters must reach the server value within this
 	-- s: a panel's open motion (scale 0.9 -> 1, 0.2 s, one preset for every panel, UI audit A29) and its tile cascade
-	-- (about 0.55 s) have settled; setPanels waits this after opening a panel unless motion is reduced (HUD spec section 10)
+	-- (about 0.55 s), or a handscroll panel's unroll (0.45 s) and ink-in (0.15 s), have settled; setPanels and its restore
+	-- wait this after (re)opening any panel unless motion is reduced (HUD spec section 10)
 	PanelMotion = 0.65,
 	-- s: a closed panel plays its close motion (0.12 s, every panel; design doc 4.20) at most this long before Visible
 	-- must be false
