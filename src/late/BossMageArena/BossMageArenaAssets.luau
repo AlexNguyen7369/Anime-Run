@@ -44,7 +44,7 @@ return {
 		statueLo = "#8C745C",
 	},
 	Images = {
-		banner = { Asset = 0, Hash = "6b6ff9dcc8833eb7", TileStuds = nil, Alpha = nil },
+		banner = { Asset = 84253172248915, Hash = "6b6ff9dcc8833eb7", TileStuds = nil, Alpha = nil },
 		checker = { Asset = 88933909729673, Hash = "9a7ec597b7431b2f", TileStuds = nil, Alpha = nil },
 		circle = { Asset = 73384878635256, Hash = "17df547e8fbde4ff", TileStuds = nil, Alpha = nil },
 		dial = { Asset = 86247232474652, Hash = "fe3c489ac248c236", TileStuds = nil, Alpha = nil },
@@ -55,7 +55,7 @@ return {
 		glass = { Asset = 122903123922545, Hash = "be6f44e08bdd85da", TileStuds = nil, Alpha = nil },
 		laneA = { Asset = 133438706489434, Hash = "5cedab7b2e0fdabd", TileStuds = nil, Alpha = nil },
 		laneB = { Asset = 127903855926610, Hash = "23289320e6c2dae0", TileStuds = nil, Alpha = nil },
-		motif = { Asset = 0, Hash = "fbb22a3347a94b05", TileStuds = nil, Alpha = nil },
+		motif = { Asset = 85316833844656, Hash = "fbb22a3347a94b05", TileStuds = nil, Alpha = nil },
 		motifPlain = { Asset = 134704666472978, Hash = "e63777c80210e7ec", TileStuds = nil, Alpha = nil },
 		pool = { Asset = 107467558927939, Hash = "b8dd92da2646f936", TileStuds = nil, Alpha = true },
 		seal = { Asset = 135116692906341, Hash = "8b0851004494dcfa", TileStuds = nil, Alpha = nil },

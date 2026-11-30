@@ -49,6 +49,7 @@ local BossMageArenaView = {} -- not named BossMageArena: that name is her late d
 local templates = {} -- asset id -> MeshPart template, or false when its load failed; absent while loading
 local loading = {} -- asset id -> true once its load started
 local shown = nil -- the standing arena: { Mine, Tag, StrikeDim, Pieces, Pools, Lights, Effects, Reduced, Animated, Level }
+-- Level: the glow key Step last applied ("off" or the level); nil whenever a piece is added, so the next Step applies it to all.
 
 local function loadTemplate(id)
 	if loading[id] then
@@ -404,6 +405,7 @@ function BossMageArenaView.Build(mine, kit, Arena)
 				part:SetAttribute("Glow", 1)
 				CollectionService:AddTag(part, state.Tag)
 				table.insert(state.Pieces, { Part = part, Row = row, Mesh = mesh ~= nil, Color = part.Color })
+				state.Level = nil -- a new piece: the next Step applies the glow again (the build waits frames while she stands)
 			end
 			part.Parent = root
 			placed += 1
@@ -416,6 +418,7 @@ function BossMageArenaView.Build(mine, kit, Arena)
 		end
 	end
 	root:SetAttribute("PartCount", placed) -- placed mesh pieces (stand-ins included), for the Studio verify
+	state.Level = nil -- every piece placed: apply the glow to all of them, whatever level an earlier Step cached
 	BossMageArenaView.Step(mine)
 	if not pace(mine) then
 		return false

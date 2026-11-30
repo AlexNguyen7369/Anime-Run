@@ -400,3 +400,5 @@ Owner's line 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3;
   "an inlaid motif" and "a violet tapestry of the motif". No rule says whether a show's background ornament is a show symbol.
   No logo, kanji or text in either. Until the owner rules they stay `Asset = 0` (untextured fallback). Options: (a) sign them
   as they are; (b) redraw the ornament further from the reference, re-upload both.
+  Answered, owner 2026-11-30: "Use them as they are" (a). Both signed `2026-11-30 owner`, ids in the table, no re-upload;
+  recorded in design doc 4.37 (her colosseum C).
