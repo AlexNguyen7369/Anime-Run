@@ -55,6 +55,17 @@ local LIMB_ENDS = {
 	},
 }
 
+-- Spawn layout L5 (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal slots"): plaza (x, z) of the four slots, the slots'
+-- floor y, and the spot tolerance of plaza_build / spawn_area (2.5)
+local L5_SLOTS =
+	{ Vector2.new(-23.7, 0.9), Vector2.new(-31.1, 7.7), Vector2.new(-38.4, 14.5), Vector2.new(-45.7, 21.3) }
+local L5_SLOT_FLOOR = 3.4
+local L5_POS_TOL = 2.5
+-- WORLD_REDESIGN_SPEC 4.3 Facing (owner 2026-11-30 "Face the path"): every slot turns toward the walkway as drafted
+-- (draft_spawn_layouts.py ped_face "path": toward the path, 0.55 back toward the spawn); 0.98 as plaza_build's facing checks
+local L5_SLOT_FACE = (Vector2.new(0.6805, 0.7328) - Vector2.new(-84, 78).Unit * 0.55).Unit
+local L5_FACE_MIN = 0.98
+
 local function find(root, class, name)
 	for _, d in root and root:GetDescendants() or {} do
 		if d:IsA(class) and (name == nil or d.Name == name) then
@@ -155,6 +166,13 @@ function Tests.plaza_pieces()
 		)
 		flag("parts_all_complete", Pieces.Complete({ Parts = { Body = 1 } }, { Body = {} }))
 		flag("merchants_on", oldMerchants == true) -- owner 2026-11-25: "merchants can be added already to merge"
+		-- owner 2026-11-29 (design doc change log "for now, remove saitama gamepass pedastal", and L5 "stays hidden"): shipped off
+		flag(
+			"exclusive_pedestal_hidden",
+			Pieces.EXCLUSIVE_PEDESTAL_LIVE == false,
+			tostring(Pieces.EXCLUSIVE_PEDESTAL_LIVE),
+			"false"
+		)
 		-- owner 2026-11-26: "Ensure boss gate added to world 2 location, gate A of approved gate blends": on in World 2 only
 		flag("boss_gate_on_in_world2_only", oldLive == (oldWorld == 2), tostring(oldLive), tostring(oldWorld == 2))
 		local gateRows = Pieces.Assets.BossGateClosed and Pieces.Assets.BossGateOpen
@@ -253,6 +271,24 @@ function Tests.plaza_pieces()
 					count(plan.Placed, "HeroTorii") == 1 and count(plan.Placed, "Lantern") == 4
 				)
 				flag(key .. "signs_stay_five", #plan.Signs == #Layout.Signs)
+				-- Spawn layout L5 (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal slots", design doc 4.43 "Balcony prow" 3): all
+				-- four slots are built as sealed lotus buds, slot 1 too while the Saitamo pedestal is hidden. Contract (proposed): one
+				-- placed row whose Key holds "Bud" on each slot, standing on the slot's floor (y 3.4) or over it.
+				for i, slot in L5_SLOTS do
+					local buds, face = 0, -1
+					for _, row in plan.Placed do
+						local on = typeof(row.Pos) == "Vector3"
+							and (Vector2.new(row.Pos.X, row.Pos.Z) - slot).Magnitude <= L5_POS_TOL
+							and row.Pos.Y >= L5_SLOT_FLOOR - 0.1
+						if on and string.find(row.Key, "Bud", 1, true) then
+							buds += 1
+							local f = typeof(row.Face) == "Vector3" and Vector2.new(row.Face.X, row.Face.Z)
+							face = f and f.Magnitude > 1e-3 and f.Unit:Dot(L5_SLOT_FACE) or -1
+						end
+					end
+					flag(key .. "l5_slot" .. i .. "_bud", buds == 1, buds, 1)
+					flag(key .. "l5_slot" .. i .. "_faces_path", face >= L5_FACE_MIN, face, L5_FACE_MIN)
+				end
 				-- a stand-in is hidden only when all its meshes loaded; a half-loaded pair stands nowhere
 				local half = { [mine .. "Locked"] = true, BossGateOpen = true }
 				for _, row in plan.Placed do

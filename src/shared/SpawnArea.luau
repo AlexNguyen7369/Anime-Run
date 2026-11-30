@@ -155,6 +155,31 @@ function SpawnArea.WalkCFrame(startCFrame)
 	return facing(startCFrame, c.X, c.Y, p.X, p.Y, SpawnArea.SPAWN_TOP + SpawnArea.WALK_ROOT_HEIGHT)
 end
 
+-- The join camera (WORLD_REDESIGN_SPEC 7 "Sight line" and "Reveal", 4.3 "Join view"; numbers proposed, the draft's join_eye in
+-- tools/blender/plaza/draft_spawn_layouts.py, Roblox's default third person): JOIN_CAMERA.Back studs behind the walk spawn along
+-- the path and Up over its root, looking through the head (Head over the terrace top), so Race Start is ahead and the World
+-- Portal ahead on the left. Client/JoinCamera sets it once per join, in both worlds (CAMERA_SPEC "Join").
+SpawnArea.JOIN_CAMERA = { Back = 12.5, Up = 5, Head = 4.5 }
+
+function SpawnArea.JoinCamera(startCFrame)
+	local c, p, j = SpawnArea.CENTRE, SpawnArea.PAD_CENTRE, SpawnArea.JOIN_CAMERA
+	local axis = (p - c).Unit
+	local eye = Vector3.new(
+		c.X - axis.X * j.Back,
+		SpawnArea.SPAWN_TOP + SpawnArea.WALK_ROOT_HEIGHT + j.Up,
+		c.Y - axis.Y * j.Back
+	)
+	return base(startCFrame) * CFrame.lookAt(eye, Vector3.new(c.X, SpawnArea.SPAWN_TOP + j.Head, c.Y))
+end
+
+-- The start frame SpawnArea.Build was given, read back from its built Spawn part (no turn of its own, at CENTRE): for the
+-- client, which may not have Track 1's start streamed in.
+function SpawnArea.StartFromSpawn(spawnPart)
+	local c = SpawnArea.CENTRE
+	local p = spawnPart.CFrame:PointToWorldSpace(Vector3.new(-c.X, 0, -c.Y))
+	return CFrame.new(p.X, 0, p.Z) * spawnPart.CFrame.Rotation
+end
+
 -- Spawn scatter (WORLD_REDESIGN_SPEC 4, owner 2026-11-26 "expand spawn location radius to your descretion"; lead's choice, every
 -- number proposed): no avatar within Spacing studs of another at the walk spawn. Rings round it, each spot on the spawn disc
 -- (radius 9.5).
@@ -686,12 +711,13 @@ local function teamAltar(startCFrame)
 	return m
 end
 
--- The world gate (design doc 4.47, docs/WORLD2_SPEC.md "Gate"): an original rift ring on the plaza's south-east corner,
--- clear of the ring of stalls, facing the spawn. In World 1 it leads to World 2 and is locked (chains, a padlock plate, a
+-- The world gate (design doc 4.47, docs/WORLD2_SPEC.md "Gate"): an original rift ring 27 degrees left of the spawn's view of Race
+-- Start (spawn layout L5, WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29: plaza (-40, 110); was hub-local (194, -176)), clear of the
+-- ring of stalls, facing the spawn; the same spot in both worlds. In World 1 it leads to World 2 and is locked (chains, a padlock plate, a
 -- solid barrier, "COMING SOON") until WorldConfig.GATE_OPEN; admins use /world2. In World 2 it is open and leads back to
 -- World 1: its Portal part (tag WorldGate, attribute TargetWorld) sends a runner on touch (Server/WorldTravel). Sizes and
 -- colours proposed.
-SpawnArea.WORLD_GATE_POS = Vector2.new(194, -176) -- hub-local (x, z)
+SpawnArea.WORLD_GATE_POS = Vector2.new(78, 30) -- hub-local (x, z)
 SpawnArea.WORLD_GATE_TAG = "WorldGate"
 local RING_RADIUS = 11
 local RING_SEGMENTS = 16
@@ -939,6 +965,116 @@ local function bossGate(startCFrame)
 end
 SpawnArea.BossGate = bossGate
 
+-- Spawn layout L5's terrace deck (WORLD_REDESIGN_SPEC 4.3 "Terrace deck" and "Pedestal slots", owner 2026-11-29; sizes proposed,
+-- tools/blender/plaza/plaza_l5_layout.json "Deck" and "Collision"): the collision stand-ins under the TerraceDeck mesh
+-- (Shared/PlazaPieces, Server/PlazaDressing). Studs along the path from the spawn toward the StartPad: the deck at the spawn's
+-- height from From to To, a balustrade on both long sides, Steps broad steps down to the path ending at StairFoot, and one
+-- Bastion square under each pedestal slot on the right-hand side; the left side stays open to the gates.
+SpawnArea.DECK = {
+	From = 13.5,
+	To = 48,
+	Width = 24,
+	Steps = 4,
+	StairFoot = 56,
+	Rail = Vector2.new(1.2, 1.6), -- width, height over the deck
+	RailIn = 0.4, -- the rail's centre this far inside the deck's edge
+	Bastion = 8.4,
+	-- the lowest step's top over the floor's: the mesh lifts it 0.05 so it does not flicker (PLAZA_L5_EXPORT.md), the collision a
+	-- little more so it stays a step (proposed)
+	StepLift = 0.1,
+}
+local DECK_STONE = Color3.fromRGB(176, 168, 156)
+local BUD_WHITE = Color3.fromRGB(255, 240, 208) -- the mesh's sleeping glow (#FFF0D0)
+local BUD_PETAL = Color3.fromRGB(246, 214, 226)
+local PLINTH_SIZE = Vector3.new(7.6, 2.6, 7.6) -- the Saitamo pedestal's plinth (PlazaAssets LegendPedestal Body)
+local BUD_HEIGHT = 7.027 -- the PedestalBud mesh, plinth to bud tip
+
+local function deck(startCFrame)
+	local d, c, top = SpawnArea.DECK, SpawnArea.CENTRE, SpawnArea.SPAWN_TOP
+	local axis = (SpawnArea.PAD_CENTRE - c).Unit
+	local right = Vector2.new(-axis.Y, axis.X) -- the player's right, facing the StartPad
+	local frame = base(startCFrame)
+	-- a box `width` across and `length` along the path from height y0 to y1, centred `t` along and `s` aside
+	local function piece(m, name, t, s, width, length, y0, y1)
+		local p = c + axis * t + right * s
+		local at = Vector3.new(p.X, (y0 + y1) / 2, p.Y)
+		return block(
+			m,
+			name,
+			Vector3.new(width, y1 - y0, length),
+			frame * CFrame.lookAt(at, at + Vector3.new(axis.X, 0, axis.Y)),
+			DECK_STONE,
+			Enum.Material.Slate
+		)
+	end
+	local m = Instance.new("Model")
+	m.Name = "Deck"
+	m.PrimaryPart = piece(m, "Deck", (d.From + d.To) / 2, 0, d.Width, d.To - d.From, 0, top)
+	for _, side in { -1, 1 } do
+		piece(
+			m,
+			"Balustrade",
+			(d.From + d.To) / 2,
+			side * (d.Width / 2 - d.RailIn),
+			d.Rail.X,
+			d.To - d.From,
+			top,
+			top + d.Rail.Y
+		)
+	end
+	local run = (d.StairFoot - d.To) / d.Steps
+	for i = 1, d.Steps do
+		local stepTop = math.max(top - (top - SpawnArea.TOP_Y) * i / d.Steps, SpawnArea.TOP_Y + d.StepLift)
+		piece(m, "Step", d.To + (i - 0.5) * run, 0, d.Width, run, 0, stepTop)
+	end
+	for _, pos in PlazaPieces.L5_SLOTS do
+		local rel = Vector2.new(pos.X, pos.Z)
+		piece(m, "Bastion", rel:Dot(axis), rel:Dot(right), d.Bastion, d.Bastion, 0, pos.Y)
+	end
+	return m
+end
+
+-- The pedestal slots' stand-ins until the PedestalBud mesh loads (WORLD_REDESIGN_SPEC 4.3 "Pedestal slots"): a plinth and a
+-- sealed bud on each slot, facing the path. Slot 1 holds the hidden Saitamo pedestal's place: it shows a bud too until
+-- PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE, then the client's statue stands there (PlazaAssets Exclusive).
+local function pedestalSlots(startCFrame)
+	local m = Instance.new("Model")
+	m.Name = "PedestalSlots"
+	local c, face = SpawnArea.CENTRE, PlazaPieces.L5_SLOT_FACE
+	for i, pos in PlazaPieces.L5_SLOTS do
+		if i == 1 and PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE then
+			continue
+		end
+		local x, z = pos.X + c.X, pos.Z + c.Y
+		local f = facing(startCFrame, x, z, x + face.X, z + face.Z, pos.Y)
+		local slot = Instance.new("Model")
+		slot.Name = "Slot" .. i
+		slot.PrimaryPart = block(
+			slot,
+			"Plinth",
+			PLINTH_SIZE,
+			f * CFrame.new(0, PLINTH_SIZE.Y / 2, 0),
+			DECK_STONE,
+			Enum.Material.Marble
+		)
+		block(slot, "Glow", Vector3.new(7, 0.3, 7), f * CFrame.new(0, 1.95, 0), BUD_WHITE, Enum.Material.Neon, false).CastShadow =
+			false
+		local budSize = (BUD_HEIGHT - PLINTH_SIZE.Y) * 0.8 -- a ball under the mesh's pointed tip
+		local bud = block(
+			slot,
+			"Bud",
+			Vector3.one * budSize,
+			f * CFrame.new(0, PLINTH_SIZE.Y + budSize / 2, 0),
+			BUD_PETAL,
+			Enum.Material.SmoothPlastic,
+			false
+		)
+		bud.Shape = Enum.PartType.Ball
+		slot.Parent = m
+	end
+	return m
+end
+
 function SpawnArea.Build(startCFrame)
 	local model = Instance.new("Model")
 	model.Name = "SpawnArea"
@@ -1022,6 +1158,8 @@ function SpawnArea.Build(startCFrame)
 	glow(pad, 18)
 	torii(startCFrame).Parent = model
 	worldGate(startCFrame).Parent = model
+	deck(startCFrame).Parent = model
+	pedestalSlots(startCFrame).Parent = model
 
 	-- The ring (same panels and remotes as before): each stand-in's origin is its mesh's origin (Shared/PlazaAssets).
 	-- The Sidekicks stall became the summon altar (design doc 4.36).

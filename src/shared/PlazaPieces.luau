@@ -15,6 +15,17 @@ local TODAYS_MODEL_SIZE = 7 -- studs, the turning Mythic's largest extent in tod
 PlazaPieces.MERCHANTS_LIVE = true
 -- The Saitamo exclusive pedestal (stand and statue): hidden from the spawn for now, code and game pass kept (owner 2026-11-29).
 PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false
+-- Spawn layout L5's pedestal slots (WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29; tools/blender/plaza/plaza_l5_layout.json): plaza
+-- position (floor y 3.4) of each slot in fill order, on the deck's right-hand bastions. Slot 1 is the Saitamo pedestal's place
+-- (PlazaAssets LegendPedestal and Exclusive). Every slot faces the walkway as drafted (owner 2026-11-30 "Face the path"): toward
+-- the path, 0.55 back toward the spawn.
+PlazaPieces.L5_SLOTS = {
+	Vector3.new(-23.737, 3.4, 0.89),
+	Vector3.new(-31.065, 3.4, 7.694),
+	Vector3.new(-38.393, 3.4, 14.499),
+	Vector3.new(-45.721, 3.4, 21.303),
+}
+PlazaPieces.L5_SLOT_FACE = Vector3.new(0.9494, 0, 0.3142)
 PlazaPieces.ALTAR_TAGS = { Locked = "PlazaAltarLocked", Unlocked = "PlazaAltarUnlocked" } -- Shared/PlazaPieceLook, per player
 
 -- The locked Mythic's silhouette. Today's altar: placeholder. Per new altar (below): the colours are the owner's (2026-11-25); opaque is
@@ -43,8 +54,9 @@ local ALTARS = {
 	},
 }
 
--- Meshes of today's that a piece of the same key stands in for; the Market's sign board is in its new mesh
-local SAME_KEY = { "SHOPStall", "POTIONSStall", "MarketStall", "IndexBoard", "SkyLoop" }
+-- Meshes of today's that a piece of the same key stands in for; the Market's sign board is in its new mesh. MainPath: L5's path,
+-- its stones from 56 studs (WORLD_REDESIGN_SPEC 4.3)
+local SAME_KEY = { "SHOPStall", "POTIONSStall", "MarketStall", "IndexBoard", "SkyLoop", "MainPath" }
 -- Flat signs on the new boards: piece -> { sign text, studs ahead of the piece's origin, height over the floor }
 local SIGNS = {
 	SHOPStall = { "SHOP", 5.93, 11.2 },
@@ -157,6 +169,21 @@ function PlazaPieces.Plan(layout, gateLocked)
 		stand(closed, BossGateConfig.CLOSED_TAG, needs)
 		stand(open, BossGateConfig.OPEN_TAG, needs)
 		replaces.BossGate = needs
+	end
+	-- Spawn layout L5 (WORLD_REDESIGN_SPEC 4.3): the terrace deck over SpawnArea.Deck's collision, and a sealed lotus bud on every
+	-- slot with no statue (slot 1 too while the Saitamo pedestal is hidden)
+	if PlazaPieces.Ready("TerraceDeck") then
+		stand("TerraceDeck")
+		replaces.Deck = { "TerraceDeck" }
+	end
+	if PlazaPieces.Ready("PedestalBud") then
+		assets.PedestalBud = PlazaPieces.Assets.PedestalBud
+		for i, pos in PlazaPieces.L5_SLOTS do
+			if i > 1 or not PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE then
+				table.insert(placed, { Key = "PedestalBud", Pos = pos, Face = PlazaPieces.L5_SLOT_FACE })
+			end
+		end
+		replaces.PedestalSlots = { "PedestalBud" }
 	end
 	if PlazaPieces.Ready("SenseiDais") then
 		stand("SenseiDais")

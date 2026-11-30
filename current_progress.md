@@ -412,6 +412,12 @@
 409. 2026-11-30 — Alex Nguyen — Uploaded the 106 A3 arena meshes under the owner's login, recorded MeshId/Model ids in king_a3_assets.json (IP review signed by rules-auditor), wrote BossKingArenaAssets.luau and fixed the %g id formatting in upload_king_arena_a3.py.
 410. 2026-11-30 — Alex Nguyen — Updated docs/ARENA_A3_EXPORT.md for the uploaded A3 meshes and ledger fields; the 12 image uploads were refused by the permission system and are still pending.
 411. 2026-11-30 — Alex Nguyen — Recorded the 12 uploaded A3 images as reviewed Image_<key> ledger rows and wrote their ids into BossKingArenaAssets.luau.
+412. 2026-11-30 — Alex Nguyen — Wrote red tests for spawn layout L5 (World Portal at hub-local (78, 30), terrace deck and stairs, four bastion slots with lotus buds, Saitamo at slot 1 and hidden, join view, floor-edge and track gaps) in plaza_build, plaza_pieces and spawn_area.
+413. 2026-11-30 — Alex Nguyen — Changed the L5 slot and Saitamo statue facing tests from facing the spawn to facing the path as drafted (owner 2026-11-30 "Face the path").
+414. 2026-11-30 — Alex Nguyen — Built spawn layout L5 in game with stand-ins (World Portal moved to hub-local (78, 30) in both worlds, SpawnArea.Deck with stairs and four bastions, four lotus-bud slots facing the path, hidden Saitamo data on slot 1, MainPath swap), regenerating the plaza tables with their writers; offline L5 checks green except two that read Shared/PlazaAssets Showpiece/MainPath.
+415. 2026-11-30 — Alex Nguyen — Pointed the L5 stair and path checks at the exported TerraceDeck and L5 MainPath piece rows, same facts and tolerances; plaza_build and plaza_pieces green in both worlds.
+416. 2026-11-30 — Alex Nguyen — Wrote red tests for the Studio join bugs: join spots and SpawnLocation top clear of plaza geometry, the real avatar standing within 5 s (spawn_area, Studio), and a SpawnArea.JoinCamera contract looking at Race Start with it in frame in both worlds.
+417. 2026-11-30 — Alex Nguyen — Uploaded the L5 pieces MainPath, PedestalBud and TerraceDeck under the owner's login, recorded Model and MeshId ids in plaza_pieces.json (IP review signed by rules-auditor) and set their ids in PlazaPieceAssets.luau.
 
 ## What's next
 **Studio check of the A3 arena with the real meshes and textures in the World 2 window: import turn, scale, flat sheets, tiling, the winged-sun banner emblem and the mound centre figure.**

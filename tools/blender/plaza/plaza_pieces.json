@@ -55,6 +55,18 @@
   "Reviewed": "2026-11-25 rules-auditor",
   "Tris": 2700
  },
+ "MainPath": {
+  "Asset": "136082168151991",
+  "Hash": "e7c6fa71a757e1a2",
+  "Kind": "Mesh",
+  "Lane": "B",
+  "MeshId": {
+   "Body": "91036904322256"
+  },
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 156,
+  "Uploaded": "2026-11-30"
+ },
  "MarketStall": {
   "Asset": "129542940134303",
   "Hash": "a7050ed71d413496",
@@ -70,6 +82,19 @@
   "Lane": "B",
   "Reviewed": "2026-11-25 rules-auditor",
   "Tris": 3865
+ },
+ "PedestalBud": {
+  "Asset": "89337225304922",
+  "Hash": "faf5daf26364e251",
+  "Kind": "Mesh",
+  "Lane": "B",
+  "MeshId": {
+   "Body": "103453806749175",
+   "Glow_lampw": "138950237206357"
+  },
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 260,
+  "Uploaded": "2026-11-30"
  },
  "SHOPStall": {
   "Asset": "98958521572101",
@@ -94,6 +119,20 @@
   "Lane": "B",
   "Reviewed": "2026-11-25 rules-auditor",
   "Tris": 1996
+ },
+ "TerraceDeck": {
+  "Asset": "93150299863440",
+  "Hash": "a27222dd12c50aad",
+  "Kind": "Mesh",
+  "Lane": "B",
+  "MeshId": {
+   "Body": "93995370819377",
+   "Glow_lamp": "98446028182887",
+   "Glow_neonb": "101441956157126"
+  },
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 732,
+  "Uploaded": "2026-11-30"
  },
  "WorldGateLocked": {
   "Asset": "91447572769944",
