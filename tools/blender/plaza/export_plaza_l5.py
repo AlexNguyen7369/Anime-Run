@@ -9,6 +9,9 @@ Set "l5" (build/plaza/pieces/l5.json, <key>.glb; upload_pieces.py reads them, no
   MainPath     the path with its stones starting at 56 studs (was 27): build_plaza.path() cut at the stair foot; changed
 Moved, same mesh (placement only): the World Portal (WorldGateLocked / WorldGateOpen) to plaza (-40, 110). The filled plinth
 of slot 1 is today's LegendPedestal at slot 1's place; it stays hidden (PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE).
+Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4; build_plaza.HUB_*): the World Portal moves on to plaza (-71.4, 18.6),
+SHOPStall and IndexBoard to their H1 spots (same meshes, "Moved"); POTIONSStall and SkyLoop are removed ("Removed": the
+writers leave them out of the tables, their ids stay in the ledgers).
 
 Also writes tools/blender/plaza/plaza_l5_layout.json (placements as plaza Pos / Face, hub-local position and CFrame; the
 slots; collision stand-in boxes for SpawnArea) and build/plaza/l5/piece_rows.luau (the rows upload_pieces.py would generate).
@@ -49,6 +52,7 @@ STEP_LIFT = 0.05  # the last step's top is the floor's top (y 1.0) in the draft:
 SPEC_SLOTS = ((-23.7, 0.9), (-31.1, 7.7), (-38.4, 14.5), (-45.7, 21.3))
 SPEC_SLOTS_HUB = ((94.3, -79.1), (86.9, -72.3), (79.6, -65.5), (72.3, -58.7))
 SPEC_PORTAL, SPEC_PORTAL_HUB = (-40.0, 110.0), (78.0, 30.0)
+SPEC_H1_PORTAL_HUB = (46.6, -61.4)  # WORLD_REDESIGN_SPEC 4.4: SpawnArea.WORLD_GATE_POS
 
 
 def deck():
@@ -120,15 +124,19 @@ def layout(pieces):
 		r["Pass"] = "Saitamo (hidden: PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE false, so the bud shows)" if i == 0 else None
 		slots.append(r)
 	assert tuple(L5["world"]) == SPEC_PORTAL and (L5["world"][0] + HUB[0], L5["world"][1] + HUB[1]) == SPEC_PORTAL_HUB
-	wx, wz = L5["world"]
+	assert (round(bp.HUB_PORTAL[0] + HUB[0], 1), round(bp.HUB_PORTAL[1] + HUB[1], 1)) == SPEC_H1_PORTAL_HUB
+	wx, wz = bp.HUB_PORTAL
+	lx, lz = L5["world"]
 	placed = [
 		row("TerraceDeck", (0, 0, 0), AX),
 		row("MainPath", (0, bp.TOP + 0.08, 0), (0, 1)),
 	] + slots
 	moved = [
-		row("WorldGateLocked", (wx, bp.TOP, wz), bp.to_spawn(wx, wz), Was=[76.0, bp.TOP, -96.0], WasHubLocal=[194.0, bp.TOP, -176.0]),
-		row("WorldGateOpen", (wx, bp.TOP, wz), bp.to_spawn(wx, wz), Was=[76.0, bp.TOP, -96.0], WasHubLocal=[194.0, bp.TOP, -176.0]),
+		row("WorldGateLocked", (wx, bp.TOP, wz), bp.to_spawn(wx, wz), Was=[lx, bp.TOP, lz], WasHubLocal=[lx + HUB[0], bp.TOP, lz + HUB[1]]),
+		row("WorldGateOpen", (wx, bp.TOP, wz), bp.to_spawn(wx, wz), Was=[lx, bp.TOP, lz], WasHubLocal=[lx + HUB[0], bp.TOP, lz + HUB[1]]),
 		row("LegendPedestal", slots[0]["Pos"], ds.ped_face(L5, *L5["ped"][0][:2]), Was=[-16.5, 2.6, 4.4], Note="slot 1 once EXCLUSIVE_PEDESTAL_LIVE is on: it takes the bud's place"),
+		row("SHOPStall", (bp.HUB_SHOP[0], bp.TOP, bp.HUB_SHOP[1]), bp.HUB_SHOP_FACE, Was=[bp.SHOP[0], bp.TOP, bp.SHOP[1]]),
+		row("IndexBoard", (bp.HUB_INDEX[0], bp.TOP, bp.HUB_INDEX[1]), bp.HUB_INDEX_FACE, Was=[bp.INDEX[0], bp.TOP, bp.INDEX[1]]),
 	]
 	rise, run = (h - bp.TOP) / P["steps"], P["stair"] / P["steps"]
 	collision = [box("Deck", (P["half"] * 2, h, ln), P["t0"] + ln / 2, 0, h / 2)]
@@ -150,6 +158,7 @@ def layout(pieces):
 		"Pieces": {k: {"Set": SET, "Hash": a["Hash"], "Tris": sum(p["Tris"] for p in a["Parts"].values()), "Parts": sorted(a["Parts"])} for k, a in pieces.items()},
 		"Placed": placed,
 		"Moved": moved,
+		"Removed": list(bp.HUB_REMOVED),
 		"Deck": {"Along": [P["t0"], P["t1"]], "Width": P["half"] * 2, "Top": h, "Steps": P["steps"], "StairFoot": PATH_START, "PathStonesFrom": PATH_START, "Axis": [round(AX[0], 5), round(AX[1], 5)], "BastionSize": 8.4, "BastionBeside": -15.5},
 		"Collision": collision,
 	}

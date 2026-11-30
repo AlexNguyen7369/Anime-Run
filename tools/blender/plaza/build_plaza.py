@@ -68,6 +68,17 @@ INDEX = (76.7, -34.2)  # the fuller layout (WORLD_REDESIGN_SPEC 4.2, owner 2026-
 INDEX_FACE = to_spawn(*INDEX)
 BEST_ROLL = ring_spot(5)[0]  # (83.9, 3.1); built from Parts in SpawnArea, no mesh
 SIDEKICK_ALTAR, ALTAR_FACE = ring_spot(6)  # (57.2, 61.6); built from Parts in SpawnArea, no mesh
+# Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1", WORLD_REDESIGN_SPEC 4.4; spots proposed): the Shop and
+# the Index close in beside the Market on the ring of 84, every front facing the spawn; the World Portal stands on the right;
+# the Potions stall and the sky loop are removed. SHOP, POTIONS and INDEX above stay the approved drafts' spots (draft_markets
+# builds the stall meshes there, so their hashes and ids hold); the plaza build stands them here, and the writers move the
+# exported pieces here (export_plaza_l5.py -> plaza_l5_layout.json "Moved" and "Removed").
+HUB_SHOP = (-27.18, -79.481)
+HUB_SHOP_FACE = to_spawn(*HUB_SHOP)  # (0.3236, 0.9462)
+HUB_INDEX = (35.661, -76.055)
+HUB_INDEX_FACE = to_spawn(*HUB_INDEX)  # (-0.4245, 0.9054)
+HUB_PORTAL = (-71.4, 18.6)  # SpawnArea.WORLD_GATE_POS hub-local (46.6, -61.4); front faces the spawn (0.9677, -0.2521)
+HUB_REMOVED = ("POTIONSStall", "SkyLoop")
 SENSEI = _on_path(98, -12)  # (-80.0, 57.9), beside the gate, facing the path
 SENSEI_FACE = PERP
 # The terrace under the spawn: (radius, top) per step, bottom up. The spawn disc sits on the top step, the Saitamo pedestal
@@ -459,7 +470,7 @@ def stall(x, z, face, title, cloth, goods):
 
 
 def index_board():
-	m = M("IndexBoard", place(INDEX[0], INDEX[1], TOP, INDEX_FACE))
+	m = M("IndexBoard", place(HUB_INDEX[0], HUB_INDEX[1], TOP, HUB_INDEX_FACE))
 	for sx in (-1, 1):
 		m.cyl(0.8, 13, (sx * 12, 0, 0), "dark", n=6)
 		m.box((2, 2, 0.8), (sx * 12, 0, 0.4), "stone")
@@ -823,11 +834,9 @@ def build(scene):
 			x, z = along(t, s * 8.6)
 			add(stone_lantern(x, z, f"Lantern_{i}_{s}"))
 	add(sakura(GREAT_SAKURA[0], GREAT_SAKURA[1], 20, 44, "GreatSakura"))
-	add(stall(SHOP[0], SHOP[1], SHOP_FACE, "SHOP", "blue", "crates"))
-	add(stall(POTIONS[0], POTIONS[1], POTIONS_FACE, "POTIONS", "purple", "bottles"))
+	add(stall(HUB_SHOP[0], HUB_SHOP[1], HUB_SHOP_FACE, "SHOP", "blue", "crates"))
 	add(market_stall())
 	add(index_board())
-	add(sky_loop())
 	cid, x, z, glow = EXCLUSIVE
 	add(pedestal(x, z, PEDESTAL[2], glow, EXCLUSIVE_FACE))
 	put_char(world, cid, x, PEDESTAL[2] + 2.6, z, EXCLUSIVE_FACE, LEGEND_H, "Exclusive_" + cid)
@@ -842,10 +851,10 @@ def build(scene):
 	# Sensei stand-in
 	put_char(ctx, "leaf_copycat", SENSEI[0], TOP + 0.6, SENSEI[1], SENSEI_FACE, 5.8, "Ctx_Sensei")
 	# Signs
-	for txt, (x, z), face, w in (("SHOP", SHOP, SHOP_FACE, 1.6), ("POTIONS", POTIONS, POTIONS_FACE, 1.25)):
+	for txt, (x, z), face, w in (("SHOP", HUB_SHOP, HUB_SHOP_FACE, 1.6),):
 		mx = place(x, z, TOP, face) @ Matrix.Translation((0, -5.85, 11.2))
 		add_text(world, txt, mx, w, "paper", "Sign_" + txt)
-	mx = place(INDEX[0], INDEX[1], TOP, INDEX_FACE) @ Matrix.Translation((0, -0.45, 10.6))
+	mx = place(HUB_INDEX[0], HUB_INDEX[1], TOP, HUB_INDEX_FACE) @ Matrix.Translation((0, -0.45, 10.6))
 	add_text(world, "RUNNER INDEX", mx, 0.85, "verm2", "Sign_Index")
 	# Wayfinding: the bold signs on the two landmarks
 	mx = place(PAD[0], PAD[1], TOP, (-AXIS[0], -AXIS[1])) @ Matrix.Translation((0, -0.45, 21.6))
@@ -960,7 +969,7 @@ def export_all():
 		placed.append({"Key": key, "Pos": [p.x, p.z, -p.y], "Face": [front.x, -front.y]})
 	cid, x, z, _ = EXCLUSIVE
 	exclusive = {"Id": cid, "Pos": [x, PEDESTAL[2] + 2.6, z], "Face": list(EXCLUSIVE_FACE)}
-	layout = {"Assets": assets, "Placed": placed, "Exclusive": exclusive, "Signs": SIGNS, "LoopRadius": 62, "LoopHeight": LOOP_H, "Landmarks": {"RaceStart": [PAD[0], 60, PAD[1]], "Market": [MARKET_STALL[0], 50, MARKET_STALL[1]]}, "SenseiLocal": [SENSEI[0] + 118, SENSEI[1] - 80]}
+	layout = {"Assets": assets, "Placed": placed, "Exclusive": exclusive, "Signs": SIGNS, "Landmarks": {"RaceStart": [PAD[0], 60, PAD[1]], "Market": [MARKET_STALL[0], 50, MARKET_STALL[1]]}, "SenseiLocal": [SENSEI[0] + 118, SENSEI[1] - 80]}
 	with open(os.path.join(ROOT, "build", "plaza", "layout.json"), "w") as f:
 		json.dump(layout, f, indent=1)
 	print("EXPORT", len(assets), "assets", sum(p["Tris"] for a in assets.values() for p in a["Parts"].values()), "unique tris")
@@ -992,7 +1001,7 @@ def main():
 		"05_exclusive": ((-6, SPAWN_TOP + 6, -8), (PEDESTAL[0], PEDESTAL[2] + 6, PEDESTAL[1])),
 		"06_terrace": ((along(-44, 10)[0], TOP + 6, along(-44, 10)[1]), (0, SPAWN_TOP + 3, 0)),
 		"07_ring_market": ((0, SPAWN_TOP + 7, 0), (MARKET_STALL[0], TOP + 8, MARKET_STALL[1])),
-		"08_ring_shop": ((0, SPAWN_TOP + 7, 0), (SHOP[0], TOP + 8, SHOP[1])),
+		"08_ring_shop": ((0, SPAWN_TOP + 7, 0), (HUB_SHOP[0], TOP + 8, HUB_SHOP[1])),
 		"09_top": ((0, 240, 0), (0, 0, 0.01)),
 		"10_ring_altar": ((0, SPAWN_TOP + 7, 0), (SIDEKICK_ALTAR[0], TOP + 8, SIDEKICK_ALTAR[1])),
 		"11_market": ((MARKET_STALL[0] + 30 * MARKET_FACE[0], TOP + 6, MARKET_STALL[1] + 30 * MARKET_FACE[1]), (MARKET_STALL[0], TOP + 8, MARKET_STALL[1])),
