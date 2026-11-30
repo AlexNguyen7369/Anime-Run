@@ -77,8 +77,10 @@ local pass, fail = 0, 0
 Checks.Run({
 	PortalMotion = try("PortalMotion"),
 	Sheets = try("PortalMotionSheets"),
+	Keys = try("PortalPieceKeys"),
 	Fixture = fixture,
 	Json = json,
+	TextureLedger = serde.decode("json", fs.readFile(ROOT .. "/tools/blender/portals/portal_textures.json")),
 }, function(name, value, limit, ok)
 	if ok then
 		pass += 1

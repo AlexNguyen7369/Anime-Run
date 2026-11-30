@@ -10,7 +10,8 @@
 --     moving piece, named as its sheet's piece; the emitters are ParticleEmitters named as the sheet's emitters, anywhere
 --     under it. The Boss Gate's door leaves are separate BaseParts named LeafL and LeafR (the open mesh in parts, owner
 --     2026-11-29), under the gate (SpawnArea.BossGate) or its landmark Model.
---   Checks: the folder and the landmark Models; every used piece there (PortalMotion.LANDMARKS, as the budget counts them;
+--   Checks: the folder and the landmark Models; every portal ParticleEmitter's Texture is its uploaded id (docs/PORTAL_EXPORT.md
+--   "Emitter textures"); every used piece there (PortalMotion.LANDMARKS, as the budget counts them;
 --   the Boss Gate's once it is open: its thorns and stones do not exist while it is closed);
 --   at most 81 pieces and 16 emitters on screen; the pieces move; REDUCED EFFECTS (ReduceEffects, set here) turns every
 --   ParticleEmitter and Beam under the folder off while the pieces keep moving, and turning it off again restores them;
@@ -117,8 +118,8 @@ function Module.Build(h)
 			local ok, mod = pcall(require, m)
 			return ok and mod or nil
 		end
-		local PM, Sheets = try("PortalMotion"), try("PortalMotionSheets")
-		Checks.Run({ PortalMotion = PM, Sheets = Sheets }, check)
+		local PM, Sheets, Keys = try("PortalMotion"), try("PortalMotionSheets"), try("PortalPieceKeys")
+		Checks.Run({ PortalMotion = PM, Sheets = Sheets, Keys = Keys }, check)
 
 		-- Race Start: the old scanning ring is gone (design doc 4.48, replacing 4.24's cyber-accent ring)
 		local scan = {}
@@ -181,6 +182,31 @@ function Module.Build(h)
 		)
 		check("scene_moving_pieces", #all, Checks.MAX_PIECES, #all > 0 and #all <= Checks.MAX_PIECES)
 		check("scene_emitters", #allEmitters, Checks.MAX_EMITTERS, #allEmitters <= Checks.MAX_EMITTERS)
+		-- every portal emitter shows its uploaded texture (docs/PORTAL_EXPORT.md "Emitter textures", uploaded 2026-11-30)
+		local untextured = {}
+		for land, m in models do
+			local row = PM.LANDMARKS[land]
+			for _, e in emitters(m) do
+				if e:IsA("ParticleEmitter") then
+					local wantTex = Keys
+						and type(PM.EmitterTexture) == "function"
+						and (
+							PM.EmitterTexture(Keys, row.Sheet, e.Name)
+							or row.Closed
+								and PM.EmitterTexture(Keys, row.Closed, e.Name)
+						)
+					if not wantTex or e.Texture ~= wantTex then
+						table.insert(untextured, ("%s/%s %q"):format(land, e.Name, e.Texture))
+					end
+				end
+			end
+		end
+		check(
+			"scene_emitter_textures",
+			#untextured == 0 and "none" or table.concat(untextured, "; ", 1, math.min(#untextured, 6)),
+			"none",
+			#untextured == 0
+		)
 		local race = models.RaceStart
 		local rings = {}
 		for _, prefix in { "Outer", "Middle", "Inner" } do
