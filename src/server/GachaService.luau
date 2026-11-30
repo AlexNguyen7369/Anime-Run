@@ -511,7 +511,8 @@ function GachaService.SellSpares(player, id, count)
 	if type(count) ~= "number" or count ~= math.floor(count) or count < 1 or count > copies then
 		return false, "Invalid amount"
 	end
-	if require(script.Parent.MoneyService).Award(player, count * price) == nil then
+	-- exact: past 2^53 a small sale can round to $0; it is refused and the copies stay (rules audit ECON-08)
+	if require(script.Parent.MoneyService).Award(player, count * price, true) == nil then
 		return false, "Try again"
 	end
 	entry:SetAttribute("Copies", copies - count)
@@ -560,7 +561,7 @@ function GachaService.SellSparesMany(player, ids)
 	if sold == 0 then
 		return false, "No spares to sell"
 	end
-	if require(script.Parent.MoneyService).Award(player, total) == nil then
+	if require(script.Parent.MoneyService).Award(player, total, true) == nil then -- exact, as SellSpares
 		return false, "Try again"
 	end
 	for _, entry in rows do

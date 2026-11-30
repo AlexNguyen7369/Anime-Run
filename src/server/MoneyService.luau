@@ -1,7 +1,7 @@
 --!nonstrict
 -- Pays money into the player's stats. The server decides every number: a winnings pad (tag "WinPad")
--- carries a Cash attribute set by TrackBuilder, and touching it with your runner adds that to
--- leaderstats.Money. Nothing the client sends is ever used as an amount.
+-- carries a Cash attribute set by TrackBuilder, and the race pays it (Server/RaceService) as the runner passes it on a
+-- win; a touch pays nothing (MoneyService.PadTouched). Nothing the client sends is ever used as an amount.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -39,8 +39,16 @@ local function frozen(player)
 	return player:GetAttribute("Travelling") == true
 end
 
+-- True if `balance + delta` is exactly representable (a double past 2^53 steps by 2 or more, so a small change can round
+-- away or round to a different amount; rules audit CORE-08 / ECON-08 / SIDE-04).
+function MoneyService.Exact(balance, delta)
+	return (balance + delta) - balance == delta
+end
+
 -- Returns the new balance, or nil if the amount is not a sane number of at least $1 (or the player is travelling).
-function MoneyService.Award(player, amount)
+-- `exact`: refuse (nil, nothing paid) unless the balance moves by exactly the amount and stays under the cap. For a sale,
+-- where something is taken in return: a sale is refused rather than take the copy for a rounded or lost payment (ECON-08).
+function MoneyService.Award(player, amount, exact)
 	if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount > MAX_AWARD then
 		return nil
 	end
@@ -49,6 +57,9 @@ function MoneyService.Award(player, amount)
 		return nil
 	end
 	local money = MoneyService.Setup(player)
+	if exact and (money.Value + amount > MAX_MONEY or not MoneyService.Exact(money.Value, amount)) then
+		return nil
+	end
 	money.Value = math.min(money.Value + amount, MAX_MONEY)
 	-- Lifetime Money earned (leaderboard, docs/SAVE_SPEC.md): every award counts, spending never lowers it.
 	player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + amount, MAX_MONEY))
@@ -65,10 +76,14 @@ function MoneyService.AddGems(player, amount)
 	return gems
 end
 
--- Takes Gems (design doc 4.36). Returns the new balance, or nil (nothing taken) if the amount is not positive or too much.
+-- Takes Gems (design doc 4.36). Returns the new balance, or nil (nothing taken) if the amount is not positive or too much,
+-- or if the balance can not drop by exactly the amount (past 2^53 a spend could round to 0: free summons, SIDE-04).
 function MoneyService.SpendGems(player, amount)
 	local gems = player:GetAttribute("Gems") or 0
 	if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount < 1 or amount > gems then
+		return nil
+	end
+	if not MoneyService.Exact(gems, -math.floor(amount)) then
 		return nil
 	end
 	gems -= math.floor(amount)
@@ -127,6 +142,13 @@ function MoneyService.PlayerFromPart(part)
 	return Players:GetPlayerByUserId(owner)
 end
 
+-- The WinPad touch handler's body (rules audit ECON-11). A touch is never a win: a track is paid once, at its finish, by
+-- Server/RaceService (NPC runs: MoneyService.Quote on a won race; other runs: MoneyService.Collect as the rail passes
+-- the pad), and a lost race or a stop pays nothing (design doc 3). So a touch pays nothing. Returns the amount paid (0).
+function MoneyService.PadTouched(_player, _pad)
+	return 0
+end
+
 function MoneyService.Start()
 	Players.PlayerAdded:Connect(MoneyService.Setup)
 	for _, player in Players:GetPlayers() do
@@ -137,7 +159,7 @@ function MoneyService.Start()
 		pad.Touched:Connect(function(hit)
 			local player = MoneyService.PlayerFromPart(hit)
 			if player then
-				MoneyService.Collect(player, pad)
+				MoneyService.PadTouched(player, pad)
 			end
 		end)
 	end

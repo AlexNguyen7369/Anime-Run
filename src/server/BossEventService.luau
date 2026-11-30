@@ -856,7 +856,12 @@ function BossEventService.Join(player)
 	publishTeam(player, member.Team or auto) -- before BossEvent, so the minibar never reads a stale team
 	player:SetAttribute("BossEvent", true)
 	current.MaxHp += Cfg.HpPerPlayer
-	current.Hp += Cfg.HpPerPlayer
+	-- A rejoin gives back only the current HP this player's leave took (the leave's floor of 1 may have taken less than
+	-- 7,500), so a leave and rejoin never heals the boss (rules audit BOSS-01; docs/BOSS_EVENT_SPEC.md 1:00-3:00).
+	local key = userIdOf(player) or player
+	local returned = current.LeftHp[key]
+	current.LeftHp[key] = nil
+	current.Hp = math.min(current.Hp + (returned or Cfg.HpPerPlayer), current.MaxHp)
 	publish()
 	if not safely(BossEventService.Hooks.Arrive, player, lane) then
 		BossEventService.Leave(player, "Left")
@@ -1014,7 +1019,16 @@ function BossEventService.Leave(player, reason)
 	if event.Stage == 1 and now() - event.StartAt < Cfg.JoinSeconds then
 		event.MaxHp -= Cfg.HpPerPlayer
 		-- An emptied arena has MaxHp 0, so Hp is 0 too: the next joiner starts from exactly one player's HP.
+		local before = event.Hp
 		event.Hp = math.min(math.max(event.Hp - Cfg.HpPerPlayer, 1), event.MaxHp)
+		-- What this leave took off current HP, given back (no more) if the same player rejoins (BOSS-01). An emptied
+		-- arena's rejoiner starts from one player's HP, as any first joiner.
+		local key = userIdOf(player) or player
+		if event.MaxHp > 0 then
+			event.LeftHp[key] = before - event.Hp
+		else
+			event.LeftHp = {}
+		end
 	end
 	publish()
 	release(player, member, reason ~= "Death")
@@ -1035,6 +1049,7 @@ local function begin(source, at, bossId)
 		Hp = 0,
 		MaxHp = 0,
 		Members = {},
+		LeftHp = {}, -- userId -> current HP the player's leave took (BossEventService.Leave), returned on a rejoin
 	}
 	local arena = arenaNow()
 	for lane = 1, arena.Lanes do

@@ -46,6 +46,26 @@ local function count(n)
 	return math.floor(n)
 end
 
+-- One draw that is true with probability `p` (0-1), exactly, even when `p` is finer than one NextNumber's step
+-- (rules audit CORE-07: Chance up to 9e18, 1 / 9e18 is about 2^-63). A chance of at least STEP is one draw, as before.
+-- A finer one is drawn in stages: the first draw must land under STEP (probability STEP), then the rest of the chance
+-- (p / STEP) is drawn the same way, so the product is p. STEP is coarse enough that a draw of any granularity down to
+-- 2^-20 lands under it with exactly that probability; 1 / 9e18 takes at most 4 draws, the extra ones only after a hit.
+GachaConfig.DRAW_STEP = 2 ^ -20
+function GachaConfig.Hits(rng, p)
+	if p >= 1 then
+		return rng:NextNumber() < 1 -- one draw, as every check always made
+	end
+	local step = GachaConfig.DRAW_STEP
+	while p < step and p > 0 do
+		if rng:NextNumber() >= step then
+			return false
+		end
+		p /= step
+	end
+	return rng:NextNumber() < p
+end
+
 -- One roll: checks characters rarest first, each hits with min(1, luck / N), the first hit wins, else the catch-all.
 -- `world` (default: this place's) picks the roll pool (design doc 4.47).
 function GachaConfig.Roll(rng, luck, world)
@@ -55,7 +75,7 @@ function GachaConfig.Roll(rng, luck, world)
 	local rollable = CharacterCatalog.Rollable(world)
 	for i, spec in rollable do
 		-- The last one is the catch-all (Chance = 1): it takes every roll the others miss, no draw needed.
-		if i == #rollable or rng:NextNumber() < math.min(1, luck / spec.Chance) then
+		if i == #rollable or GachaConfig.Hits(rng, math.min(1, luck / spec.Chance)) then
 			return spec.Id
 		end
 	end
