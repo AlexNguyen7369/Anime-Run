@@ -1,6 +1,6 @@
 --!nonstrict
 -- Writes the world's terrain from Shared/TerrainShape at every server start (docs/BIOME_ENVIRONMENT_SPEC.md 3.1).
--- Deterministic, in CHUNK x CHUNK chunks with one task.wait() each, the plaza and Track 1 first, then outward. A chunk
+-- Deterministic, in CHUNK x CHUNK chunks with at least one task.wait() each, the plaza and Track 1 first, then outward. A chunk
 -- wholly past the skirt of every road (and clear of every shaped feature) is not written (audit PERF-03); a chunk that
 -- runs past SLICE yields between its column rows too (attributes TerrainMaxStep, TerrainBuildSeconds).
 -- Publishes ReplicatedStorage TerrainProgress (0-1) and TerrainReady = true. On success the safety baseplate drops
