@@ -619,7 +619,14 @@ if process.env.WORLD == "2" then
 						hpass += 1
 					else
 						hfail += 1
-						print(string.format("W2 FX HAZE BAND FAIL track %d %s: no %s in band", e.Number, biomeOf[e.Number], row.Prop))
+						print(
+							string.format(
+								"W2 FX HAZE BAND FAIL track %d %s: no %s in band",
+								e.Number,
+								biomeOf[e.Number],
+								row.Prop
+							)
+						)
 					end
 					if process.env.FXDIAG then
 						local s = {}
@@ -627,7 +634,15 @@ if process.env.WORLD == "2" then
 							table.insert(s, k .. "=" .. (inBand[k] or 0) .. "/" .. v)
 						end
 						table.sort(s)
-						print(string.format("FXDIAG track %d %s row %s: %s", e.Number, biomeOf[e.Number], row.Prop, table.concat(s, " ")))
+						print(
+							string.format(
+								"FXDIAG track %d %s row %s: %s",
+								e.Number,
+								biomeOf[e.Number],
+								row.Prop,
+								table.concat(s, " ")
+							)
+						)
 					end
 				end
 			end
@@ -1260,10 +1275,22 @@ local function perfStructure()
 		g.check("lights_in_radius", far <= 128, string.format("%d (track %s)", far, tostring(farAt)), 128)
 		g.done()
 	end
-	-- TERRAIN (PERF-03): TerrainBuilder.Build writes every 256-stud chunk (BIOME_ENVIRONMENT_SPEC.md:141) of the box.
-	-- Proposed: no chunk whose centre is farther than SKIRT + 40 + POLY_STEP + 181 (skirt, road half-width and clearance,
-	-- polyline step, chunk half-diagonal) from every ZonePolyline point; terrain reaches SKIRT past the outermost road
-	-- (TerrainShape.SKIRT), so such a chunk holds only floor nobody sees
+	-- TERRAIN (PERF-03). Budget (design doc 7 "Performance budgets", owner 2026-11-30; BIOME_ENVIRONMENT_SPEC 3, Budget):
+	-- no chunks past the skirt. Measured on the chunks TerrainBuilder.Build actually writes, through this contract in
+	-- src/server/TerrainBuilder.luau:
+	--   TerrainBuilder.Chunks() -> { { X: number, Z: number, Size: number } }
+	--   Called after TerrainShape.Prepare, no arguments (it reads TerrainShape's prepared state). Every chunk Build will
+	--   write, in write order: X, Z the chunk's min corner in studs, Size its side in studs. Extra fields are allowed.
+	--   Build writes exactly these: one WriteVoxels per entry over [X, X + Size] x [Z, Z + Size] (any Y), and no other
+	--   WriteVoxels.
+	-- Checks (limits fixed):
+	--   terrain_chunks_api: Chunks exists and returns that shape (red until it exists).
+	--   terrain_build_writes_chunks: Build, run here on a recording Terrain with a flat stand-in Column and Voxel (the
+	--     real Box, Zone and the rest), writes exactly the Chunks() set: none missing, none extra, none twice.
+	--   terrain_chunks_beyond_skirt: chunks of Chunks() (real TerrainShape) whose centre is farther than
+	--     SKIRT + 40 + POLY_STEP + 181 (skirt, road half-width and clearance, polyline step, half-diagonal of a 256-stud
+	--     chunk) from every ZonePolyline point = 0; terrain reaches SKIRT past the outermost road (TerrainShape.SKIRT),
+	--     so such a chunk holds only floor nobody sees.
 	do
 		local g = perfGroup("TERRAIN")
 		local pts = {}
@@ -1272,23 +1299,195 @@ local function perfStructure()
 				table.insert(pts, { tonumber(x), tonumber(z) })
 			end
 		end
-		local box, size = TS.Box(), 256
 		local reach = TS.SKIRT + 40 + TS.POLY_STEP + 181
-		local chunks, far = 0, 0
-		for cx = math.floor(box.Min.X / size) * size, box.Max.X, size do
-			for cz = math.floor(box.Min.Y / size) * size, box.Max.Y, size do
-				chunks += 1
-				local mx, mz = cx + size / 2, cz + size / 2
-				local best = math.huge
-				for _, p in pts do
-					local dx, dz = p[1] - mx, p[2] - mz
-					best = math.min(best, dx * dx + dz * dz)
+		local function beyond(cx, cz)
+			local best = math.huge
+			for _, p in pts do
+				local dx, dz = p[1] - cx, p[2] - cz
+				best = math.min(best, dx * dx + dz * dz)
+			end
+			return math.sqrt(best) > reach
+		end
+		-- The real server module, on stand-ins for ReplicatedStorage, Workspace.Terrain and task. `shape` is the
+		-- TerrainShape it requires: the harness's prepared one, or a proxy over it.
+		local tbSource = fs.readFile(ROOT .. "/src/server/TerrainBuilder.luau")
+		local function loadBuilder(shape, terrain, log)
+			local attrs = {}
+			local shared = setmetatable({}, {
+				__index = function(_, k)
+					return k == "TerrainShape" and shape or Shared[k]
+				end,
+			})
+			local rs = {
+				WaitForChild = function(_, k)
+					return k == "Shared" and shared or nil
+				end,
+				GetAttribute = function(_, k)
+					return attrs[k]
+				end,
+				SetAttribute = function(_, k, v)
+					attrs[k] = v
+				end,
+			}
+			rs.FindFirstChild = rs.WaitForChild
+			rs.Shared = shared
+			local ws = { Terrain = terrain }
+			local stub = setmetatable({}, {
+				__index = function()
+					return function() end
+				end,
+			})
+			local env = setmetatable({
+				game = {
+					GetService = function(_, s)
+						return s == "ReplicatedStorage" and rs or s == "Workspace" and ws or stub
+					end,
+				},
+				workspace = ws,
+				require = function(m)
+					if m == shape then
+						return shape
+					end
+					return req(m)
+				end,
+				Enum = R.Enum,
+				Vector3 = R.Vector3,
+				CFrame = R.CFrame,
+				Color3 = setmetatable({
+					fromHex = function()
+						return R.Color3.new()
+					end,
+				}, { __index = R.Color3 }),
+				Region3 = {
+					new = function(a, b)
+						return { Min = a, Max = b }
+					end,
+				},
+				task = {
+					wait = function() end,
+					spawn = function(f, ...)
+						f(...)
+					end,
+					defer = function() end,
+				},
+				warn = function(...)
+					table.insert(log, table.concat({ ... }, " "))
+				end,
+				print = function(...)
+					table.insert(log, table.concat({ ... }, " "))
+				end,
+			}, { __index = getfenv() })
+			return luau.load(tbSource, { environment = env, debugName = "TerrainBuilder" })()
+		end
+		local function keyOf(x, z, size)
+			return string.format("%d,%d,%d", math.round(x), math.round(z), math.round(size))
+		end
+		-- the planned chunks, on the real TerrainShape
+		local log = {}
+		local okLoad, TB = pcall(loadBuilder, TS, {}, log)
+		local planned, problem = nil, nil
+		if not okLoad then
+			problem = "load: " .. tostring(TB)
+		elseif type(TB.Chunks) ~= "function" then
+			problem = "missing TerrainBuilder.Chunks"
+		else
+			local ok, list = pcall(TB.Chunks)
+			if not ok or type(list) ~= "table" then
+				problem = "Chunks() failed: " .. tostring(list)
+			else
+				for i, c in list do
+					if
+						type(c) ~= "table"
+						or type(c.X) ~= "number"
+						or type(c.Z) ~= "number"
+						or type(c.Size) ~= "number"
+						or c.Size <= 0
+					then
+						problem = string.format("entry %d is not { X, Z, Size }", i)
+						break
+					end
 				end
-				far += math.sqrt(best) > reach and 1 or 0
+				planned = not problem and list or nil
 			end
 		end
-		print(string.format("PERF TERRAIN chunks %d, beyond the skirt of every road %d", chunks, far))
-		g.check("terrain_chunks_beyond_skirt", far == 0, far, 0)
+		-- what Build writes: a recording Terrain, flat Column / Voxel (each chunk is cheap), the rest real
+		local written, writtenFar, buildOk = {}, 0, nil
+		if okLoad then
+			local terrain = setmetatable({
+				WriteVoxels = function(_, region)
+					table.insert(written, region)
+				end,
+			}, {
+				__index = function()
+					return function() end
+				end,
+			})
+			local flat = setmetatable({
+				Column = function()
+					return 0, nil, R.Enum.Material.Grass, nil, nil, nil, nil
+				end,
+				Voxel = function()
+					return "Air", 0
+				end,
+			}, { __index = TS })
+			local okB, B = pcall(loadBuilder, flat, terrain, log)
+			local okRun, ret = false, nil
+			if okB then
+				okRun, ret = pcall(B.Build, {}, nil)
+			end
+			buildOk = okB and okRun and ret ~= false
+			if not buildOk then
+				print(
+					"PERF TERRAIN Build did not run here: "
+						.. tostring(okB and ret or B)
+						.. " "
+						.. table.concat(log, " | ")
+				)
+			end
+			for _, r in written do
+				local size = r.Max.X - r.Min.X
+				writtenFar += beyond(r.Min.X + size / 2, r.Min.Z + size / 2) and 1 or 0
+			end
+		end
+		local plannedFar = 0
+		for _, c in planned or {} do
+			plannedFar += beyond(c.X + c.Size / 2, c.Z + c.Size / 2) and 1 or 0
+		end
+		print(
+			string.format(
+				"PERF TERRAIN chunks planned %s, beyond the skirt of every road %s; Build writes %d, beyond %d",
+				planned and tostring(#planned) or "?",
+				planned and tostring(plannedFar) or "?",
+				#written,
+				writtenFar
+			)
+		)
+		g.check("terrain_chunks_api", planned ~= nil, problem or "ok", "TerrainBuilder.Chunks() -> { {X, Z, Size} }")
+		if planned then
+			local want, missing, extra = {}, 0, 0
+			for _, c in planned do
+				local k = keyOf(c.X, c.Z, c.Size)
+				want[k] = (want[k] or 0) + 1
+			end
+			for _, r in written do
+				local k = keyOf(r.Min.X, r.Min.Z, r.Max.X - r.Min.X)
+				if (want[k] or 0) > 0 then
+					want[k] -= 1
+				else
+					extra += 1
+				end
+			end
+			for _, n in want do
+				missing += n
+			end
+			g.check(
+				"terrain_build_writes_chunks",
+				buildOk and missing == 0 and extra == 0,
+				string.format("ran=%s missing=%d extra=%d", tostring(buildOk), missing, extra),
+				"ran=true missing=0 extra=0"
+			)
+			g.check("terrain_chunks_beyond_skirt", plannedFar == 0, plannedFar, 0)
+		end
 		g.done()
 	end
 	-- EDGE LAYERS (PERF-07): World 2's band is EdgeHaze.Layers() nested full-height layers; REDUCED EFFECTS (design doc

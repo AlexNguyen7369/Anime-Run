@@ -14,6 +14,7 @@ return {
 	-- docs/OWNER_QUESTIONS.md "World 2 test coverage gaps".
 	World1Only = {
 		environment = "names World 1's ten biomes; World 2's are checked offline only (tools/lune/biome_harness.luau, WORLD=2), no Studio scenario yet",
+		assets_ip = "requires all ten World 1 theme modules (EnvironmentTests BIOMES); World 2 ships only Speedway and Snow of them since audit PERF-15 (globIgnorePaths in world2.project.json), no World 2 Studio scenario yet",
 	},
 	-- Scenarios that need the offline lune mock (tools/lune/server_scenarios.luau seams: BindToClose callbacks, faked
 	-- task.wait / os.clock, Folder players with a UserId): in Studio, in any world and also when named in ServerTestOnly,
