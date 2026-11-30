@@ -8,6 +8,9 @@
 --     biome_harness PERF EDGE LAYERS.
 --   ui_perf_stream_churn: parenting 4,000 parts to Workspace costs about what it costs under a WorldModel, i.e. no
 --     script hook runs per instance entering or leaving Workspace (PERF-08). A measurement: run it with Studio in front.
+--   After conditions of the sound_off click (lead 2026-11-30, PERF-08): stream_hook_cheap_muted (the same churn while
+--     the SOUND toggle mutes) and mute_no_game_hook (a Sound made while muted deep in Workspace or ReplicatedStorage is
+--     left alone: no whole-game or whole-Workspace descendant hook).
 --   ui_perf_far_runner: a drawn runner 3,000 studs from the camera (past StreamingTargetRadius 1,024 plus
 --     StreamingMinRadius 256, BIOME_ENVIRONMENT_SPEC.md:703) is not posed every frame; a near one still is (PERF-09).
 local CollectionService = game:GetService("CollectionService")
@@ -39,6 +42,7 @@ local Perf = {
 	ChurnRounds = 10,
 	StreamHookRatio = 1.5, -- proposed: Workspace at most 1.5 x a WorldModel's median, plus 1 ms
 	StreamHookSlack = 0.001,
+	HookProbeVolume = 0.5, -- mute_no_game_hook's own Sounds (not a game value)
 	FarStuds = 3000,
 	NearStuds = 60,
 	SampleSeconds = 2,
@@ -191,9 +195,8 @@ function Module.Build(h)
 		h.check(res, "haze_ran", ok and "ok" or tostring(err), "ok", ok)
 	end
 
-	-- PERF-08. Today Client/SidekickUi connects workspace.DescendantAdded and DescendantRemoving for the session, so
-	-- every part entering or leaving Workspace resumes two Luau handlers (8,000 a round here); a WorldModel gets none.
-	function scenarios.ui_perf_stream_churn(res)
+	-- PERF-08: median seconds of parenting ChurnParts parts to Workspace and back, and the same under a WorldModel.
+	local function measureChurn()
 		local function folderOf()
 			local f = Instance.new("Folder")
 			f.Name = "UiPerfChurn"
@@ -236,13 +239,92 @@ function Module.Build(h)
 		a:Destroy()
 		b:Destroy()
 		model:Destroy()
-		h.check(res, "churn_ran", ok and "ok" or tostring(err), "ok", ok)
+		if not ok then
+			return false, err
+		end
+		return true, median(inWs), median(inModel)
+	end
+
+	-- PERF-08. Today Client/SidekickUi connects workspace.DescendantAdded and DescendantRemoving for the session, so
+	-- every part entering or leaving Workspace resumes two Luau handlers (8,000 a round here); a WorldModel gets none.
+	function scenarios.ui_perf_stream_churn(res)
+		local ok, ws, wm = measureChurn()
+		h.check(res, "churn_ran", ok and "ok" or tostring(ws), "ok", ok)
 		if not ok then
 			return
 		end
-		local ws, wm = median(inWs), median(inModel)
 		local limit = Perf.StreamHookRatio * wm + Perf.StreamHookSlack
 		h.check(res, "stream_hook_cheap", ws, limit, ws <= limit)
+	end
+
+	-- After conditions of the sound_off click (UiSpec.Clicks), so they run with the session MUTED. Lead's order
+	-- 2026-11-30 (audit PERF-08 class): the SOUND toggle mutes without a whole-game or whole-Workspace DescendantAdded
+	-- hook. Budget: design doc 7 "Performance budgets", streaming hook (approved by the owner 2026-11-30): a workspace
+	-- stream-in costs at most 1.5x the same stream with no hook plus 1 ms.
+	-- Red today: RacerUiController connects game.DescendantAdded (applySound) while muted, so every part here resumes
+	-- a Luau handler, and it zeroes the Volume of any new Sound anywhere in the game.
+	local after = {}
+	-- Measured: the churn of ui_perf_stream_churn, same parts, rounds and limit, while muted.
+	after.stream_hook_cheap_muted = function(res)
+		local ok, ws, wm = measureChurn()
+		h.check(res, "churn_muted_ran", ok and "ok" or tostring(ws), "ok", ok)
+		if not ok then
+			return
+		end
+		local limit = Perf.StreamHookRatio * wm + Perf.StreamHookSlack
+		h.check(res, "stream_hook_cheap_muted", ws, limit, ws <= limit)
+	end
+	-- Structural: no handler can reach a Sound made while muted deep inside a plain Workspace folder (not a character,
+	-- not SoundService, not PlayerGui) or inside ReplicatedStorage, short of a descendant hook on Workspace or on the
+	-- whole game. Such a Sound with no SoundGroup must keep its Volume and SoundGroup untouched. (Roblox cannot list a
+	-- signal's connections; this is the one observable trace of the hook.) Limit: Volume exactly as set, SoundGroup nil.
+	after.mute_no_game_hook = function(res)
+		local madeHere = {}
+		local probes = {}
+		for _, root in { Workspace, ReplicatedStorage } do
+			local folder = Instance.new("Folder")
+			folder.Name = "UiPerfMuteHookProbe"
+			local holder = folder
+			if root == Workspace then
+				holder = Instance.new("Part")
+				holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch = true, false, false, false
+				holder.Transparency = 1
+				holder.CFrame = CFrame.new(0, -900, 0)
+				holder.Parent = folder
+			end
+			folder.Parent = root
+			table.insert(madeHere, folder)
+			local sound = Instance.new("Sound")
+			sound.Name = "UiPerfMuteHookProbe"
+			sound.Volume = Perf.HookProbeVolume
+			sound.Parent = holder
+			table.insert(probes, sound)
+		end
+		task.wait(0.2) -- deferred handlers run before this resumes
+		local wrong = {}
+		for _, sound in probes do
+			if math.abs(sound.Volume - Perf.HookProbeVolume) > 1e-6 or sound.SoundGroup ~= nil then
+				table.insert(
+					wrong,
+					("%s: Volume %s SoundGroup %s, want %s and nil"):format(
+						sound:GetFullName(),
+						sound.Volume,
+						sound.SoundGroup and sound.SoundGroup:GetFullName() or "nil",
+						Perf.HookProbeVolume
+					)
+				)
+			end
+		end
+		for _, f in madeHere do
+			f:Destroy()
+		end
+		h.check(
+			res,
+			"mute_no_game_hook",
+			#wrong == 0 and "untouched" or table.concat(wrong, "; "),
+			"untouched",
+			#wrong == 0
+		)
 	end
 
 	-- PERF-09. Today Client/RunnerView has FAR_STUDS = math.huge, so stepAll poses every copy every render step
@@ -312,7 +394,7 @@ function Module.Build(h)
 		h.check(res, "far_runner_ran", ok and "ok" or tostring(err), "ok", ok)
 	end
 
-	return { Scenarios = scenarios, After = {}, Names = Module.Names }
+	return { Scenarios = scenarios, After = after, Names = Module.Names }
 end
 
 return Module

@@ -5,7 +5,9 @@
 --   PERF-02: every Workspace.Track.<name> (attribute Number) gets attribute BuildStall once built: the longest stretch in
 --     seconds (os.clock) that its build, prune and snap ran between two yields.
 --   PERF-03: ReplicatedStorage attributes TerrainBuildSeconds (what the "[TERRAIN] built in" print computes) and
---     TerrainMaxStep (the longest single writeChunk, seconds), set before TerrainReady.
+--     TerrainMaxStep (seconds), set before TerrainReady: the longest stretch the whole terrain build ran between two
+--     yields (TerrainBuilder.SLICE slices a chunk, so this is stricter than the longest single writeChunk;
+--     BIOME_ENVIRONMENT_SPEC 3.1 "Build timing").
 -- perf_route_payload, perf_runner_particles and perf_duel_idle_alloc need no live world and also run in Lune:
 --   lune run tools/lune/server_scenarios 1 PerfAuditTests.perf_route_payload
 -- perf_build_stall and perf_terrain_budget read the live world built by Main.server (Studio only).

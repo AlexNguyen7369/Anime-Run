@@ -1,7 +1,8 @@
 --!nonstrict
 -- ui_feedback (design doc 4.33, docs/UI_FEEDBACK_SPEC.md; limits: UiSpec.Feedback). Owned by ui-test-writer.
 -- Cue sounds load, the server folder matches the ledger, presets under reduced and normal motion, UiFx pieces, the cue
--- rate limit. The SOUND toggle needs a real click: the sound_off / sound_on clicks run cue_sounds_muted / _restored.
+-- rate limit. The SOUND toggle needs a real click: the sound_off / sound_on clicks run cue_sounds_muted / _restored and
+-- sound_fixtures_muted / _restored (lead 2026-11-30, PERF-08), all on effective volume (Volume times SoundGroup chain).
 -- Expected red until ui-juice u4: pop_grows_gui_with_hover_scale (UiMotion.Pop skips a gui with a HoverScale today).
 -- A game cue that shows UiFx pieces during this run can redden the "gone" checks: rerun alone with UiTestScenario.
 
@@ -397,6 +398,161 @@ function Checks.Build(h)
 	end
 
 	-- After conditions of the sound_off / sound_on clicks.
+	-- The SOUND toggle may mute by Sound.Volume or by SoundGroup volume (lead 2026-11-30, audit PERF-08: no whole-game
+	-- DescendantAdded hook), so every sound check reads the EFFECTIVE volume: Sound.Volume times its SoundGroup's
+	-- Volume times every SoundGroup that group is nested in (a SoundGroup parented to a SoundGroup). A Sound joins a
+	-- group only through its SoundGroup property; parenting it under a SoundGroup does not count (Roblox SoundGroup docs).
+	local function effectiveVolume(sound)
+		local volume = sound.Volume
+		local group = sound.SoundGroup
+		local depth = 0
+		while group and depth < 32 do
+			volume *= group.Volume
+			local parent = group.Parent
+			group = if parent and parent:IsA("SoundGroup") then parent else nil
+			depth += 1
+		end
+		return volume
+	end
+	local function groupChain(group)
+		local volume, depth = 1, 0
+		while group and depth < 32 do
+			volume *= group.Volume
+			local parent = group.Parent
+			group = if parent and parent:IsA("SoundGroup") then parent else nil
+			depth += 1
+		end
+		return volume
+	end
+
+	-- Pre-mute state taken before the sound_off click (PrepareSound): the authored effective volume of every cue Sound
+	-- and of the fixture Sounds, so the restored checks compare with what the player heard before muting.
+	local muteState = nil
+	local function clearMuteState()
+		if muteState then
+			for _, entry in muteState.Fixtures do
+				entry.Sound:Destroy()
+			end
+			for _, made in muteState.Made do
+				made:Destroy()
+			end
+		end
+		muteState = nil
+	end
+	-- A fixture Sound: Volume is set before Parent, as the game's own code does (UiFeedback, BiomeEnvironment).
+	local function fixture(name, volume, parent, group, stage)
+		local sound = Instance.new("Sound")
+		sound.Name = "UiTestMute_" .. name
+		sound.Volume = volume
+		sound.SoundGroup = group
+		sound.Parent = parent
+		table.insert(muteState.Fixtures, {
+			Sound = sound,
+			Name = stage .. ":" .. name,
+			Authored = volume * (if group then muteState.Chains[group] or groupChain(group) else 1),
+			Group = group,
+		})
+		return sound
+	end
+	local function characterSounds()
+		local character = player.Character
+		local list = {}
+		if character then
+			for _, d in character:GetDescendants() do
+				if d:IsA("Sound") then
+					table.insert(list, d)
+				end
+			end
+		end
+		return list
+	end
+
+	-- Called by UiScenarios when a sound click prepares its probe, before the click. labelIs "ON": about to mute, so
+	-- the pre-mute fixtures are made and the authored volumes recorded. "OFF": about to unmute, nothing new.
+	local function prepareSound(labelIs)
+		if labelIs ~= Spec.Settings.SoundText[true] then
+			return
+		end
+		clearMuteState()
+		muteState = { Made = {}, Fixtures = {}, Chains = {}, Cue = {}, Character = {} }
+		local feedbackModule = client:FindFirstChild(cfg.Module)
+		if feedbackModule then
+			local list = cueSounds(require(feedbackModule), SoundService:FindFirstChild(cfg.Group))
+			for _, entry in list do
+				muteState.Cue[entry.Sound] = groupChain(entry.Sound.SoundGroup)
+			end
+		end
+		-- A grouped mix like BiomeEnvironment's Ambience: a SoundGroup nested in another, both not at Volume 1.
+		local outer = Instance.new("SoundGroup")
+		outer.Name = "UiTestMuteGroup"
+		outer.Volume = 0.8
+		outer.Parent = SoundService
+		local inner = Instance.new("SoundGroup")
+		inner.Name = "UiTestMuteSubGroup"
+		inner.Volume = 0.5
+		inner.Parent = outer
+		table.insert(muteState.Made, outer)
+		muteState.Chains[outer], muteState.Chains[inner] = groupChain(outer), groupChain(inner)
+		muteState.Inner = inner
+		local holder = Instance.new("Part")
+		holder.Name = "UiTestMuteHolder"
+		holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch = true, false, false, false
+		holder.Transparency = 1
+		holder.CFrame = CFrame.new(0, -900, 0)
+		holder.Parent = workspace
+		table.insert(muteState.Made, holder)
+		fixture("SoundService", 0.4, SoundService, nil, "before")
+		fixture("WorkspacePart", 0.6, holder, nil, "before")
+		fixture("Grouped", 0.7, SoundService, inner, "before")
+		-- Roblox's own character sounds (PlayerModule RbxCharacterSounds, under HumanoidRootPart): the old hook muted
+		-- them too, so they must still go silent and come back.
+		for _, sound in characterSounds() do
+			table.insert(muteState.Character, {
+				Sound = sound,
+				Name = "character:" .. sound:GetFullName(),
+				Authored = effectiveVolume(sound),
+				Group = sound.SoundGroup,
+				Optional = true, -- Roblox's, not ours: a respawn may replace it (the new one is covered below)
+			})
+		end
+	end
+
+	local function silentList(entries, wrong)
+		for _, entry in entries do
+			if entry.Sound.Parent == nil and not entry.Optional then
+				table.insert(wrong, entry.Name .. ": fixture removed")
+			elseif entry.Sound.Parent then
+				local now = effectiveVolume(entry.Sound)
+				if math.abs(now) > 0.001 then
+					table.insert(wrong, ("%s: effective volume %s, want 0"):format(entry.Name, now))
+				end
+			end
+		end
+	end
+	local function restoredList(entries, wrong)
+		for _, entry in entries do
+			if entry.Sound.Parent == nil and not entry.Optional then
+				table.insert(wrong, entry.Name .. ": fixture removed")
+			elseif entry.Sound.Parent then
+				local now = effectiveVolume(entry.Sound)
+				if math.abs(now - entry.Authored) > 0.001 then
+					table.insert(wrong, ("%s: effective volume %s, want %s"):format(entry.Name, now, entry.Authored))
+				end
+				-- A Sound that had a group keeps it: the game's own mixing (Ambience crossfade) is done on its groups
+				if entry.Group and entry.Sound.SoundGroup ~= entry.Group then
+					table.insert(
+						wrong,
+						("%s: SoundGroup %s, want %s"):format(
+							entry.Name,
+							entry.Sound.SoundGroup and entry.Sound.SoundGroup:GetFullName() or "nil",
+							entry.Group:GetFullName()
+						)
+					)
+				end
+			end
+		end
+	end
+
 	local function volumeCheck(name, wantFor)
 		return function(res)
 			local feedbackModule = client:FindFirstChild(cfg.Module)
@@ -407,8 +563,11 @@ function Checks.Build(h)
 			local list, wrong = cueSounds(require(feedbackModule), SoundService:FindFirstChild(cfg.Group))
 			for _, entry in list do
 				local want = wantFor(entry)
-				if math.abs(entry.Sound.Volume - want) > 0.001 then
-					table.insert(wrong, ("%s: Volume %s, want %s"):format(entry.Name, entry.Sound.Volume, want))
+				local now = effectiveVolume(entry.Sound)
+				if want == nil then
+					table.insert(wrong, entry.Name .. ": no pre-mute volume (run sound_off before sound_on)")
+				elseif math.abs(now - want) > 0.001 then
+					table.insert(wrong, ("%s: effective volume %s, want %s"):format(entry.Name, now, want))
 				end
 			end
 			checkList(res, name, wrong)
@@ -417,11 +576,72 @@ function Checks.Build(h)
 	after.cue_sounds_muted = volumeCheck("cue_sounds_muted", function()
 		return 0
 	end)
+	-- Authored: the row's Volume times the cue's group chain as it was before muting (UiSfx's own Volume included)
 	after.cue_sounds_restored = volumeCheck("cue_sounds_restored", function(entry)
-		return entry.Volume
+		local chain = muteState and muteState.Cue[entry.Sound]
+		return chain and entry.Volume * chain
 	end)
 
-	return { Scenarios = scenarios, After = after }
+	-- Lead 2026-11-30 (audit PERF-08; design doc 7 "Performance budgets", streaming hook): the SOUND toggle loses its
+	-- game.DescendantAdded hook and the behaviour stays: sounds there before muting go silent, sounds made while muted
+	-- are silent, and all of them come back to their authored effective volume on unmute. "Made while muted" covers
+	-- where the game makes sounds: SoundService and PlayerGui (UI), under the character's HumanoidRootPart (Roblox's
+	-- RbxCharacterSounds remakes its footsteps on every respawn), and a grouped Sound deep in Workspace (BiomeEnvironment
+	-- one-shots: Terrain > Attachment > Sound with a SoundGroup). Limit: effective volume within 0.001.
+	function after.sound_fixtures_muted(res)
+		if not muteState then
+			check(res, "sound_fixtures_made", "no pre-mute fixtures", "made by sound_off's Prepare", false)
+			return
+		end
+		local wrong = {}
+		silentList(muteState.Fixtures, wrong)
+		silentList(muteState.Character, wrong)
+		checkList(res, "sound_mute_existing_silent", wrong)
+		local gui = Instance.new("ScreenGui")
+		gui.Name = "UiTestMuteGui"
+		gui.ResetOnSpawn = false
+		gui.Parent = playerGui
+		table.insert(muteState.Made, gui)
+		local frame = Instance.new("Frame")
+		frame.Parent = gui
+		local at = Instance.new("Attachment")
+		at.Name = "UiTestMuteAt"
+		at.Parent = workspace.Terrain
+		table.insert(muteState.Made, at)
+		local first = #muteState.Fixtures + 1
+		fixture("SoundService", 0.45, SoundService, nil, "after")
+		fixture("PlayerGui", 0.35, frame, nil, "after")
+		fixture("TerrainGrouped", 0.65, at, muteState.Inner, "after")
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		check(res, "sound_mute_character_ready", root ~= nil, true, root ~= nil)
+		if root then
+			fixture("CharacterFootstep", 0.55, root, nil, "after")
+		end
+		task.wait(0.2) -- deferred handlers (Workspace.SignalBehavior Deferred) run before this resumes
+		h.frames(2)
+		wrong = {}
+		silentList(table.move(muteState.Fixtures, first, #muteState.Fixtures, 1, {}), wrong)
+		checkList(res, "sound_mute_new_silent", wrong)
+	end
+	function after.sound_fixtures_restored(res)
+		if not muteState then
+			check(res, "sound_fixtures_made", "no pre-mute fixtures", "made by sound_off's Prepare", false)
+			return
+		end
+		task.wait(0.2)
+		local wrong = {}
+		restoredList(muteState.Fixtures, wrong)
+		restoredList(muteState.Character, wrong)
+		checkList(res, "sound_unmute_restores_all", wrong)
+		clearMuteState()
+	end
+	return {
+		Scenarios = scenarios,
+		After = after,
+		PrepareSound = prepareSound, -- UiScenarios: a sound click's Prepare (SoundProbe), before the click
+		EffectiveVolume = effectiveVolume, -- UiScenarios: sound_probe_muted / _restored
+	}
 end
 
 return Checks

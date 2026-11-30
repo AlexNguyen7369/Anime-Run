@@ -230,7 +230,8 @@ UiSpec.Guis = {
 				Text = "PLAYER PROFILE",
 			},
 			{
-				-- Session-local mute: every Sound's Volume goes to 0 (new ones too); label "OFF" while muted
+				-- Session-local mute: every Sound's effective volume (Volume times its SoundGroup chain) goes to 0, new
+				-- ones too, with no whole-game DescendantAdded hook (lead 2026-11-30, PERF-08); label "OFF" while muted
 				Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
 				Does = "local",
 				Effect = "mute",
@@ -1747,7 +1748,8 @@ Prepare:
  AttrNot        { [attribute] = value } the LocalPlayer must NOT have before the click, else state_missing
  Showcase       required showcase state before the click (true = open); never forced
  SoundProbe     the harness creates its own Sound (Volume UiSpec.Settings.ProbeVolume) before the click and
-                destroys it after the checks
+                destroys it after the checks; before a click that mutes (LabelIs "ON") UiFeedbackChecks also makes
+                the sound_fixtures_* Sounds and records pre-mute volumes (removed after sound_fixtures_restored)
  TargetActive   the target's Active before the click (true / false), else state_missing: a disabled-button click is
                 never sent to a button that turned out enabled, and the other way round
  Intercept      a RemoteFunction that must be intercepted (ServerSetup progression_spy) before the click is published,
@@ -2314,7 +2316,19 @@ UiSpec.Clicks = {
 		Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
 		Prepare = { Open = { "RacerSettings/Panel" }, Showcase = false, SoundProbe = true, LabelIs = "ON" },
 		NeedSetup = { "spy" },
-		Expect = { Remote = false, After = { "sound_label_off", "sound_probe_muted", "cue_sounds_muted" } },
+		-- sound_fixtures_muted, stream_hook_cheap_muted, mute_no_game_hook: lead 2026-11-30 (PERF-08), see UiFeedbackChecks
+		-- and UiPerfAuditUi
+		Expect = {
+			Remote = false,
+			After = {
+				"sound_label_off",
+				"sound_probe_muted",
+				"cue_sounds_muted",
+				"sound_fixtures_muted",
+				"mute_no_game_hook",
+				"stream_hook_cheap_muted",
+			},
+		},
 	},
 	{
 		Id = "sound_on",
@@ -2322,7 +2336,10 @@ UiSpec.Clicks = {
 		Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
 		Prepare = { Open = { "RacerSettings/Panel" }, Showcase = false, SoundProbe = true, LabelIs = "OFF" },
 		NeedSetup = { "spy" },
-		Expect = { Remote = false, After = { "sound_label_on", "sound_probe_restored", "cue_sounds_restored" } },
+		Expect = {
+			Remote = false,
+			After = { "sound_label_on", "sound_probe_restored", "cue_sounds_restored", "sound_fixtures_restored" },
+		},
 	},
 	{
 		Id = "effects_reduce_on",

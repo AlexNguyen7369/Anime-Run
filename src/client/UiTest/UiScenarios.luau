@@ -9317,6 +9317,9 @@ end
 for _, name in K.perf.Names do
 	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
 end
+for cond, fn in K.perf.After do -- stream_hook_cheap_muted, mute_no_game_hook (the sound_off click)
+	access.After[cond] = fn
+end
 
 -- bb96973 (D7): while this player's save is loading the guarded remotes answer false, "Data not loaded" and change
 -- nothing; (D8) GetRollLuck answers nil and UseBoost "Please wait" to a second call inside their cooldowns (0.15 s and
@@ -10309,6 +10312,7 @@ function UiScenarios.RunClick(id)
 			probe.Name = "UiTestSoundProbe"
 			probe.Volume = UiSpec.Settings.ProbeVolume
 			probe.Parent = SoundService
+			K.feedback.PrepareSound(prep.LabelIs) -- the sound_fixtures_* fixtures and pre-mute volumes
 		end
 		prePanels = {}
 		for _, p in allPanels() do
@@ -10601,8 +10605,10 @@ function UiScenarios.RunClick(id)
 			local actual = allText(button)
 			check(res, cond, actual, want, actual == want)
 		elseif cond == "sound_probe_muted" or cond == "sound_probe_restored" then
+			-- Effective volume (Sound.Volume times its SoundGroup chain): the toggle may mute by either (lead 2026-11-30,
+			-- PERF-08). The probe has no SoundGroup of its own, so its authored effective volume is ProbeVolume.
 			local want = cond == "sound_probe_muted" and 0 or UiSpec.Settings.ProbeVolume
-			local actual = probe and probe.Volume
+			local actual = probe and K.feedback.EffectiveVolume(probe)
 			check(res, cond, actual, want, actual ~= nil and math.abs(actual - want) <= 0.001)
 		elseif cond == "reduce_effects_flipped" then
 			local want = not pre.ReduceEffects
