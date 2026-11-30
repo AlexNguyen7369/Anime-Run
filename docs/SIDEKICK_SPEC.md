@@ -82,6 +82,10 @@ Every boss drops its own downsized Sidekick this way (owner 2026-11-11, design d
 - Summon 300 without a Mythic gives the rotation's Mythic. Summon 100 without a Legendary gives one of the rotation's Legendaries. Counts carry across rotations, saved per player. A refused summon moves neither count.
 - Owner: a Mythic resets only its own count; if both land on one summon the Mythic wins and the Legendary pays on the next; the free tutorial summon counts; Secrets have no pity and reset nothing. **Proposed:** which Legendary is random.
 - Attributes `SidekickPity`, `SidekickLegendaryPity`; config `PityCount`, `LegendaryPityCount`.
+- Shown pity odds (owner 2026-11-30, "Both show pity odds"; design doc 6): while a tier is due (`SidekickConfig.DueTier`), the
+  summon page's rates, Details and the Featured Banner all show the odds the next summon rolls at: the due tier 100%, split
+  evenly over the banner's Sidekicks of that tier (the server picks one of them), every other outcome 0%. One shared
+  function gives these odds to the client, and the server's pity roll pays only from the tier it marks. No tier due: base odds.
 
 ## Summon altar (owner 2026-11-10, design doc 4.36)
 - Replaces the Sidekicks stall. Its prompt opens this summon page; nothing else about summons changes.

@@ -448,7 +448,7 @@ before any Studio work.
   by rarity. An equipped Sidekick is never sold.
 - Ground Sidekicks walk beside their character. Flying Sidekicks hover around the character's shoulder and have a flapping animation (owner 2026-11-04). Kaizel flies; Pochito and Igriz walk. Every future flying Sidekick follows this rule.
 - Summon pool rotation (owner 2026-11-05): the pool rotates every 30 minutes, identical on all servers. Each rotation holds 1 Mythic, 2 Legendaries, 2 Rares and all Commons, plus 1 Secret, shown in Details as a black silhouette (owner 2026-11-05; its id reaches clients, and rolls stay on the server). A Sidekick's odds do not change with the rotation. Exact numbers: `docs/SIDEKICK_SPEC.md`. The rotation's Mythic is always the world's featured Mythic (`SidekickConfig.FeaturedMythics`: Igriz in World 1, Belleon in World 2), in every slot; Mythic pity pays it, and the other Mythics stay listed in the Index but are not summonable while this holds (SIDE-01, shipped behaviour) (owner 2026-11-30, approved as recommended).
-- Summon pity (owner 2026-11-05): summon 300 without a Mythic gives the rotation's Mythic; summon 100 without a Legendary gives one of the rotation's Legendaries. A Mythic resets only the Mythic count; if both land on one summon the Mythic wins. Secrets have no pity and reset nothing. Counts carry across rotations and are saved per player. Details shows the updated odds when the next summon is guaranteed (section 6).
+- Summon pity (owner 2026-11-05): summon 300 without a Mythic gives the rotation's Mythic; summon 100 without a Legendary gives one of the rotation's Legendaries. A Mythic resets only the Mythic count; if both land on one summon the Mythic wins. Secrets have no pity and reset nothing. Counts carry across rotations and are saved per player. Details shows the updated odds when the next summon is guaranteed (section 6). While a pity tier is due, the summon page's rates show the same boosted odds the player rolls at, matching Details (owner 2026-11-30).
 - Sidekick index (owner 2026-11-05): a Sidekicks page in the existing Index panel.
 - Click menu (owner 2026-11-05): clicking a Sidekick or Relic, in the Bag or in the Index, opens a small menu with Equip and Sell. Equip opens a picker of the player's own characters; one item per character still holds, so choosing a character that already wears one replaces it, and the old item returns to the bag. Sell asks "Are you sure?" first. This replaces the Bag's character stepper and second-press sale.
 - Art in UI (owner 2026-11-05): the summon page and its results show the Sidekicks' actual 3D models. Drawn portraits are used only in the Sidekick index, for Sidekick equip in the Bag and on the summon page's Featured Banner rows (owner 2026-11-22; the summon result and the Details rows keep the 3D models / no art). This is an exception to the UI's portrait art rule.
@@ -978,6 +978,11 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   the summon page's rates, the Featured Banner), through one shared formatter at Details' precision, so one outcome
   reads the same text on every surface; a list is rounded so it sums to exactly 100%. The "1 in N" text on Index tiles
   stays (`MONETIZATION_SPEC`).
+- Pity odds on every surface (owner 2026-11-30, "Both show pity odds"): while a player's pity tier is due (the next summon
+  is guaranteed, `SidekickConfig.DueTier`), the summon page and the summon Details panel both show the boosted pity odds
+  the player actually rolls at (the due tier 100%, split evenly over its Sidekicks on the banner, every other outcome 0%),
+  from one shared function the server's pity roll matches. By the odds format rule above, the Featured Banner reads the
+  same. Otherwise every surface shows the rotation's base odds.
 - Users flagged by `PolicyService:GetPolicyInfoForPlayerAsync` (`ArePaidRandomItemsRestricted`) get a free earnable
   path to every paid-random item, or see fixed disclosed outcomes; such items are not tradable.
 
@@ -1032,6 +1037,8 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-11-30: owner, answered to the lead: "Both show pity odds": while a pity tier is due, the summon page and Details
+  both show the boosted pity odds the player rolls at (4.36, 6). Before this, Details showed pity odds and the page base odds.
 - 2026-11-30: owner: "approve everything else": every open full-audit item (audit of 2026-11-29) approved with the
   recommended option, recorded where each rule lives and listed in `docs/audit/2026-11-29/rulings-2026-11-30.md`
   (3, 4.5, 4.7, 4.8, 4.13, 4.14, 4.22, 4.25, 4.36, 4.37, 4.41, 4.46, 4.47, 4.48 new, 5, 6, 7).
