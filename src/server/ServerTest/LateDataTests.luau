@@ -32,8 +32,9 @@ local Tests = {}
 
 local T0 = 3000000 -- the fake server clock's start
 -- BossKingArena: the Golden King's arena meshes and images (design doc 7 "Join size", owner 2026-11-12; BOSS_EVENT_SPEC
--- "The Golden King's arena": never loaded at join; task a8-arena).
-Tests.NAMES = { "BossRagaPoses", "BossMagePoses", "BossKingPoses", "BossKingArena", "SidekickAttacks" }
+-- "The Golden King's arena": never loaded at join; task a8-arena). BossMageArena: the Elf Mage's colosseum C meshes, images, pools
+-- and lights (owner 2026-11-30, design doc 4.37 "Her colosseum, C", 7 "Join size": her per-boss late data, never at join).
+Tests.NAMES = { "BossRagaPoses", "BossMagePoses", "BossKingPoses", "BossKingArena", "BossMageArena", "SidekickAttacks" }
 Tests.JOIN_CONTAINERS = { "ReplicatedStorage", "ReplicatedFirst", "StarterPlayer", "StarterGui" }
 local BOSS_POSES = { boss_raga = "BossRagaPoses", boss_mage = "BossMagePoses" }
 local OTHER = { boss_raga = "boss_mage", boss_mage = "boss_raga" }

@@ -3,7 +3,7 @@
 -- target. Marble and gold parts from BossArenaConfig, matching tools/blender/arena/build_arena.py's approved draft, over a
 -- cloud deck; the sky is the arena zone of Client/BiomeEnvironment. Engine primitives only, no uploaded meshes. Built while
 -- this player is in an event (player attribute BossEvent), or while the test attribute BossArenaPreview is on. While the event's boss
--- (ReplicatedStorage attribute BossEventBoss) is boss_mage, the colosseum (Client/BossColosseum) and Client/BossMage stand instead;
+-- (ReplicatedStorage attribute BossEventBoss) is boss_mage, her colosseum C (Client/BossMageArenaView) and Client/BossMage stand instead;
 -- boss_king: his own arena (Client/BossKingArenaView) and Client/BossKing, with Client/BossKingVfx.
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
@@ -72,7 +72,7 @@ while Players.LocalPlayer:GetAttribute("BossEvent") ~= true and ReplicatedStorag
 	RunService.Heartbeat:Wait()
 end
 local LateData = require(Shared:WaitForChild("LateData"))
-local BossColosseum = require(script.Parent:WaitForChild("BossColosseum"))
+local BossMageArenaView = require(script.Parent:WaitForChild("BossMageArenaView"))
 local BossKingArenaView = require(script.Parent:WaitForChild("BossKingArenaView"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local BossVfx = require(script.Parent:WaitForChild("BossVfx")) -- the capture's clock (BossVfx.ScrubTime, Studio only)
@@ -412,7 +412,7 @@ local function refresh()
 			if boss == "boss_king" then
 				BossKingArenaView.Build(mine, kit, Cfg)
 			else
-				BossColosseum.Build(mine, kit, Cfg)
+				BossMageArenaView.Build(mine, kit, Cfg)
 			end
 			return
 		end
@@ -465,6 +465,7 @@ local function stepMage()
 	end
 	mage:Step(rise, move, localTime, now, golemMove, golemTime)
 	views.boss_mage.Vfx.Step(since, move, localTime, golemMove, golemTime)
+	BossMageArenaView.Step(folder) -- her arena's glow: her strike dim and REDUCED EFFECTS
 	BossVfx.ScrubStep()
 end
 

@@ -203,6 +203,10 @@ UiScenarios.Names = {
 	"ui_boss_osu",
 	"ui_boss_mage_rewards",
 	"ui_boss_mage_vfx",
+	"ui_boss_mage_arena", -- her colosseum C from late meshes (owner 2026-11-30)
+	"ui_boss_mage_arena_standins", -- C with no upload: stand-ins (owner 2026-11-30)
+	"ui_boss_mage_arena_glow", -- C's glow: strike dim and REDUCED EFFECTS (owner 2026-11-30)
+	"ui_boss_mage_arena_lights_reduced", -- C's real lights off under REDUCED EFFECTS, back live (owner 2026-11-30)
 	"ui_boss_mage_rig", -- the jointed rig playing lightning (task a4-mage)
 	-- The Stone Golem's bar and the Bosses cards (UiBossMage; BOSS_EVENT_SPEC "The Elf Mage", "Bosses cards")
 	"ui_boss_golem",

@@ -2027,6 +2027,9 @@ setupRequest.OnServerInvoke = function(player, request)
 		local lateData = Shared:FindFirstChild("LateData")
 		if lateData and (string.match(request, "^boss_ui_") or string.match(request, "^sidekick_follow_")) then
 			require(lateData).Deliver("BossRagaPoses", "BossMagePoses", "BossKingPoses", "SidekickAttacks")
+			-- Her colosseum C's table (owner 2026-11-30, UiBossMage ui_boss_mage_arena): apart, so a missing table (before the
+			-- mesh build) fails only her arena checks, not every boss_ui_ fixture (Deliver errors on a missing name).
+			pcall(require(lateData).Deliver, "BossMageArena")
 		end
 		local tutorialStep, tutorialArg = string.match(request, "^sidekick_tutorial:(%a+):(%w+)$")
 		if tutorialStep then
