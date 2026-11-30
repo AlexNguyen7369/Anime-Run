@@ -5,7 +5,9 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BigMoney = require(ReplicatedStorage.Shared.BigMoney)
 local GachaService = require(script.Parent.GachaService)
 
 local MoneyService = {}
@@ -45,6 +47,134 @@ function MoneyService.Exact(balance, delta)
 	return (balance + delta) - balance == delta
 end
 
+-- Exact balances (docs/BIG_MONEY_DESIGN.md), used only while BigMoney.LIVE is true. Server-only: the leaderstat and the
+-- Gems attribute keep showing (and replicating) the nearest double. Each entry remembers the double it last wrote; a
+-- different value found there was written by other code (a reset to 0, an admin set, an old-style `-=`) and is taken
+-- as the new exact balance, so a path not yet moved to this module still works, with today's rounding.
+local CAP = BigMoney.from(MAX_MONEY)
+local exactMoney = setmetatable({}, { __mode = "k" }) -- player -> { Big = BigMoney, Shown = number }
+local exactGems = setmetatable({}, { __mode = "k" })
+
+local function wholeShown(value)
+	if type(value) ~= "number" or value ~= value or value <= 0 then
+		return 0
+	end
+	return math.floor(math.min(value, MAX_MONEY))
+end
+
+local function moneyState(player)
+	local money = MoneyService.Setup(player)
+	local entry = exactMoney[player]
+	if not entry or entry.Shown ~= money.Value then
+		entry = { Big = BigMoney.from(wholeShown(money.Value)), Shown = money.Value }
+		exactMoney[player] = entry
+	end
+	return entry, money
+end
+
+local function setMoney(player, value)
+	local _, money = moneyState(player)
+	value = BigMoney.clamp(value, 0, CAP)
+	money.Value = BigMoney.toNumber(value)
+	exactMoney[player] = { Big = value, Shown = money.Value }
+	return money.Value
+end
+
+local function gemsState(player)
+	local shown = player:GetAttribute("Gems") or 0
+	local entry = exactGems[player]
+	if not entry or entry.Shown ~= shown then
+		entry = { Big = BigMoney.from(wholeShown(shown)), Shown = shown }
+		exactGems[player] = entry
+	end
+	return entry
+end
+
+local function setGems(player, value)
+	value = BigMoney.clamp(value, 0, CAP)
+	player:SetAttribute("Gems", BigMoney.toNumber(value))
+	exactGems[player] = { Big = value, Shown = player:GetAttribute("Gems") }
+	return player:GetAttribute("Gems")
+end
+
+-- The exact Money balance (a BigMoney). With BigMoney.LIVE false it is the leaderstat's value, as before.
+function MoneyService.Balance(player)
+	if not BigMoney.LIVE then
+		return BigMoney.from(wholeShown(MoneyService.Setup(player).Value))
+	end
+	return (moneyState(player)).Big
+end
+
+-- The exact Gems balance (a BigMoney). With BigMoney.LIVE false it is the Gems attribute, as before.
+function MoneyService.GemsBalance(player)
+	if not BigMoney.LIVE then
+		return BigMoney.from(wholeShown(player:GetAttribute("Gems") or 0))
+	end
+	return gemsState(player).Big
+end
+
+-- Takes `price` Money (a Market item, a potion, an upgrade tile). Returns the new balance (the shown double), or nil
+-- with nothing taken if the price is not a whole amount of at least $1 or the balance is short. Only with BigMoney.LIVE;
+-- the callers keep their old double path while it is false.
+function MoneyService.Spend(player, price)
+	if type(price) ~= "number" or price ~= price or price < 1 or price > MAX_MONEY then
+		return nil
+	end
+	local entry = moneyState(player)
+	local cost = BigMoney.from(math.floor(price))
+	if BigMoney.lt(entry.Big, cost) then
+		return nil
+	end
+	return setMoney(player, BigMoney.sub(entry.Big, cost))
+end
+
+-- Admin /addmoney and /givemoney with BigMoney.LIVE: adds a whole `delta` (a minus takes), held inside 0 .. the cap.
+function MoneyService.Adjust(player, delta)
+	return setMoney(player, BigMoney.add((moneyState(player)).Big, math.floor(delta)))
+end
+
+-- Save fields (BigMoney.LIVE only): MoneyExact and GemsExact, the exact balances as decimal text next to the old Money
+-- and Gems numbers, which stay their nearest doubles (docs/BIG_MONEY_DESIGN.md "Save"). nil while LIVE is false.
+function MoneyService.SaveFields(player)
+	if not BigMoney.LIVE then
+		return nil
+	end
+	return {
+		MoneyExact = BigMoney.toString(MoneyService.Balance(player)),
+		GemsExact = BigMoney.toString(MoneyService.GemsBalance(player)),
+	}
+end
+
+-- The exact text of a loaded record, if it still belongs to its double: an older build (or LIVE false) keeps
+-- MoneyExact as an unknown key but writes Money by itself, so a text whose nearest double is not the stored number is
+-- stale and the number wins.
+local function savedExact(text, stored)
+	local value = BigMoney.parse(text)
+	if value == nil or BigMoney.isNegative(value) or BigMoney.lt(CAP, value) then
+		return nil
+	end
+	return BigMoney.toNumber(value) == stored and value or nil
+end
+
+-- Load (BigMoney.LIVE only), after PlayerData has set the leaderstat and the Gems attribute from `data`: takes
+-- MoneyExact / GemsExact where they match them. `moneyAsSaved`: false when the load added to the saved Money (the
+-- version 19 workshop refund), so the saved text no longer describes it.
+function MoneyService.ApplySave(player, data, moneyAsSaved)
+	if not BigMoney.LIVE or type(data) ~= "table" then
+		return
+	end
+	local _, money = moneyState(player)
+	local exact = moneyAsSaved ~= false and savedExact(data.MoneyExact, money.Value) or nil
+	if exact then
+		exactMoney[player] = { Big = exact, Shown = money.Value }
+	end
+	local shownGems = player:GetAttribute("Gems") or 0
+	local gemsExact = savedExact(data.GemsExact, shownGems)
+	if gemsExact then
+		exactGems[player] = { Big = gemsExact, Shown = shownGems }
+	end
+end
+
 -- Returns the new balance, or nil if the amount is not a sane number of at least $1 (or the player is travelling).
 -- `exact`: refuse (nil, nothing paid) unless the balance moves by exactly the amount and stays under the cap. For a sale,
 -- where something is taken in return: a sale is refused rather than take the copy for a rounded or lost payment (ECON-08).
@@ -55,6 +185,12 @@ function MoneyService.Award(player, amount, exact)
 	amount = math.floor(amount) -- whole dollars only
 	if amount < 1 then
 		return nil
+	end
+	if BigMoney.LIVE then
+		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md): every whole dollar lands, a sale included
+		local shown = setMoney(player, BigMoney.add((moneyState(player)).Big, amount))
+		player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + amount, MAX_MONEY))
+		return shown
 	end
 	local money = MoneyService.Setup(player)
 	if exact and (money.Value + amount > MAX_MONEY or not MoneyService.Exact(money.Value, amount)) then
@@ -71,6 +207,9 @@ function MoneyService.AddGems(player, amount)
 	if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount < 1 then
 		return nil
 	end
+	if BigMoney.LIVE then
+		return setGems(player, BigMoney.add(gemsState(player).Big, math.floor(math.min(amount, MAX_MONEY))))
+	end
 	local gems = math.min((player:GetAttribute("Gems") or 0) + math.floor(amount), MAX_MONEY)
 	player:SetAttribute("Gems", gems)
 	return gems
@@ -79,6 +218,16 @@ end
 -- Takes Gems (design doc 4.36). Returns the new balance, or nil (nothing taken) if the amount is not positive or too much,
 -- or if the balance can not drop by exactly the amount (past 2^53 a spend could round to 0: free summons, SIDE-04).
 function MoneyService.SpendGems(player, amount)
+	if BigMoney.LIVE then
+		if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount < 1 or amount > MAX_MONEY then
+			return nil
+		end
+		local balance, cost = gemsState(player).Big, BigMoney.from(math.floor(amount))
+		if BigMoney.lt(balance, cost) then
+			return nil
+		end
+		return setGems(player, BigMoney.sub(balance, cost))
+	end
 	local gems = player:GetAttribute("Gems") or 0
 	if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount < 1 or amount > gems then
 		return nil

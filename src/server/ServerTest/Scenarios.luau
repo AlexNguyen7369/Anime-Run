@@ -12486,4 +12486,12 @@ do
 	Scenarios.rules_audit_boss = rulesAudit.rules_audit_boss -- BOSS-01, BOSS-02
 end
 
+-- Exact big Money and Gems, a prototype behind Shared/BigMoney.LIVE = false (docs/BIG_MONEY_DESIGN.md).
+do
+	local bigMoney = require(script.Parent.BigMoneyTests)
+	Scenarios.bigmoney = bigMoney.bigmoney
+	Scenarios.bigmoney_service = bigMoney.bigmoney_service
+	Scenarios.bigmoney_live = bigMoney.bigmoney_live -- rules_audit_arith with LIVE forced on
+end
+
 return Scenarios

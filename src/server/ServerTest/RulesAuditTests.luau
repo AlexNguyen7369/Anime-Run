@@ -23,6 +23,23 @@ local UID = 990141000
 local T0 = 3000000 -- fake boss clock start
 local BIG = 2 ^ 53 -- the first double that is not followed by its whole successor
 
+-- How a check reads a balance change (docs/BIG_MONEY_DESIGN.md, 2026-11-30): with Shared/BigMoney.LIVE false, the
+-- leaderstat and the Gems attribute as written (red until the wider format is on); with it true, the exact balance
+-- MoneyService keeps, of which those are the nearest doubles. The amounts each check asks for are unchanged.
+local BigMoney = require(ReplicatedStorage.Shared.BigMoney)
+local function moneyNow(Money, p)
+	return BigMoney.LIVE and Money.Balance(p) or Money.Setup(p).Value
+end
+local function gemsNow(Money, p)
+	return BigMoney.LIVE and Money.GemsBalance(p) or p:GetAttribute("Gems")
+end
+local function minus(a, b) -- a - b, exactly when either is a BigMoney
+	if BigMoney.is(a) or BigMoney.is(b) then
+		return BigMoney.toNumber(BigMoney.sub(a, b))
+	end
+	return a - b
+end
+
 -- CORE-03 / SIDE-02: the "Based on" names the audit found in plain text in ServerTest (BossGuideTests, SidekickTests,
 -- RelicTests), lowercased. Matched as whole words: no letter right before or after, so a tweak that adds letters passes.
 local SOURCE_NAME_HASHES = {
@@ -307,7 +324,8 @@ function Tests.make(_deps)
 				money.Value = start
 				Money.Award(p, 1)
 				local tag = start == BIG and "money_keeps_whole_dollars" or "money_keeps_whole_dollars_plus_2"
-				flag(tag, money.Value - start == 1, money.Value - start, 1)
+				local gained = minus(moneyNow(Money, p), start)
+				flag(tag, gained == 1, gained, 1)
 			end
 		end)
 
@@ -336,7 +354,8 @@ function Tests.make(_deps)
 			local price = Tree.Price(tile)
 			local bought = Upgrade.Buy(p, tile)
 			flag("price_tile_bought", bought == true, tostring(bought), "true")
-			flag("money_exact_past_2_53", start - money.Value == price, start - money.Value, price)
+			local paid = minus(start, moneyNow(Money, p))
+			flag("money_exact_past_2_53", paid == price, paid, price)
 		end)
 
 		-- ECON-08: a sale at a huge balance pays, or refuses and keeps the copies; never takes them for nothing.
@@ -362,15 +381,11 @@ function Tests.make(_deps)
 			local start = 2 ^ 60
 			money.Value = start
 			local ok = Gacha.SellSpares(p, common.Id, 1)
+			local paid = minus(moneyNow(Money, p), start)
 			flag(
 				"bag_sale_at_huge_money_pays_or_refuses",
-				(ok == true and money.Value - start == Bag.SELL_PRICE.Common)
-					or (ok ~= true and Gacha.Copies(p, common.Id) == 1),
-				("sold=%s paid=%s copies=%s"):format(
-					tostring(ok),
-					tostring(money.Value - start),
-					Gacha.Copies(p, common.Id)
-				),
+				(ok == true and paid == Bag.SELL_PRICE.Common) or (ok ~= true and Gacha.Copies(p, common.Id) == 1),
+				("sold=%s paid=%s copies=%s"):format(tostring(ok), tostring(paid), Gacha.Copies(p, common.Id)),
 				Bag.SELL_PRICE.Common
 			)
 		end)
@@ -426,22 +441,14 @@ function Tests.make(_deps)
 		section("gems_huge", function()
 			local p = folderPlayer(cleanup, "Gems")
 			p:SetAttribute("Gems", 1e18)
-			local before = p:GetAttribute("Gems")
+			local before = gemsNow(Money, p)
 			local spent = Money.SpendGems(p, 45)
-			flag(
-				"gems_cap_keeps_whole_numbers_spend",
-				spent ~= nil and before - p:GetAttribute("Gems") == 45,
-				before - p:GetAttribute("Gems"),
-				45
-			)
-			before = p:GetAttribute("Gems")
+			local taken = minus(before, gemsNow(Money, p))
+			flag("gems_cap_keeps_whole_numbers_spend", spent ~= nil and taken == 45, taken, 45)
+			before = gemsNow(Money, p)
 			Money.AddGems(p, 30)
-			flag(
-				"gems_cap_keeps_whole_numbers_add",
-				p:GetAttribute("Gems") - before == 30,
-				p:GetAttribute("Gems") - before,
-				30
-			)
+			local added = minus(gemsNow(Money, p), before)
+			flag("gems_cap_keeps_whole_numbers_add", added == 30, added, 30)
 		end)
 
 		-- W2-04: the MONEY EARNED board still orders players past 9e18.
