@@ -45,8 +45,10 @@ local TICK_SECONDS = 0.25 -- a player's status icon appears this soon after the 
 local HIT_BATCH_SECONDS = 0.25 -- at most 4 batches of hits a second to a player (docs/BOSS_EVENT_SPEC.md)
 local DAMAGE_EPSILON = 1e-6 -- exactly the minimum share still earns the reward, whatever the float sum
 local TIME_EPSILON = 1e-6 -- s: a clock a float's hair before a schedule moment is on it
-local DODGE_STAMP_SLACK = 0.03 -- s: a press stamped on the spot's edge, on a client clock a hair off the server's
-local DODGE_MAX_AGE = 0.5 -- s: a stamp older than this on arrival is refused
+local DODGE_STAMP_SLACK = 0.03 -- s: the reach margin of the "No bar" / "No circles" guards; a press is judged without it
+-- S-05 (docs/BOSS_EVENT_SPEC.md "Dodge bar", Trust): presses are judged by their arrival on the server, never by the client's
+-- stamp. The window's late edge is widened by half the player's measured round trip, at most this (proposed).
+local LATENCY_ALLOWANCE_MAX = 0.25 -- s
 
 local clock = nil
 -- { Boss (BossCatalog row), StartAt, Source, Phase, Stage, EndsAt, ScreamEndsAt, ScheduleStart, Hp, MaxHp, Phase1MaxHp, Spawned,
@@ -383,6 +385,12 @@ function BossEventService.IsIn(player)
 	return event ~= nil and event.Members[player] ~= nil
 end
 
+-- Design doc 4.37 "Gear in an event" (S-03): true from the team lock (the spawn at 1:00, or at once for a late joiner) until
+-- the player leaves the event. SidekickService and RelicService refuse equips while it holds.
+function BossEventService.TeamLocked(player)
+	return event ~= nil and event.Members[player] ~= nil and now() - event.StartAt >= Cfg.PrepSeconds
+end
+
 function BossEventService.LaneOf(player)
 	local member = event and event.Members[player]
 	return member and member.Lane or nil
@@ -408,7 +416,10 @@ function BossEventService.AutoTeam(player)
 	local rows = {}
 	for _, id in SidekickService.GearedCharacters(player) do
 		local damage = SidekickService.Worn(player, id).Damage
-		table.insert(rows, { Id = id, Damage = damage, Cruise = GachaService.CruiseFor(player, id) })
+		table.insert(
+			rows,
+			{ Id = id, Damage = damage, Cruise = GachaService.CruiseFor(player, id, nil, nil, nil, true) }
+		)
 	end
 	table.sort(rows, function(a, b)
 		if a.Damage ~= b.Damage then
@@ -438,7 +449,10 @@ local function publishTeam(player, team)
 	for slot = 1, StaminaConfig.TEAM_SIZE do
 		local id = team[slot]
 		local spec = id and CharacterCatalog.Get(id)
-		player:SetAttribute("BossTeamCruise" .. slot, spec and GachaService.CruiseFor(player, id, slot, team) or nil)
+		player:SetAttribute(
+			"BossTeamCruise" .. slot,
+			spec and GachaService.CruiseFor(player, id, slot, team, nil, true) or nil
+		)
 		player:SetAttribute(
 			"BossTeamStamina" .. slot,
 			spec
@@ -538,7 +552,8 @@ local function slotHit(player, team, slot)
 	if not spec then
 		return 0, nil
 	end
-	local cruise = GachaService.CruiseFor(player, id, slot, team)
+	-- Full cruise, no World 2 carry (design doc 4.47 "Boss events in World 2", W2-01)
+	local cruise = GachaService.CruiseFor(player, id, slot, team, nil, true)
 	return spec.Damage * RelicService.Multi(player, id, "Damage") * Cfg.SpeedScale(cruise), spec
 end
 
@@ -828,6 +843,7 @@ function BossEventService.Join(player)
 		Team = #saved > 0 and saved or (elapsed >= Cfg.PrepSeconds and auto or nil),
 		Damage = 0,
 		StageDamage = { 0, 0 },
+		CarriedDamage = 0, -- boss damage dealt before a leave this event (S-10 / BOSS-01), set below on a rejoin
 		Paid = { false, false }, -- actually paid, by stage
 		Short = false, -- missed a defeated stage's pay for being under the share
 		Vulnerable = false,
@@ -861,7 +877,15 @@ function BossEventService.Join(player)
 	local key = userIdOf(player) or player
 	local returned = current.LeftHp[key]
 	current.LeftHp[key] = nil
-	current.Hp = math.min(current.Hp + (returned or Cfg.HpPerPlayer), current.MaxHp)
+	-- The rejoiner's boss damage from before the leave counts again in the leave formula (S-10), not in their rewards.
+	member.CarriedDamage = current.LeftDamage[key] or 0
+	current.LeftDamage[key] = nil
+	if returned then
+		-- A leave that gave back the leaver's damage raised HP (returned < 0); its undo never takes the boss below 1.
+		current.Hp = math.min(math.max(current.Hp + returned, 1), current.MaxHp)
+	else
+		current.Hp = math.min(current.Hp + Cfg.HpPerPlayer, current.MaxHp)
+	end
 	publish()
 	if not safely(BossEventService.Hooks.Arrive, player, lane) then
 		BossEventService.Leave(player, "Left")
@@ -903,8 +927,20 @@ local function spare(player, member, spared, index)
 	safely(BossEventService.Hooks.SwitchLane, member.Run, member.Lane)
 end
 
--- One press of the Dodge bar. `index` and `stamp` (the press, in server time) come from a client: the window and the moment are
--- the server's. docs/BOSS_EVENT_SPEC.md "Dodge bar" covers why the stamp is trusted this far. Returns ok, reason.
+-- Half the player's measured round trip, at most LATENCY_ALLOWANCE_MAX; 0 with no measure (a test fake).
+local function latencyAllowance(player)
+	local ok, ping = pcall(function()
+		return player:GetNetworkPing()
+	end)
+	if not ok or type(ping) ~= "number" or ping ~= ping or ping <= 0 then
+		return 0
+	end
+	return math.min(ping / 2, LATENCY_ALLOWANCE_MAX)
+end
+
+-- One press of the Dodge bar. `index` and `stamp` come from a client; the window and the moment are the server's. The press is
+-- judged by its arrival time plus the latency allowance; the stamp is checked for shape only (docs/BOSS_EVENT_SPEC.md "Dodge
+-- bar", Trust, S-05). Returns ok, reason.
 function BossEventService.Dodge(player, index, stamp)
 	local member = event and event.Members[player]
 	if not member then
@@ -943,12 +979,7 @@ function BossEventService.Dodge(player, index, stamp)
 	member.Pressed[index] = true
 	local from, to =
 		BossDodge.Window(BossDodge.Spot(userIdOf(player) or 0, event.StartAt, index, event.Stage), moment, event.Stage)
-	if
-		stamp < from - DODGE_STAMP_SLACK
-		or stamp > to + DODGE_STAMP_SLACK
-		or stamp > at + DODGE_STAMP_SLACK
-		or at - stamp > DODGE_MAX_AGE
-	then
+	if at < from - TIME_EPSILON or at > to + latencyAllowance(player) + TIME_EPSILON then
 		return false, "Missed"
 	end
 	spare(player, member, member.Spared, index)
@@ -956,7 +987,8 @@ function BossEventService.Dodge(player, index, stamp)
 end
 
 -- One rhythm circle of the standing golem's attack k. `k`, `circle` and `stamp` come from a client; the beats are the server's,
--- the stamp is trusted as far as the Dodge bar's, and where the click landed is never checked. One stamp per circle, so at most
+-- the click is judged by its arrival as the Dodge bar's (S-05; the stamp is checked for shape only), and where the click landed
+-- is never checked. One stamp per circle, so at most
 -- BossOsu.Count writes an attack. A circle off its beat is spent, so the attack hits. Returns ok, reason: "Dodged" on the last
 -- circle on time.
 function BossEventService.Osu(player, k, circle, stamp)
@@ -993,9 +1025,10 @@ function BossEventService.Osu(player, k, circle, stamp)
 		return false, "Already pressed"
 	end
 	local lead = BossOsu.Circles(userIdOf(player) or 0, minion.StartAt, k)[circle].Lead
-	stamps[circle] = BossOsu.Judge(lead, moment, stamp, DODGE_STAMP_SLACK)
-		and stamp <= at + DODGE_STAMP_SLACK
-		and at - stamp <= DODGE_MAX_AGE
+	-- Within Tolerance of the beat on arrival; the late side widened by the latency allowance
+	local late = at - (moment - lead)
+	stamps[circle] = BossOsu.Judge(lead, moment, at, TIME_EPSILON)
+		or (late > 0 and late <= BossOsu.Tolerance + latencyAllowance(player) + TIME_EPSILON)
 	if not stamps[circle] then
 		return false, "Missed"
 	end
@@ -1018,16 +1051,26 @@ function BossEventService.Leave(player, reason)
 	event.Members[player] = nil
 	if event.Stage == 1 and now() - event.StartAt < Cfg.JoinSeconds then
 		event.MaxHp -= Cfg.HpPerPlayer
-		-- An emptied arena has MaxHp 0, so Hp is 0 too: the next joiner starts from exactly one player's HP.
+		-- The leaver takes back their own damage (S-10, BOSS_EVENT_SPEC 1:00-3:00): the remaining players' max HP minus the
+		-- remaining players' own damage to the boss (StageDamage[1]: a golem's HP is not the boss's; plus what a rejoiner
+		-- dealt before their leave, CarriedDamage), never below 1. An emptied arena has MaxHp 0, so Hp is 0 too: the next
+		-- joiner starts from exactly one player's HP.
 		local before = event.Hp
-		event.Hp = math.min(math.max(event.Hp - Cfg.HpPerPlayer, 1), event.MaxHp)
-		-- What this leave took off current HP, given back (no more) if the same player rejoins (BOSS-01). An emptied
-		-- arena's rejoiner starts from one player's HP, as any first joiner.
+		local dealt = 0
+		for _, other in event.Members do
+			dealt += other.StageDamage[1] + other.CarriedDamage
+		end
+		event.Hp = math.min(math.max(event.MaxHp - dealt, 1), event.MaxHp)
+		-- What this leave changed in current HP, and the leaver's own boss damage, kept for a rejoin of the same player
+		-- (BOSS-01): the rejoin undoes exactly this leave, so a leave and rejoin never heals the boss. An emptied arena's
+		-- rejoiner starts from one player's HP, as any first joiner.
 		local key = userIdOf(player) or player
 		if event.MaxHp > 0 then
 			event.LeftHp[key] = before - event.Hp
+			event.LeftDamage[key] = member.StageDamage[1] + member.CarriedDamage
 		else
 			event.LeftHp = {}
+			event.LeftDamage = {}
 		end
 	end
 	publish()
@@ -1050,6 +1093,7 @@ local function begin(source, at, bossId)
 		MaxHp = 0,
 		Members = {},
 		LeftHp = {}, -- userId -> current HP the player's leave took (BossEventService.Leave), returned on a rejoin
+		LeftDamage = {}, -- userId -> the leaver's own Stage 1 boss damage, carried back on a rejoin (S-10)
 	}
 	local arena = arenaNow()
 	for lane = 1, arena.Lanes do

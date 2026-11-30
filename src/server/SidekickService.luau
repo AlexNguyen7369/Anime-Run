@@ -251,6 +251,11 @@ end
 
 -- Puts `entry` on `characterId` (nil takes off whatever it wears). A character wears one entry, an entry sits on one character.
 function SidekickService.Equip(player, characterId, entry)
+	-- Design doc 4.37 "Gear in an event" (S-03): refused, unequips too, from the event team's lock until the leave.
+	-- late: BossEventService -> SidekickService
+	if require(script.Parent.BossEventService).TeamLocked(player) then
+		return false, "Gear is locked in the boss event"
+	end
 	if type(characterId) ~= "string" or not CharacterCatalog.Get(characterId) then
 		return false, "Unknown character"
 	end

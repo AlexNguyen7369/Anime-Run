@@ -968,6 +968,8 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   (ECON-13) (owner 2026-11-30, approved as recommended).
 - While a requester picks a track, only the requester is busy: the target stays free for other requests and is held
   only once the invite is sent (S-08) (owner 2026-11-30, approved as recommended).
+- A pick whose target is already held by another duel cancels the request with "Busy" (owner 2026-11-30).
+- A target who leaves while being picked cancels the request quietly: the picker closes, with no message (owner 2026-11-30).
 - Closing the track picker without a pick (X, Escape or another panel) cancels the request at once (U05) (owner 2026-11-30, approved as recommended).
 - A forfeit before the release (leaving, Stop or Auto off before or during the countdown) ends the duel with no win
   for anyone; a forfeit after the release still gives the other player the win (S-09) (owner 2026-11-30, approved as recommended).
@@ -1086,6 +1088,8 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-11-30: owner, answering two duel questions (4.48): a pick whose target is already held by another duel cancels the
+  request with "Busy"; a target who leaves while being picked cancels the request quietly (the picker closes, no message).
 - 2026-11-30: owner: "approve everything else": every open full-audit item (audit of 2026-11-29) approved with the
   recommended option, recorded where each rule lives and listed in `docs/audit/2026-11-29/rulings-2026-11-30.md`
   (3, 4.5, 4.7, 4.8, 4.13, 4.14, 4.22, 4.25, 4.36, 4.37, 4.41, 4.46, 4.47, 4.48 new, 5, 6, 7).

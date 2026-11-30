@@ -4,8 +4,8 @@
 -- seated the runners are released in the same step and auto-race that ONE track. The server decides everything; the
 -- winner gets DuelWins + 1. No stake: a duel run has no NPC, pays no pad and no checkpoint.
 --
--- One table per pair, in duelOf[player] for both players. Phases: "Picking" -> "Invited" -> "Countdown" ->
--- "Racing". Tick() (every Heartbeat) handles the timeouts, the release, forfeits and finished races.
+-- One table per pair. Phases: "Picking" -> "Invited" -> "Countdown" -> "Racing". While A picks only A is busy
+-- (duelOf[A]); B is held (duelOf[B]) from the pick on (design doc 4.48, S-08). Tick() (every Heartbeat) handles the timeouts, the release, forfeits and finished races.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -67,6 +67,17 @@ function DuelService.Choices(a, b)
 	return list
 end
 
+-- The requests still in "Picking" that name `player` as their target (that target is not held yet, design doc 4.48).
+local function pickingFor(player)
+	local list = {}
+	for p, duel in duelOf do
+		if p == duel.A and duel.B == player and duel.Phase == "Picking" then
+			table.insert(list, duel)
+		end
+	end
+	return list
+end
+
 function DuelService.StateOf(player)
 	local duel = duelOf[player]
 	return duel and duel.Phase or "None"
@@ -110,20 +121,27 @@ local function cancel(duel, reason, except)
 end
 
 -- Ends a race (or its countdown): results, DuelWins, both runners removed, both players on foot at the walk spawn.
-local function finish(duel, resultA, resultB)
+-- `cancelReason` (a forfeit before the release, design doc 4.48 S-09): no result and no win; a Cancelled message instead.
+local function finish(duel, resultA, resultB, cancelReason)
 	clear(duel)
 	local results = { [duel.A] = resultA, [duel.B] = resultB }
 	for _, p in { duel.A, duel.B } do
-		if results[p] == "Win" then
-			p:SetAttribute("DuelWins", (p:GetAttribute("DuelWins") or 0) + 1)
+		if cancelReason then
+			if p ~= duel.Left then
+				notify(p, { Type = "Cancelled", Reason = cancelReason })
+			end
+		else
+			if results[p] == "Win" then
+				p:SetAttribute("DuelWins", (p:GetAttribute("DuelWins") or 0) + 1)
+			end
+			notify(p, {
+				Type = "Result",
+				Result = results[p],
+				Track = duel.Track,
+				Time = duel.Finish[p],
+				OpponentTime = duel.Finish[other(duel, p)],
+			})
 		end
-		notify(p, {
-			Type = "Result",
-			Result = results[p],
-			Track = duel.Track,
-			Time = duel.Finish[p],
-			OpponentTime = duel.Finish[other(duel, p)],
-		})
 		task.spawn(pcall, RunnerService.SetAutoRace, p, false) -- yields until the avatar stands
 	end
 end
@@ -139,6 +157,7 @@ function DuelService.Request(a, b)
 	if not (onFoot(a) and onFoot(b)) then
 		return false, "NotOnFoot"
 	end
+	-- Only a requester still picking, or a held target, is busy (design doc 4.48, S-08)
 	if duelOf[a] or duelOf[b] then
 		return false, "Busy"
 	end
@@ -148,7 +167,7 @@ function DuelService.Request(a, b)
 	end
 	lastRequest[a] = now
 	local duel = { A = a, B = b, Phase = "Picking", At = now, Seated = {}, Finish = {} }
-	duelOf[a], duelOf[b] = duel, duel
+	duelOf[a] = duel -- the target is held only from the pick on
 	notify(a, { Type = "PickTrack", Opponent = b.Name, Tracks = DuelService.Choices(a, b) })
 	return true
 end
@@ -162,10 +181,27 @@ function DuelService.Pick(a, trackNumber)
 	if type(trackNumber) ~= "number" or not table.find(DuelService.Choices(duel.A, duel.B), trackNumber) then
 		return false, "BadTrack"
 	end
+	-- The target took another invite, or is picking for a request of its own: this request ends
+	if duelOf[duel.B] then
+		cancel(duel, "Busy")
+		return false, "Busy"
+	end
 	duel.Track = trackNumber
 	duel.Phase = "Invited"
 	duel.At = clock()
+	duelOf[duel.B] = duel
 	notify(duel.B, { Type = "Invite", Opponent = a.Name, Track = trackNumber })
+	return true
+end
+
+-- The requester closed the track picker without a pick (design doc 4.48, U05): the request ends at once. Only the
+-- requester, only while picking; the target was never told, so nobody is notified.
+function DuelService.Cancel(a)
+	local duel = duelOf[a]
+	if not duel or duel.A ~= a or duel.Phase ~= "Picking" then
+		return false, "NoRequest"
+	end
+	clear(duel)
 	return true
 end
 
@@ -243,7 +279,10 @@ local function tickDuel(duel, now)
 		end
 	else
 		local outA, outB = forfeited(duel, duel.A), forfeited(duel, duel.B)
-		if outA or outB then
+		if (outA or outB) and duel.Phase == "Countdown" then
+			-- A forfeit before the release: no win for anyone (design doc 4.48, S-09)
+			finish(duel, nil, nil, duel.Left and "Left" or "Forfeit")
+		elseif outA or outB then
 			finish(
 				duel,
 				(outA and outB) and "Draw" or outA and "Lose" or "Win",
@@ -285,6 +324,11 @@ end
 -- A player left: a pending request is cancelled, a countdown or race is forfeited. `travelling` (Server/WorldTravel's
 -- Depart): the player may stay if the trip fails, so the request cooldown is kept.
 function DuelService.PlayerLeft(player, travelling)
+	-- Requests still picking with this player as their (not yet held) target end too, quietly: Reason "TargetLeft", so the
+	-- requester's picker closes with no toast (owner 2026-11-30, ruling b)
+	for _, picking in pickingFor(player) do
+		cancel(picking, "TargetLeft")
+	end
 	local duel = duelOf[player]
 	if duel then
 		if duel.Phase == "Picking" or duel.Phase == "Invited" then
@@ -351,6 +395,8 @@ function DuelService.Start()
 			DuelService.Pick(player, value)
 		elseif action == "Respond" and type(value) == "boolean" then
 			DuelService.Respond(player, value)
+		elseif action == "Cancel" then
+			DuelService.Cancel(player)
 		end
 	end)
 

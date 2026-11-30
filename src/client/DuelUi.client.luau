@@ -1,7 +1,7 @@
 --!nonstrict
 -- Client presentation for the server-authoritative duel flow (docs/DUEL_SPEC.md section 3).
--- This script owns no duel state: it only renders Remotes.Duel messages and sends the two
--- explicitly allowed responses back to the server.
+-- This script owns no duel state: it only renders Remotes.Duel messages and sends the allowed actions back to the
+-- server (Pick, Respond, and Cancel when the track picker closes without a pick, design doc 4.48 U05).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -170,6 +170,17 @@ local TOAST_COLOR = { ["YOU WIN!"] = Palette.MoneyDeep, ["YOU LOSE"] = Palette.D
 PanelSwitch.Register("DuelPick", pickPanel)
 PanelSwitch.Register("DuelInvite", invitePanel)
 
+-- U05 (design doc 4.48): closing the track picker without a pick (X, Escape or another panel opening) cancels the
+-- request at once. pickShown tracks the picker; a pick, or a new pick list replacing the old one, clears it first.
+local pickShown = false
+PanelSwitch.OnChange(function()
+	local open = PanelSwitch.IsOpen("DuelPick")
+	if pickShown and not open then
+		duelRemote:FireServer("Cancel")
+	end
+	pickShown = open
+end)
+
 local messageToken = 0
 local function closePanels()
 	PanelSwitch.Close("DuelPick")
@@ -201,12 +212,14 @@ local function showPick(message)
 			local trackButton = button("Track" .. n, pickTracks, "TRACK " .. n)
 			pickFrame.Button(trackButton, "Gold") -- design doc 4.46 duel frame: cream wood track tiles
 			trackButton.Activated:Connect(function()
+				pickShown = false -- a pick, not a cancel
 				duelRemote:FireServer("Pick", n)
 				PanelSwitch.Close("DuelPick")
 			end)
 		end
 	end
 	toast.Visible = false
+	pickShown = false -- a fresh list: closing the old picker here is no cancel
 	showPanel("DuelPick")
 end
 
@@ -277,6 +290,9 @@ local cancelText = {
 	Cooldown = "WAIT A MOMENT",
 	NotLoaded = "PLAYER NOT READY",
 }
+
+-- Cancel reasons that close the duel panels with no toast (mirrors UiSpec.Duel.QuietReasons)
+local QUIET_REASONS = { TargetLeft = true }
 
 local function showToast(text, cue)
 	closePanels()
@@ -362,6 +378,11 @@ duelRemote.OnClientEvent:Connect(function(message)
 		showCountdown(message)
 	elseif message.Type == "Result" then
 		showToast(resultText[message.Result] or "DRAW", resultCue[message.Result] or "ToastHigh")
+	elseif message.Type == "Cancelled" and QUIET_REASONS[message.Reason] then
+		-- The target left while being picked (owner 2026-11-30, ruling b): the panels close quietly, no toast, and the U05
+		-- close hook sends no "Cancel"
+		pickShown = false
+		closePanels()
 	elseif message.Type == "Cancelled" then
 		showToast(cancelText[message.Reason] or "DUEL CANCELLED", "ToastLow")
 	end

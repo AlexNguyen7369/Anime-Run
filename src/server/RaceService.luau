@@ -576,7 +576,8 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		table.clear(fixedCruise)
 		if staminaMode and typeof(player) == "Instance" then
 			for slot, id in team do
-				fixedCruise[slot] = GachaService.CruiseFor(player, id, slot, boss and team or nil)
+				-- a boss run: the full cruise, no World 2 carry (design doc 4.47, W2-01); races keep the carry
+				fixedCruise[slot] = GachaService.CruiseFor(player, id, slot, boss and team or nil, nil, boss == true)
 			end
 		end
 	end

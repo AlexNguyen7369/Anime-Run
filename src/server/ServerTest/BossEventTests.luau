@@ -1420,9 +1420,10 @@ function Tests.make(deps)
 				near("bonus_preset_stamina", p:GetAttribute("BossTeamStamina1"), want)
 				local bare = seconds(preset[1], gacha.StaminaMulti(p))
 				flag("bonus_preset_stamina_raised", want > bare, want, "> " .. bare)
-				local cruise = gacha.CruiseFor(p, preset[1], 1, preset)
+				-- W2-01 (design doc 4.47 "Boss events in World 2", owner 2026-11-30): the event uses the full cruise, no x0.1 carry
+				local cruise = gacha.CruiseFor(p, preset[1], 1, preset, nil, true)
 				near("bonus_preset_cruise", p:GetAttribute("BossTeamCruise1"), cruise)
-				local plain = gacha.CruiseFor(p, preset[1], 1)
+				local plain = gacha.CruiseFor(p, preset[1], 1, nil, nil, true)
 				flag("bonus_preset_cruise_raised", cruise > plain, cruise, "> " .. plain)
 				eq("bonus_preset_keeps_main_team", p:GetAttribute("Team"), table.concat(mixed, ","))
 				S.Leave(p, "Left")
@@ -1436,9 +1437,9 @@ function Tests.make(deps)
 				near("bonus_mixed_stamina", p:GetAttribute("BossTeamStamina1"), want)
 				local boosted = seconds(mixed[1], gacha.StaminaMulti(p))
 				flag("bonus_mixed_stamina_not_raised", want < boosted, want, "< " .. boosted)
-				cruise = gacha.CruiseFor(p, mixed[1], 1, mixed)
+				cruise = gacha.CruiseFor(p, mixed[1], 1, mixed, nil, true) -- full cruise (W2-01)
 				near("bonus_mixed_cruise", p:GetAttribute("BossTeamCruise1"), cruise)
-				local mainCruise = gacha.CruiseFor(p, mixed[1], 1)
+				local mainCruise = gacha.CruiseFor(p, mixed[1], 1, nil, nil, true)
 				flag("bonus_mixed_cruise_not_raised", cruise < mainCruise, cruise, "< " .. mainCruise)
 				S.Leave(p, "Left")
 			end)
@@ -2358,6 +2359,44 @@ function Tests.make(deps)
 				run:Destroy()
 			end)
 
+			-- S-05. Rule: docs/BOSS_EVENT_SPEC.md "Dodge bar", Trust (S-05, owner 2026-11-30, approved as recommended; replaces the
+			-- client time stamp): "the server judges a Dodge press ... by its own arrival time, not by a client stamp. A press counts
+			-- if it arrives inside the window widened by a latency allowance (half the player's measured round trip, at most 0.25 s,
+			-- proposed) and before the move lands; a late press is a miss." Fakes have no measured round trip; the late press arrives
+			-- past even the largest allowance (0.25 s, plus the old 0.03 s slack), still before the moment.
+			serviceSection("dodge_arrival_time", function()
+				local BossDodge = require(Shared.BossDodge)
+				begin()
+				local a = fighter()
+				S.Join(a)
+				walk(FIGHT)
+				local function windowOf(index)
+					local spot = BossDodge.Spot(a:GetAttribute("UserId") or 0, T0, index, 1)
+					return BossDodge.Window(spot, T0 + FIGHT + BossDodge.Moment(index), 1)
+				end
+				-- Moment 1: a stamp inside the spot, arriving 0.32 s after the window closed (before the moment): a miss
+				eq("dodge_arrival_moment_1_is_impact", select(2, BossDodge.Moment(1)), "Impact")
+				local from1, till1 = windowOf(1)
+				local late = till1 + 0.32
+				flag("dodge_arrival_late_before_moment", late < T0 + FIGHT + BossDodge.Moment(1), late - T0)
+				to(late - T0)
+				local ok, why = S.Dodge(a, 1, (from1 + till1) / 2)
+				eq("boss_dodge_late_stamp_refused", ok, false)
+				eq("boss_dodge_late_stamp_reason", why, "Missed")
+				to(FIGHT + BossDodge.Moment(1) + 0.05)
+				local run = log.Runs[a]
+				near("boss_dodge_late_press_is_hit", run and run.Stamina[1], 100 - Cfg.Stage(1).AttackStaminaCost)
+				-- Moment 3: arriving in the middle of the spot counts, whatever stamp the client sent
+				local from3, till3 = windowOf(3)
+				to((from3 + till3) / 2 - T0)
+				local okOld = S.Dodge(a, 3, from3 - 1)
+				eq("boss_dodge_on_time_arrival_counts", okOld, true)
+				-- Moment 4: arriving before the spot is early, whatever stamp the client sent
+				local from4, till4 = windowOf(4)
+				to(from4 - 0.1 - T0)
+				eq("boss_dodge_early_arrival_refused", S.Dodge(a, 4, (from4 + till4) / 2), false)
+			end)
+
 			serviceSection("hp", function()
 				begin()
 				local players = {}
@@ -2436,6 +2475,41 @@ function Tests.make(deps)
 			end)
 
 			-- BOSS_EVENT_SPEC 1:00-3:00: a leaver before 3:00 removes 4,000 from both, never below 1 current HP.
+			-- S-10. Rule: docs/BOSS_EVENT_SPEC.md timeline row 1:00-3:00 (S-10, owner 2026-11-30, approved as recommended): "A leaver
+			-- before teleporting closes removes 7,500 from both (proposed) and takes back the damage they dealt: current HP becomes the
+			-- remaining players' max HP minus the remaining players' own damage, never below 1".
+			serviceSection("leave_gives_back_own_damage", function()
+				begin()
+				local a, b, c = fighter(), fighter(), fighter()
+				S.Join(a)
+				S.Join(b)
+				S.Join(c)
+				to(FIGHT)
+				for _ = 1, 10000 do
+					if S.DamageOf(b) >= 3000 or not S.IsIn(b) then
+						break
+					end
+					S.RecordHit(b)
+				end
+				for _ = 1, 5 do
+					S.RecordHit(a)
+					S.RecordHit(c)
+				end
+				to(CLOSE - 1)
+				flag("test_leaver_dealt_3000", S.DamageOf(b) >= 3000 and S.IsIn(b), S.DamageOf(b), 3000)
+				flag("test_stayers_hit", S.DamageOf(a) > 0 and S.DamageOf(c) > 0, S.DamageOf(a))
+				local stayers = S.DamageOf(a) + S.DamageOf(c)
+				S.Leave(b, "Left")
+				eq("leave_own_damage_max", S.State().MaxHp, 2 * HP)
+				near("boss_leave_gives_back_own_damage", S.State().Hp, 2 * HP - stayers)
+				-- From 3:00 a leave changes nothing (BOSS_EVENT_SPEC 1:00-3:00 row: only a leaver before teleporting closes)
+				to(CLOSE + 1)
+				local hp, max = S.State().Hp, S.State().MaxHp
+				S.Leave(c, "Left")
+				near("leave_after_close_same_hp", S.State().Hp, hp)
+				eq("leave_after_close_same_max", S.State().MaxHp, max)
+			end)
+
 			serviceSection("leave_never_heals", function()
 				begin()
 				local a, b = fighter(), fighter()
@@ -2474,6 +2548,7 @@ function Tests.make(deps)
 				near("low_join_leave_same_hp", S.State().Hp, low)
 				eq("low_join_leave_same_max", S.State().MaxHp, 2 * HP)
 				S.Leave(b, "Left")
+				-- Rechecked for S-10 (rulings 2026-11-30): the new formula, HP - a's own damage (over 1.5 x HP), is below 1: the floor stays
 				eq("low_leave_floor_of_1", S.State().Hp, 1)
 				eq("low_leave_lowers_max", S.State().MaxHp, HP)
 				to(FIGHT + 1)
@@ -3101,20 +3176,28 @@ function Tests.make(deps)
 				eq("hit_events_waiting_no_entry", #entriesTo(team), before)
 				run.Waiting = false
 
-				-- A character with no Sidekick cannot hit (design doc 4.36: the Sidekick deals the damage).
-				before = #entriesTo(team)
+				-- A character with no Sidekick cannot hit (design doc 4.36: the Sidekick deals the damage). Its Sidekick comes off in
+				-- preparation: once the team locks, equips are refused (design doc 4.37 "Gear in an event", S-03, owner 2026-11-30).
+				begin()
+				local bare = fighter()
+				wear(bare, chars[2], "side_chain")
+				S.Join(bare)
+				eq("hit_events_bare_team_set", S.SetTeam(bare, { chars[1], chars[2] }), true)
+				eq("hit_events_bare_prep_unequip", sidekick.Equip(bare, chars[2], nil), true)
+				walk(FIGHT)
+				local bareRun = log.Runs[bare]
+				bareRun.Line, bareRun.Slot = { 2 }, 2
+				before = #entriesTo(bare)
 				local hp = S.State().Hp
-				local damage = S.DamageOf(team)
-				sidekick.Equip(team, chars[2], nil)
-				run.Line, run.Slot = { 2 }, 2
-				eq("hit_events_no_sidekick_refused", S.RecordHit(team), 0)
+				local damage = S.DamageOf(bare)
+				eq("hit_events_no_sidekick_refused", S.RecordHit(bare), 0)
 				walk(clock - T0 + EVERY * 2)
-				eq("hit_events_no_sidekick_no_entry", #entriesTo(team), before)
+				eq("hit_events_no_sidekick_no_entry", #entriesTo(bare), before)
 				eq("hit_events_no_sidekick_no_hp_lost", S.State().Hp, hp)
-				eq("hit_events_no_sidekick_no_damage", S.DamageOf(team), damage)
-				run.Line, run.Slot = { 1 }, 1
+				eq("hit_events_no_sidekick_no_damage", S.DamageOf(bare), damage)
+				bareRun.Line, bareRun.Slot = { 1 }, 1
 				walk(clock - T0 + EVERY * 2)
-				flag("hit_events_worn_slot_hits_again", #entriesTo(team) > before, #entriesTo(team), before + 1)
+				flag("hit_events_worn_slot_hits_again", #entriesTo(bare) > before, #entriesTo(bare), before + 1)
 
 				-- Characters act individually (owner 2026-11-06): each slot of the line on its own timer, 0.5 s apart in a team of 3.
 				begin()
@@ -3907,19 +3990,24 @@ function Tests.make(deps)
 					end
 					eq("individual_entry_fields_" .. slot, keys, 5)
 				end
-				-- No Sidekick: nothing from that slot, and the sum leaves it out.
+				-- The scream refuses every slot.
+				kill(p)
+				eq("individual_scream_slot_1_is_0", S.RecordHit(p, 1), 0)
+				eq("individual_scream_slot_2_is_0", S.RecordHit(p, 2), 0)
+
+				-- No Sidekick: nothing from that slot, and the sum leaves it out. The Sidekick comes off in preparation: once the team
+				-- locks, equips are refused (design doc 4.37 "Gear in an event", S-03, owner 2026-11-30).
+				p, ids = fresh(3)
+				eq("individual_bare_prep_unequip", sidekick.Equip(p, ids[3], nil), true)
+				to(FIGHT)
+				run = log.Runs[p]
 				run.Line, run.Slot = { 1, 2, 3 }, 1
-				sidekick.Equip(p, ids[3], nil)
 				eq("individual_no_sidekick_is_0", S.RecordHit(p, 3), 0)
 				near("individual_no_sidekick_not_summed", S.TeamDamage(p), hitOf(p, 1) + hitOf(p, 2))
 				local quiet = clock - T0
 				walk(quiet + EVERY * 2)
 				eq("individual_no_sidekick_no_timer_hits", countSince(p, 3, quiet), 0)
 				flag("individual_others_keep_hitting", countSince(p, 1, quiet) > 0 and countSince(p, 2, quiet) > 0)
-				-- The scream refuses every slot.
-				kill(p)
-				eq("individual_scream_slot_1_is_0", S.RecordHit(p, 1), 0)
-				eq("individual_scream_slot_2_is_0", S.RecordHit(p, 2), 0)
 
 				-- Timers: 3 characters 0.5 s apart, each on its own beat, never two on a frame.
 				p = fresh(3)
