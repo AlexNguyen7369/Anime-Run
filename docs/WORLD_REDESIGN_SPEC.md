@@ -97,7 +97,7 @@ Nothing car-shaped stays in the game:
 - **Start gate**: a large torii-style gate; walking through it starts the run (the
   IVS `StartPad` rules and cooldown, tag `StartPad`).
 - **Two wings** (owner 2026-11-10, design doc 4.24; replaces the service row; **positions replaced 2026-11-11 by the Spawn showpiece below**): same panels, prompts and remotes as now. Positions were Roblox world (x, z) at the floor, from the Blender draft `assets/plaza_draft/Layout_C.png`. The path axis runs from the spawn (0, 0) to the gate pad (-84, 78).
-  - Economy wing, each front facing (0.68, 0.73): Shop (-13.7, -50.0), Potions (-29.8, -35.1), Market (-46.0, -20.1), Index (-62.1, -5.1).
+  - Economy wing, each front facing (0.68, 0.73): Shop (-13.7, -50.0), Potions (-29.8, -35.1), Market (-46.0, -20.1), Index (-62.1, -5.1). (Potions removed 2026-11-30, 4.4.)
   - Summon wing, each front facing (-0.68, -0.73): Best Roll (43.3, 14.3), Sidekick summon altar (26.8, 40.6), Saitamo exclusive pedestal (-3.4, 53.7) (owner 2026-11-10; was Legends (0.8, 53.8) and (-7.6, 53.5)).
   - Sensei (-80.0, 57.9), facing the path. The Great Sakura stays at (80, 118). The Sidekicks stall is removed.
   - Floating headers move with their buildings; the altar gets a SIDEKICKS header like the row's.
@@ -122,11 +122,11 @@ positions are **proposed**; warm gold, amber and paper, one pink accent, matchin
   inner side of each post (22 tall, 3 to 25 up). 4 parts.
 - **RACE START scanning ring** (replaced by the owner's portal pick `gyro`, owner 2026-11-29, `docs/PORTAL_MOTION_SPEC.md`; kept until that build ships): a vertical gold holo ring (radius 7, centre 8.5 up, 14 bars, 25% clear) in the gate's
   opening, turning about its vertical axis on near clients (tag `BiomeSpin`, `Client/BiomeAmbience`). 14 parts.
-- **Stall roofs**: a neon line under the lower roof's front eave of Shop (gold, 14.5 wide), Potions (pink, 14.5) and
-  Market (amber, 20). 3 parts.
+- **Stall roofs**: a neon line under the lower roof's front eave of Shop (gold, 14.5 wide), Potions (pink, 14.5; removed 2026-11-30, 4.4) and
+  Market (amber, 20). 3 parts (2 since 2026-11-30).
 - **Wall screens**: one small lit screen per stall on the back wall's inner face, seen through the open front, a neon
-  frame in the stall's colour round a paper-to-amber glow: Shop and Potions 4 x 2.2 at 6.2 up, Market 5 x 1.6 at
-  6.8 up. 6 parts.
+  frame in the stall's colour round a paper-to-amber glow: Shop and Potions (removed 2026-11-30, 4.4) 4 x 2.2 at 6.2 up, Market 5 x 1.6 at
+  6.8 up. 6 parts (4 since 2026-11-30).
 - **Drones**: 4 warm steel discs (4 across) with a gold rim (one pink) and an amber lamp with a soft light, 15 to 18
   above the 4 stone lanterns by the gate, bobbing on near clients (tag `BiomeBob`). 12 parts.
 - Total 39 parts, 4 lights. No new client script, asset or sound.
@@ -135,7 +135,7 @@ positions are **proposed**; warm gold, amber and paper, one pink accent, matchin
 ### 4.2 Redrafted spawn pieces (owner 2026-11-25; looks approved as renders; on in both worlds, except the boss gate and its guide, which have their own switches; the merchants' switch is on, owner 2026-11-25; the boss gate and its guide are on in World 2, owner 2026-11-26)
 The same in both worlds unless a line says otherwise (owner: "consistent with world"); replaces "services unchanged" in
 WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels stay; positions stay except those the fuller layout below replaces; every size **proposed**.
-- **Proposed**: a piece with any of its parts missing after loading counts as not loaded, so its stand-in stays (the sky loop has none and is absent).
+- **Proposed**: a piece with any of its parts missing after loading counts as not loaded, so its stand-in stays (the sky loop has none and is absent; the sky loop is removed 2026-11-30, 4.4).
 - World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged (position replaced 2026-11-29 by the owner's L5, 4.3: plaza (-40, 110), hub-local (78, 30); lock rule and destination unchanged). Proposed: the label moves up, (Position replaced 2026-11-30 by hub layout H1, 4.4: plaza (-71.4, 18.6), on the right.)
   a non-disc touch part, a locked and an open mesh.
 - Boss gate (new): gate draft A (stone ring). Owner 2026-11-25: stands next to the Summon altar (read of "spawn altar";
@@ -150,7 +150,7 @@ WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels s
   per-world table as the gate's.
 - Layout (owner 2026-11-25): the Saitamo statue and the Index board may move so they block nothing (the world gate, the
   Summon altar and the boss gate from the spawn). Fuller layout approved (owner 2026-11-25, same words and reading): statue (-16.5, 4.4) (replaced 2026-11-29 by the owner's L5 slot 1, 4.3), Index (76.7, -34.2), Team altar (-35.0, 76.4), loop posts 45 to 19, 100 to 75, 315 to 322 degrees; to fix while building: the gate's left pillar cut on the join view, the statue over the RACE START sign. The
-  Index keeps its prompt, panel and header. The sky loop and its posts stay in that
+  Index keeps its prompt, panel and header. The sky loop and its posts (removed 2026-11-30, 4.4) stay in that
   layout. Owner, same day: "propose new format of spawn if needed": a fuller new layout may also be proposed; nothing
   moves until the owner approves it.
 - Summon altar: World 1 draft B (great lotus), World 2 draft A (twin-roof stage). The only difference between the worlds'
@@ -162,7 +162,7 @@ WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels s
   altar keeps (24, 22, 30) at 25% clear.
 - Markets: draft B (rift shrine) for Shop, Potions, Market, Index and Sensei in both worlds. The cyber accents stay on them (owner 2026-11-25). (Potions removed 2026-11-30, 4.4.)
 - Merchants (owner 2026-11-25, "approved merchant casts"): existing roster models, the same in both worlds: Shop
-  `sea_navigator` (Nammi), Potions `leaf_medic` (Sakara), Market `ds_flame` (Rengoko), Index `fr_mage` (Frierin), Sensei
+  `sea_navigator` (Nammi), Potions `leaf_medic` (Sakara; removed 2026-11-30 with its stall, 4.4), Market `ds_flame` (Rengoko), Index `fr_mage` (Frierin), Sensei
   `leaf_copycat` (Kakashe), display names the tweaked ones (design doc 5). Static. Owner 2026-11-25: Kakashe is the
   smaller one (draft 0.75, the Sensei header stays), and Frierin may load in World 1 (her rig there loads her, 4.47 "Models"). Each shows the rig's floating name but Kakashe,
   who stands under the Sensei header (owner 2026-11-25). **Proposed**: they hold the approved draft's poses (static turns of the existing rigs' limbs, no animation).
@@ -173,7 +173,7 @@ WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels s
   merchant_name_clear_*), as wide as its letters (0.62 of the height each); on an attachment 0.15 studs over the merchant's hair
   top (measured from the built meshes), moved toward the stall's front where that lets it grow; shown within
   RunnerFactory.NAME_DISTANCE (120); readable means at least 16 px tall from the spawn on a 1080 px screen at 70 degrees field
-  of view (`merchant_name_readable_*`). Shop 1.7 studs, 1.5 forward (16.1 px); Potions 1.9, 1 forward (17.8 px); Index 1.8 (16.8 px);
+  of view (`merchant_name_readable_*`). Shop 1.7 studs, 1.5 forward (16.1 px); Potions 1.9, 1 forward (17.8 px; removed 2026-11-30, 4.4); Index 1.8 (16.8 px);
   Marketplace: its sign is 1.29 studs over Rengoko's hair and 2.75 in front, so no readable name over the hair clears it; owner
   2026-11-26 "Readable, rare overlap": "Rengoko's name is the same readable size as the others (about 1.7 studs) and may touch
   the MARKET sign from high side camera angles near the stall, never from the spawn or at player eye height" (the test allows
@@ -219,10 +219,10 @@ Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s 
 - Terrace deck (owner 2026-11-29): the three steps of radius 26 / 20 / 14 stay; a deck is added over their gate side, a raised
   prow toward Race Start: 24 wide, at the spawn's height (y 3.4, `SpawnArea.SPAWN_TOP`), from 13.5 to 48 studs out along the
   path, with a balustrade, ending in four broad steps down to the path at 56 studs. The path's stones start at 56 studs (was 27);
-  the path stays 12 wide and plain (section 7). The stairs end 6 studs before the sky loop's arch posts. It needs a new
+  the path stays 12 wide and plain (section 7). The stairs end 6 studs before the sky loop's arch posts (the loop is removed 2026-11-30, 4.4). It needs a new
   `Showpiece` mesh and new collision stand-ins in `SpawnArea`.
 - Pedestal slots (owner 2026-11-29): four bastions on the deck's right-hand balustrade (the player's right, facing Race Start),
-  each 8.4 square with 1.6 between them; the left side stays open to the gates. Each slot is the Saitamo pedestal's plinth.
+  each 8.4 square with 1.6 between them; the left side stays open to the gates (since 4.4 the World Portal is on the right; owner question in `docs/OWNER_QUESTIONS.md` "2026-11-30 hub layout H1"). Each slot is the Saitamo pedestal's plinth.
   All four are built as sealed lotus buds: a slot with no statue shows a sleeping white glow and a sealed lotus bud on a gold
   collar. Slot 1 is the Saitamo pedestal's place; it stays hidden (`PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`, owner
   2026-11-29 "stays hidden"), so slot 1 shows the bud; turning the switch on puts the statue, header and prompt of section 7 on
@@ -239,7 +239,7 @@ Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s 
 - What each fixed line becomes (owner 2026-11-29): section 4 "Terrace ... The path's stones start 27 studs out" and 7 "Spawn":
   the deck above, stones from 56. Section 4 and 7 Saitamo pedestal spots, 4.2's statue (-16.5, 4.4), design doc 4.24
   "Exclusive pedestal" and 4.43 "Spawn showpiece", MONETIZATION_SPEC's pedestal line: slot 1 above, hidden. 4.2 "World gate
-  ... Position ... unchanged" and WORLD2_SPEC "Gate": the World Portal row above. Kept word for word: one `SpawnLocation` at
+  ... Position ... unchanged" and WORLD2_SPEC "Gate": the World Portal row above. Kept word for word (the sky loop, the Potions stall and the Shop and Index slots replaced 2026-11-30 by 4.4): one `SpawnLocation` at
   the plaza centre (section 4); the spawn faces the gate, the path runs straight to the StartPad, the StartPad stays (section
   7 "Sight line"); "Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei, Great Sakura, sky loop, the `Floor`
   part" (section 4); the floor edges and every piece at least 2 studs inside them; the ring of 84 and its buildings.
@@ -280,6 +280,16 @@ of 4.2 and 4.3, and the sky loop of section 7.
   frame. The pedestal bastions on the right hide about a fifth of the portal's lower-left from the join eye (owner
   question, `docs/OWNER_QUESTIONS.md` "2026-11-30 hub layout H1").
 - Uploaded plaza and portal meshes keep their ids; only their placements move.
+- **Limits the tests hold** (**proposed**): World Portal footprint at least 3 studs from the deck and its bastions and 5
+  from the path; the outline strip at least 0.5 studs from any ground piece (a part whose bottom is under 6 studs over the floor top) and 4
+  from the floor edge; each runner within 1 stud of the lane, at y 8 or lower, and moving; the strip's Transparency 0.15.
+- **Generated tables edited by hand** (exception, 2026-11-30): `Shared/PlazaAssets` and `Shared/PlazaPieceAssets` carry the
+  H1 placements (moved rows; the POTIONSStall and SkyLoop rows removed) by hand. The generator sources
+  (`tools/blender/plaza/build_plaza.py`, `plaza_assets.json`, `plaza_pieces.json`, `plaza_l5_layout.json`,
+  `upload_plaza.py`, `piece_export.py`) still hold the old layout and must be brought to 4.4 before the next export, or it
+  would undo H1 (`gate_mesh_at_stand_in_*` and `stall_mesh_*` would catch it).
+- **Not measured yet** (Studio): whether the World Portal's `tidal3` shards (swept space `docs/PORTAL_MOTION_SPEC.md`)
+  reach over the nearest pedestal bastion.
 
 ## 5. Player plots: removed (owner 2026-11-11, design doc 4.43)
 
@@ -309,7 +319,7 @@ before any Studio work. All values below are **proposed**. Mesh and tri counts: 
 - **Sky loop**: a raised ribbon above the plaza at radius about 62, height about 30, carrying the client-only runners. (Removed 2026-11-30, owner: replaced by the outline track, 4.4.)
 - **Wayfinding**: RACE START banner on the torii under its tie beam; large flat MARKET sign on the Market, facing +x (owner 2026-11-04; no arch). Client/PlazaWayfinding draws the floating labels (Race Start from `PlazaAssets.Landmarks`)
   as client-only attachments, so streaming never hides them.
-- **Service headers** (owner 2026-11-04): `Shared/PlazaHeader` builds every floating header, plain GUI Instances with no image asset. Emblems and colours (proposed): RACE START green star, MARKET purple gem, SHOP blue gem, POTIONS magenta gem, INDEX gold star, SENSEI orange star. Client/PlazaWayfinding draws Race Start, Market, Shop, Potions and Index; Market, Shop, Potions and Index share one size, show out to about 150 studs and hide within about 10. SpawnArea builds Sensei on the server.
+- **Service headers** (owner 2026-11-04; the POTIONS header removed 2026-11-30 with its stall, 4.4): `Shared/PlazaHeader` builds every floating header, plain GUI Instances with no image asset. Emblems and colours (proposed): RACE START green star, MARKET purple gem, SHOP blue gem, POTIONS magenta gem, INDEX gold star, SENSEI orange star. Client/PlazaWayfinding draws Race Start, Market, Shop, Potions and Index; Market, Shop, Potions and Index share one size, show out to about 150 studs and hide within about 10. SpawnArea builds Sensei on the server.
 - **Reveal** (Client/ArrivalFlow): first join, after the loading screen, a skippable camera sweep of about 5 s that ends, skipped or not, behind the player looking at the gate; Reduced Motion: a still of the plaza, then a cut.
 - **Starter pick**: popup with a lighter dim, opens after the reveal, with a watchdog so it always opens. A pick plays a petal burst and the character's hero pose beside the spawn for about 4 s; the first auto-roll waits about 5 s so its result card does not cover it.
 - **Trail**: 12 flat neon discs along the path pulsing in a wave toward the gate, with petals drifting the same way, until the first run. Reduced Motion: steady discs, no petals.

@@ -20,7 +20,7 @@ palette of 10 of 64 colours, `Glow_<name>` parts). Geometry is the approved draf
 `SAME_KEY` pieces of `Shared/PlazaPieces` do; today's `MainPath` is in the other ledger (`plaza_assets.json`) and is not touched.
 
 Not exported, placement only (same mesh):
-- World Portal (`WorldGateLocked`, `WorldGateOpen`): plaza (-40, 110), hub-local (78, 30), facing the spawn.
+- World Portal (`WorldGateLocked`, `WorldGateOpen`): plaza (-40, 110), hub-local (78, 30), facing the spawn. (Superseded 2026-11-30 by hub layout H1: plaza (-71.4, 18.6), hub-local (46.6, -61.4); `docs/WORLD_REDESIGN_SPEC.md` 4.4.)
 - `LegendPedestal` (the Saitamo plinth): slot 1's place, still hidden (`PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE` false), so slot 1
   shows a `PedestalBud`.
 - `Showpiece` (the three terrace steps): unchanged; the deck stands over its gate side.
