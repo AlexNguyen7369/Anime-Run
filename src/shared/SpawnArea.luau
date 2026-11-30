@@ -158,7 +158,7 @@ end
 -- The join camera (WORLD_REDESIGN_SPEC 7 "Sight line" and "Reveal", 4.3 "Join view"; numbers proposed, the draft's join_eye in
 -- tools/blender/plaza/draft_spawn_layouts.py, Roblox's default third person): JOIN_CAMERA.Back studs behind the walk spawn along
 -- the path and Up over its root, looking through the head (Head over the terrace top), so Race Start is ahead and the World
--- Portal ahead on the left. Client/JoinCamera sets it on every join and respawn at the spawn, in both worlds.
+-- Portal ahead on the left. Client/JoinCamera sets it once per join, in both worlds (CAMERA_SPEC "Join").
 SpawnArea.JOIN_CAMERA = { Back = 12.5, Up = 5, Head = 4.5 }
 
 function SpawnArea.JoinCamera(startCFrame)

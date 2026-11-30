@@ -1,6 +1,7 @@
 --!nonstrict
--- The join camera (WORLD_REDESIGN_SPEC 7 "Sight line" and "Reveal", 4.3 "Join view"): on every join and respawn at the spawn, in
--- both worlds and for new and returning players, the camera starts behind the avatar looking at Race Start
+-- The join camera (docs/CAMERA_SPEC.md "Join", owner 2026-11-30 "On join only"; WORLD_REDESIGN_SPEC 7 "Sight line", 4.3 "Join
+-- view"): once per join, on the session's first avatar, in both worlds and for new and returning players, the camera starts
+-- behind the avatar looking at Race Start; later respawns keep the regular camera
 -- (Shared/SpawnArea.JoinCamera). The engine puts a new avatar on the SpawnLocation facing its own -Z and the camera behind
 -- that; the server then turns the avatar to the gate (Server/RunnerService), which the default camera does not follow.
 -- Only the start: the player's own camera from there. A first-join reveal (Client/ArrivalFlow) owns the camera while it plays
@@ -58,7 +59,5 @@ local function onCharacter(character)
 	camera.CFrame = SpawnArea.JoinCamera(start)
 end
 
-player.CharacterAdded:Connect(onCharacter)
-if player.Character then
-	task.spawn(onCharacter, player.Character)
-end
+-- the session's first avatar only: respawns keep the regular camera (CAMERA_SPEC 1 "respawn: nothing is forced")
+task.spawn(onCharacter, player.Character or player.CharacterAdded:Wait())
