@@ -183,7 +183,7 @@ task.spawn(function()
 		Players.LocalPlayer:RequestStreamAroundAsync(Vector3.zero)
 	end)
 	local found, seen = {}, {}
-	-- Character models: only those on screen at once (the exclusive pedestal, the sky-loop runners, this player's team).
+	-- Character models: only those on screen at once (the exclusive pedestal, the outline track runners, this player's team).
 	-- Their folder names are character ids; a new player's team is empty until the starter pick.
 	for _, id in string.split(Players.LocalPlayer:GetAttribute("Team") or "", ",") do
 		wanted[id] = true
@@ -192,7 +192,7 @@ task.spawn(function()
 		local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PlazaAssets"))
 		wanted[Layout.Exclusive.Id] = true
 	end)
-	for _, id in { "leaf_hero", "sea_captain", "db_hero" } do -- starters' models: the pick and the sky loop show them
+	for _, id in { "leaf_hero", "sea_captain", "db_hero" } do -- starters' models: the pick and the outline track show them
 		wanted[id] = true
 	end
 	-- Wait only for these models, not all of them (a failed one still turns Loaded_<id> true)

@@ -15,7 +15,8 @@ local AXIS_LEN = math.sqrt(84 * 84 + 78 * 78)
 local AXIS = v(-84, 0, 78) / AXIS_LEN
 
 local WORLD2 = {
-	-- Mesh glow parts by name (PlazaAssets Parts "Glow_*"): the sky loop, the spawn rim and the Market sign turn cyan
+	-- Mesh glow parts by name (PlazaAssets Parts "Glow_*"): the spawn rim and the Market sign turn cyan, and Glow_neonb is the
+	-- outline track's colour (Shared/SpawnArea, hub layout H1)
 	-- (plaza_w2.py B neonb, neonw, neono). Glow_lamp keeps its warm amber.
 	Glow = {
 		Glow_neonb = "#3CE6FF",
@@ -45,7 +46,7 @@ local WORLD2 = {
 		Violet = hex("7A2BFF"),
 		Rim = hex("9FE8FF"),
 	},
-	-- Five floating rock islands outside the plaza floor (x +-94, z +-110), clear of the ring, the sky loop and the
+	-- Five floating rock islands outside the plaza floor (x +-94, z +-110), clear of the ring and the
 	-- return gate: { x, z, top y, radius }, a lantern on every second one
 	Islands = {
 		{ -124, -34, 50, 15 },

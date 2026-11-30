@@ -20,7 +20,8 @@ local ROW_HIDE_WITHIN = 10
 local ROW_SIZE = UDim2.new(11, 60, 4, 24) -- studs plus pixels: grows as you get closer, still reads far away
 -- y clears each roof (PlazaAssets: stalls 15.05, Market 17, Index 17.25; altar halo 16.1) by the emblem's half height.
 -- (x, z): each front (stall origin + 5 along its face, Market + 5.5, Index and the altar at their origins) on the showpiece
--- ring, design doc 4.43, WORLD_REDESIGN_SPEC 4 (heights proposed).
+-- ring, design doc 4.43, WORLD_REDESIGN_SPEC 4 (heights proposed). Shop and Index in the Market's cluster and no Potions header
+-- since hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4).
 local LABELS = {
 	{
 		Key = "RaceStart",
@@ -67,17 +68,7 @@ local LABELS = {
 		Text = "SHOP",
 		Shape = "Gem",
 		Color = Color3.fromRGB(40, 110, 220),
-		At = Vector3.new(-78.945, 18, -2.924),
-		Size = ROW_SIZE,
-		MaxDistance = ROW_MAX_DISTANCE,
-		HideWithin = ROW_HIDE_WITHIN,
-	},
-	{
-		Key = "Potions",
-		Text = "POTIONS",
-		Shape = "Gem",
-		Color = Color3.fromRGB(214, 52, 170),
-		At = Vector3.new(-53.755, 18, -57.891),
+		At = Vector3.new(-25.562, 18, -74.75), -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4)
 		Size = ROW_SIZE,
 		MaxDistance = ROW_MAX_DISTANCE,
 		HideWithin = ROW_HIDE_WITHIN,
@@ -87,7 +78,7 @@ local LABELS = {
 		Text = "INDEX",
 		Shape = "Star",
 		Color = Color3.fromRGB(240, 180, 30),
-		At = Vector3.new(76.7, 20, -34.2),
+		At = Vector3.new(35.661, 20, -76.055), -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4)
 		Size = ROW_SIZE,
 		MaxDistance = ROW_MAX_DISTANCE,
 		HideWithin = ROW_HIDE_WITHIN,
