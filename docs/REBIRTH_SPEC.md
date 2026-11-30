@@ -2,14 +2,15 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/RebirthConfig.luau:8`, `:19`, `src/server/RebirthService.luau:30`,
 `src/client/RollToast/RacerUiController.luau:448`, `src/client/UiTest/UiSpec.luau:267`, `:416`, `:479`, `:510`,
-`src/server/ServerTest/Phase2Tests.luau:851`, `:1046`, `src/server/ServerTest/Scenarios.luau:3236`.
+`src/server/ServerTest/Phase2Tests.luau:853`, `:1048`, `src/server/ServerTest/Scenarios.luau:3323`.
 
 Carried over from IVS (car -> character rename only); IVS's Speed reset, levels and XP are gone (DD 4.13, 4.14).
 Code: `Shared/RebirthConfig` (numbers), `Server/RebirthService` (the reset), `Server/GachaService` (luck, cruise,
-stat points), `Client/RollToast/RacerUiController` (panel). Tests: `Phase2Tests.luau` `rebirth` (from line 823).
+stat points), `Client/RollToast/RacerUiController` (panel). Tests: `Phase2Tests.luau` `rebirth` (from line 825).
 
 ## Rule (DD 4.14, lines 207-219)
 
@@ -35,7 +36,7 @@ A rebirth gives its rewards at once; nothing is chosen. Numbers from `src/shared
 | Stat point | +1 per level | fixed, DD 4.14 line 209 "+1 stat point" | `RebirthConfig.luau:19`, `:51-53` |
 | Money multi | none (x1) | DD 4.14 lists no Money reward | `RebirthConfig.luau:41-43` |
 
-Luck totals (`RebirthConfig.TOTALS`, `src/shared/RebirthConfig.luau:10`; pinned by `Phase2Tests.luau:854`):
+Luck totals (`RebirthConfig.TOTALS`, `src/shared/RebirthConfig.luau:10`; pinned by `Phase2Tests.luau:856`):
 
 | Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -47,8 +48,8 @@ Luck totals (`RebirthConfig.TOTALS`, `src/shared/RebirthConfig.luau:10`; pinned 
 
 - Rebirth 20 is the last (`MAX_LEVEL = #TOTALS`, `src/shared/RebirthConfig.luau:11`). A level above 20 (bad data) reads
   as 20 for luck and cruise (`:33`, `:38`).
-- Luck: the total multiplies the player's luck (`src/server/GachaService.luau:905-907`). Cruise: the bonus joins the
-  additive part of the speed multi (`src/server/GachaService.luau:845`), then `MAX_CRUISE` caps cruise (DD 4.13).
+- Luck: the total multiplies the player's luck (`src/server/GachaService.luau:911-913`). Cruise: the bonus joins the
+  additive part of the speed multi (`src/server/GachaService.luau:851`), then `MAX_CRUISE` caps cruise (DD 4.13).
 - Stat points: earned points = Index points + rebirth level x 1 (`src/server/GachaService.luau:184-187`). They are
   derived, never saved (`src/shared/RebirthConfig.luau:50`). Allocations are saved in `StatAlloc` (DD 3 line 43).
 - Money stat point: +0.10 per point (`src/shared/GachaConfig.luau:21`), **placeholder** per DD 4.14 lines 213-214.
@@ -62,25 +63,32 @@ Luck totals (`RebirthConfig.TOTALS`, `src/shared/RebirthConfig.luau:10`; pinned 
 |---|---|---|---|---|---|---|---|---|---|---|
 | Money | $100K | $1M | $10M | $100M | $1B | $10B | $100B | $400B | $1.6T | $6.4T |
 
-Rebirth n continues x4 up to rebirth 20 at 1e11 x 4^13 = 6.7108864e18 (pinned: `Phase2Tests.luau:891-913`). Past the
+Rebirth n continues x4 up to rebirth 20 at 1e11 x 4^13 = 6.7108864e18 (pinned: `Phase2Tests.luau:893-915`). Past the
 last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau:56`).
 
 ## Rules (server)
 
-`Remotes.Rebirth` (RemoteFunction, no argument; `src/server/RebirthService.luau:92-104`). The server decides everything.
+`Remotes.Rebirth` (RemoteFunction, no argument; `src/server/RebirthService.luau:95-107`). The server decides everything.
 
-1. **Need.** Money >= `Requirements(level).Money` and level < 20 (`src/shared/RebirthConfig.luau:64-69`).
+1. **Need.** Money >= `Requirements(level).Money` and level < 20 (`src/shared/RebirthConfig.luau:64-69`). The check
+   reads the leaderstat (the nearest double of the balance), not the exact balance, even with exact Money on
+   (`src/server/RebirthService.luau:81`; `docs/BIG_MONEY_DESIGN.md` section 4 and decision D7: an exact compare is
+   "Phase 2"). See Open.
 2. **Effect.** Money is set to 0, `RebirthLevel` goes up by 1, free stat points and the luck attribute are refreshed
-   (`src/server/RebirthService.luau:81-89`). Reply `true, newLevel`.
+   (`src/server/RebirthService.luau:84-92`). Reply `true, newLevel`. With exact Money on (DD 4.41 "Exact big Money
+   and Gems", owner 2026-11-30) the write of 0 also resets the exact balance (`MoneyExact`) and the `MoneyRoom`
+   attribute: MoneyService takes a leaderstat value it did not write as the new exact balance
+   (`src/server/MoneyService.luau:39-44`, `:75-81`; commit 0d39cb1b, live since 5501ff57).
 3. **Kept.** Characters, `Copies`, the Team, upgrade tiles, `BestTrack`, `TurboCount`, `MoneyEarned`, `DuelWins`,
-   Gems, stat allocations, Sidekicks and Relics. Only Money and the level change (`src/server/RebirthService.luau:81-88`;
-   pinned `Phase2Tests.luau:1024-1044`). Per-world keys are untouched (DD 4.47).
-4. **Replies.** A refusal changes nothing and returns `false, message`. In order (`src/server/RebirthService.luau:58-80`):
+   Gems, stat allocations, Sidekicks and Relics. Only Money and the level change (`src/server/RebirthService.luau:84-91`;
+   pinned `Phase2Tests.luau:1026-1046`). Per-world keys are untouched (DD 4.47).
+4. **Replies.** A refusal changes nothing and returns `false, message`. In order (`src/server/RebirthService.luau:58-83`):
 
 | Message | When | Status |
 |---|---|---|
 | "Please wait" | within 0.5 s of the last request | **proposed** |
 | "Data not loaded" | save not loaded, or the load failed | **proposed** |
+| "Travelling" | frozen as a travelling player (`Travelling`; the World 2 undecided arrival or a trip) | rule: WORLD2_SPEC "Undecided arrival" (W2-02, owner 2026-11-30: a frozen player gains nothing); wording **proposed**; commit c4bc1f5c |
 | "Stop Auto before rebirthing" | `AutoRacing` is on | **proposed** |
 | "Stats not ready" | no `leaderstats.Money` | **proposed** |
 | "Max rebirth" | level is already 20 | follows the luck table |
@@ -89,14 +97,14 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
    The panel shows the reply on its button for 2.5 s (**proposed**), "REBIRTH COMPLETE" on success
    (`src/client/RollToast/RacerUiController.luau:579-590`). UiSpec's allowed replies: `src/client/UiTest/UiSpec.luau:510-518`.
 5. **Rebirth Points.** Earned = Index points + `RebirthLevel` x `POINTS_PER_REBIRTH`; they join the free `StatPoints`
-   pool and are spent through the normal Allocate path (`src/server/GachaService.luau:184-191`, `:768`).
+   pool and are spent through the normal Allocate path (`src/server/GachaService.luau:184-191`, `:773`).
 6. **Load.** `RebirthLevel` is saved; a bad value loads as 0 (`src/server/RebirthService.luau:46-52`,
    `src/shared/RebirthConfig.luau:21-26`). Saved `Level` / `XP` from old saves are never read (DD 4.14).
 
 ## Player list
 
 - `leaderstats.Rebirth` (IntValue) mirrors `RebirthLevel` and sits after Money in the Roblox player list (owner
-  2026-10-27 per `Scenarios.luau:3236`). It waits for Money so the order holds and follows the attribute, so admin
+  2026-10-27 per `Scenarios.luau:3323`). It waits for Money so the order holds and follows the attribute, so admin
   commands and loads update it (`src/server/RebirthService.luau:26-44`).
 - This is the player list, not a plaza leaderboard (those are removed, DD 4.16).
 
@@ -124,17 +132,25 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
 ## Where the rebirth level gates other things (for reference; rules live in their sections)
 
 - Rebirth 1: Summon and Bosses buttons, the plaza SIDEKICKS sign and the Bag's Sidekicks and Relics tabs show (DD 4.36
-  line 438). Rebirth 2: the Sidekick vendor and its free summon (DD 4.36 line 441).
+  line 438). Rebirth 2: the Sidekick vendor and its free summon (DD 4.36 line 440).
 - World 2 opening rule: World 1 Track 10 beaten and rebirth >= 5 (DD 4.47 line 842).
 
 ## Open
 
 - `src/shared/RebirthConfig.luau:19` marks `POINTS_PER_REBIRTH = 1` "placeholder, owner 2026-10-15", and
-  `Phase2Tests.luau:848` calls it a placeholder. DD 4.14 (line 209) says "+1 stat point" with no marker, so it is fixed.
+  `Phase2Tests.luau:850` calls it a placeholder. DD 4.14 (line 209) says "+1 stat point" with no marker, so it is fixed.
   The value matches; only the marker differs. No ruling id.
-- The luck totals table is on the DD list "Not changed, waiting on the owner" ("rebirth luck table", change log line
-  1319), while DD 4.14 (line 219) says "the luck totals table is unchanged". The code keeps the rev. 4 table. No
+- The luck totals table is on the DD list "Not changed, waiting on the owner" ("rebirth luck table", change log
+  2026-11-20 entry, line 1322), while DD 4.14 (line 219) says "the luck totals table is unchanged". The code keeps the rev. 4 table. No
   ruling id.
 - No DD rule for refusing a rebirth while Auto race is on ("Stop Auto before rebirthing",
-  `src/server/RebirthService.luau:67-69`), or for refusing it when the save failed to load (`:64-66`; other services
+  `src/server/RebirthService.luau:70-72`), or for refusing it when the save failed to load (`:64-66`; other services
   let a failed-load session play unsaved). Both are shipped behaviour, **proposed**. No ruling id.
+- New since the spec was written: the "Travelling" refusal (`src/server/RebirthService.luau:67-69`, commit c4bc1f5c,
+  W2-02) is not in UiSpec's allowed button replies (`src/client/UiTest/UiSpec.luau:512-518`), so a rebirth pressed
+  during the freeze shows a label the UI check does not list. Display and test list only; no DD rule broken. No ruling
+  id.
+- Rebirth compares the leaderstat (the nearest double) with the requirement, not the exact balance
+  (`src/server/RebirthService.luau:81`). From rebirth 16 on the requirement passes 2^53, so a balance up to half a
+  double step short (2 to 512 dollars) can pass. `docs/BIG_MONEY_DESIGN.md` decision D7 recommends the exact compare
+  for "Phase 2"; the DD (4.14 "needs Money >= ...", 4.41 "exact whole numbers") has no ruling on it. No ruling id.

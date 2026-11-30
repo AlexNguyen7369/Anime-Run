@@ -2,6 +2,7 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/client/NpcRacerView.client.luau`, `src/client/UiTest/UiSpec.luau`, `src/client/UiTest/UiScenarios.luau`,
 `src/server/ServerTest/Scenarios.luau`.
@@ -53,10 +54,11 @@ formula `BASE_SPEED x SPEED_GROWTH ^ (n - 1)` (:71).
   `docs/WORLD2_SPEC.md` "Tracks". The per-world carry factor applies to characters, not enemies (DD 4.47:858-860, W2-06).
 - Recommended speed on the Tracks panel: `math.floor(Speed) + 1` (`src/shared/NpcConfig.luau:79-81`; DD 4.15:230,
   "proposed").
-- Weather: at each race start the speed is multiplied by the current weather's `NpcSpeed`
-  (`src/server/RaceService.luau:425`). Only Night Race changes it, x1.25 (`src/shared/WeatherConfig.luau:34`;
-  **placeholder**, DD 4.49:976-977). By the DD, the result is then capped at 799 studs/s (**proposed**); see Open.
-- A test hook `options.NpcSpeeds[n]` replaces the speed (`src/server/RaceService.luau:424`).
+- Weather: at each race start the speed is multiplied by the current weather's `NpcSpeed`, then capped at
+  `MAX_CRUISE - 1` = 799 studs/s (**proposed**, DD 4.49:979-981) (`src/server/RaceService.luau:428-429`). Only Night
+  Race changes it, x1.25 (`src/shared/WeatherConfig.luau:34`; **placeholder**, DD 4.49:976-977): Track 10 in a Night
+  Race runs 779 x 1.25 = 974, capped to 799.
+- A test hook `options.NpcSpeeds[n]` replaces the speed (`src/server/RaceService.luau:425`).
 
 ## 3. Path and track time
 
@@ -70,26 +72,27 @@ formula `BASE_SPEED x SPEED_GROWTH ^ (n - 1)` (:71).
 
 ## 4. Race flow (server)
 
-`src/server/RaceService.luau`, NPC mode (`options.Npc`, set for every player run at :984).
+`src/server/RaceService.luau`, NPC mode (`options.Npc`, set for every player run at :989).
 
-1. Route: each track entry gets its enemy config, lane and profile (:66-87).
-2. Race start (`startRace`, :415-461): waits until the track is built (:417-422), applies the weather multiplier
-   (:425), rebuilds the profile if the speed changed (:426-429), records `NpcTime = profile.TotalTime` (:430), rolls the
-   track's power-ups (:432-437), and sends `Start` { Track, ServerStart, Speed, Color, Label, Model, BestTime }
-   (:438-447). It also sets `ShowdownActive` on the player for `SHOWDOWN_SECONDS` = 2 (**proposed**, :63, :448-460).
-3. Every tick the run's `runTime` grows by the rail step except while the run is held (:772-774). When the runner
-   reaches the track's finish index the race is decided (:775-781).
-4. Decision (`finishRace`, :478-542): `win = playerTime < NpcTime and not frozen` (:484). A tie loses (strict `<`;
-   DD 3:39 "before"). A player frozen by World travel (`Travelling`) does not win (:481-484; W2-02).
-5. Win: best time recorded, quest progress, pad cash x checkpoint bonus paid at the finish, Gems paid (:487-501); the
-   next track's race starts, or after the last track the run loops back to the start track (:518-530).
-6. Loss: nothing is paid; earlier payouts stay (:502). The runner goes back at once (`backToStart`, :534), stamina
-   refills from slot 1 (:536-538), `Reset` { Track = start track, LostAt } is sent (:539) and the start track's race
-   starts again (:540, :468-475). The loser screen is presentation only; the reset does not wait for it (:532-533).
-7. Stop: `Stop` is sent (:940-942) and `ShowdownActive` is cleared (:934-939).
+1. Route: each track entry gets its enemy config, lane and profile (:67-86).
+2. Race start (`startRace`, :416-465): waits until the track is built (:418-423), applies the weather multiplier and
+   the 799 cap (:428-429), rebuilds the profile if the speed changed (:430-433), records `NpcTime = profile.TotalTime`
+   (:434), rolls the track's power-ups (:436-441), and sends `Start` { Track, ServerStart, Speed, Color, Label, Model,
+   BestTime } (:442-451). It also sets `ShowdownActive` on the player for `SHOWDOWN_SECONDS` = 2 (**proposed**, :64,
+   :452-464).
+3. Every tick the run's `runTime` grows by the rail step except while the run is held (:777-779). When the runner
+   reaches the track's finish index the race is decided (:780-786).
+4. Decision (`finishRace`, :482-546): `win = playerTime < NpcTime and not frozen` (:488). A tie loses (strict `<`;
+   DD 3:39 "before"). A player frozen by World travel (`Travelling`) does not win (:485-488; W2-02).
+5. Win: best time recorded, quest progress, pad cash x checkpoint bonus paid at the finish, Gems paid (:491-505); the
+   next track's race starts, or after the last track the run loops back to the start track (:522-533).
+6. Loss: nothing is paid; earlier payouts stay (:506). The runner goes back at once (`backToStart`, :538), stamina
+   refills from slot 1 (:540-542), `Reset` { Track = start track, LostAt } is sent (:543) and the start track's race
+   starts again (:544, :472-479). The loser screen is presentation only; the reset does not wait for it (:536-537).
+7. Stop: `Stop` is sent (:945-947) and `ShowdownActive` is cleared (:939-944).
 
-Events go only to the owning player (`npcRemote:FireClient(player, event)`, :300-302); the remote is
-`Remotes.NpcRace` (:1008-1012). Players pass through each other (`Runners` collision group, :59, :1018).
+Events go only to the owning player (`npcRemote:FireClient(player, event)`, :301-303); the remote is
+`Remotes.NpcRace` (:1013-1017). Players pass through each other (`Runners` collision group, :60, :1023).
 
 ## 5. Drawing the enemy (client)
 
@@ -142,27 +145,28 @@ Rows, top to bottom (:251-259, :327-333):
 
 ## 6. Tests
 
-- `src/server/ServerTest/Scenarios.luau:6376` ("NPC racer + multiplayer pass-through"): NPC per player, left lane,
+- `src/server/ServerTest/Scenarios.luau:6657` ("NPC racer + multiplayer pass-through"): NPC per player, left lane,
   loss resets, payouts kept, pass-through. Test numbers (`NPC_SLOW` 5, `NPC_FAST` 60, lose screen 1 s) are test values
-  (:6393-6400).
-- `src/client/UiTest/UiSpec.luau:4313` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1796`, :1819, :7406:
+  (:6674-6681).
+- `src/client/UiTest/UiSpec.luau:4354` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1812`, :1835, :7422:
   the loser recap and its timing.
 - `docs/NPC_RIVAL_SPEC.md` "Tests": `npc`, `ui_billboards`.
+- Weather cap: `npc_weather_cap` (`src/server/ServerTest/Scenarios.luau:12744`, `src/server/ServerTest/GemTests.luau:404-407`).
 
 ## Open
 
-- CORE-02 / ECON-02: DD 4.49:979-981 "after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1` (799
-  studs/s, **proposed**)". Code multiplies with no cap: `src/server/RaceService.luau:425` (Track 10 in a Night Race:
-  779 x 1.25 = 974 studs/s). Code fix pending (`npc_speed_under_cap_in_every_weather`,
-  `weather_night_npc_under_max_cruise`).
+- Fixed (commit c4bc1f5c): CORE-02 / ECON-02. `startRace` caps the enemy at `RaceConfig.MAX_CRUISE - 1` (799,
+  **proposed**) after the weather multiplier (`src/server/RaceService.luau:428-429`); tests
+  `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
+  (`src/server/ServerTest/GemTests.luau:404-407`).
 - Wording question, not a DD conflict: `docs/NPC_RIVAL_SPEC.md` says enemies "run the whole track at their speed", but
   `NpcRacer.Profile` slows them in tight curves (`src/shared/NpcRacer.luau:16-18`, :50-53), while the player's runner
-  holds cruise everywhere (DD 3:41). Owner to confirm the corner limit stays.
+  holds cruise everywhere (DD 3:41). Owner to confirm the corner limit stays. Still open.
 - Wording question: `docs/NPC_RIVAL_SPEC.md` says "A loss plays out to the finish, then the loser screen shows ... and
   the player goes back". Code decides at the player's finish, resets the runner at once and shows the loser screen as
-  an overlay during the next race (`src/server/RaceService.luau:532-540`, `src/client/NpcRacerView.client.luau:399-414`).
-  The comment `src/shared/NpcConfig.luau:15` ("before the player is sent back to the spawn") is stale.
-- Dormant test hook: `options.LoseScreenSeconds` is listed (`src/server/RaceService.luau:170`) but nothing in
-  RaceService reads it.
+  an overlay during the next race (`src/server/RaceService.luau:536-544`, `src/client/NpcRacerView.client.luau:399-414`).
+  The comment `src/shared/NpcConfig.luau:15` ("before the player is sent back to the spawn") is stale. Still open.
+- Dormant test hook: `options.LoseScreenSeconds` is listed (`src/server/RaceService.luau:171`) but nothing in
+  RaceService reads it. Still open.
 - W2-06 (optional): the comment `src/shared/NpcConfig.luau:45` ("the per-world cruise table keeps the studs/s band")
-  should read "one rarity table plus the per-world carry factor" (DD 4.47:858-860).
+  should read "one rarity table plus the per-world carry factor" (DD 4.47:858-860). Still open.

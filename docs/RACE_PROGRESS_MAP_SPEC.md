@@ -2,6 +2,7 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/client/RaceProgressMap.luau`, `src/client/UiTest/UiRaceProgressMap.luau`,
 `src/client/UiTest/UiSpec.luau` (`UiSpec.RaceMapLook`), `src/server/ServerTest/RaceProgressTests.luau`.
@@ -118,16 +119,16 @@ and colour is **proposed**.
 ## 7. Personal bests
 
 - A best time is kept per track, per player, by the server only (`src/server/RaceTimeService.luau`). Only a won race
-  records a time, and only when it beats the old one (`src/server/RaceService.luau:484-489`;
+  records a time, and only when it beats the old one (`src/server/RaceService.luau:488-493`;
   `src/server/RaceTimeService.luau:68-80`). A lost race, a stop, a track jump, a finish while `Travelling` (World 2
-  freeze) and a finish with no NPC record nothing (`src/server/RaceService.luau:478-489`; RaceProgressTests
+  freeze) and a finish with no NPC record nothing (`src/server/RaceService.luau:482-493`; RaceProgressTests
   "incomplete_stop_no_pb", "jump_no_pb", "non_npc_finish_no_pb").
 - Valid time: a finite number above 0 on a track of `TrackRegistry.Chain()`; keys are track numbers as strings
   (`src/server/RaceTimeService.luau:12-22`).
-- The `Start` event carries only this player's best for that track (`BestTime`; `src/server/RaceService.luau:446`); the
-  `Result` event carries `BestTime` and `NewBest` (`:502-512`).
+- The `Start` event carries only this player's best for that track (`BestTime`; `src/server/RaceService.luau:450`); the
+  `Result` event carries `BestTime` and `NewBest` (`:506-516`).
 - Saved as `RaceBestTimes` (DD 7 "Save"); World 2 keeps its own under `Worlds.W2` (DD 4.47 line 845). Unknown track
-  keys of another build with a real time are kept on save (`src/server/PlayerData.luau:492-512`; DD 7 "Unknown ids are
+  keys of another build with a real time are kept on save (`src/server/PlayerData.luau:512-532`; DD 7 "Unknown ids are
   kept").
 - Published read-only as player attributes `RaceBest<track>` (`src/server/RaceTimeService.luau:24-28`). DD 4.29
   (lines 387-389): "No new saved data: it reads `BestTrack` and the race best times, published read-only as player
@@ -139,7 +140,7 @@ and colour is **proposed**.
   monotonic window, aspect-preserving `Normalized`, `ViewPoint`, edge clamp, status 1%, time format, `TimeAt`),
   records (win-only, faster only, per player, per track) and persistence (old saves load, atomic save, round trip).
 - `ui_race_progress_map` (`src/client/UiTest/UiRaceProgressMap.luau`): look per `UiSpec.RaceMapLook`
-  (`src/client/UiTest/UiSpec.luau:4325-4330`), show / hide rules, PB text, status pill, showcase and HUD hiding,
+  (`src/client/UiTest/UiSpec.luau:4365-4370`), show / hide rules, PB text, status pill, showcase and HUD hiding,
   clean-up.
 
 ## Open
