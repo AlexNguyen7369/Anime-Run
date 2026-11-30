@@ -10,7 +10,9 @@
 --     follow runs after it. Scenario `ui_runner_view_isolates_bad_rig`: a client-local RunnerRig whose RunRoute folder holds
 --     a StringValue waypoint makes RunnerVisual.RouteOf feed a string to PathDriver.Arc, which throws on every frame. The
 --     camera subject, set away from the local runner, must come back to it. No live server data throws today (the server
---     publishes Vector3Values), so this guards the isolation; the injected rig makes it red until the isolation lands.
+--     publishes packed routes, attribute Chunks and StringValues "x,y,z;" that RouteOf decodes, audit PERF-10; the
+--     injected folder has no Chunks, so RouteOf reads it in the per-waypoint Vector3Value format), so this guards the
+--     isolation; the injected rig makes it red until the isolation lands.
 -- h: check, find, player, requestSetup (UiScenarios' helpers). Returns { Scenarios, After, Clicks }.
 -- Registration (for the owner of UiScenarios / UiSpec):
 --   UiScenarios, after the UiFeedbackChecks block:

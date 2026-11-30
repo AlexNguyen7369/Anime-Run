@@ -17,7 +17,11 @@
 -- Server (RaceService, every run), checked by `runner_<normal|max>_publishes_*` below:
 --   * Attributes on the runner model (the Model passed to RaceService.NewRun; replicates to every client):
 --       RunRoute    string  name of a Folder in ReplicatedStorage.RunRoutes that holds the run's route path:
---                           one Vector3Value per waypoint, named "1".."n", Value = route.Path.WorldWaypoints[i]
+--                           packed (audit PERF-10, owner 2026-11-30: at most 1 + waypoints / 256 replicated
+--                           instances per route): attributes Count = n waypoints and Chunks = k, and k StringValues
+--                           named "1".."k"; chunk j holds waypoints (j-1)*256+1 .. min(j*256, n) of
+--                           route.Path.WorldWaypoints, in order, each written "x,y,z;" with every component "%.9g"
+--                           (Server/RaceService.routeName; decoded by decodeRoute below)
 --                           (exists before RunRoute is set; one folder per route, shared by its runs)
 --       RunDistance number  studs along that path (arc length from waypoint 1) of the rig's current pose
 --       RunSpeed    number  studs/s the rig moves along the path now (= run.TargetSpeed while running)
@@ -55,6 +59,46 @@ local BODY_PARTS = { "Head", "Torso" }
 local FORBIDDEN_CLASSES = { "VehicleSeat", "Seat", "Constraint", "BodyMover" }
 
 local Tests = {}
+
+local ROUTE_PACK = 256 -- waypoints per StringValue of a packed route (contract RunRoute above)
+
+-- A packed RunRoute folder, decoded strictly by the encoder's rule (Server/RaceService.routeName): every child is a
+-- StringValue named "1".."k" with k = the Chunks attribute, at most 1 + n / ROUTE_PACK of them; chunk j is wholly
+-- "x,y,z;" records (nothing else in the text) and holds exactly min(ROUTE_PACK, n - (j-1)*ROUTE_PACK) of them.
+-- Returns the waypoints in order and the number of contract breaks (0 = well formed). Test seam: Tests.decodeRoute.
+local function decodeRoute(folder, n)
+	local wps, bad = {}, 0
+	local k = folder:GetAttribute("Chunks")
+	local kids = folder:GetChildren()
+	if type(k) ~= "number" or k ~= math.ceil(n / ROUTE_PACK) or #kids ~= k or k > 1 + n / ROUTE_PACK then
+		bad += 1
+	end
+	if folder:GetAttribute("Count") ~= n then
+		bad += 1
+	end
+	for j = 1, type(k) == "number" and k or 0 do
+		local v = folder:FindFirstChild(tostring(j))
+		if not (v and v:IsA("StringValue")) then
+			bad += 1
+			continue
+		end
+		local before = #wps
+		local rest = string.gsub(v.Value, "([^,;]+),([^,;]+),([^,;]+);", function(x, y, z)
+			local px, py, pz = tonumber(x), tonumber(y), tonumber(z)
+			if px and py and pz then
+				table.insert(wps, Vector3.new(px, py, pz))
+			else
+				bad += 1
+			end
+			return ""
+		end)
+		if rest ~= "" or #wps - before ~= math.min(ROUTE_PACK, n - (j - 1) * ROUTE_PACK) then
+			bad += 1
+		end
+	end
+	return wps, bad
+end
+Tests.decodeRoute = decodeRoute
 
 local function finite(x)
 	return type(x) == "number" and x == x and x > -math.huge and x < math.huge
@@ -520,19 +564,19 @@ function Tests.runner()
 				PUBLISH_INTERVAL + FRAME_LAG
 			)
 			flag(pre .. "publishes_distance_forward", pub.n >= MIN_TRACK_SAMPLES and pub.backward == 0, pub.backward, 0)
-			-- the route folder holds the run's path, waypoint for waypoint
+			-- the route folder holds the run's path, waypoint for waypoint, packed (contract RunRoute)
 			local runRoutes = ReplicatedStorage:FindFirstChild("RunRoutes")
 			local folder = runRoutes and pub.route and runRoutes:FindFirstChild(pub.route)
 			local wrong = folder and 0 or n
 			if folder then
+				local got, bad = decodeRoute(folder, n)
 				local count = 0
-				for _, v in folder:GetChildren() do
-					local i = tonumber(v.Name)
-					if v:IsA("Vector3Value") and i and wps[i] and (v.Value - wps[i]).Magnitude <= 1e-3 then
+				for i, p in got do
+					if wps[i] and (p - wps[i]).Magnitude <= 1e-3 then
 						count += 1
 					end
 				end
-				wrong = math.abs(n - count) + math.abs(#folder:GetChildren() - n)
+				wrong = bad + math.abs(n - count) + math.abs(#got - n)
 			end
 			flag(pre .. "publishes_route", wrong == 0, wrong, 0)
 			flag(pre .. "publishes_track", pub.n >= MIN_TRACK_SAMPLES and pub.wrongTrack == 0, pub.wrongTrack, 0)
