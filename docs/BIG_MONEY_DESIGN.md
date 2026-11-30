@@ -131,7 +131,7 @@ board's order or text (D6).
 
 Measured offline (lune, `BigMoneyTests.bigmoney` metric `award_microseconds`): one award (add + nearest double) at a
 1e29 balance costs a few microseconds; payouts happen a few times a second per player at most. The save grows by two
-strings (about 40 bytes). No per-frame work, no new replication.
+strings (about 40 bytes). No per-frame work; no new replication in normal play (`MoneyRoom` is set only near the cap, section 5).
 
 ## 8. Tests
 

@@ -446,3 +446,6 @@ A Roblox receipt names only the product, so to make a late receipt reach the rig
   rounded rise. Below the cap nothing changes. Built and tested on the branch; please approve or reject.
 - Answered 2026-11-30 (owner): "Count only what's paid". Roll results, MONEY EARNED and the Backpack sale dialog and
   mass-sell bar show the real payout, $0 at the cap. Recorded in design doc 4.41.
+
+## 2026-11-30 fa-bigmoney: sale preview in the rollback mode (nothing blocked)
+With exact Money on (the shipped setting), the Backpack sale preview is exact. Only with exact Money switched off (rollback), past 2^53 below the cap, the preview shows the list price while the sale pays the nearest storable amount. Recorded as a proposed exception in BAG_AND_AUTOSELL_SPEC. Should the rollback mode also preview the rounded payout? (Recommended: no; it is a fallback mode only.)
