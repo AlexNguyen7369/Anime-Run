@@ -8,9 +8,10 @@
 -- "MageArena": a MeshPart loaded from rbxassetid://<Asset> (its CFrame turned by the import turn, its Texture image when uploaded),
 -- or, while Asset is 0 (not uploaded) or its load fails, a stand-in Part of the row's Size in its StandIn colour, as
 -- PlazaPieceAssets keeps a stand-in for Asset 0. Collision, touch and query are off on every piece; the one solid part is the floor
--- collider (Colliders, proposed). Also under MageArena, counted apart (BOSS_EVENT_SPEC "counted apart"): the kerb (Primitives,
--- Parts named Kerb) and the baked light pools (an invisible carrier Part with attribute Pool and one Decal each). Budget (owner
--- 2026-11-30, fixed): 220 pieces, 90,000 triangles, 12 lights.
+-- collider (Colliders, proposed). Its attribute "Built" is true once every piece is placed and the mesh loads have finished or
+-- timed out (the ready signal the UI tests wait on), false before and once the arena is removed. Also under MageArena, counted
+-- apart (BOSS_EVENT_SPEC "counted apart"): the kerb (Primitives, Parts named Kerb) and the baked light pools (an invisible carrier
+-- Part with attribute Pool and one Decal each). Budget (owner 2026-11-30, fixed): 220 pieces, 90,000 triangles, 12 lights.
 -- Beside it, the Folder "MageArenaFx": the table's 12 lights (Role Arena: the torches and the pool spot; Role Boss: her key, rim and
 -- staff light), the flames and the dust motes.
 -- Glow (owner 2026-11-30): CollectionService tag MageArenaGlow on every piece of a Glow row, every pool's Decal (attribute Pool)
@@ -26,6 +27,7 @@ local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 local LateData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LateData"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 
@@ -260,6 +262,12 @@ function BossMageArenaView.Build(mine, kit, Arena)
 	local pace = kit.pace
 	local root = Instance.new("Folder")
 	root.Name = "MageArena"
+	root:SetAttribute("Built", false)
+	root.AncestryChanged:Connect(function()
+		if not root:IsDescendantOf(Workspace) then
+			root:SetAttribute("Built", false) -- removed (or torn down with its preview): no longer the standing arena
+		end
+	end)
 	root.Parent = mine
 	local base = CFrame.new(Arena.Center) -- the table's frame: the arena centre on the deck
 	local data = lateTable(mine, pace)
@@ -409,6 +417,10 @@ function BossMageArenaView.Build(mine, kit, Arena)
 	end
 	root:SetAttribute("PartCount", placed) -- placed mesh pieces (stand-ins included), for the Studio verify
 	BossMageArenaView.Step(mine)
+	if not pace(mine) then
+		return false
+	end
+	root:SetAttribute("Built", true) -- every piece placed, every mesh load finished or timed out
 	return true
 end
 

@@ -13,6 +13,8 @@
 -- CastShadow per row (off on the landmarks, the pylons and the islands, owner 2026-11-30). The far puffs (FarPuffs) and the cloud sea
 -- (Primitives) are Parts with a sphere mesh, none over 2,048 studs; the sea is a stack of discs drawn wider by the mesh's scale, the
 -- smaller ones higher, their colour fading to the far colour. Every BasePart of the arena is under the Folder "RagaArena".
+-- Its attribute "Built" is true once every piece is placed and the mesh loads have finished or timed out (the ready signal the UI
+-- tests wait on), false before and once the arena is removed.
 -- Not pieces (BOSS_EVENT_SPEC "counted apart"), under the Folder "RagaArenaFx" beside it: the 12 point lights, pooled to the fires
 -- nearest the camera (4 studs over the flame, proposed), the 56 flames (particles; boss effects, none under REDUCED EFFECTS or Roblox
 -- Reduced Motion, design doc 4.37 "Boss effects have no reduced version"), the cloud falls and the dais mist (still translucent parts).
@@ -232,6 +234,12 @@ function BossRagaArenaView.Build(mine, kit, Arena)
 	local pace = kit.pace
 	local root = Instance.new("Folder")
 	root.Name = "RagaArena"
+	root:SetAttribute("Built", false)
+	root.AncestryChanged:Connect(function()
+		if not root:IsDescendantOf(Workspace) then
+			root:SetAttribute("Built", false) -- removed (or torn down with its preview): no longer the standing arena
+		end
+	end)
 	root.Parent = mine
 	local base = CFrame.new(Arena.Center) -- the table's frame: the arena centre on the deck
 	local data = lateTable(mine, pace)
@@ -390,6 +398,10 @@ function BossRagaArenaView.Build(mine, kit, Arena)
 		end
 	end
 	root:SetAttribute("PartCount", placed) -- placed mesh pieces (stand-ins included), for the Studio verify
+	if not pace(mine) then
+		return false
+	end
+	root:SetAttribute("Built", true) -- every piece placed, every mesh load finished or timed out
 	return true
 end
 
