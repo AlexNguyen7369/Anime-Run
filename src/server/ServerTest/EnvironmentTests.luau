@@ -1640,6 +1640,22 @@ function Tests.zone_switch()
 	end
 	local lift = TrackBuilder.TRACK_LIFT or 1
 	flag("zone_at_plaza_is_0", zone(Vector3.new(0, lift, 0)) == 0, zone(Vector3.new(0, lift, 0)) or -1, 0)
+	-- Sakura Dojo Hub (WRS 4.5 Ground; the shaped zone 0 is the lead's choice, WRS 4.5 (proposed)): the plateau is in zone 0, judged
+	-- point by point just inside the rim (ServerTest/HubDraft: up to 213 left and behind), not by a radius: a circle that
+	-- reaches 213 would swallow Track 1, so the build may need a shaped zone 0 (docs/HUB_BUILD_CONTRACT.md).
+	local Draft = require(script.Parent.HubDraft)
+	local outside, firstOutside = 0, nil
+	for angle = -180, 165, 15 do
+		for _, f in { 0.5, 0.97 } do
+			local p = Draft.At(angle, (Draft.RimAt(angle) - 2) * f)
+			local z = zone(Vector3.new(p.X, lift, p.Y))
+			if z ~= 0 then
+				outside += 1
+				firstOutside = firstOutside or ("%d deg %.0f -> %s"):format(angle, p.Magnitude, tostring(z))
+			end
+		end
+	end
+	flag("zone_0_covers_plateau", outside == 0, outside == 0 and 0 or firstOutside, 0)
 
 	local lines = {}
 	for _, line in centreLines(8) do

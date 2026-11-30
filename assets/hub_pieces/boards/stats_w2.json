@@ -1,0 +1,391 @@
+{
+ "world": 2,
+ "pieces": {
+  "Board_MoneyEarned": {
+   "tris": 648,
+   "size_studs_WxDxH": [
+    15.64,
+    3.76,
+    20.8
+   ],
+   "materials": [
+    "hb_gold",
+    "hb_gold2",
+    "hb_red",
+    "hb_slate",
+    "hb_slate2",
+    "hb_wood",
+    "hb_wood2",
+    "hb_wood3",
+    "trim"
+   ]
+  },
+  "Panel_MoneyEarned": {
+   "tris": 12,
+   "size_studs_WxDxH": [
+    10.0,
+    0.2,
+    12.5
+   ],
+   "materials": [
+    "hb_cream"
+   ]
+  },
+  "Board_Rolls": {
+   "tris": 648,
+   "size_studs_WxDxH": [
+    15.64,
+    3.76,
+    20.8
+   ],
+   "materials": [
+    "hb_gold",
+    "hb_gold2",
+    "hb_red",
+    "hb_silver",
+    "hb_slate",
+    "hb_slate2",
+    "hb_wood",
+    "hb_wood2",
+    "hb_wood3",
+    "trim"
+   ]
+  },
+  "Panel_Rolls": {
+   "tris": 12,
+   "size_studs_WxDxH": [
+    10.0,
+    0.2,
+    12.5
+   ],
+   "materials": [
+    "hb_cream"
+   ]
+  },
+  "Board_RarestCharacter": {
+   "tris": 648,
+   "size_studs_WxDxH": [
+    15.64,
+    3.76,
+    20.8
+   ],
+   "materials": [
+    "hb_bronze",
+    "hb_gold",
+    "hb_gold2",
+    "hb_red",
+    "hb_slate",
+    "hb_slate2",
+    "hb_wood",
+    "hb_wood2",
+    "hb_wood3",
+    "trim"
+   ]
+  },
+  "Panel_RarestCharacter": {
+   "tris": 12,
+   "size_studs_WxDxH": [
+    10.0,
+    0.2,
+    12.5
+   ],
+   "materials": [
+    "hb_cream"
+   ]
+  },
+  "LeaderboardPlinth": {
+   "tris": 876,
+   "size_studs_WxDxH": [
+    52.0,
+    8.0,
+    3.85
+   ],
+   "materials": [
+    "hb_gold",
+    "hb_joint",
+    "hb_leaf",
+    "hb_plaque",
+    "hb_red",
+    "hb_slate",
+    "hb_stone",
+    "hb_stone2",
+    "hb_stone3",
+    "hb_wood2",
+    "lamp"
+   ]
+  },
+  "GamepassPedestal1": {
+   "tris": 296,
+   "size_studs_WxDxH": [
+    7.0,
+    7.0,
+    2.52
+   ],
+   "materials": [
+    "aura_purple",
+    "hb_gold",
+    "hb_inset",
+    "hb_stone",
+    "hb_stone2",
+    "hb_stone3"
+   ]
+  },
+  "Move_Aura1": {
+   "tris": 160,
+   "size_studs_WxDxH": [
+    5.66,
+    5.6,
+    1.14
+   ],
+   "materials": [
+    "aura_purple"
+   ]
+  },
+  "GamepassPedestal2": {
+   "tris": 296,
+   "size_studs_WxDxH": [
+    7.0,
+    7.0,
+    2.52
+   ],
+   "materials": [
+    "aura_orange",
+    "hb_gold",
+    "hb_inset",
+    "hb_stone",
+    "hb_stone2",
+    "hb_stone3"
+   ]
+  },
+  "Move_Aura2": {
+   "tris": 160,
+   "size_studs_WxDxH": [
+    5.66,
+    5.6,
+    1.14
+   ],
+   "materials": [
+    "aura_orange"
+   ]
+  },
+  "GamepassPedestal3": {
+   "tris": 296,
+   "size_studs_WxDxH": [
+    7.0,
+    7.0,
+    2.52
+   ],
+   "materials": [
+    "aura_blue",
+    "hb_gold",
+    "hb_inset",
+    "hb_stone",
+    "hb_stone2",
+    "hb_stone3"
+   ]
+  },
+  "Move_Aura3": {
+   "tris": 160,
+   "size_studs_WxDxH": [
+    5.66,
+    5.6,
+    1.14
+   ],
+   "materials": [
+    "aura_blue"
+   ]
+  },
+  "GamepassWall": {
+   "tris": 538,
+   "size_studs_WxDxH": [
+    41.1,
+    2.32,
+    8.47
+   ],
+   "materials": [
+    "hb_gem",
+    "hb_gem2",
+    "hb_gold",
+    "hb_gold2",
+    "hb_joint",
+    "hb_leaf",
+    "hb_plaque2",
+    "hb_slate",
+    "hb_slate2",
+    "hb_stone",
+    "hb_stone2",
+    "hb_wood2",
+    "lamp",
+    "trim"
+   ]
+  }
+ },
+ "tris_boards_set": 2856,
+ "tris_pedestal_set": 1906,
+ "tris_total": 4762,
+ "budget": 6000,
+ "palette_body": [
+  "hb_bronze",
+  "hb_cream",
+  "hb_gem",
+  "hb_gem2",
+  "hb_gold",
+  "hb_gold2",
+  "hb_inset",
+  "hb_joint",
+  "hb_leaf",
+  "hb_plaque",
+  "hb_plaque2",
+  "hb_red",
+  "hb_silver",
+  "hb_slate",
+  "hb_slate2",
+  "hb_stone",
+  "hb_stone2",
+  "hb_stone3",
+  "hb_wood",
+  "hb_wood2",
+  "hb_wood3"
+ ],
+ "glow": {
+  "aura_blue": "#2F7BFF",
+  "aura_orange": "#FF8A1E",
+  "aura_purple": "#A75BFF",
+  "lamp": "#FFB765",
+  "trim": "#3CE6FF"
+ },
+ "panel": {
+  "size_studs_WxHxD": [
+   10.0,
+   12.5,
+   0.2
+  ],
+  "centre_in_board_frame_xyz_blender": [
+   0.0,
+   -0.1,
+   7.85
+  ],
+  "layout_px_at_50pps": {
+   "pad": 10,
+   "title": 84,
+   "gap": 8,
+   "top": 68,
+   "rest": 44
+  }
+ },
+ "fx": {
+  "Fx_CrownSparkle_MoneyEarned": {
+   "pos_blender": [
+    -16.0,
+    -0.5,
+    23.5
+   ],
+   "what": "soft twinkle sparkles round the crown, a few per second"
+  },
+  "Fx_CrownSparkle_Rolls": {
+   "pos_blender": [
+    0.0,
+    -0.5,
+    23.5
+   ],
+   "what": "soft twinkle sparkles round the crown, a few per second"
+  },
+  "Fx_CrownSparkle_RarestCharacter": {
+   "pos_blender": [
+    16.0,
+    -0.5,
+    23.5
+   ],
+   "what": "soft twinkle sparkles round the crown, a few per second"
+  },
+  "Fx_LanternGlow_-24": {
+   "pos_blender": [
+    -24.0,
+    -3.4,
+    2.0
+   ],
+   "what": "faint warm flicker (light only, shared with the plaza lanterns)"
+  },
+  "Fx_LanternGlow_-8": {
+   "pos_blender": [
+    -8.0,
+    -3.4,
+    2.0
+   ],
+   "what": "faint warm flicker (light only, shared with the plaza lanterns)"
+  },
+  "Fx_LanternGlow_+8": {
+   "pos_blender": [
+    8.0,
+    -3.4,
+    2.0
+   ],
+   "what": "faint warm flicker (light only, shared with the plaza lanterns)"
+  },
+  "Fx_LanternGlow_+24": {
+   "pos_blender": [
+    24.0,
+    -3.4,
+    2.0
+   ],
+   "what": "faint warm flicker (light only, shared with the plaza lanterns)"
+  },
+  "Fx_PlaqueGlint": {
+   "pos_blender": [
+    0,
+    -3.1,
+    2.0
+   ],
+   "what": "slow gold glint across the plaque, every few seconds"
+  },
+  "Fx_AuraShimmer1": {
+   "pos_blender": [
+    79.0,
+    0,
+    3.6
+   ],
+   "what": "soft aura shimmer: slow rising wisps and motes in the ring's colour"
+  },
+  "Fx_AuraShimmer2": {
+   "pos_blender": [
+    90.0,
+    0,
+    3.6
+   ],
+   "what": "soft aura shimmer: slow rising wisps and motes in the ring's colour"
+  },
+  "Fx_AuraShimmer3": {
+   "pos_blender": [
+    101.0,
+    0,
+    3.6
+   ],
+   "what": "soft aura shimmer: slow rising wisps and motes in the ring's colour"
+  },
+  "Fx_WallLantern-1": {
+   "pos_blender": [
+    70.4,
+    6.2,
+    6.0
+   ],
+   "what": "faint warm flicker (light only)"
+  },
+  "Fx_WallLantern+1": {
+   "pos_blender": [
+    109.6,
+    6.2,
+    6.0
+   ],
+   "what": "faint warm flicker (light only)"
+  },
+  "Fx_CrestSparkle": {
+   "pos_blender": [
+    90,
+    5.0,
+    5.7
+   ],
+   "what": "gem sparkle: a few star glints on the diamond"
+  }
+ },
+ "pedestal_set_offset_x_in_render_scene": 90
+}

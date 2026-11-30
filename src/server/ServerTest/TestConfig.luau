@@ -139,6 +139,18 @@ return {
 		"save_records", -- saved-data audit 2026-11-29 D-02..D-04, D-06..D-08: OfflineOnly, a SKIP in Studio
 		"remote_guards", -- audit 2026-11-29 T-01: remote handlers with a loading player and junk (calls offline only)
 		"sound_groups_live", -- lead 2026-11-30: the mute's limit; every Sound in Workspace has a SoundGroup (after join, after a race)
+		-- the Sakura Dojo Hub (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.5 "Tests"), written red before the build
+		"hub_layout",
+		"hub_leaderboards",
+		"hub_pedestals",
+		"hub_altar_court",
+		"hub_altar_eligibility",
+		"hub_boss_gate_eligibility",
+		"hub_items_prompt",
+		"hub_quests_prompt",
+		"hub_road_clearance",
+		"hub_rim_natural",
+		"altar_motion", -- the Summon altar's motion and the hub's stall motions (4.43 item 9; offline: tools/lune/altar_motion_test)
 	},
 	-- Not in the full suite (each takes minutes). Run on demand during play:
 	--   ReplicatedStorage:SetAttribute("ServerTestOnly", "speed_probe"); ReplicatedStorage:SetAttribute("ServerTestRun", true)

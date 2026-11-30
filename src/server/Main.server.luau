@@ -243,6 +243,14 @@ local bootReport = require(script.Parent.Boot).Run({
 		end,
 	},
 	{
+		Name = "AltarPieceLoader",
+		Required = false,
+		Fn = function()
+			-- the Summon altar court's meshes (design doc 4.43 "Sakura Dojo Hub" item 9); nothing until the hub registry has ids
+			task.spawn(require(script.Parent.AltarPieceLoader).Start)
+		end,
+	},
+	{
 		Name = "Prune", -- scenery keeps clear of every road and the plaza
 		Required = false,
 		Fn = function()
@@ -389,7 +397,8 @@ local bootReport = require(script.Parent.Boot).Run({
 		Name = "LeaderboardService",
 		Required = false,
 		Fn = function()
-			LeaderboardService.Start({ "RarestCharacter" }) -- feeds the Best Roll pedestal only; the boards stay removed (4.16)
+			-- the three boards on the hub and the Best Roll pedestal (Sakura Dojo Hub item 2, LEADERBOARD_SPEC "Returning")
+			LeaderboardService.Start(require(Shared.LeaderboardConfig).LIVE_BOARDS)
 		end,
 	},
 })

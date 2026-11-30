@@ -176,7 +176,7 @@ local EXCLUDED = {
 		["Scenarios.scrap"] = "NOT RUN: FindFirstAncestorWhichIsA is missing in the mock (NOTRUN)",
 		["Scenarios.server_lighting_unchanged"] = "NOT RUN: EnvironmentTests:359 nil GetChildren (no built biomes offline) (NOTRUN)",
 		["Scenarios.shop_purchases"] = "Remotes.RedeemCode missing and no live test player offline (red 51/2)",
-		["Scenarios.spawn_area"] = "no built spawn area or live chain offline (red 18/2)",
+		["Scenarios.spawn_area"] = "no built spawn area or live chain offline (red 12/3 since the Sakura Dojo Hub update: floor checks moved to hub_layout, boss gate both worlds red first)",
 		["Scenarios.speed_probe"] = "NOT RUN: TrackBuilder:609 nil X (no built track offline) (NOTRUN)",
 		["Scenarios.stamina"] = "no RunEvent remote and no live route offline (red 7/2)",
 		["Scenarios.team_fill"] = "times out (> 180 s) offline (TIMEOUT)",
@@ -187,8 +187,19 @@ local EXCLUDED = {
 		["Scenarios.weather"] = "no live NPC route offline (no built track) (red 885/2)",
 		["Scenarios.world_arrival"] = "arrival_wired_to_admin_check reads a Source, not readable offline (NOT VERIFIED) (red 13/1)",
 		["Scenarios.world_layout"] = "no built hub or Track 1 start offline (red 0/2)",
+		["Scenarios.hub_layout"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_leaderboards"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_pedestals"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_altar_court"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_altar_eligibility"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_boss_gate_eligibility"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_items_prompt"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_quests_prompt"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_road_clearance"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_rim_natural"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
 		["Scenarios.world_travel_freeze"] = "mock signal has no Once (RunnerService:351) (red 1/1)",
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 14/32)",
+		["Scenarios.altar_motion"] = "needs Client/PortalMotion, which the server mock does not mount (src/client); its checks run offline in tools/lune/altar_motion_test (a tool below, green)",
 		["Scenarios.sound_groups_live"] = "live Workspace after join and a race: no player, no WorldSfx (ImpactSounds.server not run) and no built track offline (red 3/3); its offline half is tools/lune/sound_group_check",
 	},
 	[2] = {
@@ -219,7 +230,7 @@ local EXCLUDED = {
 		["Scenarios.scrap"] = "NOT RUN: FindFirstAncestorWhichIsA is missing in the mock (NOTRUN)",
 		["Scenarios.server_lighting_unchanged"] = "NOT RUN: EnvironmentTests:359 nil GetChildren (no built biomes offline) (NOTRUN)",
 		["Scenarios.shop_purchases"] = "Remotes.RedeemCode missing and no live test player offline (red 51/2)",
-		["Scenarios.spawn_area"] = "no built spawn area or live chain offline (red 18/2)",
+		["Scenarios.spawn_area"] = "no built spawn area or live chain offline (red 13/2 since the Sakura Dojo Hub update: floor checks moved to hub_layout)",
 		["Scenarios.speed_probe"] = "NOT RUN: TrackBuilder:609 nil X (no built track offline) (NOTRUN)",
 		["Scenarios.stamina"] = "no RunEvent remote and no live route offline (red 7/2)",
 		["Scenarios.team_fill"] = "times out (> 180 s) offline (TIMEOUT)",
@@ -229,8 +240,19 @@ local EXCLUDED = {
 		["Scenarios.weather"] = "no live NPC route offline (no built track) (red 804/2)",
 		["Scenarios.world_arrival"] = "arrival_wired_to_admin_check reads a Source, not readable offline (NOT VERIFIED) (red 13/1)",
 		["Scenarios.world_layout"] = "no built hub or Track 1 start offline (red 0/2)",
+		["Scenarios.hub_layout"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_leaderboards"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_pedestals"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_altar_court"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_altar_eligibility"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_boss_gate_eligibility"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_items_prompt"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_quests_prompt"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_road_clearance"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
+		["Scenarios.hub_rim_natural"] = "red first (2026-11-30): the Sakura Dojo Hub build has not landed (docs/HUB_BUILD_CONTRACT.md); move to GREEN with its floor when it does",
 		["Scenarios.world_travel_freeze"] = "mock signal has no Once (RunnerService:351) (red 1/1)",
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 6/40)",
+		["Scenarios.altar_motion"] = "needs Client/PortalMotion, which the server mock does not mount (src/client); its checks run offline in tools/lune/altar_motion_test (a tool below, green)",
 		["Scenarios.sound_groups_live"] = "live Workspace after join and a race: no player, no WorldSfx (ImpactSounds.server not run) and no built track offline (red 3/3); its offline half is tools/lune/sound_group_check",
 	},
 }
@@ -336,6 +358,8 @@ if not only then
 	tool("check_hybrid", "lune", { "run", "tools/summon/check_hybrid.luau", process.cwd })
 	-- lead 2026-11-30: the mute's implementation limit; every Sound our content makes carries a SoundGroup
 	tool("sound_group_check", "lune", { "run", "tools/lune/sound_group_check" })
+	-- the Summon altar's motion and the hub's stall motions (design doc 4.43 item 9): Server/ServerTest/AltarMotionTests offline
+	tool("altar_motion_test", "lune", { "run", "tools/lune/altar_motion_test" })
 end
 
 local excluded = 0

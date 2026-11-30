@@ -1,0 +1,1149 @@
+{
+	"portal": "altar_w2",
+	"rendition": "tide",
+	"title": "Rift Tide",
+	"idea": "calm: one slow breath every 5 s; petals (or the fan) breathe, rings drift and bob, runes glow with it, motes circle, petals rise",
+	"loop": 10.0,
+	"fields": {
+		"breath": {
+			"shape": "sine",
+			"period": 5.0
+		},
+		"glowp": {
+			"shape": "sine",
+			"period": 5.0,
+			"phase": 0.2
+		}
+	},
+	"states": {},
+	"pieces": [
+		{
+			"name": "RingA",
+			"mesh": {
+				"kind": "court_ring",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"r": 35.0,
+					"style": "A"
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				3.0,
+				41.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"tilt": [
+				7,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 60.0
+			},
+			"sym": 6,
+			"gains": {
+				"breath": {
+					"axial": 0.9,
+					"glow": 0.6
+				}
+			},
+			"tris": 936,
+			"parts": 2
+		},
+		{
+			"name": "RingB",
+			"mesh": {
+				"kind": "court_ring",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"r": 31.0,
+					"style": "B"
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				3.0,
+				48.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"tilt": [
+				0,
+				-10,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": -40.0
+			},
+			"sym": 4,
+			"gains": {
+				"breath": {
+					"axial": -0.7,
+					"glow": 0.6
+				}
+			},
+			"tris": 992,
+			"parts": 2
+		},
+		{
+			"name": "Rune1",
+			"mesh": {
+				"kind": "court_rune",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"r": 6.0
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				-26.5,
+				-3.94
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 10.0
+			},
+			"glow": 0.6,
+			"gains": {
+				"glowp": {
+					"glow": 1.0
+				}
+			},
+			"sym": 6,
+			"tris": 158,
+			"parts": 1
+		},
+		{
+			"name": "Rune2",
+			"mesh": {
+				"kind": "court_rune",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"r": 4.5
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				-26.0,
+				-22.0,
+				-3.94
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": -10.0
+			},
+			"glow": 0.6,
+			"gains": {
+				"glowp": {
+					"glow": 1.0
+				}
+			},
+			"sym": 6,
+			"tris": 158,
+			"parts": 1
+		},
+		{
+			"name": "Rune3",
+			"mesh": {
+				"kind": "court_rune",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"r": 4.5
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				26.0,
+				-22.0,
+				-3.94
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 10.0
+			},
+			"glow": 0.6,
+			"gains": {
+				"glowp": {
+					"glow": 1.0
+				}
+			},
+			"sym": 6,
+			"tris": 158,
+			"parts": 1
+		},
+		{
+			"name": "Pleat01",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 0
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": 2.727,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat02",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 1
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": 2.182,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat03",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 2
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": 1.636,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat04",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 3
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": 1.091,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat05",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 4
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": 0.545,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat06",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 5
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": -0.0,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat07",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 6
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": -0.545,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat08",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 7
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": -1.091,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat09",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 8
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": -1.636,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat10",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 9
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": -2.182,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Pleat11",
+			"mesh": {
+				"kind": "altar_cut",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [],
+				"args": {
+					"world": "w2",
+					"index": 10
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0.0,
+				16.4,
+				15.0
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"from_mesh": true,
+			"wobble": {
+				"axis": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"amp": -2.727,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"tris": 34,
+			"parts": 1
+		},
+		{
+			"name": "Mote1",
+			"mesh": {
+				"kind": "court_orb",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [
+					"fxMote"
+				],
+				"args": {
+					"r": 0.45
+				}
+			},
+			"path": "orbit",
+			"centre": [
+				0.0,
+				-0.8,
+				11.05
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 10.0,
+			"period": 10.0,
+			"phase": 0.0,
+			"bob": {
+				"amp": 1.0,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"face": "path",
+			"gains": {
+				"breath": {
+					"glow": 0.8
+				}
+			},
+			"tris": 36,
+			"parts": 1
+		},
+		{
+			"name": "Mote2",
+			"mesh": {
+				"kind": "court_orb",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [
+					"fxMote"
+				],
+				"args": {
+					"r": 0.45
+				}
+			},
+			"path": "orbit",
+			"centre": [
+				0.0,
+				-0.8,
+				11.05
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 10.0,
+			"period": 10.0,
+			"phase": 0.16666666666666666,
+			"bob": {
+				"amp": 1.0,
+				"period": 5.0,
+				"phase": 0.16666666666666666
+			},
+			"face": "path",
+			"gains": {
+				"breath": {
+					"glow": 0.8
+				}
+			},
+			"tris": 36,
+			"parts": 1
+		},
+		{
+			"name": "Mote3",
+			"mesh": {
+				"kind": "court_orb",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [
+					"fxMote"
+				],
+				"args": {
+					"r": 0.45
+				}
+			},
+			"path": "orbit",
+			"centre": [
+				0.0,
+				-0.8,
+				11.05
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 10.0,
+			"period": 10.0,
+			"phase": 0.3333333333333333,
+			"bob": {
+				"amp": 1.0,
+				"period": 5.0,
+				"phase": 0.3333333333333333
+			},
+			"face": "path",
+			"gains": {
+				"breath": {
+					"glow": 0.8
+				}
+			},
+			"tris": 36,
+			"parts": 1
+		},
+		{
+			"name": "Mote4",
+			"mesh": {
+				"kind": "court_orb",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [
+					"fxMote"
+				],
+				"args": {
+					"r": 0.45
+				}
+			},
+			"path": "orbit",
+			"centre": [
+				0.0,
+				-0.8,
+				11.05
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 10.0,
+			"period": 10.0,
+			"phase": 0.5,
+			"bob": {
+				"amp": 1.0,
+				"period": 5.0,
+				"phase": 0.5
+			},
+			"face": "path",
+			"gains": {
+				"breath": {
+					"glow": 0.8
+				}
+			},
+			"tris": 36,
+			"parts": 1
+		},
+		{
+			"name": "Mote5",
+			"mesh": {
+				"kind": "court_orb",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [
+					"fxMote"
+				],
+				"args": {
+					"r": 0.45
+				}
+			},
+			"path": "orbit",
+			"centre": [
+				0.0,
+				-0.8,
+				11.05
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 10.0,
+			"period": 10.0,
+			"phase": 0.6666666666666666,
+			"bob": {
+				"amp": 1.0,
+				"period": 5.0,
+				"phase": 0.6666666666666666
+			},
+			"face": "path",
+			"gains": {
+				"breath": {
+					"glow": 0.8
+				}
+			},
+			"tris": 36,
+			"parts": 1
+		},
+		{
+			"name": "Mote6",
+			"mesh": {
+				"kind": "court_orb",
+				"size": [
+					1,
+					1,
+					1
+				],
+				"seed": 1,
+				"mats": [
+					"fxMote"
+				],
+				"args": {
+					"r": 0.45
+				}
+			},
+			"path": "orbit",
+			"centre": [
+				0.0,
+				-0.8,
+				11.05
+			],
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 10.0,
+			"period": 10.0,
+			"phase": 0.8333333333333334,
+			"bob": {
+				"amp": 1.0,
+				"period": 5.0,
+				"phase": 0.8333333333333334
+			},
+			"face": "path",
+			"gains": {
+				"breath": {
+					"glow": 0.8
+				}
+			},
+			"tris": 36,
+			"parts": 1
+		}
+	],
+	"emitters": [
+		{
+			"name": "PetalStream",
+			"at": [
+				0.0,
+				-0.8,
+				8.05
+			],
+			"box": [
+				17.6,
+				17.6,
+				1
+			],
+			"dir": [
+				0,
+				0,
+				1
+			],
+			"spread": 18,
+			"speed": 7.0,
+			"lifetime": 4.0,
+			"rate": 6,
+			"size": 0.55,
+			"accel": [
+				0,
+				0,
+				-0.6
+			],
+			"mat": "fxPetal",
+			"texture": "sakura petal, pink, spinning",
+			"reduced": "off",
+			"particles": 24
+		},
+		{
+			"name": "RuneSparkle1",
+			"at": [
+				0.0,
+				-26.5,
+				-3.7
+			],
+			"box": [
+				8.399999999999999,
+				8.399999999999999,
+				0.2
+			],
+			"dir": [
+				0,
+				0,
+				1
+			],
+			"spread": 10,
+			"speed": 1.6,
+			"lifetime": 3.0,
+			"rate": 2,
+			"size": 0.3,
+			"mat": "fxSpark",
+			"texture": "soft four-point glint in the rune colour",
+			"reduced": "off",
+			"particles": 6
+		},
+		{
+			"name": "RuneSparkle2",
+			"at": [
+				-26.0,
+				-22.0,
+				-3.7
+			],
+			"box": [
+				6.3,
+				6.3,
+				0.2
+			],
+			"dir": [
+				0,
+				0,
+				1
+			],
+			"spread": 10,
+			"speed": 1.6,
+			"lifetime": 3.0,
+			"rate": 2,
+			"size": 0.3,
+			"mat": "fxSpark",
+			"texture": "soft four-point glint in the rune colour",
+			"reduced": "off",
+			"particles": 6
+		},
+		{
+			"name": "RuneSparkle3",
+			"at": [
+				26.0,
+				-22.0,
+				-3.7
+			],
+			"box": [
+				6.3,
+				6.3,
+				0.2
+			],
+			"dir": [
+				0,
+				0,
+				1
+			],
+			"spread": 10,
+			"speed": 1.6,
+			"lifetime": 3.0,
+			"rate": 2,
+			"size": 0.3,
+			"mat": "fxSpark",
+			"texture": "soft four-point glint in the rune colour",
+			"reduced": "off",
+			"particles": 6
+		}
+	],
+	"beams": [],
+	"reduced": {
+		"slow": 4.0,
+		"hide": []
+	},
+	"counts": {
+		"pieces": 11,
+		"mesh_parts": 13,
+		"triangles": 2618,
+		"pieces_from_existing_meshes": 11,
+		"emitters": 4,
+		"particles": 42,
+		"beams": 0
+	},
+	"materials": {
+		"fxMote": {
+			"colour": "#BFF6FF",
+			"neon": true
+		},
+		"fxPetal": {
+			"colour": "#FF9CD8",
+			"neon": true
+		},
+		"fxSpark": {
+			"colour": "#7FF0FF",
+			"neon": true
+		}
+	},
+	"frame": "portal-local studs: x right, y back (front -y), z up. Roblox = (x, z, -y). Mesh long axis = local +z.",
+	"formulas": "tools/blender/portals/motion.py: field(), curve(), pose(), particle()"
+}

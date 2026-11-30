@@ -8087,9 +8087,9 @@ local SPAWN_LOCATION_SIZE = Vector3.new(12, 1, 12)
 -- Spawn scatter (WORLD_REDESIGN_SPEC 4, lead's choice under owner 2026-11-26, proposed): spacing, rings { radius, spots }, and the
 -- spawn disc's radius less an avatar's half width (1.5) that every spot keeps inside
 -- The wider floor (design doc 4.43, WORLD_REDESIGN_SPEC 4 "Plaza size", proposed): world edges, growth part count, tree pit (x, z size)
-local SPAWN_FLOOR_REACH = { West = -94, East = 131.6, North = 132, South = -119 }
-local SPAWN_FLOOR_PARTS = 4 -- east, south, and the north side in two either side of the tree pit
-local SPAWN_SAKURA_PIT = Vector2.new(24, 22) -- x 68 to 92, z 110 to 132
+-- (SPAWN_FLOOR_REACH, SPAWN_FLOOR_PARTS and SPAWN_SAKURA_PIT retired 2026-11-30 with the square floor, its growth parts and the
+-- Great Sakura's pit: Sakura Dojo Hub items 7 and 9, WRS 4.5 Ground; the plateau is HubTests.hub_layout's)
+local SPAWN_HUB_DRAFT = require(script.Parent.HubDraft) -- Sakura Dojo Hub draft 2 (owner 2026-11-30, WRS 4.5)
 local SPAWN_SCATTER = { Spacing = 3.5, Rings = { { 4, 6 }, { 8, 12 } }, Disc = 9.5 - 1.5 }
 local SPAWN_GEOM_TOL = 0.5 -- studs: footprints match the spec within this
 local SPAWN_TOP_TOL = 0.1 -- studs: tops match the spec within this
@@ -8098,7 +8098,7 @@ local SPAWN_OVERLAP_TOL = 0.05 -- studs of footprint overlap ignored (edges that
 local SPAWN_MIDDLE = 8 -- studs (horizontal) the SpawnLocation may be from the area centre
 local SPAWN_AT_SPAWN = 4 -- studs (horizontal) the avatar may be from WalkSpawnCFrame
 local SPAWN_FACING = 0.9 -- walk spawn look . direction to the pad centre (flat)
-local SPAWN_L5_TRACK_GAP = 2 -- studs: L5's moved pieces from any track part (WORLD_REDESIGN_SPEC 4 "Plaza size", 4.3)
+local SPAWN_L5_TRACK_GAP = 2 -- studs: the hub's pieces from any track part (WORLD_REDESIGN_SPEC 4.5: "Nothing of the hub ... within 2 studs of any road")
 local SPAWN_STAND_MIN, SPAWN_STAND_MAX = 1.5, 5 -- root height above the floor top while standing
 -- Anime town plaza (docs/WORLD_REDESIGN_SPEC.md section 4, owner 2026-10-28). Names are the test contract:
 --   SpawnArea.StartGate (Model, the torii) over SpawnArea.StartPad; stalls SpawnArea.ShopStall / Marketplace
@@ -8129,7 +8129,10 @@ local SPAWN_PLAZA = {
 		-- the summon altar replaces SidekickStall and keeps its prompt (design doc 4.36, SIDEKICK_SPEC "Summon altar")
 		-- design doc 4.45 (owner 2026-11-17): its prompt reads "Summon"; the Team altar opens Team Setup
 		{ Name = "SidekickAltar", Prompt = "OpenSidekicks", Action = "Summon" },
-		{ Name = "TeamAltar", Prompt = "OpenTeam", Action = "Team" },
+		{ Name = "TeamAltar", Prompt = "OpenTeam", Action = "Team" }, -- the Team merchant stall since 2026-11-30 (item 6)
+		-- Sakura Dojo Hub item 6 (owner 2026-11-30): the Items stall (opens the Market's Potions tab) and the Quests board
+		{ Name = "ItemsStall", Prompt = "OpenItems", Action = "Items" },
+		{ Name = "QuestsBoard", Prompt = "OpenQuests", Action = "Quests" },
 	},
 	-- Spawn showpiece (design doc 4.43, owner 2026-11-11, draft C "Terrace, wide court"; WORLD_REDESIGN_SPEC section 4).
 	-- World (x, z) at the floor: judged within POS_TOL studs (footprint centre) and FACE_TOL degrees.
@@ -8140,28 +8143,37 @@ local SPAWN_PLAZA = {
 	-- the ring of radius 84 round the spawn, one slot every 45 degrees from the gate's angle (build_plaza.py ring_spot);
 	-- the Index, the Team altar and the boss gate stand as the fuller layout (owner 2026-11-25, WORLD_REDESIGN_SPEC 4.2);
 	-- every front faces the spawn (Front = false: the Best Roll pedestal is round)
+	-- Sakura Dojo Hub draft 2 (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" items 1, 5, 6, 8; WORLD_REDESIGN_SPEC 4.5,
+	-- assets/hub_draft/report.md "Positions (draft 2)"). Replaces the ring of 84, hub layout H1's spots (Shop (-27.2, -79.5),
+	-- Market (3.1, -83.9), Index (35.7, -76.1), Best Roll (83.9, 3.1), altar (57.2, 61.6), Team (-35.0, 76.4), boss gate S4
+	-- (2.5, 94.8), World Portal (-70.51, 2.70)) and L5's slot 1. Tol: the gates stand on their terraces (not redrafted: within
+	-- the terrace's half depth of its centre).
 	RING = {
-		-- hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): Shop, Market and Index in one cluster round the Market; the
-		-- Potions stall is removed. Was Shop (-83.9, -3.1), Potions (-57.2, -61.6), Index (76.7, -34.2).
-		{ Name = "ShopStall", At = Vector2.new(-27.2, -79.5), Front = true },
-		{ Name = "Marketplace", At = Vector2.new(3.1, -83.9), Front = true },
-		{ Name = "IndexBoard", At = Vector2.new(35.7, -76.1), Front = true },
-		{ Name = "BestRoll", At = Vector2.new(83.9, 3.1), Front = false },
-		{ Name = "SidekickAltar", At = Vector2.new(57.2, 61.6), Front = true },
-		{ Name = "TeamAltar", At = Vector2.new(-35.0, 76.4), Front = true }, -- was the slot before the gate axis (4.45)
-		{ Name = "BossGate", At = Vector2.new(2.5, 94.8), Front = true }, -- spot S4
-		-- the World Portal on the player's right, facing the spawn (owner 2026-11-30, hub layout H1, WORLD_REDESIGN_SPEC 4.4;
-		-- design doc 4.43 "Hub layout H1" 1, 4.47); was L5's (-40, 110) (4.3), before that hub-local (194, -176)
-		-- moved after the lead's Studio check (4.4 table, 2026-11-30): (-70.51, 2.70), front (0.9993, -0.0383); was (-71.4, 18.6)
-		{ Name = "WorldGate", At = Vector2.new(-70.51, 2.70), Front = true },
+		{ Name = "ShopStall", At = SPAWN_HUB_DRAFT.Pieces.Shop.At, Front = true },
+		{ Name = "Marketplace", At = SPAWN_HUB_DRAFT.Pieces.Market.At, Front = true },
+		{ Name = "IndexBoard", At = SPAWN_HUB_DRAFT.Pieces.Index.At, Front = true },
+		{ Name = "BestRoll", At = SPAWN_HUB_DRAFT.Pieces.BestRoll.At, Front = false },
+		{ Name = "SidekickAltar", At = SPAWN_HUB_DRAFT.Pieces.AltarCourt.At, Front = true },
+		{ Name = "TeamAltar", At = SPAWN_HUB_DRAFT.Pieces.Team.At, Front = true },
+		{ Name = "ItemsStall", At = SPAWN_HUB_DRAFT.Pieces.Items.At, Front = true },
+		{ Name = "QuestsBoard", At = SPAWN_HUB_DRAFT.Pieces.Quests.At, Front = true },
+		{ Name = "BossGate", At = SPAWN_HUB_DRAFT.Pieces.BossTerrace.At, Front = true, Tol = 15 + 2.5 },
+		-- the World Portal on its terrace at +34 / 86 (report.md "World Portal terrace", owner's "whole in the join view")
+		{ Name = "WorldGate", At = SPAWN_HUB_DRAFT.Pieces.WorldPortal.At, Front = true },
 	},
-	-- the Saitamo pedestal at L5 slot 1, on the deck's right-hand bastion (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal
-	-- slots" row 1; design doc 4.43 "Balcony prow" 3). Was (-16.5, 4.4) on the middle step (4.2's statue, section 4 Saitamo spot).
-	EXCLUSIVE_XZ = Vector2.new(-23.7, 0.9),
-	SLOT_FLOOR = 3.4, -- 4.3 "Pedestal slots": the slots' floor y (was the middle step's top, 2.6)
+	-- the Saitamo spot: gamepass pedestal 1, the left one seen from the spawn (item 3, B2), 11 from the row's centre, facing the
+	-- spawn ("Face the spawn", owner 2026-11-30); was L5 slot 1 (-23.7, 0.9) facing the path
+	EXCLUSIVE_XZ = (function()
+		local row = SPAWN_HUB_DRAFT.Pieces.Pedestals.At
+		local view = row.Unit
+		return row - Vector2.new(-view.Y, view.X) * (SPAWN_HUB_DRAFT.Pedestal.Across + SPAWN_HUB_DRAFT.Pedestal.Gap)
+	end)(),
+	-- the feet on the pedestal's top: the floor (y 1) plus the plinth, 2.5 tall (assets/hub_pieces/boards/README.md, proposed);
+	-- was the L5 slot floor 3.4 plus 2.6
+	EXCLUSIVE_Y = SPAWN_HUB_DRAFT.FloorTop + 2.5,
 	TERRACE = { 26, 20, 14 }, -- step radii bottom up
 	TERRACE_STEP = 0.8, -- studs tall
-	SENSEI_XZ = Vector2.new(-80.0, 57.9),
+	SENSEI_XZ = SPAWN_HUB_DRAFT.Pieces.Sensei.At, -- flanking the gate's right end (draft 2); was (-80.0, 57.9)
 	SENSEI_FACE_MIN = 0.5, -- "facing the path": front within 60 degrees of the direction to the path axis
 }
 
@@ -8302,60 +8314,15 @@ function Scenarios.spawn_area()
 		check(checks, "spawn_scatter_on_disc", farthest, SPAWN_SCATTER.Disc, farthest <= SPAWN_SCATTER.Disc + 0.01)
 		check(checks, "spawn_scatter_faces_as_walk_spawn", sameFrame and 1 or 0, 1, sameFrame)
 	end
-	-- The wider floor (design doc 4.43 "Wider floor", WORLD_REDESIGN_SPEC 4 "Plaza size", lead's choice under owner 2026-11-26,
-	-- proposed): the west edge stays, the east, north and south edges move out; nothing approved moves. FloorRects are world
-	-- (x, z) boxes of the growth parts; with the approved Floor they cover the whole reach but the Great Sakura's tree pit.
-	local reach = A.FLOOR_REACH
-	local reachOk = type(reach) == "table"
-		and reach.West == SPAWN_FLOOR_REACH.West
-		and reach.East == SPAWN_FLOOR_REACH.East
-		and reach.North == SPAWN_FLOOR_REACH.North
-		and reach.South == SPAWN_FLOOR_REACH.South
-	check(checks, "spawn_floor_reach", reachOk and 1 or 0, 1, reachOk)
-	local rects = type(A.FloorRects) == "function" and A.FloorRects() or {}
-	check(checks, "spawn_floor_growth_parts", #rects, SPAWN_FLOOR_PARTS, #rects == SPAWN_FLOOR_PARTS)
-	local covered, apart, insideReach = 188 * 220, true, true
-	for i, r in rects do
-		covered += (r.Max.X - r.Min.X) * (r.Max.Y - r.Min.Y)
-		insideReach = insideReach
-			and r.Min.X >= SPAWN_FLOOR_REACH.West - 0.01
-			and r.Max.X <= SPAWN_FLOOR_REACH.East + 0.01
-			and r.Min.Y >= SPAWN_FLOOR_REACH.South - 0.01
-			and r.Max.Y <= SPAWN_FLOOR_REACH.North + 0.01
-		-- none overlaps the approved floor (x +-94, z +-110) or another growth part
-		for j, o in rects do
-			if
-				j ~= i
-				and r.Min.X < o.Max.X - 0.01
-				and o.Min.X < r.Max.X - 0.01
-				and r.Min.Y < o.Max.Y - 0.01
-				and o.Min.Y < r.Max.Y - 0.01
-			then
-				apart = false
-			end
-		end
-		if r.Min.X < 93.99 and r.Max.X > -93.99 and r.Min.Y < 109.99 and r.Max.Y > -109.99 then
-			apart = false
-		end
-	end
-	local reachArea = (SPAWN_FLOOR_REACH.East - SPAWN_FLOOR_REACH.West)
-		* (SPAWN_FLOOR_REACH.North - SPAWN_FLOOR_REACH.South)
-	local wantArea = reachArea - SPAWN_SAKURA_PIT.X * SPAWN_SAKURA_PIT.Y
-	check(checks, "spawn_floor_covers_reach", covered, wantArea, math.abs(covered - wantArea) <= 0.5 and insideReach)
-	check(checks, "spawn_floor_parts_apart", apart and 1 or 0, 1, apart)
-	-- the Great Sakura (approved (80, 118), trunk radius 3.2) stands in open ground: no floor part under its trunk
-	local trunkClear = true
-	for _, r in rects do
-		if 80 + 3.2 > r.Min.X and 80 - 3.2 < r.Max.X and 118 + 3.2 > r.Min.Y and 118 - 3.2 < r.Max.Y then
-			trunkClear = false
-		end
-	end
-	check(checks, "spawn_floor_sakura_pit", trunkClear and 1 or 0, 1, trunkClear and #rects > 0)
-	-- The boss gate (owner 2026-11-26): on in World 2 at spot S4, off in World 1 (WORLD_REDESIGN_SPEC 4.2)
+	-- spawn_floor_reach, spawn_floor_growth_parts, spawn_floor_covers_reach, spawn_floor_parts_apart and spawn_floor_sakura_pit
+	-- retired 2026-11-30: the square floor, its growth parts and the Great Sakura's pit are replaced by one paved plateau (Sakura
+	-- Dojo Hub items 7 and 9, WRS 4.5 Ground); the plateau's checks are HubTests.hub_layout's (hub_plateau_walkable,
+	-- hub_floor_inside_rim, hub_no_floor_rects, hub_no_sakura_pit).
+	-- The boss gate: built in both worlds on the ahead-left terrace (Sakura Dojo Hub item 8, owner 2026-11-30; was on in World 2
+	-- only at spot S4, owner 2026-11-26)
 	local GateSwitch = sharedModule("BossGateConfig")
-	local worldId = sharedModule("WorldConfig") and sharedModule("WorldConfig").Id or 1
-	local gateShipped = GateSwitch ~= nil and GateSwitch.LIVE == (worldId == 2)
-	check(checks, "spawn_boss_gate_on_in_world2_only", gateShipped and 1 or 0, 1, gateShipped)
+	local gateShipped = GateSwitch ~= nil and GateSwitch.LIVE == true
+	check(checks, "spawn_boss_gate_on_in_both_worlds", gateShipped and 1 or 0, 1, gateShipped)
 	local serviceOk = RunnerService ~= nil
 		and RaceService ~= nil
 		and PlayerData ~= nil
@@ -8597,12 +8564,13 @@ function Scenarios.spawn_area()
 	local function degBetween(a, b)
 		return math.deg(math.acos(math.clamp(a:Dot(b.Unit), -1, 1)))
 	end
-	local function placed(name, at, want)
+	local function placed(name, at, want, tol)
 		local err = at and (at - want).Magnitude or -1
-		check(checks, "plaza_" .. name .. "_at_showpiece_spot", err, W.POS_TOL, at ~= nil and err <= W.POS_TOL)
+		tol = tol or W.POS_TOL
+		check(checks, "plaza_" .. name .. "_at_showpiece_spot", err, tol, at ~= nil and err <= tol)
 	end
 	local function faces(name, front, want)
-		local deg = front and degBetween(front, want) or -1
+		local deg = front and want and degBetween(front, want) or -1
 		check(checks, "plaza_" .. name .. "_faces_spawn", deg, W.FACE_TOL, front ~= nil and deg <= W.FACE_TOL)
 	end
 
@@ -8615,7 +8583,7 @@ function Scenarios.spawn_area()
 			check(checks, "plaza_boss_gate_off_absent", model and 1 or 0, 0, model == nil)
 			continue
 		end
-		placed(e.Name, centreOf(model), e.At)
+		placed(e.Name, centreOf(model), e.At, e.Tol)
 		if e.Front then
 			faces(e.Name, frontOf(model), (W.SPAWN_XZ - e.At).Unit)
 		end
@@ -8655,13 +8623,12 @@ function Scenarios.spawn_area()
 	local exclusiveAt = typeof(exclusive.Pos) == "Vector3" and Vector2.new(exclusive.Pos.X, exclusive.Pos.Z) or nil
 	placed("exclusive", exclusiveAt, W.EXCLUSIVE_XZ)
 	local front = typeof(exclusive.Face) == "Vector3" and Vector2.new(exclusive.Face.X, exclusive.Face.Z)
-	-- Facing: replaced 2026-11-30 (owner "Face the path", WORLD_REDESIGN_SPEC 4.3 "Pedestal slots" Facing; was "facing the
-	-- spawn"): the statue on slot 1 turns toward the walkway as drafted (draft_spawn_layouts.py ped_face "path"). FACE_TOL kept.
-	local slotFace = (Vector2.new(axis.Y, -axis.X) - axis * 0.55).Unit -- across to the path, 0.55 back toward the spawn
-	local exDeg = front and front.Magnitude > 1e-3 and degBetween(front.Unit, slotFace) or -1
-	check(checks, "plaza_exclusive_faces_path", exDeg, W.FACE_TOL, exDeg >= 0 and exDeg <= W.FACE_TOL)
+	-- Facing: "Face the spawn" (owner 2026-11-30, Sakura Dojo Hub item 3; replaces L5's "Face the path"). FACE_TOL kept.
+	local toSpawn = exclusiveAt and exclusiveAt.Magnitude > 1e-3 and (W.SPAWN_XZ - exclusiveAt).Unit
+	local exDeg = front and toSpawn and front.Magnitude > 1e-3 and degBetween(front.Unit, toSpawn) or -1
+	check(checks, "plaza_exclusive_faces_spawn", exDeg, W.FACE_TOL, exDeg >= 0 and exDeg <= W.FACE_TOL)
 	local exclusiveY = typeof(exclusive.Pos) == "Vector3" and exclusive.Pos.Y or -1
-	local wantExclusiveY = W.SLOT_FLOOR + 2.6 -- the slot's floor (4.3, was the middle step's top) plus the pedestal's height
+	local wantExclusiveY = W.EXCLUSIVE_Y
 	check(
 		checks,
 		"plaza_exclusive_on_terrace",
@@ -8675,7 +8642,8 @@ function Scenarios.spawn_area()
 		if
 			exclusiveAt
 			and type(p.Key) == "string"
-			and string.sub(p.Key, 1, 14) == "LegendPedestal"
+			-- pedestal 1's plain plinth (item 3), or the Saitamo pedestal's own mesh where it was
+			and (string.sub(p.Key, 1, 14) == "LegendPedestal" or string.sub(p.Key, 1, 16) == "GamepassPedestal")
 			and (Vector2.new(p.Pos.X, p.Pos.Z) - exclusiveAt).Magnitude <= W.POS_TOL
 		then
 			onPedestal = true
@@ -8683,7 +8651,8 @@ function Scenarios.spawn_area()
 	end
 	check(checks, "plaza_exclusive_on_pedestal", onPedestal and 1 or 0, 1, onPedestal)
 
-	-- The sensei beside the gate, facing the path (CheckpointConfig.NPC_POS)
+	-- The sensei beside the gate, facing the path (CheckpointConfig.NPC_POS). Since the Sakura Dojo Hub the path is the red
+	-- carpet from the spawn to Race Start, on the same spawn-pad axis (lead's choice, WRS 4.5 (proposed))
 	local npcModel = area:FindFirstChild("CheckpointNpc")
 	local senseiAt = centreOf(npcModel)
 	placed("CheckpointNpc", senseiAt, W.SENSEI_XZ)
@@ -8805,7 +8774,22 @@ function Scenarios.spawn_area()
 	-- every gap at least 2.00; 4.3 keeps "the floor edges and every piece at least 2 studs inside them"). Hub layout H1 (owner
 	-- 2026-11-30, WORLD_REDESIGN_SPEC 4.4) adds the outline track along the floor's edges.
 	local movedParts = {}
-	for _, name in { "WorldGate", "Deck", "OutlineTrack" } do
+	-- Sakura Dojo Hub (owner 2026-11-30, WRS 4.5): the L5 deck is gone (item 4); every new piece of the hub keeps the 2 studs too
+	-- (HubTests.hub_road_clearance judges the whole hub against the chain's layout, offline as well)
+	for _, name in
+		{
+			"WorldGate",
+			"OutlineTrack",
+			"PortalTerrace",
+			"BossTerrace",
+			"AltarCourt",
+			"GamepassPedestals",
+			"Leaderboards",
+			"ItemsStall",
+			"QuestsBoard",
+			"TeamAltar",
+		}
+	do
 		local root = area:FindFirstChild(name)
 		check(checks, "spawn_l5_" .. name .. "_present", root and 1 or 0, 1, root ~= nil)
 		for _, d in root and root:GetDescendants() or {} do
@@ -12915,6 +12899,21 @@ Scenarios.world2_sendback = require(script.Parent.World2SendBackTests).world2_se
 Scenarios.admin_rank = require(script.Parent.AdminRankTests).admin_rank
 -- the spawn pieces' code: nothing new before their upload, each piece once after it
 Scenarios.plaza_pieces = require(script.Parent.PlazaPiecesTests).plaza_pieces
+-- the Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5 "Tests"): red until the
+-- build lands (contract: docs/HUB_BUILD_CONTRACT.md)
+do
+	local hub = require(script.Parent.HubTests)
+	Scenarios.hub_layout = hub.hub_layout
+	Scenarios.hub_leaderboards = hub.hub_leaderboards
+	Scenarios.hub_pedestals = hub.hub_pedestals
+	Scenarios.hub_altar_court = hub.hub_altar_court
+	Scenarios.hub_altar_eligibility = hub.hub_altar_eligibility
+	Scenarios.hub_boss_gate_eligibility = hub.hub_boss_gate_eligibility
+	Scenarios.hub_items_prompt = hub.hub_items_prompt
+	Scenarios.hub_quests_prompt = hub.hub_quests_prompt
+	Scenarios.hub_road_clearance = hub.hub_road_clearance
+	Scenarios.hub_rim_natural = hub.hub_rim_natural
+end
 -- docs/WORLD_REDESIGN_SPEC.md sections 3, 5 and 7: the world layout (Dojos removed, design doc 4.43)
 do
 	local world = require(script.Parent.WorldTests).make({
@@ -12951,5 +12950,9 @@ do
 	Scenarios.bigmoney_service = bigMoney.bigmoney_service
 	Scenarios.bigmoney_live = bigMoney.bigmoney_live -- rules_audit_arith with LIVE forced on
 end
+
+-- The Summon altar's motion and the hub's stall motions (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 9; offline:
+-- tools/lune/altar_motion_test, since the server mock mounts no src/client)
+Scenarios.altar_motion = require(script.Parent.AltarMotionTests).altar_motion
 
 return Scenarios

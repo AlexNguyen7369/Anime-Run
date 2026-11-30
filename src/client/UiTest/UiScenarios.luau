@@ -7652,10 +7652,20 @@ local function billboardsAtHub(res)
 	)
 	-- WORLD_REDESIGN_SPEC 4.2 (owner 2026-11-25, fuller layout): the moved Index and Team altar keep their floating
 	-- headers over them (Client/PlazaWayfinding). World (x, z); 8 studs: a header may hang over its building's front.
-	-- Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): the Shop and the Index moved into the Market's cluster (Index
-	-- was (76.7, -34.2)), and the Potions header went with its stall.
+	-- Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" items 1, 5, 6; WORLD_REDESIGN_SPEC 4.5; positions from
+	-- assets/hub_draft/report.md "Positions (draft 2)", as ServerTest/HubDraft): Index, Market and Shop on the left, Quests, Team
+	-- and Items on the right, the Sidekicks header over the altar court behind the spawn; the Items and Quests headers are new
+	-- ("Yes, both"). Was Index (35.661, -76.055), Shop (-27.18, -79.481), Team (-35.0, 76.4) (hub layout H1).
 	for key, at in
-		{ Index = Vector2.new(35.661, -76.055), Shop = Vector2.new(-27.18, -79.481), Team = Vector2.new(-35.0, 76.4) }
+		{
+			Index = Vector2.new(54.3, 84.0),
+			Market = Vector2.new(110.2, 89.6),
+			Shop = Vector2.new(133.3, 48.8),
+			Quests = Vector2.new(-46.9, -64.8),
+			Team = Vector2.new(-25.7, -90.4),
+			Items = Vector2.new(4.1, -111.9),
+			Sidekicks = Vector2.new(93.8, -87.1),
+		}
 	do
 		local anchor = Workspace.Terrain:FindFirstChild("Wayfinding_" .. key)
 		local p = anchor and anchor.WorldPosition
@@ -7670,15 +7680,23 @@ local function billboardsAtHub(res)
 		"none",
 		potionsHeader == nil
 	)
-	-- The outline track's runners (hub layout H1, WORLD_REDESIGN_SPEC 4.4; Workspace.PlazaRunners while the camera is within 450
-	-- studs of the plaza): 3 rigs on the floor at hip height, each within 1 stud of the lane's centre line (SpawnArea.OutlineTrack(),
-	-- world x, z) and moving. A sky loop rig at y 30 fails.
+	-- The lane's runners (hub layout H1's outline track, WORLD_REDESIGN_SPEC 4.4; Workspace.PlazaRunners while the camera is within
+	-- 450 studs of the plaza): 3 rigs on the floor at hip height, on the lane and moving. A sky loop rig at y 30 fails. Since the
+	-- Sakura Dojo Hub (owner 2026-11-30, item 10, WRS 4.5 "Runner lane") the lane follows the plateau's rim inside the railing
+	-- and detours round the World Portal terrace's front and stairs (lead's choice, WRS 4.5): its centre line is
+	-- Shared/HubLayout.LanePath() (world x, z, the spawn at (0, 0); docs/HUB_BUILD_CONTRACT.md), whose rim inset and detour
+	-- HubTests.hub_layout judges. Each runner within LANE_TOL of it: 1.5, the server's hub_lane_strips_on_path tolerance (a
+	-- polyline of a curved rim; was 1 on the old straight corner list).
 	do
-		local SpawnArea = require(Shared:WaitForChild("SpawnArea"))
-		local okLane, lane = pcall(function()
-			return SpawnArea.OutlineTrack()
+		local LANE_TOL = 1
+		local okLayout, HubLayout = pcall(function()
+			return require(Shared:WaitForChild("HubLayout", 1))
 		end)
-		lane = okLane and type(lane) == "table" and #lane > 1 and lane or nil
+		local okPath, lane = false, nil
+		if okLayout and type(HubLayout) == "table" and type(HubLayout.LanePath) == "function" then
+			okPath, lane = pcall(HubLayout.LanePath)
+		end
+		lane = okPath and type(lane) == "table" and #lane > 2 and lane or nil
 		local function offLane(p)
 			local nearest = math.huge
 			for i, a in lane or {} do
@@ -7701,11 +7719,11 @@ local function billboardsAtHub(res)
 			before[i] = rig:GetPivot().Position
 		end
 		task.wait(0.25)
-		local wrong = lane == nil and { "no SpawnArea.OutlineTrack" } or {}
+		local wrong = lane == nil and { "no Shared/HubLayout.LanePath()" } or {}
 		for i, rig in rigs do
 			local p = rig:GetPivot().Position
 			local off, moved = offLane(Vector2.new(p.X, p.Z)), (p - before[i]).Magnitude
-			if lane and (off > 1 or p.Y > 8 or moved < 1) then
+			if lane and (off > LANE_TOL or p.Y > 8 or moved < 1) then
 				table.insert(wrong, ("%s: %.1f off the lane, y %.1f, moved %.1f"):format(rig.Name, off, p.Y, moved))
 			end
 		end

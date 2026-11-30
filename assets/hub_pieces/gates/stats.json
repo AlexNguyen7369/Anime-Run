@@ -1,0 +1,328 @@
+{
+ "Pieces": {
+  "RaceStartPagoda": {
+   "Size": [
+    46.0,
+    11.9,
+    38.4
+   ],
+   "Box": [
+    [
+     -23.0,
+     -6.4,
+     -0.0
+    ],
+    [
+     23.0,
+     5.5,
+     38.4
+    ]
+   ],
+   "Tris": 4010,
+   "Colours": [
+    "dark",
+    "h_black",
+    "h_board",
+    "h_gold",
+    "h_gold2",
+    "h_pink3",
+    "h_red",
+    "h_red2",
+    "h_slate",
+    "h_slate2",
+    "h_stone",
+    "h_stone2",
+    "h_stone3",
+    "h_white",
+    "h_wood2"
+   ],
+   "Glow": [
+    "Glow_h_crest",
+    "Glow_h_lamp",
+    "Glow_h_neon"
+   ],
+   "Fx": [
+    {
+     "Name": "Fx_CrestGlow",
+     "At": [
+      0.0,
+      -6.4,
+      31.3
+     ],
+     "Note": "a soft pulse and a few sparkles on the crest (client, off under REDUCED EFFECTS)"
+    },
+    {
+     "Name": "Fx_PetalsL",
+     "At": [
+      -14.0,
+      -4.0,
+      30.0
+     ],
+     "Note": "sakura petals drifting off the upper roof (client)"
+    },
+    {
+     "Name": "Fx_PetalsR",
+     "At": [
+      14.0,
+      -4.0,
+      30.0
+     ],
+     "Note": "sakura petals drifting off the upper roof (client)"
+    }
+   ]
+  },
+  "BossTerrace": {
+   "Size": [
+    41.4,
+    42.5,
+    14.5
+   ],
+   "Box": [
+    [
+     -20.7,
+     -27.1,
+     0.0
+    ],
+    [
+     20.7,
+     15.4,
+     14.5
+    ]
+   ],
+   "Tris": 1614,
+   "Colours": [
+    "h_black",
+    "h_gold",
+    "h_gold2",
+    "h_red",
+    "h_red2",
+    "h_stone",
+    "h_stone2",
+    "h_stone3",
+    "h_stone4"
+   ],
+   "Glow": [
+    "Glow_h_flame",
+    "Glow_h_flame2"
+   ],
+   "Fx": [
+    {
+     "Name": "Fx_BrazierL",
+     "At": [
+      -17.2,
+      -12.4,
+      11.4
+     ],
+     "Note": "purple flame flicker and rising violet embers (client)"
+    },
+    {
+     "Name": "Fx_BrazierR",
+     "At": [
+      17.2,
+      -12.4,
+      11.4
+     ],
+     "Note": "purple flame flicker and rising violet embers (client)"
+    }
+   ],
+   "Placements": [
+    [
+     "KomainuL",
+     -12.2,
+     -26.0,
+     0.0,
+     0.0
+    ],
+    [
+     "KomainuR",
+     12.2,
+     -26.0,
+     0.0,
+     0.0
+    ],
+    [
+     "CrestBanner",
+     -18.4,
+     13.4,
+     8.0,
+     0.0
+    ],
+    [
+     "CrestBanner",
+     18.4,
+     13.4,
+     8.0,
+     0.0
+    ],
+    [
+     "SakuraBushB",
+     -16.5,
+     -24.5,
+     0.0,
+     0.4
+    ],
+    [
+     "SakuraBushA",
+     16.0,
+     -25.0,
+     0.0,
+     1.1
+    ],
+    [
+     "SakuraBushC",
+     -22.5,
+     -4.0,
+     0.0,
+     1.5
+    ],
+    [
+     "SakuraBushB",
+     22.6,
+     -8.0,
+     0.0,
+     0.2
+    ]
+   ],
+   "StairFoot": -27.0
+  },
+  "WorldPortalTerrace": {
+   "Size": [
+    39.4,
+    40.1,
+    10.0
+   ],
+   "Box": [
+    [
+     -19.7,
+     -24.7,
+     0.0
+    ],
+    [
+     19.7,
+     15.4,
+     10.0
+    ]
+   ],
+   "Tris": 1242,
+   "Colours": [
+    "h_gold",
+    "h_gold2",
+    "h_red",
+    "h_red2",
+    "h_stone",
+    "h_stone2",
+    "h_stone3",
+    "h_stone4"
+   ],
+   "Glow": [],
+   "Fx": [],
+   "Placements": [
+    [
+     "StoneLanternA",
+     -10.6,
+     -23.1,
+     0.0,
+     0.0
+    ],
+    [
+     "StoneLanternA",
+     10.6,
+     -23.1,
+     0.0,
+     0.0
+    ],
+    [
+     "CrystalClusterI",
+     -16.6,
+     12.6,
+     6.0,
+     0.3
+    ],
+    [
+     "CrystalClusterL",
+     16.6,
+     12.6,
+     6.0,
+     1.2
+    ],
+    [
+     "SakuraBushA",
+     -14.0,
+     -22.6,
+     0.0,
+     0.4
+    ],
+    [
+     "SakuraBushC",
+     14.5,
+     -22.0,
+     0.0,
+     1.1
+    ],
+    [
+     "SakuraBushB",
+     -21.5,
+     -6.0,
+     0.0,
+     1.5
+    ]
+   ],
+   "StairFoot": -24.6
+  }
+ },
+ "Approved": {
+  "BossGateClosed": {
+   "Tris": 10662,
+   "Size": [
+    35.3,
+    29.6,
+    34.7
+   ]
+  },
+  "BossGateOpen": {
+   "Tris": 9970,
+   "Size": [
+    35.3,
+    29.6,
+    37.0
+   ]
+  },
+  "WorldGateLocked": {
+   "Tris": 10060,
+   "Size": [
+    35.5,
+    29.6,
+    36.5
+   ]
+  },
+  "WorldGateOpen": {
+   "Tris": 8148,
+   "Size": [
+    35.5,
+    29.6,
+    36.5
+   ]
+  }
+ },
+ "GyroTris": 924,
+ "TotalTris": 6866,
+ "Budget": 26000,
+ "Palette": [
+  "dark",
+  "h_black",
+  "h_board",
+  "h_gold",
+  "h_gold2",
+  "h_pink3",
+  "h_red",
+  "h_red2",
+  "h_slate",
+  "h_slate2",
+  "h_stone",
+  "h_stone2",
+  "h_stone3",
+  "h_stone4",
+  "h_white",
+  "h_wood2"
+ ]
+}

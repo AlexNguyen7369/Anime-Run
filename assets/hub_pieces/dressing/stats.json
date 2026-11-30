@@ -1,0 +1,359 @@
+{
+ "Pieces": {
+  "SakuraTreeA": {
+   "Size": [
+    13.8,
+    13.5,
+    14.3
+   ],
+   "Tris": 896,
+   "Colours": 6,
+   "Glow": [],
+   "Fx": []
+  },
+  "SakuraTreeB": {
+   "Size": [
+    10.3,
+    10.6,
+    10.8
+   ],
+   "Tris": 736,
+   "Colours": 6,
+   "Glow": [],
+   "Fx": []
+  },
+  "SakuraTreeC": {
+   "Size": [
+    16.6,
+    17.1,
+    17.2
+   ],
+   "Tris": 992,
+   "Colours": 6,
+   "Glow": [],
+   "Fx": []
+  },
+  "SakuraBushA": {
+   "Size": [
+    2.6,
+    2.7,
+    2.2
+   ],
+   "Tris": 320,
+   "Colours": 5,
+   "Glow": [],
+   "Fx": []
+  },
+  "SakuraBushB": {
+   "Size": [
+    4.0,
+    2.8,
+    2.4
+   ],
+   "Tris": 400,
+   "Colours": 5,
+   "Glow": [],
+   "Fx": []
+  },
+  "SakuraBushC": {
+   "Size": [
+    5.4,
+    3.1,
+    2.6
+   ],
+   "Tris": 560,
+   "Colours": 5,
+   "Glow": [],
+   "Fx": []
+  },
+  "SakuraBushFar": {
+   "Size": [
+    3.0,
+    3.1,
+    2.4
+   ],
+   "Tris": 100,
+   "Colours": 5,
+   "Glow": [],
+   "Fx": []
+  },
+  "FlowerBed": {
+   "Size": [
+    8.6,
+    4.5,
+    1.6
+   ],
+   "Tris": 460,
+   "Colours": 8,
+   "Glow": [],
+   "Fx": []
+  },
+  "StoneLanternA": {
+   "Size": [
+    4.2,
+    3.7,
+    7.4
+   ],
+   "Tris": 296,
+   "Colours": 4,
+   "Glow": [
+    "Glow_h_lamp"
+   ],
+   "Fx": []
+  },
+  "StoneLanternB": {
+   "Size": [
+    4.6,
+    4.6,
+    4.4
+   ],
+   "Tris": 204,
+   "Colours": 3,
+   "Glow": [
+    "Glow_h_lamp"
+   ],
+   "Fx": []
+  },
+  "LampPost": {
+   "Size": [
+    1.8,
+    1.8,
+    9.9
+   ],
+   "Tris": 144,
+   "Colours": 5,
+   "Glow": [
+    "Glow_h_lamp"
+   ],
+   "Fx": []
+  },
+  "RailingSegment": {
+   "Size": [
+    8.0,
+    0.6,
+    2.7
+   ],
+   "Tris": 60,
+   "Colours": 3,
+   "Glow": [],
+   "Fx": []
+  },
+  "RailingPost": {
+   "Size": [
+    1.0,
+    1.0,
+    3.5
+   ],
+   "Tris": 46,
+   "Colours": 4,
+   "Glow": [],
+   "Fx": []
+  },
+  "CrystalClusterL": {
+   "Size": [
+    4.0,
+    3.9,
+    4.9
+   ],
+   "Tris": 212,
+   "Colours": 6,
+   "Glow": [
+    "Glow_h_cryl"
+   ],
+   "Fx": []
+  },
+  "CrystalClusterI": {
+   "Size": [
+    4.3,
+    3.8,
+    5.9
+   ],
+   "Tris": 234,
+   "Colours": 6,
+   "Glow": [
+    "Glow_h_cryi"
+   ],
+   "Fx": []
+  },
+  "KomainuL": {
+   "Size": [
+    3.4,
+    4.8,
+    5.9
+   ],
+   "Tris": 520,
+   "Colours": 9,
+   "Glow": [],
+   "Fx": []
+  },
+  "KomainuR": {
+   "Size": [
+    3.4,
+    4.8,
+    5.9
+   ],
+   "Tris": 428,
+   "Colours": 8,
+   "Glow": [],
+   "Fx": []
+  },
+  "CrestBanner": {
+   "Size": [
+    3.6,
+    1.2,
+    11.0
+   ],
+   "Tris": 332,
+   "Colours": 6,
+   "Glow": [],
+   "Fx": []
+  },
+  "RidgeTorii": {
+   "Size": [
+    11.2,
+    1.7,
+    9.6
+   ],
+   "Tris": 180,
+   "Colours": 3,
+   "Glow": [],
+   "Fx": []
+  },
+  "RockSetA": {
+   "Size": [
+    4.2,
+    3.7,
+    2.6
+   ],
+   "Tris": 80,
+   "Colours": 3,
+   "Glow": [],
+   "Fx": []
+  },
+  "RockSetB": {
+   "Size": [
+    5.3,
+    3.2,
+    2.7
+   ],
+   "Tris": 160,
+   "Colours": 4,
+   "Glow": [],
+   "Fx": []
+  },
+  "RockSetC": {
+   "Size": [
+    6.7,
+    4.2,
+    3.7
+   ],
+   "Tris": 240,
+   "Colours": 4,
+   "Glow": [],
+   "Fx": []
+  },
+  "LilyPool": {
+   "Size": [
+    10.0,
+    10.0,
+    0.8
+   ],
+   "Tris": 452,
+   "Colours": 10,
+   "Glow": [],
+   "Fx": [
+    {
+     "Name": "Fx_Ripple",
+     "At": [
+      0.0,
+      0.0,
+      0.3
+     ],
+     "Note": "slow water ripples and a few drifting petals on the surface (client)"
+    }
+   ]
+  },
+  "WaterfallStrip": {
+   "Size": [
+    7.0,
+    5.0,
+    17.1
+   ],
+   "Tris": 520,
+   "Colours": 4,
+   "Glow": [],
+   "Fx": [
+    {
+     "Name": "Fx_Mist",
+     "At": [
+      0.0,
+      -2.6,
+      1.0
+     ],
+     "Note": "soft white mist puffs rising from the foot (client, off under REDUCED EFFECTS)"
+    },
+    {
+     "Name": "Fx_Spray",
+     "At": [
+      0.0,
+      -1.0,
+      15.7
+     ],
+     "Note": "a thin sparkle spray where the water leaves the lip (client)"
+    },
+    {
+     "Name": "Fx_Flow",
+     "At": [
+      0.0,
+      -1.2,
+      8.0
+     ],
+     "Note": "the strip's flow: scrolling texture or alternating stripe tint (client; the mesh is static)"
+    }
+   ]
+  }
+ },
+ "TotalTris": 8572,
+ "Budget": 9000,
+ "Palette": [
+  "h_bark",
+  "h_bark2",
+  "h_black",
+  "h_flr",
+  "h_flv",
+  "h_flw",
+  "h_fly",
+  "h_foam",
+  "h_gold",
+  "h_gold2",
+  "h_ice",
+  "h_ice2",
+  "h_lav",
+  "h_lav2",
+  "h_leaf",
+  "h_leaf2",
+  "h_lily",
+  "h_lily2",
+  "h_lstone",
+  "h_lstone2",
+  "h_lstone3",
+  "h_moss",
+  "h_pink",
+  "h_pink2",
+  "h_pink3",
+  "h_pink4",
+  "h_red",
+  "h_red2",
+  "h_rock",
+  "h_rock2",
+  "h_rock3",
+  "h_slate",
+  "h_soil",
+  "h_stone",
+  "h_stone2",
+  "h_stone3",
+  "h_stone4",
+  "h_water",
+  "h_water2"
+ ]
+}

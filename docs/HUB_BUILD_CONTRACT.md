@@ -1,0 +1,92 @@
+# Sakura Dojo Hub: build contract (tests first)
+
+Rules: design doc 4.43 "Sakura Dojo Hub" items 1-11 (item 9's approved picks), `docs/WORLD_REDESIGN_SPEC.md` 4.5,
+LEADERBOARD_SPEC "Returning", SIDEKICK_SPEC "Summon altar", design doc 4.37 with item 8. Positions: `assets/hub_draft/report.md`
+"Positions (draft 2)" and "Plateau" (copied test side into `src/server/ServerTest/HubDraft.luau`). Every name and number below
+is **proposed**; the tests hold the build to it. The server decides every number; the client only displays.
+
+Tests (red until the build lands): `src/server/ServerTest/HubTests.luau` (`hub_layout`, `hub_leaderboards`, `hub_pedestals`,
+`hub_altar_court`, `hub_altar_eligibility`, `hub_boss_gate_eligibility`, `hub_items_prompt`, `hub_quests_prompt`,
+`hub_road_clearance`, `hub_rim_natural`), plus the updated `plaza_build`, `plaza_pieces`, `spawn_area`, `world_layout`,
+`zone_switch` (`zone_0_covers_plateau`) and `ui_plaza_on_foot`.
+Offline: `lune run tools/lune/server_scenarios <1|2> Scenarios.hub_layout ...`.
+
+## Frame
+World (x, z), the spawn at (0, 0) (= SpawnArea hub-local minus `SpawnArea.CENTRE` (118, -80)). Facing Race Start
+(-0.7328, 0.6805), the player's right (-0.6805, -0.7328). Angle: degrees from straight ahead, + to the right.
+
+## `src/shared/HubLayout.luau` (new)
+| Name | Value |
+|---|---|
+| `FACING`, `RIGHT` | `Vector2` as above |
+| `Positions[key]` | `Vector2` world: `WorldPortal` (-84.97, 13.28), `RaceGate`, `StartPad`, `Carpet`, `IslandLeft`, `IslandRight`, `Sensei`, `BestRoll`, `BossTerrace`, `WorldPortalTerrace`, `Leaderboards`, `Pedestals`, `Index`, `Market`, `Shop`, `Quests`, `Team`, `Items`, `AltarCourt` (draft 2, within 2.5), plus `BossGate` (the gate on its terrace; `BossGateConfig.SPOT` equals it) |
+| `Sizes[key]` | `Vector2` footprint (across, deep) for the pieces that have one in the draft (`WorldPortalTerrace` 38 x 30, L6) |
+| `Plateau` | `{ Rim = { [angle] = studs } every 15 deg from -180 to 165 (report "Ridge heights reached" Rim column), MinX = -92 }` |
+| `RimAt(angleDeg)` | the rim's distance from the spawn at any angle (within 4 of the 15-degree samples) |
+| `Bands` | `{ RoadBand = {...}, RimCap = {...}, Bank = { From = 15, To = 75, MaxOver = 6 } }` (report "Plateau" lists) |
+| `ROAD_CLEARANCE` | 2 |
+| `SLOPE` | `{ MaxDeg = 35, Rise = 20, OutcropMax = 12 }` |
+| `Court` | `{ Floor = 98, Rim = 104, Sunken = 4, Stairs = 50 }` |
+| `Lane` | `{ Inset = 6, BankInset = 10 }` |
+| `LanePath()` | the lane's closed centre line, world `Vector2` points (answer 8) |
+| `Pedestals` | `{ Count = 3, Across = 7, Gap = 4, Auras = { "Purple", "Orange", "Blue" } }` |
+| `Eligibility` | `{ Altar = 2, BossGate = 2 }` (`SidekickConfig.UnlockRebirth` stays 2; `HudFromRebirth` stays 1) |
+| `Denied` | `{ Altar = <text>, BossGate = <text containing "Rebirth 2"> }` (wording proposed: "Rebirth 2 needed") |
+| `Prompts[name]` | `{ Model, Action, Object, Open, Tab?, Header?, Rebirth? }` for `OpenSidekicks` (Open "Sidekicks", Rebirth "Altar"), `OpenBosses` (Open "Bosses", Rebirth "BossGate"), `OpenItems` (Model "ItemsStall", Action "Items", Object "ITEMS", reach 10, Open "Market", Tab "Potions", Header), `OpenQuests` (Model "QuestsBoard", Action "Quests", Object "QUESTS", reach 10, Open "Quests", Header), `OpenTeam` (Model "TeamAltar", Action "Team", Open "Team") |
+
+## `src/server/HubPrompts.luau` (new)
+- `Decide(player, promptName) -> { Open = <panel>, Tab = <tab>? } | { Denied = <text> } | nil`: reads only the server's
+  `RebirthLevel` attribute and `HubLayout`; extra arguments are ignored.
+- `Triggered(prompt, player)`: the server's `ProximityPromptService.PromptTriggered` handler: `Decide`, then `Send`.
+- `Send(player, result)`: a seam; fires `Remotes.HubPrompt` (RemoteEvent) to that player only. The client opens what it is told
+  (PanelSwitch, the Bosses popup, the Market on its Potions tab) or shows the denied text; it never decides eligibility itself.
+- `Start()`.
+
+## `Shared/SpawnArea` children (hub-local build)
+`StartGate` (pagoda gate before the pad), `StartPad` (unchanged), `PadLink` (the pad's link to Track 1, exempt from the road
+gap), `Carpet`, `SakuraIslandL`, `SakuraIslandR`, `CheckpointNpc`, `BestRoll`, `BossTerrace` (raised, `Stair` parts), `BossGate`
+(on the terrace, both worlds), `PortalTerrace`, `WorldGate` (on it), `Leaderboards/Board_<Id>` (Model; `Panel` part; SurfaceGui
+`Board` adorned to it; `Row1`..`Row10` each with TextLabels `Rank`, `Name`, `Value`), `GamepassPedestals/Pedestal1..3` (Model,
+PrimaryPart, attribute `Aura`), `IndexBoard`, `Marketplace`, `ShopStall`, `QuestsBoard` (prompt `OpenQuests`), `TeamAltar` (the
+Team stall, prompt `OpenTeam`), `ItemsStall` (prompt `OpenItems`), `AltarCourt` (`CourtFloor` parts top y -3, `Stair` parts),
+`SidekickAltar` (at the court's centre, no `LockSpot`), `OutlineTrack` (the lane), `Floor*` (plateau collision stand-ins). Every
+hub piece Model has a PrimaryPart whose LookVector is its front. Retired: `Deck`, `Bastion`, `SpawnArea.SAKURA_PIT`,
+`SpawnArea.FloorRects`, `PlazaAssets` rows `GreatSakura`, `HeroTorii`, `*Bud*`, and any `Altar*Locked` placement.
+
+## Other modules
+- `LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter" }`; Main starts `LeaderboardService` with it.
+  `render` fills `Rank`, `Name`, `Value` (Rolls values end in " rolls"); empty board: `NO_DATA` in Row1, other rows blank.
+- `BossGateConfig.LIVE_IN = { [1] = true, [2] = true }`; `BossGuideConfig.LIVE_IN` stays World 2 only.
+- `PlazaMerchants` adds `ItemsStall` = `leaf_medic`, `QuestsBoard` = `fr_hero`, `TeamAltar` = `sea_captain` (seven rows).
+- `PlazaAssets.Exclusive` at pedestal 1 (the left one seen from the spawn), feet on its top (y 3.5), facing the spawn.
+- `PlazaPieceLook.Altar(locked)` (if kept) never hides the open altar.
+- `TerrainShape.Height(x, z)` includes the hub's outside slope and ring; zone 0 covers the plateau (see answer 7).
+- `Client/PlazaWayfinding` headers `Wayfinding_Items` and `Wayfinding_Quests` (new), the others over their new spots.
+
+## Answers and choices recorded in WRS 4.5, and what the tests pin
+Owner (2026-11-30, WRS 4.5 "Build answers"):
+1. World Portal: whole in the join view (Balcony prow 1 kept; `plaza_build` `l5_join_WorldPortal_in_frame`). report.md's
+   redrafted row: terrace +34 / 74 at (-73.1, 11.4), 38 x 30, top +6; the portal 12 behind its centre at +34 / 86, (-84.97,
+   13.28) = `HubDraft.Pieces.WorldPortal`. `GATE.At` (`gate_*_place`, 0.15), `l5_landmark_WorldGate` (2.5), spawn_area's
+   WorldGate row (2.5) and `hub_layout`'s `hub_config_at_WorldPortal` (against `HubLayout.Positions.WorldPortal`) read it; no
+   check takes the spot from the build's own HubLayout. Islands ±28 / 41, r 9.
+2. Boss Gate: at rebirth 2+ the prompt opens the Bosses popup with or without an event (the teleport only in the event
+   window); below rebirth 2 denied with or without one (`hub_boss_gate_eligibility`; `plaza_build`
+   `boss_gate_press_no_event_opens`; the other `boss_gate_press_*_nothing` press at rebirth 2 so each tests its own condition).
+
+Lead's choices, WRS 4.5 (proposed):
+- Court: stairs 50 (within 2; WRS 4.5 table "wide stairs (about 50)", report.md "stairs 36 -> 50"; the altar model widened to
+  50), floor 98, rim 104 (A1 "about 104"; altar README sizes). The altar's model spot at the court's centre within 1
+  (`altar_model_spot_centred`, `court_altar_at_centre`).
+- Pedestal height 2.5 (boards README), Saitamo feet y 3.5.
+5. Items / Quests prompts: ObjectText "ITEMS" / "QUESTS", reach 10, as the Shop stall's.
+6. Sensei faces the red carpet (the path to Race Start): `plaza_build` faces the nearest point of the carpet's axis;
+   `spawn_area`'s "faces the path" is that axis.
+7. Zone 0: `zone_switch` `zone_0_covers_plateau` (points just inside the rim every 15 degrees are zone 0), not a radius: a circle
+   reaching the rim (213) would swallow Track 1, so the build may need a shaped zone 0 (for example `BiomeEnvironment.ZoneAt`
+   testing the plateau outline from `HubLayout.RimAt` before the radius); `zone_at_track_1` must stay green.
+8. Runner lane detour: `HubLayout.LanePath()` returns the lane's closed centre line (Vector2 world points). Away from the World
+   Portal terrace (over 20 studs from its footprint) it is the rim less 6 (10 on the bank) within 1.5; round the terrace it
+   detours over its front and stairs, keeping 2 studs plus the strip's half width (0.6) off the footprint. Strips
+   (`hub_lane_strips_on_path`) and lapping runners (`ui_plaza_on_foot`) stay within 1.5 of it: one tolerance for both, because
+   both read a centre line off the same polyline.

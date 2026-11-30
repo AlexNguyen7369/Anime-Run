@@ -1,0 +1,784 @@
+{
+	"world": 2,
+	"pieces": [
+		{
+			"key": "race",
+			"label": "Race Start gate",
+			"side": "ahead",
+			"x": -73.3,
+			"z": 68.0,
+			"angle": 0.0,
+			"dist": 100.0,
+			"size": "46 x 12",
+			"spec": "0 / 115, about 58 wide",
+			"nearest": [
+				"pad",
+				0.6
+			],
+			"lane_gap": -9.9,
+			"road_footprint": 2.7
+		},
+		{
+			"key": "pad",
+			"label": "Start pad",
+			"side": "ahead",
+			"x": -84.0,
+			"z": 78.0,
+			"angle": 0.0,
+			"dist": 114.6,
+			"size": "16 x 16",
+			"spec": "(-84, 78) unchanged",
+			"nearest": [
+				"race",
+				0.6
+			],
+			"lane_gap": -8.5,
+			"road_footprint": 0.7
+		},
+		{
+			"key": "carpet",
+			"label": "Red carpet",
+			"side": "ahead",
+			"x": -44.3,
+			"z": 41.2,
+			"angle": -0.0,
+			"dist": 60.5,
+			"size": "14 x 67",
+			"spec": "0 / 27 to 107, 14 wide",
+			"nearest": [
+				"isl_l",
+				3.0
+			],
+			"lane_gap": 19.3,
+			"road_footprint": 22.4
+		},
+		{
+			"key": "isl_l",
+			"label": "Sakura island L",
+			"side": "ahead-left",
+			"x": -13.5,
+			"z": 38.4,
+			"angle": -27.8,
+			"dist": 40.7,
+			"size": "r 9",
+			"spec": "-18 / 55, r 12",
+			"nearest": [
+				"carpet",
+				3.0
+			],
+			"lane_gap": 95.4,
+			"road_footprint": 73.5
+		},
+		{
+			"key": "isl_r",
+			"label": "Sakura island R",
+			"side": "ahead-right",
+			"x": -39.3,
+			"z": 10.6,
+			"angle": 27.8,
+			"dist": 40.7,
+			"size": "r 9",
+			"spec": "+18 / 55, r 12",
+			"nearest": [
+				"carpet",
+				3.0
+			],
+			"lane_gap": 35.9,
+			"road_footprint": 47.7
+		},
+		{
+			"key": "sensei",
+			"label": "Sensei",
+			"side": "ahead-right",
+			"x": -85.7,
+			"z": 40.0,
+			"angle": 17.9,
+			"dist": 94.6,
+			"size": "r 4",
+			"spec": "(-80.0, 57.9) as today",
+			"nearest": [
+				"race",
+				2.7
+			],
+			"lane_gap": -6.5,
+			"road_footprint": 5.8
+		},
+		{
+			"key": "best",
+			"label": "Best Roll pedestal",
+			"side": "ahead-left",
+			"x": -42.0,
+			"z": 84.1,
+			"angle": -20.6,
+			"dist": 94.0,
+			"size": "r 9",
+			"spec": "about -8 / 99",
+			"nearest": [
+				"race",
+				2.7
+			],
+			"lane_gap": 40.5,
+			"road_footprint": 45.2
+		},
+		{
+			"key": "boss",
+			"label": "Boss Gate terrace",
+			"side": "ahead-left",
+			"x": -13.9,
+			"z": 111.1,
+			"angle": -40.0,
+			"dist": 112.0,
+			"size": "40 x 30",
+			"spec": "-40 / 95, 40 x 30, top +8",
+			"nearest": [
+				"best",
+				5.1
+			],
+			"lane_gap": 23.6,
+			"road_footprint": 65.6
+		},
+		{
+			"key": "world",
+			"label": "World Portal terrace",
+			"side": "ahead-right",
+			"x": -73.1,
+			"z": 11.4,
+			"angle": 34.0,
+			"dist": 74.0,
+			"size": "38 x 30",
+			"spec": "+40 / 75, 34 x 26, top +8",
+			"nearest": [
+				"sensei",
+				3.0
+			],
+			"lane_gap": -7.6,
+			"road_footprint": 5.1
+		},
+		{
+			"key": "boards",
+			"label": "Leaderboards",
+			"side": "left",
+			"x": 35.0,
+			"z": 123.1,
+			"angle": -63.0,
+			"dist": 128.0,
+			"size": "47 x 8",
+			"spec": "-62 / 85, 3 boards 14 wide",
+			"nearest": [
+				"boss",
+				7.6
+			],
+			"lane_gap": 23.6,
+			"road_footprint": 60.0
+		},
+		{
+			"key": "peds",
+			"label": "Gamepass pedestals",
+			"side": "right",
+			"x": -53.3,
+			"z": -38.9,
+			"angle": 79.0,
+			"dist": 66.0,
+			"size": "29 x 11",
+			"spec": "+62 / 75, 3 octagons 7 across, 4 apart",
+			"nearest": [
+				"quests",
+				2.5
+			],
+			"lane_gap": 19.7,
+			"road_footprint": 29.7
+		},
+		{
+			"key": "index",
+			"label": "Index",
+			"side": "left",
+			"x": 54.3,
+			"z": 84.0,
+			"angle": -80.0,
+			"dist": 100.0,
+			"size": "26 x 16",
+			"spec": "-85 / 90, 22 wide",
+			"nearest": [
+				"boards",
+				16.9
+			],
+			"lane_gap": 61.1,
+			"road_footprint": 90.6
+		},
+		{
+			"key": "market",
+			"label": "Market",
+			"side": "left",
+			"x": 110.2,
+			"z": 89.6,
+			"angle": -98.0,
+			"dist": 142.0,
+			"size": "26 x 16",
+			"spec": "-105 / 95, 22 wide",
+			"nearest": [
+				"shop",
+				18.6
+			],
+			"lane_gap": 36.9,
+			"road_footprint": 63.4
+		},
+		{
+			"key": "shop",
+			"label": "Shop",
+			"side": "left",
+			"x": 133.3,
+			"z": 48.8,
+			"angle": -117.0,
+			"dist": 142.0,
+			"size": "26 x 16",
+			"spec": "-125 / 95, 22 wide",
+			"nearest": [
+				"market",
+				18.6
+			],
+			"lane_gap": 10.6,
+			"road_footprint": 42.7
+		},
+		{
+			"key": "quests",
+			"label": "Quests board",
+			"side": "right",
+			"x": -46.9,
+			"z": -64.8,
+			"angle": 97.0,
+			"dist": 80.0,
+			"size": "22 x 10",
+			"spec": "+85 / 80, 22 wide",
+			"nearest": [
+				"peds",
+				2.5
+			],
+			"lane_gap": 27.7,
+			"road_footprint": 37.3
+		},
+		{
+			"key": "team",
+			"label": "Team stall",
+			"side": "right",
+			"x": -25.7,
+			"z": -90.4,
+			"angle": 117.0,
+			"dist": 94.0,
+			"size": "26 x 16",
+			"spec": "+105 / 85, 22 wide",
+			"nearest": [
+				"quests",
+				6.2
+			],
+			"lane_gap": 21.0,
+			"road_footprint": 55.6
+		},
+		{
+			"key": "items",
+			"label": "Items stall",
+			"side": "right",
+			"x": 4.1,
+			"z": -111.9,
+			"angle": 135.0,
+			"dist": 112.0,
+			"size": "26 x 16",
+			"spec": "+125 / 90, 22 wide",
+			"nearest": [
+				"team",
+				6.8
+			],
+			"lane_gap": 26.2,
+			"road_footprint": 57.6
+		},
+		{
+			"key": "court",
+			"label": "Summon altar court",
+			"side": "behind",
+			"x": 93.8,
+			"z": -87.1,
+			"angle": 180.0,
+			"dist": 128.0,
+			"size": "r 56",
+			"spec": "180 / 120, about 90 across, sunken 4",
+			"nearest": [
+				"items",
+				22.9
+			],
+			"lane_gap": 4.9,
+			"road_footprint": 34.9
+		}
+	],
+	"counts": {
+		"lanterns": 68,
+		"trees": 29,
+		"outcrops": 9,
+		"bushes": 286,
+		"flower_beds": 18,
+		"rocks": 34,
+		"banners": 6,
+		"ridge_torii": 7,
+		"crystals": 6,
+		"lily_pads": 12,
+		"planter_trees": 8
+	},
+	"plateau": {
+		"area": 75976,
+		"area_draft1": 56172,
+		"ratio": 1.35,
+		"left": 212.8,
+		"right": 124.0,
+		"ahead": 134.0,
+		"behind": 212.8,
+		"width": 336.8
+	},
+	"clearance": {
+		"H_Floor": {
+			"w1": 2.0,
+			"w2": 2.0
+		},
+		"Floor_Band_Spawn": {
+			"w1": 68.0,
+			"w2": 68.0
+		},
+		"Floor_Band_Inner": {
+			"w1": 31.4,
+			"w2": 31.4
+		},
+		"Floor_Band_Court": {
+			"w1": 32.9,
+			"w2": 131.8
+		},
+		"Floor_Band_Carpet": {
+			"w1": 21.0,
+			"w2": 21.0
+		},
+		"Floor_Band_Rim": {
+			"w1": 21.7,
+			"w2": 21.7
+		},
+		"H_Spawn": {
+			"w1": 70.0,
+			"w2": 70.0
+		},
+		"H_SpawnRim": {
+			"w1": 70.0,
+			"w2": 70.0
+		},
+		"H_Carpet": {
+			"w1": 22.4,
+			"w2": 22.4
+		},
+		"isl": {
+			"w1": 47.7,
+			"w2": 47.7
+		},
+		"race": {
+			"w1": 2.6,
+			"w2": 2.6
+		},
+		"drones": {
+			"w1": 6.3,
+			"w2": 6.3
+		},
+		"pad": {
+			"w1": 0.7,
+			"w2": 0.7
+		},
+		"sensei": {
+			"w1": 5.8,
+			"w2": 5.8
+		},
+		"best": {
+			"w1": 45.2,
+			"w2": 45.2
+		},
+		"boss": {
+			"w1": 65.3,
+			"w2": 65.3
+		},
+		"world": {
+			"w1": 4.8,
+			"w2": 4.8
+		},
+		"boards": {
+			"w1": 60.0,
+			"w2": 116.6
+		},
+		"peds": {
+			"w1": 30.8,
+			"w2": 30.8
+		},
+		"index": {
+			"w1": 88.2,
+			"w2": 133.5
+		},
+		"market": {
+			"w1": 61.1,
+			"w2": 190.7
+		},
+		"shop": {
+			"w1": 40.3,
+			"w2": 215.9
+		},
+		"team": {
+			"w1": 53.7,
+			"w2": 53.7
+		},
+		"items": {
+			"w1": 55.3,
+			"w2": 85.4
+		},
+		"quests": {
+			"w1": 37.3,
+			"w2": 37.3
+		},
+		"court": {
+			"w1": 28.1,
+			"w2": 131.7
+		},
+		"railing": {
+			"w1": 5.0,
+			"w2": 5.0
+		},
+		"lane": {
+			"w1": 3.3,
+			"w2": 3.3
+		},
+		"T_Bank": {
+			"w1": 2.0,
+			"w2": 2.0
+		},
+		"lanterns": {
+			"w1": 5.0,
+			"w2": 5.0
+		},
+		"waterfalls": {
+			"w1": 13.7,
+			"w2": 244.9
+		},
+		"T_Outcrops": {
+			"w1": 6.6,
+			"w2": 57.7
+		},
+		"ring trees": {
+			"w1": 3.3,
+			"w2": 39.1
+		},
+		"decor: bush": {
+			"w1": 5.4,
+			"w2": 5.4
+		},
+		"decor: bed": {
+			"w1": 56.9,
+			"w2": 56.9
+		},
+		"decor: banner": {
+			"w1": 21.8,
+			"w2": 21.8
+		},
+		"decor: lantern": {
+			"w1": 36.6,
+			"w2": 36.6
+		},
+		"decor: crystal": {
+			"w1": 44.2,
+			"w2": 80.2
+		},
+		"decor: planter": {
+			"w1": 46.3,
+			"w2": 69.8
+		},
+		"decor: planter_tree": {
+			"w1": 45.7,
+			"w2": 70.2
+		},
+		"decor: rock": {
+			"w1": 16.2,
+			"w2": 35.5
+		},
+		"decor: torii": {
+			"w1": 19.3,
+			"w2": 72.3
+		},
+		"decor: lily": {
+			"w1": 26.3,
+			"w2": 248.1
+		},
+		"W2 rift and islands": {
+			"w1": -20.6,
+			"w2": -20.6
+		}
+	},
+	"terrain": {
+		"min_road_w1": 2.0,
+		"min_road_w2": 2.0,
+		"max_window_out": 30.0,
+		"max_local_out": 32.0
+	},
+	"ridge": [
+		{
+			"angle": -180,
+			"rim": 213,
+			"desired": 30,
+			"reached": 7.8,
+			"road": 22.1
+		},
+		{
+			"angle": -165,
+			"rim": 186,
+			"desired": 32,
+			"reached": 8.3,
+			"road": 23.1
+		},
+		{
+			"angle": -150,
+			"rim": 168,
+			"desired": 33,
+			"reached": 8.4,
+			"road": 24.2
+		},
+		{
+			"angle": -135,
+			"rim": 163,
+			"desired": 34,
+			"reached": 9.3,
+			"road": 25.1
+		},
+		{
+			"angle": -120,
+			"rim": 170,
+			"desired": 36,
+			"reached": 9.4,
+			"road": 26.0
+		},
+		{
+			"angle": -105,
+			"rim": 190,
+			"desired": 38,
+			"reached": 10.6,
+			"road": 27.1
+		},
+		{
+			"angle": -90,
+			"rim": 213,
+			"desired": 39,
+			"reached": 10.6,
+			"road": 28.1
+		},
+		{
+			"angle": -75,
+			"rim": 180,
+			"desired": 41,
+			"reached": 11.7,
+			"road": 29.1
+		},
+		{
+			"angle": -60,
+			"rim": 164,
+			"desired": 46,
+			"reached": 11.5,
+			"road": 30.0
+		},
+		{
+			"angle": -45,
+			"rim": 169,
+			"desired": 39,
+			"reached": 11.9,
+			"road": 30.1
+		},
+		{
+			"angle": -30,
+			"rim": 158,
+			"desired": 48,
+			"reached": 16.7,
+			"road": 42.3
+		},
+		{
+			"angle": -15,
+			"rim": 148,
+			"desired": 29,
+			"reached": 14.0,
+			"road": 48.3
+		},
+		{
+			"angle": 0,
+			"rim": 134,
+			"desired": 0,
+			"reached": 0.0,
+			"road": 11.2
+		},
+		{
+			"angle": 15,
+			"rim": 106,
+			"desired": 1,
+			"reached": -1.9,
+			"road": 2.1
+		},
+		{
+			"angle": 30,
+			"rim": 96,
+			"desired": 5,
+			"reached": -1.9,
+			"road": 2.2
+		},
+		{
+			"angle": 45,
+			"rim": 94,
+			"desired": 5,
+			"reached": -1.9,
+			"road": 2.1
+		},
+		{
+			"angle": 60,
+			"rim": 98,
+			"desired": 5,
+			"reached": -1.9,
+			"road": 2.1
+		},
+		{
+			"angle": 75,
+			"rim": 111,
+			"desired": 6,
+			"reached": -1.8,
+			"road": 2.2
+		},
+		{
+			"angle": 90,
+			"rim": 124,
+			"desired": 6,
+			"reached": 1.5,
+			"road": 11.6
+		},
+		{
+			"angle": 105,
+			"rim": 126,
+			"desired": 8,
+			"reached": 6.9,
+			"road": 37.2
+		},
+		{
+			"angle": 120,
+			"rim": 146,
+			"desired": 16,
+			"reached": 13.2,
+			"road": 35.7
+		},
+		{
+			"angle": 135,
+			"rim": 152,
+			"desired": 23,
+			"reached": 8.9,
+			"road": 26.1
+		},
+		{
+			"angle": 150,
+			"rim": 159,
+			"desired": 26,
+			"reached": 8.8,
+			"road": 26.0
+		},
+		{
+			"angle": 165,
+			"rim": 180,
+			"desired": 28,
+			"reached": 8.7,
+			"road": 25.6
+		}
+	],
+	"join_view": {
+		"Race Start gate": {
+			"in_frame_pct": 100,
+			"seen_pct": 97,
+			"cover": {
+				"P_lanterns": 4
+			},
+			"mesh_vertices_in_frame_pct": 100.0,
+			"mesh_margin_px": 137.7
+		},
+		"Boss Gate": {
+			"in_frame_pct": 100,
+			"seen_pct": 99,
+			"cover": {
+				"P_boss_terrace": 1
+			},
+			"mesh_vertices_in_frame_pct": 100.0,
+			"mesh_margin_px": 96.6
+		},
+		"World Portal": {
+			"in_frame_pct": 100,
+			"seen_pct": 93,
+			"cover": {
+				"P_isl_r_tree": 9
+			},
+			"mesh_vertices_in_frame_pct": 100.0,
+			"mesh_margin_px": 65.0
+		}
+	},
+	"w2_islands": [
+		{
+			"from": [
+				-124,
+				-34,
+				50
+			],
+			"to": [
+				-124,
+				-34,
+				50
+			],
+			"why": "unchanged"
+		},
+		{
+			"from": [
+				120,
+				46,
+				62
+			],
+			"to": [
+				180.5,
+				69.2,
+				62
+			],
+			"why": "over the plateau (rim 173): moved out to 193"
+		},
+		{
+			"from": [
+				26,
+				140,
+				56
+			],
+			"to": [
+				34.4,
+				185.2,
+				56
+			],
+			"why": "over the plateau (rim 163): moved out to 188"
+		},
+		{
+			"from": [
+				-46,
+				-136,
+				66
+			],
+			"to": [
+				-50.5,
+				-149.4,
+				66
+			],
+			"why": "over the plateau (rim 137): moved out to 158"
+		},
+		{
+			"from": [
+				-150,
+				30,
+				78
+			],
+			"to": [
+				-150,
+				30,
+				78
+			],
+			"why": "unchanged"
+		}
+	]
+}

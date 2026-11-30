@@ -16,6 +16,14 @@
 --     WORLD_REDESIGN_SPEC 4.4): the world gate on the right, the Boss Gate and the altar on the left, Shop, Market and Index in
 --     one cluster facing the spawn, no potion merchant, the outline track in place of the sky loop, nothing new on the spawn,
 --     the deck, the path or the gate pad, and every mesh placement on its stand-in.
+-- Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5), updated red before the build:
+--   every spot below is assets/hub_draft/report.md "Positions (draft 2)" (ServerTest/HubDraft); the boss gate is built in both
+--   worlds on the ahead-left terrace and its prompt answers rebirth 2 (item 8); the altar is the open look only, at the court's
+--   centre behind the spawn (item 5); the merchants' cast adds the Items, Quests and Team keepers (S1). Retired with their
+--   rules: the L5 deck, bastions, slots and buds (items 3, 4), the path's stones from 56 (the red carpet, item 1), the square
+--   floor, its growth parts and the Great Sakura's pit (items 7, 9; floor edges are now the plateau's rim), the outline track's
+--   corner list (item 10: it follows the rim, hub_layout), the H1 cluster radius (item 5 moves the cluster left). The new
+--   pieces' own checks are HubTests (hub_*). Contract: docs/HUB_BUILD_CONTRACT.md.
 -- Sizes are the drafts' (**proposed** in the spec). Names the build does not have yet (PlazaAssets keys and LoopPosts, the
 -- altar's Look attribute, PlazaMerchants, MerchantSpot, BossGate, OpenBosses, TalkBossGuide) are this test's contract,
 -- **proposed**.
@@ -25,8 +33,14 @@
 -- Offline: lune run tools/lune/server_scenarios <1|2> PlazaBuildTests.plaza_build PlazaBuildTests.plaza_build_pending
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local H = require(script.Parent.AcceptanceSupport)
+local Draft = require(script.Parent.HubDraft)
 local Shared = ReplicatedStorage.Shared
 local Tests = {}
+
+-- hub-local spot of a drafted piece (ServerTest/HubDraft: world, the spawn at (0, 0))
+local function drafted(key)
+	return Draft.Pieces[key].At + Vector2.new(118, -80)
+end
 
 local TOL = 0.15 -- studs: the approved spots are written to 0.1
 local FLOOR = 1 -- SpawnArea.TOP_Y
@@ -41,7 +55,9 @@ local GATE = {
 	-- hub-local (46.6, -61.4), on the player's right; design doc 4.43 "Hub layout H1" 1). Was (78, 30).
 	-- moved after the lead's Studio check (2026-11-30, WORLD_REDESIGN_SPEC 4.4 table: plaza (-70.51, 2.70), hub-local
 	-- (47.49, -77.30), front (0.9993, -0.0383), so its shards stay over the floor). Was (46.6, -61.4).
-	At = Vector2.new(47.49, -77.30),
+	-- replaced by the Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 item 1, L6 and "whole in the join view"; WRS 4.5,
+	-- report.md "World Portal terrace"): on the ahead-right terrace at +34 / 86, the approved gate unchanged. Was (47.49, -77.30).
+	At = drafted("WorldPortal"),
 	DoorWidth = 17.2, -- 2 * AR
 	DoorMinWidth = 15, -- no gap wide enough to run past the touch part
 	DoorTop = 24.2, -- SPRING + AR
@@ -55,7 +71,7 @@ local GATE = {
 local STALLS = {
 	{
 		Name = "ShopStall",
-		At = Vector2.new(90.820, -159.481), -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4); was (34.058, -83.109)
+		At = drafted("Shop"), -- Sakura Dojo Hub draft 2 (WRS 4.5); was (90.820, -159.481), before that (34.058, -83.109)
 		Prompt = "OpenShop",
 		Action = "Open Shop",
 		Object = "SHOP",
@@ -63,7 +79,7 @@ local STALLS = {
 	},
 	{
 		Name = "Marketplace",
-		At = Vector2.new(121.109, -163.942),
+		At = drafted("Market"), -- Sakura Dojo Hub draft 2; was (121.109, -163.942)
 		Prompt = "OpenMarket",
 		Action = "Browse Market",
 		Object = "Market",
@@ -71,7 +87,7 @@ local STALLS = {
 	},
 	{
 		Name = "IndexBoard",
-		At = Vector2.new(153.661, -156.055), -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4); was (194.7, -114.2)
+		At = drafted("Index"), -- Sakura Dojo Hub draft 2; was (153.661, -156.055), before that (194.7, -114.2)
 		Prompt = "OpenIndex",
 		Action = "Open Index",
 		Object = "Runner Index",
@@ -79,15 +95,18 @@ local STALLS = {
 	},
 	{
 		Name = "CheckpointNpc",
-		At = Vector2.new(38.021, -22.109),
-		Face = Vector2.new(106.066, 51.170),
+		-- Sakura Dojo Hub draft 2: flanking the gate's right end; was (38.021, -22.109) facing the path (106.066, 51.170). Faces
+		-- the red carpet, the path to Race Start (lead's choice, WRS 4.5 (proposed)): the nearest point of the carpet's axis
+		-- (the spawn along the facing), hub-local.
+		At = drafted("Sensei"),
+		Face = Draft.Facing * Draft.Pieces.Sensei.At:Dot(Draft.Facing) + Vector2.new(118, -80),
 		Prompt = "OpenCheckpoints",
 		Action = "Tracks",
 		Object = "Track overview",
 	},
 	{
 		Name = "TeamAltar",
-		At = Vector2.new(83, -3.6),
+		At = drafted("Team"), -- the Team merchant stall, Sakura Dojo Hub draft 2 (item 6, S3); was (83, -3.6)
 		Prompt = "OpenTeam",
 		Action = "Team",
 		Object = "TEAM SETUP",
@@ -95,11 +114,28 @@ local STALLS = {
 	},
 	{
 		Name = "SidekickAltar",
-		At = Vector2.new(175.158, -18.445),
+		At = drafted("AltarCourt"), -- the court's centre behind the spawn (item 5); was (175.158, -18.445)
 		Prompt = "OpenSidekicks",
 		Action = "Summon",
 		Object = "SIDEKICKS",
 		Distance = 16,
+	},
+	-- new stalls (item 6, owner 2026-11-30): action text as WRS 4.5 "Stalls"
+	{
+		Name = "ItemsStall",
+		At = drafted("Items"),
+		Prompt = "OpenItems",
+		Action = "Items",
+		Object = "ITEMS", -- object text and reach as the Shop stall's: lead's choice, WRS 4.5 (proposed)
+		Distance = 10,
+	},
+	{
+		Name = "QuestsBoard",
+		At = drafted("Quests"),
+		Prompt = "OpenQuests",
+		Action = "Quests",
+		Object = "QUESTS",
+		Distance = 10,
 	},
 }
 
@@ -107,13 +143,18 @@ local STALLS = {
 -- it (its base is 0.2 from the floor's south edge at the exact spot, a fault to fix while building).
 local LAYOUT = {
 	PosTol = 2.5,
-	BossGate = Vector2.new(2.5, 94.8) + HUB,
-	-- world. Was (-16.5, 4.4) (4.2's statue); replaced by the owner's L5 slot 1 (2026-11-29, WORLD_REDESIGN_SPEC 4.3
-	-- "Pedestal slots" row 1 (-23.7, 0.9); design doc 4.24 "Exclusive pedestal", 4.43 "Balcony prow" 3). Still faces the
-	-- spawn (section 4 and design doc 4.43 "Spawn showpiece": only the pedestal's place is replaced).
-	Statue = Vector2.new(-23.7, 0.9),
-	Floor = Vector2.new(94, 110), -- half of SpawnArea.FLOOR_SIZE
-	FloorMargin = 1, -- studs (proposed)
+	-- the Boss Gate on the ahead-left terrace (Sakura Dojo Hub item 8, draft 2 (-13.9, 111.1), 40 x 30): within the terrace's
+	-- half depth of its centre. Was S4 (2.5, 94.8).
+	BossTerrace = drafted("BossTerrace"),
+	TerraceReach = 15 + 2.5,
+	-- the Saitamo spot: pedestal 1, the left of the three seen from the spawn (item 3, B2), 11 from the row's centre (7 across, 4
+	-- apart), facing the spawn ("Face the spawn", owner 2026-11-30). Was L5 slot 1 (-23.7, 0.9) facing the path.
+	Statue = (function()
+		local row = Draft.Pieces.Pedestals.At
+		local view = row.Unit
+		return row - Vector2.new(-view.Y, view.X) * (Draft.Pedestal.Across + Draft.Pedestal.Gap)
+	end)(),
+	FloorMargin = 1, -- studs inside the plateau's rim (proposed)
 	GuideApart = 4, -- studs between the gate's and the guide's prompt parts, so both can be reached (proposed)
 }
 
@@ -124,43 +165,19 @@ local LAYOUT = {
 -- (deck, balustrade, stairs) with four parts named Bastion at the slots; a dressing row whose Key holds "Bud" on each slot
 -- (PlazaPiecesTests checks the plan); the TerraceDeck and L5 MainPath rows of Shared/PlazaPieceAssets (docs/PLAZA_L5_EXPORT.md).
 local L5 = {
-	-- 4.3 landmark table, plaza (x, z): every spot but the World Portal's is section 4 / 4.2's
+	-- Landmarks the build places exactly, plaza (x, z) and tolerance: Sakura Dojo Hub draft 2 (WRS 4.5). The pad and the spawn
+	-- stay (item 1); the World Portal stands on its terrace (L6, not redrafted: within the terrace's half depth). The Great
+	-- Sakura is retired (item 7).
 	Landmarks = {
-		{ "Spawn", Vector2.new(0, 0) },
-		{ "RaceStart", Vector2.new(-84.0, 78.0) },
-		{ "WorldGate", Vector2.new(-70.51, 2.70) }, -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4); was (-71.4, 18.6), (-40, 110)
-		{ "BossGate", Vector2.new(2.5, 94.8) },
-		{ "TeamAltar", Vector2.new(-35.0, 76.4) },
-		{ "CheckpointNpc", Vector2.new(-80.0, 57.9) },
-		{ "SidekickAltar", Vector2.new(57.2, 61.6) },
-		{ "GreatSakura", Vector2.new(80.0, 118.0) },
-		{ "BestRoll", Vector2.new(83.9, 3.1) },
-		{ "IndexBoard", Vector2.new(35.7, -76.1) }, -- hub layout H1 (4.4); was (76.7, -34.2)
-		{ "Marketplace", Vector2.new(3.1, -83.9) },
-		{ "ShopStall", Vector2.new(-27.2, -79.5) }, -- hub layout H1 (4.4); was (-83.9, -3.1). The Potions stall is removed.
+		{ "Spawn", Vector2.new(0, 0), 2.5 },
+		{ "RaceStart", Vector2.new(-84.0, 78.0), 2.5 },
+		{ "RaceGate", Draft.Pieces.RaceGate.At, 2.5 },
+		-- the World Portal on its terrace at +34 / 86 (report.md, owner's "whole in the join view")
+		{ "WorldGate", Draft.Pieces.WorldPortal.At, 2.5 },
 	},
-	-- 4.3 "Pedestal slots", plaza (x, z), in fill order; slot 1 is the Saitamo pedestal's place
-	Slots = { Vector2.new(-23.7, 0.9), Vector2.new(-31.1, 7.7), Vector2.new(-38.4, 14.5), Vector2.new(-45.7, 21.3) },
-	SlotSide = 16, -- "16 R" beside the path (the table's last column; the bastions' centres stand 15.5 out)
-	SlotFloor = 3.4, -- the slots' floor y (SpawnArea.SPAWN_TOP)
-	PlinthHeight = 2.6, -- the Saitamo pedestal's plinth (PlazaAssets LegendPedestal Body), so the rig's feet stand at 6.0
-	Bastion = 8.4, -- studs square (proposed)
-	-- WORLD_REDESIGN_SPEC 4.3 Facing (owner 2026-11-30 "Face the path"): the slots' front, plaza (x, z), as drafted
-	-- (draft_spawn_layouts.py ped_face "path" for the right-hand side): toward the path, 0.55 back toward the spawn
-	SlotFace = (Vector2.new(0.6805, 0.7328) - Vector2.new(-84, 78).Unit * 0.55).Unit,
-	-- 4.3 "Terrace deck" (proposed sizes): 24 wide at y 3.4 from 13.5 to 48 along the path, a balustrade, four broad steps down
-	-- to the path at 56
-	DeckFrom = 13.5,
-	DeckTo = 48,
-	DeckHalf = 12,
-	StairsTo = 56,
-	StairSteps = 4,
-	RailOver = 1, -- the balustrade stands at least this far over the deck top (test reading of "a balustrade")
-	PathHalf = 6 + 1.2, -- the path is 12 wide (section 7) with a 1.2 slab each side (draft_spawn_layouts.py paving)
 	GeomTol = 0.5, -- as spawn_area SPAWN_GEOM_TOL
 	TopTol = 0.1, -- as spawn_area SPAWN_TOP_TOL
-	EdgeMin = 2, -- "the floor edges and every piece at least 2 studs inside them" (4.3, kept)
-	Pit = { 68, 92, 110 }, -- x0, x1, z0 of the Great Sakura's open ground (section 4 "Plaza size")
+	EdgeMin = 2, -- "every piece at least 2 studs inside" the floor's edge (4.3, kept): now the plateau's rim (item 9)
 	-- The join camera (draft_spawn_layouts.py join_eye, Roblox's default third person): JoinBack studs behind the avatar along the
 	-- path and JoinUp over its root (root = terrace top + 3), looking through the head (terrace top + Head); 70 degrees vertical, a
 	-- 16:9 frame. Read from SpawnArea.JOIN_CAMERA below (hub layout H1: Head 4.5 -> 5.5, docs/CAMERA_SPEC.md "Join"); these are
@@ -172,10 +189,13 @@ local L5 = {
 	Aspect = 16 / 9,
 	CoverSkip = 3, -- studs: a hit within this of the target is the target's own (draft visibility())
 	-- Targets (draft targets()): centre (plaza x, z), width across the view, bottom and top over the floor
-	RaceStartSign = { Vector2.new(-84, 78), 19.5, 18.6, 24.6 },
-	RaceStartTorii = { Vector2.new(-84, 78), 31.0, 0, 39.6 },
-	-- design doc 4.43 "Balcony prow" 1: "whole in the join view"; at hub layout H1's spot (4.43 "Hub layout H1" 1)
-	WorldPortal = { Vector2.new(-70.51, 2.70), 35.5, 0, 36.5 }, -- moved after the Studio check (4.4); was (-71.4, 18.6)
+	-- Race Start's banner hangs on the pagoda gate (item 1, 4.24 Wayfinding), the gate 46 wide and 38 tall (L3, WRS 4.5 table);
+	-- both at the gate's spot. Was the torii over the pad, 31.0 wide.
+	RaceStartSign = { Draft.Pieces.RaceGate.At, 19.5, 18.6, 24.6 },
+	RaceStartTorii = { Draft.Pieces.RaceGate.At, 46, 0, 38 },
+	-- design doc 4.43 "Balcony prow" 1: "whole in the join view" (kept by the owner 2026-11-30, WRS 4.5 "Build answers"; the
+	-- terrace moved to +34 / 74 so it is); judged where the build stands the portal
+	WorldPortal = { Draft.Pieces.WorldPortal.At, 35.5, 0, 36.5 }, -- on its terrace (report.md); was (-70.51, 2.70)
 	Grid = 11,
 }
 
@@ -184,6 +204,10 @@ local CAST = { -- owner 2026-11-25, "approved merchant casts"; names are the twe
 	Marketplace = { "ds_flame", "Rengoko" },
 	IndexBoard = { "fr_mage", "Frierin" },
 	CheckpointNpc = { "leaf_copycat", "Kakashe" },
+	-- Sakura Dojo Hub keepers (owner 2026-11-30, WRS 4.5 "Stalls", S1)
+	ItemsStall = { "leaf_medic", "Sakara" },
+	QuestsBoard = { "fr_hero", "Himmal" },
+	TeamAltar = { "sea_captain", "Lufy" },
 }
 
 -- Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1", WORLD_REDESIGN_SPEC 4.4; positions and sizes proposed, the
@@ -335,7 +359,8 @@ local function run(scenario, pending)
 	local Switch, GuideSwitch = H.module(Shared, "BossGateConfig"), H.module(Shared, "BossGuideConfig")
 	local gateWas, guideWas = Switch and Switch.LIVE, GuideSwitch and GuideSwitch.LIVE
 	local ok, err = xpcall(function()
-		local gateShipped = world == 2
+		-- Sakura Dojo Hub item 8 (owner 2026-11-30): built in both worlds (was World 2 only, owner 2026-11-26)
+		local gateShipped = true
 		flag("boss_gate_switch_by_world", gateWas == gateShipped, text(gateWas), tostring(gateShipped))
 		Switch.LIVE = false
 		local offArea = SpawnArea.Build(CFrame.new())
@@ -387,41 +412,17 @@ local function run(scenario, pending)
 				local aside = math.abs(rel.X * dir.Y - rel.Y * dir.X)
 				flag(key .. "_on_axis", aside <= TOL, aside, TOL)
 				flag(key .. "_front", rel:Dot(dir) >= -TOL and rel:Dot(dir) <= 5, rel:Dot(dir), 5)
-				if s.Name ~= "SidekickAltar" and s.Name ~= "TeamAltar" then -- their prompt part is one bar of an octagon, turned its own way
+				-- the altar's prompt part is one bar of an octagon, turned its own way; the Team altar is a stall now (item 6), so
+				-- its front faces the spawn like the others
+				if s.Name ~= "SidekickAltar" then
 					local look = flat(part.CFrame.LookVector)
 					flag(key .. "_facing", look:Dot(dir) >= 0.999, look:Dot(dir), 0.999)
 				end
 			end
 		end
 
-		-- The wider floor (design doc 4.43, WORLD_REDESIGN_SPEC 4 "Plaza size", proposed): growth parts of the Floor's paving and top
-		-- join it on the east, south and north; the approved Floor stays 188 x 220 on the spawn
-		local floorPart = area:FindFirstChild("Floor")
-		flag(
-			"floor_approved_size",
-			floorPart ~= nil and math.abs(floorPart.Size.X - 188) < 0.01 and math.abs(floorPart.Size.Z - 220) < 0.01
-		)
-		local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
-		local growth, sameLook = 0, true
-		for _, d in area:GetChildren() do
-			if d:IsA("BasePart") and (d.Name == "Floor" or string.sub(d.Name, 1, 5) == "Floor") then
-				growth += d.Name ~= "Floor" and 1 or 0
-				local c, h = flat(d.CFrame.Position) - HUB, Vector2.new(d.Size.X, d.Size.Z) / 2
-				lo, hi = lo:Min(c - h), hi:Max(c + h)
-				local top = d.CFrame.Position.Y + d.Size.Y / 2
-				sameLook = sameLook
-					and floorPart ~= nil
-					and d.Material == floorPart.Material
-					and d.Color == floorPart.Color
-					and math.abs(top - FLOOR) < 0.01
-					and d.Anchored
-					and d.CanCollide ~= false
-			end
-		end
-		flag("floor_growth_parts", growth == 4, growth, 4)
-		flag("floor_growth_same_paving", sameLook)
-		local floorReach = ("%.1f %.1f %.1f %.1f"):format(lo.X, hi.X, lo.Y, hi.Y)
-		flag("floor_reach", floorReach == "-94.0 131.6 -119.0 132.0", floorReach, "-94.0 131.6 -119.0 132.0")
+		-- The wider floor's square, its growth parts and floor_reach are retired (Sakura Dojo Hub items 7 and 9, WRS 4.5 Ground:
+		-- one paved plateau; FloorRects and SAKURA_PIT retired). The plateau is checked in HubTests.hub_layout.
 
 		-- Spawn layout L5 "Balcony prow" (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3, design doc 4.43), both worlds
 		local axis = (SpawnArea.PAD_CENTRE - HUB).Unit
@@ -438,17 +439,13 @@ local function run(scenario, pending)
 		local worldGate = area:FindFirstChild("WorldGate")
 		local portalPart = worldGate and worldGate:FindFirstChild("Portal")
 		exactly.WorldGate = portalPart and flat(portalPart.CFrame.Position)
-		for _, row in PlazaAssets.Placed do
-			if row.Key == "GreatSakura" then
-				exactly.GreatSakura = flat(row.Pos) + HUB
-			end
-		end
+		local raceGate = area:FindFirstChild("StartGate")
+		local raceRoot = raceGate and (raceGate:IsA("BasePart") and raceGate or raceGate.PrimaryPart)
+		exactly.RaceGate = raceRoot and flat(raceRoot.CFrame.Position)
 		for _, row in L5.Landmarks do
-			local got, want = exactly[row[1]], row[2] + HUB
-			if got then
-				local off = (got - want).Magnitude
-				flag("l5_landmark_" .. row[1], off <= LAYOUT.PosTol, off, LAYOUT.PosTol)
-			end
+			local got, want, tol = exactly[row[1]], row[2] + HUB, row[3]
+			local off = got and (got - want).Magnitude or -1
+			flag("l5_landmark_" .. row[1], got ~= nil and off <= tol, got and off or "missing", tol)
 		end
 		-- the World Portal faces the spawn from its new spot (4.3: "facing the spawn as before")
 		local gateLook = portalPart and flat(portalPart.CFrame.LookVector) or Vector2.zero
@@ -585,118 +582,10 @@ local function run(scenario, pending)
 		local feetY = walk.Position.Y - SpawnArea.WALK_ROOT_HEIGHT
 		flag("join_feet_on_terrace_top", math.abs(feetY - SpawnArea.SPAWN_TOP) <= L5.TopTol, feetY, SpawnArea.SPAWN_TOP)
 
-		-- The terrace deck (4.3 "Terrace deck"): collision stand-ins in SpawnArea.Deck. The three steps stay (spawn_area
-		-- spawn_terrace_*). Sampled in the path frame: the highest top of a colliding Deck part over each point.
-		local deck = area:FindFirstChild("Deck")
-		flag("l5_deck_model", deck ~= nil, deck and 1 or "no SpawnArea.Deck", 1)
-		local deckParts = {}
-		for _, d in deck and deck:GetDescendants() or {} do
-			if d:IsA("BasePart") and d.CanCollide ~= false then
-				table.insert(deckParts, d)
-			end
-		end
-		local function topAt(t, s)
-			local p = HUB + axis * t + right * s
-			local best = nil
-			for _, part in deckParts do
-				local l = part.CFrame:PointToObjectSpace(Vector3.new(p.X, part.CFrame.Position.Y, p.Y))
-				if math.abs(l.X) <= part.Size.X / 2 and math.abs(l.Z) <= part.Size.Z / 2 then
-					local top = -math.huge
-					for _, c in partCorners(part) do
-						top = math.max(top, c.Y)
-					end
-					best = math.max(best or -math.huge, top)
-				end
-			end
-			return best
-		end
+		-- The L5 deck, its stairs, the four bastions and slots and slot 1's feet are retired (Sakura Dojo Hub items 3 and 4: the
+		-- deck is removed, three gamepass pedestals replace the slots; HubTests.hub_pedestals).
 		local spawnTop = SpawnArea.SPAWN_TOP
-		local worstDeck, deckMiss = 0, nil
-		for t = L5.DeckFrom + L5.GeomTol, L5.DeckTo - L5.GeomTol, (L5.DeckTo - L5.DeckFrom - 2 * L5.GeomTol) / 6 do
-			for _, s in { -1, -0.5, 0, 0.5 } do -- the walkway: left balustrade to the middle of the right half
-				local top = topAt(t, s * (L5.DeckHalf - 1.5))
-				local off = top and math.abs(top - spawnTop) or math.huge
-				if off > worstDeck then
-					worstDeck, deckMiss = off, ("t %.1f s %.1f"):format(t, s * (L5.DeckHalf - 1.5))
-				end
-			end
-		end
-		flag(
-			"l5_deck_at_spawn_height",
-			#deckParts > 0 and worstDeck <= L5.TopTol,
-			worstDeck == math.huge and ("nothing at " .. tostring(deckMiss)) or worstDeck,
-			L5.TopTol
-		)
-		-- a balustrade on both long sides, over the deck top
-		local railLow = math.huge
-		for _, s in { -1, 1 } do
-			for _, t in { L5.DeckFrom + 6, (L5.DeckFrom + L5.DeckTo) / 2, L5.DeckTo - 6 } do
-				railLow = math.min(railLow, (topAt(t, s * (L5.DeckHalf - 0.4)) or -math.huge) - spawnTop)
-			end
-		end
-		flag("l5_deck_balustrade", railLow >= L5.RailOver, railLow == -math.huge and "none" or railLow, L5.RailOver)
-		-- the left side is open past the deck's width (4.3: "the left side stays open to the gates")
-		local leftOpen = true
-		for _, t in { L5.DeckFrom + 2, 30, L5.DeckTo - 2 } do
-			leftOpen = leftOpen and topAt(t, -(L5.DeckHalf + L5.GeomTol + 0.1)) == nil
-		end
-		flag("l5_deck_left_open", #deckParts > 0 and leftOpen)
-		-- four broad steps down to the path, ending at 56 studs: lower each step, over the floor, nothing past the foot
-		local stepTops, descending = {}, true
-		local stairRun = (L5.StairsTo - L5.DeckTo) / L5.StairSteps
-		for i = 1, L5.StairSteps do
-			local top = topAt(L5.DeckTo + (i - 0.5) * stairRun, 0)
-			stepTops[i] = top and ("%.2f"):format(top) or "none"
-			descending = descending
-				and top ~= nil
-				and top > FLOOR + 0.05
-				and top < spawnTop - 0.05
-				and (i == 1 or top < tonumber(stepTops[i - 1]) - 0.05)
-		end
-		flag("l5_deck_stairs_down", descending, table.concat(stepTops, " "), "4 tops falling from 3.4 to 1")
-		local foot = topAt(L5.StairsTo - L5.GeomTol, 0) ~= nil and topAt(L5.StairsTo + L5.GeomTol, 0) == nil
-		flag("l5_deck_stairs_end_at_56", foot, foot and 1 or "no foot at 56", 1)
-		-- the four bastions, one under each slot, 8.4 square, their top the slot's floor (y 3.4)
-		local bastions = {}
-		for _, d in deck and deck:GetDescendants() or {} do
-			if d:IsA("BasePart") and d.Name == "Bastion" then
-				table.insert(bastions, d)
-			end
-		end
-		flag("l5_bastions_four", #bastions == 4, #bastions, 4)
-		for i, slot in L5.Slots do
-			local want, near = slot + HUB, nil
-			for _, b in bastions do
-				if
-					not near
-					or (flat(b.CFrame.Position) - want).Magnitude < (flat(near.CFrame.Position) - want).Magnitude
-				then
-					near = b
-				end
-			end
-			local off = near and (flat(near.CFrame.Position) - want).Magnitude or -1
-			flag("l5_slot" .. i .. "_bastion_at_spot", near ~= nil and off <= LAYOUT.PosTol, off, LAYOUT.PosTol)
-			local top = near and near.CFrame.Position.Y + near.Size.Y / 2 or -1
-			flag(
-				"l5_slot" .. i .. "_floor_y",
-				near ~= nil and math.abs(top - L5.SlotFloor) <= L5.TopTol,
-				top,
-				L5.SlotFloor
-			)
-			local sq = near and math.max(math.abs(near.Size.X - L5.Bastion), math.abs(near.Size.Z - L5.Bastion)) or -1
-			flag("l5_slot" .. i .. "_bastion_size", near ~= nil and sq <= L5.GeomTol, sq, L5.GeomTol)
-			-- on the player's right of the path, 16 out, off the walking line
-			local t, s = along(want)
-			flag("l5_slot" .. i .. "_right_of_path", s > 0 and math.abs(s - L5.SlotSide) <= 1, s, L5.SlotSide)
-			flag("l5_slot" .. i .. "_beside_deck", t > L5.DeckFrom and t <= L5.DeckTo + L5.GeomTol, t, L5.DeckTo)
-		end
-		-- slot 1 is the Saitamo pedestal's place: the statue's data stands there, on the plinth over the slot floor
-		local ex = PlazaAssets.Exclusive
-		local exAt = flat(ex.Pos)
-		local exOff = (exAt - L5.Slots[1]).Magnitude
-		flag("l5_slot1_is_saitamo_spot", exOff <= LAYOUT.PosTol, exOff, LAYOUT.PosTol)
-		local feet = L5.SlotFloor + L5.PlinthHeight
-		flag("l5_slot1_saitamo_feet", math.abs(ex.Pos.Y - feet) <= L5.TopTol, ex.Pos.Y, feet)
+
 		-- the Saitamo pedestal stays hidden (owner 2026-11-29 "stays hidden"): the switch is off and nothing of it is planned
 		flag(
 			"l5_saitamo_hidden",
@@ -711,48 +600,18 @@ local function run(scenario, pending)
 		end
 		flag("l5_saitamo_no_stand_planned", pedestalRows == 0, pedestalRows, 0)
 
-		-- The deck's mesh carries the deck to the stairs' foot, and the path's stones start at 56 (was 27; 4.3 "Terrace deck",
-		-- replacing section 4 "The path's stones start 27 studs out"). The L5 export (docs/PLAZA_L5_EXPORT.md) puts the deck in
-		-- its own TerraceDeck piece over the unchanged Showpiece steps, and L5's MainPath in Shared/PlazaPieceAssets (same key as
-		-- today's path, which it replaces once uploaded): read from those rows' boxes (Pos, Face, Parts; front +Z as
-		-- PlazaDressing places them): the farthest box corner along the path, and the MainPath box's corner nearest the spawn (a
-		-- strip PathHalf wide each side of the axis puts that corner 2 * |ax| * |az| * PathHalf short of where the stones start).
-		local function placedBoxes(key)
-			local out = {}
-			local row = pieceRows[key]
-			for _, p in row and row.Pos and row.Face and row.Parts or {} do
-				local cf, size = assetBox(row.Pos, row.Face, p)
-				local probe = Instance.new("Part")
-				probe.Size, probe.CFrame = size, cf
-				for _, c in partCorners(probe) do
-					table.insert(out, Vector2.new(c.X, c.Z) + HUB)
-				end
-			end
-			return out
-		end
-		local deckFar = -math.huge
-		for _, c in placedBoxes("TerraceDeck") do
-			deckFar = math.max(deckFar, (along(c)))
-		end
-		flag("l5_deck_mesh_reaches_stairs", deckFar >= L5.StairsTo - L5.GeomTol, deckFar, L5.StairsTo)
-		local near = math.huge
-		for _, c in placedBoxes("MainPath") do
-			near = math.min(near, (along(c)))
-		end
-		local short = 2 * math.abs(axis.X) * math.abs(axis.Y) * L5.PathHalf
-		local pathStart = near + short
-		flag("l5_path_starts_at_56", math.abs(pathStart - L5.StairsTo) <= 1, pathStart, L5.StairsTo)
+		-- The deck's mesh and the path's stones from 56 are retired with the deck (item 4); the red carpet runs from the spawn
+		-- terrace to the gate (item 1, HubTests.hub_layout).
 
-		-- Floor edges (kept): every part of the moved pieces (the World Portal as shipped and as uploaded, the deck) and the
-		-- uploaded gate meshes stand at least 2 studs inside the floor's edges and off the Great Sakura's open ground.
-		local edges = SpawnArea.FLOOR_REACH
+		-- Floor edges (kept, now the plateau's rim, Sakura Dojo Hub item 9): every part of the moved pieces (the World Portal as
+		-- shipped and as uploaded) and the uploaded gate meshes stand at least 2 studs inside the rim (Shared/HubLayout.RimAt, else
+		-- the draft's) and east of x -92 (WRS 4.5).
+		local hubLayout = H.module(Shared, "HubLayout")
+		local rimAt = hubLayout and type(hubLayout.RimAt) == "function" and hubLayout.RimAt or Draft.RimAt
 		local function edgeGap(p) -- hub-local
 			local q = p - HUB
-			local g = math.min(q.X - edges.West, edges.East - q.X, q.Y - edges.South, edges.North - q.Y)
-			if q.X > L5.Pit[1] and q.X < L5.Pit[2] and q.Y > L5.Pit[3] then
-				g = math.min(g, -1)
-			end
-			return g
+			local a = Draft.Polar(q)
+			return math.min(rimAt(a) - q.Magnitude, q.X - Draft.RimMinX)
 		end
 		local function partsGap(root)
 			local g = math.huge
@@ -768,7 +627,7 @@ local function run(scenario, pending)
 		local pieceGate = uploaded(function()
 			return SpawnArea.WorldGate(CFrame.new())
 		end)
-		for name, root in { WorldGate = worldGate, WorldGatePiece = pieceGate, Deck = deck } do
+		for name, root in { WorldGate = worldGate, WorldGatePiece = pieceGate } do
 			local g = partsGap(root)
 			flag(
 				"l5_" .. name .. "_inside_floor",
@@ -833,7 +692,7 @@ local function run(scenario, pending)
 			return pts
 		end
 		-- each target where the build stands it (the pad, the portal), at the draft's size
-		local padAt, portalAt = exactly.RaceStart or HUB, exactly.WorldGate or HUB
+		local padAt, portalAt = exactly.RaceGate or exactly.RaceStart or HUB, exactly.WorldGate or HUB
 		local function targetAt(target, spot)
 			return { spot - HUB, target[2], target[3], target[4] }
 		end
@@ -1031,8 +890,9 @@ local function run(scenario, pending)
 		-- Facing: replaced 2026-11-30 (owner "Face the path", WORLD_REDESIGN_SPEC 4.3 "Pedestal slots" Facing; was "faces the
 		-- spawn"): every slot and the statue on slot 1 turn toward the walkway as drafted (draft_spawn_layouts.py ped_face "path":
 		-- across to the path and 0.55 back toward the walker coming from the spawn). Same 0.98 as before.
-		local front = flat(exclusive.Face).Unit:Dot(L5.SlotFace)
-		flag("layout_statue_faces_path", front >= 0.98, front, 0.98)
+		-- Facing: "Face the spawn" (owner 2026-11-30, Sakura Dojo Hub item 3; replaces L5's "Face the path")
+		local front = flat(exclusive.Face).Unit:Dot((-flat(exclusive.Pos)).Unit)
+		flag("layout_statue_faces_spawn", front >= 0.98, front, 0.98)
 		-- layout_loop_posts retired 2026-11-30: hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1" 5) removes the sky
 		-- loop and its posts; the outline track's checks below take its place.
 
@@ -1124,8 +984,9 @@ local function run(scenario, pending)
 		flag("hub_boss_gate_left", bossSide ~= nil and bossSide < 0, bossSide or "missing", "< 0")
 		local altarModel = area:FindFirstChild("SidekickAltar")
 		local altarPart = altarModel and altarModel.PrimaryPart
-		local altarSide = altarPart and sideOf(flat(altarPart.CFrame.Position))
-		flag("hub_altar_left", altarSide ~= nil and altarSide < 0, altarSide or "missing", "< 0")
+		-- the altar moves behind the spawn (Sakura Dojo Hub item 5; was on the left, H1 item 2)
+		local altarAlong = altarPart and (along(flat(altarPart.CFrame.Position)))
+		flag("hub_altar_behind", altarAlong ~= nil and altarAlong < -100, altarAlong or "missing", "< -100")
 
 		-- 2. Every mesh placement stands on its stand-in: the gate's meshes on the built Portal, facing as it does; each stall's
 		-- mesh (Shared/PlazaPieceAssets) and its Placed row (Shared/PlazaAssets: the legacy mesh, the accents) on the stall's frame
@@ -1168,9 +1029,8 @@ local function run(scenario, pending)
 			end
 		end
 
-		-- 3. The merchant cluster: Shop, Market and Index, every corner of their stand-ins and of their meshes stood on them within
-		-- the cluster radius of the Market, about 6 studs apart, each facing the spawn (stall_*_facing above)
-		local clusterAt = H1.ClusterCentre + HUB
+		-- 3. Shop, Market and Index (the left side since Sakura Dojo Hub item 5): about 6 studs apart or more, their meshes never
+		-- meet, each facing the spawn (stall_*_facing above)
 		local footprints, standIns, meshes = {}, {}, {}
 		for _, pair in H1.Stalls do
 			local key, name = pair[1], pair[2]
@@ -1181,19 +1041,10 @@ local function run(scenario, pending)
 				table.insert(boxes, b)
 			end
 			footprints[name] = boxes
-			local far = -1
-			for _, b in boxes do
-				for _, p in print2d(b.CFrame, b.Size).Points do
-					far = math.max(far, (p - clusterAt).Magnitude)
-				end
-			end
-			flag(
-				"hub_cluster_" .. name .. "_within_radius",
-				#boxes > 0 and far <= H1.ClusterRadius,
-				far,
-				H1.ClusterRadius
-			)
+			-- the cluster radius round the Market is retired: item 5 moves Shop, Market and Index to the left side, front to back
+			-- Index, Market, Shop (HubTests.hub_layout)
 		end
+
 		-- the gap between neighbours' footprints (their colliding stand-ins); their meshes' part boxes never meet
 		for _, pair in { { "ShopStall", "Marketplace" }, { "Marketplace", "IndexBoard" } } do
 			local g, between = closest(standIns[pair[1]], standIns[pair[2]])
@@ -1283,69 +1134,8 @@ local function run(scenario, pending)
 		local trackSpec = H1.Track
 		local wantTrack = ("%s %s %s %s"):format(trackSpec.Inset, trackSpec.Width, trackSpec.Top, trackSpec.Thickness)
 		flag("outline_track_numbers", gotNumbers == wantTrack, gotNumbers, wantTrack)
-		local function corners()
-			if type(SpawnArea.OutlineTrack) ~= "function" then
-				return nil
-			end
-			local okCall, list = pcall(SpawnArea.OutlineTrack)
-			if not okCall or type(list) ~= "table" then
-				return nil
-			end
-			list = table.clone(list)
-			-- closed: the first corner may be repeated at the end
-			if
-				#list > 1
-				and typeof(list[1]) == "Vector2"
-				and typeof(list[#list]) == "Vector2"
-				and (list[1] - list[#list]).Magnitude < 0.01
-			then
-				table.remove(list)
-			end
-			return list
-		end
-		local function sameCorners(list, wanted)
-			if not list or #list ~= #wanted then
-				return false
-			end
-			for i, c in wanted do
-				if typeof(list[i]) ~= "Vector2" or (list[i] - c).Magnitude > 0.01 then
-					return false
-				end
-			end
-			return true
-		end
-		local function listText(list)
-			local out = {}
-			for _, c in list or {} do
-				table.insert(out, typeof(c) == "Vector2" and ("(%g, %g)"):format(c.X, c.Y) or tostring(c))
-			end
-			return list and table.concat(out, " ") or "no SpawnArea.OutlineTrack"
-		end
-		local track = corners()
-		flag("outline_track_corners", sameCorners(track, H1.Corners), listText(track), listText(H1.Corners))
-		-- derived, not written down: the corners follow FLOOR_REACH and SAKURA_PIT (put back after)
-		local reachTable, pit = SpawnArea.FLOOR_REACH, SpawnArea.SAKURA_PIT
-		local oldWest, oldPit = reachTable.West, pit and table.clone(pit)
-		reachTable.West = oldWest - 2
-		if pit then
-			pit[1], pit[2] = pit[1] + 2, pit[2] - 2
-		end
-		local shifted = corners()
-		reachTable.West = oldWest
-		if pit then
-			pit[1], pit[2] = oldPit[1], oldPit[2]
-		end
-		local wantMoved = {}
-		for _, c in H1.Corners do
-			local x = c.X == -89 and -91 or c.X == 63 and 65 or c.X == 97 and 95 or c.X
-			table.insert(wantMoved, Vector2.new(x, c.Y))
-		end
-		flag(
-			"outline_track_follows_floor_reach",
-			sameCorners(shifted, wantMoved),
-			listText(shifted),
-			listText(wantMoved)
-		)
+		-- The corner list (SpawnArea.OutlineTrack() from FLOOR_REACH and SAKURA_PIT) is retired: the lane follows the plateau's
+		-- rim inside the railing (Sakura Dojo Hub item 10, WRS 4.5 "Runner lane"; HubTests.hub_layout hub_lane_*).
 
 		local outline = area:FindFirstChild("OutlineTrack")
 		local strips = {}
@@ -1381,28 +1171,6 @@ local function run(scenario, pending)
 			#badStrip == 0 and #strips or table.concat(badStrip, "; "),
 			"all"
 		)
-		-- every side of the lap carries a strip on its line, end to end
-		local uncovered = {}
-		for i, a in H1.Corners do
-			local b = H1.Corners[i % #H1.Corners + 1]
-			local mid, dir, len = (a + b) / 2 + HUB, (b - a).Unit, (b - a).Magnitude
-			local covered = false
-			for _, part in strips do
-				local long = part.Size.X >= part.Size.Z and part.CFrame.RightVector or part.CFrame.LookVector
-				local length = math.max(part.Size.X, part.Size.Z)
-				local onLine = (flat(part.CFrame.Position) - mid).Magnitude <= 0.05
-				covered = covered or (onLine and math.abs(flat(long).Unit:Dot(dir)) >= 0.999 and length >= len - 0.01)
-			end
-			if not covered then
-				table.insert(uncovered, ("%d (%g, %g)-(%g, %g)"):format(i, a.X, a.Y, b.X, b.Y))
-			end
-		end
-		flag(
-			"outline_track_along_corners",
-			#strips > 0 and #uncovered == 0,
-			#uncovered == 0 and 0 or table.concat(uncovered, "; "),
-			0
-		)
 		local wantColour = H1.Colour[world]
 		local offColour, loose = {}, {}
 		for _, part in strips do
@@ -1429,20 +1197,11 @@ local function run(scenario, pending)
 			#strips == 0 and "no strips" or #loose == 0 and 0 or table.concat(loose, " "),
 			0
 		)
-		-- inside the floor's edges and off the Great Sakura's tree pit (x 68-92, z over 110)
-		local function pitGap(q) -- plaza (x, z): distance to the pit's open ground, negative inside
-			local dx = math.max(L5.Pit[1] - q.X, q.X - L5.Pit[2], 0)
-			local dz = math.max(L5.Pit[3] - q.Y, 0)
-			if dx == 0 and dz == 0 then
-				return -1
-			end
-			return math.sqrt(dx * dx + dz * dz)
-		end
+		-- inside the plateau's rim (Sakura Dojo Hub item 10: inside the railing)
 		local trackGap = math.huge
 		for _, part in strips do
 			for _, c in partCorners(part) do
-				local p = Vector2.new(c.X, c.Z)
-				trackGap = math.min(trackGap, edgeGap(p), pitGap(p - HUB))
+				trackGap = math.min(trackGap, edgeGap(Vector2.new(c.X, c.Z)))
 			end
 		end
 		flag(
@@ -1480,22 +1239,19 @@ local function run(scenario, pending)
 		-- and as uploaded, its meshes, the Shop, Market and Index and their meshes, the outline track) overlaps the spawn, its
 		-- terrace, the deck (bastions and stairs included), the path (its stones from 56 studs to the pad) or the pad (the strip
 		-- passes under the pad: WORLD_REDESIGN_SPEC 4.4); the World Portal keeps the plan's clearances
-		local padAlong = exactly.RaceStart and (along(exactly.RaceStart)) or 114.6
-		local pathTo = padAlong - SpawnArea.PAD_SIZE / 2
-		local pathMid = HUB + axis * (L5.StairsTo + pathTo) / 2
+		-- the red carpet (Sakura Dojo Hub item 1, draft 2: 14 wide, centre 60 ahead, 67 long, from the spawn terrace to the
+		-- gate's front) replaces the path and the deck here
+		local carpet = Draft.Pieces.Carpet
+		local carpetMid = carpet.At + HUB
 		local pathBand = {
-			Name = "Path",
+			Name = "Carpet",
 			CFrame = CFrame.lookAt(
-				Vector3.new(pathMid.X, FLOOR, pathMid.Y),
-				Vector3.new(pathMid.X + axis.X, FLOOR, pathMid.Y + axis.Y)
+				Vector3.new(carpetMid.X, FLOOR, carpetMid.Y),
+				Vector3.new(carpetMid.X + axis.X, FLOOR, carpetMid.Y + axis.Y)
 			),
-			Size = Vector3.new(2 * L5.PathHalf, 1, pathTo - L5.StairsTo),
+			Size = Vector3.new(carpet.Size.X, 1, carpet.Size.Y),
 		}
-		local deckBoxes = partsOf(deck, false)
 		local blockers = { pathBand }
-		for _, b in deckBoxes do
-			table.insert(blockers, b)
-		end
 		for _, name in { "Spawn", "Terrace1", "Terrace2", "Terrace3" } do
 			local p = area:FindFirstChild(name)
 			if p and p:IsA("BasePart") then
@@ -1523,7 +1279,8 @@ local function run(scenario, pending)
 			pieces[name] = boxes
 		end
 		for name, boxes in pieces do
-			local g, pair = closest(boxes, blockers)
+			-- the lane crosses the carpet's head (WRS 4.5 "Runner lane"): it is held to the spawn and the pad only
+			local g, pair = closest(boxes, name == "OutlineTrack" and { table.unpack(blockers, 2) } or blockers)
 			if name ~= "OutlineTrack" then
 				local gPad, pairPad = closest(boxes, padBox)
 				if gPad < g then
@@ -1532,16 +1289,10 @@ local function run(scenario, pending)
 			end
 			flag("hub_clear_" .. name, #boxes > 0 and g > 0, value(g, pair), "> 0")
 		end
-		local deckGap, deckPair = closest(gateBoxes, deckBoxes)
-		flag(
-			"hub_world_gate_clear_of_deck",
-			deckGap >= H1.GateDeckMin and deckGap < math.huge,
-			value(deckGap, deckPair),
-			H1.GateDeckMin
-		)
+		-- hub_world_gate_clear_of_deck retired with the deck (item 4)
 		local pathGap = closest(gateBoxes, { pathBand })
 		flag(
-			"hub_world_gate_clear_of_path",
+			"hub_world_gate_clear_of_carpet",
 			pathGap >= H1.GatePathMin and pathGap < math.huge,
 			value(pathGap),
 			H1.GatePathMin
@@ -1560,8 +1311,8 @@ local function run(scenario, pending)
 		local root = boss and boss.PrimaryPart
 		local bossAt = root and flat(root.CFrame.Position)
 		local bossLook = root and flat(root.CFrame.LookVector) or Vector2.zero
-		local far = bossAt and (bossAt - LAYOUT.BossGate).Magnitude or -1
-		flag("boss_gate_at_s4", bossAt ~= nil and far <= LAYOUT.PosTol, far, LAYOUT.PosTol)
+		local far = bossAt and (bossAt - LAYOUT.BossTerrace).Magnitude or -1
+		flag("boss_gate_on_terrace", bossAt ~= nil and far <= LAYOUT.TerraceReach, far, LAYOUT.TerraceReach)
 		local toSpawn = bossAt and bossLook:Dot((HUB - bossAt).Unit) or -1
 		flag("boss_gate_faces_spawn", toSpawn >= 0.98, toSpawn, 0.98)
 		for _, key in { "BossGateClosed", "BossGateOpen" } do
@@ -1578,8 +1329,8 @@ local function run(scenario, pending)
 				for _, sx in { -1, 1 } do
 					for _, sz in { -1, 1 } do
 						local lx, lz = p.Center.X + sx * p.Size.X / 2, p.Center.Z + sz * p.Size.Z / 2
-						local at = bossAt - HUB + bossLook * lz + Vector2.new(bossLook.Y, -bossLook.X) * lx
-						local gap = math.min(LAYOUT.Floor.X - math.abs(at.X), LAYOUT.Floor.Y - math.abs(at.Y))
+						local at = bossAt + bossLook * lz + Vector2.new(bossLook.Y, -bossLook.X) * lx
+						local gap = edgeGap(at)
 						margin = math.min(margin or gap, gap)
 					end
 				end
@@ -1639,15 +1390,16 @@ local function run(scenario, pending)
 					for _, sx in { -1, 1 } do
 						for _, sz in { -1, 1 } do
 							local w = d.CFrame * Vector3.new(sx * d.Size.X / 2, 0, sz * d.Size.Z / 2)
-							local gapX = LAYOUT.Floor.X - math.abs(w.X - HUB.X)
-							least = math.min(least, gapX, LAYOUT.Floor.Y - math.abs(w.Z - HUB.Y))
+							least = math.min(least, edgeGap(Vector2.new(w.X, w.Z)))
 						end
 					end
 				end
 			end
 			flag("boss_gate_stand_in_on_plaza", least >= LAYOUT.FloorMargin and least < math.huge, least, 1)
-			-- open only with an active event and past the rebirth that shows the Bosses button
+			-- open only with an active event and past the rebirth that shows the Bosses button (the look); the prompt answers
+			-- rebirth 2 (Sakura Dojo Hub item 8: below it the gate shows a locked message, HubTests.hub_boss_gate_eligibility)
 			local need = require(Shared.SidekickConfig).HudFromRebirth
+			local gateNeed = Draft.Rebirth.BossGate
 			flag(
 				"boss_gate_closed_without_event",
 				not GateConfig.IsOpen(false, need) and not GateConfig.IsOpen(nil, need)
@@ -1690,16 +1442,27 @@ local function run(scenario, pending)
 				end
 				local outside = Instance.new("ProximityPrompt")
 				outside.Name = GateConfig.PROMPT
-				flag("boss_gate_press_open", press(bossPrompt, true, false, true, need) == true)
-				flag("boss_gate_press_closed_nothing", press(bossPrompt, true, false, false, need) == false)
-				flag("boss_gate_press_no_state_nothing", press(bossPrompt, true, false, nil, need) == false)
-				flag("boss_gate_press_below_rebirth_nothing", press(bossPrompt, true, false, true, need - 1) == false)
-				flag("boss_gate_press_no_button_nothing", press(bossPrompt, false, false, true, need) == false)
-				flag("boss_gate_press_panel_open_nothing", press(bossPrompt, true, true, true, need) == false)
-				flag("boss_gate_press_other_prompt_nothing", press(talk, true, false, true, need) == false)
-				flag("boss_gate_press_not_in_world_nothing", press(outside, true, false, true, need) == false)
+				flag("boss_gate_press_open", press(bossPrompt, true, false, true, gateNeed) == true)
+				-- with no event, rebirth 2+ still opens the popup (owner 2026-11-30, WRS 4.5 "Build answers"; was: a closed gate does
+				-- nothing); below rebirth 2 never
+				flag("boss_gate_press_no_event_opens", press(bossPrompt, true, false, false, gateNeed) == true)
+				flag("boss_gate_press_no_state_opens", press(bossPrompt, true, false, nil, gateNeed) == true)
+				flag(
+					"boss_gate_press_no_event_below_rebirth_2_nothing",
+					press(bossPrompt, true, false, false, gateNeed - 1) == false
+				)
+				flag(
+					"boss_gate_press_below_rebirth_2_nothing",
+					press(bossPrompt, true, false, true, gateNeed - 1) == false
+				)
+				-- at rebirth 2, so each still tests its own condition (no button, a panel open, another prompt, not in the world,
+				-- the switch off)
+				flag("boss_gate_press_no_button_nothing", press(bossPrompt, false, false, true, gateNeed) == false)
+				flag("boss_gate_press_panel_open_nothing", press(bossPrompt, true, true, true, gateNeed) == false)
+				flag("boss_gate_press_other_prompt_nothing", press(talk, true, false, true, gateNeed) == false)
+				flag("boss_gate_press_not_in_world_nothing", press(outside, true, false, true, gateNeed) == false)
 				GateConfig.LIVE = false
-				flag("boss_gate_press_off_nothing", press(bossPrompt, true, false, true, need) == false)
+				flag("boss_gate_press_off_nothing", press(bossPrompt, true, false, true, gateNeed) == false)
 				GateConfig.LIVE = true
 			end
 			if not live and boss then
@@ -1856,7 +1619,8 @@ local function run(scenario, pending)
 		end)
 		local wantLook = world == 1 and "GreatLotus" or "TwinRoof"
 		flag("altar_look_of_this_world", look == wantLook, text(look), wantLook)
-		for _, state in { "Locked", "Unlocked" } do
+		-- the open look only (Sakura Dojo Hub item 5: the locked look is scrapped); the open mesh keeps its row
+		for _, state in { "Unlocked" } do
 			local key = "Altar" .. wantLook .. state
 			flag(
 				"altar_mesh_" .. state,
@@ -1868,7 +1632,8 @@ local function run(scenario, pending)
 		local spot = find(altar, "Attachment", "ModelSpot")
 		flag("altar_model_spot", spot ~= nil)
 		if spot then
-			local off = (flat(spot.WorldCFrame.Position) - Vector2.new(175.158, -18.445)).Magnitude
+			-- the court's centre behind the spawn (item 5, draft 2); was (175.158, -18.445)
+			local off = (flat(spot.WorldCFrame.Position) - drafted("AltarCourt")).Magnitude
 			flag("altar_model_spot_centred", off <= 1, off, 1) -- draft A's spot is 0.8 ahead of the centre
 		end
 
@@ -1887,8 +1652,8 @@ local function run(scenario, pending)
 		for _ in cast or {} do
 			rows += 1
 		end
-		-- four since hub layout H1 removed the Potions keeper (owner 2026-11-30; was merchant_cast_is_five)
-		flag("merchant_cast_is_four", rows == 4, rows, 4)
+		-- seven since the Sakura Dojo Hub added the Items, Quests and Team keepers (owner 2026-11-30, S1); was four (hub layout H1)
+		flag("merchant_cast_is_seven", rows == 7, rows, 7)
 		for stall, want in CAST do
 			local id, name = want[1], want[2]
 			local row = cast and cast[stall]

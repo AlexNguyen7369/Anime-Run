@@ -1,0 +1,996 @@
+{
+ "Set": "boards",
+ "World": 1,
+ "Source": "tools/blender/hub/boards/export_boards.py through tools/blender/plaza/piece_export.run (generated; do not edit)",
+ "Frame": "Size / Center / Fx 'At' are studs in the piece's own frame as piece_export writes Parts Center: x right, y up, z = Blender -y (the front faces -z). The Open Cloud GLB import recentres each MeshPart on its box and turns the model 180 degrees about Y (Server/PlazaDressing IMPORT_TURN), as for every plaza piece.",
+ "Folder": "build/hub/pieces/boards_w1",
+ "Tris": 5431,
+ "TrisToUpload": 5431,
+ "Upload": [
+  "Board_MoneyEarned",
+  "Board_RarestCharacter",
+  "Board_Rolls",
+  "GamepassPedestal1",
+  "GamepassPedestal2",
+  "GamepassPedestal3",
+  "GamepassWall",
+  "LeaderboardPlinth",
+  "Move_Aura1",
+  "Move_Aura2",
+  "Move_Aura3",
+  "Panel_MoneyEarned",
+  "Panel_RarestCharacter",
+  "Panel_Rolls"
+ ],
+ "Pieces": {
+  "Board_MoneyEarned": {
+   "File": "build/hub/pieces/boards_w1/Board_MoneyEarned.glb",
+   "Upload": true,
+   "Tris": 650,
+   "Size": [
+    15.64,
+    20.8,
+    3.76
+   ],
+   "Hash": "8f7728b1b1639a99",
+   "Parts": {
+    "Body": {
+     "Tris": 614,
+     "Corners": 1200,
+     "Size": [
+      15.639,
+      20.8,
+      3.76
+     ],
+     "Center": [
+      0.0,
+      10.4,
+      0.28
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_trim": {
+     "Tris": 36,
+     "Corners": 72,
+     "Size": [
+      14.32,
+      0.14,
+      3.07
+     ],
+     "Center": [
+      0.0,
+      15.37,
+      0.235
+     ],
+     "Glow": "#FFC94A",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_gold": "#F2B53A",
+    "hb_gold2": "#C98E22",
+    "hb_red": "#C8202A",
+    "hb_slate": "#4A4650",
+    "hb_slate2": "#5C5763",
+    "hb_wood": "#8A5A2B",
+    "hb_wood2": "#6B4220",
+    "hb_wood3": "#A06A35"
+   },
+   "Bytes": 46988,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     -16.0,
+     3.4,
+     -0.4
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_CrownSparkle_MoneyEarned",
+     "At": [
+      0.0,
+      20.1,
+      0.9
+     ],
+     "Note": "soft twinkle sparkles round the crown, a few per second"
+    }
+   ],
+   "Moving": []
+  },
+  "Board_RarestCharacter": {
+   "File": "build/hub/pieces/boards_w1/Board_RarestCharacter.glb",
+   "Upload": true,
+   "Tris": 650,
+   "Size": [
+    15.64,
+    20.8,
+    3.76
+   ],
+   "Hash": "bf79eed20059a2d2",
+   "Parts": {
+    "Body": {
+     "Tris": 614,
+     "Corners": 1200,
+     "Size": [
+      15.639,
+      20.8,
+      3.76
+     ],
+     "Center": [
+      0.0,
+      10.4,
+      0.28
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_trim": {
+     "Tris": 36,
+     "Corners": 72,
+     "Size": [
+      14.32,
+      0.14,
+      3.07
+     ],
+     "Center": [
+      0.0,
+      15.37,
+      0.235
+     ],
+     "Glow": "#FFC94A",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_bronze": "#C9814A",
+    "hb_gold": "#F2B53A",
+    "hb_gold2": "#C98E22",
+    "hb_red": "#C8202A",
+    "hb_slate": "#4A4650",
+    "hb_slate2": "#5C5763",
+    "hb_wood": "#8A5A2B",
+    "hb_wood2": "#6B4220",
+    "hb_wood3": "#A06A35"
+   },
+   "Bytes": 46988,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     16.0,
+     3.4,
+     -0.4
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_CrownSparkle_RarestCharacter",
+     "At": [
+      0.0,
+      20.1,
+      0.9
+     ],
+     "Note": "soft twinkle sparkles round the crown, a few per second"
+    }
+   ],
+   "Moving": []
+  },
+  "Board_Rolls": {
+   "File": "build/hub/pieces/boards_w1/Board_Rolls.glb",
+   "Upload": true,
+   "Tris": 650,
+   "Size": [
+    15.64,
+    20.8,
+    3.76
+   ],
+   "Hash": "80243da084461cd6",
+   "Parts": {
+    "Body": {
+     "Tris": 614,
+     "Corners": 1200,
+     "Size": [
+      15.639,
+      20.8,
+      3.76
+     ],
+     "Center": [
+      0.0,
+      10.4,
+      0.28
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_trim": {
+     "Tris": 36,
+     "Corners": 72,
+     "Size": [
+      14.32,
+      0.14,
+      3.07
+     ],
+     "Center": [
+      0.0,
+      15.37,
+      0.235
+     ],
+     "Glow": "#FFC94A",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_gold": "#F2B53A",
+    "hb_gold2": "#C98E22",
+    "hb_red": "#C8202A",
+    "hb_silver": "#C9D1DA",
+    "hb_slate": "#4A4650",
+    "hb_slate2": "#5C5763",
+    "hb_wood": "#8A5A2B",
+    "hb_wood2": "#6B4220",
+    "hb_wood3": "#A06A35"
+   },
+   "Bytes": 46988,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     0.0,
+     3.4,
+     -0.4
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_CrownSparkle_Rolls",
+     "At": [
+      0.0,
+      20.1,
+      0.9
+     ],
+     "Note": "soft twinkle sparkles round the crown, a few per second"
+    }
+   ],
+   "Moving": []
+  },
+  "GamepassPedestal1": {
+   "File": "build/hub/pieces/boards_w1/GamepassPedestal1.glb",
+   "Upload": true,
+   "Tris": 344,
+   "Size": [
+    7.0,
+    2.52,
+    7.0
+   ],
+   "Hash": "63d511bbeac0824c",
+   "Parts": {
+    "Body": {
+     "Tris": 184,
+     "Corners": 328,
+     "Size": [
+      7.0,
+      2.45,
+      7.0
+     ],
+     "Center": [
+      0.0,
+      1.225,
+      -0.0
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_aura_purple": {
+     "Tris": 160,
+     "Corners": 320,
+     "Size": [
+      6.98,
+      0.55,
+      6.98
+     ],
+     "Center": [
+      0.0,
+      2.245,
+      -0.0
+     ],
+     "Glow": "#A75BFF",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_gold": "#F2B53A",
+    "hb_inset": "#6B5A55",
+    "hb_stone": "#D9B3A8",
+    "hb_stone2": "#C49E94",
+    "hb_stone3": "#E8CFC6"
+   },
+   "Bytes": 23152,
+   "Placement": {
+    "Row": "GamepassRow",
+    "At": [
+     -11.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_AuraShimmer1",
+     "At": [
+      0.0,
+      3.6,
+      -0.0
+     ],
+     "Note": "soft aura shimmer: slow rising wisps and motes in the ring's colour"
+    }
+   ],
+   "Moving": [
+    {
+     "Key": "Move_Aura1",
+     "Pivot": [
+      0,
+      4.3,
+      0
+     ]
+    }
+   ]
+  },
+  "GamepassPedestal2": {
+   "File": "build/hub/pieces/boards_w1/GamepassPedestal2.glb",
+   "Upload": true,
+   "Tris": 344,
+   "Size": [
+    7.0,
+    2.52,
+    7.0
+   ],
+   "Hash": "1d843122b2ad8575",
+   "Parts": {
+    "Body": {
+     "Tris": 184,
+     "Corners": 328,
+     "Size": [
+      7.0,
+      2.45,
+      7.0
+     ],
+     "Center": [
+      0.0,
+      1.225,
+      -0.0
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_aura_orange": {
+     "Tris": 160,
+     "Corners": 320,
+     "Size": [
+      6.98,
+      0.55,
+      6.98
+     ],
+     "Center": [
+      0.0,
+      2.245,
+      -0.0
+     ],
+     "Glow": "#FF8A1E",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_gold": "#F2B53A",
+    "hb_inset": "#6B5A55",
+    "hb_stone": "#D9B3A8",
+    "hb_stone2": "#C49E94",
+    "hb_stone3": "#E8CFC6"
+   },
+   "Bytes": 23152,
+   "Placement": {
+    "Row": "GamepassRow",
+    "At": [
+     0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_AuraShimmer2",
+     "At": [
+      0.0,
+      3.6,
+      -0.0
+     ],
+     "Note": "soft aura shimmer: slow rising wisps and motes in the ring's colour"
+    }
+   ],
+   "Moving": [
+    {
+     "Key": "Move_Aura2",
+     "Pivot": [
+      0,
+      4.3,
+      0
+     ]
+    }
+   ]
+  },
+  "GamepassPedestal3": {
+   "File": "build/hub/pieces/boards_w1/GamepassPedestal3.glb",
+   "Upload": true,
+   "Tris": 344,
+   "Size": [
+    7.0,
+    2.52,
+    7.0
+   ],
+   "Hash": "ccb37f24ee276d42",
+   "Parts": {
+    "Body": {
+     "Tris": 184,
+     "Corners": 328,
+     "Size": [
+      7.0,
+      2.45,
+      7.0
+     ],
+     "Center": [
+      0.0,
+      1.225,
+      -0.0
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_aura_blue": {
+     "Tris": 160,
+     "Corners": 320,
+     "Size": [
+      6.98,
+      0.55,
+      6.98
+     ],
+     "Center": [
+      0.0,
+      2.245,
+      -0.0
+     ],
+     "Glow": "#2F7BFF",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_gold": "#F2B53A",
+    "hb_inset": "#6B5A55",
+    "hb_stone": "#D9B3A8",
+    "hb_stone2": "#C49E94",
+    "hb_stone3": "#E8CFC6"
+   },
+   "Bytes": 23148,
+   "Placement": {
+    "Row": "GamepassRow",
+    "At": [
+     11.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_AuraShimmer3",
+     "At": [
+      0.0,
+      3.6,
+      -0.0
+     ],
+     "Note": "soft aura shimmer: slow rising wisps and motes in the ring's colour"
+    }
+   ],
+   "Moving": [
+    {
+     "Key": "Move_Aura3",
+     "Pivot": [
+      0,
+      4.3,
+      0
+     ]
+    }
+   ]
+  },
+  "GamepassWall": {
+   "File": "build/hub/pieces/boards_w1/GamepassWall.glb",
+   "Upload": true,
+   "Tris": 549,
+   "Size": [
+    41.1,
+    8.47,
+    2.32
+   ],
+   "Hash": "eec19b05046e27b5",
+   "Parts": {
+    "Body": {
+     "Tris": 513,
+     "Corners": 1023,
+     "Size": [
+      41.1,
+      8.474,
+      2.318
+     ],
+     "Center": [
+      0.0,
+      4.237,
+      -6.091
+     ],
+     "SmoothCorners": 18
+    },
+    "Glow_lamp": {
+     "Tris": 24,
+     "Corners": 48,
+     "Size": [
+      39.824,
+      0.6,
+      0.624
+     ],
+     "Center": [
+      0.0,
+      6.02,
+      -6.2
+     ],
+     "Glow": "#FFD460",
+     "SmoothCorners": 0
+    },
+    "Glow_trim": {
+     "Tris": 12,
+     "Corners": 24,
+     "Size": [
+      38.0,
+      0.1,
+      0.1
+     ],
+     "Center": [
+      0.0,
+      3.78,
+      -5.23
+     ],
+     "Glow": "#FFC94A",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_gem": "#A85BE0",
+    "hb_gem2": "#D9A8FF",
+    "hb_gold": "#F2B53A",
+    "hb_gold2": "#C98E22",
+    "hb_joint": "#B38C82",
+    "hb_leaf": "#E0A02E",
+    "hb_plaque2": "#4B2A6E",
+    "hb_slate": "#4A4650",
+    "hb_slate2": "#5C5763",
+    "hb_stone": "#D9B3A8",
+    "hb_stone2": "#C49E94",
+    "hb_wood2": "#6B4220"
+   },
+   "Bytes": 41304,
+   "Placement": {
+    "Row": "GamepassRow",
+    "At": [
+     0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_WallLantern-1",
+     "At": [
+      -19.6,
+      6.0,
+      -6.2
+     ],
+     "Note": "faint warm flicker (light only)"
+    },
+    {
+     "Name": "Fx_WallLantern+1",
+     "At": [
+      19.6,
+      6.0,
+      -6.2
+     ],
+     "Note": "faint warm flicker (light only)"
+    },
+    {
+     "Name": "Fx_CrestSparkle",
+     "At": [
+      0.0,
+      5.7,
+      -5.0
+     ],
+     "Note": "gem sparkle: a few star glints on the diamond"
+    }
+   ],
+   "Moving": []
+  },
+  "LeaderboardPlinth": {
+   "File": "build/hub/pieces/boards_w1/LeaderboardPlinth.glb",
+   "Upload": true,
+   "Tris": 904,
+   "Size": [
+    52.0,
+    3.85,
+    8.0
+   ],
+   "Hash": "e2b64283d0e3fbab",
+   "Parts": {
+    "Body": {
+     "Tris": 856,
+     "Corners": 1672,
+     "Size": [
+      52.0,
+      3.85,
+      8.0
+     ],
+     "Center": [
+      0.0,
+      1.925,
+      0.5
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_lamp": {
+     "Tris": 48,
+     "Corners": 96,
+     "Size": [
+      48.78,
+      0.75,
+      0.78
+     ],
+     "Center": [
+      0.0,
+      2.7,
+      3.4
+     ],
+     "Glow": "#FFD460",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_gold": "#F2B53A",
+    "hb_joint": "#B38C82",
+    "hb_leaf": "#E0A02E",
+    "hb_plaque": "#7A1E2A",
+    "hb_red": "#C8202A",
+    "hb_slate": "#4A4650",
+    "hb_stone": "#D9B3A8",
+    "hb_stone2": "#C49E94",
+    "hb_stone3": "#E8CFC6",
+    "hb_wood2": "#6B4220"
+   },
+   "Bytes": 64136,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_LanternGlow_-24",
+     "At": [
+      -24.0,
+      2.0,
+      3.4
+     ],
+     "Note": "faint warm flicker (light only, shared with the plaza lanterns)"
+    },
+    {
+     "Name": "Fx_LanternGlow_-8",
+     "At": [
+      -8.0,
+      2.0,
+      3.4
+     ],
+     "Note": "faint warm flicker (light only, shared with the plaza lanterns)"
+    },
+    {
+     "Name": "Fx_LanternGlow_+8",
+     "At": [
+      8.0,
+      2.0,
+      3.4
+     ],
+     "Note": "faint warm flicker (light only, shared with the plaza lanterns)"
+    },
+    {
+     "Name": "Fx_LanternGlow_+24",
+     "At": [
+      24.0,
+      2.0,
+      3.4
+     ],
+     "Note": "faint warm flicker (light only, shared with the plaza lanterns)"
+    },
+    {
+     "Name": "Fx_PlaqueGlint",
+     "At": [
+      0.0,
+      2.0,
+      3.1
+     ],
+     "Note": "slow gold glint across the plaque, every few seconds"
+    }
+   ],
+   "Moving": []
+  },
+  "Move_Aura1": {
+   "File": "build/hub/pieces/boards_w1/Move_Aura1.glb",
+   "Upload": true,
+   "Tris": 320,
+   "Size": [
+    5.66,
+    1.14,
+    5.6
+   ],
+   "Hash": "5766cd8ddb0409ea",
+   "Parts": {
+    "Glow_aura_purple": {
+     "Tris": 320,
+     "Corners": 640,
+     "Size": [
+      5.66,
+      1.14,
+      5.602
+     ],
+     "Center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "Glow": "#A75BFF",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {},
+   "Bytes": 18168,
+   "Placement": {
+    "Row": "GamepassRow",
+    "At": [
+     -11.0,
+     4.3,
+     -0.0
+    ]
+   },
+   "Fx": [],
+   "Moving": [],
+   "MovingPartOf": "GamepassPedestal1",
+   "Pivot": [
+    0,
+    0,
+    0
+   ],
+   "Note": "origin at the hoop centre, 4.3 above the ground; the client spins it slowly"
+  },
+  "Move_Aura2": {
+   "File": "build/hub/pieces/boards_w1/Move_Aura2.glb",
+   "Upload": true,
+   "Tris": 320,
+   "Size": [
+    5.66,
+    1.14,
+    5.6
+   ],
+   "Hash": "aeb6238dd56ff701",
+   "Parts": {
+    "Glow_aura_orange": {
+     "Tris": 320,
+     "Corners": 640,
+     "Size": [
+      5.66,
+      1.14,
+      5.602
+     ],
+     "Center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "Glow": "#FF8A1E",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {},
+   "Bytes": 18168,
+   "Placement": {
+    "Row": "GamepassRow",
+    "At": [
+     0.0,
+     4.3,
+     -0.0
+    ]
+   },
+   "Fx": [],
+   "Moving": [],
+   "MovingPartOf": "GamepassPedestal2",
+   "Pivot": [
+    0,
+    0,
+    0
+   ],
+   "Note": "origin at the hoop centre, 4.3 above the ground; the client spins it slowly"
+  },
+  "Move_Aura3": {
+   "File": "build/hub/pieces/boards_w1/Move_Aura3.glb",
+   "Upload": true,
+   "Tris": 320,
+   "Size": [
+    5.66,
+    1.14,
+    5.6
+   ],
+   "Hash": "18e566a9b852aa97",
+   "Parts": {
+    "Glow_aura_blue": {
+     "Tris": 320,
+     "Corners": 640,
+     "Size": [
+      5.66,
+      1.14,
+      5.602
+     ],
+     "Center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "Glow": "#2F7BFF",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {},
+   "Bytes": 18164,
+   "Placement": {
+    "Row": "GamepassRow",
+    "At": [
+     11.0,
+     4.3,
+     -0.0
+    ]
+   },
+   "Fx": [],
+   "Moving": [],
+   "MovingPartOf": "GamepassPedestal3",
+   "Pivot": [
+    0,
+    0,
+    0
+   ],
+   "Note": "origin at the hoop centre, 4.3 above the ground; the client spins it slowly"
+  },
+  "Panel_MoneyEarned": {
+   "File": "build/hub/pieces/boards_w1/Panel_MoneyEarned.glb",
+   "Upload": true,
+   "Tris": 12,
+   "Size": [
+    10.0,
+    12.5,
+    0.2
+   ],
+   "Hash": "0ba84000f2dc56ae",
+   "Parts": {
+    "Body": {
+     "Tris": 12,
+     "Corners": 24,
+     "Size": [
+      10.0,
+      12.5,
+      0.2
+     ],
+     "Center": [
+      0.0,
+      7.85,
+      0.1
+     ],
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_cream": "#F6ECD2"
+   },
+   "Bytes": 3112,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     -16.0,
+     3.4,
+     -0.4
+    ]
+   },
+   "Fx": [],
+   "Moving": [],
+   "Note": "flat cream part (#F6ECD2) for the SurfaceGui 'Board' (Face Front); can be a plain Part of the same size"
+  },
+  "Panel_RarestCharacter": {
+   "File": "build/hub/pieces/boards_w1/Panel_RarestCharacter.glb",
+   "Upload": true,
+   "Tris": 12,
+   "Size": [
+    10.0,
+    12.5,
+    0.2
+   ],
+   "Hash": "0ba84000f2dc56ae",
+   "Parts": {
+    "Body": {
+     "Tris": 12,
+     "Corners": 24,
+     "Size": [
+      10.0,
+      12.5,
+      0.2
+     ],
+     "Center": [
+      0.0,
+      7.85,
+      0.1
+     ],
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_cream": "#F6ECD2"
+   },
+   "Bytes": 3112,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     16.0,
+     3.4,
+     -0.4
+    ]
+   },
+   "Fx": [],
+   "Moving": [],
+   "Note": "flat cream part (#F6ECD2) for the SurfaceGui 'Board' (Face Front); can be a plain Part of the same size"
+  },
+  "Panel_Rolls": {
+   "File": "build/hub/pieces/boards_w1/Panel_Rolls.glb",
+   "Upload": true,
+   "Tris": 12,
+   "Size": [
+    10.0,
+    12.5,
+    0.2
+   ],
+   "Hash": "0ba84000f2dc56ae",
+   "Parts": {
+    "Body": {
+     "Tris": 12,
+     "Corners": 24,
+     "Size": [
+      10.0,
+      12.5,
+      0.2
+     ],
+     "Center": [
+      0.0,
+      7.85,
+      0.1
+     ],
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_cream": "#F6ECD2"
+   },
+   "Bytes": 3112,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     0.0,
+     3.4,
+     -0.4
+    ]
+   },
+   "Fx": [],
+   "Moving": [],
+   "Note": "flat cream part (#F6ECD2) for the SurfaceGui 'Board' (Face Front); can be a plain Part of the same size"
+  }
+ }
+}

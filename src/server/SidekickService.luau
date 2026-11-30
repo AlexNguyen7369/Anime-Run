@@ -145,6 +145,8 @@ local function summon(player, current, count, cost)
 		MoneyService.AddGems(player, soldValue)
 	end
 	publish(player)
+	-- the Summon altar's 2 s moment for everyone near the court (design doc 4.43 "Sakura Dojo Hub" item 9), display only
+	pcall(require(script.Parent.AltarBroadcast).Summoned, player)
 	return true, results
 end
 
@@ -460,6 +462,7 @@ function SidekickService.Start()
 	bind(remotes, "SidekickSell", SidekickService.Sell)
 	bind(remotes, "SidekickAutoSell", SidekickService.SetAutoSell)
 	bind(remotes, "SidekickEquip", SidekickService.Equip)
+	pcall(require(script.Parent.AltarBroadcast).Start) -- Remotes.AltarSummoned (server to client, display only)
 	publishRotation()
 	task.spawn(function()
 		while true do
