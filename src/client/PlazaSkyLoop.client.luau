@@ -128,26 +128,32 @@ folder.Name = "PlazaRunners"
 
 local active = {}
 for _, spec in RUNNERS do
-	local rig = RunnerFactory.build(spec.Id)
-	local label = rig:FindFirstChild("NameLabel")
-	if label then
-		label:Destroy()
+	local ok, rig = pcall(RunnerFactory.build, spec.Id) -- a rig that fails to build is left out, not a gap
+	if ok and rig then
+		local label = rig:FindFirstChild("NameLabel")
+		if label then
+			label:Destroy()
+		end
+		local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
+		top.Position, bottom.Position = Vector3.new(0, 0.3, 0), Vector3.new(0, -0.3, 0)
+		top.Parent, bottom.Parent = rig.Torso, rig.Torso
+		local trail = Instance.new("Trail")
+		trail.Attachment0, trail.Attachment1 = top, bottom
+		trail.Color = ColorSequence.new(spec.Color)
+		trail.Transparency = NumberSequence.new(0.1, 1)
+		trail.Lifetime = 0.5
+		trail.LightEmission = 0.4
+		trail.FaceCamera = true
+		trail.Parent = rig.Torso
+		rig.Parent = folder
+		table.insert(active, { Rig = rig, Trail = trail, Phase = 0 })
 	end
-	local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
-	top.Position, bottom.Position = Vector3.new(0, 0.3, 0), Vector3.new(0, -0.3, 0)
-	top.Parent, bottom.Parent = rig.Torso, rig.Torso
-	local trail = Instance.new("Trail")
-	trail.Attachment0, trail.Attachment1 = top, bottom
-	trail.Color = ColorSequence.new(spec.Color)
-	trail.Transparency = NumberSequence.new(0.1, 1)
-	trail.Lifetime = 0.5
-	trail.LightEmission = 0.4
-	trail.FaceCamera = true
-	trail.Parent = rig.Torso
-	rig.Parent = folder
-	local s = (#active / #RUNNERS) * lap
-	local _, dir = along(s)
-	table.insert(active, { Rig = rig, Trail = trail, S = s, Look = dir, Phase = 0 })
+end
+-- Spaced by the runners that loaded, so a rig that failed to build leaves no gap in the lap
+for i, r in active do
+	r.S = ((i - 1) / #active) * lap
+	local _, dir = along(r.S)
+	r.Look = dir
 end
 
 local lastReduced = nil
