@@ -3137,6 +3137,12 @@ do
 	Scenarios.perf_build_stall = perf.perf_build_stall
 	Scenarios.perf_terrain_budget = perf.perf_terrain_budget
 end
+-- lead 2026-11-30: the mute's implementation limit; every Sound our content makes carries a SoundGroup
+-- (BIOME_ENVIRONMENT_SPEC 6). SoundGroupTests walks the live Workspace after join and after a race.
+do
+	local soundGroups = require(script.Parent.SoundGroupTests)
+	Scenarios.sound_groups_live = soundGroups.sound_groups_live
+end
 
 -- Discovering a character = owning it (no duplicate counts): an owned character is a StringValue <id> (Value = id) in GachaData.
 local function owns(player, id)

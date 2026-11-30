@@ -9,8 +9,8 @@
 -- boss is Big Raga, not a random pick: relics (World 1) and boss_mage_event (both worlds) are green and pinned here, and
 -- relics in World 2 no longer goes red on the draws that picked another boss.
 -- Also: stylua --check src, selene src (0 errors; warnings no more than SELENE_WARNINGS_MAX, today's count),
--- tools/lune/reexport_compare_test, tools/lune/reply_format_check (fa-econ2) and tools/summon/check_hybrid.luau,
--- each exit 0.
+-- tools/lune/reexport_compare_test, tools/lune/reply_format_check (fa-econ2), tools/summon/check_hybrid.luau and
+-- tools/lune/sound_group_check (lead 2026-11-30, the mute's limit), each exit 0.
 -- 2026-11-30 (fa-fix-loss): a row may carry a third field, extra environment for its run: FRAMES = "1" drives RunService
 -- frames in server_scenarios (its header), so gems and race_progress_map (they wait on a race finish) run offline and are
 -- pinned here. race_progress_map's floor 254 is its count once PlayerData.carryUnknown drops "01" (design doc 7 "Unknown
@@ -189,6 +189,7 @@ local EXCLUDED = {
 		["Scenarios.world_layout"] = "no built hub or Track 1 start offline (red 0/2)",
 		["Scenarios.world_travel_freeze"] = "mock signal has no Once (RunnerService:351) (red 1/1)",
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 14/32)",
+		["Scenarios.sound_groups_live"] = "live Workspace after join and a race: no player, no WorldSfx (ImpactSounds.server not run) and no built track offline (red 3/3); its offline half is tools/lune/sound_group_check",
 	},
 	[2] = {
 		["Scenarios.tunnel_clear"] = "World 1 only (audit T-11): World 2 has no tunnel; Studio reports it as SKIP (TestConfig.World1Only)",
@@ -230,6 +231,7 @@ local EXCLUDED = {
 		["Scenarios.world_layout"] = "no built hub or Track 1 start offline (red 0/2)",
 		["Scenarios.world_travel_freeze"] = "mock signal has no Once (RunnerService:351) (red 1/1)",
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 6/40)",
+		["Scenarios.sound_groups_live"] = "live Workspace after join and a race: no player, no WorldSfx (ImpactSounds.server not run) and no built track offline (red 3/3); its offline half is tools/lune/sound_group_check",
 	},
 }
 
@@ -332,6 +334,8 @@ if not only then
 	tool("reexport_compare_test", "lune", { "run", "tools/lune/reexport_compare_test" })
 	tool("reply_format_check", "lune", { "run", "tools/lune/reply_format_check" }) -- fa-econ2: U23 leftover, W2-02
 	tool("check_hybrid", "lune", { "run", "tools/summon/check_hybrid.luau", process.cwd })
+	-- lead 2026-11-30: the mute's implementation limit; every Sound our content makes carries a SoundGroup
+	tool("sound_group_check", "lune", { "run", "tools/lune/sound_group_check" })
 end
 
 local excluded = 0

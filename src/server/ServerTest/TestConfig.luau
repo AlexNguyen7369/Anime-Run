@@ -138,6 +138,7 @@ return {
 		"save_close", -- saved-data audit 2026-11-29 D-01, D-11: OfflineOnly, a SKIP in Studio
 		"save_records", -- saved-data audit 2026-11-29 D-02..D-04, D-06..D-08: OfflineOnly, a SKIP in Studio
 		"remote_guards", -- audit 2026-11-29 T-01: remote handlers with a loading player and junk (calls offline only)
+		"sound_groups_live", -- lead 2026-11-30: the mute's limit; every Sound in Workspace has a SoundGroup (after join, after a race)
 	},
 	-- Not in the full suite (each takes minutes). Run on demand during play:
 	--   ReplicatedStorage:SetAttribute("ServerTestOnly", "speed_probe"); ReplicatedStorage:SetAttribute("ServerTestRun", true)

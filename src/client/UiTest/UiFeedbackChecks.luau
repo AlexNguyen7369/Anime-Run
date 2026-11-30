@@ -2,7 +2,8 @@
 -- ui_feedback (design doc 4.33, docs/UI_FEEDBACK_SPEC.md; limits: UiSpec.Feedback). Owned by ui-test-writer.
 -- Cue sounds load, the server folder matches the ledger, presets under reduced and normal motion, UiFx pieces, the cue
 -- rate limit. The SOUND toggle needs a real click: the sound_off / sound_on clicks run cue_sounds_muted / _restored and
--- sound_fixtures_muted / _restored (lead 2026-11-30, PERF-08), all on effective volume (Volume times SoundGroup chain).
+-- sound_fixtures_muted / _restored (lead 2026-11-30, PERF-08), all on effective volume (Volume times SoundGroup chain);
+-- cue_sounds_muted also checks raw Sound.Volume stays authored (UI_FEEDBACK_SPEC 2: never writes Sound.Volume).
 -- Expected red until ui-juice u4: pop_grows_gui_with_hover_scale (UiMotion.Pop skips a gui with a HoverScale today).
 -- A game cue that shows UiFx pieces during this run can redden the "gone" checks: rerun alone with UiTestScenario.
 
@@ -573,9 +574,26 @@ function Checks.Build(h)
 			checkList(res, name, wrong)
 		end
 	end
-	after.cue_sounds_muted = volumeCheck("cue_sounds_muted", function()
+	local cueSoundsMutedEffective = volumeCheck("cue_sounds_muted", function()
 		return 0
 	end)
+	-- UI_FEEDBACK_SPEC 2: never writes Sound.Volume (lead 2026-11-30). The toggle silences the UiSfx group, so while
+	-- muted every cue Sound keeps its raw Sound.Volume at its row Volume (AlsoVolume for an Also sound). Limit: 0.001.
+	function after.cue_sounds_muted(res)
+		cueSoundsMutedEffective(res)
+		local feedbackModule = client:FindFirstChild(cfg.Module)
+		if not feedbackModule then
+			return -- cue_sounds_muted already failed on the missing module
+		end
+		local list, wrong = cueSounds(require(feedbackModule), SoundService:FindFirstChild(cfg.Group))
+		for _, entry in list do
+			local raw = entry.Sound.Volume
+			if math.abs(raw - entry.Volume) > 0.001 then
+				table.insert(wrong, ("%s: Sound.Volume %s, want %s"):format(entry.Name, raw, entry.Volume))
+			end
+		end
+		checkList(res, "cue_sounds_muted_raw_volume_kept", wrong)
+	end
 	-- Authored: the row's Volume times the cue's group chain as it was before muting (UiSfx's own Volume included)
 	after.cue_sounds_restored = volumeCheck("cue_sounds_restored", function(entry)
 		local chain = muteState and muteState.Cue[entry.Sound]

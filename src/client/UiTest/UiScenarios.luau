@@ -10610,6 +10610,19 @@ function UiScenarios.RunClick(id)
 			local want = cond == "sound_probe_muted" and 0 or UiSpec.Settings.ProbeVolume
 			local actual = probe and K.feedback.EffectiveVolume(probe)
 			check(res, cond, actual, want, actual ~= nil and math.abs(actual - want) <= 0.001)
+			if cond == "sound_probe_muted" then
+				-- UI_FEEDBACK_SPEC 2: never writes Sound.Volume (lead 2026-11-30): muted, the probe keeps its authored
+				-- raw Sound.Volume (ProbeVolume) within 0.001.
+				local raw = probe and probe.Volume
+				local authored = UiSpec.Settings.ProbeVolume
+				check(
+					res,
+					"sound_probe_raw_volume_kept",
+					raw,
+					authored,
+					raw ~= nil and math.abs(raw - authored) <= 0.001
+				)
+			end
 		elseif cond == "reduce_effects_flipped" then
 			local want = not pre.ReduceEffects
 			check(res, cond, attr("ReduceEffects"), want, attr("ReduceEffects") == want)
