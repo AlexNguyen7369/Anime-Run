@@ -352,10 +352,10 @@ paved disc about 104 across (A1), a stepped gold and stone base ring, two gold r
 turn per 12 s and 18 s, opposite ways), magenta rune circles on the floor that pulse, two kitsune statues on short
 plinths (collars red in World 1, purple in World 2, A3), 8 red sakura banners on the rim outside the railing (A4), lanterns, two sakura trees and a stream of petals rising round the Mythic model
 (particles). The prompt and the turning Mythic model stay (SIDEKICK_SPEC); the locked look below rebirth 2 is scrapped (owner 2026-11-30): the court always shows the open look and the prompt denies a player below rebirth 2 with a short message (proposed). Moving
-parts and particles are client-side and off under REDUCED EFFECTS and Reduced Motion (design doc 4.20). The altar's motion
-is being drafted as candidates like the portal motion (design doc 4.43 item 9): it is outside design doc 4.48's fixed
-budget, which covers the three portal landmarks; its own budget and Reduced Motion / REDUCED EFFECTS behaviour are drafted
-with the candidates (**proposed**), and "off under both" above holds until the owner picks.
+parts and particles are client-side; the gold rings, rune circles and every other court motion are part of the altar's
+motion and follow "Altar motion and floor" below under Reduced Motion and REDUCED EFFECTS (owner 2026-11-30, M4-M5). The
+altar's motion is outside design doc 4.48's fixed budget, which covers the three portal landmarks; it has its own budget
+(owner 2026-11-30, M3, below).
 
 **Leaderboards.** `LeaderboardService` and `LeaderboardConfig` are kept; only the board models change. Each board is
 its own mesh with a cream panel part carrying a SurfaceGui: title, rows 1-10, #1 to #3 larger with crown colours. Rows
@@ -394,6 +394,8 @@ apart from rock outcrops under 12 studs tall; no part wall faces a road. Along t
 studs) and on the right-behind side by the floor's south edge (z -119, Track 1 about 2 studs off, toward the altar
 court and Items) the ring is a low mossy stone bank no taller than 6 studs above the floor, with the red railing on it.
 Nothing of the hub or its terrain comes within 2 studs of any road (**proposed**, the floor's present gap).
+
+**Altar motion and floor (owner 2026-11-30, "yes approved all", design doc 4.43 item 9).** Motion `surge` "Summon Surge" (sheets `tools/blender/hub/altar/motion/altar_{w1,w2}_surge.json`, 10 s loop, renders `assets/hub_pieces/altar/motion/`); the altar meshes are re-uploaded in parts (World 1: 13 back-row and crown petals; World 2: 11 fan pleats), shapes unchanged; budget per court 30 new moving pieces, 16 cut pieces, 6 emitters, 150 particles; Reduced Motion slow drift (period x4, no breath/beat/surge/burst; spirits, helix and ring riders hidden), REDUCED EFFECTS emitters off with pieces moving (this replaces "off under both" above for the altar); a 2 s summon moment to be drafted for approval. Floor: 4 x 2 bricks, running bond, rings over the whole plateau via a floor mesh with ring UVs (tile texture 16 x 16 studs, joints 0.2; `assets/hub_pieces/floor/`), bands 2 wide and 0.2 high (about 1,110 tris), no radial seams, spawn terrace steps paved too; all **proposed** sizes.
 
 **Runner lane.** The neon lane of 4.4 runs on the plateau inside the railing, inset about 6 (10 on the bank), round the whole outer rim (L4),
 crossing the carpet's head and passing above the altar stairs; 3 runners as today; World 2 cyan.

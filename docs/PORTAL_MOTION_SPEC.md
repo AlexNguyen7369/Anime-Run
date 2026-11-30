@@ -26,9 +26,10 @@ rate and size taken from the sheets is the artist's number and **proposed** (tun
   Gate's open mesh, uploaded again in parts (body, two door leaves, fire) so the doors swing and the fire grows.
 - **Plaza effect budget** (fixed): all three landmarks together at most **81 moving pieces** and **16 particle emitters**.
   Pieces cut from the existing gate meshes count apart. The picks use 81 pieces and 14 emitters (table below). The Summon
-  altar's motion (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 9) is outside this budget: its own budget and
-  Reduced Motion / REDUCED EFFECTS behaviour are drafted with its candidates (**proposed**), and WORLD_REDESIGN_SPEC 4.5's
-  "off under both" holds until the owner picks.
+  altar's motion (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 9) is outside this budget: its own budget (30 new
+  moving pieces, 16 cut pieces, 6 emitters, 150 particles per court) and its Reduced Motion / REDUCED EFFECTS behaviour,
+  the same as the portals', were picked by the owner 2026-11-30 (design doc 4.43 item 9; WORLD_REDESIGN_SPEC 4.5 "Altar
+  motion and floor").
   **Proposed**, not ruled: per landmark at most 40 moving pieces, 14 emitters and 400 particles; moved 30 times a second;
   moved only within 300 studs of the camera (today's `BiomeAmbience` distance); no Beam (they vanish past about 500 studs).
 - **Reduced Motion** ("Slow drift"): with Roblox Reduced Motion on, the client plays each sheet's `reduced` block: the still
