@@ -192,6 +192,9 @@ UiScenarios.Names = {
 	"ui_boss_dodge",
 	-- The live boss and its effects (UiBossVfx; docs/BOSS_EVENT_SPEC.md "Boss and attacks")
 	"ui_boss_vfx",
+	"ui_boss_raga_arena", -- his arena B as late meshes (owner 2026-11-30)
+	"ui_boss_raga_arena_standins", -- arena B with no upload: stand-ins
+	"ui_boss_raga_lighting", -- arena B: Phase 1 sunset, Phase 2 no-red grade
 	-- The paid spawn's buttons and Details (UiBossPaid; docs/BOSS_EVENT_SPEC.md "Paid spawn")
 	"ui_boss_paid",
 	-- Phase 2's presentation and the rewards popup (UiBossPhase2; docs/BOSS_EVENT_SPEC.md "Phase 2", "Rewards")
@@ -9035,6 +9038,7 @@ for cond, fn in K.boss.After do
 end
 K.bossVfx = require(script.Parent.UiBossVfx).Build({
 	check = check,
+	checkList = checkList,
 	requestSetup = UiScenarios.RequestSetup,
 	player = player,
 })

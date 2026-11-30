@@ -2027,6 +2027,8 @@ setupRequest.OnServerInvoke = function(player, request)
 		local lateData = Shared:FindFirstChild("LateData")
 		if lateData and (string.match(request, "^boss_ui_") or string.match(request, "^sidekick_follow_")) then
 			require(lateData).Deliver("BossRagaPoses", "BossMagePoses", "BossKingPoses", "SidekickAttacks")
+			-- Big Raga's arena B (owner 2026-11-30): apart, since Deliver errors on a name ServerStorage.LateData does not hold yet.
+			pcall(require(lateData).Deliver, "BossRagaArena")
 		end
 		local tutorialStep, tutorialArg = string.match(request, "^sidekick_tutorial:(%a+):(%w+)$")
 		if tutorialStep then

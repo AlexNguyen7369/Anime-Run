@@ -12341,6 +12341,8 @@ Scenarios.sidekick_pity = require(script.Parent.SidekickPityTests).sidekick_pity
 Scenarios.sidekick_tutorial = require(script.Parent.SidekickTutorialTests).sidekick_tutorial -- design doc 4.36 free summon
 Scenarios.relics = require(script.Parent.RelicTests).relics -- design doc 4.38, docs/RELIC_SPEC.md
 Scenarios.boss_arena = require(script.Parent.BossArenaTests).boss_arena -- design doc 4.37, docs/BOSS_EVENT_SPEC.md "Arena"
+-- design doc 4.37 "Big Raga's sky arena, B", BOSS_EVENT_SPEC "Sky arena B" (owner 2026-11-30): his arena as late meshes
+Scenarios.boss_raga_arena_b = require(script.Parent.BossArenaTests).boss_raga_arena_b
 -- design doc 4.37, docs/BOSS_EVENT_SPEC.md: the event server (b5)
 Scenarios.boss_paid = require(script.Parent.BossPaidTests).boss_paid -- docs/BOSS_EVENT_SPEC.md "Paid spawn" (b9)
 Scenarios.boss_event = require(script.Parent.BossEventTests).make({ newFakeCharacter = newFakeCharacter }).boss_event
