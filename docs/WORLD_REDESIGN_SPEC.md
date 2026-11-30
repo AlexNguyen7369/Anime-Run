@@ -227,6 +227,7 @@ Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s 
   collar. Slot 1 is the Saitamo pedestal's place; it stays hidden (`PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`, owner
   2026-11-29 "stays hidden"), so slot 1 shows the bud; turning the switch on puts the statue, header and prompt of section 7 on
   slot 1. Slots 2 to 4 have no pass.
+  Facing (owner 2026-11-30, "Face the path"): every slot, and the statue on slot 1 when it returns, turns toward the walkway as drafted, so players walking to the race see them front-on; this replaces the older "statue faces the spawn" reading for the slots.
 
 | Slot | Plaza (x, z) | Hub-local (x, z) | Floor y | Studs from spawn | Turn | Along / beside the path |
 |---|---|---|---|---|---|---|
