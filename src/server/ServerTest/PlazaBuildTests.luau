@@ -147,6 +147,9 @@ local L5 = {
 	SlotFloor = 3.4, -- the slots' floor y (SpawnArea.SPAWN_TOP)
 	PlinthHeight = 2.6, -- the Saitamo pedestal's plinth (PlazaAssets LegendPedestal Body), so the rig's feet stand at 6.0
 	Bastion = 8.4, -- studs square (proposed)
+	-- WORLD_REDESIGN_SPEC 4.3 Facing (owner 2026-11-30 "Face the path"): the slots' front, plaza (x, z), as drafted
+	-- (draft_spawn_layouts.py ped_face "path" for the right-hand side): toward the path, 0.55 back toward the spawn
+	SlotFace = (Vector2.new(0.6805, 0.7328) - Vector2.new(-84, 78).Unit * 0.55).Unit,
 	-- 4.3 "Terrace deck" (proposed sizes): 24 wide at y 3.4 from 13.5 to 48 along the path, a balustrade, four broad steps down
 	-- to the path at 56
 	DeckFrom = 13.5,
@@ -742,8 +745,11 @@ local function run(scenario, pending)
 		local exclusive = PlazaAssets.Exclusive
 		local moved = (flat(exclusive.Pos) - LAYOUT.Statue).Magnitude
 		flag("layout_statue", moved <= LAYOUT.PosTol, moved, LAYOUT.PosTol)
-		local front = flat(exclusive.Face).Unit:Dot(-LAYOUT.Statue.Unit)
-		flag("layout_statue_faces_spawn", front >= 0.98, front, 0.98)
+		-- Facing: replaced 2026-11-30 (owner "Face the path", WORLD_REDESIGN_SPEC 4.3 "Pedestal slots" Facing; was "faces the
+		-- spawn"): every slot and the statue on slot 1 turn toward the walkway as drafted (draft_spawn_layouts.py ped_face "path":
+		-- across to the path and 0.55 back toward the walker coming from the spawn). Same 0.98 as before.
+		local front = flat(exclusive.Face).Unit:Dot(L5.SlotFace)
+		flag("layout_statue_faces_path", front >= 0.98, front, 0.98)
 		local posts = Pieces and Pieces.Ready("SkyLoop") and pieceRows.SkyLoop.Posts
 		local same = type(posts) == "table" and #posts == #LAYOUT.Posts
 		for i, deg in LAYOUT.Posts do

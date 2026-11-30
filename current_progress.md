@@ -409,6 +409,7 @@
 406. 2026-11-29 — Alex Nguyen — Remodelled the Golden King's arena in Blender over three passes (renditions A, B, C, then A2/B2 and A3/B3 from an independent review); A3 is the pick to show, at 158,760 triangles and 269 pieces.
 407. 2026-11-29 — Alex Nguyen — Wrote the owner's Blender picks into the rules (Golden King arena A3 with a 160,000-triangle / 300-piece budget, spawn layout L5 with four hidden pedestal slots, portal motion tidal3 / gyro / gyre3 with a bare closed gate and swinging doors, a plaza effect budget, Reduced Motion slow drift), rules audit PASS.
 408. 2026-11-30 — Alex Nguyen — Wrote red tests for spawn layout L5 (World Portal at hub-local (78, 30), terrace deck and stairs, four bastion slots with lotus buds, Saitamo at slot 1 and hidden, join view, floor-edge and track gaps) in plaza_build, plaza_pieces and spawn_area.
+409. 2026-11-30 — Alex Nguyen — Changed the L5 slot and Saitamo statue facing tests from facing the spawn to facing the path as drafted (owner 2026-11-30 "Face the path").
 
 ## What's next
 **Build plaza layout L5 in game (SpawnArea.WORLD_GATE_POS to (78, 30), SpawnArea.Deck with its bastions, the new Showpiece and MainPath meshes, the lotus bud rows, PlazaAssets.Exclusive at slot 1) until the new plaza_build, plaza_pieces and spawn_area checks are green offline and in Studio in both worlds.**

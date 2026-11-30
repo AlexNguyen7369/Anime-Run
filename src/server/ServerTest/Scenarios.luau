@@ -8343,7 +8343,11 @@ function Scenarios.spawn_area()
 	local exclusiveAt = typeof(exclusive.Pos) == "Vector3" and Vector2.new(exclusive.Pos.X, exclusive.Pos.Z) or nil
 	placed("exclusive", exclusiveAt, W.EXCLUSIVE_XZ)
 	local front = typeof(exclusive.Face) == "Vector3" and Vector2.new(exclusive.Face.X, exclusive.Face.Z)
-	faces("exclusive", front and front.Magnitude > 1e-3 and front.Unit or nil, (W.SPAWN_XZ - W.EXCLUSIVE_XZ).Unit)
+	-- Facing: replaced 2026-11-30 (owner "Face the path", WORLD_REDESIGN_SPEC 4.3 "Pedestal slots" Facing; was "facing the
+	-- spawn"): the statue on slot 1 turns toward the walkway as drafted (draft_spawn_layouts.py ped_face "path"). FACE_TOL kept.
+	local slotFace = (Vector2.new(axis.Y, -axis.X) - axis * 0.55).Unit -- across to the path, 0.55 back toward the spawn
+	local exDeg = front and front.Magnitude > 1e-3 and degBetween(front.Unit, slotFace) or -1
+	check(checks, "plaza_exclusive_faces_path", exDeg, W.FACE_TOL, exDeg >= 0 and exDeg <= W.FACE_TOL)
 	local exclusiveY = typeof(exclusive.Pos) == "Vector3" and exclusive.Pos.Y or -1
 	local wantExclusiveY = W.SLOT_FLOOR + 2.6 -- the slot's floor (4.3, was the middle step's top) plus the pedestal's height
 	check(
