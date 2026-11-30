@@ -515,6 +515,7 @@ UiSpec.Rebirth = {
 		"Please wait",
 		"Data not loaded",
 		"Stats not ready",
+		"Travelling", -- W2-02: a travelling player (Server/WorldTravel's freeze); shown as is
 	},
 	-- TextColor3 / BackgroundColor3 families (0..1 channels): gold = the 4.42 heading colour (AnimeSkin Section role,
 	-- UI audit G11, c56aaf3; were red, yellow, purple); green = the 4.42 met bar fill; ink and vermilion = the 4.46

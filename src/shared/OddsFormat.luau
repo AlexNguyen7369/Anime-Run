@@ -66,4 +66,15 @@ function OddsFormat.Percent(odds)
 	return OddsFormat.Text(math.floor((odds or 0) * UNITS + 0.5))
 end
 
+-- A percent with 3 significant digits in plain decimals, however small ("33.3%", "0.500%", "0.0000000301%"); 0 or
+-- less reads "0%". The character roll Details (Client/RollOptions: roll view, luck Shop cards; MONETIZATION_SPEC) writes
+-- every outcome through this: rare characters' odds go far below Text's 4 decimals and would read "0.00%" there.
+function OddsFormat.Significant(percent)
+	if percent <= 0 then
+		return "0%"
+	end
+	local decimals = math.max(0, 2 - math.floor(math.log10(percent)))
+	return string.format("%." .. decimals .. "f%%", percent)
+end
+
 return OddsFormat

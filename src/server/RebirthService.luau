@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BigMoney = require(Shared.BigMoney)
 local Config = require(Shared.RebirthConfig)
 local HudFormat = require(Shared.HudFormat)
 
@@ -55,6 +56,21 @@ function RebirthService.Requirements(player)
 	return Config.Requirements(player:GetAttribute("RebirthLevel"))
 end
 
+-- docs/BIG_MONEY_DESIGN.md D7: with exact Money LIVE the exact balance (MoneyService) meets the exact requirement, so
+-- past 2^53 a balance even $1 short is refused; with LIVE off the shown double is compared, as before.
+local function canRebirth(player, level, money)
+	if not BigMoney.LIVE then
+		return Config.CanRebirth(level, money.Value)
+	end
+	local required = BigMoney.from(math.ceil(Config.Requirements(level).Money))
+	if not required then
+		return false
+	end
+	-- required lazily, as GachaService above, so loading this module never loads MoneyService and GachaService
+	local balance = require(script.Parent.MoneyService).Balance(player)
+	return BigMoney.le(required, balance)
+end
+
 function RebirthService.Rebirth(player)
 	local now = os.clock()
 	if lastRequest[player] and now - lastRequest[player] < RebirthService.REMOTE_COOLDOWN then
@@ -78,7 +94,7 @@ function RebirthService.Rebirth(player)
 	if level >= Config.MAX_LEVEL then
 		return false, "Max rebirth"
 	end
-	if not Config.CanRebirth(level, money.Value) then
+	if not canRebirth(player, level, money) then
 		return false, "Reach " .. HudFormat.MoneyText(Config.Requirements(level).Money)
 	end
 	local nextLevel = level + 1
