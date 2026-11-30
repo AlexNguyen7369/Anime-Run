@@ -272,6 +272,9 @@ local function tickDuel(duel, now)
 end
 
 function DuelService.Tick()
+	if next(duelOf) == nil then
+		return -- no duel: nothing to tick, and no tables made every Heartbeat (audit PERF-14)
+	end
 	local now = clock()
 	local seen = {}
 	for _, duel in table.clone(duelOf) do
