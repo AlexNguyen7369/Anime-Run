@@ -9,8 +9,9 @@ Set "l5" (build/plaza/pieces/l5.json, <key>.glb; upload_pieces.py reads them, no
   MainPath     the path with its stones starting at 56 studs (was 27): build_plaza.path() cut at the stair foot; changed
 Moved, same mesh (placement only): the World Portal (WorldGateLocked / WorldGateOpen) to plaza (-40, 110). The filled plinth
 of slot 1 is today's LegendPedestal at slot 1's place; it stays hidden (PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE).
-Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4; build_plaza.HUB_*): the World Portal moves on to plaza (-71.4, 18.6),
-SHOPStall and IndexBoard to their H1 spots (same meshes, "Moved"); POTIONSStall and SkyLoop are removed ("Removed": the
+Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4; build_plaza.HUB_*): the World Portal moves on to plaza
+(-70.51, 2.70) (first (-71.4, 18.6), moved after the Studio check so its shards stay over the floor), SHOPStall and
+IndexBoard to their H1 spots (same meshes, "Moved"); POTIONSStall and SkyLoop are removed ("Removed": the
 writers leave them out of the tables, their ids stay in the ledgers).
 
 Also writes tools/blender/plaza/plaza_l5_layout.json (placements as plaza Pos / Face, hub-local position and CFrame; the
@@ -52,7 +53,7 @@ STEP_LIFT = 0.05  # the last step's top is the floor's top (y 1.0) in the draft:
 SPEC_SLOTS = ((-23.7, 0.9), (-31.1, 7.7), (-38.4, 14.5), (-45.7, 21.3))
 SPEC_SLOTS_HUB = ((94.3, -79.1), (86.9, -72.3), (79.6, -65.5), (72.3, -58.7))
 SPEC_PORTAL, SPEC_PORTAL_HUB = (-40.0, 110.0), (78.0, 30.0)
-SPEC_H1_PORTAL_HUB = (46.6, -61.4)  # WORLD_REDESIGN_SPEC 4.4: SpawnArea.WORLD_GATE_POS
+SPEC_H1_PORTAL_HUB = (47.49, -77.30)  # WORLD_REDESIGN_SPEC 4.4: SpawnArea.WORLD_GATE_POS (was (46.6, -61.4))
 
 
 def deck():
@@ -124,7 +125,7 @@ def layout(pieces):
 		r["Pass"] = "Saitamo (hidden: PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE false, so the bud shows)" if i == 0 else None
 		slots.append(r)
 	assert tuple(L5["world"]) == SPEC_PORTAL and (L5["world"][0] + HUB[0], L5["world"][1] + HUB[1]) == SPEC_PORTAL_HUB
-	assert (round(bp.HUB_PORTAL[0] + HUB[0], 1), round(bp.HUB_PORTAL[1] + HUB[1], 1)) == SPEC_H1_PORTAL_HUB
+	assert (round(bp.HUB_PORTAL[0] + HUB[0], 2), round(bp.HUB_PORTAL[1] + HUB[1], 2)) == SPEC_H1_PORTAL_HUB
 	wx, wz = bp.HUB_PORTAL
 	lx, lz = L5["world"]
 	placed = [

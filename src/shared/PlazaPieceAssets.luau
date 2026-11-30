@@ -250,8 +250,8 @@ return {
 	WorldGateLocked = {
 		Asset = 91447572769944,
 		Hash = "ef4e146f35366463",
-		Pos = Vector3.new(-71.400, 1.000, 18.600),
-		Face = Vector3.new(0.9677, 0, -0.2521),
+		Pos = Vector3.new(-70.510, 1.000, 2.700),
+		Face = Vector3.new(0.9993, 0, -0.0383),
 		Parts = {
 			Body = { Size = Vector3.new(35.544, 36.500, 29.600), Center = Vector3.new(0.000, 18.250, -0.000) },
 			Glow_g1 = {
@@ -289,8 +289,8 @@ return {
 	WorldGateOpen = {
 		Asset = 80093484789171,
 		Hash = "76c8f25b433c9163",
-		Pos = Vector3.new(-71.400, 1.000, 18.600),
-		Face = Vector3.new(0.9677, 0, -0.2521),
+		Pos = Vector3.new(-70.510, 1.000, 2.700),
+		Face = Vector3.new(0.9993, 0, -0.0383),
 		Parts = {
 			Body = { Size = Vector3.new(35.544, 36.500, 29.600), Center = Vector3.new(0.000, 18.250, -0.000) },
 			Glow_g1 = {

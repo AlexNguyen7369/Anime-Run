@@ -708,19 +708,40 @@ local function teamAltar(startCFrame)
 	return m
 end
 
--- The world gate (design doc 4.47, docs/WORLD2_SPEC.md "Gate"): an original rift ring 28 degrees right of the spawn's view of
--- Race Start (hub layout H1, WORLD_REDESIGN_SPEC 4.4, owner 2026-11-30: plaza (-71.4, 18.6), proposed; was L5's (-40, 110) on
--- the left, before that hub-local (194, -176)), clear of the deck and the path, facing the spawn; the same spot in both worlds. In World 1 it leads to World 2 and is locked (chains, a padlock plate, a
+-- The world gate (design doc 4.47, docs/WORLD2_SPEC.md "Gate"): an original rift ring about 41 degrees right of the spawn's view of
+-- Race Start (hub layout H1, WORLD_REDESIGN_SPEC 4.4, owner 2026-11-30: plaza (-70.51, 2.70), proposed, moved after the Studio
+-- check so its shards stay over the floor; first H1 build (-71.4, 18.6); was L5's (-40, 110) on the left, before that hub-local
+-- (194, -176)), clear of the deck and the path, facing the spawn (front (0.9993, -0.0383)); the same spot in both worlds. In World 1 it leads to World 2 and is locked (chains, a padlock plate, a
 -- solid barrier, "COMING SOON") until WorldConfig.GATE_OPEN; admins use /world2. In World 2 it is open and leads back to
 -- World 1: its Portal part (tag WorldGate, attribute TargetWorld) sends a runner on touch (Server/WorldTravel). Sizes and
 -- colours proposed.
-SpawnArea.WORLD_GATE_POS = Vector2.new(46.6, -61.4) -- hub-local (x, z)
+SpawnArea.WORLD_GATE_POS = Vector2.new(47.49, -77.30) -- hub-local (x, z)
 SpawnArea.WORLD_GATE_TAG = "WorldGate"
 local RING_RADIUS = 11
 local RING_SEGMENTS = 16
+-- The gate label (WORLD_REDESIGN_SPEC 4.4 "Gate label", proposed 2026-11-30): it hangs 15 studs up and 16 studs toward the
+-- spawn from the Portal's centre, in front of the roof so the roof never hides it, sized in studs (16 x 5)
+local GATE_LABEL_UP, GATE_LABEL_OUT = 15, 16
+local GATE_LABEL_SIZE = UDim2.fromScale(16, 5) -- UDim2.new(16, 0, 5, 0): 16 x 5 studs on a BillboardGui
+
+-- The label on an Attachment on `portal`. `f` is the gate's frame (-Z toward the spawn); the spot is taken in it so a turned
+-- Portal (the ring's cylinder) hangs it the same way.
+local function gateLabel(portal, f, target, locked)
+	local spot = portal.CFrame.Position + f:VectorToWorldSpace(Vector3.new(0, GATE_LABEL_UP, -GATE_LABEL_OUT))
+	local at = Instance.new("Attachment")
+	at.Name = "LabelAnchor"
+	at.CFrame = CFrame.new(portal.CFrame:PointToObjectSpace(spot))
+	at.Parent = portal
+	local gui = billboard(at, "Label", {
+		{ "Title", target == 2 and "WORLD 2" or "WORLD 1", Color3.fromRGB(235, 220, 255) },
+		{ "State", locked and "COMING SOON" or "ENTER", Color3.fromRGB(255, 214, 90) },
+	}, GATE_LABEL_SIZE, 0, LABEL_DISTANCE)
+	gui.Adornee = at
+	return gui
+end
 
 -- The uploaded gatehouse's stand-in (Shared/PlazaPieces, draft_gate.py B): dais, two jamb walls and a lintel round a doorway 17.2 wide
--- and 24.2 high, its touch part filling the doorway from a runner's feet, the label over the roof (36.5).
+-- and 24.2 high, its touch part filling the doorway from a runner's feet, the label in front of the roof (gateLabel).
 local function pieceGate(m, f, target, locked, swirl)
 	SpawnArea.Octagon(m, "Dais", 30, 1.2, f * CFrame.new(0, 0.6, 0), STONE, Enum.Material.Slate)
 	for _, side in { -1, 1 } do
@@ -750,10 +771,7 @@ local function pieceGate(m, f, target, locked, swirl)
 	light.Range = 24
 	light.Shadows = false
 	light.Parent = portal
-	billboard(portal, "Label", {
-		{ "Title", target == 2 and "WORLD 2" or "WORLD 1", Color3.fromRGB(235, 220, 255) },
-		{ "State", locked and "COMING SOON" or "ENTER", Color3.fromRGB(255, 214, 90) },
-	}, UDim2.fromOffset(220, 70), 27, LABEL_DISTANCE)
+	gateLabel(portal, f, target, locked)
 	m.PrimaryPart = portal
 	return m
 end
@@ -862,10 +880,7 @@ local function worldGate(startCFrame)
 	light.Range = 24
 	light.Shadows = false
 	light.Parent = portal
-	billboard(portal, "Label", {
-		{ "Title", target == 2 and "WORLD 2" or "WORLD 1", Color3.fromRGB(235, 220, 255) },
-		{ "State", locked and "COMING SOON" or "ENTER", Color3.fromRGB(255, 214, 90) },
-	}, UDim2.fromOffset(220, 70), RING_RADIUS + 6, LABEL_DISTANCE)
+	gateLabel(portal, f, target, locked)
 	m.PrimaryPart = portal
 	return m
 end

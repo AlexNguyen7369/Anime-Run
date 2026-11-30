@@ -77,7 +77,8 @@ HUB_SHOP = (-27.18, -79.481)
 HUB_SHOP_FACE = to_spawn(*HUB_SHOP)  # (0.3236, 0.9462)
 HUB_INDEX = (35.661, -76.055)
 HUB_INDEX_FACE = to_spawn(*HUB_INDEX)  # (-0.4245, 0.9054)
-HUB_PORTAL = (-71.4, 18.6)  # SpawnArea.WORLD_GATE_POS hub-local (46.6, -61.4); front faces the spawn (0.9677, -0.2521)
+HUB_PORTAL = (-70.51, 2.70)  # SpawnArea.WORLD_GATE_POS hub-local (47.49, -77.30); front faces the spawn (0.9993, -0.0383)
+# (moved after the Studio check, WORLD_REDESIGN_SPEC 4.4, 2026-11-30, so the shards stay over the floor; was (-71.4, 18.6))
 HUB_REMOVED = ("POTIONSStall", "SkyLoop")
 SENSEI = _on_path(98, -12)  # (-80.0, 57.9), beside the gate, facing the path
 SENSEI_FACE = PERP

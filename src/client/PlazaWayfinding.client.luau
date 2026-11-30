@@ -29,7 +29,7 @@ local LABELS = {
 		Shape = "Star",
 		Color = Color3.fromRGB(42, 170, 80),
 		At = Layout.Landmarks.RaceStart,
-		Size = UDim2.fromOffset(280, 110),
+		Size = PlazaHeader.RACE_START_SIZE,
 		MaxDistance = MAX_DISTANCE,
 		HideWithin = HIDE_WITHIN,
 	},
