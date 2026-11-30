@@ -48,7 +48,10 @@ Catalogue: `Shared/MonetizationConfig.Gamepasses`. `GamepassId` 0 keeps a pass v
 ## Restricted players
 
 - `Server/PassService` reads `PolicyService:GetPolicyInfoForPlayerAsync` at join and sets `PaidRandomRestricted`. A failed read counts as restricted until a retry succeeds.
-- Restricted players cannot buy Lucky, ULTRA Lucky or luck potions: the button shows a message and never prompts. VIP's Luck part is off for them. Their free rolls are unchanged.
+- Restricted players cannot buy Lucky, ULTRA Lucky or luck potions: the button shows a message and never prompts.
+- Gifts follow the same rule (ECON-06) (owner 2026-11-30, approved as recommended): for a paid-luck product (`MonetizationConfig.PaidLuck`) a restricted
+  buyer's Gift button shows the same message and never prompts, the server refuses `GiftService.Prepare` with "Not
+  available on your account", and a paid-luck gift to a restricted recipient is refused the same way. VIP's Luck part is off for them. Their free rolls are unchanged.
 - Server Luck stays unsold until it is built.
 
 ## Saitamo

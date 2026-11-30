@@ -142,7 +142,8 @@ Let `d` be the distance from the nearest road centre line and `W/2 = 20` the roa
   fill never closes a tunnel.
 - Vertical range: floor Y = -24 (placeholder) to the top of the highest ridge. Under the corridor the terrain is only
   6 voxels deep.
-- Budget: the whole world written in at most 45 s on the Studio server (placeholder target); logged as
+- Budget (approved budget (owner 2026-11-30, approved as recommended), design doc 7 "Performance budgets"): the whole world written in at most 45 s on
+  the Studio server, no build step over 0.05 s without a yield, and no terrain chunk past the skirt; logged as
   `[TERRAIN] built in Ns, chunks=N`.
 - If the build is slower: raise the chunk size, or use `FillBlock` for the flat corridor and floor slabs (one call per
   chunk) and `WriteVoxels` only for the shaped top layer. The plaza is always done in the first 2 s.

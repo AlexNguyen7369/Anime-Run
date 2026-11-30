@@ -34,7 +34,7 @@ when all 3 are empty, or when the player loses a track to the NPC.
 
 | Rule | IVS source |
 |---|---|
-| Numbered, point-to-point track chain; each track starts on the previous finish; loops back to Track 1 after the last | `TrackBuilder`, `TrackValidator` |
+| Numbered, point-to-point track chain; each track starts on the previous finish; after the last track the run loops back to its checkpoint track (4.15; replaces "loops back to Track 1", CORE-10) (owner 2026-11-30, approved as recommended) | `TrackBuilder`, `TrackValidator` |
 | Wide checkpoint area and WinPad at each finish; pad `Cash = PayoutCurve.Cash(n)` ($100 on Track 1, then x10 / x7.5 alternating) | `PayoutCurve` |
 | One NPC rival per track, client-side only, left lane; player wins if they reach the finish before the NPC's known time | `NpcRacer`, `NpcConfig` |
 | Each won track pays into Money at its finish with a cash-out notice (owner 2026-11-10; no run bank) | `RaceService` |
@@ -42,7 +42,7 @@ when all 3 are empty, or when the player loses a track to the NPC.
 | Auto-roll every 3 s (placeholder), turbo luck every 10th roll x30 (placeholder; x10 until 2026-11-20), rarest-first roll check `min(1, luck / Chance)` | `GachaConfig` |
 | Index: discovering = owning; stat points from unique discoveries; allocations saved, points derived | `GachaService` |
 | Duplicates add `Copies` and pay no Money, unless sold (owner 2026-11-04, 4.36) | IVS 2026-10-22 |
-| Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner 2026-11-03) | IVS `docs/WEATHER_EVENTS_SPEC.md` |
+| Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner 2026-11-03); numbers and the Night Race cap: 4.48 (owner 2026-11-30, approved as recommended) | IVS `docs/WEATHER_EVENTS_SPEC.md` (to be written here from the code for review, 4.48) |
 | Rebirth resets Money (4.14) | `RebirthService` |
 | Session-locked saves through `UpdateAsync` | `PlayerData` |
 | Server decides every number that matters; the client only displays | IVS "Technical and data requirements" |
@@ -106,8 +106,8 @@ when all 3 are empty, or when the player loses a track to the NPC.
   - **Sprinter**: cruise x1.25, stamina x0.9 (proposed).
   - **Balanced**: x1, x1.
   - **Marathoner**: cruise x0.8 (owner 2026-10-30), stamina x1.1 (proposed).
-- Rarity sets the base speed and base stamina; the category scales them. Category speed multiplies the damped
-  cruise multi (after `CruiseStatMulti`), so Marathoner x0.8 is a real 20% slower (owner 2026-10-30); it counts inside `MAX_CRUISE_TOTAL_MULTI` and `MAX_CRUISE`.
+- Rarity sets the base speed and base stamina; the category scales them. Category speed multiplies the
+  cruise directly, so Marathoner x0.8 is a real 20% slower (owner 2026-10-30); the result counts inside `MAX_CRUISE` (800), the only cruise cap: there is no damping step (`CruiseStatMulti` is retired) and no `MAX_CRUISE_TOTAL_MULTI` (CORE-09) (owner 2026-11-30, approved as recommended).
 - Shown to the player (owner 2026-11-03): hovering a team row portrait (tap on touch) opens an info card with the
   character's name, its category with the category's speed and stamina effect, its cruise (studs/s) and its stamina
   (seconds). The card does not show rarity.
@@ -120,16 +120,23 @@ when all 3 are empty, or when the player loses a track to the NPC.
   Priced like the Speed branch (weight 1, placeholder). It sits on the free hex direction off Start.
 
 ### 4.7 Stamina potions (owner 2026-10-28)
-- A potion category **Stamina** (IVS `BoostConfig` pattern): a timed boost, x1.5 stamina for every run started
-  while it is active, 15 minutes (placeholders). Sold in the Shop as potion packs (Robux developer products) and given
+- A potion category **Stamina** (IVS `BoostConfig` pattern): a timed boost of stamina for every run started
+  while it is active, in the tiers below. Sold in the Shop as potion packs (Robux developer products) and given
   by daily login and codes, like the IVS potions. Not a random item. Never pays Money.
+- Potion tiers (ECON-04; the shipped tiers replace "x1.5 stamina, 15 minutes" and the Speed "x1.25") (owner 2026-11-30, approved as recommended): every potion category (Luck, Money, Speed, Stamina) has tiers I, II and III at x1.25, x1.5 and x2, each lasting
+  60 s (placeholders; `BoostConfig`). The Robux packs sell tier III.
+- Potion sources besides Shop packs, daily login and codes (owner 2026-11-30, approved as recommended):
+  - every track won adds one tier I potion to the bag, the category turning with the track number (Luck, Money,
+    Speed, Stamina from Track 1; `BoostConfig.WinReward`) (ECON-03);
+  - the Market sells every potion for Money: tier I $5,000, tier II $10,000, tier III $20,000 (prices **proposed**;
+    `BoostConfig`) (ECON-05). Money potions are not paid random items.
 
 ### 4.8 Series and preset team bonus (owner 2026-10-28)
 - Every character belongs to one **Series** (a tweaked-name take on a real anime, section 5).
 - **Series bonus**: all 3 team slots from the same Series -> +20% stamina for the whole team (placeholder).
 - **Preset teams**: named trios defined in the catalog (e.g. a series' main squad). A team with exactly those 3
   characters, in any order, gets the preset bonus instead of the Series bonus: +40% stamina and x1.1 cruise
-  (placeholders). The cruise part counts inside the IVS total cruise cap (`MAX_CRUISE_TOTAL_MULTI`, `MAX_CRUISE`).
+  (placeholders). The cruise part counts inside `MAX_CRUISE`; there is no `MAX_CRUISE_TOTAL_MULTI` (CORE-09) (owner 2026-11-30, approved as recommended).
 - Only full 3-character teams get a bonus. The best one applies; bonuses never stack with each other.
 
 ### 4.9 Map redesign: longer tracks and anime biomes (owner 2026-10-28)
@@ -171,7 +178,7 @@ when all 3 are empty, or when the player loses a track to the NPC.
   about level with it. Later enemies scale up from there, staying below `MAX_CRUISE`.
 - Speed multi = everything that scales that fixed cruise, multiplied together, capped by `MAX_CRUISE` (800 studs/s):
   - Index stat points in Speed: +% cruise per point (placeholder +2% per point, additive with the other stat points).
-  - Speed potions: timed x cruise (IVS potion pattern; placeholder x1.25).
+  - Speed potions: timed x cruise, tiers x1.25 / x1.5 / x2 for 60 s (placeholders; 4.7, ECON-04) (owner 2026-11-30, approved as recommended).
   - Upgrade tree **Speed** branch: each owned tier adds +% cruise to the character, additive with the Speed stat points
     (placeholder +10% per tier, 5 tiers, +50% max).
   - Preset team bonus x1.1 (4.8).
@@ -187,7 +194,9 @@ when all 3 are empty, or when the player loses a track to the NPC.
 - Saitamo's base cruise is 350 (owner 2026-11-04, 4.35), the one exception to rarity x category. The speed multi applies as usual.
 - Admin test runner Kami: admin command `/kami [player]` gives and equips Kami for the session only (never saved, never
   rolled, not in the index). Kami cruises at 800 studs/s, equal to `MAX_CRUISE`. Kami has infinite stamina and
-  wears Narito's (`leaf_hero`) model and runs his NinjaRun (owner 2026-11-09).
+  wears Narito's (`leaf_hero`) model and runs his NinjaRun (owner 2026-11-09). The admin commands `/kami` and `/equip`
+  keep working during a run (admin test tools); only the player's own single equip (Index, roll toast) is refused
+  mid-run (owner 2026-11-30, approved as recommended).
 - Admin test commands (owner 2026-11-04): `/narito [player]` adds Narito (`leaf_hero`) to the index. `/newplayer` erases
   the sender's own save and kicks them, so the next join is a brand new player (starter popup, 4.21; arrival flow, 4.24).
   It takes no target. Only pending gifts and their receipts stay, so a paid gift is not lost or paid twice. A receipt always reaches the recipient chosen when that purchase was prepared: a buyer has at most one unresolved gift per product; a new gift of the same product to a different recipient is refused with "Finish your pending gift first" until the earlier one resolves or expires after `RECEIPT_DAYS` (90) (owner 2026-11-29, accepted from the full audit, D-05). `/wipe` stays
@@ -201,6 +210,8 @@ when all 3 are empty, or when the player loses a track to the NPC.
   rewards, with the speed icon on the speed tile. Luck and speed show the total after the next rebirth; the stat point
   tile shows the points that rebirth gives.
 - Stat points are spent in the Rebirth panel's STATS tab (owner 2026-11-05; 4.40).
+- Money stat point: each Index stat point in Money adds +10% to race payouts, additive with the other stat points
+  (placeholder; `GachaConfig.PER_POINT.Money`) (owner 2026-11-30, approved as recommended).
 - Rebirth resets Money.
 - Player levels and XP are removed. Rebirth n+1 needs Money >= `BASE_MONEY` x `MONEY_GROWTH`^n: $100K for rebirth 1,
   x10 each up to rebirth 7, then x4 each (placeholder; owner 2026-11-20, was x10 throughout: `1e5 x 10^min(n,6) x
@@ -291,8 +302,9 @@ when all 3 are empty, or when the player loses a track to the NPC.
 - Index: undiscovered cards stay a black silhouette with "?", rarity and public odds; discovered cards add name, cruise,
   category and Equip. Catalog order is unchanged.
 - Backpack Characters: a Sort button (Rarity, Speed, Stamina; **proposed**) and a name search in the header. The default
-  stays Rarity, least rare first (owner 2026-10-20). Top left of a card: `TEAM <slot>` on the Team, otherwise copies when
-  more than 1. Display only: the server still decides every number and every Team change.
+  stays Rarity, least rare first (owner 2026-10-20). Top left of a card: `TEAM <slot>` on the Team, otherwise the copies badge when
+  more than 1 is owned. The badge counts total owned (spares + 1, so 2 owned reads "x2") and redraws as copies land
+  (U15) (owner 2026-11-30, approved as recommended). Display only: the server still decides every number and every Team change.
 
 ### 4.23 Ninja run for the Leaf series (owner 2026-11-03)
 - A character's optional `RunStyle` replaces the universal run (4.34) (`docs/CHARACTER_GACHA_SPEC.md`). All 5 Leaf characters and
@@ -350,7 +362,7 @@ before any Studio work.
 
 ### 4.25 Track loading (owner 2026-11-03)
 - The server builds Tracks 1-5 before a player can load in. Tracks 6-10 then build behind the game, nearest the players first. A run must never reach a track that is not built yet.
-- Build after join (owner 2026-11-10): players can join once Tracks 1-5 are built; Tracks 6-10 then build one per frame, nearest the players first (a track a player is on or headed to jumps the queue). A run that would start on, or a runner who would cross into, a track not built yet holds at the spawn gate or that finish line, with a "Loading next track" label, until it is built; nothing is paid or lost while holding. Label text and timings are **proposed**.
+- Build after join (owner 2026-11-10): players can join once Tracks 1-5 are built; Tracks 6-10 then build one track at a time ("one per frame" meant one track at a time, each build yielding inside: at least once per 200 props and no stretch over 0.1 s without a yield, an approved performance budget (owner 2026-11-30, approved as recommended)), nearest the players first (a track a player is on or headed to jumps the queue). A run that would start on, or a runner who would cross into, a track not built yet holds at the spawn gate or that finish line, with a "Loading next track" label, until it is built; nothing is paid or lost while holding. Label text and timings are **proposed**.
   A track whose build fails is retried once; if it fails again, every run held for it ends as a normal finish at the last built track (rewards as earned), the error is logged, and no run ever moves onto an unbuilt track; Auto switches off after such a finish, so the player restarts by hand (owner 2026-11-29, full audit LC-05).
 
 ### 4.26 Track enemies (owner 2026-11-03; replaces the 2026-10-28 rival list)
@@ -435,7 +447,7 @@ before any Studio work.
 - Selling a Sidekick pays a small Gem refund, always well under a summon's cost (owner 2026-11-04). The summon page has an auto-sell filter
   by rarity. An equipped Sidekick is never sold.
 - Ground Sidekicks walk beside their character. Flying Sidekicks hover around the character's shoulder and have a flapping animation (owner 2026-11-04). Kaizel flies; Pochito and Igriz walk. Every future flying Sidekick follows this rule.
-- Summon pool rotation (owner 2026-11-05): the pool rotates every 30 minutes, identical on all servers. Each rotation holds 1 Mythic, 2 Legendaries, 2 Rares and all Commons, plus 1 Secret, shown in Details as a black silhouette (owner 2026-11-05; its id reaches clients, and rolls stay on the server). A Sidekick's odds do not change with the rotation. Exact numbers: `docs/SIDEKICK_SPEC.md`.
+- Summon pool rotation (owner 2026-11-05): the pool rotates every 30 minutes, identical on all servers. Each rotation holds 1 Mythic, 2 Legendaries, 2 Rares and all Commons, plus 1 Secret, shown in Details as a black silhouette (owner 2026-11-05; its id reaches clients, and rolls stay on the server). A Sidekick's odds do not change with the rotation. Exact numbers: `docs/SIDEKICK_SPEC.md`. The rotation's Mythic is always the world's featured Mythic (`SidekickConfig.FeaturedMythics`: Igriz in World 1, Belleon in World 2), in every slot; Mythic pity pays it, and the other Mythics stay listed in the Index but are not summonable while this holds (SIDE-01, shipped behaviour) (owner 2026-11-30, approved as recommended).
 - Summon pity (owner 2026-11-05): summon 300 without a Mythic gives the rotation's Mythic; summon 100 without a Legendary gives one of the rotation's Legendaries. A Mythic resets only the Mythic count; if both land on one summon the Mythic wins. Secrets have no pity and reset nothing. Counts carry across rotations and are saved per player. Details shows the updated odds when the next summon is guaranteed (section 6).
 - Sidekick index (owner 2026-11-05): a Sidekicks page in the existing Index panel.
 - Click menu (owner 2026-11-05): clicking a Sidekick or Relic, in the Bag or in the Index, opens a small menu with Equip and Sell. Equip opens a picker of the player's own characters; one item per character still holds, so choosing a character that already wears one replaces it, and the old item returns to the bag. Sell asks "Are you sure?" first. This replaces the Bag's character stepper and second-press sale.
@@ -454,17 +466,18 @@ before any Studio work.
   the World 2 boss gate); World 1 has neither the gate nor him. The lines and popup layout B are approved (owner 2026-11-25); sizes and the prompt range stay **proposed**
   (`docs/BOSS_GUIDE_SPEC.md`; off in the game until the gate is turned on). The gate is on in World 2 (owner 2026-11-26, change log),
   off in World 1.
-- Every 30 minutes (per server), a popup gives players 3 minutes to teleport to the event, or decline. A player with no Sidekick is locked
-  out. The event lasts 8 minutes in total (owner 2026-11-05), and Phase 2's start adds 2 fresh minutes (owner 2026-11-06):
+- Every 30 minutes (per server), an invite popup (Teleport or Decline) shows for 3 seconds; teleporting then stays open for 3 minutes from the Bosses button (and the World 2 gate), as the 2026-11-05 change log says (BOSS-06) (owner 2026-11-30, approved as recommended). A player with no Sidekick is locked
+  out. The event lasts 8 minutes in total (owner 2026-11-05), and Phase 2's start adds its 6 second scream plus 2 fresh minutes of fighting (owner 2026-11-06; the 6 s made explicit, BOSS-04, owner 2026-11-30, approved as recommended):
   - 0:00-1:00, preparation: arrivals stand on the track with a team HUD of 3 slots. Only characters with a Sidekick can be slotted, and the HUD says so. A player with 1 or 2 such characters has a team of 1 or 2. The HUD opens on the team from the player's last event, when it is still valid, and shows the team's average stamina as a number (owner 2026-11-05). Its X closes it only with at least 1 character chosen; otherwise red text, gone in a moment, says to select a character. After closing, the team runs on the track as display only, each with its Sidekick, and an Edit Team button above the minibar reopens the HUD until the spawn (owner 2026-11-05).
   - 1:00, Big Raga rises from under the track to full height in 1.5 seconds (owner 2026-11-05, replaces 2-3 seconds), with the HP bar filling alongside (owner 2026-11-05). No team edits from here. Everyone's characters jump, turn to face Big Raga and show red exclamation marks, then the whole team starts running in a line (**proposed** 2026-11-06, replaces all but the first vanishing in smoke): the fight starts 1.5 seconds after the rise, at 3 seconds (owner 2026-11-05). It runs to 8:00. Phase 1's defeat starts Phase 2 (below).
   - 1:00-3:00, late joining: players can still teleport in; their team is their last event's, or else chosen for them, with no edits, and they start at once (owner 2026-11-05). Teleporting closes at 3:00, or at Phase 1's defeat if that comes first (**proposed** 2026-11-06).
-  - Everyone returns to the spawn at the end. A player can also leave the battle at any time with a leave option; there is no other early exit (owner 2026-11-05). Exhaustion never removes a player: the team exhausted wait applies, then the team resumes.
+  - Everyone returns to the spawn at the end. A player can also leave the battle at any time with a leave option (owner 2026-11-05); a death or avatar reset in the arena counts as that leave (BOSS-03, shipped behaviour, owner 2026-11-30, approved as recommended); there is no other early exit. Exhaustion never removes a player: the team exhausted wait applies, then the team resumes.
   - A player in a duel can teleport in (owner 2026-11-05).
 - When Big Raga spawns, and for each player who joins after that, a big red warning ("Big Raga has emerged, take him down!!!") flashes in and out, with no border and no background, on the screen of players in the event only (owner 2026-11-05). At the spawn, a bright red Roblox chat message ("BIG RAGA HAS SPAWNED, TAKE HIM DOWN FOR REWARDS") goes to everyone in the server (owner 2026-11-05).
 - Any player with a Sidekick can pay 149 Robux to start the same event at once for their server, from the Bosses popup. It cannot be bought while an event is active.
 - Bosses button (owner 2026-11-05): the button at the top left of the screen reads "Bosses" and holds no details. A press opens a popup. The popup shows one card per boss (owner 2026-11-11): the boss of a running event is highlighted, with a Go option; every other boss is dimmed, and with no event the next boss's card shows the time until the next event. Spawn boss and the event's details stay. Card layout and texts are **proposed** until the owner picks a draft (`docs/BOSS_EVENT_SPEC.md` "Bosses cards"). Only the tweaked name appears (section 5).
 - Event roster (owner 2026-11-05): the event team and the main Team are separate. In an event the Team minibar shows the event team; the main Team is never changed and shows again afterward. A team bonus depends on the team alone, so in an event it comes from the event team (owner 2026-11-06).
+- Gear in an event (S-03) (owner 2026-11-30, approved as recommended): once a player's event team is locked (the spawn at 1:00, or at once for a late joiner) until they leave the event, their Sidekick and Relic equips are refused, so every hit uses the gear worn when the team locked.
 - The first boss is Big Raga, based on Mahoraga (Jujutsu Kaisen). It stands huge in the middle of a separate circular sky arena: clouds,
   heaven and Olympus style. Inspired by Pokemon GO raid battles, it scales with the arena: far larger than any Legend or pedestal figure.
   It cycles idle moves. Each attack (Raga's Slice) that hits a player costs every character in that player's line 15% of a full bar in Phase 1 and 30% in Phase 2 (owner 2026-11-06); each shout that hits a player lowers that player's damage, and each wheel turn that hits a player makes the boss take 10% less damage from that player, for 15 seconds in Phase 1 and 20 seconds in Phase 2 (owner 2026-11-06). All undodged hits stack (owner 2026-11-06). An undodged hit also makes the player Vulnerable: their next Slice costs 50% more stamina (owner 2026-11-06). These show as status effects under its HP bar, and they differ from player to player (owner 2026-11-05). A later boss may use an enclosed underground arena.
@@ -500,7 +513,7 @@ before any Studio work.
 - Auto-roll pauses only for players in the event (owner 2026-11-05) and returns to the player's own state afterward. A big boss HP bar replaces the top middle of the
   screen, popping in on spawn and filling left to right.
 - Runners' auras and trails are toned down during boss events so the boss's effects lead (owner 2026-11-12; replaces "more visible in the event", owner 2026-11-06, and goes further than "a little lighter", owner 2026-11-09). Amounts: `docs/BOSS_EVENT_SPEC.md` "Animation rework", **proposed**.
-- Phase 2 (owner 2026-11-06): when Big Raga first reaches 0 HP, Phase 1's rewards are processed at once. It then does a bigger scream for 6 seconds straight (owner 2026-11-06, replaces 3 seconds), visibly growing 25% larger progressively as it screams, in a cutscene with the camera zoomed in on it and the screen dimmed, and stays that size for the phase (owner 2026-11-06). For the rest of the phase the atmosphere is darkish, with no red tint (owner 2026-11-06, replaces blood red), and the "Fully Adapted Raga" title is bold red (owner 2026-11-06). A fully exhausted team skips exhaustion, watches the cutscene and revives when it ends, whatever its timer read (owner 2026-11-06); its HP bar fully revives at Phase 1's maximum plus 50,000, and its title becomes "Fully Adapted Raga". As the phase starts its wheel spins visibly very fast, then stops very abruptly, the stop emphasized to the player (owner 2026-11-06); it then spins for the rest of the phase, 2 fresh minutes are added to the event's timer, and the Dodge bar sweeps faster on every move. When the bar has filled back up, the new drop rates spill into the drop list one by one, from top to bottom.
+- Phase 2 (owner 2026-11-06): when Big Raga first reaches 0 HP, Phase 1's rewards are processed at once. It then does a bigger scream for 6 seconds straight (owner 2026-11-06, replaces 3 seconds), visibly growing 25% larger progressively as it screams, in a cutscene with the camera zoomed in on it and the screen dimmed, and stays that size for the phase (owner 2026-11-06). For the rest of the phase the atmosphere is darkish, with no red tint (owner 2026-11-06, replaces blood red), and the "Fully Adapted Raga" title is bold red (owner 2026-11-06). A fully exhausted team skips exhaustion, watches the cutscene and revives when it ends, whatever its timer read (owner 2026-11-06); its HP bar fully revives at Phase 1's maximum plus 50,000, and its title becomes "Fully Adapted Raga". As the phase starts its wheel spins visibly very fast, then stops very abruptly, the stop emphasized to the player (owner 2026-11-06); it then spins for the rest of the phase, 2 fresh minutes are added to the event's timer after the 6 s scream (BOSS-04, owner 2026-11-30, approved as recommended), and the Dodge bar sweeps faster on every move. When the bar has filled back up, the new drop rates spill into the drop list one by one, from top to bottom.
 - Only a defeat pays, and only a player with at least 5% of that phase's HP in damage (owner 2026-11-06, of each phase's own HP **proposed**). Phase 1's defeat pays a Raga's Treasure chest (Phase 1 rates) and 100,000 Money. Phase 2's defeat pays an Adapted Raga's Treasure chest (higher rates, 4.38) and 1,000 Gems. A timeout in Phase 1 pays nothing; a timeout in Phase 2 leaves Phase 1's rewards only. A player who leaves after Phase 1's defeat keeps Phase 1's rewards and gets no Phase 2 rewards.
 - Rewards popup (owner 2026-11-06): when the event ends with a defeat, players return to the spawn and a popup headed "Raga Defeated!" gives their total damage and a small section showing their rewards.
 - Every boss's chest holds 1 random Relic at its rates and a separate roll of that boss's own Sidekick (owner 2026-11-11, a rule for all bosses; replaces "The Elf Mage's chest holds no Sidekick chance"): 0.001% in a Phase 1 chest (Raga's Treasure, owner 2026-11-05; Elf Mage's Treasure; Golden King's Treasure) and 0.01% in an Adapted chest (Adapted Raga's Treasure, owner 2026-11-06). The Sidekick is a downsized version of its boss with its own drawn portrait: `side_raga`, `side_mage`, `side_king`. It is never in the Gem summon pool, and its odds are shown with the Relic odds. This drop may overflow the Sidekick bag, for example 51/50 (owner 2026-11-05); nothing else may.
@@ -560,7 +573,7 @@ before any Studio work.
   by HUD option A's lacquer counter plates, 4.46; owner 2026-11-23: option A reverted, no box again; owner 2026-11-24: the plates are gone and this no-box rule stands again, 4.46 "HUD look"); the Gems counter sits directly under the Money counter (bottom-left); the UNBANKED line is removed. Each checkpoint payout shows a short "Cashed out +$X" notice by the Money counter as the Money counts up. Sizes and timing **proposed**.
 
 ### 4.41 Character bag and auto sell (owner 2026-11-04)
-- The bag holds 80 characters. + Inventory adds 100. A new upgrade tree Inventory branch adds 50 per tier (5 tiers, **proposed**). Every copy takes 1 space.
+- The bag holds 80 characters. + Inventory adds 100. A new upgrade tree Inventory branch adds 50 per tier (5 tiers; owner 2026-11-04, fixed, as `BAG_AND_AUTOSELL_SPEC` says: ECON-10, owner 2026-11-30, approved as recommended). Every copy takes 1 space.
 - A full bag stops rolling until there is space. Only rolling is blocked: passes, daily rewards, codes and gifts still land. A save already over the cap keeps everything and cannot roll until it is below the cap.
 - Full bag warning (owner 2026-11-05, replaces the fixed banner): auto roll is never turned off by a full bag and keeps trying at its normal pace. Each blocked try shows red "BAG FULL" text on the screen, with no background, gone within 1 second.
 - Bag full tip (owner 2026-11-20): the first BAG FULL of a session also points a 4.21 style spotlight at the Items button with "Sell spares in your Bag, or turn on Auto Sell in Settings". Nothing is dimmed or blocked; it closes after 6 s (**proposed**) or when the Bag opens. Nothing is saved for it.
@@ -785,7 +798,8 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
     offers are burgundy cards with pink rims. Potions keep the game's own art (the drafts' bottles are stand-ins).
   - Market: Trails tab, grid left, detail card right, the picked item stamped with a seal.
   - Quests: ready, in progress and claimed rows; a claimed row gets a seal; a thin progress bar per row.
-  - Daily rewards: 7 days; claimed days get a seal; today glows vermilion.
+  - Daily rewards: 7 days; claimed days get a seal; today glows vermilion. After Day 7 the streak starts again at Day 1
+    the next day, so an unbroken streak cycles Days 1 to 7; a missed day also restarts at Day 1 (ECON-01) (owner 2026-11-30, approved as recommended).
   - Rebirth, Stats, Settings (lacquer ON / OFF switches) and the Settings Profile tab.
   - Tracks: one scrolling list of long track cards with the road shots. Duel pick and invite.
   - Popups are small handscrolls with the same header: starter choice (no close button, as today), item menu and sell
@@ -832,8 +846,9 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   **placeholders**.
 - Blender first (owner 2026-11-23): every World 2 track and asset is made and rendered in Blender
   (`tools/blender/world2`) and approved by the owner before it goes in the game.
-- Speed: a per-world cruise table; the studs/s band stays World 1's (48-800). World 1 characters run at x0.1 there
-  (**proposed**), World 2 adds the Eternal rarity (780, **proposed**).
+- Speed: one rarity cruise table serves both worlds (`RaceConfig.RARITY_BASE`) with a per-world carry factor: World 1
+  characters run at x0.1 in World 2 (`CARRY_CRUISE`, **proposed**); the studs/s band stays World 1's (48-800). World 2 adds
+  the Eternal rarity (cruise 780, fixed: owner-approved 2026-11-24 in "Cast in game" below) (W2-06, W2-07) (owner 2026-11-30, approved as recommended).
 - **World 2's UI is World 1's** (owner 2026-11-24: "UI and GUI should stay exactly the same with world 1 with the
   exception of a 4th team slot"; the exception is gone, owner 2026-11-26: "Remove 4th team slot mechanic (this includes
   fixing ui and everything that is related to 4 members"): the two worlds share one look, HUD and panels alike, the
@@ -865,7 +880,8 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   `HudPlaque.Old = WorldConfig.Id == 2`), then the "World 2's UI is World 1's" ruling above (option A in both), then
   this one. Panels, pages, popups, toasts, banners and the boss event UI keep the Scroll Dojo look in both worlds.
 - Boss events in World 2 (owner 2026-11-24): World 1's boss events run in World 2 unchanged (except the sky arena's height, World 2 about 2,330, owner 2026-11-27), with a team of 3 as in
-  World 1 (owner 2026-11-26; *replaced: "with the World 2 team of 4"*); no World 2 bosses yet.
+  World 1 (owner 2026-11-26; *replaced: "with the World 2 team of 4"*); no World 2 bosses yet. Unchanged includes damage and
+  lap speed: inside a boss event a World 1 character uses its full cruise, not the x0.1 carry (W2-01) (owner 2026-11-30, approved as recommended).
 - Roster: Saw Man and Solo Levelup (the 12, owner 2026-11-05), Void Saitamo, and full casts for One Punch, Dandadan,
   Kaiju No. 8 and Frieren (owner 2026-11-23). World 2 rolls only World 2 characters.
 - Cast and Sidekicks (owner 2026-11-23): the full World 2 cast and a new 12-Sidekick set are drafted as models and digital art
@@ -878,7 +894,7 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   - World 2 rolls only its 43 characters (12 Saw Man / Solo Levelup, Void Saitamo, 21 heroes, 9 rollable villains; Makina
     is one of the 12). Its Common catch-all is Mumon Rider. World 1's pool and odds do not change. Details lists the odds of
     the place the player is in, summing to 100% (section 6).
-  - Rarity Eternal, above Secret, World 2 only: cruise 780, stamina 32 s, roll hold 5 s, sells for 25,000. World 2 has no Secret
+  - Rarity Eternal, above Secret, World 2 only: cruise 780, stamina 32 s, roll hold 5 s, sells for 25,000 (fixed, owner-approved 2026-11-24; W2-07, owner 2026-11-30, approved as recommended). World 2 has no Secret
     characters. Eternal odds are at most 1 in 9e18 (owner 2026-11-24), the
     RarestCharacter board's cap; each Eternal has its own odds.
   - A World 1 character (Saitamo included) runs at x0.1 of its final cruise in World 2. The starter and the starter picks
@@ -892,6 +908,22 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
     shows; another world's model loads when a player in the server owns it or a rig wears it.
   - World 2's Sidekicks are its own set of 12 with its own rotation, World 1's never mix in; featured Mythic Belleon.
     Numbers are World 1's row of the same rarity. Pity counts stay shared.
+
+### 4.48 Duels and weather (carried over from IVS; rulings owner 2026-11-30, approved as recommended)
+- Duel numbers are the shipped `DuelConfig` values (no stake; request cooldown 10 s, track pick 15 s, invite 15 s,
+  countdown 3 s, race timeout 180 s; **placeholders**), to be written into `docs/DUEL_SPEC.md` from the code for review
+  (ECON-13) (owner 2026-11-30, approved as recommended).
+- While a requester picks a track, only the requester is busy: the target stays free for other requests and is held
+  only once the invite is sent (S-08) (owner 2026-11-30, approved as recommended).
+- Closing the track picker without a pick (X, Escape or another panel) cancels the request at once (U05) (owner 2026-11-30, approved as recommended).
+- A forfeit before the release (leaving, Stop or Auto off before or during the countdown) ends the duel with no win
+  for anyone; a forfeit after the release still gives the other player the win (S-09) (owner 2026-11-30, approved as recommended).
+- Weather numbers are the shipped `WeatherConfig` values (a pick every 15 minutes lasting 3 minutes, 5 events at equal
+  chance; Rain Luck x2; Night Race Money x2 and NPC speed x1.25; Gold Rush Money x3; Aurora Luck x1.5 and Money x1.5;
+  **placeholders**), to be written into `docs/WEATHER_EVENTS_SPEC.md` from the code for review (ECON-13) (owner 2026-11-30, approved as recommended).
+- Night Race cap (CORE-02, ECON-02) (owner 2026-11-30, approved as recommended): weather never lifts an enemy to `MAX_CRUISE` or above (4.13):
+  after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1` (799 studs/s, **proposed**), so a team
+  at 800 can still win Track 10 during a Night Race.
 
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
@@ -911,6 +943,10 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
     renaming / reskinning one character fast; character `Id`s never contain the real name, so a rename never touches
     saves.
   - Series initials in `Id`s and asset display names (`mha_`, `db_`, `ds_`, `jk_`) are allowed (owner 2026-11-03).
+  - World 2 ids kept (CORE-04) (owner 2026-11-30, approved as recommended): the 34 World 2 ids that hold a word of a real name (character ids
+    `kaiju_*`, `punch_*`, `solo_*`, `saw_*`, `dan_granny`; series ids `kaiju`, `punch`, `solo`, `saw`) stay as they are,
+    because ids are permanent save keys: nothing is renamed and no save migration runs. A takedown changes the display
+    name and art only. New ids follow the rules above.
 - Signature marks (owner 2026-11-03): a character's headband plate, crest, cloak pattern or emblem is modelled in-house;
   its shape follows the Marks rule below. Official logos and ripped art stay banned (first safeguard). Each mark is
   listed in `docs/CHARACTER_ART_REFERENCES.md` and checked by the rules auditor. The owner accepts the higher takedown
@@ -938,16 +974,56 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
 - Any spin bought with Robux, or with a currency bought with Robux, shows every outcome with its odds as a percentage
   (summing to exactly 100%) before purchase, behind a button labelled "Info" or "Details" (not a bare icon).
 - Paid luck boosts and any pity system show the updated odds while active. The roll view and the luck Shop cards have a "Details" button listing every outcome as a percentage at the player's current luck (owner 2026-11-04). Sidekick summons (Gems) list their odds per rarity, each rarity summed, the Secret first, as SIDEKICK_SPEC Details says (owner 2026-11-20), with every Sidekick on the current banner listed under its rarity at its own rate, so every outcome shows (owner 2026-11-20).
+- Odds format (U23) (owner 2026-11-30, approved as recommended): the odds of an outcome are written as a percentage wherever they are listed (Details,
+  the summon page's rates, the Featured Banner), through one shared formatter at Details' precision, so one outcome
+  reads the same text on every surface; a list is rounded so it sums to exactly 100%. The "1 in N" text on Index tiles
+  stays (`MONETIZATION_SPEC`).
 - Users flagged by `PolicyService:GetPolicyInfoForPlayerAsync` (`ArePaidRandomItemsRestricted`) get a free earnable
   path to every paid-random item, or see fixed disclosed outcomes; such items are not tradable.
 
 ## 7. Technical and data requirements
 
 - Rojo project, Luau, `--!nonstrict`, tabs, same layout as IVS (`src/shared`, `src/server`, `src/client`).
-- Save (`PlayerData` VERSION 1): `Money`, `Speed`, `Characters` (sorted owned ids), `Copies`, `Team = { id1, id2, id3 }`,
-  `Rolls`, `StatAlloc` (incl. `Stamina`), potion counts, `Rebirths`, `AutoSell`, `AutoSellChance` (`Showcase`, `WorkshopLevel` and `WorkshopStat` dropped 2026-11-11, 4.43). Unknown ids are kept. Stamina is never saved. Pass ownership is never saved: Roblox owns it.
+- Save (`PlayerData` VERSION 19; the shipped list is the rule, CORE-11, owner 2026-11-30, approved as recommended): `Money`, `Gems`,
+  `BossCredit`, `LastBossTeam`, `Sidekicks`, `CharacterGear`, `SidekickAutoSell`, `SidekickFreeUsed`, `SidekickPity`,
+  `SidekickLegendaryPity`, `Relics`, `RelicGear`, `Cars` (sorted owned character ids; the IVS key name stays), `Copies`,
+  `Team = { id1, id2, id3 }`, `Equipped`, `Rolls`, `StatAlloc` (incl. `Stamina`), `AutoSell`, `AutoSellChance`, `Upgrades`,
+  `BestTrack`, `TurboCount`, `RebirthLevel`, `Boosts` and `ActiveBoosts` (potions), `DailyStreak`, `DailyLast`, the quest
+  keys (`QuestDailyKey`, `QuestWeeklyKey`, `QuestDaily`, `QuestWeekly`, `QuestDailyClaimed`, `QuestWeeklyClaimed`),
+  `OwnedAuras`, `OwnedTrails`, `SlotItems`, `MoneyEarned`, `DuelWins`, `Receipts`, `Codes`, `Checkpoint`, `RaceBestTimes`,
+  `OfflineAt`, `Version`; World 2's own keys under `Worlds.W2` (`BestTrack`, `Checkpoint`, `RaceBestTimes`, `Team`,
+  `Equipped`, `Awakening`, `Welcomed`; `WORLD2_SPEC` "Save"); `GiftMailbox` and `GiftReceipts`; the session bookkeeping
+  below. `Speed` is no longer written (old saves keep it, never read). (`Showcase`, `WorkshopLevel` and `WorkshopStat` dropped 2026-11-11, 4.43.) Unknown ids are kept. Stamina is never saved. Pass ownership is never saved: Roblox owns it.
   Boss-event fields (owner 2026-11-04): `docs/BOSS_EVENT_SPEC.md`.
   Session bookkeeping (owner 2026-11-29, option a, no VERSION bump; the save is at VERSION 19 today): `SessionSeq` (top level) and `Lock = { ..., Seq }` number each session that takes the lock; a save from an older session that another server has since started is refused. Old saves read `SessionSeq` as 0; servers on an older build keep the field.
+- Read-only session (D-09) (owner 2026-11-30, approved as recommended): when the save was written by a newer VERSION than this server's, the player
+  plays read-only as before and sees a notice at once that stays until they leave: "This server runs an older version.
+  Your progress here will not be saved. Rejoin to play on the latest version." (wording **proposed**).
+- No save store (D-10) (owner 2026-11-30, approved as recommended): when the save store cannot be opened at all, the player is kicked with the same
+  message as a failed load (`PlayerData.FAIL_KICK`); nobody plays a session that cannot be saved.
+- Missing specs (owner 2026-11-30, approved as recommended): `docs/SAVE_SPEC.md`, `docs/LEADERBOARD_SPEC.md` and every other spec the code cites
+  that is not in `docs/` (24 names, CORE-05; among them `UPGRADE_TREE_SPEC`, `REBIRTH_SPEC`, `WEATHER_EVENTS_SPEC`,
+  `QUESTS_SPEC`, `DUEL_SPEC`, `ADMIN_COMMANDS_SPEC`, `GAMEPASS_SHOP_SPEC`, `OFFLINE_DOUBLE_SPEC`, `SHOP_PURCHASES_SPEC`)
+  are written from the code as it is and brought to the owner for review; the citations stay. A gift spec
+  (`docs/GIFT_SPEC.md`: pending gifts, the `Open` list and `Released` flag, the 600 s pending timeout, receipts and
+  `RECEIPT_DAYS`) is written the same way.
+- Performance budgets (owner 2026-11-30, approved as recommended). These are approved budgets, checked by `tools/lune/perf_budget.luau`, the PERF
+  groups of `tools/lune/biome_harness.luau` and the Studio perf tests (`docs/audit/2026-11-29/performance.md`):
+  - Race route lookup: build cost scales at most x3 when the route doubles, and a partial lookup costs at most 2 ms
+    for 200 calls.
+  - Late track build: one track at a time, yielding at least once per 200 props, no stretch over 0.1 s without a
+    yield (4.25).
+  - Terrain: no chunks past the skirt, no build step over 0.05 s without a yield, the whole build at most 45 s
+    (`BIOME_ENVIRONMENT_SPEC` 3, "Budget").
+  - No one-part Model wrappers around props.
+  - `CanTouch` only on WinPads; flat road slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs.
+  - Lights: at most 24 within 256 studs and at most 128 within 1,024 studs.
+  - World 2 edge haze: at most 3 layers under REDUCED EFFECTS.
+  - Streaming hook: a workspace stream-in costs at most 1.5x the same stream with no hook plus 1 ms; a runner beyond
+    the streaming radius is posed at most 2 times per 2 s sample.
+  - Race route: at most 1 + waypoints / 256 replicated instances per route on each client.
+  - Runner effects at most 400 particles per runner; the idle duel tick allocates at most 16 KB per 10,000 ticks; a
+    world ships at most 64 KB of the other world's theme modules.
 - The server owns stamina, swaps, the race result and every payout. Clients see attributes and remote events only.
 - Join size (owner 2026-11-10): large client-only data that a player needs only in a later phase (the boss pose data `BossRagaPoses`, 264 KB, and the Sidekick attack frames `SidekickAttacks`, 255 KB) is not required at join. It loads on the first boss event or summon reveal that needs it. Generated modules keep their tests as their contract. Per boss (owner 2026-11-12, as more bosses are added): each boss's pose data, models and images load only when that boss is needed, never at join: from 2 minutes before its timed event (**proposed** lead; the next boss is named earlier by `BossEventNextBoss`, but its data is not sent then, because anything delivered stays and would be paid by every later joiner), on a paid spawn, at an arena preview, and for a player who joins while its event runs. When a boss's event ends its delivered data is removed again, unless it is the next boss inside the lead, so a later joiner never pays for a boss that is not about to fight (owner's rule: the join cost does not grow with the number of bosses). A boss's data that is not ready when its event starts must not break the event: the player sees the boss as soon as it arrives (**proposed**: a loading sign on the boss's place until then).
 
@@ -956,6 +1032,9 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-11-30: owner: "approve everything else": every open full-audit item (audit of 2026-11-29) approved with the
+  recommended option, recorded where each rule lives and listed in `docs/audit/2026-11-29/rulings-2026-11-30.md`
+  (3, 4.5, 4.7, 4.8, 4.13, 4.14, 4.22, 4.25, 4.36, 4.37, 4.41, 4.46, 4.47, 4.48 new, 5, 6, 7).
 - 2026-11-29: owner: "for now, remove saitama gamepass pedastal, can keep in game files for later addition but i want it visually removed from spawn location for now": the Saitamo exclusive pedestal (its stand mesh and the statue with its header and buy prompt) is hidden from the spawn in both worlds behind `PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`; the game pass, model and code stay.
 - 2026-11-29: owner, on the approval page "World 2: Pictures for Your Review" (Question A: the edge fog band; Question B: the track effects): "A approve, B approve". The band-edge fog band lands as shown (near solid to 150, fading to 230); the World 2 track effects (smoke, haze, drakes, eel, prop motion) are approved and switched on (TrackFxConfig.LIVE).
 - 2026-11-27: owner, asked directly: (1) the band-edge haze (1a) is a light tint only in Studio; to hide the far skylines it must be "Dense fog band (Recommended)": a near-solid soft fog band about 200 studs tall at each World 2 track's land edge, pictures to the owner before it merges. (2) The sky boss arena's fixed height (about 1,200) against the approved Track 2 ChainTower (top about 2,207, about 7,800 studs away): "Raise World 2's arena": World 2's sky arena is lifted above every part in the place (about 2,330); World 1 stays at about 1,200.

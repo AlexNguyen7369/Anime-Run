@@ -83,9 +83,9 @@ Stamina = Base(rarity or override)
 
 ## Runner categories
 
-- Cruise multi = `CruiseStatMulti(SpeedMulti) x CategorySpeed` (Sprinter 1.25, Balanced 1, Marathoner 0.8): the
-  category applies after the IVS damping (owner 2026-10-30), then aura / trail and the total caps
-  (`MAX_CRUISE_TOTAL_MULTI`, `MAX_CRUISE`).
+- Cruise = rarity base x `CategorySpeed` (Sprinter 1.25, Balanced 1, Marathoner 0.8) x the speed multi (design doc
+  4.13, aura / trail included), capped by `MAX_CRUISE`. `SpeedMulti` has no cruise effect; there is no damping step and
+  no `MAX_CRUISE_TOTAL_MULTI` (design doc 4.5, CORE-09) (owner 2026-11-30, approved as recommended).
 - Category is fixed per character (catalog `Category`). The HUD card shows its icon.
 
 ## Stamina stat point
@@ -101,12 +101,12 @@ Stamina = Base(rarity or override)
 
 ## Stamina potion
 
-- Orchestrator default 2026-11-03 (owner may change): the Stamina potion follows the other potions' tier pattern
+- Rule since 2026-11-30 (ECON-04, owner 2026-11-30, approved as recommended; was the orchestrator default of 2026-11-03, design doc 4.7): the Stamina potion follows the other potions' tier pattern
   instead of the single `stamina_potion` below: `BoostConfig` category `Stamina`, items `StaminaI/II/III` (x1.25 /
   x1.5 / x2, 60 s, Money prices like the other potions; ids are save keys). Robux pack `potion_stamina_pack`
-  (x5 Stamina Potion III, ProductId 0 until the owner creates it) and the potion bundle include it; daily login day 3
+  (x5 Stamina Potion III; live ProductId in `MonetizationConfig`, ECON-14, owner 2026-11-30, approved as recommended) and the potion bundle include it; daily login day 3
   gives a Stamina potion; code RELEASE adds StaminaII x2. Bottle icon: the Speed bottle until new art exists.
-- Original placeholder: `BoostConfig` category `Stamina`, item `stamina_potion`: Multiplier 1.5, Duration 900 s.
+- Original placeholder (retired 2026-11-30 by the tier rule above): `BoostConfig` category `Stamina`, item `stamina_potion`: Multiplier 1.5, Duration 900 s.
 - Active = `BoostUntil_stamina_potion > server time` when a run starts. A potion that expires mid-run does not change
   that run.
 - Sources: Shop potion packs (developer products, `ProcessReceipt` idempotent, IVS pattern), daily login, codes.
@@ -119,7 +119,7 @@ Stamina = Base(rarity or override)
   - the 3 ids equal a series' `Preset.Members` (any order) -> **Preset**: stamina x1.4, cruise x1.1;
   - else all 3 share one `Series` -> **Series**: stamina x1.2;
   - else none. Teams of 1 or 2 never get a bonus.
-- The preset cruise x1.1 multiplies the total cruise multi before `MAX_CRUISE_TOTAL_MULTI` and `MAX_CRUISE` apply.
+- The preset cruise x1.1 multiplies the speed multi before `MAX_CRUISE` applies (no `MAX_CRUISE_TOTAL_MULTI`, CORE-09) (owner 2026-11-30, approved as recommended).
 - Player attribute `TeamBonus` (`"Preset:<seriesId>"`, `"Series:<seriesId>"` or `""`); the team editor shows the
   bonus live while the player builds the team.
 
@@ -210,7 +210,8 @@ the way. Stamina numbers unchanged. Owner retunes after a playtest.
   Power-ups (design doc 4.44, POWERUP_SPEC): the running slot's seconds number turns blue while `PowerStaminaUntil` is in the future (its stamina does not drain); a Speed badge sits on the running portrait while `PowerSpeedUntil` is in the future.
 - Team editor (owner 2026-11-12: it moves to the Team panel opened by the HUD's Team button, design doc 4.40, layout A "Line-up"; the Backpack Characters tab keeps its grid, the green TEAM badge and a character's details, without the slot buttons for the team. The flow is unchanged:) (owner 2026-11-02): Backpack Characters tab: tap a character, then a slot button (SlotPicker, the
   aura / trail slot row) to put it on slot 1-3; a character on another slot swaps; its own slot takes it off; gaps
-  close up. The single equip (Index, roll toast, /kami) puts a character on slot 1. Disabled during a run.
+  close up. The single equip (Index, roll toast) puts a character on slot 1. Disabled during a run. The admin commands `/kami` and
+  `/equip` also equip on slot 1 and keep working during a run (design doc 4.13) (owner 2026-11-30, approved as recommended).
 - Runner stamina bar (owner 2026-11-02): a vertical blue bar fixed to the right of every visible running character
   (BillboardGui, camera-relative offset), filled to the owner's `Stamina<RunSlot>`. Shown only while running.
   Owner 2026-11-03: the fill tweens between server updates (no steps), a pale "just lost" trail follows it down

@@ -354,82 +354,138 @@ In the World 2 place the server harness reports these as SKIP with a reason, cou
 
 ## 2026-11-29 full-audit: items that need your rule (audit of main a1e72285)
 - D-09: when a save is newer than this server's build (for example the two places published at different times), the player plays read-only and nothing tells them. Should they see a notice, and what should it say? (`PlayerData.luau:288-292`)
+  Answered 2026-11-30: a notice shown for the whole read-only session (wording proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Read-only session".
 - D-10: when the save store cannot be opened at all, the player is flagged DataFailed but keeps playing unsaved, while a failed load kicks. Should this case kick too? (`PlayerData.luau:187-191`)
+  Answered 2026-11-30: kick like a failed load (`PlayerData.FAIL_KICK`), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "No save store".
 - S-05: Dodge and Osu presses in the boss event accept the client's own time stamp, so a script can dodge perfectly and late presses count. The spec accepts client timing today. Keep it, or judge timing on the server? (`BossEventService.luau:890, 938`)
+  Answered 2026-11-30: judge Dodge presses and rhythm clicks on the server's arrival time with a latency allowance (proposed), recorded in docs/BOSS_EVENT_SPEC.md "Dodge bar" (Trust).
 - S-09: DuelWins can be traded by forfeiting on purpose. Fixing it changes a DUEL_SPEC rule. Keep as is, or stop forfeits from counting? (`DuelService.luau`)
+  Answered 2026-11-30: a forfeit before the release ends the duel with no win, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48 (DUEL_SPEC is not in the repo).
 - `docs/SAVE_SPEC.md` and `docs/LEADERBOARD_SPEC.md` are cited by the code but do not exist. Should I write them from the code as it is, for you to approve?
+  Answered 2026-11-30: write them from the code for review (follow-up task), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Missing specs".
 
 ## 2026-11-29 full-audit: rules contradictions, rules with no code, and behaviour with no rule
 From docs/audit/2026-11-29/rules.md (each item has both sides quoted with file:line). For each: which side is right, or the rule to write.
 - CORE-05: Gameplay and economy tables cite 24 spec files that are not in the repo
+  Answered 2026-11-30: write the missing specs from the code for review; the citations stay (follow-up task), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Missing specs".
 - CORE-09: Design doc cites a cruise cap and a damping function that do not exist
+  Answered 2026-11-30: the code is right: `MAX_CRUISE` is the only cap, no damping, no `MAX_CRUISE_TOTAL_MULTI`, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.5 and 4.8, docs/TEAM_AND_STAMINA_SPEC.md "Runner categories" and "Series and preset bonus", docs/CHARACTER_GACHA_SPEC.md catalog table.
 - CORE-10: Design doc says the chain loops to Track 1 and also to the checkpoint
+  Answered 2026-11-30: the run loops to the checkpoint track, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 3 (track chain row).
 - ECON-01: Daily login streak stays on Day 7: an unbroken streak gets the guaranteed rarest unowned character every day from day 7 on
+  Answered 2026-11-30: after Day 7 the streak starts again at Day 1, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily rewards".
 - ECON-03: Every track win gives a free potion; no rule lists track wins as a potion source
+  Answered 2026-11-30: keep the tier I potion per track win and write it as a rule, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion sources".
 - ECON-05: Potions are sold for Money in the Market ($5,000 / $10,000 / $20,000); the design doc's source list does not include it
+  Answered 2026-11-30: keep Market potions for Money at $5,000 / $10,000 / $20,000 (proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion sources".
 - ECON-06: A restricted player is prompted for luck potions through Gift; neither client nor server checks the policy there
+  Answered 2026-11-30: refuse paid-luck gifts from or to a restricted player, recorded in docs/MONETIZATION_SPEC.md "Restricted players".
 - ECON-09: RELIC_SPEC quotes `BagConfig.SELL_PRICE` Common as 5; BAG_AND_AUTOSELL_SPEC and the code say 2
+  Answered 2026-11-30: RELIC_SPEC follows the code: Common 2 (still proposed), recorded in docs/RELIC_SPEC.md "Selling".
 - ECON-10: Inventory branch: the design doc marks 50 per tier as proposed, the spec and the code mark it owner
+  Answered 2026-11-30: 50 per tier is the owner's fixed value, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.41.
 - ECON-13: Duels and weather ship with numbers that have no rule in this repo: the specs the code cites are absent
+  Answered 2026-11-30: duel and weather numbers are the shipped values, to be written into DUEL_SPEC and WEATHER_EVENTS_SPEC from the code for review, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48.
 - ECON-14: TEAM_AND_STAMINA_SPEC says the Stamina pack has ProductId 0; the config has a live id
+  Answered 2026-11-30: the live ProductId is right, recorded in docs/TEAM_AND_STAMINA_SPEC.md "Stamina potion".
 - SIDE-03: Relic Common sell price: RELIC_SPEC says 5, code pays 2 (BAG spec says 2)
+  Answered 2026-11-30: Common 2 as the code pays (still proposed), recorded in docs/RELIC_SPEC.md "Selling".
 - SIDE-05: SIDEKICK_SPEC contradicts itself and section 6 on "exactly 100%"
+  Answered 2026-11-30: section 6 wins: Details sums to exactly 100%, recorded in docs/SIDEKICK_SPEC.md (galaxy screen line).
 - BOSS-04: Phase 2 adds 2:06 to the event timer in the spec and code; the design doc says 2 minutes
+  Answered 2026-11-30: the code is right: the 6 s scream plus 2 fresh minutes, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.37 (event timing and Phase 2).
 - BOSS-05: BOSS_EVENT_SPEC gives the Golden King's locked FOV as 60 in one place and 80 in another
+  Answered 2026-11-30: 80 in the Golden King's arena, recorded in docs/BOSS_EVENT_SPEC.md "Run rules" (Camera).
 - BOSS-06: Design doc says the popup gives 3 minutes to teleport; spec and code close the invite popup after 3 seconds
+  Answered 2026-11-30: the invite shows 3 s and teleporting stays open 3 minutes, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.37 (first timing bullet).
 - W2-01: Boss events in World 2: a carried World 1 team hits weaker and runs at x0.1, while the rule says boss events run "unchanged"
+  Answered 2026-11-30: boss events ignore the x0.1 carry (full cruise for damage and laps), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.47 "Boss events in World 2".
 - W2-02: An arrival that may not enter World 2 plays there unfrozen until the arrival check decides, and keeps what it earned
+  Answered 2026-11-30: an undecided arrival is frozen and earns nothing, recorded in docs/WORLD2_SPEC.md "Travel" (Undecided arrival).
 - W2-05: WORLD2_CAST.md still says the cast is drafts with no game code and every name, rarity and id proposed; the design doc and the code have it in game with names and ids final
+  Answered 2026-11-30: the cast is in game with final names and ids, recorded in docs/WORLD2_CAST.md header.
 - W2-06: "A per-world cruise table" (design doc) has no code: one rarity table serves both worlds, with a x0.1 carry factor
+  Answered 2026-11-30: one rarity table plus the per-world carry factor, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.47 "Speed".
 - W2-07: Design doc 4.47 calls the Eternal cruise 780 both "proposed" and owner-approved; the code comments say "proposed" for all four Eternal numbers
+  Answered 2026-11-30: the Eternal numbers are fixed (owner-approved 2026-11-24); code comments to be corrected, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.47 "Speed" and "Cast in game".
 
 ## 2026-11-29 full-audit: code differs from a fixed rule (kind a)
 The rule is fixed, but the code may carry a later decision of yours that never reached the doc. A red test asserting the doc is written for each; no code changes until you say the doc or the code is right. (CORE-01, mid-run Equip, is fixed as exploit S-02.)
 - CORE-02: Night Race makes the Track 10 enemy faster than the cruise cap
+  Answered 2026-11-30: the cap holds: after weather an enemy is capped at `MAX_CRUISE - 1` (799, proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48 "Night Race cap".
 - CORE-11: Save version and field list in section 7 differ from the save code
+  Answered 2026-11-30: the save code is right (VERSION 19, `Cars`, no `Speed`), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Save".
 - ECON-02: Night Race multiplies NPC speed by 1.25: the Track 10 enemy runs at 974 studs/s, above MAX_CRUISE (800)
+  Answered 2026-11-30: same as CORE-02: capped at `MAX_CRUISE - 1` (799, proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48 "Night Race cap".
 - ECON-04: Potion numbers: design doc x1.5 for 15 minutes (Stamina) and x1.25 (Speed); code has 3 tiers x1.25 / x1.5 / x2 lasting 60 s
+  Answered 2026-11-30: the code is right: tiers x1.25 / x1.5 / x2 for 60 s (placeholders), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion tiers" and 4.13, docs/TEAM_AND_STAMINA_SPEC.md "Stamina potion".
 - SIDE-01: The rotation's Mythic never rotates: 4 listed Mythics (2 per world) can never be summoned
+  Answered 2026-11-30: the code is right: the featured Mythic fills every slot, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.36 "Summon pool rotation" and docs/SIDEKICK_SPEC.md "Rotation".
 - BOSS-03: A death (or avatar reset) takes the player out of the event; the design doc allows only the leave option
+  Answered 2026-11-30: the code is right: a death or reset counts as the leave option, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.37 (leave bullet) and docs/BOSS_EVENT_SPEC.md "Flow".
 
 ## 2026-11-29 full-audit: security items that need your rule
 - S-03: during a boss event a player can move their best Sidekick and Relic onto each team slot just before that slot hits (test: slot 2's hit goes from 6.25 to 36.66). No rule covers gear changes mid-event. Lock gear for the event, or allow it?
+  Answered 2026-11-30: lock Sidekick and Relic equips once the event team locks, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.37 "Gear in an event".
 - S-10: a player who leaves before teleporting closes takes 7,500 off both the boss's HP and the damage total, but the damage they did stays (BOSS_EVENT_SPEC, proposed). Keep it, or give back their own damage instead?
+  Answered 2026-11-30: a leaver before 3:00 takes back their own damage, recorded in docs/BOSS_EVENT_SPEC.md "Flow" (1:00-3:00 row).
 - S-14: a paid gift receipt that arrives late cannot be matched to its prompt (a receipt carries only ProductId and PurchaseId). Pick a design: one pending gift per buyer at a time, or refund-by-grant to the buyer?
+  Answered 2026-11-30: one unresolved gift per product per buyer (the 2026-11-29 D-05 design), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.13 (`/newplayer` gift line).
 
 ## 2026-11-29 full-audit: UI items that need your rule
 - Day 7 (also ECON-01): the design doc says "Daily rewards: 7 days; claimed days get a seal; today glows vermilion" and says nothing about after Day 7. Today an unbroken streak pays Day 7 (World 2: rarest unowned character up to Legendary) every day from then on. Should the streak loop back to Day 1 after Day 7, stay on Day 7, or something else?
+  Answered 2026-11-30: loop back to Day 1 after Day 7, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily rewards".
 - U05: closing the duel track picker sends no cancel, so the other player sees "PLAYER IS BUSY" for 15 s and later a stray toast. The existing test expects closing to send nothing. Should closing the picker cancel the duel?
+  Answered 2026-11-30: closing the picker cancels the request, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48.
 - U15: the Backpack copies badge — should it count total owned or spares only?
+  Answered 2026-11-30: total owned (spares + 1), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.22.
 - U23: no rule on how roll odds are written (for example "1 in 50,000" or "0.002%"). Which format?
+  Answered 2026-11-30: a percentage through one shared formatter at Details' precision, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 6 "Odds format".
 
 ## 2026-11-29 full-audit: World 2 ids that keep words of the real names (CORE-04)
 34 World 2 ids start with or contain a word of the real source name (character ids `kaiju_*`, `punch_*`, `solo_*`, `saw_*`, `dan_granny`; series ids `kaiju`, `punch`, `solo`, `saw`). Design doc section 5 keeps real names out of ids, and renaming a saved id is forbidden without you. Keep them, or rename them with a save migration?
+  Answered 2026-11-30: keep the ids, no rename and no migration, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 5 "World 2 ids kept".
 
 ## 2026-11-29 full-audit: duel busy state (S-08)
 While player A picks a track for a duel against B, B shows as "Busy" to everyone else, so repeated requests can keep B busy, or spam invites. Existing duel tests expect "busy for both players" while picking, and docs/DUEL_SPEC.md (cited by the code) is not in the repo. Should a player being picked against stay free for other invites until the duel is sent, or stay busy as today?
+  Answered 2026-11-30: B stays free until the invite is sent, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48.
 
 ## 2026-11-29 full-audit: from the rules audit of the security fixes
 - Admin equips mid-run: TEAM_AND_STAMINA_SPEC.md:211-213 says the single equip "(Index, roll toast, /kami)" is "Disabled during a run", while design doc 4.13 (line 188-190) gives /kami no run limit, and `/equip` is in no doc. The fix refuses the player's Equip mid-run and leaves /kami and /equip working mid-run, as before. Should the admin commands also be refused mid-run?
+  Answered 2026-11-30: `/kami` and `/equip` keep working mid-run (admin test tools); only the player's own equip is refused, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.13 and docs/TEAM_AND_STAMINA_SPEC.md "Team editor".
 - Gift spec: the only gift rules are design doc lines 193 and 341 ("a paid gift is not lost or paid twice"). The fix adds a `Released` flag in the GiftRoutes_v1 store (a closed, unpaid prompt lets the buyer start a new gift and a late receipt still routes). Should a gift spec be written (pending, Released, the 600 s timeout, receipts) for you to approve? (Joins the missing-spec question above.)
+  Answered 2026-11-30: write `docs/GIFT_SPEC.md` from the code for review (follow-up task), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Missing specs".
 
 ## 2026-11-29 full-audit: performance budgets to approve (all proposed; tests in orch/full-audit/fa-perf)
 Today's value in brackets. Approve, change or drop each:
 - Route lookup scaling ratio ≤ 3 and a partial lookup ≤ 2 ms for 200 calls [4.63; 11.3 ms]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
 - Late track build yields at least once per 200 props, no stall over 0.1 s [0 yields; 3-22 s stretches offline]. Design doc 4.25 says late tracks build "one per frame": does that mean a whole track in one frame, or one track at a time with yields inside?
+  Answered 2026-11-30: approved budget; "one per frame" means one track at a time with yields inside, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.25 and section 7 "Performance budgets".
 - Terrain: no chunks past the skirt [225 World 1, 36 World 2]; no step over 0.05 s; whole build ≤ 45 s (BIOME_ENVIRONMENT_SPEC:145)
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets" and docs/BIOME_ENVIRONMENT_SPEC.md 3 "Budget".
 - No one-part Model wrappers [up to 4,169 per track]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
 - CanTouch only on WinPads [479-4,463 per track]; no shadows from flat road slabs [112-1,405]; ≤ 3,500 shadow casters within 1,024 studs [4,980 World 1]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
 - Lights ≤ 24 within 256 studs, ≤ 128 within 1,024 [73 / 482 World 1]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
 - World 2 edge haze ≤ 3 layers under REDUCED EFFECTS [9]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
 - Streaming hook cost ≤ 1.5x plus 1 ms; a far runner posed ≤ 2 times [every frame today]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
 - Race route ≤ 1 + n/256 instances per client [8,549]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
 - Runner particles ≤ 400 (WORLD2_SPEC:519) [585]; idle duel tick ≤ 16 KB [~935 KB]; theme payload ≤ 64 KB [961 / 185 KB]
+  Answered 2026-11-30: approved budgets, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
 
 ## 2026-11-29 full-audit: from the test-suite work
 - The Money stat point (+10% Money per point, pinned as 1.2 at 2 points in the new test) is in no doc. Write the rule, or tell me the right value?
+  Answered 2026-11-30: write the rule at the shipped +10% per point (placeholder), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.14 "Money stat point".
 - Relic Common sell price: RELIC_SPEC.md:60 says 5, the code pays 2 (the 2026-11-20 change to 2 was for characters). Same as SIDE-03 / ECON-09 above; the new literal test `sell_price_literal_Common` stays red until you rule.
+  Answered 2026-11-30: Common 2 as the code pays (still proposed), recorded in docs/RELIC_SPEC.md "Selling".
 - Paid boss spawn refusal text: BOSS_EVENT_SPEC.md:203 only says a restricted player sees "an error"; the new UI test pins today's sentence "Paid spawns are not available on your account". Keep that exact wording as the rule?
+  Answered 2026-11-30: keep "Paid spawns are not available on your account" as the exact wording, recorded in docs/BOSS_EVENT_SPEC.md "Paid spawn".
 
 ## 2026-11-29 full-audit: new save bookkeeping field (blocks landing the saved-data fixes, orch/full-audit/fa-data 676613cb)
 The fix for stale-server overwrites (D-03) adds a top-level saved field `SessionSeq` and a `Lock.Seq` key; save VERSION stays 19. It is additive: old saves read it as 0, old-build servers keep it. Design doc section 7 (line 945) is the only list of save fields and is stale (it says VERSION 1 and does not list `Lock`). Bumping VERSION would make old-build servers go read-only during a rollout. Which do you want: (a) record `SessionSeq` / `Lock.Seq` in section 7 with no VERSION bump, (b) the same with a VERSION bump, or (c) rule that lock bookkeeping is not a "saved field"? I recommend (a). Section 7 also needs refreshing to today's VERSION and fields either way.

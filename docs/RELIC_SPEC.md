@@ -57,7 +57,7 @@ Saved as rows of `Relics`, ids `relic_chest_raga`, `relic_chest_adapted`, `relic
 In the Relics tab a chest shows its art and quantity; its menu offers Open and its odds. No equip, sale or Index tile (**proposed**). Opening uses the 1x summon reveal (`Client/SidekickReveal`), with the chest image still (no shake) and the Relic's drawn art as the result.
 
 ## Selling (owner 2026-11-05)
-`Remotes.RelicSell(entry)` (RemoteFunction, rate limited) removes the entry and pays Money by rarity through `MoneyService.Award`, not scaled by Money multis, using `BagConfig.SELL_PRICE`: Common 5, Rare 25, Epic 100, Legendary 500, Mythic 2,500, Secret 10,000 (**proposed**). A worn entry is refused. Relics use the Sidekick click menu (`SIDEKICK_SPEC`). The Index has a Relics page (owner 2026-11-05): a tile counts as owned while an entry of that id is in the bag.
+`Remotes.RelicSell(entry)` (RemoteFunction, rate limited) removes the entry and pays Money by rarity through `MoneyService.Award`, not scaled by Money multis, using `BagConfig.SELL_PRICE`, the character sale table (`BAG_AND_AUTOSELL_SPEC` "Prices"): Common 2 (SIDE-03, ECON-09, owner 2026-11-30, approved as recommended; follows the 2026-11-20 change, was 5), Rare 25, Epic 100, Legendary 500, Mythic 2,500, Secret 10,000 (**proposed**). A worn entry is refused. Relics use the Sidekick click menu (`SIDEKICK_SPEC`). The Index has a Relics page (owner 2026-11-05): a tile counts as owned while an entry of that id is in the bag.
 
 ## Stat rules
 - Speed and Stamina apply to the wearing character; Speed stays inside `MAX_CRUISE`.

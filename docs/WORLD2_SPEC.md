@@ -155,6 +155,10 @@ Numbers are **proposed** unless the design doc fixes them. Plan of record:
   release save and a kick. If every release save failed, the kick leaves the session lock until `LOCK_TIMEOUT`
   (120 s): the next join waits for it. An admin check that fails ("unknown") is asked again up to `ADMIN_RECHECKS`
   times, then the player counts as no admin.
+- Undecided arrival (W2-02) (owner 2026-11-30, approved as recommended): until the arrival check has decided (the save still loading, a rank lookup
+  running, or an "unknown" admin check being asked again), the player is frozen as a travelling player (`Travelling`
+  on): no rolls, no runs, no Money or Gems, nothing that adds progress. A player who may stay is then unfrozen; one
+  who may not is sent back with nothing earned in World 2.
 - Group rank lookups (`AdminService`, docs/BUGS.md admin-ranklookup-yield): a lookup that failed every try holds for
   `RANK_RETRY_AFTER` (placeholder 5 s, kept below `ADMIN_RECHECK` so each recheck asks again); checks in that time
   answer "unknown" at once. Checks at the same time share one lookup and wait for it at most `RANK_LOOK_TIMEOUT`
