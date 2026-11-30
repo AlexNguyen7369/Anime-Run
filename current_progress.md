@@ -455,6 +455,7 @@
 452. 2026-11-30 — Alex Nguyen — Fixed the hub layout H1 Studio findings: World Portal moved to (-70.51, 2.70) and its tidal3 slab ring to radius 20.3 so the shards stay over the floor, the gate label hung in front of the roof to clear RACE START in the join view, and the on-foot plaza checks made reachable, rules and red tests first, offline green, rules audit PASS.
 453. 2026-11-30 — Alex Nguyen — Made the PR #36 review notes: cleaned the World gate and World Portal notes in WORLD_REDESIGN_SPEC, marked the Potions and sky loop lines of the design doc replaced by H1, added the hub layout handoff entry, and spaced the plaza runners by the number that loaded, rules audit PASS.
 454. 2026-11-30 — Alex Nguyen — Merged main's hub layout H1 (PR #36) into feature/alex/full-audit (6b3c3e5d, follow-up ead905e5): conflicts kept both sides, full-audit specs' design doc and code line citations shifted and three specs moved to H1 (design doc 4.43 "Hub layout H1"); offline suite 114 targets red 0, sound guard 51/0, PERFONLY green in both worlds, plaza_build 282/0, plaza_pieces 364/0, portal_motion 55/0, rules audit PASS.
+455. 2026-11-30 — Alex Nguyen — Fixed track_fx in World 1 on fa-trackfx: an empty BiomeThemes.World2 folder (a leftover in the World 1 place file) now counts as missing for the draft-anchor skip, since it ships no theme (PERF-15); World 2 and any non-empty folder are still checked; offline suite 114 targets, red 0.
 
 ## What's next
 **Studio check of the merged full-audit branch (hub and plaza checks), then the full-audit PR.**

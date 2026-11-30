@@ -231,8 +231,19 @@ function Tests.track_fx()
 	-- draft_anchors, flag world1_draft_anchors_skipped_not_shipped); the rest of each row is still checked
 	-- (<key>_rows_in_caps_drafts_not_shipped). Wherever the folder is present (World 2, and the offline mock, which
 	-- mounts all of src/shared) the check is <key>_anchors_are_draft_props, as before; World 2 never skips.
+	-- In World 1 an empty BiomeThemes/World2 folder counts as missing: it holds no ModuleScript, so it ships no theme
+	-- or draft (PERF-15 ships none to World 1). The World 1 place file kept such a leftover Folder outside the Rojo
+	-- sourcemap, and the check failed every key on it. A World 1 folder that holds any module is still checked.
 	local drafts = Shared.BiomeThemes:FindFirstChild("World2")
-	local skipAnchors = require(Shared.WorldConfig).Id == 1 and drafts == nil
+	local function shipsModules(folder)
+		for _, child in folder:GetDescendants() do
+			if child:IsA("ModuleScript") then
+				return true
+			end
+		end
+		return false
+	end
+	local skipAnchors = require(Shared.WorldConfig).Id == 1 and (drafts == nil or not shipsModules(drafts))
 	if skipAnchors then
 		r.metrics.draft_anchors = "skipped: World 1 ships no BiomeThemes/World2 (PERF-15)"
 		flag("world1_draft_anchors_skipped_not_shipped", true)
