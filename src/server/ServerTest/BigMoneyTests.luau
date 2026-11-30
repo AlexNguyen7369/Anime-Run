@@ -466,22 +466,27 @@ function Tests.bigmoney_service()
 					)
 				end
 
-				-- Auto sell at the cap: the roll is sold for $0, no copy is added, the balance stays at the cap
+				-- Auto sell at the cap: the roll is sold, no copy is added, the balance stays at the cap, and the roll reports
+				-- what was paid (SoldFor $0, or the room left near the cap) with its own Sold flag; MoneyEarned counts only
+				-- what was paid (owner 2026-11-30, 4.41: the server decides every number).
 				local roller = folderPlayer(cleanup, "CapAutoSell")
 				Gacha.Setup(roller)
 				local rollCash = Money.Setup(roller)
 				roller:SetAttribute("DataLoaded", true)
 				roller:SetAttribute("AutoSell", true)
 				roller:SetAttribute("AutoSellChance", Bag.MAX_SELL_CHANCE)
-				rollCash.Value = 1e30
-				local soldId = nil
-				for _ = 1, 50 do
-					local id, _, _, _, soldFor = Gacha.Roll(roller)
-					if id and soldFor and soldFor > 0 then
-						soldId = id
-						break
+				local function soldRoll()
+					for _ = 1, 50 do
+						local id, _, _, _, soldFor, _, sold = Gacha.Roll(roller)
+						if id and sold == true then
+							return id, soldFor
+						end
 					end
+					return nil, nil
 				end
+				rollCash.Value = 1e30
+				roller:SetAttribute("MoneyEarned", 5)
+				local soldId, soldFor = soldRoll()
 				flag(
 					"cap_auto_sell_for_zero_balance_cap",
 					soldId ~= nil
@@ -489,6 +494,41 @@ function Tests.bigmoney_service()
 						and BigMoney.toString(Money.Balance(roller)) == cap
 						and rollCash.Value == 1e30,
 					("sold=%s money=%s"):format(tostring(soldId), BigMoney.toString(Money.Balance(roller)))
+				)
+				flag("cap_auto_sell_reports_sold_for_zero", soldId ~= nil and soldFor == 0, tostring(soldFor), 0)
+				flag(
+					"cap_auto_sell_money_earned_unchanged",
+					roller:GetAttribute("MoneyEarned") == 5,
+					roller:GetAttribute("MoneyEarned"),
+					5
+				)
+				-- one dollar of room: the sale reports $1 (every sell price is at least $2)
+				rollCash.Value = 0
+				Money.Balance(roller)
+				rollCash.Value = 1e30
+				Money.Adjust(roller, -1)
+				local nearId, nearFor = soldRoll()
+				flag(
+					"cap_auto_sell_near_cap_reports_room_left",
+					nearId ~= nil and nearFor == 1 and BigMoney.toString(Money.Balance(roller)) == cap,
+					tostring(nearFor),
+					1
+				)
+				flag(
+					"cap_auto_sell_near_cap_money_earned_room_left",
+					roller:GetAttribute("MoneyEarned") == 6,
+					roller:GetAttribute("MoneyEarned"),
+					6
+				)
+				-- below the cap the roll reports its full price, as before
+				rollCash.Value = 1000
+				local fullId, fullFor = soldRoll()
+				local fullSpec = fullId and Catalog.Get(fullId)
+				flag(
+					"auto_sell_below_cap_reports_price",
+					fullSpec ~= nil and fullFor == Bag.SELL_PRICE[fullSpec.Rarity],
+					tostring(fullFor),
+					fullSpec and Bag.SELL_PRICE[fullSpec.Rarity] or -1
 				)
 			end
 
