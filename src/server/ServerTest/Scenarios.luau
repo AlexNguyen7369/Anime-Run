@@ -3050,6 +3050,15 @@ function Scenarios.economy()
 	check(checks, "npc_all_below_cap", npcWorst, CRUISE_CAP, npcOk)
 	return result("economy", checks, {})
 end
+-- Performance audit 2026-11-29 (PerfAuditTests; docs/audit/2026-11-29/performance.md PERF-02, 03, 10, 11, 14)
+do
+	local perf = require(script.Parent.PerfAuditTests)
+	Scenarios.perf_route_payload = perf.perf_route_payload
+	Scenarios.perf_runner_particles = perf.perf_runner_particles
+	Scenarios.perf_duel_idle_alloc = perf.perf_duel_idle_alloc
+	Scenarios.perf_build_stall = perf.perf_build_stall
+	Scenarios.perf_terrain_budget = perf.perf_terrain_budget
+end
 
 -- Discovering a character = owning it (no duplicate counts): an owned character is a StringValue <id> (Value = id) in GachaData.
 local function owns(player, id)

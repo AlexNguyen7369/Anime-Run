@@ -17,6 +17,9 @@ local serde = require("@lune/serde")
 local R = require("@lune/roblox")
 local ROOT = process.env.ROOT or process.cwd
 local failed = false -- any printed FAIL line makes the process exit 1 at the end
+-- PERF groups (docs/audit/2026-11-29/performance.md): the modules' task.wait calls, and the longest os.clock stretch
+-- between two of them since `at` was last reset
+local PERF_YIELDS = { n = 0, at = os.clock(), worst = 0 }
 local rawPrint = print
 print = function(...)
 	failed = failed or string.find(tostring((...)), "FAIL", 1, true) ~= nil
@@ -248,7 +251,12 @@ local function req(node)
 		BrickColor = R.BrickColor,
 		Font = R.Font,
 		task = {
-			wait = function() end,
+			wait = function()
+				local now = os.clock()
+				PERF_YIELDS.n += 1
+				PERF_YIELDS.worst = math.max(PERF_YIELDS.worst, now - PERF_YIELDS.at)
+				PERF_YIELDS.at = now
+			end,
 			spawn = function(f, ...)
 				f(...)
 			end,
@@ -547,6 +555,9 @@ if not process.env.NOMESH then
 		Clone = function(_, _, size)
 			local p = R.Instance.new("Part")
 			p.Size = size
+			-- Server/BiomeAssets.Clone's template has CanTouch off; the PERF FLAG group reads this mark (Lune hands out a
+			-- new userdata per Instance access, so a table keyed by part would not find it again)
+			p:SetAttribute("PerfMeshStandIn", true)
 			return p
 		end,
 	}
@@ -1122,6 +1133,222 @@ do
 	table.insert(clear, { Min = centre - half, Max = centre + half })
 end
 TS.Prepare(entries, clear, { spawnArea })
+-- PERF (docs/audit/2026-11-29/performance.md, written red first): budgets on the built world. Each group prints
+-- "PERF FAIL <check> value=<v> limit=<l>" per problem and "PERF <GROUP> CHECKS pass=<n> fail=<n>". A threshold with a
+-- doc citation is the doc's; one marked "proposed" is the audit's, awaiting the owner. perfStructure runs after the snap
+-- (MODEL, FLAG, LIGHT, TERRAIN, EDGE LAYERS, TOTAL); perfLateBuild re-runs what Main.server does per late track (Prune x2
+-- and the targeted SnapToTerrain) for Tracks 6-10 and counts the yields, so it runs last. PERFONLY=1: snap Tracks 1-5,
+-- then the late build of 6-10 (their snap, as the game orders it), the structure groups, and exit; about 2 minutes in
+-- World 1.
+local function perfGroup(name)
+	local g = { pass = 0, fail = 0 }
+	function g.check(label, ok, value, limit)
+		if ok then
+			g.pass += 1
+		else
+			g.fail += 1
+			print(string.format("PERF FAIL %s value=%s limit=%s", label, tostring(value), tostring(limit)))
+		end
+	end
+	function g.done()
+		print(string.format("PERF %s CHECKS pass=%d fail=%d", name, g.pass, g.fail))
+	end
+	return g
+end
+local function perfStructure()
+	-- MODEL (PERF-04): a Model holding exactly one BasePart, with no Hero and no BasePivot attribute, is one more
+	-- always-replicated instance per prop (StreamingEnabled sends default Models at join); proposed: 0 per track, the
+	-- attributes can sit on the part
+	do
+		local g = perfGroup("MODEL")
+		for _, e in entries do
+			local wrappers = 0
+			for _, d in e.Model:GetDescendants() do
+				if d:IsA("Model") and not d:GetAttribute("Hero") and not d:GetAttribute("BasePivot") then
+					local n = 0
+					for _, c in d:GetDescendants() do
+						n += c:IsA("BasePart") and 1 or 0
+					end
+					wrappers += n == 1 and 1 or 0
+				end
+			end
+			g.check(string.format("one_part_wrappers_track_%d", e.Number), wrappers == 0, wrappers, 0)
+		end
+		g.done()
+	end
+	-- Road samples every 400 studs of each centre line, and what stands within a streaming radius of each
+	local samples = {}
+	for _, e in entries do
+		local acc, last = 0, nil
+		for i, lp in e.Layout.Waypoints do
+			local w = e.Origin:PointToWorldSpace(lp)
+			acc += last and (w - last).Magnitude or 0
+			last = w
+			if i == 1 or acc >= 400 then
+				acc = 0
+				table.insert(samples, { w.X, w.Z, e.Number })
+			end
+		end
+	end
+	local casters, lights = {}, {}
+	local touchBad, flatShadow, baseParts = {}, {}, 0
+	for _, e in entries do
+		touchBad[e.Number], flatShadow[e.Number] = 0, 0
+		local supports = e.Model:FindFirstChild("Supports")
+		for _, d in e.Model:GetDescendants() do
+			if d:IsA("BasePart") then
+				baseParts += 1
+				local pos = d.CFrame.Position
+				if d.CastShadow then
+					table.insert(casters, { pos.X, pos.Z })
+				end
+				-- the WinPad (tag WinPad, by name here: Lune's Instances do not compare as table keys)
+				if d.CanTouch and not d:GetAttribute("PerfMeshStandIn") and d.Name ~= "WinPad" then
+					touchBad[e.Number] += 1
+				end
+				local i = string.match(d.Name, "^Road(%d+)$")
+				if i and d.CastShadow and not (supports and supports:FindFirstChild("Support" .. i)) then
+					flatShadow[e.Number] += 1
+				end
+			elseif d:IsA("Light") then
+				local ok, pos = pcall(function()
+					return d.Parent:IsA("Attachment") and d.Parent.WorldPosition or d.Parent.CFrame.Position
+				end)
+				if ok then
+					table.insert(lights, { pos.X, pos.Z })
+				end
+			end
+		end
+	end
+	local function worstWithin(points, radius)
+		local r2, worst, at = radius * radius, 0, nil
+		for _, s in samples do
+			local n = 0
+			for _, q in points do
+				local dx, dz = q[1] - s[1], q[2] - s[2]
+				n += (dx * dx + dz * dz <= r2) and 1 or 0
+			end
+			if n > worst then
+				worst, at = n, s[3]
+			end
+		end
+		return worst, at
+	end
+	-- FLAG (PERF-05): only WinPads have a Touched listener under a track (MoneyService); BIOME_ENVIRONMENT_SPEC.md:373
+	-- has CanTouch off on meshes, proposed: off on every other track part too. A flat road slab (no Support<i>) stands
+	-- 1 stud out of the terrain: proposed no shadow. Proposed: at most 3,500 shadow casters within the 1,024-stud
+	-- streaming target (BIOME_ENVIRONMENT_SPEC.md:703) of any road sample (the audit's worst less the flat slabs' share).
+	do
+		local g = perfGroup("FLAG")
+		for _, e in entries do
+			local n = e.Number
+			g.check(string.format("touch_only_on_pads_track_%d", n), touchBad[n] == 0, touchBad[n], 0)
+			g.check(string.format("flat_road_no_shadow_track_%d", n), flatShadow[n] == 0, flatShadow[n], 0)
+		end
+		local worst, at = worstWithin(casters, 1024)
+		g.check("shadow_casters_in_radius", worst <= 3500, string.format("%d (track %s)", worst, tostring(at)), 3500)
+		g.done()
+	end
+	-- LIGHT (PERF-06), proposed: at most 24 lights within 256 studs of any road sample (one ceiling row over the
+	-- 512-stud StreamingMinRadius diameter is 512 / 24 = 21 strips, plus 3 scene lights) and 128 within 1,024 (one row
+	-- over 2,048 studs is 85, plus landmark lamps)
+	do
+		local g = perfGroup("LIGHT")
+		local near, nearAt = worstWithin(lights, 256)
+		local far, farAt = worstWithin(lights, 1024)
+		g.check("lights_near", near <= 24, string.format("%d (track %s)", near, tostring(nearAt)), 24)
+		g.check("lights_in_radius", far <= 128, string.format("%d (track %s)", far, tostring(farAt)), 128)
+		g.done()
+	end
+	-- TERRAIN (PERF-03): TerrainBuilder.Build writes every 256-stud chunk (BIOME_ENVIRONMENT_SPEC.md:141) of the box.
+	-- Proposed: no chunk whose centre is farther than SKIRT + 40 + POLY_STEP + 181 (skirt, road half-width and clearance,
+	-- polyline step, chunk half-diagonal) from every ZonePolyline point; terrain reaches SKIRT past the outermost road
+	-- (TerrainShape.SKIRT), so such a chunk holds only floor nobody sees
+	do
+		local g = perfGroup("TERRAIN")
+		local pts = {}
+		for _, e in entries do
+			for x, z in string.gmatch(TS.ZonePolyline(e.Number) or "", "([^,;]+),([^;]+)") do
+				table.insert(pts, { tonumber(x), tonumber(z) })
+			end
+		end
+		local box, size = TS.Box(), 256
+		local reach = TS.SKIRT + 40 + TS.POLY_STEP + 181
+		local chunks, far = 0, 0
+		for cx = math.floor(box.Min.X / size) * size, box.Max.X, size do
+			for cz = math.floor(box.Min.Y / size) * size, box.Max.Y, size do
+				chunks += 1
+				local mx, mz = cx + size / 2, cz + size / 2
+				local best = math.huge
+				for _, p in pts do
+					local dx, dz = p[1] - mx, p[2] - mz
+					best = math.min(best, dx * dx + dz * dz)
+				end
+				far += math.sqrt(best) > reach and 1 or 0
+			end
+		end
+		print(string.format("PERF TERRAIN chunks %d, beyond the skirt of every road %d", chunks, far))
+		g.check("terrain_chunks_beyond_skirt", far == 0, far, 0)
+		g.done()
+	end
+	-- EDGE LAYERS (PERF-07): World 2's band is EdgeHaze.Layers() nested full-height layers; REDUCED EFFECTS (design doc
+	-- 4.10 "Heavy layers follow the REDUCED EFFECTS setting", BIOME_ENVIRONMENT_SPEC.md:715) must thin it. Proposed: at
+	-- most 3 layers when reduced (a solid base, one soft step and the top fade), Layers(true)
+	do
+		local g = perfGroup("EDGE LAYERS")
+		local EH = req(Shared.EdgeHaze)
+		local full, reduced = #EH.Layers(), #EH.Layers(true)
+		print(string.format("PERF EDGE LAYERS full %d reduced %d", full, reduced))
+		g.check("edge_layers_reduced", reduced <= 3, reduced, 3)
+		g.done()
+	end
+	-- TOTAL: Workspace BaseParts at most 60k counting road, dressing and meshes (BIOME_ENVIRONMENT_SPEC.md:709, proposed
+	-- there); the track models only, so the plaza's share is outside this count
+	do
+		local g = perfGroup("TOTAL")
+		print(string.format("PERF TOTAL track BaseParts %d", baseParts))
+		g.check("track_baseparts_total", baseParts <= 60000, baseParts, 60000)
+		g.done()
+	end
+end
+-- LATEBUILD (PERF-02): Main.server's late-track step (Prune against the built tracks and the plaza, Prune of earlier
+-- props against the new road, SnapToTerrain of the new track) for Tracks 6-10, with the task.wait calls counted.
+-- Proposed: at least floor(props / BiomeDressing.YIELD_EVERY) yields per track, the build's own rule (YIELD_EVERY 200
+-- props between yields); today the three calls never yield. The longest no-yield stretch is printed (Lune time: shape
+-- only, the engine is faster).
+local function perfLateBuild()
+	local g = perfGroup("LATEBUILD")
+	for i, m in models do
+		if i >= 6 then
+			local others = table.clone(models)
+			table.remove(others, i)
+			local props = #m.Environment:GetChildren()
+			PERF_YIELDS.n, PERF_YIELDS.worst, PERF_YIELDS.at = 0, 0, os.clock()
+			BD.Prune(models, { spawnArea }, { m })
+			BD.Prune({ m }, nil, others)
+			BD.SnapToTerrain(models, { m })
+			PERF_YIELDS.worst = math.max(PERF_YIELDS.worst, os.clock() - PERF_YIELDS.at)
+			local want = props // BD.YIELD_EVERY
+			print(
+				string.format(
+					"PERF LATEBUILD track %d props %d yields %d longest no-yield %.2fs (Lune)",
+					i,
+					props,
+					PERF_YIELDS.n,
+					PERF_YIELDS.worst
+				)
+			)
+			g.check(string.format("late_build_yields_track_%d", i), PERF_YIELDS.n >= want, PERF_YIELDS.n, want)
+		end
+	end
+	g.done()
+end
+if process.env.PERFONLY then
+	BD.SnapToTerrain(models, table.move(models, 1, math.min(5, #models), 1, {}))
+	perfLateBuild()
+	perfStructure()
+	process.exit(failed and 1 or 0)
+end
 -- EDGE (BIOME_ENVIRONMENT_SPEC 5.4, WORLD2_SPEC "Band-edge haze", owner 2026-11-27 "1a"): Shared/EdgeHaze's curtains
 -- from the published polylines (TerrainShape.ZonePolyline, as BiomeZone_<n>): off in World 1; in World 2 each curtain end
 -- stands near its midline (as far from another track's centre line as from its own, within MID_TOL) on its own ground,
@@ -1889,6 +2116,7 @@ end
 local t0 = os.clock()
 local moved, dropped = BD.SnapToTerrain(models)
 print(string.format("snap %.1fs moved %d dropped %d", os.clock() - t0, moved, dropped))
+perfStructure() -- PERF groups (above), on the snapped world
 if process.env.WORLD == "2" then
 	-- After SnapToTerrain, the props as the game ships them: (c) every kept draft placement stands where its raw draft
 	-- row says (placedOk), and the pins (tools/lune/w2_road_warn_pins.json): Hits, one key per box road hit the
@@ -2958,4 +3186,5 @@ do
 		end
 	end
 end
+perfLateBuild() -- PERF LATEBUILD last: it prunes and snaps Tracks 6-10 again
 process.exit(failed and 1 or 0)
