@@ -4958,15 +4958,26 @@ function Tests.make(deps)
 					)
 					return a, b, characterA
 				end
-				local function joinedOut(name, a, b, character)
+				local function joinedOut(name, a, b, character, beforeRelease)
 					eq(name .. "_join_ok", S.Join(a), true)
 					eq(name .. "_in_event", S.IsIn(a), true)
 					eq(name .. "_gate_set", a:GetAttribute("BossEvent"), true)
 					eq(name .. "_duel_state_ended", Duel.StateOf(a), "None")
 					eq(name .. "_opponent_state_ended", Duel.StateOf(b), "None")
-					eq(name .. "_joiner_result", (told(a, "Result") or {}).Result, "Lose")
-					eq(name .. "_opponent_result", (told(b, "Result") or {}).Result, "Win")
-					eq(name .. "_opponent_win_counted", b:GetAttribute("DuelWins"), 1)
+					if beforeRelease then
+						-- DD 4.49 (S-09): "A forfeit before the release (leaving, Stop or Auto off before or during
+						-- the countdown) ends the duel with no win for anyone". DUEL_SPEC: "Nobody gets a `Result` or
+						-- `DuelWins`; the players still there get `Cancelled` with `Left`".
+						flag(name .. "_joiner_no_result", told(a, "Result") == nil)
+						flag(name .. "_joiner_not_cancelled", told(a, "Cancelled") == nil)
+						flag(name .. "_opponent_no_result", told(b, "Result") == nil)
+						eq(name .. "_opponent_cancelled_left", (told(b, "Cancelled") or {}).Reason, "Left")
+						eq(name .. "_opponent_no_win", b:GetAttribute("DuelWins") or 0, 0)
+					else
+						eq(name .. "_joiner_result", (told(a, "Result") or {}).Result, "Lose")
+						eq(name .. "_opponent_result", (told(b, "Result") or {}).Result, "Win")
+						eq(name .. "_opponent_win_counted", b:GetAttribute("DuelWins"), 1)
+					end
 					flag(
 						name .. "_duel_run_gone",
 						waitFor(1, function()
@@ -4992,7 +5003,7 @@ function Tests.make(deps)
 				eq("refused_join_no_event", S.Join(a), false)
 				eq("refused_join_keeps_duel", Duel.StateOf(a), "Countdown")
 				S.Start("Test")
-				joinedOut("countdown", a, b, character)
+				joinedOut("countdown", a, b, character, true) -- joined during the countdown: before the release
 
 				a, b, character = pair("racing")
 				duelNow += DuelConfig.COUNTDOWN
