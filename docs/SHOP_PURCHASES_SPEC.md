@@ -8,7 +8,7 @@ Cited by: `src/server/ServerTest/ShopPurchaseTests.luau:2` (sections 1-4), `src/
 
 `docs/MONETIZATION_SPEC.md` is the parent spec for passes, ownership, odds and restricted players. It says it
 "Replaces `GAMEPASS_SHOP_SPEC` and `SHOP_PURCHASES_SPEC`, which code cited but which were never in this repo". DD 7
-"Missing specs" (lines 1004-1009, owner 2026-11-30) now asks for this file, written from the code, with the
+"Missing specs" (lines 1065-1070, owner 2026-11-30) now asks for this file, written from the code, with the
 citations kept. This spec covers only developer products, receipts and codes; for anything MONETIZATION_SPEC covers,
 MONETIZATION_SPEC wins. Shop layout: `docs/GAMEPASS_SHOP_SPEC.md`. Gifts: `docs/GIFT_SPEC.md`. Saved fields:
 `docs/SAVE_SPEC.md`.
@@ -123,7 +123,7 @@ Order of checks and the exact replies:
 
 - Saved keys `Receipts` (array of purchase id strings) and `Codes` (sorted array of upper-case codes)
   (`src/server/ShopService.luau:123-131`; written by `src/server/PlayerData.luau:583-584`). Both are in the DD 7 save
-  list (line 993). Versions and migration: `docs/SAVE_SPEC.md` (section 2a).
+  list (line 1053). Versions and migration: `docs/SAVE_SPEC.md` (section 2a).
 - `Apply` (`src/server/ShopService.luau:100-121`): a missing or wrong-typed field loads as empty; non-string and empty
   entries are skipped; receipts beyond 100 keep the newest; codes are upper-cased.
 - A rebirth keeps both (test `shop_rebirth_keeps_receipts_codes`).

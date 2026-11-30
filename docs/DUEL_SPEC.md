@@ -32,7 +32,7 @@ Other DD lines that touch duels:
 - DD 4.33, line 417: "panels close on outside click (Duel excluded)".
 - DD 7, line 1053: `DuelWins` is a saved field.
 - DD 7, line 1086: "the idle duel tick allocates at most 16 KB per 10,000 ticks".
-- Change log 2026-10-30 (line 1161): "instant start is solo only, duels keep the countdown hold."
+- Change log 2026-10-30 (line 1236): "instant start is solo only, duels keep the countdown hold."
 
 IVS name carried over: the save key and attribute names are unchanged (`DuelWins`, `AutoRacing`); a "runner" is the
 character model that IVS called the car.

@@ -30,8 +30,8 @@ This spec covers only what the dressing builder and its two client helpers do. "
   once per 200 props and no stretch over 0.1 s without a yield, an approved performance budget (owner 2026-11-30,
   approved as recommended)".
 - DD 7 "Performance budgets" (lines 1071-1087, owner 2026-11-30, approved as recommended), the lines that touch
-  dressing: line 1018 "No one-part Model wrappers around props."; line 1019 "`CanTouch` only on WinPads; flat road
-  slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs."; line 1020 "Lights: at most 24 within 256
+  dressing: line 1079 "No one-part Model wrappers around props."; line 1080 "`CanTouch` only on WinPads; flat road
+  slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs."; line 1081 "Lights: at most 24 within 256
   studs and at most 128 within 1,024 studs."
 - DD 5 (line 991-994): no ripped model or texture; free Creator Store assets only with the IP check, scripts stripped,
   id and creator in the biome asset ledger.

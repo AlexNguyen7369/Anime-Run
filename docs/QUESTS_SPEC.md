@@ -21,7 +21,7 @@ Design doc rules:
   line 574): "the right column holds Quests and Shop".
 - DD 7, lines 1051-1052: the saved quest keys are `QuestDailyKey`, `QuestWeeklyKey`, `QuestDaily`, `QuestWeekly`,
   `QuestDailyClaimed`, `QuestWeeklyClaimed`.
-- Change log 2026-11-20 (line 1240): "Quest names "Finish 3 races" / "Finish 20 races" -> "Win 3 races" / "Win 20
+- Change log 2026-11-20 (line 1315): "Quest names "Finish 3 races" / "Finish 20 races" -> "Win 3 races" / "Win 20
   races": the count was always track wins."
 
 ## Quests

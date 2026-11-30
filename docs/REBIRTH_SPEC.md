@@ -133,7 +133,7 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
   `Phase2Tests.luau:848` calls it a placeholder. DD 4.14 (line 209) says "+1 stat point" with no marker, so it is fixed.
   The value matches; only the marker differs. No ruling id.
 - The luck totals table is on the DD list "Not changed, waiting on the owner" ("rebirth luck table", change log line
-  1244), while DD 4.14 (line 219) says "the luck totals table is unchanged". The code keeps the rev. 4 table. No
+  1319), while DD 4.14 (line 219) says "the luck totals table is unchanged". The code keeps the rev. 4 table. No
   ruling id.
 - No DD rule for refusing a rebirth while Auto race is on ("Stop Auto before rebirthing",
   `src/server/RebirthService.luau:67-69`), or for refusing it when the save failed to load (`:64-66`; other services

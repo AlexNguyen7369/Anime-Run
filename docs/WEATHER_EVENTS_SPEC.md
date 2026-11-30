@@ -20,8 +20,8 @@ Design doc rules:
   to `MAX_CRUISE` or above (4.13): after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1` (799
   studs/s, **proposed**), so a team at 800 can still win Track 10 during a Night Race."
 - DD 4.13, line 179: `MAX_CRUISE` is 800 studs/s (fixed; `src/shared/RaceConfig.luau:10`).
-- Change log: 2026-10-28 (line 1158) "weather events carry over with 3 event-only characters (Giyo, Toje, Rojer)";
-  2026-11-03 (line 1179) "event-only characters not rollable, stay in the Index".
+- Change log: 2026-10-28 (line 1233) "weather events carry over with 3 event-only characters (Giyo, Toje, Rojer)";
+  2026-11-03 (line 1254) "event-only characters not rollable, stay in the Index".
 
 ## Schedule
 

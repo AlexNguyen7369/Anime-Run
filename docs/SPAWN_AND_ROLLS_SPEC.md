@@ -51,7 +51,7 @@ run pays, turbo luck and the enlarged roll view. Section numbers match the citat
 |---|---|---|
 | Auto toggle requests from one player | 1 per 1 s (`TOGGLE_COOLDOWN`; DD 4.40 "No spin during the 1 s press lock") | `src/server/RunnerService.luau:31`, `:578-589` |
 | StartPad after any start or stop | 2 s (`START_COOLDOWN`, **proposed**) | `src/shared/SpawnArea.luau:50`; `src/server/RunnerService.luau:540` |
-| Auto restart after an exhausted run | 3 s (`RESTART_DELAY`, **proposed**, DD 4.3 line 91 and change log line 1230) | `src/server/RunnerService.luau:32`, `:451-460` |
+| Auto restart after an exhausted run | 3 s (`RESTART_DELAY`, **proposed**, DD 4.3 line 91 and change log line 1305) | `src/server/RunnerService.luau:32`, `:451-460` |
 
 - No start while dead, before the save has loaded, while `Travelling` (World travel), or (pad and remote) during a boss
   event (`:435-436`, `:528-536`, `:578-581`).
