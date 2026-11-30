@@ -72,6 +72,35 @@ function Tests.passes()
 	flag("passes_dojo_master_gone", byId.dojo_master == nil) -- Dojos removed, design doc 4.43 (owner 2026-11-11)
 	flag("passes_workshop_tiers_gone", not (byId.workshop_gold or byId.workshop_diamond or byId.workshop_void))
 	flag("passes_exclusive_999", byId.exclusive_runner and byId.exclusive_runner.RobuxPrice == 999)
+	-- audit 2026-11-29 T-04: every pass's price as docs/MONETIZATION_SPEC.md:13-22 lists it (R$ column; placeholders
+	-- except Saitamo 999, owner), and no pass the doc does not list
+	local PASS_ROBUX = {
+		vip = 499,
+		auto_roll_2x = 199,
+		extra_roll_1 = 299,
+		extra_roll_2 = 599,
+		money_2x = 249,
+		luck_1 = 149,
+		luck_2 = 299,
+		deep_stamina = 199,
+		inventory = 199,
+		exclusive_runner = 999,
+	}
+	local listed = 0
+	for id, robux in PASS_ROBUX do
+		listed += 1
+		flag(
+			"pass_price_literal_" .. id,
+			byId[id] ~= nil and byId[id].RobuxPrice == robux,
+			byId[id] and byId[id].RobuxPrice,
+			robux
+		)
+	end
+	local configured = 0
+	for _ in byId do
+		configured += 1
+	end
+	flag("pass_count_literal", configured == listed, configured, listed)
 
 	local cleanup = {}
 	local function player(name)

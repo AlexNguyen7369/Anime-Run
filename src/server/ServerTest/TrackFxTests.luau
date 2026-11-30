@@ -19,8 +19,7 @@ function Tests.track_fx()
 	flag("live_approved_2026_11_29", Config.LIVE == true)
 	flag("on_world2_live", Config.Enabled(2) == true)
 	flag("off_world1", Config.Enabled(1) == false)
-	local saved = Config.LIVE
-	Config.LIVE = false
+	local saved = H.patch(Config, "LIVE", false) -- audit 2026-11-29 T-18: put back by the harness even on an error
 	flag("off_world2_while_not_live", Config.Enabled(2) == false)
 	Config.LIVE = true
 	flag("world1_off_even_if_live", Config.Enabled(1) == false)

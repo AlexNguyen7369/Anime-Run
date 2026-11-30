@@ -14,6 +14,12 @@ return {
 	-- docs/OWNER_QUESTIONS.md "World 2 test coverage gaps".
 	World1Only = {
 		environment = "names World 1's ten biomes; World 2's are checked offline only (tools/lune/biome_harness.luau, WORLD=2), no Studio scenario yet",
+		-- audit 2026-11-29 T-11: World 2 has no tunnel, so this checked nothing there and reported a literal pass
+		tunnel_clear = "World 1's tunnel (spec 3.5); World 2's tracks have none",
+	},
+	-- audit 2026-11-29 T-11: World 2's own scenarios; in World 1 the harness reports them as SKIP, never a pass.
+	World2Only = {
+		world2_lighting = 'World 2\'s track lighting floors (WORLD2_SPEC "Track lighting"); World 1 has its own lighting',
 	},
 	-- Scenarios that need the offline lune mock (tools/lune/server_scenarios.luau seams: BindToClose callbacks, faked
 	-- task.wait / os.clock, Folder players with a UserId): in Studio, in any world and also when named in ServerTestOnly,
@@ -128,6 +134,7 @@ return {
 		"gift_stale_pending", -- saved-data audit 2026-11-29 D-05: a paid gift keeps its recipient
 		"save_close", -- saved-data audit 2026-11-29 D-01, D-11: OfflineOnly, a SKIP in Studio
 		"save_records", -- saved-data audit 2026-11-29 D-02..D-04, D-06..D-08: OfflineOnly, a SKIP in Studio
+		"remote_guards", -- audit 2026-11-29 T-01: remote handlers with a loading player and junk (calls offline only)
 	},
 	-- Not in the full suite (each takes minutes). Run on demand during play:
 	--   ReplicatedStorage:SetAttribute("ServerTestOnly", "speed_probe"); ReplicatedStorage:SetAttribute("ServerTestRun", true)

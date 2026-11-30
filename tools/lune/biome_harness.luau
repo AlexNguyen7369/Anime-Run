@@ -22,7 +22,10 @@ local failed = false -- any printed FAIL line makes the process exit 1 at the en
 local PERF_YIELDS = { n = 0, at = os.clock(), worst = 0 }
 local rawPrint = print
 print = function(...)
-	failed = failed or string.find(tostring((...)), "FAIL", 1, true) ~= nil
+	-- audit 2026-11-29 T-29: every argument, not only the first (a FAIL printed as a later argument was missed)
+	for i = 1, select("#", ...) do
+		failed = failed or string.find(tostring((select(i, ...))), "FAIL", 1, true) ~= nil
+	end
 	rawPrint(...)
 end
 

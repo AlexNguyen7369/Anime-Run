@@ -36,6 +36,15 @@ function Tests.gems()
 			"config_amounts_positive",
 			GemConfig.TrackWin(1) > 0 and GemConfig.FirstClear(1) > 0 and GemConfig.Daily > 0 and GemConfig.Weekly > 0
 		)
+		-- audit 2026-11-29 T-03: the amounts as the spec's literals, so the checks below (which read GemConfig) are pinned
+		-- to the doc: docs/SIDEKICK_SPEC.md:20 "Track n pays n Gems per win, plus 10 x n on first clear" and :21 "Each
+		-- daily task pays 5 Gems and each weekly task 25". Placeholders (design doc 4.35, GAME_DESIGN_REQUIREMENTS.md:418).
+		for n = 1, 10 do
+			flag("gem_track_win_literal_" .. n, GemConfig.TrackWin(n) == n, GemConfig.TrackWin(n), n)
+			flag("gem_first_clear_literal_" .. n, GemConfig.FirstClear(n) == 10 * n, GemConfig.FirstClear(n), 10 * n)
+		end
+		flag("gem_daily_literal", GemConfig.Daily == 5, GemConfig.Daily, 5)
+		flag("gem_weekly_literal", GemConfig.Weekly == 25, GemConfig.Weekly, 25)
 
 		-- Clone only PlayerData so SetStore never redirects the live player's autosaves.
 		local module = Server.PlayerData:Clone()

@@ -140,6 +140,10 @@ function Module.Build(h)
 		check(res, "cards_shown", shown(PANEL .. "/Cards"), true)
 		local action = h.find(ACTION)
 		check(res, "idle_action_text", action and action.Text, "Spawn boss 149 R$")
+		-- audit 2026-11-29 T-04: the price is the doc's literal (design doc 4.37: "pay 149 Robux"; BOSS_EVENT_SPEC.md:200), and
+		-- the config the button reads holds it too; the button is pressable for a player with a Sidekick
+		check(res, "idle_action_active", action ~= nil and action.Active, true)
+		check(res, "boss_spawn_robux_literal", Monetization.BossSpawn and Monetization.BossSpawn.Robux, 149)
 		local nextAt = ReplicatedStorage:GetAttribute("BossEventNextAt")
 		check(res, "next_at_published", type(nextAt), "number")
 		local nextLabel = h.find(NEXT_EVENT)
@@ -211,6 +215,10 @@ function Module.Build(h)
 			end, true),
 			true
 		)
+		-- audit 2026-11-29 T-04: the restricted error itself, not any text (a refusal "money" passed before). The copy is
+		-- not in a spec (BOSS_EVENT_SPEC.md:203 says only "see an error"): pinned to Client/BossEventUi RESTRICTED_TEXT.
+		local prompt = h.find(PROMPT)
+		check(res, "restricted_error_text", prompt and prompt.Text, "Paid spawns are not available on your account")
 	end
 
 	return { Scenarios = scenarios, After = after }

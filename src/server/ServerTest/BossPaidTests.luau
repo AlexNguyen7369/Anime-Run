@@ -61,6 +61,15 @@ function Tests.boss_paid()
 		for _, pack in Monetization.GemPacks do
 			eq("config_product_id_" .. pack.Id, pack.ProductId, REAL_PACK_IDS[pack.Id])
 		end
+		-- audit 2026-11-29 T-03 / T-04: the packs, in order, as the spec's table (docs/SIDEKICK_SPEC.md:24-29: Gems and
+		-- Robux; :31 "Prices ... stay placeholder") and the boss spawn's price (design doc 4.37 line 464, BOSS_EVENT_SPEC:200)
+		local GEM_PACKS = { { 1000, 199 }, { 2500, 449 }, { 10000, 1499 }, { 30000, 3999 } }
+		eq("config_gem_pack_count_literal", #Monetization.GemPacks, #GEM_PACKS)
+		for i, row in GEM_PACKS do
+			local pack = Monetization.GemPacks[i]
+			eq("config_gem_pack_" .. i .. "_gems_literal", pack and pack.Gems, row[1])
+			eq("config_gem_pack_" .. i .. "_robux_literal", pack and pack.RobuxPrice, row[2])
+		end
 		for _, product in Monetization.Products do
 			flag("config_not_in_products_" .. tostring(product.Id), product.Id ~= "boss_spawn")
 		end
@@ -192,6 +201,8 @@ function Tests.boss_paid()
 			eq("prompt_able", (Shop.PromptBoss(armed)), true)
 			eq("prompt_able_fires", #prompts, 1)
 			eq("prompt_able_product", prompts[1] and prompts[1][2], BOSS_PRODUCT)
+			-- audit 2026-11-29 T-04: the spied prompt call goes to the buyer, once
+			eq("prompt_able_player", prompts[1] and prompts[1][1], armed)
 			prompts = {}
 			local noSidekick, noSidekickMessage = Shop.PromptBoss(bare)
 			eq("prompt_no_sidekick_refused", noSidekick, false)
@@ -419,11 +430,13 @@ function Tests.boss_paid()
 				eq("pack_granted_" .. pack.Id, receipt(p, productId, id), GRANTED)
 				flag("pack_recorded_before_gems_" .. pack.Id, recorded == true)
 				eq("pack_exact_" .. pack.Id, gems(p), pack.Gems)
+				eq("pack_exact_literal_" .. i, gems(p), ({ 1000, 2500, 10000, 30000 })[i]) -- SIDEKICK_SPEC.md:24-29
 				eq("pack_retry_" .. pack.Id, receipt(p, productId, id), GRANTED)
 				eq("pack_retry_once_" .. pack.Id, gems(p), pack.Gems)
 				eq("pack_no_credit_" .. pack.Id, credit(p), 0)
 			end
 			eq("pack_one_add_each", adds, #Monetization.GemPacks)
+			eq("pack_one_add_each_literal", adds, 4) -- SIDEKICK_SPEC.md:24-29: four packs
 			money.AddGems = realAdd
 
 			local p = buyer()
@@ -467,6 +480,7 @@ function Tests.boss_paid()
 			-- A receipt already paid (policy changed, or bought elsewhere) is never lost.
 			eq("restricted_paid_receipt_honoured", receipt(p, PACK_PRODUCT_BASE + 1, purchase()), GRANTED)
 			eq("restricted_paid_receipt_gems", gems(p), 25 + Monetization.GemPacks[1].Gems)
+			eq("restricted_paid_receipt_gems_literal", gems(p), 25 + 1000) -- SIDEKICK_SPEC.md:26, the first pack
 			policyBroken = true
 			local q = buyer()
 			eq("policy_error_fails_closed", (Shop.PromptBoss(q)), false)

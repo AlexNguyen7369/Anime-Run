@@ -119,6 +119,47 @@ local PAYOUT = {
 	-- retired WorkshopConfig.Levels[2..10].Price = Cost(500, L - 1); PlayerData VERSION 19 refunds them (design doc 4.43)
 	WORKSHOP = { 500, 16000, 320000, 10000000, 210000000, 6700000000, 140000000000, 4300000000000, 89000000000000 },
 	MONEY_CAP = 1e30, -- PlayerData MAX_MONEY, MoneyService MAX_MONEY / MAX_AWARD (owner 2026-10-27; was 1e15)
+	-- audit 2026-11-29 T-03: World 2 pad Cash for Tracks 1..10, the table in docs/WORLD2_SPEC.md:221-226 (Track N =
+	-- 31,640,625,000 x 2^N, :218). WORLD2_STEP = 2 is a placeholder (:219): a retune changes this table and the doc.
+	W2_CASH = {
+		63281250000,
+		126562500000,
+		253125000000,
+		506250000000,
+		1012500000000,
+		2025000000000,
+		4050000000000,
+		8100000000000,
+		16200000000000,
+		32400000000000,
+	},
+	-- audit 2026-11-29 T-03: checkpoint bonus min(x3, 1 + 10% x k) for k = 0..22 tracks past the checkpoint,
+	-- docs/GAME_DESIGN_REQUIREMENTS.md:224-226 (+10% per track and cap x3 are placeholders, owner 2026-11-20)
+	BONUS = {
+		[0] = 1,
+		1.1,
+		1.2,
+		1.3,
+		1.4,
+		1.5,
+		1.6,
+		1.7,
+		1.8,
+		1.9,
+		2,
+		2.1,
+		2.2,
+		2.3,
+		2.4,
+		2.5,
+		2.6,
+		2.7,
+		2.8,
+		2.9,
+		3,
+		3,
+		3,
+	},
 }
 function PAYOUT.module()
 	local ok, m = pcall(require, Shared:FindFirstChild("PayoutCurve"))
@@ -157,7 +198,8 @@ local function frames(seconds, each)
 end
 
 local function result(name, checks, metrics)
-	local pass = true
+	-- audit 2026-11-29 T-09: zero checks is a fail (Harness adds the has_checks row), never a pass
+	local pass = #checks > 0
 	for _, c in checks do
 		pass = pass and c.pass
 	end
@@ -533,6 +575,10 @@ local function checkCheckpoint(checks, spec, layout, expect)
 		wantCash = world2 and step and PAYOUT.CASH[10] * step ^ spec.Number or PAYOUT.cash(spec.Number)
 	end
 	check(checks, "cash_equal_payout_curve", cash or -1, wantCash, cash ~= nil and wantCash >= 1 and cash == wantCash)
+	-- audit 2026-11-29 T-03: the doc's literal, not a value read from PayoutCurve (World 2: WORLD2_SPEC.md:221-226)
+	local literalCash = type(spec.Number) == "number"
+		and (world2 and PAYOUT.W2_CASH[spec.Number] or PAYOUT.CASH[spec.Number])
+	check(checks, "cash_literal_from_doc", cash or -1, literalCash or -1, literalCash ~= nil and cash == literalCash)
 	local curveCash = nil
 	if world2 then
 		curveCash = PayoutCurve and type(PayoutCurve.TrackCash) == "function" and PayoutCurve.TrackCash(spec.Number, 2)
@@ -673,6 +719,32 @@ function Scenarios.track(trackName)
 
 	local layout = TrackBuilder.Layout(spec)
 	local checks = {}
+	-- audit 2026-11-29 T-14: a check below is skipped when its brief field is missing, so the fields every brief must
+	-- state are required here (a deleted limit is a fail, not a lost check), and a stated Biome is compared
+	do
+		local missing = {}
+		for _, field in
+			{
+				"Number",
+				"Closed",
+				"MinWidth",
+				"MinRadius",
+				"TargetLength",
+				"StraightEndsMin",
+				"Checkpoint",
+				"NoOverlap",
+				"RunnerRuns",
+			}
+		do
+			if expect[field] == nil then
+				table.insert(missing, field)
+			end
+		end
+		check(checks, "brief_fields_present", #missing, 0, #missing == 0)
+		if expect.Biome ~= nil then
+			check(checks, "biome", spec.Biome == expect.Biome and 1 or 0, 1, spec.Biome == expect.Biome)
+		end
+	end
 	if expect.Closed ~= nil then
 		check(checks, "closed", layout.Closed and 1 or 0, expect.Closed and 1 or 0, layout.Closed == expect.Closed)
 	end
@@ -751,6 +823,8 @@ function Scenarios.track(trackName)
 	end
 
 	-- car lap bots retired with the car (docs/WORLD_REDESIGN_SPEC.md section 2): no bot lap here any more
+	-- audit 2026-11-29 T-14: an emptied brief or a skipped chain block shows as too few checks
+	check(checks, "min_check_count", #checks, 12, #checks >= 12)
 	return result(label, checks, metrics)
 end
 
@@ -1017,6 +1091,9 @@ function Scenarios.money()
 		local t0 = 1000
 		local p1 = Money.Collect(player, pad1, t0)
 		check(checks, "collect_pays_pad_cash", p1 or -1, want1, want1 >= 1 and p1 == want1)
+		-- audit 2026-11-29 T-03: Track 1 and 2 pad Cash as the doc's literals (World 1 PAYOUT.CASH, World 2 W2_CASH)
+		local literal = require(ReplicatedStorage.Shared.WorldConfig).Id == 2 and PAYOUT.W2_CASH or PAYOUT.CASH
+		check(checks, "collect_track1_literal", p1 or -1, literal[spec1.Number] or -1, p1 == literal[spec1.Number])
 		check(checks, "collect_adds_to_balance", balanceOf(player), 25 + want1, balanceOf(player) == 25 + want1)
 		local p1b = Money.Collect(player, pad1, t0 + cooldown * 0.5)
 		check(checks, "collect_cooldown_blocks", p1b or -1, 0, p1b == 0)
@@ -1026,6 +1103,7 @@ function Scenarios.money()
 
 		-- cooldown is per pad: another pad pays immediately
 		local p2 = Money.Collect(player, pad2, t0 + cooldown + 0.02)
+		check(checks, "collect_track2_literal", p2 or -1, literal[spec2.Number] or -1, p2 == literal[spec2.Number])
 		-- owner 2026-10-27: Track 2 pays x10 Track 1 (PayoutCurve.GROWTH[1]). World 2 (design doc 4.47, WORLD2_SPEC
 		-- "Rewards"): Track N pays World 1's Track 10 x WORLD2_STEP^N, so Track 2 pays WORLD2_STEP times Track 1.
 		-- The World 2 step is a placeholder (docs/OWNER_QUESTIONS.md "world2-awakening-rewards" item 1), so it is read
@@ -4758,6 +4836,12 @@ function Scenarios.data()
 	local ok, res = pcall(dataOnRealKeys)
 	if PlayerData then
 		PlayerData.TestSave = testSave
+		-- audit 2026-11-29 T-08: dataOnRealKeys leaves the store on its last fake; put the session back on its isolated
+		-- copy (SetStore(nil) returns to the copy, never the DataStore). Only when isolated: without isolation nil would
+		-- mean the live DataStore, so the store is then left as the test set it.
+		if PlayerData.Isolated == true and type(PlayerData.SetStore) == "function" then
+			PlayerData.SetStore(nil)
+		end
 	end
 	if not ok then
 		error(res, 0)
@@ -5637,6 +5721,67 @@ function Scenarios.gacha()
 			check(checks, "luck10_catch_all_never", common, 0, ok and common == 0 and (counts.leaf_medic or 0) > 0)
 		end
 	end
+	-- audit 2026-11-29 T-05: the sampled odds above can not fail for the rarest characters (mean 2, tolerance ~8.7). Here
+	-- the picker is driven by a scripted rng, with no sampling: GachaConfig.Roll checks rarest first, each with
+	-- min(1, luck / Chance) (docs/CHARACTER_GACHA_SPEC.md:34), Chance being the literal 1-in-N of the spec's tables
+	-- (CatalogTests.CAST / World2CastTests.SPEC, themselves the doc's numbers). A draw just under 1/N must give that
+	-- character, a draw just over must not; every earlier (rarer) check is fed a sure miss.
+	for _, world in { 1, 2 } do
+		local ordered = {}
+		for _, c in casts[world] do
+			if not c.Event and c.Chance ~= 1 then
+				table.insert(ordered, c)
+			end
+		end
+		table.sort(ordered, function(a, b)
+			return a.Chance > b.Chance
+		end)
+		local wrong = {}
+		for k, c in ordered do
+			for _, case in { { 1 - 1e-6, true }, { 1 + 1e-6, false } } do
+				local draws = 0
+				local rng = {}
+				function rng.NextNumber()
+					draws += 1
+					return draws == k and case[1] / c.Chance or 1 - 1e-12
+				end
+				local rolled, id = pcall(GachaConfig.Roll, rng, 1, world)
+				if not rolled or (id == c.Id) ~= case[2] or (case[2] and draws ~= k) then
+					table.insert(
+						wrong,
+						("%s %s: got %s after %d draws"):format(
+							c.Id,
+							case[2] and "under" or "over",
+							tostring(id),
+							draws
+						)
+					)
+				end
+			end
+		end
+		check(
+			checks,
+			"roll_threshold_literal_w" .. world,
+			#wrong,
+			#wrong == 0 and 0 or table.concat(wrong, "; ", 1, math.min(#wrong, 6)),
+			#ordered > 0 and #wrong == 0
+		)
+		-- and nothing else: a roll of only sure misses is the catch-all
+		local rngMiss = {
+			NextNumber = function()
+				return 1 - 1e-12
+			end,
+		}
+		local okMiss, catchAll = pcall(GachaConfig.Roll, rngMiss, 1, world)
+		local wantCatchAll
+		for _, c in casts[world] do
+			if c.Chance == 1 then
+				wantCatchAll = c.Id
+			end
+		end
+		local missOk = okMiss and wantCatchAll ~= nil and catchAll == wantCatchAll
+		check(checks, "roll_all_miss_is_catch_all_w" .. world, missOk and 1 or 0, tostring(wantCatchAll), missOk)
+	end
 	-- Bad luck (nil, NaN, below 1) is treated as luck 1: the same seed gives the same sequence
 	local badLuckOk = true
 	local badLucks = { "nil", 0 / 0, 0, 0.5, -5, "10", true }
@@ -5915,6 +6060,9 @@ function Scenarios.gacha()
 		local autoRolls = pa:GetAttribute("Rolls") or -1
 		metrics.autoRolls = autoRolls
 		check(checks, "auto_roll_rate", autoRolls, "3..4 (+-1)", autoRolls >= 2 and autoRolls <= 5)
+		-- audit 2026-11-29 T-05: 10 s at one roll every 3 s (design doc section 3, CHARACTER_GACHA_SPEC.md:34) is 3 or 4
+		-- rolls, whatever the phase of the first; 2 or 5 is a wrong interval, not jitter.
+		check(checks, "auto_roll_rate_exact", autoRolls, "3..4", autoRolls >= 3 and autoRolls <= 4)
 		local ua = ownedUnique(pa)
 		check(
 			checks,
@@ -7256,6 +7404,24 @@ function Scenarios.npc()
 		local Checkpoint = sharedModule("CheckpointConfig")
 		local W1 = math.floor(C1 * Checkpoint.Bonus(0))
 		local W2 = math.floor(C2 * Checkpoint.Bonus(1))
+		-- audit 2026-11-29 T-03: Track 1 and 2 pay the doc's literals (PAYOUT.CASH / W2_CASH x PAYOUT.BONUS)
+		do
+			local lit = sharedModule("WorldConfig").Id == 2 and PAYOUT.W2_CASH or PAYOUT.CASH
+			check(
+				checks,
+				"npc_paid_literal_1",
+				W1,
+				math.floor(lit[1] * PAYOUT.BONUS[0]),
+				W1 == math.floor(lit[1] * PAYOUT.BONUS[0])
+			)
+			check(
+				checks,
+				"npc_paid_literal_2",
+				W2,
+				math.floor(lit[2] * PAYOUT.BONUS[1]),
+				W2 == math.floor(lit[2] * PAYOUT.BONUS[1])
+			)
+		end
 		local startCF = entries[1].Model.Start.CFrame + Vector3.new(0, Runner.LIFT, 0)
 		local track1Len, totalLen = 0, 0
 		for i = 2, #wps do
@@ -9012,6 +9178,10 @@ function Scenarios.bank()
 		local pad1 = entries[1].Model:FindFirstChild("WinPad", true)
 		local n1, n2 = specs[1].Number, specs[2].Number
 		local C1, C2 = TrackBuilder.CashFor(n1), TrackBuilder.CashFor(n2)
+		-- audit 2026-11-29 T-03: the pads' Cash as the doc's literals (PAYOUT.CASH / PAYOUT.W2_CASH), not CashFor
+		local literalCash = sharedModule("WorldConfig").Id == 2 and PAYOUT.W2_CASH or PAYOUT.CASH
+		check(checks, "bank_cash_literal_1", C1, literalCash[n1] or -1, C1 == literalCash[n1])
+		check(checks, "bank_cash_literal_2", C2, literalCash[n2] or -1, C2 == literalCash[n2])
 
 		-- MoneyService.Quote: floor(Cash * MoneyMulti), no cooldown, pays nothing
 		local pq = newTestPlayer(cleanup, "ServerTestBankQuote")
@@ -9040,6 +9210,11 @@ function Scenarios.bank()
 		local qm = call0(api.Money.Quote, pm, pad1)
 		local wantM = math.floor(C1 * multi)
 		check(checks, "quote_uses_money_multi", num(qm), wantM, multi > 1 and qm == wantM)
+		-- audit 2026-11-29 T-03: two Index points in Money give x1.2. NOT in the design doc or a spec: GachaConfig.PER_POINT.Money
+		-- = 0.1 is pinned here as a literal (gap for the owner: the Money stat point's size is undocumented).
+		check(checks, "money_multi_two_points_literal", multi, 1.2, math.abs(multi - 1.2) < 1e-9)
+		local wantLiteral = literalCash[n1] and math.floor(literalCash[n1] * 1.2) or -1
+		check(checks, "quote_money_multi_literal", num(qm), wantLiteral, qm == wantLiteral)
 
 		-- A winning NPC-mode run (fast player, slow NPCs) on both tracks
 		local route = api.RaceService.BuildRoute(entries)
@@ -9088,6 +9263,15 @@ function Scenarios.bank()
 		local Checkpoint = sharedModule("CheckpointConfig")
 		local W1 = math.floor(C1 * Checkpoint.Bonus(0))
 		local W2 = math.floor(C2 * Checkpoint.Bonus(1))
+		-- audit 2026-11-29 T-03: CheckpointConfig.Bonus against the doc's literal (design doc 4.15, PAYOUT.BONUS)
+		for k = 0, 22 do
+			local got = Checkpoint.Bonus(k)
+			check(checks, "bank_bonus_literal_" .. k, got, PAYOUT.BONUS[k], math.abs(got - PAYOUT.BONUS[k]) < 1e-9)
+		end
+		local literalPaid1 = literalCash[n1] and math.floor(literalCash[n1] * PAYOUT.BONUS[0]) or -1
+		local literalPaid2 = literalCash[n2] and math.floor(literalCash[n2] * PAYOUT.BONUS[1]) or -1
+		check(checks, "bank_paid_literal_1", W1, literalPaid1, W1 == literalPaid1)
+		check(checks, "bank_paid_literal_2", W2, literalPaid2, W2 == literalPaid2)
 		local e1 = res1.Event
 		check(checks, "bank_result_banked_field", num(e1.Banked), W1, e1.Banked == W1)
 		check(checks, "bank_result_unbanked_field", num(e1.Unbanked), 0, e1.Unbanked == nil)
@@ -12514,6 +12698,11 @@ do
 	Scenarios.pad_start_waits_for_load = lifecycle.pad_start_waits_for_load -- C-03
 	Scenarios.run_end_restores_slot1 = lifecycle.run_end_restores_slot1 -- C-04
 	Scenarios.showdown_survives_previous_run = lifecycle.showdown_survives_previous_run -- C-09
+end
+-- audit 2026-11-29 T-01 (docs/audit/2026-11-29/tests.md): every remote handler called with a loading player and junk
+-- arguments (offline; Studio checks the remotes exist). No new chunk-level local.
+do
+	Scenarios.remote_guards = require(script.Parent.RemoteGuardTests).remote_guards
 end
 -- Audit fixes 2026-11-20 (commit c80e4de, design doc 4.2 and 4.3): kept rolls fill empty Team slots; Auto restarts after
 -- an exhausted run. No new local here.
