@@ -450,8 +450,9 @@
 447. 2026-11-30 — Alex Nguyen — Integrated fa-perf2 (performance fixes PERF-02 to PERF-15) into feature/alex/full-audit, keeping full-audit's late-track retry with the BuildStall meter and shared blocker grid; offline suite 114 targets red 0, every harness PERF group green in both worlds.
 448. 2026-11-30 — Alex Nguyen — Replaced the SOUND toggle's game.DescendantAdded mute with SoundGroups (Client/SoundMute, Shared/SoundGroups, scoped hooks on SoundService, PlayerGui and characters), red tests first, the lead-accepted mute limit and content rule written into BIOME_ENVIRONMENT_SPEC 6 with an offline and Studio guard that every content Sound carries a SoundGroup, rules re-audit PASS, offline suite red 0.
 449. 2026-11-30 — Alex Nguyen — Fixed the three full-audit UI test reds on fa-fix-ui2 (duel picker close read mid roll-up, the rebirth Travelling reply gone before the After, roll odds judged at a fallback luck 1): checks now read at the right time and against the luck and turbo the panel painted, via a read-only RollOptions.Shown getter; rules audit PASS after one fix round.
+450. 2026-11-30 — Alex Nguyen — Fixed track_fx in World 1 on fa-trackfx: an empty BiomeThemes.World2 folder (a leftover in the World 1 place file) now counts as missing for the draft-anchor skip, since it ships no theme (PERF-15); World 2 and any non-empty folder are still checked; offline suite 114 targets, red 0.
 
 ## What's next
-**Final Studio run of the integrated full-audit branch in both worlds, then the full-audit PR into main with a fresh reviewer.**
+**Final Studio run of the integrated full-audit branch in both worlds (track_fx in World 1 included), then the full-audit PR into main with a fresh reviewer.**
 
-**Why this is next:** every audit branch is merged and the offline suite is green; Studio is the last gate before main.
+**Why this is next:** track_fx was the last red from the final Studio run; the PR into main waits on a fully green Studio pass.
