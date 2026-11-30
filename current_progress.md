@@ -449,8 +449,9 @@
 446. 2026-11-30 — Alex Nguyen — Fixed the full-audit performance findings PERF-02 to PERF-11, PERF-14 and PERF-15 against the owner's 2026-11-30 budgets (late-track yields, terrain skirt, bare-part props, CanTouch and shadows, tunnel lights, reduced edge haze, tagged world labels, far runners, packed routes, particle cap, idle duel tick, per-world themes), with stand-in checks rewritten by a test writer, every offline perf group green in both worlds and rules audit PASS.
 447. 2026-11-30 — Alex Nguyen — Integrated fa-perf2 (performance fixes PERF-02 to PERF-15) into feature/alex/full-audit, keeping full-audit's late-track retry with the BuildStall meter and shared blocker grid; offline suite 114 targets red 0, every harness PERF group green in both worlds.
 448. 2026-11-30 — Alex Nguyen — Replaced the SOUND toggle's game.DescendantAdded mute with SoundGroups (Client/SoundMute, Shared/SoundGroups, scoped hooks on SoundService, PlayerGui and characters), red tests first, the lead-accepted mute limit and content rule written into BIOME_ENVIRONMENT_SPEC 6 with an offline and Studio guard that every content Sound carries a SoundGroup, rules re-audit PASS, offline suite red 0.
+449. 2026-11-30 — Alex Nguyen — Fixed the three full-audit UI test reds on fa-fix-ui2 (duel picker close read mid roll-up, the rebirth Travelling reply gone before the After, roll odds judged at a fallback luck 1): checks now read at the right time and against the luck and turbo the panel painted, via a read-only RollOptions.Shown getter; rules audit PASS after one fix round.
 
 ## What's next
-**Studio rerun of the integrated full-audit branch in both worlds, including the performance checks (perf_build_stall, perf_terrain_budget, UiPerf), the mute checks (mute_no_game_hook, sound_fixtures_*, sound_groups_live, a two-player streaming footstep check) and the earlier owed reds.**
+**Final Studio run of the integrated full-audit branch in both worlds, then the full-audit PR into main with a fresh reviewer.**
 
-**Why this is next:** these engine-side checks cannot run offline, and the audit PR into main waits on a green Studio run of the integrated branch.
+**Why this is next:** every audit branch is merged and the offline suite is green; Studio is the last gate before main.

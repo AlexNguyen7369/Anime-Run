@@ -311,6 +311,11 @@ turboTab.Activated:Connect(function()
 	paintOdds()
 end)
 
+-- Display state for tests (the luck, turbo and tab the odds rows were painted with); read-only, changes nothing.
+function RollOptions.Shown()
+	return shownLuck or 1, shownTurbo, showTurbo
+end
+
 function RollOptions.OpenDetails()
 	show(details)
 	readLuck()
