@@ -38,11 +38,11 @@ python3 tools/blender/arena/gen_mage_arena_late.py                              
 - `Client/BossMageArenaView` (replaces `Client/BossColosseum`) places it under `BossArenaPreview.MageArena`: a MeshPart per placed
   row once uploaded, a stand-in Part of the row's box in `StandIn` while `Asset` is 0; the kerb as 32 Parts and the floor
   collider; one Decal per pool on an invisible card (attribute `Pool`). Lights, flames and motes under `MageArenaFx`. Glow: tag
-  `MageArenaGlow` and attribute `Glow` on the 34 glow pieces and 61 pool decals; her strike dim (Lighting `BossStrikeDim`, from
-  `BossMageVfx`, unchanged) takes them to `Glow.StrikeDim` (0.2) and the real lights to her strike lighting's 0.25; under REDUCED
-  EFFECTS the glow meshes are matt in their colour and the pools hidden. The real lights are not tagged and stay on (the ruling
-  covers unlit glow and pools only, rules audit 2026-11-30), so `UiBossMage` `glow_arena_lights_tagged` fails until the owner
-  rules on lights. Flames and motes also follow Roblox Reduced Motion (proposed).
+  `MageArenaGlow` and attribute `Glow` on the 34 glow pieces, 61 pool decals and 9 Arena lights; her strike dim (Lighting
+  `BossStrikeDim`, from `BossMageVfx`, unchanged) takes pieces and pools to `Glow.StrikeDim` (0.2) and the lights to her
+  strike lighting's 0.25; under REDUCED EFFECTS the glow meshes are matt in their colour, the pools hidden and the Arena lights
+  off (owner 2026-11-30: the real lights too; Enabled false, not destroyed, back live at the strike dim's level when the toggle
+  goes off; the tests' contract: every tagged instance at Glow 0); flames and motes also follow Roblox Reduced Motion (proposed).
 
 ## Counts
 

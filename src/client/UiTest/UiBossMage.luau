@@ -2392,6 +2392,135 @@ function Module.Build(h)
 		setup(res, "restore:boss_ui")
 	end
 
+	-- Her arena's real lights under REDUCED EFFECTS (owner 2026-11-30, design doc 4.37 "Her colosseum, C"): the 8 torches and the
+	-- pool spot (table rows with Role "Arena") go off at once when ReduceEffects goes on, are not destroyed, and are on again at
+	-- once when it goes off: at rest at their table brightness, mid-strike at the strike dim's level (their Glow reads it).
+	function scenarios.ui_boss_mage_arena_lights_reduced(res)
+		local savedReduce = h.player:GetAttribute("ReduceEffects")
+		local AT_ONCE = 0.25 -- s: a few frames
+		local ok, err = xpcall(function()
+			setup(res, "boss_ui_gear:2")
+			h.player:SetAttribute("ReduceEffects", nil)
+			state(res, "Idle", 0)
+			boss(res, MAGE)
+			state(res, "Prep", 5, 4000, 4000, true, 100)
+			local data = mageArenaData()
+			check(res, "lights_late_data_arrived", data ~= nil, true)
+			local arena = mageWaitFor(function()
+				return inPreview("MageArena")
+			end)
+			check(res, "lights_arena_built", arena ~= nil, true)
+			if not (arena and data) then
+				return
+			end
+			task.wait(1)
+			-- The Arena rows by name, and their Light instances under BossArenaPreview (outside BossEffects).
+			local restOf, want = {}, 0
+			for _, row in type(data.Lights) == "table" and data.Lights or {} do
+				if type(row) == "table" and row.Role == "Arena" and type(row.Name) == "string" then
+					restOf[row.Name] = row.Brightness
+					want += 1
+				end
+			end
+			local folder = workspace:FindFirstChild("BossArenaPreview")
+			local lights = {}
+			for _, d in folder and folder:GetDescendants() or {} do
+				if d:IsA("Light") and restOf[d.Name] ~= nil and not d:FindFirstAncestor("BossEffects") then
+					table.insert(lights, d)
+				end
+			end
+			h.check(res, "lights_arena_found", #lights, want, want > 0 and #lights == want)
+			local function list(pred)
+				local bad = {}
+				for _, light in lights do
+					if pred(light) then
+						table.insert(bad, light.Name)
+					end
+				end
+				return bad
+			end
+			local function within(seconds, pred)
+				local deadline = os.clock() + seconds
+				local bad = list(pred)
+				while #bad > 0 and os.clock() < deadline do
+					task.wait()
+					bad = list(pred)
+				end
+				return bad
+			end
+			local function isLit(light)
+				return light.Enabled
+			end
+			local function isDark(light)
+				return not light.Enabled
+			end
+			local function notAtRest(light)
+				local rest = restOf[light.Name]
+				return not (light.Enabled and math.abs(light.Brightness - rest) <= 0.01 * math.max(rest, 1e-3))
+			end
+			h.checkList(res, "lights_on_at_rest", list(notAtRest))
+
+			-- Toggle on, out of a strike: off at once, kept (not destroyed), and stays off.
+			h.player:SetAttribute("ReduceEffects", true)
+			h.checkList(res, "lights_off_at_once_reduced", within(AT_ONCE, isLit))
+			h.checkList(
+				res,
+				"lights_kept_reduced",
+				list(function(light)
+					return not light:IsDescendantOf(workspace)
+				end)
+			)
+			local stop, relit = os.clock() + 1.5, {}
+			while os.clock() < stop do
+				for _, name in list(isLit) do
+					relit[name] = true
+				end
+				task.wait(0.05)
+			end
+			local relitList = {}
+			for name in relit do
+				table.insert(relitList, name)
+			end
+			h.checkList(res, "lights_stay_off_reduced", relitList)
+
+			-- Toggle off: on again at once, at their table brightness.
+			h.player:SetAttribute("ReduceEffects", nil)
+			h.checkList(res, "lights_back_on_at_once", within(AT_ONCE, isDark))
+			h.checkList(res, "lights_back_at_rest_brightness", within(1, notAtRest))
+
+			-- Mid-strike: off at once, then on again at once at the strike dim's level (Glow is Brightness over rest).
+			state(res, "Fight", Cfg.PrepSeconds + Cfg.IntroSeconds + 1, 4000, 4000, true, 100)
+			task.wait(1)
+			ReplicatedStorage:SetAttribute("BossVfxForce", "")
+			task.wait()
+			ReplicatedStorage:SetAttribute("BossVfxForce", "Lightning")
+			task.wait(0.8)
+			h.player:SetAttribute("ReduceEffects", true)
+			h.checkList(res, "lights_off_at_once_mid_strike", within(AT_ONCE, isLit))
+			task.wait(0.3)
+			h.player:SetAttribute("ReduceEffects", nil)
+			h.checkList(res, "lights_back_on_at_once_mid_strike", within(AT_ONCE, isDark))
+			h.checkList(
+				res,
+				"lights_back_at_dim_level_mid_strike",
+				within(AT_ONCE, function(light)
+					local rest = restOf[light.Name]
+					local glow = light:GetAttribute("Glow")
+					local level = rest > 0 and math.clamp(light.Brightness / rest, 0, 1) or 1
+					return type(glow) ~= "number" or math.abs(glow - level) > 0.05
+				end)
+			)
+			ReplicatedStorage:SetAttribute("BossVfxForce", "")
+			task.wait(2.0 + 0.5 + 1.2)
+			h.checkList(res, "lights_at_rest_after_strike", within(1, notAtRest))
+		end, debug.traceback)
+		h.check(res, "mage_lights_checks_completed", ok and "yes" or tostring(err), "yes", ok)
+		ReplicatedStorage:SetAttribute("BossVfxForce", "")
+		h.player:SetAttribute("ReduceEffects", savedReduce)
+		state(res, "Idle", 0)
+		setup(res, "restore:boss_ui")
+	end
+
 	function scenarios.ui_boss_mage_rig(res)
 		local JOINTED = {
 			"Torso",
