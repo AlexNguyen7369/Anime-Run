@@ -441,3 +441,6 @@ A Roblox receipt names only the product, so to make a late receipt reach the rig
 
 ## 2026-11-30 blender-redo: Elf Mage arena lights under REDUCED EFFECTS
 You ruled "arena glow follows REDUCED EFFECTS". The draft calls glow the unlit glow pieces and baked light pools. Her arena also has 9 real lights (8 torches and a pool spot). Built for now with the narrower reading: glow pieces and pools turn off, the real lights stay on (they still dim with her strike). Should REDUCED EFFECTS also switch the real lights off?
+
+## 2026-11-30: Exact big Money and Gems design (needs owner approval before any save change)
+Design: `docs/BIG_MONEY_DESIGN.md` on branch `orch/full-audit/fa-bigmoney` (0d39cb1b). Exact base-10^7 values in memory, saved as extra text fields `MoneyExact` / `GemsExact` next to the old numbers (additive, no version bump). Prototype is behind `BigMoney.LIVE = false`; offline bigmoney 25/0, bigmoney_service 45/0, LIVE forced on 126/0. Question: approve the format so the flag can be turned on and checked in Studio?
