@@ -503,8 +503,9 @@ end
 local function characterTile(spec, order)
 	local data = player:FindFirstChild("GachaData")
 	local entry = data and data:FindFirstChild(spec.Id)
-	local copies = entry and entry:GetAttribute("Copies") or 1
-	local b = RosterCard.new(grid, spec, order, g, spec.Id == chosenCharacter, copies > 1 and count(copies) or nil)
+	-- Design doc 4.22 (U15): the badge counts total owned, the spares (Copies, Server/GachaService) plus the first
+	local spares = entry and entry:GetAttribute("Copies") or 0
+	local b = RosterCard.new(grid, spec, order, g, spec.Id == chosenCharacter, spares >= 1 and count(spares + 1) or nil)
 	table.insert(shownTiles, b)
 	local worn = gearOf[spec.Id]
 	if worn then

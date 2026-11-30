@@ -64,6 +64,9 @@ function RebirthService.Rebirth(player)
 	if player:GetAttribute("DataFailed") or not player:GetAttribute("DataLoaded") then
 		return false, "Data not loaded"
 	end
+	if player:GetAttribute("Travelling") == true then
+		return false, "Travelling" -- Server/WorldTravel's freeze (W2-02): a frozen player gains nothing
+	end
 	if player:GetAttribute("AutoRacing") == true then
 		return false, "Stop Auto before rebirthing"
 	end

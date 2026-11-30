@@ -6,6 +6,7 @@ local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Config = require(shared:WaitForChild("SidekickConfig"))
 local Monetization = require(shared:WaitForChild("MonetizationConfig"))
 local HudFormat = require(shared:WaitForChild("HudFormat"))
+local OddsFormat = require(shared:WaitForChild("OddsFormat"))
 local SidekickArt = require(shared:WaitForChild("SidekickArt"))
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
@@ -571,16 +572,26 @@ local function refresh()
 	local seconds =
 		math.max(0, math.floor((rotation.EndsAt or workspace:GetServerTimeNow()) - workspace:GetServerTimeNow()))
 	canvas.Timer.Text = string.format("%02d:%02d", seconds // 60, seconds % 60)
-	local sums = {}
-	for id, odds in rotation.Odds or {} do
-		local row = Config.Get(id)
-		if row and (table.find(rotation.Ids or {}, id) or id == rotation.SecretId) then
-			sums[row.Rarity] = (sums[row.Rarity] or 0) + odds
+	-- Design doc 6 "Odds format" (U23): the page shows the Details dialog's shares (Shared/OddsFormat, rounded so the
+	-- list sums to exactly 100%), so one outcome reads the same text on both
+	local values = {}
+	for _, id in rotation.Ids or {} do
+		if Config.Get(id) then
+			values[id] = (rotation.Odds or {})[id] or 0
 		end
+	end
+	if rotation.SecretId and Config.Get(rotation.SecretId) then
+		values[rotation.SecretId] = (rotation.Odds or {})[rotation.SecretId] or 0
+	end
+	local steps = OddsFormat.Shares(values)
+	local sums = {}
+	for id, count in steps do
+		local row = Config.Get(id)
+		sums[row.Rarity] = (sums[row.Rarity] or 0) + count / OddsFormat.UNITS
 	end
 	page.Refresh({
 		Featured = featuredRows[2],
-		FeaturedOdds = featuredRows[2] and (rotation.Odds or {})[featuredRows[2].Id],
+		FeaturedOdds = featuredRows[2] and (steps[featuredRows[2].Id] or 0) / OddsFormat.UNITS,
 		Sums = sums,
 		Unlocked = unlocked,
 		UnlockRebirth = Config.UnlockRebirth,

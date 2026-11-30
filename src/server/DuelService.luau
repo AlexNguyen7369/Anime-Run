@@ -72,8 +72,12 @@ function DuelService.StateOf(player)
 	return duel and duel.Phase or "None"
 end
 
+-- Server/WorldTravel's freeze (Travelling; docs/WORLD2_SPEC.md "Undecided arrival", W2-02) is refused too: a frozen
+-- player gains nothing.
 local function loaded(player)
-	return player:GetAttribute("DataLoaded") == true and player:GetAttribute("DataFailed") ~= true
+	return player:GetAttribute("DataLoaded") == true
+		and player:GetAttribute("DataFailed") ~= true
+		and player:GetAttribute("Travelling") ~= true
 end
 
 local function onFoot(player)

@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GachaConfig = require(Shared:WaitForChild("GachaConfig"))
 local HudFormat = require(Shared:WaitForChild("HudFormat"))
+local OddsFormat = require(Shared:WaitForChild("OddsFormat"))
 local SidekickArt = require(Shared:WaitForChild("SidekickArt"))
 local SidekickConfig = require(Shared:WaitForChild("SidekickConfig"))
 local UiTheme = require(Shared:WaitForChild("UiTheme"))
@@ -113,49 +114,6 @@ local function oddsList(rotation)
 		table.insert(out, { Row = secret, Odds = (rotation.Odds or {})[rotation.SecretId] or 0 })
 	end
 	return out
-end
-
--- Display shares of `values` (percents summing to 100) in steps of 1/UNITS %, by largest remainder, so the shown numbers
--- sum to exactly 100% (SIDEKICK_SPEC "Panels", owner 2026-11-20). Returns integer step counts, same keys.
-local UNITS = 10000
-local function exactShares(values)
-	local total, out, order, used = 0, {}, {}, 0
-	for key, value in values do
-		total += value
-		table.insert(order, key)
-	end
-	if total <= 0 then
-		for key in values do
-			out[key] = 0
-		end
-		return out
-	end
-	local frac = {}
-	for _, key in order do
-		local exact = values[key] / total * 100 * UNITS
-		out[key] = math.floor(exact + 1e-7)
-		frac[key] = exact - out[key]
-		used += out[key]
-	end
-	table.sort(order, function(a, b)
-		if frac[a] ~= frac[b] then
-			return frac[a] > frac[b]
-		end
-		return tostring(a) < tostring(b)
-	end)
-	for i = 1, 100 * UNITS - used do
-		local key = order[(i - 1) % #order + 1]
-		out[key] += 1
-	end
-	return out
-end
-
--- A step count as a percent: up to 4 decimals, at least 2 ("24.4997%", "12.00%", "0.001%").
-local function stepsText(steps)
-	local s = string.format("%.4f", steps / UNITS)
-	s = string.gsub(s, "0+$", "")
-	local decimals = #(string.match(s, "%.(%d*)$") or "")
-	return s .. string.rep("0", math.max(0, 2 - decimals)) .. "%"
 end
 
 -- `canvas`: the summon page's canvas. `deps`: Rotation() -> the published rotation; Toast(text); BuyPack(pack);
@@ -362,13 +320,10 @@ function SummonPanels.new(canvas, deps)
 		return made
 	end
 
-	local function percent(odds)
-		return string.format(odds > 0 and odds < 0.01 and "%.4f%%" or "%.2f%%", odds)
-	end
-
 	-- 2. Featured Banner: this rotation's featured units with their rates.
 	function self.Featured()
 		local list = oddsList(deps.Rotation())
+		local steps = OddsFormat.ListSteps(list) -- Details' shares, so a unit reads the same here (design doc 6, U23)
 		table.sort(list, function(a, b)
 			local ra = table.find(GachaConfig.RARITY_ORDER, a.Row.Rarity) or 0
 			local rb = table.find(GachaConfig.RARITY_ORDER, b.Row.Rarity) or 0
@@ -397,7 +352,7 @@ function SummonPanels.new(canvas, deps)
 				item.Row.Rarity,
 				item.Row.Name,
 				item.Row.Rarity,
-				percent(item.Odds),
+				OddsFormat.Text(steps[item.Row.Id]),
 				art and art.Portrait
 			)
 		end
@@ -440,7 +395,7 @@ function SummonPanels.new(canvas, deps)
 				values[item.Row.Id] = item.Odds
 			end
 		end
-		local steps = exactShares(values)
+		local steps = OddsFormat.Shares(values)
 		local order = table.clone(RARITIES)
 		table.insert(order, 1, "Secret")
 		local shown = {}
@@ -488,7 +443,7 @@ function SummonPanels.new(canvas, deps)
 			end
 			at += 1
 			local color = SidekickView.RarityColor(rarity)
-			local total = row(i, color, rarity, rarity, nil, stepsText(sum), nil, rates)
+			local total = row(i, color, rarity, rarity, nil, OddsFormat.Text(sum), nil, rates)
 			total.LayoutOrder = at
 			for _, item in items do
 				at += 1
@@ -523,7 +478,7 @@ function SummonPanels.new(canvas, deps)
 					AnchorPoint = Vector2.new(1, 0),
 					Position = UDim2.new(1, -8, 0, 0),
 					Size = UDim2.fromScale(0.35, 1),
-					Text = stepsText(steps[item.Row.Id]),
+					Text = OddsFormat.Text(steps[item.Row.Id]),
 					TextXAlignment = Enum.TextXAlignment.Right,
 				})
 			end

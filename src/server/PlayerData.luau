@@ -142,11 +142,27 @@ end
 
 local isolated = nil -- the in-memory store, once a test harness has started in this session
 
+local noStore = false -- test seam: SetStore(false), no store can be opened (as when GetDataStore throws)
+local kickFn = nil -- test seam: SetKick(fn), replaces the kick of every load failure
+
 function PlayerData.SetStore(newStore)
+	noStore = newStore == false
+	if noStore then
+		store = nil
+		return
+	end
 	store = newStore or isolated -- nil after IsolateForTests goes back to the copy, never to the DataStore
 end
 
+-- Test seam: fn(player, message) replaces the kick of every load failure, Studio included; nil puts the real kick back.
+function PlayerData.SetKick(fn)
+	kickFn = fn
+end
+
 local function getStore()
+	if noStore then
+		return nil
+	end
 	if store == nil then
 		local ok, result = pcall(function()
 			return DataStoreService:GetDataStore(STORE_NAME)
@@ -231,10 +247,21 @@ function PlayerData.Load(player, userId)
 	end
 	userId = userId or player.UserId
 	local money = MoneyService.Setup(player)
+	local function failed()
+		player:SetAttribute("DataFailed", true)
+		if kickFn then
+			kickFn(player, PlayerData.FAIL_KICK)
+		-- Studio without API access plays on unsaved; a live player is told and sent back to rejoin.
+		elseif player.Parent and player:IsA("Player") and not RunService:IsStudio() then
+			player:Kick(PlayerData.FAIL_KICK)
+		end
+		return false
+	end
 	local dataStore = getStore()
 	if not dataStore then
-		player:SetAttribute("DataFailed", true)
-		return false
+		-- Design doc 7 "No save store" (D-10): no store can be opened at all, so the session could never be saved; the
+		-- player is kicked as on a failed load.
+		return failed()
 	end
 
 	-- D-04: a save of this key still queued or in flight (the same user's previous Player instance leaving this
@@ -341,14 +368,6 @@ function PlayerData.Load(player, userId)
 	end
 	if updated and not player.Parent then
 		handBack() -- left while the load was in flight
-		return false
-	end
-	local function failed()
-		player:SetAttribute("DataFailed", true)
-		-- Studio without API access plays on unsaved; a live player is told and sent back to rejoin.
-		if player.Parent and player:IsA("Player") and not RunService:IsStudio() then
-			player:Kick(PlayerData.FAIL_KICK)
-		end
 		return false
 	end
 	if not updated then

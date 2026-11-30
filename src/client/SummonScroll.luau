@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local UiTheme = require(shared:WaitForChild("UiTheme"))
+local OddsFormat = require(shared:WaitForChild("OddsFormat"))
 local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
 local DojoScroll = require(script.Parent:WaitForChild("DojoScroll"))
 
@@ -55,12 +56,8 @@ local function label(name, canvas, x, y, w, h, props)
 	return l
 end
 
-local function percent(odds)
-	if odds > 0 and odds < 0.01 then
-		return string.format("%.3f%%", odds)
-	end
-	return (string.format("%.2f", odds):gsub("%.?0+$", "")) .. "%"
-end
+-- Design doc 6 "Odds format" (U23): the shared formatter at Details' precision (Shared/OddsFormat)
+local percent = OddsFormat.Percent
 
 -- Builds the scroll and dresses the template. Returns the page object: Refresh(state), Open(), Close(), InkItems.
 function SummonScroll.Apply(canvas)

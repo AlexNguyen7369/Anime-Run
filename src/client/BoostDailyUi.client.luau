@@ -538,7 +538,8 @@ local function dailyState()
 	local last = player:GetAttribute("DailyLast") or -1
 	local today = math.floor(os.time() / 86400)
 	local claimedToday = last == today
-	if not claimedToday and last ~= today - 1 then
+	-- a missed day restarts at Day 1, and so does the day after Day 7 (design doc 4.46, ECON-01): no card sealed yet
+	if not claimedToday and (last ~= today - 1 or streak >= days) then
 		streak = 0
 	end
 	return streak, claimedToday, math.min(streak + 1, days)
