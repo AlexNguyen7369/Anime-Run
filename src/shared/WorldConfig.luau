@@ -25,6 +25,13 @@ WorldConfig.GATE_OPEN = false
 -- rebirth >= GATE_REBIRTH; no Money cost, nothing resets (Server/WorldTravel.CanEnter).
 WorldConfig.GATE_TRACK = 10
 WorldConfig.GATE_REBIRTH = 5
+-- The opening rule alone (not GATE_OPEN, not admins): World 1's best track and the rebirth level as numbers or nil. The
+-- client reads it to show the gate closed for a player (design doc 4.48, owner 2026-11-30); the server's check is
+-- Server/WorldTravel.CanEnter.
+function WorldConfig.MeetsGateRule(world1Best, rebirth)
+	return (tonumber(world1Best) or 0) >= WorldConfig.GATE_TRACK
+		and (tonumber(rebirth) or 0) >= WorldConfig.GATE_REBIRTH
+end
 
 -- A client may require this before the place's first replication is in (ReplicatedFirst's LoadingScreen): WorldId would not
 -- be there yet and the session would act as World 1 (docs/BUGS.md w2-worldid-race). game.Loaded means it has arrived.

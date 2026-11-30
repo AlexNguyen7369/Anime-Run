@@ -49,7 +49,7 @@ stage.OUTLINES["arch"] = arch
 def static(locked=False, cyan=False):
 	def fn(col):
 		bp.GLOW.update(dg.COLOURS["cyan" if cyan else "violet"])
-		bp.PAL.update({"cv1": "#4FB4EE", "cv2": "#2A86D6", "cv3": "#A6E2FF"} if cyan else CRYSTAL)
+		bp.PAL.update({n: RETURN_GATE[n] for n in CRYSTAL} if cyan else CRYSTAL)
 		for n, (c, k) in (FX_CYAN if cyan else FX).items():
 			stage.fx_mat(n, c, k)
 		m = bp.M("WorldGate")
@@ -297,7 +297,25 @@ def tidal3():
 		p["glow"] = 1.0
 		p["gains"]["tide"] = {"radius": -0.08, "scale": -0.12, "glow": 0.9}
 	out["pieces"] = fresh + [p for p in out["pieces"] if not p["name"].startswith("Leaf")]
+	# Owner 2026-11-30 ("Downsize HEAVILY, make the shards small shards that float like little particles", "75% downsize"):
+	# the 21 shards at 0.25 of their drawn size about their own place (orbits, radii and counts kept), their bob cut with
+	# the size (proposed), the particles about half (proposed); the gate back to World 1 in World 2 is blue (the return
+	# gate's palette below, proposed)
+	for p in out["pieces"]:
+		if p["name"].startswith(("Leaf", "Slab", "Crystal")):
+			p["scale"] = SHARD_SCALE
+			if "bob" in p:
+				p["bob"]["amp"] = round(p["bob"]["amp"] * SHARD_SCALE, 6)
+	for e in out["emitters"]:
+		e["size"] = round(e["size"] * PARTICLE_SCALE, 6)
+	out["palettes"] = {"return_gate": RETURN_GATE}
 	return out
+
+
+SHARD_SCALE = 0.25  # owner 2026-11-30, "75% downsize" (fixed)
+PARTICLE_SCALE = 0.5  # owner 2026-11-30, about half (proposed)
+# The World 1 return gate's colours (static(cyan=True): the cyan crystal and FX_CYAN), by material (proposed)
+RETURN_GATE = {"cv1": "#4FB4EE", "cv2": "#2A86D6", "cv3": "#A6E2FF", **{n: c for n, (c, _) in FX_CYAN.items()}}
 
 
 RENDITIONS = {"iris": (iris, "hero"), "stream": (stream, "hero"), "crown": (crown, "wide"), "tidal": (tidal, "wide"), "tidal2": (tidal2, "wide"), "tidal3": (tidal3, "wide")}

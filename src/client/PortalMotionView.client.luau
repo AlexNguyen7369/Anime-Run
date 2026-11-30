@@ -14,7 +14,12 @@
 --   - Roblox Reduced Motion: each sheet's Reduced sheet (owner 2026-11-29, "Slow drift"). REDUCED EFFECTS (ReduceEffects):
 --     every portal emitter off, the pieces still move (owner 2026-11-29, "follow the toggle").
 --   - World Portal: `near` while this player stands within the sheet's distance of the doorway (eased); locked, the same
---     full loop and emitters under the gate's own locked look (owner 2026-11-30, "Full motion, locked tint").
+--     full loop under the gate's own locked look (owner 2026-11-30, "Full motion, locked tint"). World 1's gate to World 2
+--     closed for this player (its Portal's Locked attribute, the flag its locked look is built from, or the opening rule
+--     unmet: Shared/WorldConfig.MeetsGateRule of BestTrack and RebirthLevel): every emitter of it off, the shards still
+--     move; on again at once when it opens for them (attribute signals, not the place poll) (owner 2026-11-30).
+--     World 2's gate back to World 1: its violet colours in the sheet's return-gate blue (PortalMotion.Palette, owner
+--     2026-11-30). Its shards' 0.25 size and its smaller particles are the sheet's own (owner 2026-11-30).
 --   - Boss Gate: closed (Shared/BossGateConfig.IsOpen false) plays gyre2, bare; when it opens for this player the change
 --     plays gyre3 from that moment (charge-in, burst, the leaves swing); open already when first seen, the open loop.
 local GuiService = game:GetService("GuiService")
@@ -29,6 +34,7 @@ local Keys = require(script.Parent:WaitForChild("PortalPieceKeys"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GateConfig = require(Shared:WaitForChild("BossGateConfig"))
 local Layout = require(Shared:WaitForChild("PlazaAssets"))
+local WorldConfig = require(Shared:WaitForChild("WorldConfig"))
 
 local player = Players.LocalPlayer
 
@@ -52,6 +58,20 @@ folder.Parent = Workspace
 local landmarks = {} -- land -> state (below)
 local nameIndex = setmetatable({}, { __mode = "k" }) -- sheet -> piece name -> index
 local emitterIndex = setmetatable({}, { __mode = "k" }) -- sheet -> emitter name -> index
+
+-- The colours each landmark shows in place of its sheet's: World 2's gate back to World 1 is blue (owner 2026-11-30)
+local PALETTES = {
+	WorldPortal = PortalMotion.Palette(Sheets[PortalMotion.LANDMARKS.WorldPortal.Sheet], WorldConfig.Id),
+}
+local function tintHex(land, hex)
+	local map = PALETTES[land]
+	return hex and map and map[string.upper(hex)] or hex
+end
+local function tintColor(land, color)
+	local map = PALETTES[land]
+	local to = map and map["#" .. string.upper(color:ToHex())]
+	return to and Color3.fromHex(to) or color
+end
 
 local function indexOf(cache, sheet, list)
 	local map = cache[sheet]
@@ -122,7 +142,7 @@ local function hexOr(hex, fallback)
 end
 
 -- The parts of one piece: { Part, Center (studs in the piece frame at scale 1), Size, Color, Neon, Turn }
-local function buildParts(parent, sheet, sp, key)
+local function buildParts(parent, sheet, sp, key, land)
 	local parts = {}
 	local templates = ReplicatedStorage:FindFirstChild("PortalPieces")
 	local template = key and templates and templates:FindFirstChild(key)
@@ -130,6 +150,7 @@ local function buildParts(parent, sheet, sp, key)
 		for _, t in template:GetChildren() do
 			if t:IsA("MeshPart") then
 				local part = t:Clone()
+				part.Color = tintColor(land, part.Color)
 				part.Parent = parent
 				table.insert(parts, {
 					Part = part,
@@ -158,7 +179,8 @@ local function buildParts(parent, sheet, sp, key)
 				Name = name,
 				Size = v3(p.Size),
 				Center = v3(p.Center),
-				Color = p.Glow and Color3.fromHex(p.Glow) or hexOr(p.Colour, DEFAULT_BODY),
+				Color = p.Glow and Color3.fromHex(tintHex(land, p.Glow))
+					or hexOr(tintHex(land, p.Colour), DEFAULT_BODY),
 				Neon = p.Glow ~= nil,
 			})
 		end
@@ -170,7 +192,7 @@ local function buildParts(parent, sheet, sp, key)
 			Name = "Body",
 			Size = Vector3.new(size[1], size[3], size[2]),
 			Center = Vector3.zero,
-			Color = hexOr(mat and mat.colour, DEFAULT_BODY),
+			Color = hexOr(mat and tintHex(land, mat.colour), DEFAULT_BODY),
 			Neon = mat ~= nil and mat.neon == true,
 		})
 	end
@@ -210,10 +232,10 @@ local function buildParts(parent, sheet, sp, key)
 end
 
 -- One moving piece: a lone part is the piece itself (named after it), several sit in a Model of that name
-local function buildPiece(parent, sheet, sp, key)
+local function buildPiece(parent, sheet, sp, key, land)
 	local model = Instance.new("Model")
 	model.Name = sp.name
-	local parts = buildParts(model, sheet, sp, key)
+	local parts = buildParts(model, sheet, sp, key, land)
 	local root
 	if #parts == 1 then
 		root = parts[1].Part
@@ -288,7 +310,7 @@ local function nearestFace(dir)
 	return dir.Z >= 0 and Enum.NormalId.Back or Enum.NormalId.Front
 end
 
-local function buildEmitter(parent, sheet, em)
+local function buildEmitter(parent, sheet, em, land)
 	local box = em.box and sheetVec(em.box) or Vector3.new(0.2, 0.2, 0.2)
 	local anchor = newPart(
 		parent,
@@ -312,7 +334,7 @@ local function buildEmitter(parent, sheet, em)
 		NumberSequenceKeypoint.new(0.12, em.size),
 		NumberSequenceKeypoint.new(1, 0),
 	})
-	e.Color = ColorSequence.new(hexOr(mat and mat.colour, WHITE))
+	e.Color = ColorSequence.new(hexOr(mat and tintHex(land, mat.colour), WHITE))
 	e.LightEmission = 1
 	e.Parent = anchor
 	return { Name = em.name, At = em.at, Rate = em.rate, Accel = em.accel, Anchor = anchor, Emitter = e }
@@ -359,14 +381,14 @@ local function build(land)
 	model.Name = land
 	local gateParts, anchors = Instance.new("Folder"), Instance.new("Folder")
 	gateParts.Name, anchors.Name = "GateParts", "Emitters"
-	local state = { Land = land, Model = model, Pieces = {}, Emitters = {}, Near = 0, Locked = false }
+	local state = { Land = land, Model = model, Pieces = {}, Emitters = {}, Near = 0, Closed = false }
 	for _, u in usedPieces(row) do
 		local key = Keys.Sheets[u.SheetName] and Keys.Sheets[u.SheetName][u.Piece.name]
 		local parent = u.Piece.from_mesh and gateParts or model
-		table.insert(state.Pieces, buildPiece(parent, u.Sheet, u.Piece, key))
+		table.insert(state.Pieces, buildPiece(parent, u.Sheet, u.Piece, key, land))
 	end
 	for _, u in usedEmitters(row) do
-		table.insert(state.Emitters, buildEmitter(anchors, u.Sheet, u.Emitter))
+		table.insert(state.Emitters, buildEmitter(anchors, u.Sheet, u.Emitter, land))
 	end
 	if #gateParts:GetChildren() > 0 then
 		gateParts.Parent = model
@@ -395,6 +417,40 @@ local function rowFrame(key)
 	return nil
 end
 
+-- World 1's gate to World 2 closed for this player (owner 2026-11-30): locked (the flag its locked look is built from), or
+-- this player has not met the opening rule. The gate back to World 1 is never closed.
+local watchedPortal, portalWatch = nil, nil
+local function gateClosed(portal)
+	if not portal then
+		return false
+	end
+	if portal:GetAttribute("Locked") == true then
+		return true
+	end
+	if portal:GetAttribute("TargetWorld") ~= 2 then
+		return false
+	end
+	return not WorldConfig.MeetsGateRule(player:GetAttribute("BestTrack"), player:GetAttribute("RebirthLevel"))
+end
+local function refreshClosed()
+	local state = landmarks.WorldPortal
+	if state then
+		state.Closed = gateClosed(watchedPortal)
+	end
+end
+local function watchPortal(portal)
+	if portal == watchedPortal then
+		return
+	end
+	if portalWatch then
+		portalWatch:Disconnect()
+	end
+	watchedPortal = portal
+	portalWatch = portal and portal:GetAttributeChangedSignal("Locked"):Connect(refreshClosed) or nil
+end
+player:GetAttributeChangedSignal("BestTrack"):Connect(refreshClosed)
+player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshClosed)
+
 -- Where each landmark stands now, or nil while its gate is not here
 local function anchorFrames()
 	local frames = { RaceStart = rowFrame("HeroTorii") }
@@ -404,23 +460,23 @@ local function anchorFrames()
 	end
 	local spawn = area:FindFirstChild("Spawn")
 	local toward = spawn and spawn:IsA("BasePart") and spawn.CFrame.Position or area:GetPivot().Position
-	local locked = false
+	local portal = nil
 	for land, name in { WorldPortal = "WorldGate", BossGate = "BossGate" } do
 		local gate = area:FindFirstChild(name)
 		if gate and gate:IsA("Model") then
 			local at = gate.PrimaryPart and gate.PrimaryPart.CFrame.Position or gate:GetPivot().Position
 			frames[land] = flatFrame(at, toward)
 			if land == "WorldPortal" then
-				local portal = gate:FindFirstChild("Portal")
-				locked = portal ~= nil and portal:GetAttribute("Locked") == true
+				portal = gate:FindFirstChild("Portal")
 			end
 		end
 	end
-	return frames, locked
+	return frames, portal
 end
 
 local function refreshAnchors()
-	local frames, locked = anchorFrames()
+	local frames, portal = anchorFrames()
+	watchPortal(portal)
 	for _, land in LANDS do
 		local frame = frames[land]
 		if frame then
@@ -428,7 +484,7 @@ local function refreshAnchors()
 			landmarks[land] = state
 			state.Frame = frame
 			if land == "WorldPortal" then
-				state.Locked = locked == true
+				state.Closed = gateClosed(portal)
 			end
 		end
 	end
@@ -448,7 +504,7 @@ local function rebuild(key)
 		if uses then
 			state.Model:Destroy()
 			local fresh = build(land)
-			fresh.Frame, fresh.Locked, fresh.Near = state.Frame, state.Locked, state.Near
+			fresh.Frame, fresh.Closed, fresh.Near = state.Frame, state.Closed, state.Near
 			landmarks[land] = fresh
 		end
 	end
@@ -530,8 +586,10 @@ local function update(state, t, dt, eye)
 			hide(piece)
 		end
 	end
-	-- Emitters: off under REDUCED EFFECTS and Reduced Motion (the Reduced sheets have none)
-	local off = reduceEffects()
+	-- Emitters: off under REDUCED EFFECTS and Reduced Motion (the Reduced sheets have none), and while World 1's gate is
+	-- closed for this player (owner 2026-11-30: Enabled false, the particles out fade; nothing is removed)
+	opts.reduceEffects, opts.gateClosed = reduceEffects(), state.Closed == true
+	local off = opts.reduceEffects
 	local emIndex = indexOf(emitterIndex, sheet, "emitters")
 	for _, em in state.Emitters do
 		local i = emIndex[em.Name]

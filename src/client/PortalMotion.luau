@@ -351,9 +351,10 @@ function PortalMotion.Pose(sheet, i, t, opts)
 end
 
 -- The emitter's rate multiplier, 0..1: its gate as in tools/blender/portals/stage.py (1 without a gate); 0 whenever
--- opts.reduceEffects (the Effects setting, REDUCED EFFECTS, owner 2026-11-29 "follow the toggle").
+-- opts.reduceEffects (the Effects setting, REDUCED EFFECTS, owner 2026-11-29 "follow the toggle") or opts.gateClosed
+-- (World 1's gate closed for this player: its particles off, its motion unchanged; owner 2026-11-30).
 function PortalMotion.Emission(sheet, i, t, opts)
-	if opts and opts.reduceEffects then
+	if opts and (opts.reduceEffects or opts.gateClosed) then
 		return 0
 	end
 	local em = sheet.emitters and sheet.emitters[i]
@@ -484,6 +485,24 @@ function PortalMotion.Reduced(sheet)
 	out.emitters, out.beams = {}, {}
 	reducedCache[sheet] = out
 	return out
+end
+
+-- The colours a world gate shows in place of its sheet's (owner 2026-11-30: "in world 2, gate back to world 1, particles
+-- are supposed to be blue instead of purple"): nil in World 1 (the sheet's own violet); in World 2 a map from each
+-- material's colour to the sheet's palettes.return_gate colour of that material (the World 1 return gate's palette,
+-- proposed). Hex is upper case with "#".
+function PortalMotion.Palette(sheet, world)
+	local blue = world == 2 and sheet.palettes and sheet.palettes.return_gate
+	if not blue then
+		return nil
+	end
+	local map = {}
+	for name, mat in sheet.materials or {} do
+		if blue[name] then
+			map[string.upper(mat.colour)] = string.upper(blue[name])
+		end
+	end
+	return map
 end
 
 return PortalMotion

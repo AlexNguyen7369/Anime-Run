@@ -55,7 +55,7 @@ rate and size taken from the sheets is the artist's number and **proposed** (tun
 
 | Landmark | Sheet | Moving pieces | From existing meshes | MeshParts | Triangles | Emitters | Particles | Top speed | Reduced top speed |
 |---|---|---|---|---|---|---|---|---|---|
-| World Portal | `tidal3` | 24 | 0 | 37 | 968 | 5 | 35 | 19.8 studs/s | 1.9 |
+| World Portal | `tidal3` | 24 | 0 | 37 | 968 | 5 | 35 | 20.3 studs/s | 1.7 |
 | Race Start | `gyro` | 26 | 0 | 40 | 1,132 | 1 | 8 | 34.1 | 0.9 |
 | Boss Gate | `gyre3` open and change, `gyre2` closed | 31 | 3 (two leaves, fire) | 51 | 688 | 8 | 74 | 32.8 open, 0 closed | 2.0 |
 | **Plaza** | | **81** (cap 81) | 3 | 128 | 2,788 | **14** (cap 16) | 117 | | |
@@ -82,8 +82,8 @@ look, which is not used.
 - Emitters: `RiftMotes` (6 a second, 2.5 s life, size 0.21) and 4 `CrownGlint` trails on crystals (4 a second, 1.25 s,
   size 0.18); sizes **proposed** (owner 2026-11-30, about half). All off while World 1's gate is closed for the player;
   blue on World 2's return gate (rules above).
-- Swept space: x -22.9 to 22.6, y -21.7 to 21.7, z 5.0 to 34.6.
-- Reduced: periods 4 times longer, no tide, wave or wobble, the 3 outlines hidden, no emitters: 21 pieces, 1.9 studs/s.
+- Swept space: x -22.8 to 22.7, y -21.6 to 21.6, z 5.0 to 34.1 (with the small shards, owner 2026-11-30).
+- Reduced: periods 4 times longer, no tide, wave or wobble, the 3 outlines hidden, no emitters: 21 pieces, 1.7 studs/s.
 
 ## Race Start: `gyro` "Starter Gyro"
 Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2026-11-29).

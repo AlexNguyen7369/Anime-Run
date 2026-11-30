@@ -5545,7 +5545,7 @@ return {
 				particles = 15,
 				rate = 6,
 				reduced = "off",
-				size = 0.42,
+				size = 0.21,
 				speed = 2.4,
 				spread = 35,
 				texture = "soft four-point glint, white to violet",
@@ -5559,7 +5559,7 @@ return {
 				particles = 5,
 				rate = 4,
 				reduced = "off",
-				size = 0.36,
+				size = 0.18,
 				speed = 1.2,
 				spread = 50,
 				texture = "soft four-point glint",
@@ -5573,7 +5573,7 @@ return {
 				particles = 5,
 				rate = 4,
 				reduced = "off",
-				size = 0.36,
+				size = 0.18,
 				speed = 1.2,
 				spread = 50,
 				texture = "soft four-point glint",
@@ -5587,7 +5587,7 @@ return {
 				particles = 5,
 				rate = 4,
 				reduced = "off",
-				size = 0.36,
+				size = 0.18,
 				speed = 1.2,
 				spread = 50,
 				texture = "soft four-point glint",
@@ -5601,7 +5601,7 @@ return {
 				particles = 5,
 				rate = 4,
 				reduced = "off",
-				size = 0.36,
+				size = 0.18,
 				speed = 1.2,
 				spread = 50,
 				texture = "soft four-point glint",
@@ -5678,6 +5678,16 @@ return {
 				neon = true,
 			},
 		},
+		palettes = {
+			return_gate = {
+				cv1 = "#4FB4EE",
+				cv2 = "#2A86D6",
+				cv3 = "#A6E2FF",
+				fxv1 = "#7FE4FF",
+				fxv2 = "#22A8EE",
+				fxw = "#EAFBFF",
+			},
+		},
 		pieces = {
 			{
 				axis = { 0, -1, 0 },
@@ -5723,6 +5733,7 @@ return {
 				phase = -0.06666666666666667,
 				radius = 16.4,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				swing = {
 					amp = 0.012,
 					period = 2.5,
@@ -5797,6 +5808,7 @@ return {
 				phase = 0.03888888888888889,
 				radius = 16.4,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				swing = {
 					amp = 0.012,
 					period = 2.5,
@@ -5871,6 +5883,7 @@ return {
 				phase = 0.14444444444444443,
 				radius = 16.4,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				swing = {
 					amp = 0.012,
 					period = 2.5,
@@ -5945,6 +5958,7 @@ return {
 				phase = 0.25,
 				radius = 16.4,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				swing = {
 					amp = 0.012,
 					period = 2.5,
@@ -6019,6 +6033,7 @@ return {
 				phase = 0.35555555555555557,
 				radius = 16.4,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				swing = {
 					amp = 0.012,
 					period = 2.5,
@@ -6093,6 +6108,7 @@ return {
 				phase = 0.46111111111111114,
 				radius = 16.4,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				swing = {
 					amp = 0.012,
 					period = 2.5,
@@ -6167,6 +6183,7 @@ return {
 				phase = 0.5666666666666667,
 				radius = 16.4,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				swing = {
 					amp = 0.012,
 					period = 2.5,
@@ -6200,7 +6217,7 @@ return {
 			{
 				axis = { 0.22, -0.16, 0.96 },
 				bob = {
-					amp = 0.7,
+					amp = 0.175,
 					period = 5,
 					phase = 0,
 				},
@@ -6244,6 +6261,7 @@ return {
 				phase = 0.08333333333333333,
 				radius = 22.5,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				tilt = { 0, 0, 20 },
 				tris = 44,
 				wobble = {
@@ -6256,7 +6274,7 @@ return {
 			{
 				axis = { 0.22, -0.16, 0.96 },
 				bob = {
-					amp = 0.7,
+					amp = 0.175,
 					period = 5,
 					phase = 0,
 				},
@@ -6300,6 +6318,7 @@ return {
 				phase = 0.25,
 				radius = 22.5,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				tilt = { 0, 0, 20 },
 				tris = 44,
 				wobble = {
@@ -6312,7 +6331,7 @@ return {
 			{
 				axis = { 0.22, -0.16, 0.96 },
 				bob = {
-					amp = 0.7,
+					amp = 0.175,
 					period = 5,
 					phase = 0,
 				},
@@ -6356,6 +6375,7 @@ return {
 				phase = 0.4166666666666667,
 				radius = 22.5,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				tilt = { 0, 0, 20 },
 				tris = 44,
 				wobble = {
@@ -6368,7 +6388,7 @@ return {
 			{
 				axis = { 0.22, -0.16, 0.96 },
 				bob = {
-					amp = 0.7,
+					amp = 0.175,
 					period = 5,
 					phase = 0,
 				},
@@ -6412,6 +6432,7 @@ return {
 				phase = 0.5833333333333334,
 				radius = 22.5,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				tilt = { 0, 0, 20 },
 				tris = 44,
 				wobble = {
@@ -6424,7 +6445,7 @@ return {
 			{
 				axis = { 0.22, -0.16, 0.96 },
 				bob = {
-					amp = 0.7,
+					amp = 0.175,
 					period = 5,
 					phase = 0,
 				},
@@ -6468,6 +6489,7 @@ return {
 				phase = 0.75,
 				radius = 22.5,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				tilt = { 0, 0, 20 },
 				tris = 44,
 				wobble = {
@@ -6480,7 +6502,7 @@ return {
 			{
 				axis = { 0.22, -0.16, 0.96 },
 				bob = {
-					amp = 0.7,
+					amp = 0.175,
 					period = 5,
 					phase = 0,
 				},
@@ -6524,6 +6546,7 @@ return {
 				phase = 0.9166666666666666,
 				radius = 22.5,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				tilt = { 0, 0, 20 },
 				tris = 44,
 				wobble = {
@@ -6536,7 +6559,7 @@ return {
 			{
 				axis = { -0.26, -0.22, 0.94 },
 				bob = {
-					amp = 0.9,
+					amp = 0.225,
 					period = 2.5,
 					phase = 0,
 				},
@@ -6570,6 +6593,7 @@ return {
 				phase = 0,
 				radius = 21,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				spin = {
 					axis = { 0, 0, 1 },
 					period = 5,
@@ -6581,7 +6605,7 @@ return {
 			{
 				axis = { -0.26, -0.22, 0.94 },
 				bob = {
-					amp = 0.9,
+					amp = 0.225,
 					period = 2.5,
 					phase = 0,
 				},
@@ -6615,6 +6639,7 @@ return {
 				phase = 0.125,
 				radius = 21,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				spin = {
 					axis = { 0, 0, 1 },
 					period = 5,
@@ -6626,7 +6651,7 @@ return {
 			{
 				axis = { -0.26, -0.22, 0.94 },
 				bob = {
-					amp = 0.9,
+					amp = 0.225,
 					period = 2.5,
 					phase = 0,
 				},
@@ -6660,6 +6685,7 @@ return {
 				phase = 0.25,
 				radius = 21,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				spin = {
 					axis = { 0, 0, 1 },
 					period = 5,
@@ -6671,7 +6697,7 @@ return {
 			{
 				axis = { -0.26, -0.22, 0.94 },
 				bob = {
-					amp = 0.9,
+					amp = 0.225,
 					period = 2.5,
 					phase = 0,
 				},
@@ -6705,6 +6731,7 @@ return {
 				phase = 0.375,
 				radius = 21,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				spin = {
 					axis = { 0, 0, 1 },
 					period = 5,
@@ -6716,7 +6743,7 @@ return {
 			{
 				axis = { -0.26, -0.22, 0.94 },
 				bob = {
-					amp = 0.9,
+					amp = 0.225,
 					period = 2.5,
 					phase = 0,
 				},
@@ -6750,6 +6777,7 @@ return {
 				phase = 0.5,
 				radius = 21,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				spin = {
 					axis = { 0, 0, 1 },
 					period = 5,
@@ -6761,7 +6789,7 @@ return {
 			{
 				axis = { -0.26, -0.22, 0.94 },
 				bob = {
-					amp = 0.9,
+					amp = 0.225,
 					period = 2.5,
 					phase = 0,
 				},
@@ -6795,6 +6823,7 @@ return {
 				phase = 0.625,
 				radius = 21,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				spin = {
 					axis = { 0, 0, 1 },
 					period = 5,
@@ -6806,7 +6835,7 @@ return {
 			{
 				axis = { -0.26, -0.22, 0.94 },
 				bob = {
-					amp = 0.9,
+					amp = 0.225,
 					period = 2.5,
 					phase = 0,
 				},
@@ -6840,6 +6869,7 @@ return {
 				phase = 0.75,
 				radius = 21,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				spin = {
 					axis = { 0, 0, 1 },
 					period = 5,
@@ -6851,7 +6881,7 @@ return {
 			{
 				axis = { -0.26, -0.22, 0.94 },
 				bob = {
-					amp = 0.9,
+					amp = 0.225,
 					period = 2.5,
 					phase = 0,
 				},
@@ -6885,6 +6915,7 @@ return {
 				phase = 0.875,
 				radius = 21,
 				ref = { 1, 0, 0 },
+				scale = 0.25,
 				spin = {
 					axis = { 0, 0, 1 },
 					period = 5,
