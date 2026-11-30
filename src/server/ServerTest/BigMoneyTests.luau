@@ -361,8 +361,9 @@ function Tests.bigmoney_service()
 			Money.Award(p, 1e20)
 			flag("award_caps", money.Value == 1e30 and BigMoney.eq(Money.Balance(p), 1e30))
 
-			-- A sale at or near the cap (rules audit, 4.41 / ECON-08): refused, the copies stay, the balance is unchanged;
-			-- never paid $0 or part of the price. A sale that lands exactly on the cap pays in full.
+			-- A sale at or near the cap (owner 2026-11-30, design doc 4.41): it goes through and pays what fits under the cap
+			-- (possibly $0), the copies are gone and the balance is the cap, so a full bag can always be emptied. Auto sell
+			-- at the cap sells the roll for $0 and the balance stays at the cap. A sale landing exactly on the cap pays in full.
 			do
 				local Gacha = require(Server.GachaService)
 				local Relic = require(Server.RelicService)
@@ -394,31 +395,29 @@ function Tests.bigmoney_service()
 						Money.Adjust(seller, delta)
 					end
 				end
-				local function gachaSale(label, delta, sell)
+				-- `left`: the copies expected after the sale
+				local function gachaSale(label, delta, left, sell)
 					capPlus(delta)
-					local before = BigMoney.toString(Money.Balance(seller))
-					local copies = Gacha.Copies(seller, common.Id)
 					local sold = sell()
 					local after = BigMoney.toString(Money.Balance(seller))
 					flag(
-						"cap_" .. label .. "_refused_kept",
-						sold ~= true and Gacha.Copies(seller, common.Id) == copies and after == before,
-						("sold=%s copies=%s/%s money=%s/%s"):format(
+						"cap_" .. label .. "_sold_copies_gone_balance_cap",
+						sold == true and Gacha.Copies(seller, common.Id) == left and after == cap,
+						("sold=%s copies=%s/%s money=%s"):format(
 							tostring(sold),
 							Gacha.Copies(seller, common.Id),
-							copies,
-							after,
-							before
+							left,
+							after
 						)
 					)
 				end
-				gachaSale("gacha_sale_at_cap", 0, function()
+				gachaSale("gacha_sale_at_cap", 0, 2, function()
 					return (Gacha.SellSpares(seller, common.Id, 1))
 				end)
-				gachaSale("gacha_sale_near_cap", -(price - 1), function() -- room for less than the price
+				gachaSale("gacha_sale_near_cap", -(price - 1), 1, function() -- room for less than the price
 					return (Gacha.SellSpares(seller, common.Id, 1))
 				end)
-				gachaSale("gacha_mass_sale_at_cap", 0, function()
+				gachaSale("gacha_mass_sale_at_cap", 0, 0, function()
 					return (Gacha.SellSparesMany(seller, { common.Id }))
 				end)
 				-- lands exactly on the cap: paid in full
@@ -451,15 +450,14 @@ function Tests.bigmoney_service()
 					local relicCash = Money.Setup(holder)
 					local _, entry = Relic.Grant(holder, relicRow.Id)
 					relicCash.Value = 1e30
-					local before = BigMoney.toString(Money.Balance(holder))
 					local sold = Relic.Sell(holder, entry)
 					local kept = false
 					for _, row in Relic.Snapshot(holder).Relics or {} do
 						kept = kept or row.Entry == entry
 					end
 					flag(
-						"cap_relic_sale_refused_kept",
-						sold ~= true and kept and BigMoney.toString(Money.Balance(holder)) == before,
+						"cap_relic_sale_sold_gone_balance_cap",
+						sold == true and not kept and BigMoney.toString(Money.Balance(holder)) == cap,
 						("sold=%s kept=%s money=%s"):format(
 							tostring(sold),
 							tostring(kept),
@@ -467,6 +465,31 @@ function Tests.bigmoney_service()
 						)
 					)
 				end
+
+				-- Auto sell at the cap: the roll is sold for $0, no copy is added, the balance stays at the cap
+				local roller = folderPlayer(cleanup, "CapAutoSell")
+				Gacha.Setup(roller)
+				local rollCash = Money.Setup(roller)
+				roller:SetAttribute("DataLoaded", true)
+				roller:SetAttribute("AutoSell", true)
+				roller:SetAttribute("AutoSellChance", Bag.MAX_SELL_CHANCE)
+				rollCash.Value = 1e30
+				local soldId = nil
+				for _ = 1, 50 do
+					local id, _, _, _, soldFor = Gacha.Roll(roller)
+					if id and soldFor and soldFor > 0 then
+						soldId = id
+						break
+					end
+				end
+				flag(
+					"cap_auto_sell_for_zero_balance_cap",
+					soldId ~= nil
+						and Gacha.Copies(roller, soldId) == 0
+						and BigMoney.toString(Money.Balance(roller)) == cap
+						and rollCash.Value == 1e30,
+					("sold=%s money=%s"):format(tostring(soldId), BigMoney.toString(Money.Balance(roller)))
+				)
 			end
 
 			-- Admin adjust: signed, held at 0
