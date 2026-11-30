@@ -1,11 +1,13 @@
 --!nonstrict
 -- Imported summon presentation; Anime Run's existing server remotes decide all outcomes.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Config = require(shared:WaitForChild("SidekickConfig"))
 local Monetization = require(shared:WaitForChild("MonetizationConfig"))
 local HudFormat = require(shared:WaitForChild("HudFormat"))
+local WorldLabel = require(shared:WaitForChild("WorldLabel"))
 local SidekickArt = require(shared:WaitForChild("SidekickArt"))
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
@@ -343,21 +345,22 @@ local function freezePlayer(freeze)
 		end
 	end
 end
--- The world's BillboardGuis, kept up to date from one scan at start, so opening never walks the whole workspace.
+-- The world's BillboardGuis (Shared/WorldLabel's tag, set where each is made), kept up to date from the tag's signals,
+-- so opening never walks the whole workspace and no hook runs per instance entering or leaving it (PERF-08).
 local worldLabels = setmetatable({}, { __mode = "k" })
 task.defer(function()
-	workspace.DescendantAdded:Connect(function(label)
+	local tag = WorldLabel.TAG
+	local function add(label)
 		if label:IsA("BillboardGui") then
 			worldLabels[label] = true
 		end
-	end)
-	workspace.DescendantRemoving:Connect(function(label)
+	end
+	CollectionService:GetInstanceAddedSignal(tag):Connect(add)
+	CollectionService:GetInstanceRemovedSignal(tag):Connect(function(label)
 		worldLabels[label] = nil
 	end)
-	for _, label in workspace:GetDescendants() do
-		if label:IsA("BillboardGui") then
-			worldLabels[label] = true
-		end
+	for _, label in CollectionService:GetTagged(tag) do
+		add(label)
 	end
 end)
 local function open()
@@ -367,7 +370,7 @@ local function open()
 	previousCamera = { cf = camera.CFrame, fov = camera.FieldOfView, subject = camera.CameraSubject }
 	opened = true
 	for label in worldLabels do
-		if label.Parent and not (stage and label:IsDescendantOf(stage)) then
+		if label:IsDescendantOf(workspace) and not (stage and label:IsDescendantOf(stage)) then
 			hiddenWorldLabels[label] = label.Enabled
 			label.Enabled = false
 		end
