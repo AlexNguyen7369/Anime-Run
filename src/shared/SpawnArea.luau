@@ -155,6 +155,31 @@ function SpawnArea.WalkCFrame(startCFrame)
 	return facing(startCFrame, c.X, c.Y, p.X, p.Y, SpawnArea.SPAWN_TOP + SpawnArea.WALK_ROOT_HEIGHT)
 end
 
+-- The join camera (WORLD_REDESIGN_SPEC 7 "Sight line" and "Reveal", 4.3 "Join view"; numbers proposed, the draft's join_eye in
+-- tools/blender/plaza/draft_spawn_layouts.py, Roblox's default third person): JOIN_CAMERA.Back studs behind the walk spawn along
+-- the path and Up over its root, looking through the head (Head over the terrace top), so Race Start is ahead and the World
+-- Portal ahead on the left. Client/JoinCamera sets it on every join and respawn at the spawn, in both worlds.
+SpawnArea.JOIN_CAMERA = { Back = 12.5, Up = 5, Head = 4.5 }
+
+function SpawnArea.JoinCamera(startCFrame)
+	local c, p, j = SpawnArea.CENTRE, SpawnArea.PAD_CENTRE, SpawnArea.JOIN_CAMERA
+	local axis = (p - c).Unit
+	local eye = Vector3.new(
+		c.X - axis.X * j.Back,
+		SpawnArea.SPAWN_TOP + SpawnArea.WALK_ROOT_HEIGHT + j.Up,
+		c.Y - axis.Y * j.Back
+	)
+	return base(startCFrame) * CFrame.lookAt(eye, Vector3.new(c.X, SpawnArea.SPAWN_TOP + j.Head, c.Y))
+end
+
+-- The start frame SpawnArea.Build was given, read back from its built Spawn part (no turn of its own, at CENTRE): for the
+-- client, which may not have Track 1's start streamed in.
+function SpawnArea.StartFromSpawn(spawnPart)
+	local c = SpawnArea.CENTRE
+	local p = spawnPart.CFrame:PointToWorldSpace(Vector3.new(-c.X, 0, -c.Y))
+	return CFrame.new(p.X, 0, p.Z) * spawnPart.CFrame.Rotation
+end
+
 -- Spawn scatter (WORLD_REDESIGN_SPEC 4, owner 2026-11-26 "expand spawn location radius to your descretion"; lead's choice, every
 -- number proposed): no avatar within Spacing studs of another at the walk spawn. Rings round it, each spot on the spawn disc
 -- (radius 9.5).
