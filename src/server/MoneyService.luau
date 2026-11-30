@@ -163,16 +163,14 @@ function MoneyService.ApplySave(player, data, moneyAsSaved)
 	if not BigMoney.LIVE or type(data) ~= "table" then
 		return
 	end
-	local _, money = moneyState(player)
+	-- Without matching text the balance is the loaded number, exactly as before, never a value kept from earlier.
+	local money = MoneyService.Setup(player)
 	local exact = moneyAsSaved ~= false and savedExact(data.MoneyExact, money.Value) or nil
-	if exact then
-		exactMoney[player] = { Big = exact, Shown = money.Value }
-	end
+	exactMoney[player] = { Big = exact or BigMoney.from(wholeShown(money.Value)), Shown = money.Value }
 	local shownGems = player:GetAttribute("Gems") or 0
 	local gemsExact = savedExact(data.GemsExact, shownGems)
-	if gemsExact then
-		exactGems[player] = { Big = gemsExact, Shown = shownGems }
-	end
+	gemsExact = gemsExact or BigMoney.from(wholeShown(shownGems))
+	exactGems[player] = { Big = gemsExact, Shown = shownGems }
 end
 
 -- Returns the new balance, or nil if the amount is not a sane number of at least $1 (or the player is travelling).

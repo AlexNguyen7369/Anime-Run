@@ -1,8 +1,9 @@
 # Exact big Money and Gems: design for the owner
 
-Status: **proposal, prototype behind `BigMoney.LIVE = false`** (2026-11-30). Nothing changes in game or in any save until
-the owner approves and the flag is turned on. Written for design doc 4.41 "Huge balances" (owner 2026-11-30): "Exact big
-Money and Gems: a wider save format is to be designed and brought to the owner before any save change." Findings:
+Status: **approved by the owner 2026-11-30; `BigMoney.LIVE = true`** (rule recorded in design doc 4.41 and section 7).
+Rollout steps 3 (Studio pass) and 5 (DataStore check) of section 9 still to do. Written for design doc 4.41 "Huge
+balances" (owner 2026-11-30): "Exact big Money and Gems: a wider save format is to be designed and brought to the owner
+before any save change." Findings:
 docs/audit/2026-11-29/rules.md CORE-08 (= ECON-08, W2-03), SIDE-04, W2-04.
 
 Branch `orch/full-audit/fa-bigmoney`. It contains `orch/full-audit/fa-rules` at 13737735 (fast-forwarded: that is where

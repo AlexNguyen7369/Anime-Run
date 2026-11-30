@@ -1,6 +1,6 @@
 --!nonstrict
 -- BRIEF: exact big Money and Gems (docs/BIG_MONEY_DESIGN.md; design doc 4.41 "Huge balances", owner 2026-11-30: a wider
--- format designed and brought to the owner before any save change). A prototype behind Shared/BigMoney.LIVE = false.
+-- format approved by the owner 2026-11-30). Live: Shared/BigMoney.LIVE = true.
 -- Scenarios (Scenarios.luau registers them):
 --   bigmoney: the pure module against a decimal-string oracle (add, sub, compare, mul, text, nearest double, scale).
 --   bigmoney_service: MoneyService with LIVE forced on (exact awards, spends, Gems, save fields, stale-text rule) and
@@ -141,7 +141,7 @@ function Tests.bigmoney()
 	local B = BigMoney
 	local started = os.clock()
 
-	flag("live_off_by_default", B.LIVE == false, tostring(B.LIVE), "false")
+	flag("live_on_owner_2026_11_30", B.LIVE == true, tostring(B.LIVE), "true")
 
 	-- Constructors and refusals
 	local good = {
@@ -470,6 +470,15 @@ function Tests.bigmoney_service()
 
 		-- An older build: plays the record on doubles, never reads the text, keeps it
 		local older = session(false, H.copy(record))
+		-- A save written with LIVE reads on an older build from the old numbers alone (the nearest doubles)
+		flag(
+			"older_build_reads_live_save",
+			older.Ok == true
+				and Money.Setup(older.Player).Value == TWO53 + 4
+				and older.Player:GetAttribute("Gems") == 1e18,
+			Money.Setup(older.Player).Value,
+			TWO53 + 4
+		)
 		Money.Setup(older.Player).Value = 100 -- e.g. a rebirth to 0 and a $100 win
 		local _, olderRecord = save(false, older)
 		flag("older_build_keeps_text", olderRecord.MoneyExact == "9007199254740995", olderRecord.MoneyExact)
@@ -482,6 +491,66 @@ function Tests.bigmoney_service()
 			flag(
 				"after_older_build_gems_text_kept",
 				BigMoney.toString(Money.GemsBalance(back.Player)) == "999999999999999950"
+			)
+		end)
+
+		-- An old save without the exact fields loads exactly as before: the stored numbers are the balance
+		local plain = session(true, { Version = 19, Money = 2 ^ 60, Gems = 12345 })
+		local small = session(true, { Version = 19, Money = 1234, Gems = 0 })
+		withLive(true, function()
+			flag("old_save_loads_ok", plain.Ok == true and small.Ok == true)
+			flag(
+				"old_save_money_is_number",
+				BigMoney.toString(Money.Balance(plain.Player)) == "1152921504606846976"
+					and Money.Setup(plain.Player).Value == 2 ^ 60
+					and BigMoney.eq(Money.Balance(small.Player), 1234),
+				BigMoney.toString(Money.Balance(plain.Player))
+			)
+			flag(
+				"old_save_gems_is_number",
+				BigMoney.eq(Money.GemsBalance(plain.Player), 12345) and plain.Player:GetAttribute("Gems") == 12345
+			)
+		end)
+		local _, plainRecord = save(true, plain)
+		flag(
+			"old_save_resaved_same_numbers",
+			plainRecord.Money == 2 ^ 60
+				and plainRecord.Gems == 12345
+				and plainRecord.MoneyExact == "1152921504606846976"
+				and plainRecord.GemsExact == "12345"
+				and plainRecord.Version == 19,
+			tostring(plainRecord.MoneyExact) .. " " .. tostring(plainRecord.GemsExact)
+		)
+
+		-- Exact round trip past 2^53 through the real save: digits below one double step survive save and load
+		local trip = session(true, { Version = 19, Money = 0, Gems = 0 })
+		withLive(true, function()
+			Money.Adjust(trip.Player, 2 ^ 60)
+			Money.Adjust(trip.Player, 3)
+			Money.AddGems(trip.Player, 1e25)
+			Money.AddGems(trip.Player, 7)
+		end)
+		local _, tripRecord = save(true, trip)
+		flag(
+			"round_trip_saved_text",
+			tripRecord.MoneyExact == "1152921504606846979"
+				and tripRecord.GemsExact == BigMoney.toString(BigMoney.add(1e25, 7)),
+			tostring(tripRecord.MoneyExact) .. " " .. tostring(tripRecord.GemsExact)
+		)
+		flag("round_trip_saved_numbers", tripRecord.Money == 2 ^ 60 and tripRecord.Gems == 1e25, tripRecord.Money)
+		local tripBack = session(true, H.copy(tripRecord))
+		withLive(true, function()
+			flag(
+				"round_trip_loaded_exact",
+				BigMoney.toString(Money.Balance(tripBack.Player)) == "1152921504606846979"
+					and BigMoney.eq(Money.GemsBalance(tripBack.Player), BigMoney.add(1e25, 7)),
+				BigMoney.toString(Money.Balance(tripBack.Player))
+			)
+			Money.Award(tripBack.Player, 1)
+			flag(
+				"round_trip_then_award",
+				BigMoney.toString(Money.Balance(tripBack.Player)) == "1152921504606846980",
+				BigMoney.toString(Money.Balance(tripBack.Player))
 			)
 		end)
 		data.SetStore(nil)

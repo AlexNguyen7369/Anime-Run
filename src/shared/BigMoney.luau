@@ -1,6 +1,6 @@
 --!nonstrict
--- Exact whole amounts for Money and Gems past 2^53 (docs/BIG_MONEY_DESIGN.md, design doc 4.41 "Huge balances": a wider
--- format designed and brought to the owner before any save change). Pure: no Instances, no services.
+-- Exact whole amounts for Money and Gems past 2^53 (docs/BIG_MONEY_DESIGN.md, design doc 4.41 "Huge balances", format
+-- approved by the owner 2026-11-30). Pure: no Instances, no services.
 --
 -- A value is an immutable table: little-endian limbs in base 10^7 plus a sign. Every limb product stays below 2^53, so
 -- each step is exact in a double. The save keeps a value as a decimal string (BigMoney.toString / BigMoney.parse).
@@ -11,11 +11,11 @@
 --   toNumber: the nearest double, ties to even (the value the leaderstat and the Gems attribute show).
 --   scale(a, m): m is read to 6 decimals (round half up), then the product rounds toward zero (whole dollars only).
 --
--- BigMoney.LIVE: false keeps every Money and Gems path on its old double arithmetic (nothing changes in game). True
--- routes MoneyService, the spend sites and the save through this module. Only the owner turns it on.
+-- BigMoney.LIVE: true (owner approved the format 2026-11-30, design doc 4.41) routes MoneyService, the spend sites and
+-- the save through this module. False keeps every Money and Gems path on its old double arithmetic (the rollback).
 local BigMoney = {}
 
-BigMoney.LIVE = false
+BigMoney.LIVE = true
 
 local BASE = 10000000 -- 10^7
 local BASE_DIGITS = 7
