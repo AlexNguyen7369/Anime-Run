@@ -42,7 +42,8 @@ local RISE_DEBRIS = 15 -- a second of the rise
 local RISE_PULSE_DUST = 10
 local SCREAM_PULSES = 10 -- budget: 10 x (20 + 14) + 4 = 344
 local SCREAM_LATE = 0.5 -- s into the scream: a client later than this skips its effects
--- Phase 2's look (BOSS_EVENT_SPEC "Phase 2"), proposed: the screen dims in the scream, then stays darkish. No tint (owner 2026-11-06).
+-- Phase 2's look (BOSS_EVENT_SPEC "Phase 2"), proposed: the screen dims in the scream, then stays darkish. No red tint (owner
+-- 2026-11-06); his arena B's table adds its blue-violet grade (toneLook).
 local TONE_SCREAM = { Brightness = -0.22 }
 local TONE_PHASE = { Brightness = -0.08 }
 local TONE_SECONDS = 0.8
@@ -201,11 +202,35 @@ local function regrade(goal, inSeconds, hold, outSeconds)
 	end)
 end
 
+-- His sky arena B (BOSS_EVENT_SPEC "Sky arena B", pass 3's grade, proposed): the tone takes his late table's Lighting.Phase2.Grade,
+-- a blue-violet tint with no red (owner 2026-11-06); the scream keeps its deeper dim. TONE_SCREAM / TONE_PHASE until it arrives.
+local toneLooks = setmetatable({}, { __mode = "k" }) -- Grade row -> { Scream, Phase }, made once so a goal keeps its identity
+local function toneLook(screamLeft)
+	local data = LateData.Peek(BossCatalog.Get("boss_raga").Arena)
+	local light = type(data) == "table" and data.Lighting
+	local grade = type(light) == "table" and type(light.Phase2) == "table" and light.Phase2.Grade
+	if type(grade) ~= "table" then
+		return screamLeft and TONE_SCREAM or TONE_PHASE
+	end
+	local looks = toneLooks[grade]
+	if not looks then
+		local function look(brightness)
+			return {
+				Brightness = brightness,
+				TintColor = grade.TintColor,
+				Contrast = grade.Contrast or 0,
+				Saturation = grade.Saturation or 0,
+			}
+		end
+		looks = { Scream = look(TONE_SCREAM.Brightness), Phase = look(grade.Brightness or TONE_PHASE.Brightness) }
+		toneLooks[grade] = looks
+	end
+	return screamLeft and looks.Scream or looks.Phase
+end
+
 -- Own effect, as regrade's. Stepped every frame from server attributes, so a late client gets it too.
 local function stepTone(screamLeft)
-	local goal = not reduced()
-		and ReplicatedStorage:GetAttribute("BossEventStage") == 2
-		and (screamLeft and TONE_SCREAM or TONE_PHASE)
+	local goal = not reduced() and ReplicatedStorage:GetAttribute("BossEventStage") == 2 and toneLook(screamLeft)
 	if not goal then
 		if tone then
 			tone:Destroy()

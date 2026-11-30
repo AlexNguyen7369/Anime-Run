@@ -1,6 +1,6 @@
 # Big Raga's sky arena, rendition B: mesh export
 
-Status 2026-11-30: exported and checked offline. Nothing is uploaded and nothing in `src/` is written. The owner's approval
+Status 2026-11-30: exported and checked offline; built in game from the late table with stand-ins (offline tests only). Nothing is uploaded. The owner's approval
 (2026-11-29) covers uploads only after the Studio check with stand-ins is green.
 
 Owner 2026-11-30: "raga B, pylons, sunset profile yes, budget yes, rail 1.2 yes, CastShadow off yes". Look: rendition B "Last
@@ -15,7 +15,28 @@ blender -b --factory-startup -P tools/blender/arena/export_raga_arena_b.py      
 blender -b --factory-startup -P tools/blender/arena/export_raga_arena_b.py -- --check --holes    # re-import and render
 python3 tools/blender/arena/upload_raga_arena_b.py --self-test
 python3 tools/blender/arena/upload_raga_arena_b.py                                               # --dry is the default
+python3 tools/blender/arena/gen_raga_arena_late.py                                               # the game's late table
 ```
+
+- `gen_raga_arena_late.py` (2026-11-30) writes `src/late/BossRagaArena/init.luau` (tracked, generated, `--check` compares) from the
+  table: `Meshes[key] = { Asset = 0, Triangles, Size, StandIn, CastShadow, Module, Kind, Texture?, Glow?, DoubleSided?, Puffs?,
+  BandEdge?, Extents?, Placed = { CFrame } }` (Placed is the box centre, so no `Center`), `Images`, `Primitives`, `FarPuffs`,
+  `Colliders`, `Lights`, `LightPool`, `Lighting = { Phase1, Phase2 }` (Roblox values, **proposed**) and `Effects`. It reads each
+  `Asset` from the `BossRagaArenaAssets` child when that exists, so an upload needs no edit. No hashes, no 6-digit runs.
+  `--measure` re-reads the GLBs into `tools/blender/arena/raga_b_measured.json` (tracked): the BandEdge rows' vertex extents per
+  placement (kerb r 542 to 550.003, 2.7 high; rail r 630 to 633, 1.45 high) and each cloud mesh's puffs (its connected pieces;
+  `CloudLake` 90, though buried faces split one puff, so 91 pieces). The generator asserts the puffs add up to the export's 455.
+- `Client/BossRagaArenaView` places it (`Client/BossArenaView` calls it in place of the primitive build): stand-in Parts while
+  `Asset` is 0; a BandEdge row with no mesh gets one straight block a sector, wholly inside r 550 (kerb) or outside r 630 (rail);
+  ring-shaped stand-ins spanning the axis are see-through; the far puffs and the cloud sea are sphere-mesh Parts within 2,048 studs
+  (the sea's discs drawn wider by the mesh scale); the deck collider is 48 invisible blocks; lights, flames, falls and mist sit in
+  `RagaArenaFx` beside `RagaArena`, the 12 lights pooled to the fires nearest the camera.
+- Lighting: Phase 1 is `Shared/BiomeEnvironment`'s arena profile for him, with the descriptor's values (ClockTime 17.7, **proposed**:
+  the Golden King's Studio-tuned low sun, since Roblox's sun is not the draft's 9.5 degrees by date). Phase 2: `Client/BossVfx`'s
+  `BossPhase2Tone` takes `Phase2.Grade` (#CBCEFF, brightness -0.08; the scream keeps -0.22), and `Client/BiomeEnvironment` the
+  ambient (#313188), air (#959EE7) and sun (#CBCEFF, half brightness) while `BossEventStage` is 2. Leaving the arena zone restores
+  the plaza's profile as before. Not built: the rise beam (his rise effects stay `BossVfx`'s), the seal's Phase 2 glow x 4, the sky
+  image, `DoubleSided` (an import setting).
 
 - Export writes `build/arena/raga_b/` (untracked): one `<mesh key>.glb` per unique mesh, `images/<key>.png`, `layout.json`,
   and the same table as `tools/blender/arena/raga_b_layout.json` (tracked; the proposal for the game's table). Two runs give
