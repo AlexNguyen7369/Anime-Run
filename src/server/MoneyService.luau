@@ -174,8 +174,9 @@ function MoneyService.ApplySave(player, data, moneyAsSaved)
 end
 
 -- Returns the new balance, or nil if the amount is not a sane number of at least $1 (or the player is travelling).
--- `exact`: refuse (nil, nothing paid) unless the balance moves by exactly the amount and stays within the cap. For a sale,
--- where something is taken in return: a sale is refused rather than take the copy for a rounded or lost payment (ECON-08).
+-- `exact`: with BigMoney.LIVE off, refuse (nil, nothing paid) a change below the cap that would not move the balance by
+-- exactly the amount (ECON-08: a sale is refused rather than take the copy for a rounded payment); at the cap it pays
+-- the room left, possibly $0, as every award does (owner 2026-11-30). With LIVE on every sale pays exactly up to the cap.
 function MoneyService.Award(player, amount, exact)
 	if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount > MAX_AWARD then
 		return nil
@@ -185,18 +186,15 @@ function MoneyService.Award(player, amount, exact)
 		return nil
 	end
 	if BigMoney.LIVE then
-		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md): every whole dollar lands, a sale included. A sale (`exact`) that
-		-- would pass the cap is refused, so its copies stay: never $0 or part of the price (4.41, ECON-08).
-		local total = BigMoney.add((moneyState(player)).Big, amount)
-		if exact and BigMoney.lt(CAP, total) then
-			return nil
-		end
-		local shown = setMoney(player, total)
+		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md): every whole dollar lands, a sale included. At the cap a sale
+		-- pays the room left (possibly $0) and goes through, so a full bag can always be emptied (owner 2026-11-30).
+		local shown = setMoney(player, BigMoney.add((moneyState(player)).Big, amount))
 		player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + amount, MAX_MONEY))
 		return shown
 	end
 	local money = MoneyService.Setup(player)
-	if exact and (money.Value + amount > MAX_MONEY or not MoneyService.Exact(money.Value, amount)) then
+	-- A sale below the cap that would round is refused (its copies stay); at the cap it pays the room left (owner 2026-11-30).
+	if exact and money.Value + amount < MAX_MONEY and not MoneyService.Exact(money.Value, amount) then
 		return nil
 	end
 	money.Value = math.min(money.Value + amount, MAX_MONEY)
