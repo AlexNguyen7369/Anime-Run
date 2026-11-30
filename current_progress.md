@@ -412,8 +412,9 @@
 409. 2026-11-30 — Alex Nguyen — Wrote red tests on fa-econ for the 2026-11-30 rulings D-10, ECON-01 / Day 7, ECON-06, W2-02, CORE-02 / ECON-02 (new npc_weather_cap scenario), D-09 (UI), U23 and U15, and the green flips for ECON-03, ECON-05, ECON-04 and CORE-11.
 410. 2026-11-30 — Alex Nguyen — Implemented the fa-econ code for the 2026-11-30 rulings (no-store kick with SetStore(false)/SetKick seams, read-only notice, Day 7 wraps to Day 1, paid-luck gift refusal for restricted buyer or recipient with the Shop Gift gated, undecided World 2 arrivals frozen with progress remotes refused while Travelling, enemy speed capped at 799 after weather, one shared OddsFormat, copies badge x(Copies + 1)); offline reds green in both worlds, rules audit PASS.
 411. 2026-11-30 — Alex Nguyen — Added the ReadOnlyNotice ScreenGui to UiSpec (TransientGuis and UiSpec.ReadOnlyNotice, DisplayOrder 63) and made ui_data_read_only_notice_shown check its gui, order, exact text and that it takes no click.
+412. 2026-11-30 — Alex Nguyen — Recorded and built the owner's pity-odds ruling ("Both show pity odds"): shared SidekickConfig.ShownOdds feeds the summon page, Details and the Featured Banner while a pity tier is due; red tests first (sidekick_pity_odds 139/0 both worlds now), Studio UI checks added, rules audit PASS.
 
 ## What's next
-**Run the Studio-only UI checks for this work (ui_daily_after_day7_shows_day_1, ui_data_read_only_notice_shown, ui_shop_gift_restricted_paid_luck, ui_backpack_copies_badge, the sidekicks odds checks, ui_inventory) and GemTests.gems.**
+**Run the Studio-only UI checks for this work (ui_daily_after_day7_shows_day_1, ui_data_read_only_notice_shown, ui_shop_gift_restricted_paid_luck, ui_backpack_copies_badge, the sidekicks odds checks including the new sidekicks_pity_odds_* and checkPagePityOdds, ui_inventory) and GemTests.gems.**
 
 **Why this is next:** these checks cannot run offline, and the audit PR into main waits on them passing in Studio.
