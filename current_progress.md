@@ -407,6 +407,7 @@
 404. 2026-11-29 — Alex Nguyen — Fixed eight security findings from the full game audit (forged pass and gift signals, Equip mid-run, gift save spam, bag sell table, boss dodge index, harness Studio guard, auto-race toggle), red tests first, rules audit PASS, Studio 13/13 green.
 405. 2026-11-29 — Alex Nguyen — Fixed fifteen UI findings from the full game audit (Daily claim day, Quests redraw, HUD under Upgrades, rebirth and settings footers, gamepad Back on popups, full-screen dims at the notch, toast and label fit, Reduced Motion pulses), red UI tests first, rules audit PASS, Studio green.
 406. 2026-11-29 — Alex Nguyen — Fixed the saved-data findings of the full game audit (shutdown and leave-save order, unknown ids kept, stale-session saves refused via SessionSeq, leave-save retries, lock backoff) and the gift routing bug, red tests first, rules recorded by the owner, Studio green.
+407. 2026-11-30 — Alex Nguyen — Fixed the lifecycle and concurrency findings of the full game audit (failed late tracks retried then ended with Auto off, isolated boot steps and boss ticks, loops that survive errors, StartPad waits for the save, slot 1 restored after a run, departed players released), red tests first, rules audit PASS, Studio green.
 
 ## What's next
 **Land the remaining full-audit fixes (saved data, gift routing, UI, lifecycle, then rules edge cases and performance) on feature/alex/full-audit, each red-first with a rules audit and a Studio run.**
