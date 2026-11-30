@@ -794,3 +794,16 @@ History: `current_progress.md`, `git log`.
 - 2026-11-05 owner, relayed by the summon redesign session: unreleased characters are projected for the World 2 update, "coming soon". Recorded on `orch/roster/art1` (goal) and `orch/roster/chars1` (design doc 4.39). Open: whether `punch_void` is included, and whether the speed-balance wait still applies.
 - 2026-11-05 owner, relayed by the summon redesign session: Void Saitamo ships with World 2; the 12 characters get their own speed balance within World 2. This replaces the wait on speed balance and `speed_probe`. Do NOT merge `orch/roster/chars1` into the current world. Open: what else World 2 contains; whether Eternal 5e16, Void 5e19, anchor 7e37 carry over. Sidekick work is unaffected: boss-event session owns it.
 - 2026-11-05 HUD change and rarer big roll popup (design doc 4.40): UNCOMMITTED in worktree `../AnimeRun-orch/hud-auto`, branch `orch/hud/auto`, off `be57b5b`. Details in that worktree's `handoff.md`. Not run in Studio.
+
+## 2026-11-30: full-audit PAUSED by the owner ("pause audit, just merge assets and gates, save audit for later")
+Unmerged task branches. Each has its work committed, and none has been Studio-checked yet:
+- fa-rules 81c0cf68
+- fa-tests 45db423a
+- fa-perf e918591a (PERF-01)
+- fa-bigmoney dbbe256d: exact Money LIVE, cap rulings, count only what's paid. Audit PASS before the last doc fix. Needs the Studio save check.
+- fa-econ 2442ae16: rulings D-09, D-10, ECON-01, ECON-06, W2-02, CORE-02, U23, U15. Audit PASS. Open: pity odds on the summon page; the owner ruled "both show pity odds", and the tests are not written yet.
+- fa-duelboss 117c5c21 / b466bd2a: S-03, S-05, S-08, S-09, S-10, U05, W2-01, plus duel rulings (a) and (b). The audit after b466bd2a was not re-run.
+On resume:
+- merge conflict to settle: the ECON-08 test between fa-rules and fa-bigmoney;
+- PERF-02 to PERF-15;
+- the 24 missing specs to write from code.
