@@ -420,8 +420,9 @@
 417. 2026-11-30 — Alex Nguyen — Uploaded the L5 pieces MainPath, PedestalBud and TerraceDeck under the owner's login, recorded Model and MeshId ids in plaza_pieces.json (IP review signed by rules-auditor) and set their ids in PlazaPieceAssets.luau.
 418. 2026-11-30 — Alex Nguyen — Uploaded 71 of the Elf Mage arena C's 143 meshes, recorded Model and MeshId ids in mage_c_assets.json (IP review signed by rules-auditor), wrote them into BossMageArenaAssets.luau, fixed the %g id format in both upload scripts and set the Raga exporter's Phase 2 ambient to #303188.
 419. 2026-11-30 — Alex Nguyen — Uploaded the rest of the Mage arena C (143 meshes, 19 images) and all of the Raga arena B (109 meshes, 3 images), all Approved, resolved MeshIds, had rules-auditor sign every row except the Mage banner and motif images (owner question), and wrote both late tables.
+420. 2026-11-30 — Alex Nguyen — Fixed the Elf Mage arena glow so pieces placed after mesh loads light up, added the owner-approved banner and motif textures, and passed the goal-level Studio check in both worlds with real meshes for the Golden King A3, L5 spawn, Elf Mage C, Big Raga B arenas and the portal gates.
 
 ## What's next
-**Studio check of the Mage C and Raga B arenas with their real meshes and textures (import turn, scale, flat sheets, DoubleSided, tiling), after the owner rules on the Mage banner and motif images.**
+**Open the blender-redo PR (feature/alex/blender-redo into main) and get a fresh reviewer's APPROVE before merging.**
 
-**Why this is next:** every arena mesh id is now live in both late tables, and the owner's visual review in Studio is what marks the arenas done.
+**Why this is next:** every blender-redo deliverable is built, uploaded and green in Studio, and main only takes it through a reviewed PR.
