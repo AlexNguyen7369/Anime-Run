@@ -412,6 +412,7 @@
 409. 2026-11-30 — Alex Nguyen — Fixed the rules audit finding on exact big Money: a sale that would pass the 1e30 cap is refused and keeps its copies (red test first, bigmoney_service 60/0 both worlds), cap recorded as the double 1e30 (lead, owner to confirm), LIVE stays true on the task branch until the Studio pass.
 410. 2026-11-30 — Alex Nguyen — Applied the owner's cap ruling to exact big Money: at the 1e30 cap a single, mass or Relic sale goes through and pays what fits (possibly $0) and auto sell sells for $0, reversing the lead's refusal; tests red first, bigmoney_service 61/0 in both worlds, 4.41 and the design doc updated.
 411. 2026-11-30 — Alex Nguyen — Exact big Money: auto sell and Relic sales report what was paid with a Sold flag for $0 sales (proposed to the owner), the LIVE-off "nearest storable amount, never $0" sale rule restored after the rules audit, bag spec updated; tests red first, bigmoney_service 71/0 both worlds, re-audit PASS.
+412. 2026-11-30 — Alex Nguyen — Recorded the owner's "count only what's paid" ruling for exact big Money and made the Backpack sale dialog and mass-sell bar show the real payout ($0 at the cap) from a server-published MoneyRoom attribute; tests red first, bigmoney_service 80/0 in both worlds.
 
 ## What's next
 **Run the Studio pass for exact big Money with LIVE on in both worlds (bigmoney_service, bigmoney_live, data, gems, bag) against a real DataStore save and load, then merge fa-bigmoney into feature/alex/full-audit.**
