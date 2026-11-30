@@ -407,8 +407,9 @@
 404. 2026-11-29 — Alex Nguyen — Fixed eight security findings from the full game audit (forged pass and gift signals, Equip mid-run, gift save spam, bag sell table, boss dodge index, harness Studio guard, auto-race toggle), red tests first, rules audit PASS, Studio 13/13 green.
 405. 2026-11-29 — Alex Nguyen — Fixed fifteen UI findings from the full game audit (Daily claim day, Quests redraw, HUD under Upgrades, rebirth and settings footers, gamepad Back on popups, full-screen dims at the notch, toast and label fit, Reduced Motion pulses), red UI tests first, rules audit PASS, Studio green.
 406. 2026-11-29 — Alex Nguyen — Fixed the saved-data findings of the full game audit (shutdown and leave-save order, unknown ids kept, stale-session saves refused via SessionSeq, leave-save retries, lock backoff) and the gift routing bug, red tests first, rules recorded by the owner, Studio green.
+407. 2026-11-30 — Alex Nguyen — Fixed the full-audit performance findings PERF-02 to PERF-11, PERF-14 and PERF-15 against the owner's 2026-11-30 budgets (late-track yields, terrain skirt, bare-part props, CanTouch and shadows, tunnel lights, reduced edge haze, tagged world labels, far runners, packed routes, particle cap, idle duel tick, per-world themes), with stand-in checks rewritten by a test writer, every offline perf group green in both worlds and rules audit PASS.
 
 ## What's next
-**Land the remaining full-audit fixes (saved data, gift routing, UI, lifecycle, then rules edge cases and performance) on feature/alex/full-audit, each red-first with a rules audit and a Studio run.**
+**Run the Studio-only performance checks of the fa-perf2 branch (perf_build_stall, perf_terrain_budget, the UiPerf scenarios, route and tunnel looks) in both worlds, then merge it into feature/alex/full-audit.**
 
-**Why this is next:** the audit PR into main waits on every fix branch, the owner's rulings in docs/OWNER_QUESTIONS.md, and a full harness run.
+**Why this is next:** the engine-side budgets can only be confirmed in Studio, and the audit PR into main waits on this branch landing in feature/alex/full-audit.
