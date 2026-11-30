@@ -13,11 +13,12 @@
 -- 2026-11-30, fixed): 220 pieces, 90,000 triangles, 12 lights.
 -- Beside it, the Folder "MageArenaFx": the table's 12 lights (Role Arena: the torches and the pool spot; Role Boss: her key, rim and
 -- staff light), the flames and the dust motes.
--- Glow (owner 2026-11-30): CollectionService tag MageArenaGlow on every piece of a Glow row, every pool's Decal (attribute Pool)
--- and every Arena light; number attribute Glow on each, the fraction of its full strength it draws now. Her strike dim (Lighting
--- attribute BossStrikeDim, 0 to 1, set by Client/BossMageVfx) takes the pieces and pools to Glow.StrikeDim of their strength (0.2,
--- proposed); the Arena lights are dimmed by BossMageVfx's own strike lighting (unchanged) and their Glow reads it. Under REDUCED
--- EFFECTS (player attribute ReduceEffects) the glow is off: glow meshes drawn matt in their colour, pools hidden, Arena lights off.
+-- Glow (owner 2026-11-30): CollectionService tag MageArenaGlow on every piece of a Glow row and every pool's Decal (attribute
+-- Pool); number attribute Glow on each, the fraction of its full strength it draws now. Her strike dim (Lighting attribute
+-- BossStrikeDim, 0 to 1, set by Client/BossMageVfx) takes them to Glow.StrikeDim of their strength (0.2, proposed). Under REDUCED
+-- EFFECTS (player attribute ReduceEffects) the glow is off: glow meshes drawn matt in their colour, pools hidden. The ruling covers
+-- the unlit glow and baked pools only (ARENA_REDO_MAGE_DRAFT item 6): the real lights are not tagged and stay on under REDUCED
+-- EFFECTS until the owner rules otherwise; they dim with her strike through BossMageVfx's strike lighting, unchanged.
 -- The flames and motes (animated glow) are off under REDUCED EFFECTS or Roblox Reduced Motion (UiMotion.Reduced; proposed).
 -- Her moves, lanes, camera and strike lighting are not this file's.
 local AssetService = game:GetService("AssetService")
@@ -45,7 +46,7 @@ local BossMageArenaView = {} -- not named BossMageArena: that name is her late d
 
 local templates = {} -- asset id -> MeshPart template, or false when its load failed; absent while loading
 local loading = {} -- asset id -> true once its load started
-local shown = nil -- the standing arena: { Mine, Tag, StrikeDim, Pieces, Pools, Lights, Effects, Reduced, Animated, Level }
+local shown = nil -- the standing arena: { Mine, Tag, StrikeDim, Pieces, Pools, Effects, Animated, Level }
 
 local function loadTemplate(id)
 	if loading[id] then
@@ -104,18 +105,6 @@ local function applyGlow(state, level, off)
 	end
 end
 
--- The tagged (Arena) lights: off with effects off; their Glow is their brightness over its rest value (BossMageVfx dims them).
-local function applyLights(state, off)
-	for _, entry in state.Lights do
-		local light = entry.Light
-		if light.Enabled == off then
-			light.Enabled = not off
-		end
-		local rest = entry.Rest > 0 and entry.Rest or 1
-		light:SetAttribute("Glow", off and 0 or math.clamp(light.Brightness / rest, 0, 1))
-	end
-end
-
 local function applyAnimated(state, reduced)
 	state.Animated = reduced
 	for _, emitter in state.Effects do
@@ -153,7 +142,6 @@ local function buildFx(mine, data, base, state)
 	anchor.Size = Vector3.one
 	anchor.CFrame = base
 	anchor.Parent = fx
-	local tag = state.Tag
 	for k, row in data.Lights or {} do
 		if k > LIGHTS_MAX then
 			break
@@ -175,11 +163,6 @@ local function buildFx(mine, data, base, state)
 		light.Color, light.Range, light.Brightness, light.Shadows =
 			row.Color, row.Range, row.Brightness, row.Shadows == true
 		light.Parent = attachment
-		if row.Role == "Arena" then
-			light:SetAttribute("Glow", 1)
-			CollectionService:AddTag(light, tag)
-			table.insert(state.Lights, { Light = light, Rest = row.Brightness })
-		end
 	end
 	local spec = data.Effects or {}
 	for _, row in spec.Flames or {} do
@@ -272,7 +255,6 @@ function BossMageArenaView.Build(mine, kit, Arena)
 		StrikeDim = glow.StrikeDim or 0.2,
 		Pieces = {},
 		Pools = {},
-		Lights = {},
 		Effects = {},
 	}
 	shown = state
@@ -429,7 +411,6 @@ function BossMageArenaView.Step(mine)
 		state.Level = key
 		applyGlow(state, level, off)
 	end
-	applyLights(state, off)
 end
 
 return BossMageArenaView
