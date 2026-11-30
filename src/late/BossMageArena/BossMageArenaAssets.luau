@@ -45,24 +45,24 @@ return {
 	},
 	Images = {
 		banner = { Asset = 0, Hash = "6b6ff9dcc8833eb7", TileStuds = nil, Alpha = nil },
-		checker = { Asset = 0, Hash = "9a7ec597b7431b2f", TileStuds = nil, Alpha = nil },
-		circle = { Asset = 0, Hash = "17df547e8fbde4ff", TileStuds = nil, Alpha = nil },
-		dial = { Asset = 0, Hash = "fe3c489ac248c236", TileStuds = nil, Alpha = nil },
-		dome = { Asset = 0, Hash = "21c08dc0625af39d", TileStuds = nil, Alpha = nil },
-		door = { Asset = 0, Hash = "f77f8023799f1be5", TileStuds = nil, Alpha = nil },
-		flowers = { Asset = 0, Hash = "553a917710bffc95", TileStuds = nil, Alpha = true },
-		frieze = { Asset = 0, Hash = "d8d6f4523f0b3060", TileStuds = nil, Alpha = nil },
-		glass = { Asset = 0, Hash = "be6f44e08bdd85da", TileStuds = nil, Alpha = nil },
-		laneA = { Asset = 0, Hash = "5cedab7b2e0fdabd", TileStuds = nil, Alpha = nil },
-		laneB = { Asset = 0, Hash = "23289320e6c2dae0", TileStuds = nil, Alpha = nil },
+		checker = { Asset = 88933909729673, Hash = "9a7ec597b7431b2f", TileStuds = nil, Alpha = nil },
+		circle = { Asset = 73384878635256, Hash = "17df547e8fbde4ff", TileStuds = nil, Alpha = nil },
+		dial = { Asset = 86247232474652, Hash = "fe3c489ac248c236", TileStuds = nil, Alpha = nil },
+		dome = { Asset = 114921178139218, Hash = "21c08dc0625af39d", TileStuds = nil, Alpha = nil },
+		door = { Asset = 140417568108998, Hash = "f77f8023799f1be5", TileStuds = nil, Alpha = nil },
+		flowers = { Asset = 80321242368281, Hash = "553a917710bffc95", TileStuds = nil, Alpha = true },
+		frieze = { Asset = 70944385510870, Hash = "d8d6f4523f0b3060", TileStuds = nil, Alpha = nil },
+		glass = { Asset = 122903123922545, Hash = "be6f44e08bdd85da", TileStuds = nil, Alpha = nil },
+		laneA = { Asset = 133438706489434, Hash = "5cedab7b2e0fdabd", TileStuds = nil, Alpha = nil },
+		laneB = { Asset = 127903855926610, Hash = "23289320e6c2dae0", TileStuds = nil, Alpha = nil },
 		motif = { Asset = 0, Hash = "fbb22a3347a94b05", TileStuds = nil, Alpha = nil },
-		motifPlain = { Asset = 0, Hash = "e63777c80210e7ec", TileStuds = nil, Alpha = nil },
-		pool = { Asset = 0, Hash = "b8dd92da2646f936", TileStuds = nil, Alpha = true },
-		seal = { Asset = 0, Hash = "8b0851004494dcfa", TileStuds = nil, Alpha = nil },
-		standRing = { Asset = 0, Hash = "aac6eb478204caeb", TileStuds = nil, Alpha = nil },
-		stone = { Asset = 0, Hash = "a968f138d797f03e", TileStuds = 32, Alpha = nil },
-		walk = { Asset = 0, Hash = "0a8611a32865a16d", TileStuds = 32, Alpha = nil },
-		walkRing = { Asset = 0, Hash = "1f2b8ecb668465cc", TileStuds = nil, Alpha = nil },
+		motifPlain = { Asset = 134704666472978, Hash = "e63777c80210e7ec", TileStuds = nil, Alpha = nil },
+		pool = { Asset = 107467558927939, Hash = "b8dd92da2646f936", TileStuds = nil, Alpha = true },
+		seal = { Asset = 135116692906341, Hash = "8b0851004494dcfa", TileStuds = nil, Alpha = nil },
+		standRing = { Asset = 119820508997674, Hash = "aac6eb478204caeb", TileStuds = nil, Alpha = nil },
+		stone = { Asset = 105127080288413, Hash = "a968f138d797f03e", TileStuds = 32, Alpha = nil },
+		walk = { Asset = 90881079544437, Hash = "0a8611a32865a16d", TileStuds = 32, Alpha = nil },
+		walkRing = { Asset = 100638705936962, Hash = "1f2b8ecb668465cc", TileStuds = nil, Alpha = nil },
 	},
 	Meshes = {
 		Alcove0_Palette = {
@@ -733,7 +733,7 @@ return {
 			Center = Vector3.new(147.731, 2.103, -0.952),
 		},
 		Stands_Palette_09 = {
-			Asset = 0,
+			Asset = 74206113511694,
 			Hash = "1f51bad8931942a0",
 			Tris = 966,
 			StandIn = "#5F5246",
@@ -742,7 +742,7 @@ return {
 			Center = Vector3.new(138.461, 2.243, 0.041),
 		},
 		Stands_Palette_10 = {
-			Asset = 0,
+			Asset = 115743161918159,
 			Hash = "1cd630d06162e21e",
 			Tris = 792,
 			StandIn = "#665749",
@@ -751,7 +751,7 @@ return {
 			Center = Vector3.new(140.082, 2.243, 0.036),
 		},
 		Stands_Palette_11 = {
-			Asset = 0,
+			Asset = 139970337617262,
 			Hash = "f9c9bb86d469f0b8",
 			Tris = 850,
 			StandIn = "#635548",
@@ -760,7 +760,7 @@ return {
 			Center = Vector3.new(136.443, 2.243, -0.004),
 		},
 		Stands_Palette_12 = {
-			Asset = 0,
+			Asset = 74869197231267,
 			Hash = "534d4018f28051a6",
 			Tris = 908,
 			StandIn = "#615447",
@@ -769,7 +769,7 @@ return {
 			Center = Vector3.new(138.605, 2.243, 0.269),
 		},
 		Stands_Palette_13 = {
-			Asset = 0,
+			Asset = 139374938018792,
 			Hash = "6d590b2044493887",
 			Tris = 856,
 			StandIn = "#635548",
@@ -778,7 +778,7 @@ return {
 			Center = Vector3.new(138.317, 2.243, 0.039),
 		},
 		Stands_Palette_14 = {
-			Asset = 0,
+			Asset = 115230716434961,
 			Hash = "09403079848e72b6",
 			Tris = 270,
 			StandIn = "#92785E",
@@ -787,7 +787,7 @@ return {
 			Center = Vector3.new(144.951, 2.243, 0.406),
 		},
 		Stands_StandRing_01 = {
-			Asset = 0,
+			Asset = 93660403357205,
 			Hash = "5aee49c763364bba",
 			Tris = 84,
 			Texture = "standRing",
@@ -796,7 +796,7 @@ return {
 			Center = Vector3.new(145.543, 2.400, 0.000),
 		},
 		Stands_StandRing_02 = {
-			Asset = 0,
+			Asset = 127608607168222,
 			Hash = "1bbe30c2d91c923e",
 			Tris = 84,
 			Texture = "standRing",
@@ -805,7 +805,7 @@ return {
 			Center = Vector3.new(145.543, 2.400, 0.000),
 		},
 		Stands_StandRing_03 = {
-			Asset = 0,
+			Asset = 74373625937455,
 			Hash = "a10a74ca120a6d13",
 			Tris = 84,
 			Texture = "standRing",
@@ -814,7 +814,7 @@ return {
 			Center = Vector3.new(145.543, 2.400, 0.000),
 		},
 		Stands_StandRing_04 = {
-			Asset = 0,
+			Asset = 137983485090482,
 			Hash = "9b3fcbc777edb450",
 			Tris = 84,
 			Texture = "standRing",
@@ -823,7 +823,7 @@ return {
 			Center = Vector3.new(145.543, 2.400, -0.000),
 		},
 		Stands_StandRing_05 = {
-			Asset = 0,
+			Asset = 107060809664965,
 			Hash = "2429b65d06359639",
 			Tris = 84,
 			Texture = "standRing",
@@ -832,7 +832,7 @@ return {
 			Center = Vector3.new(145.543, 2.400, -0.000),
 		},
 		Stands_StandRing_06 = {
-			Asset = 0,
+			Asset = 122829837797850,
 			Hash = "849a11c0aba29337",
 			Tris = 84,
 			Texture = "standRing",
@@ -841,7 +841,7 @@ return {
 			Center = Vector3.new(145.543, 2.400, -0.000),
 		},
 		Stands_StandRing_07 = {
-			Asset = 0,
+			Asset = 119264263355597,
 			Hash = "cb46347d9182ff1c",
 			Tris = 72,
 			Texture = "standRing",
@@ -850,7 +850,7 @@ return {
 			Center = Vector3.new(147.457, 2.400, -0.000),
 		},
 		Stands_Stone_01 = {
-			Asset = 0,
+			Asset = 102359534308020,
 			Hash = "f58697c16800a01c",
 			Tris = 96,
 			Texture = "stone",
@@ -860,7 +860,7 @@ return {
 			Center = Vector3.new(141.396, 2.050, -0.000),
 		},
 		Stands_Stone_02 = {
-			Asset = 0,
+			Asset = 135701242606685,
 			Hash = "3330c8a227226e84",
 			Tris = 96,
 			Texture = "stone",
@@ -870,7 +870,7 @@ return {
 			Center = Vector3.new(141.396, 2.050, -0.000),
 		},
 		Stands_Stone_03 = {
-			Asset = 0,
+			Asset = 107196796713582,
 			Hash = "aa52be37f83660d2",
 			Tris = 96,
 			Texture = "stone",
@@ -880,7 +880,7 @@ return {
 			Center = Vector3.new(141.396, 2.050, -0.000),
 		},
 		Stands_Stone_04 = {
-			Asset = 0,
+			Asset = 139992716724248,
 			Hash = "52b113ae44e875c9",
 			Tris = 96,
 			Texture = "stone",
@@ -890,7 +890,7 @@ return {
 			Center = Vector3.new(141.396, 2.050, 0.000),
 		},
 		Stands_Stone_05 = {
-			Asset = 0,
+			Asset = 133773816829373,
 			Hash = "cc38b2a345f87cf5",
 			Tris = 84,
 			Texture = "stone",
@@ -900,7 +900,7 @@ return {
 			Center = Vector3.new(141.396, 2.050, 0.000),
 		},
 		Stands_Stone_06 = {
-			Asset = 0,
+			Asset = 104477983404774,
 			Hash = "e441c53e4c057e80",
 			Tris = 96,
 			Texture = "stone",
@@ -910,7 +910,7 @@ return {
 			Center = Vector3.new(141.396, 2.050, -0.000),
 		},
 		Stands_Stone_07 = {
-			Asset = 0,
+			Asset = 114720923425140,
 			Hash = "0ed99bc100c0ddaa",
 			Tris = 84,
 			Texture = "stone",
@@ -920,7 +920,7 @@ return {
 			Center = Vector3.new(143.300, 2.050, -0.000),
 		},
 		StarDial_Dial = {
-			Asset = 0,
+			Asset = 107253383974142,
 			Hash = "86d3405f8203860c",
 			Tris = 26,
 			Texture = "dial",
@@ -930,7 +930,7 @@ return {
 			Center = Vector3.new(163.500, 28.500, -0.000),
 		},
 		StarDial_Palette = {
-			Asset = 0,
+			Asset = 75944550509037,
 			Hash = "d0fe68d767aa7f84",
 			Tris = 1634,
 			StandIn = "#AF9168",
@@ -939,7 +939,7 @@ return {
 			Center = Vector3.new(162.958, 39.750, -0.000),
 		},
 		Walkway_WalkRing_01 = {
-			Asset = 0,
+			Asset = 101294199681649,
 			Hash = "512d98883fac3308",
 			Tris = 6,
 			Texture = "walkRing",
@@ -948,7 +948,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_02 = {
-			Asset = 0,
+			Asset = 135737277845656,
 			Hash = "732c61e05cb43633",
 			Tris = 6,
 			Texture = "walkRing",
@@ -957,7 +957,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_03 = {
-			Asset = 0,
+			Asset = 104525421796437,
 			Hash = "fa07f65dd6cf82c3",
 			Tris = 6,
 			Texture = "walkRing",
@@ -966,7 +966,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_04 = {
-			Asset = 0,
+			Asset = 80367857934106,
 			Hash = "c55a96ea067f43bb",
 			Tris = 6,
 			Texture = "walkRing",
@@ -975,7 +975,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_05 = {
-			Asset = 0,
+			Asset = 139324333145696,
 			Hash = "e8a22b8204ba3610",
 			Tris = 6,
 			Texture = "walkRing",
@@ -984,7 +984,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_06 = {
-			Asset = 0,
+			Asset = 134735747006766,
 			Hash = "474d27e357932e21",
 			Tris = 6,
 			Texture = "walkRing",
@@ -993,7 +993,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_07 = {
-			Asset = 0,
+			Asset = 133936789018982,
 			Hash = "ff0b7618892325cd",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1002,7 +1002,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_08 = {
-			Asset = 0,
+			Asset = 137989545141955,
 			Hash = "d5babcb280113322",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1011,7 +1011,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_09 = {
-			Asset = 0,
+			Asset = 124172530451216,
 			Hash = "b40515fa51416a72",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1020,7 +1020,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_10 = {
-			Asset = 0,
+			Asset = 127933461692895,
 			Hash = "300f0d186339257d",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1029,7 +1029,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_11 = {
-			Asset = 0,
+			Asset = 118672793107974,
 			Hash = "f829e7246a36a5d1",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1038,7 +1038,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_12 = {
-			Asset = 0,
+			Asset = 95024824849459,
 			Hash = "8d79e4d160fefe9f",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1047,7 +1047,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_13 = {
-			Asset = 0,
+			Asset = 133225730483239,
 			Hash = "9ad41eddc6665ced",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1056,7 +1056,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_14 = {
-			Asset = 0,
+			Asset = 120281525720858,
 			Hash = "50f247f0b3244db9",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1065,7 +1065,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_15 = {
-			Asset = 0,
+			Asset = 122024734590893,
 			Hash = "e64334c7f93c340f",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1074,7 +1074,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_16 = {
-			Asset = 0,
+			Asset = 82431190773271,
 			Hash = "6e354615a7342822",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1083,7 +1083,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_17 = {
-			Asset = 0,
+			Asset = 84843483154334,
 			Hash = "dd3da16978dc9f87",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1092,7 +1092,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_18 = {
-			Asset = 0,
+			Asset = 88246823610227,
 			Hash = "1157557038c3e07e",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1101,7 +1101,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_19 = {
-			Asset = 0,
+			Asset = 73488445153378,
 			Hash = "954853e040dd0d82",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1110,7 +1110,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_20 = {
-			Asset = 0,
+			Asset = 129482997428391,
 			Hash = "b7ecd5f2cf5113e0",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1119,7 +1119,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_21 = {
-			Asset = 0,
+			Asset = 106229661384835,
 			Hash = "94a8eeb989636893",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1128,7 +1128,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_22 = {
-			Asset = 0,
+			Asset = 134037555562743,
 			Hash = "e4f0c0804f3e21c1",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1137,7 +1137,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_23 = {
-			Asset = 0,
+			Asset = 81711010811734,
 			Hash = "04253c0786b28199",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1146,7 +1146,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_24 = {
-			Asset = 0,
+			Asset = 73885835040805,
 			Hash = "92bbfd2d177fc439",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1155,7 +1155,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_25 = {
-			Asset = 0,
+			Asset = 96471730167862,
 			Hash = "8e804f499f408547",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1164,7 +1164,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_26 = {
-			Asset = 0,
+			Asset = 118824186960537,
 			Hash = "ba1fab7f709374f3",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1173,7 +1173,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_27 = {
-			Asset = 0,
+			Asset = 90077958992933,
 			Hash = "872e4f545432c6d8",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1182,7 +1182,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_28 = {
-			Asset = 0,
+			Asset = 112928621547942,
 			Hash = "2d9305b5cfa23af3",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1191,7 +1191,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, 0.000),
 		},
 		Walkway_WalkRing_29 = {
-			Asset = 0,
+			Asset = 106388133334606,
 			Hash = "8bac7df4e41cb3bc",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1200,7 +1200,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_30 = {
-			Asset = 0,
+			Asset = 83998689930642,
 			Hash = "d03bad69f5701786",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1209,7 +1209,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_31 = {
-			Asset = 0,
+			Asset = 93050758688044,
 			Hash = "1e9b5d5d8b22cecb",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1218,7 +1218,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		Walkway_WalkRing_32 = {
-			Asset = 0,
+			Asset = 72220340008464,
 			Hash = "4d962ebbebe490ed",
 			Tris = 6,
 			Texture = "walkRing",
@@ -1227,7 +1227,7 @@ return {
 			Center = Vector3.new(133.656, 0.500, -0.000),
 		},
 		WallPanel0_Palette = {
-			Asset = 0,
+			Asset = 107383801495979,
 			Hash = "2d29b90732e30bbb",
 			Tris = 762,
 			StandIn = "#AA9073",
@@ -1236,7 +1236,7 @@ return {
 			Center = Vector3.new(162.958, 39.750, -0.000),
 		},
 		WallPanel1_Palette = {
-			Asset = 0,
+			Asset = 97799300715596,
 			Hash = "43c9ba8d852f0ccf",
 			Tris = 894,
 			StandIn = "#A88D71",
@@ -1245,7 +1245,7 @@ return {
 			Center = Vector3.new(162.958, 39.750, -0.000),
 		},
 		Wall_Frieze_01 = {
-			Asset = 0,
+			Asset = 74851502574115,
 			Hash = "728baa914e7383a4",
 			Tris = 64,
 			Texture = "frieze",
@@ -1254,7 +1254,7 @@ return {
 			Center = Vector3.new(145.048, 62.000, -1.221),
 		},
 		Wall_Frieze_02 = {
-			Asset = 0,
+			Asset = 86968248937710,
 			Hash = "677709f86c263c32",
 			Tris = 62,
 			Texture = "frieze",
@@ -1263,7 +1263,7 @@ return {
 			Center = Vector3.new(145.664, 62.000, 0.000),
 		},
 		Wall_Frieze_03 = {
-			Asset = 0,
+			Asset = 102171672615374,
 			Hash = "eff777a862b76848",
 			Tris = 54,
 			Texture = "frieze",
@@ -1272,7 +1272,7 @@ return {
 			Center = Vector3.new(145.664, 62.000, -0.000),
 		},
 		Wall_Frieze_04 = {
-			Asset = 0,
+			Asset = 104684855484674,
 			Hash = "a7985289a059673d",
 			Tris = 62,
 			Texture = "frieze",
@@ -1281,7 +1281,7 @@ return {
 			Center = Vector3.new(145.664, 62.000, 0.000),
 		},
 		Wall_Frieze_05 = {
-			Asset = 0,
+			Asset = 119020603785815,
 			Hash = "918a3244c1f99119",
 			Tris = 30,
 			Texture = "frieze",
@@ -1290,7 +1290,7 @@ return {
 			Center = Vector3.new(159.599, 62.000, 1.495),
 		},
 		Wall_MotifPlain_01 = {
-			Asset = 0,
+			Asset = 133415317916727,
 			Hash = "46db94eb5c36be64",
 			Tris = 16,
 			Texture = "motifPlain",
@@ -1299,7 +1299,7 @@ return {
 			Center = Vector3.new(150.149, 28.500, 0.500),
 		},
 		Wall_MotifPlain_02 = {
-			Asset = 0,
+			Asset = 87883049093379,
 			Hash = "fa1e47096bc01693",
 			Tris = 16,
 			Texture = "motifPlain",
@@ -1308,7 +1308,7 @@ return {
 			Center = Vector3.new(150.149, 28.500, -0.500),
 		},
 		Wall_MotifPlain_03 = {
-			Asset = 0,
+			Asset = 111781331409168,
 			Hash = "15cb633df3f03e07",
 			Tris = 4,
 			Texture = "motifPlain",
@@ -1317,7 +1317,7 @@ return {
 			Center = Vector3.new(162.956, 28.500, -0.000),
 		},
 		Wall_Motif_01 = {
-			Asset = 0,
+			Asset = 77575450641516,
 			Hash = "329888af4ca3143d",
 			Tris = 48,
 			Texture = "motif",
@@ -1326,7 +1326,7 @@ return {
 			Center = Vector3.new(146.353, 28.500, -0.000),
 		},
 		Wall_Stone_01 = {
-			Asset = 0,
+			Asset = 86922475603132,
 			Hash = "f8e13b27fc892be4",
 			Tris = 406,
 			Texture = "stone",
@@ -1336,7 +1336,7 @@ return {
 			Center = Vector3.new(144.780, 28.500, 0.013),
 		},
 		Wall_Stone_02 = {
-			Asset = 0,
+			Asset = 102567119757743,
 			Hash = "519a6ae5bbf6faf0",
 			Tris = 530,
 			Texture = "stone",
@@ -1346,7 +1346,7 @@ return {
 			Center = Vector3.new(145.004, 28.500, 0.865),
 		},
 		Wall_Stone_03 = {
-			Asset = 0,
+			Asset = 131521219141854,
 			Hash = "472026e422bd7b9f",
 			Tris = 396,
 			Texture = "stone",
@@ -1356,7 +1356,7 @@ return {
 			Center = Vector3.new(145.119, 28.500, 0.361),
 		},
 		Wall_Stone_04 = {
-			Asset = 0,
+			Asset = 73198695607774,
 			Hash = "0f7063a6034d39be",
 			Tris = 488,
 			Texture = "stone",
@@ -1366,7 +1366,7 @@ return {
 			Center = Vector3.new(145.006, 28.500, 0.361),
 		},
 		Wall_Stone_05 = {
-			Asset = 0,
+			Asset = 124979734338864,
 			Hash = "fb64563b2a2ab562",
 			Tris = 210,
 			Texture = "stone",
@@ -1376,7 +1376,7 @@ return {
 			Center = Vector3.new(159.963, 28.500, -0.198),
 		},
 		Windows_Glass = {
-			Asset = 0,
+			Asset = 140705472065284,
 			Hash = "5611ba406df62601",
 			Tris = 6,
 			Texture = "glass",
@@ -1386,7 +1386,7 @@ return {
 			Center = Vector3.new(165.306, 28.550, -0.000),
 		},
 		Windows_Palette = {
-			Asset = 0,
+			Asset = 73582575660024,
 			Hash = "328f5dc7f5ca213c",
 			Tris = 1032,
 			StandIn = "#B69C7C",

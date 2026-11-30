@@ -1,7 +1,8 @@
 # Big Raga's sky arena, rendition B: mesh export
 
-Status 2026-11-30: exported and checked offline; built in game from the late table with stand-ins (offline tests only). Nothing is uploaded. The owner's approval
-(2026-11-29) covers uploads only after the Studio check with stand-ins is green.
+Status 2026-11-30: exported and checked offline; built in game from the late table (offline tests only). 2026-11-30: all 109
+meshes and 3 images uploaded under the owner's login (Studio `open_cloud_invoke`, not this script's `--upload`), all Approved;
+meshes resolved to MeshIds (sizes within 1%), all signed `2026-11-30 rules-auditor`; `--registry` (then `stylua`) wrote the table.
 
 Owner 2026-11-30: "raga B, pylons, sunset profile yes, budget yes, rail 1.2 yes, CastShadow off yes". Look: rendition B "Last
 light", pass 3 of `docs/ARENA_REDO_RAGA_DRAFT.md`, built unchanged from `tools/blender/arena/build_raga_arena_v4.py` (on
@@ -41,11 +42,10 @@ python3 tools/blender/arena/gen_raga_arena_late.py                              
 - Export writes `build/arena/raga_b/` (untracked): one `<mesh key>.glb` per unique mesh, `images/<key>.png`, `layout.json`,
   and the same table as `tools/blender/arena/raga_b_layout.json` (tracked; the proposal for the game's table). Two runs give
   the same file (compared).
-- `upload_raga_arena_b.py`: ledger `tools/blender/arena/raga_b_assets.json` (does not exist yet); `--registry` would write
+- `upload_raga_arena_b.py`: ledger `tools/blender/arena/raga_b_assets.json`; `--registry` writes
   `src/late/BossRagaArena/BossRagaArenaAssets.luau`, a child module of his arena's late table, never `src/shared` (design
   doc 7 "Join size": ids do not reach a client at join); `--upload` sends the meshes (`--images` also the images); an id
-  enters the table only once its ledger row is `Reviewed`; `Asset = 0` is a stand-in. Only `--dry` and `--self-test` have
-  been run. It checks the budgets, the 1.2 rail, no shadow from landmarks, pylons and islands, and no red in Phase 2.
+  enters the table only once its ledger row is `Reviewed`; `Asset = 0` is a stand-in. It checks the budgets, the 1.2 rail, no shadow from landmarks, pylons and islands, and no red in Phase 2.
 
 ## Counts
 

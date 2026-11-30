@@ -392,3 +392,11 @@ Owner's line 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3;
     Answered 2026-11-29: "stays hidden" (`PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`).
 19. Spawn: turn the Boss Gate about 5 degrees to L3's spot.
     Not answered; the Boss Gate stays at S4.
+
+## 2026-11-30 Mage arena C: banner and motif images (rules-auditor, needs owner)
+- `Image_motif` and `Image_banner` (uploaded and Approved, ids in `tools/blender/arena/mage_c_assets.json`, not signed) draw the
+  pale onion-head ornament round an eye that `docs/char_evidence/boss_mage.md` "Room look" takes from the owner's references of
+  the show's fight room (episodes 24-26; 1085d787 redrew it closer). Design doc 5 bans show symbols in world art; 4.37 approves
+  "an inlaid motif" and "a violet tapestry of the motif". No rule says whether a show's background ornament is a show symbol.
+  No logo, kanji or text in either. Until the owner rules they stay `Asset = 0` (untextured fallback). Options: (a) sign them
+  as they are; (b) redraw the ornament further from the reference, re-upload both.

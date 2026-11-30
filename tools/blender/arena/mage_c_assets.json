@@ -494,6 +494,137 @@
   "Tris": 744,
   "Uploaded": "2026-11-30"
  },
+ "Image_banner": {
+  "Asset": 84253172248915,
+  "Hash": "6b6ff9dcc8833eb7",
+  "Kind": "Image",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_checker": {
+  "Asset": 88933909729673,
+  "Hash": "9a7ec597b7431b2f",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_circle": {
+  "Asset": 73384878635256,
+  "Hash": "17df547e8fbde4ff",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_dial": {
+  "Asset": 86247232474652,
+  "Hash": "fe3c489ac248c236",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_dome": {
+  "Asset": 114921178139218,
+  "Hash": "21c08dc0625af39d",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_door": {
+  "Asset": 140417568108998,
+  "Hash": "f77f8023799f1be5",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_flowers": {
+  "Asset": 80321242368281,
+  "Hash": "553a917710bffc95",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_frieze": {
+  "Asset": 70944385510870,
+  "Hash": "d8d6f4523f0b3060",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_glass": {
+  "Asset": 122903123922545,
+  "Hash": "be6f44e08bdd85da",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_laneA": {
+  "Asset": 133438706489434,
+  "Hash": "5cedab7b2e0fdabd",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_laneB": {
+  "Asset": 127903855926610,
+  "Hash": "23289320e6c2dae0",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_motif": {
+  "Asset": 85316833844656,
+  "Hash": "fbb22a3347a94b05",
+  "Kind": "Image",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_motifPlain": {
+  "Asset": 134704666472978,
+  "Hash": "e63777c80210e7ec",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_pool": {
+  "Asset": 107467558927939,
+  "Hash": "b8dd92da2646f936",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_seal": {
+  "Asset": 135116692906341,
+  "Hash": "8b0851004494dcfa",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_standRing": {
+  "Asset": 119820508997674,
+  "Hash": "aac6eb478204caeb",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_stone": {
+  "Asset": 105127080288413,
+  "Hash": "a968f138d797f03e",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_walk": {
+  "Asset": 90881079544437,
+  "Hash": "0a8611a32865a16d",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "Image_walkRing": {
+  "Asset": 100638705936962,
+  "Hash": "1f2b8ecb668465cc",
+  "Kind": "Image",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
  "OculusRing_Palette": {
   "Asset": 92306227649673,
   "Hash": "6fb9c76c60158eec",
@@ -636,6 +767,654 @@
   "Model": "86352132429700",
   "Reviewed": "2026-11-30 rules-auditor",
   "Tris": 346,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Palette_09": {
+  "Asset": 74206113511694,
+  "Hash": "1f51bad8931942a0",
+  "Kind": "Mesh",
+  "Model": "79654566237370",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 966,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Palette_10": {
+  "Asset": 115743161918159,
+  "Hash": "1cd630d06162e21e",
+  "Kind": "Mesh",
+  "Model": "108487829655102",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 792,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Palette_11": {
+  "Asset": 139970337617262,
+  "Hash": "f9c9bb86d469f0b8",
+  "Kind": "Mesh",
+  "Model": "111008945109783",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 850,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Palette_12": {
+  "Asset": 74869197231267,
+  "Hash": "534d4018f28051a6",
+  "Kind": "Mesh",
+  "Model": "116143127321144",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 908,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Palette_13": {
+  "Asset": 139374938018792,
+  "Hash": "6d590b2044493887",
+  "Kind": "Mesh",
+  "Model": "99677743719784",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 856,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Palette_14": {
+  "Asset": 115230716434961,
+  "Hash": "09403079848e72b6",
+  "Kind": "Mesh",
+  "Model": "82395065867003",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 270,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_StandRing_01": {
+  "Asset": 93660403357205,
+  "Hash": "5aee49c763364bba",
+  "Kind": "Mesh",
+  "Model": "88835102283738",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 84,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_StandRing_02": {
+  "Asset": 127608607168222,
+  "Hash": "1bbe30c2d91c923e",
+  "Kind": "Mesh",
+  "Model": "136696149466725",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 84,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_StandRing_03": {
+  "Asset": 74373625937455,
+  "Hash": "a10a74ca120a6d13",
+  "Kind": "Mesh",
+  "Model": "135760108619620",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 84,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_StandRing_04": {
+  "Asset": 137983485090482,
+  "Hash": "9b3fcbc777edb450",
+  "Kind": "Mesh",
+  "Model": "71097344380864",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 84,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_StandRing_05": {
+  "Asset": 107060809664965,
+  "Hash": "2429b65d06359639",
+  "Kind": "Mesh",
+  "Model": "120140185466590",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 84,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_StandRing_06": {
+  "Asset": 122829837797850,
+  "Hash": "849a11c0aba29337",
+  "Kind": "Mesh",
+  "Model": "93018058674354",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 84,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_StandRing_07": {
+  "Asset": 119264263355597,
+  "Hash": "cb46347d9182ff1c",
+  "Kind": "Mesh",
+  "Model": "137453222737832",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 72,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Stone_01": {
+  "Asset": 102359534308020,
+  "Hash": "f58697c16800a01c",
+  "Kind": "Mesh",
+  "Model": "102001699449919",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 96,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Stone_02": {
+  "Asset": 135701242606685,
+  "Hash": "3330c8a227226e84",
+  "Kind": "Mesh",
+  "Model": "91477812769580",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 96,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Stone_03": {
+  "Asset": 107196796713582,
+  "Hash": "aa52be37f83660d2",
+  "Kind": "Mesh",
+  "Model": "131034915441451",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 96,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Stone_04": {
+  "Asset": 139992716724248,
+  "Hash": "52b113ae44e875c9",
+  "Kind": "Mesh",
+  "Model": "99615950138393",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 96,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Stone_05": {
+  "Asset": 133773816829373,
+  "Hash": "cc38b2a345f87cf5",
+  "Kind": "Mesh",
+  "Model": "83645244976897",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 84,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Stone_06": {
+  "Asset": 104477983404774,
+  "Hash": "e441c53e4c057e80",
+  "Kind": "Mesh",
+  "Model": "72536796988554",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 96,
+  "Uploaded": "2026-11-30"
+ },
+ "Stands_Stone_07": {
+  "Asset": 114720923425140,
+  "Hash": "0ed99bc100c0ddaa",
+  "Kind": "Mesh",
+  "Model": "80145430569502",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 84,
+  "Uploaded": "2026-11-30"
+ },
+ "StarDial_Dial": {
+  "Asset": 107253383974142,
+  "Hash": "86d3405f8203860c",
+  "Kind": "Mesh",
+  "Model": "100449390862754",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 26,
+  "Uploaded": "2026-11-30"
+ },
+ "StarDial_Palette": {
+  "Asset": 75944550509037,
+  "Hash": "d0fe68d767aa7f84",
+  "Kind": "Mesh",
+  "Model": "131703651467830",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 1634,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_01": {
+  "Asset": 101294199681649,
+  "Hash": "512d98883fac3308",
+  "Kind": "Mesh",
+  "Model": "89500945878804",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_02": {
+  "Asset": 135737277845656,
+  "Hash": "732c61e05cb43633",
+  "Kind": "Mesh",
+  "Model": "92287504447897",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_03": {
+  "Asset": 104525421796437,
+  "Hash": "fa07f65dd6cf82c3",
+  "Kind": "Mesh",
+  "Model": "77056206182048",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_04": {
+  "Asset": 80367857934106,
+  "Hash": "c55a96ea067f43bb",
+  "Kind": "Mesh",
+  "Model": "79592230474580",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_05": {
+  "Asset": 139324333145696,
+  "Hash": "e8a22b8204ba3610",
+  "Kind": "Mesh",
+  "Model": "122779590978150",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_06": {
+  "Asset": 134735747006766,
+  "Hash": "474d27e357932e21",
+  "Kind": "Mesh",
+  "Model": "104834919219075",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_07": {
+  "Asset": 133936789018982,
+  "Hash": "ff0b7618892325cd",
+  "Kind": "Mesh",
+  "Model": "93299600212817",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_08": {
+  "Asset": 137989545141955,
+  "Hash": "d5babcb280113322",
+  "Kind": "Mesh",
+  "Model": "109719831790649",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_09": {
+  "Asset": 124172530451216,
+  "Hash": "b40515fa51416a72",
+  "Kind": "Mesh",
+  "Model": "80492635126606",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_10": {
+  "Asset": 127933461692895,
+  "Hash": "300f0d186339257d",
+  "Kind": "Mesh",
+  "Model": "124657944535933",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_11": {
+  "Asset": 118672793107974,
+  "Hash": "f829e7246a36a5d1",
+  "Kind": "Mesh",
+  "Model": "91273034257328",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_12": {
+  "Asset": 95024824849459,
+  "Hash": "8d79e4d160fefe9f",
+  "Kind": "Mesh",
+  "Model": "117049611799467",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_13": {
+  "Asset": 133225730483239,
+  "Hash": "9ad41eddc6665ced",
+  "Kind": "Mesh",
+  "Model": "79127197030364",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_14": {
+  "Asset": 120281525720858,
+  "Hash": "50f247f0b3244db9",
+  "Kind": "Mesh",
+  "Model": "91319789333068",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_15": {
+  "Asset": 122024734590893,
+  "Hash": "e64334c7f93c340f",
+  "Kind": "Mesh",
+  "Model": "82111664013194",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_16": {
+  "Asset": 82431190773271,
+  "Hash": "6e354615a7342822",
+  "Kind": "Mesh",
+  "Model": "93509344950325",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_17": {
+  "Asset": 84843483154334,
+  "Hash": "dd3da16978dc9f87",
+  "Kind": "Mesh",
+  "Model": "105555793569649",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_18": {
+  "Asset": 88246823610227,
+  "Hash": "1157557038c3e07e",
+  "Kind": "Mesh",
+  "Model": "106935160842080",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_19": {
+  "Asset": 73488445153378,
+  "Hash": "954853e040dd0d82",
+  "Kind": "Mesh",
+  "Model": "107599593530942",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_20": {
+  "Asset": 129482997428391,
+  "Hash": "b7ecd5f2cf5113e0",
+  "Kind": "Mesh",
+  "Model": "83386791723119",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_21": {
+  "Asset": 106229661384835,
+  "Hash": "94a8eeb989636893",
+  "Kind": "Mesh",
+  "Model": "112112287579563",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_22": {
+  "Asset": 134037555562743,
+  "Hash": "e4f0c0804f3e21c1",
+  "Kind": "Mesh",
+  "Model": "94492933137001",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_23": {
+  "Asset": 81711010811734,
+  "Hash": "04253c0786b28199",
+  "Kind": "Mesh",
+  "Model": "111984947129931",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_24": {
+  "Asset": 73885835040805,
+  "Hash": "92bbfd2d177fc439",
+  "Kind": "Mesh",
+  "Model": "96879443627760",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_25": {
+  "Asset": 96471730167862,
+  "Hash": "8e804f499f408547",
+  "Kind": "Mesh",
+  "Model": "97092450058770",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_26": {
+  "Asset": 118824186960537,
+  "Hash": "ba1fab7f709374f3",
+  "Kind": "Mesh",
+  "Model": "82597897809050",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_27": {
+  "Asset": 90077958992933,
+  "Hash": "872e4f545432c6d8",
+  "Kind": "Mesh",
+  "Model": "96075865416164",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_28": {
+  "Asset": 112928621547942,
+  "Hash": "2d9305b5cfa23af3",
+  "Kind": "Mesh",
+  "Model": "129295944993578",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_29": {
+  "Asset": 106388133334606,
+  "Hash": "8bac7df4e41cb3bc",
+  "Kind": "Mesh",
+  "Model": "77047354905349",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_30": {
+  "Asset": 83998689930642,
+  "Hash": "d03bad69f5701786",
+  "Kind": "Mesh",
+  "Model": "130755145020497",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_31": {
+  "Asset": 93050758688044,
+  "Hash": "1e9b5d5d8b22cecb",
+  "Kind": "Mesh",
+  "Model": "76696657778588",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Walkway_WalkRing_32": {
+  "Asset": 72220340008464,
+  "Hash": "4d962ebbebe490ed",
+  "Kind": "Mesh",
+  "Model": "106750512237498",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "WallPanel0_Palette": {
+  "Asset": 107383801495979,
+  "Hash": "2d29b90732e30bbb",
+  "Kind": "Mesh",
+  "Model": "105480363839395",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 762,
+  "Uploaded": "2026-11-30"
+ },
+ "WallPanel1_Palette": {
+  "Asset": 97799300715596,
+  "Hash": "43c9ba8d852f0ccf",
+  "Kind": "Mesh",
+  "Model": "138764617455308",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 894,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Frieze_01": {
+  "Asset": 74851502574115,
+  "Hash": "728baa914e7383a4",
+  "Kind": "Mesh",
+  "Model": "98058401212418",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 64,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Frieze_02": {
+  "Asset": 86968248937710,
+  "Hash": "677709f86c263c32",
+  "Kind": "Mesh",
+  "Model": "128589674881411",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 62,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Frieze_03": {
+  "Asset": 102171672615374,
+  "Hash": "eff777a862b76848",
+  "Kind": "Mesh",
+  "Model": "89522197802091",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 54,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Frieze_04": {
+  "Asset": 104684855484674,
+  "Hash": "a7985289a059673d",
+  "Kind": "Mesh",
+  "Model": "129256174604608",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 62,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Frieze_05": {
+  "Asset": 119020603785815,
+  "Hash": "918a3244c1f99119",
+  "Kind": "Mesh",
+  "Model": "107768566927722",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 30,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_MotifPlain_01": {
+  "Asset": 133415317916727,
+  "Hash": "46db94eb5c36be64",
+  "Kind": "Mesh",
+  "Model": "126938623218558",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 16,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_MotifPlain_02": {
+  "Asset": 87883049093379,
+  "Hash": "fa1e47096bc01693",
+  "Kind": "Mesh",
+  "Model": "88587297541757",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 16,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_MotifPlain_03": {
+  "Asset": 111781331409168,
+  "Hash": "15cb633df3f03e07",
+  "Kind": "Mesh",
+  "Model": "80201630934474",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 4,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Motif_01": {
+  "Asset": 77575450641516,
+  "Hash": "329888af4ca3143d",
+  "Kind": "Mesh",
+  "Model": "103441614248300",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 48,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Stone_01": {
+  "Asset": 86922475603132,
+  "Hash": "f8e13b27fc892be4",
+  "Kind": "Mesh",
+  "Model": "121953466008584",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 406,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Stone_02": {
+  "Asset": 102567119757743,
+  "Hash": "519a6ae5bbf6faf0",
+  "Kind": "Mesh",
+  "Model": "135302731290130",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 530,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Stone_03": {
+  "Asset": 131521219141854,
+  "Hash": "472026e422bd7b9f",
+  "Kind": "Mesh",
+  "Model": "80228356509895",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 396,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Stone_04": {
+  "Asset": 73198695607774,
+  "Hash": "0f7063a6034d39be",
+  "Kind": "Mesh",
+  "Model": "71049304756365",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 488,
+  "Uploaded": "2026-11-30"
+ },
+ "Wall_Stone_05": {
+  "Asset": 124979734338864,
+  "Hash": "fb64563b2a2ab562",
+  "Kind": "Mesh",
+  "Model": "81374142833013",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 210,
+  "Uploaded": "2026-11-30"
+ },
+ "Windows_Glass": {
+  "Asset": 140705472065284,
+  "Hash": "5611ba406df62601",
+  "Kind": "Mesh",
+  "Model": "99304848826394",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 6,
+  "Uploaded": "2026-11-30"
+ },
+ "Windows_Palette": {
+  "Asset": 73582575660024,
+  "Hash": "328f5dc7f5ca213c",
+  "Kind": "Mesh",
+  "Model": "140198751134738",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Tris": 1032,
   "Uploaded": "2026-11-30"
  }
 }
