@@ -41,6 +41,8 @@ SIZE_MAX = 2048
 PALETTE_MAX = 64
 TRIS_BUDGET, PIECES_BUDGET = core.BUDGET
 LIGHTS_MAX = 12
+LANE_IN, LANE_OUT, LANE_SLACK = c.R_IN, c.R_OUT, 0.3  # the lane band; a mesh box over LANE_SLACK high may not cross it
+RING_MERGE = {("Bay0", "frieze"): "Bay_Frieze", ("Bay1", "frieze"): "Bay_Frieze"}  # tiny repeats joined into ring sectors (fewer pieces)
 TINTS = {"coinsMid": "coins", "coinsDark": "coins"}  # drawn with another material's image under a vertex colour tint
 SKIP_TAGS = ("runner", "king", "overlay")
 NO_SHADOW_TAGS = ("floor", "backdrop")
@@ -185,6 +187,62 @@ def cut(faces):
 			corners, tris = corners + k, tris + k - 2
 		parts.append(cur)
 	return parts
+
+
+def turned(faces, turn):
+	if not turn:
+		return faces
+	m = c.R(-turn)
+	return [([m @ p for p in pts], col, uv, name) for pts, col, uv, name in faces]
+
+
+def fits(faces, turn=0.0):
+	"""True when the mesh's box, in a frame turned by `turn` about the centre, is under SIZE_MAX and does not cross the lane band
+	as the game's test measures it (BossKingTests a3_lanes_clear: the box corners' radii, and the box centre's radius less half
+	the box's diagonal); a sheet no higher than LANE_SLACK may lie on the band."""
+	cs, sn = math.cos(turn), math.sin(turn)
+	xs, ys, zs = [], [], []
+	for pts, _, _, _ in faces:
+		for p in pts:
+			xs.append(p.x * cs + p.y * sn)
+			ys.append(p.y * cs - p.x * sn)
+			zs.append(p.z)
+	sx, sy = max(xs) - min(xs), max(ys) - min(ys)
+	if max(sx, sy, max(zs) - min(zs)) >= SIZE_MAX:
+		return False
+	if max(zs) <= LANE_SLACK:
+		return True
+	cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+	rs = [math.hypot(cx + a * sx / 2, cy + b * sy / 2) for a in (-1, 1) for b in (-1, 1)]
+	r_min = min(min(rs), max(0.0, math.hypot(cx, cy) - math.hypot(sx, sy) / 2))
+	return max(rs) <= LANE_IN - 0.1 or r_min >= LANE_OUT + 0.1
+
+
+def sweep(faces):
+	"""Faces -> [(faces, turn)]: ring sectors in the order of the face centres' angles, each as wide as still fits() in a frame
+	turned to the sector's middle. Tried from the widest gaps; the fewest sectors win."""
+	ang = sorted(((math.atan2(ctr.y, ctr.x), k) for k, ctr in enumerate(sum(f[0], Vector()) / len(f[0]) for f in faces)))
+	n = len(ang)
+	gaps = sorted(range(n), key=lambda i: -((ang[i][0] - ang[i - 1][0]) % math.tau if n > 1 else 0))[:10]
+	best = None
+	for start in gaps:
+		order = [(ang[(start + i) % n][0] - ang[start][0]) % math.tau + ang[start][0] for i in range(n)]
+		idx = [ang[(start + i) % n][1] for i in range(n)]
+		out, i = [], 0
+		while i < n:
+			grab = lambda k: ([faces[j] for j in idx[i : i + k]], (order[i] + order[i + k - 1]) / 2)
+			lo, hi = 1, n - i
+			assert fits(*grab(1)), "a face alone crosses the lane band"
+			if fits(*grab(hi)):
+				lo = hi
+			while hi - lo > 1:
+				mid = (lo + hi) // 2
+				lo, hi = (mid, hi) if fits(*grab(mid)) else (lo, mid)
+			out.append(grab(lo))
+			i += lo
+		if best is None or len(out) < len(best):
+			best = out
+	return best
 
 
 def open_mesh(faces):
@@ -351,8 +409,41 @@ def dump(table, path):
 def export():
 	build_draft()
 	images, mean, tile = save_images()
-	meshes, placed, prims, by_hash, used = {}, [], [], {}, set()
+	meshes, placed, prims, by_shape, used, rings = {}, [], [], {}, set(), {}
 	names = {}
+
+	def emit(key, faces, group, turn, insts, tag, module):
+		"""One mesh (its frame turned by `turn` about the centre) and its placements; insts [None]: placed once, as built."""
+		faces = turned(faces, turn)
+		if flat(faces):
+			faces, n = face_up(faces)
+			if n:
+				print("TURNED UP %s: %d of %d faces" % (key, n, len(faces)))
+		own = key
+		spot = lambda f: tuple(round(x, 1) for x in sum(f[0], Vector()) / len(f[0]))
+		sig = np.array([x for pts, col, uv, _ in sorted(faces, key=spot) for p, q in zip(pts, uv or [(0, 0)] * len(pts)) for x in (*p, *q, *(col or (1, 1, 1)))])
+		same = next((k for k, other in by_shape.get((group, len(sig)), ()) if np.abs(sig - other).max() < 5e-3), None)
+		if same:  # the same mesh under another name (to 0.005 studs): one upload
+			key = same
+		else:
+			meshes[key] = dict(write_glb(key, faces, None if group == "Palette" else group), Module=module, Tag=tag)
+			by_shape.setdefault((group, len(sig)), []).append((key, sig))
+		row = meshes[key]
+		used.update(row.get("Colors", ()))
+		for k, o in enumerate(insts):
+			base = o.matrix_world if o else Matrix.Identity(4)
+			yaw0 = math.atan2(base[1][0], base[0][0])
+			assert (base - c.R(yaw0)).to_3x3().to_scale().length < 1e-4 and base.translation.length < 1e-6, key  # the draft only turns modules about the centre
+			yaw = (yaw0 + turn + math.pi) % math.tau - math.pi
+			pos = c.R(yaw) @ Vector((row["Center"][0], -row["Center"][2], row["Center"][1]))
+			cs, sn = math.cos(yaw), math.sin(yaw)
+			placed.append({
+				"Name": "%s_%02d" % (own, k + 1) if len(insts) > 1 else own, "Mesh": key, "Pos": rb(pos), "YawDeg": round(math.degrees(yaw), 4),
+				"CFrame": rb(pos) + [round(x, 6) for x in (cs, 0, sn, 0, 1, 0, -sn, 0, cs)],
+				"Size": row["Size"], "Color": "#FFFFFF",
+				"CastShadow": tag not in NO_SHADOW_TAGS and row["Size"][1] > 0.2, "CanCollide": False, "CanTouch": False, "CanQuery": False,
+			})
+
 	for name, ob, inst, tag in c.REG:
 		if tag in SKIP_TAGS:
 			continue
@@ -374,34 +465,19 @@ def export():
 			prims.append({"Name": module, "Shape": "FlatRing", "InnerRadius": round(min(r), 2), "OuterRadius": round(max(r), 2), "Y": round(lo[2], 3), "Color": to_hex(groups["Palette"][0][1]), "CanCollide": False, "CastShadow": False, "Note": "wider than a MeshPart or a Part may be (2,048): laid from Parts by the builder; not a mesh piece"})
 			continue
 		for group in sorted(groups):
-			parts = cut(groups[group])
-			for n, faces in enumerate(parts):
+			if (module, group) in RING_MERGE:  # every instance's faces, in the arena's frame, cut into ring sectors after the loop
+				rings.setdefault((RING_MERGE[module, group], group, tag), []).extend(([o.matrix_world @ p for p in pts], col, uv, nm) for o in insts for pts, col, uv, nm in groups[group])
+				continue
+			for n, faces in enumerate(cut(groups[group])):
 				key = "%s_%s%s" % (module, group[0].upper() + group[1:], "" if n == 0 else str(n + 1))
-				if flat(faces):
-					faces, turned = face_up(faces)
-					if turned:
-						print("TURNED UP %s: %d of %d faces" % (key, turned, len(faces)))
-				row, own = write_glb(key, faces, None if group == "Palette" else group), key
-				used.update(row.get("Colors", ()))
-				if row["Hash"] in by_hash:  # the same mesh under another module's name: one upload
-					os.remove(os.path.join(OUT, key + ".glb"))
-					key = by_hash[row["Hash"]]
-					row = meshes[key]
-				else:
-					by_hash[row["Hash"]] = key
-					meshes[key] = dict(row, Module=module, Tag=tag)
-				for k, o in enumerate(insts):
-					mw = o.matrix_world
-					yaw = math.atan2(mw[1][0], mw[0][0])
-					assert (mw - c.R(yaw)).to_3x3().to_scale().length < 1e-4 and mw.translation.length < 1e-6, name  # the draft only turns modules about the centre
-					pos = mw @ Vector((row["Center"][0], -row["Center"][2], row["Center"][1]))
-					cs, sn = math.cos(yaw), math.sin(yaw)
-					placed.append({
-						"Name": "%s_%02d" % (own, k + 1) if len(insts) > 1 else own, "Mesh": meshes[key] and key, "Pos": rb(pos), "YawDeg": round(math.degrees(yaw), 4),
-						"CFrame": rb(pos) + [round(x, 6) for x in (cs, 0, sn, 0, 1, 0, -sn, 0, cs)],
-						"Size": row["Size"], "Color": "#FFFFFF" if row["Texture" if "Texture" in row else "Colors"] else None,
-						"CastShadow": tag not in NO_SHADOW_TAGS and row["Size"][1] > 0.2, "CanCollide": False, "CanTouch": False, "CanQuery": False,
-					})
+				if fits(faces):
+					emit(key, faces, group, 0.0, insts, tag, module)
+					continue
+				for k, (part, turn) in enumerate(sweep(faces)):  # its box crossed the lane band though no face does
+					emit("%s_%s" % (key, chr(65 + k) if k < 26 else "Z%d" % k), part, group, turn, insts, tag, module)
+	for (name, group, tag), faces in sorted(rings.items()):
+		for k, (part, turn) in enumerate(sweep(faces)):
+			emit("%s_%02d" % (name, k + 1), part, group, turn, [None], tag, name.split("_")[0])
 	palette = {n: c.PAL[n] for n in sorted(used)}
 	assert len(palette) <= PALETTE_MAX, len(palette)
 	tris = sum(meshes[p["Mesh"]]["Tris"] for p in placed)
