@@ -900,7 +900,12 @@ function Module.Build(h)
 				local found = inArena("KingArena")
 				return found ~= before and found or nil
 			end, BUILD_WAIT)
-			task.wait(1) -- the build may place its pieces over a few frames
+			-- a fresh Built: the new folder starts false (found ~= before), and only its own build sets it true
+			local built = arena
+				and waitFor(function()
+					return arena.Parent ~= nil and arena:GetAttribute("Built") == true
+				end, KING_BUILT_WAIT)
+			check(res, "king_rebuild_built_in_time", built == true, true)
 			return arena
 		end
 		local ok, err = xpcall(function()
