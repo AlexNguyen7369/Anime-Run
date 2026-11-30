@@ -410,8 +410,9 @@
 407. 2026-11-29 — Alex Nguyen — Wrote the owner's Blender picks into the rules (Golden King arena A3 with a 160,000-triangle / 300-piece budget, spawn layout L5 with four hidden pedestal slots, portal motion tidal3 / gyro / gyre3 with a bare closed gate and swinging doors, a plaza effect budget, Reduced Motion slow drift), rules audit PASS.
 408. 2026-11-30 — Alex Nguyen — Uploaded the 106 A3 arena meshes under the owner's login, recorded MeshId/Model ids in king_a3_assets.json (IP review signed by rules-auditor), wrote BossKingArenaAssets.luau and fixed the %g id formatting in upload_king_arena_a3.py.
 409. 2026-11-30 — Alex Nguyen — Updated docs/ARENA_A3_EXPORT.md for the uploaded A3 meshes and ledger fields; the 12 image uploads were refused by the permission system and are still pending.
+410. 2026-11-30 — Alex Nguyen — Recorded the 12 uploaded A3 images as reviewed Image_<key> ledger rows and wrote their ids into BossKingArenaAssets.luau.
 
 ## What's next
-**Owner decides on the 12 A3 image uploads (refused by the Claude Code permission classifier on 2026-11-30; all 12 passed the rules-auditor IP review), then the Studio check of the A3 arena with real meshes.**
+**Studio check of the A3 arena with the real meshes and textures in the World 2 window: import turn, scale, flat sheets, tiling, the winged-sun banner emblem and the mound centre figure.**
 
-**Why this is next:** the textured arena pieces stay untextured until the images have ids, and the Studio check needs both meshes and textures to judge the banner emblem and mound centre.
+**Why this is next:** every A3 mesh and image id is now live in the late table, so the arena draws real assets, and the owner's visual review is what marks it done.
