@@ -6,7 +6,7 @@ Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/server/ServerTest/TestConfig.luau:145`, `src/server/ServerTest/SpeedProbeTests.luau:2`,
 `src/server/ServerTest/SpeedProbeTests.luau:25`, `src/server/ServerTest/Scenarios.luau:3082`,
-`src/server/ServerTest/Scenarios.luau:12801`.
+`src/server/ServerTest/Scenarios.luau:12809`.
 
 Related specs (this file does not repeat them): `docs/WORLD_REDESIGN_SPEC.md` (World 1 layout, DD 4.10),
 `docs/WORLD2_SPEC.md` (World 2: place, save, travel, gate, tracks, cast; DD 4.47). Where this spec and WORLD2_SPEC
@@ -64,7 +64,7 @@ The code records the owner's 2026-10-27 method (`src/server/ServerTest/SpeedProb
 
 ## 2. Worlds and places
 
-- DD 4.47 line 839: "World 2 is a **separate place** in the same universe, built from the same source tree
+- DD 4.47 line 846: "World 2 is a **separate place** in the same universe, built from the same source tree
   (`world2.project.json` adds `ReplicatedStorage.WorldId = 2`; `Shared/WorldConfig`)."
 - `src/shared/WorldConfig.luau`:
 
@@ -95,26 +95,26 @@ the 10 biomes." Detail: `docs/WORLD_REDESIGN_SPEC.md` section 3 "World layout". 
 
 ## 4. Speed across worlds
 
-- DD 4.47 lines 858-860: "Speed: one rarity cruise table serves both worlds (`RaceConfig.RARITY_BASE`) with a
+- DD 4.47 lines 865-867: "Speed: one rarity cruise table serves both worlds (`RaceConfig.RARITY_BASE`) with a
   per-world carry factor: World 1 characters run at x0.1 in World 2 (`CARRY_CRUISE`, **proposed**); the studs/s band
   stays World 1's (48-800). World 2 adds the Eternal rarity (cruise 780, fixed ...) (W2-06, W2-07)".
-- DD 4.47 line 909: "A World 1 character (Saitamo included) runs at x0.1 of its final cruise in World 2. The starter
+- DD 4.47 line 916: "A World 1 character (Saitamo included) runs at x0.1 of its final cruise in World 2. The starter
   and the starter picks run the same in both worlds ... World 2 characters run in World 1 at full cruise."
 
 | Item | Value | Status | Where |
 |---|---|---|---|
 | `RARITY_BASE` (one table) | Common 24 ... Secret 700 | DD 4.13 "proposed" | `src/shared/RaceConfig.luau:13-22` |
-| `RARITY_BASE.Eternal` | 780 | fixed (DD 4.47 lines 860, 897; W2-07) | `RaceConfig.luau:21` |
-| `CARRY_CRUISE` | 0.1 | **proposed** (DD 4.47 line 859) | `RaceConfig.luau:23` |
+| `RARITY_BASE.Eternal` | 780 | fixed (DD 4.47 lines 867, 904; W2-07) | `RaceConfig.luau:21` |
+| `CARRY_CRUISE` | 0.1 | **proposed** (DD 4.47 line 866) | `RaceConfig.luau:23` |
 
 - The carry applies after the cap: `min(base x category x multi, 800) x 0.1` when the place is World 2 and the spec's
   `World` is 1 (`RaceConfig.luau:66-67`). Catalog specs default to `World = 1`
   (`src/shared/CharacterCatalog.luau:94`); the starters have no `World` and so run the same in both
   (`CharacterCatalog.luau:70-71`).
-- The other Eternal numbers are fixed too (DD 4.47 line 906: "cruise 780, stamina 32 s, roll hold 5 s, sells for
+- The other Eternal numbers are fixed too (DD 4.47 line 913: "cruise 780, stamina 32 s, roll hold 5 s, sells for
   25,000 (fixed ...)"): `src/shared/StaminaConfig.luau:17`, `src/shared/RollAnimConfig.luau:25`,
   `src/shared/BagConfig.luau:31`.
-- Boss events: DD 4.47 lines 891-893: "Unchanged includes damage and lap speed: inside a boss event a World 1 character
+- Boss events: DD 4.47 lines 898-900: "Unchanged includes damage and lap speed: inside a boss event a World 1 character
   uses its full cruise, not the x0.1 carry (W2-01)". Detail: `docs/BOSS_EVENT_SPEC.md`. Boss damage, the boss team
   order and the boss team cruise call `GachaService.CruiseFor(..., noCarry = true)`, which passes world 1 to
   `RaceConfig.Cruise` (`src/server/BossEventService.luau:421`, `:454`, `:555-556`; `src/server/GachaService.luau:842`,
@@ -123,25 +123,28 @@ the 10 biomes." Detail: `docs/WORLD_REDESIGN_SPEC.md` section 3 "World layout". 
 
 ## 5. Per-world progress
 
-DD 4.47 line 844: "Shared across worlds: Money, Gems, Rebirth, stat points, Index, Copies, Sidekicks, Relics, passes.
+DD 4.47 line 851: "Shared across worlds: Money, Gems, Rebirth, stat points, Index, Copies, Sidekicks, Relics, passes.
 Per world: `BestTrack`, `Checkpoint`, `RaceBestTimes` (World 2 saves them under `Worlds.W2` ...) and the team." The
 per-world keys are `WorldConfig.PROGRESS_KEYS` (section 2). Load, fold and migration rules: `docs/WORLD2_SPEC.md`
 "Save".
 
 ## 6. Travel and gate
 
-DD 4.47 line 841: the gate "is **locked for everyone** for now ("COMING SOON"); admins travel with `/world2` and back
+DD 4.47 line 848: the gate "is **locked for everyone** for now ("COMING SOON"); admins travel with `/world2` and back
 with `/world1`." Opening rule (owner 2026-11-24): World 1 Track 10 beaten and rebirth >= 5, no Money cost
 (`WorldConfig.luau:23-27`, `src/server/WorldTravel.luau:89-106`). The client reads the opening rule alone
 (`WorldConfig.MeetsGateRule`, `WorldConfig.luau:28-34`) to show World 1's gate closed for a player who has not
-unlocked World 2, with its particles off (DD 4.48 lines 955-958, owner 2026-11-30); the server's check stays
+unlocked World 2, with its particles off (DD 4.48 lines 962-965, owner 2026-11-30); the server's check stays
 `WorldTravel.CanEnter`. Travel, arrival check and the W2-02 rule (an undecided arrival is frozen and earns nothing):
 `docs/WORLD2_SPEC.md` "Travel and gate". Admin commands: `docs/ADMIN_COMMANDS_SPEC.md`.
+Where the gate stands: DD 4.43 "Hub layout H1" (owner 2026-11-30): the World Portal is on the right of the spawn facing,
+at hub-local (47.49, -77.30), world (-70.51, 2.70), in both worlds (`SpawnArea.WORLD_GATE_POS`); its motion follows the gate
+(DD 4.48; `docs/WORLD_REDESIGN_SPEC.md` 4.4, `docs/PORTAL_MOTION_SPEC.md`).
 
 ## 7. Tests
 
 - `cruise_cap_is_800`, `cruise_never_above_cap`: full suite (`Scenarios.luau:3082-3105`).
-- `speed_probe`: on demand (`Scenarios.luau:12801-12802`, `SpeedProbeTests.luau`).
+- `speed_probe`: on demand (`Scenarios.luau:12809-12810`, `SpeedProbeTests.luau`).
 - World 2 speed, Eternal and carry: `world2_cast` (`src/server/ServerTest/World2CastTests.luau`); the boss hit without
   the carry: `boss_hit_same_in_both_worlds` (`World2CastTests.luau:719`).
 - Undecided arrival (W2-02): `unknown_arrival_is_not_paid` (`src/server/ServerTest/World2SendBackTests.luau:145`).
@@ -155,10 +158,10 @@ unlocked World 2, with its particles off (DD 4.48 lines 955-958, owner 2026-11-3
   (`src/server/WorldTravel.luau:354-358`); `Arrived` keeps the freeze on a refusal or an unknown admin check and ends
   it once the player may stay (`WorldTravel.luau:321-333`); test `unknown_arrival_is_not_paid`
   (`src/server/ServerTest/World2SendBackTests.luau:145`).
-- W2-07: DD 4.47 line 906 fixes the Eternal numbers; the code comments still say "proposed"
+- W2-07: DD 4.47 line 913 fixes the Eternal numbers; the code comments still say "proposed"
   (`src/shared/RaceConfig.luau:21`, `src/shared/StaminaConfig.luau:17`, `src/shared/RollAnimConfig.luau:25`,
   `src/shared/BagConfig.luau:31`). Values match; comments only. Still open.
-- W2-06 (wording only, optional): DD 4.47 line 858 "one rarity cruise table serves both worlds"; the comment at
+- W2-06 (wording only, optional): DD 4.47 line 865 "one rarity cruise table serves both worlds"; the comment at
   `src/shared/NpcConfig.luau:45` still says "the per-world cruise table". Still open.
 - Fixed (commit c4bc1f5c): CORE-02. The enemy is capped at `MAX_CRUISE - 1` (799, **proposed**) after the weather
   multiplier (`src/server/RaceService.luau:428-429`); tests `npc_speed_under_cap_in_every_weather_<id>`,

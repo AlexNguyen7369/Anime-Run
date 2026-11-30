@@ -73,6 +73,28 @@ for _, name in Checks.SHEETS do
 	json[name] = serde.decode("json", fs.readFile(ROOT .. "/tools/blender/portals/motion/" .. name .. ".json"))
 end
 
+-- The World Portal's spot (world_portal_shards_inside_floor): Shared/SpawnArea's WORLD_GATE_POS (hub-local) less CENTRE (the
+-- spawn, world (0, 0)), facing the spawn; the floor = the approved Floor, FLOOR_SIZE about the spawn (the growth parts of
+-- FLOOR_REACH only widen it: its west edge is the same -94)
+local function gateSpot()
+	local src = fs.readFile(ROOT .. "/src/shared/SpawnArea.luau")
+	local function vec(name)
+		local x, z = string.match(src, "SpawnArea%." .. name .. " = Vector2%.new%(([%-%d%.]+),%s*([%-%d%.]+)%)")
+		return x and R.Vector2.new(tonumber(x), tonumber(z)) or nil
+	end
+	local at, centre, size = vec("WORLD_GATE_POS"), vec("CENTRE"), vec("FLOOR_SIZE")
+	if not (at and centre and size) then
+		print("FAIL world_gate_spot: WORLD_GATE_POS, CENTRE or FLOOR_SIZE not found in src/shared/SpawnArea.luau")
+		return nil
+	end
+	local half = size / 2
+	return {
+		At = at - centre,
+		Toward = R.Vector2.new(0, 0),
+		Floor = { MinX = -half.X, MaxX = half.X, MinZ = -half.Y, MaxZ = half.Y },
+	}
+end
+
 local pass, fail = 0, 0
 Checks.Run({
 	PortalMotion = try("PortalMotion"),
@@ -81,6 +103,7 @@ Checks.Run({
 	Fixture = fixture,
 	Json = json,
 	TextureLedger = serde.decode("json", fs.readFile(ROOT .. "/tools/blender/portals/portal_textures.json")),
+	Gate = gateSpot(),
 }, function(name, value, limit, ok)
 	if ok then
 		pass += 1

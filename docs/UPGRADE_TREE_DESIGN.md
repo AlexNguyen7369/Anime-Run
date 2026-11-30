@@ -5,7 +5,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/UpgradeConfig.luau:3`, `src/shared/UpgradeTree.luau:3`, `src/server/UpgradeService.luau:2`,
-`src/server/Main.server.luau:217`, `src/server/ServerTest/Scenarios.luau:4062`, `:6115`, `:11290`, `:11394`.
+`src/server/Main.server.luau:217`, `src/server/ServerTest/Scenarios.luau:4062`, `:6115`, `:11298`, `:11402`.
 
 This file says how the tree is built. Every number and rule (bonuses, prices, gate, turbo tiers, UI colours, refusal
 reasons) lives in `docs/UPGRADE_TREE_SPEC.md`; where a number is needed here, this file names the spec section instead
@@ -83,11 +83,11 @@ of repeating it. Carried over from IVS (car -> character rename only).
   `BestTrack`, `TurboCount`, `TurboEvery`, `TurboMulti`, `UpgradesBuyable` (`src/server/UpgradeService.luau:2-4`).
 - Save format (added at PlayerData VERSION 4): `{ Upgrades = { id, ... } sorted, BestTrack = n, TurboCount = n }`
   (`src/server/UpgradeService.luau:223-238`; written at `src/server/PlayerData.luau:584-586`). Today's save is VERSION
-  19 (DD 7 line 1047).
+  19 (DD 7 line 1054).
 - Load: junk gives a fresh tree; unknown ids are kept but never count; ids longer than 64 or duplicates are dropped
   (`src/server/UpgradeService.luau:240-270`). A save without `TurboCount` (VERSION 3) continues the old bar at
   `Rolls % 10` (`src/server/UpgradeService.luau:263-266`).
-- World 2: `BestTrack` is per world, `Upgrades` and `TurboCount` are shared (DD 4.47 lines 844-845;
+- World 2: `BestTrack` is per world, `Upgrades` and `TurboCount` are shared (DD 4.47 lines 851-852;
   `src/shared/WorldConfig.luau:19`).
 
 ## Remote
@@ -126,7 +126,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
 
 The original plan text is not in the repo. The steps below are rebuilt from the code and its test comments, in the
 order the code shows them, so the test citation "Phase 2 plan step 7" resolves. Phase 1 was the pure rules
-(`UpgradeConfig`, `UpgradeTree`; `Scenarios.luau:11289-11293`).
+(`UpgradeConfig`, `UpgradeTree`; `Scenarios.luau:11297-11301`).
 
 1. `UpgradeService` state: `Setup`, `Owned`, the `Upgrades` folder and attributes.
 2. Purchase: `Buy` with the refusal order of spec section 6, the exact price taken once.

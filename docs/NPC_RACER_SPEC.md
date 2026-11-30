@@ -28,7 +28,7 @@ indicator and the edge pointer are owned by `docs/NPC_RIVAL_SPEC.md`; this spec 
   NPC speeds are unchanged. The player sees one enemy at a time: the one they are racing now."
 - DD 4.28:381-383: "When a track race starts, a short banner names the enemy ... Display only: the race does not pause
   and no input is blocked. Timing and layout are placeholders".
-- DD 4.49:979-981 (CORE-02, ECON-02, owner 2026-11-30, approved as recommended): "weather never lifts an enemy to
+- DD 4.49:986-988 (CORE-02, ECON-02, owner 2026-11-30, approved as recommended): "weather never lifts an enemy to
   `MAX_CRUISE` or above (4.13): after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1` (799
   studs/s, **proposed**), so a team at 800 can still win Track 10 during a Night Race."
 
@@ -44,19 +44,19 @@ formula `BASE_SPEED x SPEED_GROWTH ^ (n - 1)` (:71).
 | Tracks 2-8 | 56 / 66 / 88 / 130 / 190 / 280 / 410 studs/s | `src/shared/NpcConfig.luau:34-40` | **placeholder** (DD 4.13:173-174, owner 2026-11-20) |
 | Track 9 (formula) | about 572 studs/s | `src/shared/NpcConfig.luau:41`, :71 | **placeholder** (formula) |
 | Track 10 (formula) | about 779 studs/s | `src/shared/NpcConfig.luau:42`, :71 | **placeholder** (formula) |
-| Weather cap | `MAX_CRUISE - 1` = 799 studs/s | DD 4.49:979-981 | **proposed** (CORE-02) |
+| Weather cap | `MAX_CRUISE - 1` = 799 studs/s | DD 4.49:986-988 | **proposed** (CORE-02) |
 
 - DD 4.13:177-178 (owner 2026-11-05): "a starter or other Common with no multis never outruns the Track 1 enemy. A Rare
   is about level with it. Later enemies scale up from there, staying below `MAX_CRUISE`." `MAX_CRUISE` is 800
   (`src/shared/RaceConfig.luau:10`).
 - World 2 uses the same speeds with its own enemies (`NpcConfig.World2`, `src/shared/NpcConfig.luau:47-58`; the World 2
-  place swaps it in at :60-62). DD 4.47:914: "World 2's enemies are the rollable villains (Track 10: Makina)." Cast:
-  `docs/WORLD2_SPEC.md` "Tracks". The per-world carry factor applies to characters, not enemies (DD 4.47:858-860, W2-06).
+  place swaps it in at :60-62). DD 4.47:921: "World 2's enemies are the rollable villains (Track 10: Makina)." Cast:
+  `docs/WORLD2_SPEC.md` "Tracks". The per-world carry factor applies to characters, not enemies (DD 4.47:865-867, W2-06).
 - Recommended speed on the Tracks panel: `math.floor(Speed) + 1` (`src/shared/NpcConfig.luau:79-81`; DD 4.15:230,
   "proposed").
 - Weather: at each race start the speed is multiplied by the current weather's `NpcSpeed`, then capped at
-  `MAX_CRUISE - 1` = 799 studs/s (**proposed**, DD 4.49:979-981) (`src/server/RaceService.luau:428-429`). Only Night
-  Race changes it, x1.25 (`src/shared/WeatherConfig.luau:34`; **placeholder**, DD 4.49:976-977): Track 10 in a Night
+  `MAX_CRUISE - 1` = 799 studs/s (**proposed**, DD 4.49:986-988) (`src/server/RaceService.luau:428-429`). Only Night
+  Race changes it, x1.25 (`src/shared/WeatherConfig.luau:34`; **placeholder**, DD 4.49:983-984): Track 10 in a Night
   Race runs 779 x 1.25 = 974, capped to 799.
 - A test hook `options.NpcSpeeds[n]` replaces the speed (`src/server/RaceService.luau:425`).
 
@@ -148,10 +148,10 @@ Rows, top to bottom (:251-259, :327-333):
 - `src/server/ServerTest/Scenarios.luau:6657` ("NPC racer + multiplayer pass-through"): NPC per player, left lane,
   loss resets, payouts kept, pass-through. Test numbers (`NPC_SLOW` 5, `NPC_FAST` 60, lose screen 1 s) are test values
   (:6674-6681).
-- `src/client/UiTest/UiSpec.luau:4354` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1812`, :1835, :7422:
+- `src/client/UiTest/UiSpec.luau:4355` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1812`, :1835, :7422:
   the loser recap and its timing.
 - `docs/NPC_RIVAL_SPEC.md` "Tests": `npc`, `ui_billboards`.
-- Weather cap: `npc_weather_cap` (`src/server/ServerTest/Scenarios.luau:12744`, `src/server/ServerTest/GemTests.luau:404-407`).
+- Weather cap: `npc_weather_cap` (`src/server/ServerTest/Scenarios.luau:12752`, `src/server/ServerTest/GemTests.luau:404-407`).
 
 ## Open
 
@@ -169,4 +169,4 @@ Rows, top to bottom (:251-259, :327-333):
 - Dormant test hook: `options.LoseScreenSeconds` is listed (`src/server/RaceService.luau:171`) but nothing in
   RaceService reads it. Still open.
 - W2-06 (optional): the comment `src/shared/NpcConfig.luau:45` ("the per-world cruise table keeps the studs/s band")
-  should read "one rarity table plus the per-world carry factor" (DD 4.47:858-860). Still open.
+  should read "one rarity table plus the per-world carry factor" (DD 4.47:865-867). Still open.

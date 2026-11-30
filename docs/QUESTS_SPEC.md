@@ -14,15 +14,15 @@ Design doc rules:
   state (ready, in progress, claimed), the detail on an angular card, and a footer counting ready and claimed quests.
   Same footprint and proportions as the Index. Code: `Client/QuestAnimeStyle`." "Display only: the server still
   decides every quest number and claim."
-- DD 4.46, line 809 (Scroll Dojo look, game-wide): "Quests: ready, in progress and claimed rows; a claimed row gets a
+- DD 4.46, line 816 (Scroll Dojo look, game-wide): "Quests: ready, in progress and claimed rows; a claimed row gets a
   seal; a thin progress bar per row."
 - DD 4.35, lines 428-430: Gems come from five sources, among them "daily and weekly tasks (`QuestConfig`)".
 - DD 4.33, line 417: "Quests has a claimable badge."
 - DD 4.31, line 410: "Quests moves from the top-right row to an icon button directly above Shop"; DD 4.40, line 575 (replacing
   line 574): "the right column holds Quests and Shop".
-- DD 7, lines 1051-1052: the saved quest keys are `QuestDailyKey`, `QuestWeeklyKey`, `QuestDaily`, `QuestWeekly`,
+- DD 7, lines 1058-1059: the saved quest keys are `QuestDailyKey`, `QuestWeeklyKey`, `QuestDaily`, `QuestWeekly`,
   `QuestDailyClaimed`, `QuestWeeklyClaimed`.
-- Change log 2026-11-20 (line 1318): "Quest names "Finish 3 races" / "Finish 20 races" -> "Win 3 races" / "Win 20
+- Change log 2026-11-20 (line 1328): "Quest names "Finish 3 races" / "Finish 20 races" -> "Win 3 races" / "Win 20
   races": the count was always track wins."
 
 ## Quests
@@ -87,7 +87,7 @@ the quest's target (`src/server/QuestService.luau:98-117`).
 
 ## Save and replication
 
-- Saved keys (DD 7, lines 1051-1052): `QuestDailyKey`, `QuestWeeklyKey` (period keys), `QuestDaily`, `QuestWeekly`
+- Saved keys (DD 7, lines 1058-1059): `QuestDailyKey`, `QuestWeeklyKey` (period keys), `QuestDaily`, `QuestWeekly`
   (id -> progress), `QuestDailyClaimed`, `QuestWeeklyClaimed` (id -> 1) (`src/server/QuestService.luau:85-96`;
   `src/server/PlayerData.luau:558`, `:592-597`).
 - On load, saved maps are cleaned (string ids, whole counts >= 0) (`src/server/QuestService.luau:13-23`, `:73-83`;
@@ -122,7 +122,7 @@ Display only (DD 4.42:595). `Client/BoostDailyUi` draws the Quests view of the s
 
 - UI: `quest_incomplete` and `quest_complete` fixtures (today's `daily_races` at 0 or at its target) and the
   `quest_claim_*` clicks (`src/server/ServerTest/UiTestSetup.server.luau:1542-1550`;
-  `src/client/UiTest/UiSpec.luau:3309-3319`).
+  `src/client/UiTest/UiSpec.luau:3310-3320`).
 - Server: quest claims and their Gems in `src/server/ServerTest/GemTests.luau` (`:21-26`). No server test reads the
   saved quest keys by name.
 

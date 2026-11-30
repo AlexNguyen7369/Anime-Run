@@ -6,7 +6,7 @@ Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/BiomeDressing.luau`, `src/shared/BiomeMeshCodec.luau`, `src/client/BiomeAmbience.client.luau`,
 `src/client/BiomeMeshes.client.luau`, `src/server/ServerTest/EnvironmentTests.luau`,
-`src/server/ServerTest/Scenarios.luau` (`Scenarios.environment`, :12725).
+`src/server/ServerTest/Scenarios.luau` (`Scenarios.environment`, :12733).
 
 Related specs (this one never contradicts them; they win on their topics):
 - `docs/TRACKS_AND_BIOMES_SPEC.md` "Biomes": the biome list, the `BiomeThemes` + `BiomeDressing` pattern, the
@@ -30,11 +30,11 @@ This spec covers only what the dressing builder and its two client helpers do. "
 - DD 4.25 (line 366): Tracks 6-10 build after join, "one track at a time (...), each build yielding inside: at least
   once per 200 props and no stretch over 0.1 s without a yield, an approved performance budget (owner 2026-11-30,
   approved as recommended)".
-- DD 7 "Performance budgets" (lines 1071-1087, owner 2026-11-30, approved as recommended), the lines that touch
-  dressing: line 1079 "No one-part Model wrappers around props."; line 1080 "`CanTouch` only on WinPads; flat road
-  slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs."; line 1081 "Lights: at most 24 within 256
+- DD 7 "Performance budgets" (lines 1078-1094, owner 2026-11-30, approved as recommended), the lines that touch
+  dressing: line 1086 "No one-part Model wrappers around props."; line 1087 "`CanTouch` only on WinPads; flat road
+  slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs."; line 1088 "Lights: at most 24 within 256
   studs and at most 128 within 1,024 studs."
-- DD 5 (line 991-994): no ripped model or texture; free Creator Store assets only with the IP check, scripts stripped,
+- DD 5 (line 998-1001): no ripped model or texture; free Creator Store assets only with the IP check, scripts stripped,
   id and creator in the biome asset ledger.
 
 ## 2. Themes
@@ -216,7 +216,7 @@ Dressing builds everything on the server; the client switches the heavy layers (
 ## 7. Acceptance (harness scenario `environment`)
 
 `EnvironmentTests.environment` (`EnvironmentTests.luau:490`), registered as `Scenarios.environment`
-(`Scenarios.luau:12725`). It builds the chain twice, unparented, and checks for every chain track:
+(`Scenarios.luau:12733`). It builds the chain twice, unparented, and checks for every chain track:
 - an `Environment` folder and the `Biome` attribute; the theme pieces of section 2;
 - every BasePart anchored with `CanCollide`, `CanTouch` and `CanQuery` false;
 - after `Prune`, no prop within `CLEARANCE` of any road, wall, checkpoint, pad or spawn-area part;
@@ -235,15 +235,15 @@ The on-demand dev scenarios `terrain_built` (:1305), `tunnel_clear` (:1487), `zo
 
 ## Open
 
-- DD 7 line 1079: "No one-part Model wrappers around props." `place` wraps every prop in a `Model`, one MeshPart or one
+- DD 7 line 1086: "No one-part Model wrappers around props." `place` wraps every prop in a `Model`, one MeshPart or one
   part included (`src/shared/BiomeDressing.luau:171-270`), and each ground patch is a one-part `Patch_` Model
   (:651-654). BIOME_ENVIRONMENT_SPEC 8 still says "Dressing models default to `Nonatomic`". Ruling "Perf: Model
   wrappers" (PERF-04, owner 2026-11-30); code fix not landed.
-- DD 4.25 line 366 and DD 7 line 1075-1076: a late track build yields "at least once per 200 props and no stretch over
+- DD 4.25 line 366 and DD 7 line 1082-1083: a late track build yields "at least once per 200 props and no stretch over
   0.1 s without a yield". `Prune` (:1211-1237) and `SnapToTerrain` (:1487-1781) never yield, and each rebuilds the
   blocker grid; the only yield is in `place` (:264-268). Ruling "Perf: late track build" (PERF-02, owner 2026-11-30);
   code fix not landed.
-- DD 7 line 1081: "Lights: at most 24 within 256 studs and at most 128 within 1,024 studs." The dressing adds a
+- DD 7 line 1088: "Lights: at most 24 within 256 studs and at most 128 within 1,024 studs." The dressing adds a
   PointLight per glowing landmark (:249-255), one on each glowing gate (:591-597) and up to `PLACED_LIGHTS` = 48 draft
   lamps per World 2 track (:743, :817-851) with no count against that budget. The audit's over-budget counts come from
   Track 7's tunnel strips (PERF-06); whether dressing lights alone stay inside the budget is not measured. Question for

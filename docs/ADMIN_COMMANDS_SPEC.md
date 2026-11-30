@@ -5,7 +5,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/server/AdminService.luau:5`, `src/server/Main.server.luau:387`, `src/server/RunnerService.luau:464`,
-`src/server/ServerTest/Scenarios.luau:9468` (`Scenarios.admin`), `src/shared/VfxArea.luau:2`,
+`src/server/ServerTest/Scenarios.luau:9476` (`Scenarios.admin`), `src/shared/VfxArea.luau:2`,
 `src/client/VfxShowcase.client.luau:2`.
 
 IVS names: `/give <carId>` and `/equip <carId>` keep the IVS word "car"; here a car id is a character id.
@@ -13,7 +13,7 @@ IVS names: `/give <carId>` and `/equip <carId>` keep the IVS word "car"; here a 
 ## 1. Purpose and trust
 
 Chat commands for the owner to set up test states without the Studio command bar. Brief (user, 2026-10-01, quoted at
-`src/server/ServerTest/Scenarios.luau:9469-9470`): "chat admin commands so the owner can set stats while testing
+`src/server/ServerTest/Scenarios.luau:9477-9478`): "chat admin commands so the owner can set stats while testing
 instead of using the Studio command bar. Server-only; non-admins can never change anything."
 
 - The server parses and runs every command (`AdminService.Run`, `src/server/AdminService.luau:780`). The only remote
@@ -109,7 +109,7 @@ Order as `/help` lists them (`ORDER`, `AdminService.luau:678-705`). "[player]" =
 
 Notes:
 - DD 4.13 (line 192): "Removed: `leaderstats.Speed`, Speed gain while running, Speed rewards and codes". There is no
-  `/speed` or `/addspeed` (`AdminService.luau:2-3`; `Scenarios.luau:9477`).
+  `/speed` or `/addspeed` (`AdminService.luau:2-3`; `Scenarios.luau:9485`).
 - `AdminLuck` multiplies `GachaService.Luck` when it is a number >= 1 (`src/server/GachaService.luau:916-919`). It is
   an attribute only, never saved.
 - `/boss`, `/elfboss`, `/skiptime`, `/gems`, `/relic`, `/relics` are also listed in `docs/BOSS_EVENT_SPEC.md` "Saved
@@ -118,7 +118,7 @@ Notes:
   racing"; no track with that number: "there is no Track n".
 - `/tp vfxarea` / `/tp home` call `RunnerService.Teleport` (`src/server/RunnerService.luau:466-478`): auto racing
   stops first, then the avatar is held on foot like the walk spawn. No live avatar: "no avatar to move".
-- `/world1` and `/world2`: DD 4.47 (line 841): "It is **locked for everyone** for now ("COMING SOON"); admins travel
+- `/world1` and `/world2`: DD 4.47 (line 848): "It is **locked for everyone** for now ("COMING SOON"); admins travel
   with `/world2` and back with `/world1`." `WorldTravel.CanEnter` judges the target, not the sender
   (`src/server/WorldTravel.luau:89-106`): `/world2 <non-admin>` is refused "COMING SOON" while the gate is shut.
   Travel is refused in Studio and in the world the player is already in (`WorldTravel.luau:171-191`).

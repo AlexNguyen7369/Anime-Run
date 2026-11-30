@@ -9,7 +9,7 @@ Cited by: `src/client/UiTest/UiContracts.luau:87`, `src/server/ServerTest/UiTest
 Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` (the remote), `Server/RaceService`
 (start, loss, loop, bonus), `Client/CheckpointUi` (Tracks panel), `Client/CheckpointBonusPopup`, `Shared/SpawnArea`
 (the sensei and his prompt). Tests: `Phase2Tests.luau` checkpoint block (from line 1271), UiSpec `checkpoint_*`
-(`src/client/UiTest/UiSpec.luau:3963-4056`), StaminaTests and Scenarios payout checks.
+(`src/client/UiTest/UiSpec.luau:3964-4057`), StaminaTests and Scenarios payout checks.
 
 ## 1. Rule (DD 4.15, lines 221-240; DD 3 line 37)
 
@@ -44,7 +44,7 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 | `true` | sets the attribute `Checkpoint` = n | DD 4.15 |
 
 - The track count is the race route's (`src/server/CheckpointService.luau:13-16`). World 2 has its own route,
-  `BestTrack` and `Checkpoint` (DD 4.47 lines 844-845; `src/shared/WorldConfig.luau:19`).
+  `BestTrack` and `Checkpoint` (DD 4.47 lines 851-852; `src/shared/WorldConfig.luau:19`).
 - Save: `Checkpoint` is saved and loads as a whole number of at least 1 (default 1)
   (`src/server/PlayerData.luau:299`, `:605`). It is clamped to the open tracks when it is used, not when it is
   stored: `Effective(checkpoint, BestTrack, count)` (`src/shared/CheckpointConfig.luau:34-36`).
@@ -52,7 +52,7 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 ## 3. Tracks panel (UI)
 
 - Opened by the sensei's ProximityPrompt `OpenCheckpoints` ("Tracks", "Track overview", 10 studs,
-  `src/shared/SpawnArea.luau:1412-1419`, `src/shared/CheckpointConfig.luau:12`); the prompt toggles the panel
+  `src/shared/SpawnArea.luau:1469-1476`, `src/shared/CheckpointConfig.luau:12`); the prompt toggles the panel
   (`src/client/CheckpointUi.client.luau:378-383`). The sensei stands at world (-80.0, 57.9) (DD 4.43 line 616;
   `src/shared/CheckpointConfig.luau:9-11`).
 - The panel uses `PanelFrame.Attach` with theme "Checkpoints" and title "Tracks" (owner 2026-10-20,

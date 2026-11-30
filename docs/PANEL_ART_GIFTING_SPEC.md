@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/ServerTest/RunnerEffectTests.luau:2-4`, `src/server/ServerTest/Scenarios.luau:12803`.
+Cited by: `src/server/ServerTest/RunnerEffectTests.luau:2-4`, `src/server/ServerTest/Scenarios.luau:12811`.
 
 The name comes from IVS, where this spec covered Market art, gifting and the car's aura and trail effects (car ->
 character: IVS "chassis" is the runner's root part, IVS `EquippedAura` / `EquippedTrail` are now the per-slot
@@ -72,7 +72,7 @@ aura and each trail, each copy at the item's full price (owner 2026-11-04); one 
 
 ## 3. Tests
 
-`runner_effects` (`src/server/ServerTest/RunnerEffectTests.luau`, wired at `src/server/ServerTest/Scenarios.luau:12804`):
+`runner_effects` (`src/server/ServerTest/RunnerEffectTests.luau`, wired at `src/server/ServerTest/Scenarios.luau:12812`):
 Market ladder and prices, a profile per item, equip adds no part and no mass and leaves controls unchanged, the trail
 is laid while running and stays on the root, a character switch keeps distance, cruise and aura, a respawn keeps the
 trail, unequip clears everything.

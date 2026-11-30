@@ -13,16 +13,16 @@ Design doc rules:
 - DD 3, line 45 (carried over from IVS): "Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only
   characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner
   2026-11-03); numbers and the Night Race cap: 4.49 (owner 2026-11-30, approved as recommended)".
-- DD 4.49, lines 976-978 (owner 2026-11-30, approved as recommended): "Weather numbers are the shipped
+- DD 4.49, lines 983-985 (owner 2026-11-30, approved as recommended): "Weather numbers are the shipped
   `WeatherConfig` values (a pick every 15 minutes lasting 3 minutes, 5 events at equal chance; Rain Luck x2; Night
   Race Money x2 and NPC speed x1.25; Gold Rush Money x3; Aurora Luck x1.5 and Money x1.5; **placeholders**), to be
   written into `docs/WEATHER_EVENTS_SPEC.md` from the code for review (ECON-13)".
-- DD 4.49, lines 979-981 (CORE-02, ECON-02, owner 2026-11-30, approved as recommended): "weather never lifts an enemy
+- DD 4.49, lines 986-988 (CORE-02, ECON-02, owner 2026-11-30, approved as recommended): "weather never lifts an enemy
   to `MAX_CRUISE` or above (4.13): after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1` (799
   studs/s, **proposed**), so a team at 800 can still win Track 10 during a Night Race."
 - DD 4.13, line 179: `MAX_CRUISE` is 800 studs/s (fixed; `src/shared/RaceConfig.luau:10`).
-- Change log: 2026-10-28 (line 1236) "weather events carry over with 3 event-only characters (Giyo, Toje, Rojer)";
-  2026-11-03 (line 1257) "event-only characters not rollable, stay in the Index".
+- Change log: 2026-10-28 (line 1246) "weather events carry over with 3 event-only characters (Giyo, Toje, Rojer)";
+  2026-11-03 (line 1267) "event-only characters not rollable, stay in the Index".
 
 ## Schedule
 
@@ -41,14 +41,14 @@ Design doc rules:
 
 | Number | Value | Where | Status |
 |---|---|---|---|
-| `INTERVAL` | 15 min, start to start | `src/shared/WeatherConfig.luau:6` | **placeholder** (DD 4.49:976) |
-| `DURATION` | 3 min | `src/shared/WeatherConfig.luau:7` | **placeholder** (DD 4.49:976) |
-| Pick | 5 events, equal chance (1 in 5) | `src/shared/WeatherConfig.luau:9` | **placeholder** (DD 4.49:976-977) |
+| `INTERVAL` | 15 min, start to start | `src/shared/WeatherConfig.luau:6` | **placeholder** (DD 4.49:983) |
+| `DURATION` | 3 min | `src/shared/WeatherConfig.luau:7` | **placeholder** (DD 4.49:983) |
+| Pick | 5 events, equal chance (1 in 5) | `src/shared/WeatherConfig.luau:9` | **placeholder** (DD 4.49:983-984) |
 | Tick | 1 s | `src/server/WeatherService.luau:117` | **proposed** |
 
 ## Events
 
-`src/shared/WeatherConfig.luau:11-74`. Multipliers are **placeholders** (DD 4.49:977-978). Names and icons are
+`src/shared/WeatherConfig.luau:11-74`. Multipliers are **placeholders** (DD 4.49:984-985). Names and icons are
 **proposed** (icons are text glyphs until image icons exist, `src/shared/WeatherConfig.luau:10`).
 
 | Id | Name | Luck | Money | NPC speed | Lines |
@@ -69,7 +69,7 @@ Design doc rules:
   (`src/server/MoneyService.luau:302`, `:314`).
 - NPC speed: at each race start the enemy's speed is multiplied by `NpcSpeed`
   (`src/server/RaceService.luau:425-428`). After the multiplier the speed is capped at `MAX_CRUISE - 1` = 799
-  studs/s (**proposed**, DD 4.49:979-981), so weather never lifts an enemy to `MAX_CRUISE`
+  studs/s (**proposed**, DD 4.49:986-988), so weather never lifts an enemy to `MAX_CRUISE`
   (`src/server/RaceService.luau:429`).
 - A weather change applies to the next roll, the next payout and the next race start.
 
@@ -110,7 +110,7 @@ All sky values are **proposed** (`src/shared/WeatherConfig.luau:20-27`, `:35-42`
   (`src/server/GachaService.luau:440-447`), for compatibility.
 - The roll toasts, the roll announcement and the Index show the catalog odds, `HudFormat.Odds(Chance)`: a roll
   during Rain keeps its catalog rarity (`src/client/RollToast/init.client.luau:954`,
-  `src/client/RollAnnounce.client.luau:33`; contract `src/client/UiTest/UiSpec.luau:2877-2881`).
+  `src/client/RollAnnounce.client.luau:33`; contract `src/client/UiTest/UiSpec.luau:2877-2882`).
 - `HudFormat.Odds(chance, luck)` divides by a luck above 1 and never shows below "1 in 1"; a missing or invalid luck
   counts as 1 (`src/shared/HudFormat.luau:81-92`).
 
@@ -156,7 +156,7 @@ All sky values are **proposed** (`src/shared/WeatherConfig.luau:20-27`, `:35-42`
 ## Open
 
 - Fixed (commit c4bc1f5c): CORE-02 / ECON-02. After the weather multiplier the enemy's speed is capped at
-  `RaceConfig.MAX_CRUISE - 1` (799, **proposed**, DD 4.49:979-981) (`src/server/RaceService.luau:428-429`); tests
+  `RaceConfig.MAX_CRUISE - 1` (799, **proposed**, DD 4.49:986-988) (`src/server/RaceService.luau:428-429`); tests
   `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
   (`src/server/ServerTest/GemTests.luau:404-407`).
 - Stale comments, not behaviour: `src/shared/Characters/ds_water.luau:3`, `jk_night.luau:3` and `sea_gold.luau:3`

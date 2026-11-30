@@ -13,7 +13,7 @@ Rule source: `docs/GAME_DESIGN_REQUIREMENTS.md` section 4.12 (owner request 2026
 - The player may drag the yaw; it eases back to the travel direction.
 - Stopped runner, held duel start, race end, respawn: nothing is forced; the regular camera carries on from where it is.
 - Join (owner 2026-11-30): on joining either world the camera starts behind the player facing Race Start; respawns keep the
-  regular camera. `SpawnArea.JOIN_CAMERA` (Back 12.5, Up 5, Head 4.5: studs behind the walk spawn along the path, over its
+  regular camera. `SpawnArea.JOIN_CAMERA` (Back 12.5, Up 5, Head 5.5, was 4.5 until the hub layout H1 of 2026-11-30 moved the World Portal to the right, `docs/WORLD_REDESIGN_SPEC.md` 4.4: studs behind the walk spawn along the path, over its
   root, and the look-at point over the terrace top) **proposed**. Code: `Client/JoinCamera`, `SpawnArea.JoinCamera`.
 - Outside races: the regular camera (placeholder). No runner moves outside a race; the avatar walks freely.
 - TOP-DOWN VIEW on: top-down wins while both are on (it owns the camera as `Scriptable`).

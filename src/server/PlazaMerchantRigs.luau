@@ -15,7 +15,6 @@ local PlazaMerchantRigs = {}
 -- studs toward the stall's front, where it lets the name grow. Proposed values.
 PlazaMerchantRigs.NAMES = {
 	ShopStall = { Height = 1.7, Forward = 1.5 },
-	PotionsStall = { Height = 1.9, Forward = 1 },
 	-- Its sign is 1.29 studs over Rengoko's hair: owner 2026-11-26 "Readable, rare overlap" (the same readable size as the others,
 	-- may touch the sign only from high side views near the stall). Lower, its bottom (studs over the feet at Scale 1) in front of
 	-- the top of the hair, 2.25 studs forward where the hair (at most 0.98 forward) stays behind it.
@@ -28,7 +27,6 @@ PlazaMerchantRigs.NAME_OVER_HAIR = 0.15 -- studs from the hair's top to the name
 -- (draft_merchants.py load(), 2026-11-26), rounded up
 PlazaMerchantRigs.HAIR_TOP = {
 	sea_navigator = 6.24,
-	leaf_medic = 6.49,
 	ds_flame = 6.96,
 	fr_mage = 6.24,
 	leaf_copycat = 7.34,
@@ -37,7 +35,6 @@ PlazaMerchantRigs.HAIR_TOP = {
 -- Service -> the piece its merchant stands in
 local PIECE = {
 	ShopStall = "SHOPStall",
-	PotionsStall = "POTIONSStall",
 	Marketplace = "MarketStall",
 	IndexBoard = "IndexBoard",
 	CheckpointNpc = "SenseiDais",

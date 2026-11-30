@@ -4,12 +4,12 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiContracts.luau:564`, `src/client/UiTest/UiSpec.luau:3552`,
+Cited by: `src/client/UiTest/UiContracts.luau:564`, `src/client/UiTest/UiSpec.luau:3553`,
 `src/client/UiTest/UiScenarios.luau:6178`.
 
 Name mapping: the file keeps its IVS name. In IVS it covered car icons and car model detail; in Anime Run car ->
 character, so it covers the art each character shows on its Index and Backpack card (DD 3 header, "rename only: car ->
-character"; `src/client/UiTest/UiSpec.luau:3554`).
+character"; `src/client/UiTest/UiSpec.luau:3555`).
 
 ## Rule
 
@@ -20,7 +20,7 @@ character"; `src/client/UiTest/UiSpec.luau:3554`).
 - DD 4.22 (lines 297-303): Index tiles and Backpack Characters tiles share one card, with "the character's upper body
   filling the card". "Index: undiscovered cards stay a black silhouette with "?", rarity and public odds; discovered
   cards add name, cruise, category and Equip. Catalog order is unchanged."
-- DD 4.46 (line 802): "Index: Characters tab; locked entries as silhouettes".
+- DD 4.46 (line 809): "Index: Characters tab; locked entries as silhouettes".
 - `docs/CHARACTER_GACHA_SPEC.md` "Digital art portrait" (owner 2026-11-04): "The portrait is how a character or enemy
   appears everywhere it is previewed in the UI: the roll animation, the Index and its Enemies page, the Backpack, the
   starter choice and the enemy showdown banner ... The 3D model stays in the world (runners, plaza, enemies racing) and
@@ -58,7 +58,7 @@ What a card's art (`Art`) is today:
 - Checks: `ui_character_icons` (`index_tiles_runner_art`, `index_silhouette_state`,
   `src/client/UiTest/UiContracts.luau:958-999`), `ui_backpack_characters` and the `index_states` checks in
   `ui_index` (`src/client/UiTest/UiScenarios.luau:6089`). A tile's rig must arrive within `ModelWait` 5 s
-  (`src/client/UiTest/UiSpec.luau:3602`, **proposed**).
+  (`src/client/UiTest/UiSpec.luau:3603`, **proposed**).
 
 ## Open
 

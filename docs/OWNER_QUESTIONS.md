@@ -95,7 +95,6 @@ Answered by the owner 2026-11-11: use Big Raga's rules as proposed defaults for 
 10. Load at join: her pose data (269 KB) loads at join, like Big Raga's today, against section 7 "Join size". The fix rides on the unmerged lazy-data branch. Merge that next, or accept for now?
 11. Gamepad players cannot press the rhythm circles (click or tap only), so they always take the golem slam. Add a gamepad path?
 
-
 ## 2026-11-11 boss-mage-2: defaults taken for the Stone Golem miniboss and the cards (all proposed, change any)
 1. Golem HP is a flat 1,000, not per player. Her HP is 7,500 per player, so the golem falls in a few seconds with a full arena. Flat, or 1,000 per player?
 2. The golem attacks every 5 s, slam then sweep.
@@ -118,7 +117,6 @@ Answered by the owner 2026-11-12: golem HP is 1,000 per player; the rhythm is sl
 Answered by the owner 2026-11-12: boss data loads per boss on announcement (the lazy-load recommendation); the Bosses button moves up next to Roblox's headphone icon. The Studio-only edit hiding the button while the Sidekicks panel is open was not committed: the new position should clear the panel headers; check after the move.
 Superseded 2026-11-12, same day: the Bosses button is not next to Roblox's headphone icon; it sits in a second left column with the Team button (design doc 4.40). Boss data is sent 2 minutes before a boss's event, not at the announcement, and removed after the event (section 7).
 Answered by the owner 2026-11-12: Team icon N3, upload allowed (image 89758623094700, ledger `tools/blender/hud_icon_assets.json`).
-
 
 ## 2026-11-11 boss-king: proposed values for The Golden King (all proposed, change any)
 1. Size: 8 x a character (about 44 studs), standing on a gold mound, arms folded, no hover.
@@ -625,3 +623,14 @@ listed here; those fixes are landing on other branches. Each item names its spec
 ## 2026-11-30 fa-econ2: character odds precision
 - Two precisions in one formatter (DD 6 "Odds format", U23; `docs/HUD_LAYOUT_SPEC.md` Open; `src/shared/OddsFormat.luau:69-78`, `src/client/RollOptions.luau:288`): the character roll Details now writes odds through `OddsFormat.Significant` (3 significant digits however small, today's text), while Sidekick surfaces use `OddsFormat.Text` (4 decimals). Sidekick precision on characters would show rare characters (odds down to ~1e-19 %) as "0.00%". Does one module with two precisions meet "one shared formatter at Details' precision"? Recommended: yes, each list keeps its own Details' precision, and every surface that lists the same outcome uses the same function.
 - Character list sum (same files; `src/shared/GachaConfig.luau:103-121`): `OddsPercents` gives row 1 the remainder so the numbers sum to 100, but the shown text rounds row 1 again to 3 significant digits, so the shown list may not add up to exactly 100% (DD 6 "a list is rounded so it sums to exactly 100%"). Not checked by a run. Recommended: show row 1's remainder at the precision of the smallest row, or round the list by largest remainder at its own precision.
+
+## 2026-11-30 hub layout H1: readings taken under the owner's pre-approval (design doc 4.43 "Hub layout H1")
+Taken as recommended so the work could go on while the owner slept; each can be changed.
+- "The outline of the spawn location (which is just a square)": read as the paved plaza floor's outline (the visible square the player spawns on), inset 5 studs and round the Great Sakura's tree pit. The SpawnLocation itself is a 12-stud square hidden under the round spawn disc, too small for a loop. On the west side the strip runs about 6 studs from Track 1's road and passes under the Race Start torii. Recommended: keep the floor outline.
+- The pedestal row on the deck's right now stands between the spawn and the World Portal, and its buds hide about a fifth of the portal's lower-left from the join camera. L5 said "the left side stays open to the gates". Recommended: keep the row where the owner fixed it (2026-11-29). Alternative: mirror the bastions to the left.
+- "Group makret, shop, index, etc": Best Roll and the Sensei stay where they are (the Sensei is the checkpoint NPC by Race Start). Recommended: keep. Alternative: move Best Roll into the cluster.
+- The cluster is behind the spawn (Market anchor, unchanged), so no stall is in the join view. Recommended: keep (paths stay clear and the right side has no room left).
+- Design doc 4.24 drafts plaza changes in Blender for the owner first. This change only moves and removes approved, uploaded pieces and adds a flat strip, so the owner's message is taken as the approval; the lead's Studio screenshots stand in for the draft. Recommended: accept.
+- (Added after the lead's Studio check, 2026-11-30.) World 2: the Boss Gate guide Gojio's name tag is cut off at the left edge of the join view. Turning the join camera 8 degrees left loses part of the World Portal (93/121), and mirroring the guide's offset puts the tag on the TEAM header. Options: (a) leave it (recommended: the guide is found by walking up to the gate); (b) hide the tag at the join (MaxDistance 90); (c) move the guide. The Boss Gate does not move.
+- (Same check.) The World Portal moved again to (-70.51, 2.70) and its slab ring from radius 22.5 to 20.3 so its shards stay over the floor with a player near: there is no spot on the right that keeps the full slab ring inside the floor and the portal whole in the join view. Recommended: keep. Alternative: shorten the deck's bastion row, which would let the portal sit further east.
+

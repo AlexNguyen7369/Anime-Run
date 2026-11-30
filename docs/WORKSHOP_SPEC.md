@@ -18,7 +18,7 @@ numbers below keep "5b. Showcase" so the two UI test citations resolve.
   characters), workshop levels and the workshop stat boost, the WORKSHOP panel and its plot prompt, `WorkshopService`,
   the YOUR DOJO marker and the Dojo Master pass. This replaces the plots of 4.10, all of 4.19 and the Dojo parts of
   4.24."
-- DD change log (line 1201), 2026-11-11: "owner: Dojos removed entirely (plots, Dojo squad, workshop boost and levels,
+- DD change log (line 1211), 2026-11-11: "owner: Dojos removed entirely (plots, Dojo squad, workshop boost and levels,
   WORKSHOP panel, Dojo Master off sale); paid workshop levels refunded once (save VERSION 19)".
 - There is no `WorkshopService`, `WorkshopConfig`, WORKSHOP panel, plot or plot prompt in `src/` today.
 
@@ -50,7 +50,7 @@ numbers below keep "5b. Showcase" so the two UI test citations resolve.
 - The next save writes VERSION 19 and drops `WorkshopLevel`, `WorkshopStat` and `Showcase`
   (`src/server/PlayerData.luau:41`, `:48`, `:643-645`), so the refund never repeats. Tests: `data_workshop_refund_once`,
   `data_workshop_refund_keys_dropped`, `data_workshop_refund_not_repeated`, `data_workshop_no_level_no_refund`
-  (`Scenarios.luau:4867-4922`). DD 4.43 (line 624): "a `data` check covers the refund."
+  (`Scenarios.luau:4867-4922`). DD 4.43 (line 631): "a `data` check covers the refund."
 
 ## 4. Dojo Master pass
 
@@ -95,7 +95,7 @@ numbers below keep "5b. Showcase" so the two UI test citations resolve.
 | Offline double receipt comment mentions workshop credit | `src/server/ShopService.luau:179-180` | no (`docs/OFFLINE_DOUBLE_SPEC.md`) |
 | Retired-test markers | `Phase2Tests.luau:3`, `UiProgression.luau:174`, `:243`, `:256`, `UiTestSetup.server.luau:1560`, `UiSpec.luau:2666`, `UiResponsive.luau:2305` | no |
 
-The retired tests named in DD 4.43 (line 624: `dojo`, `workshop`, `workshop_phase2`, `workshop_boost`, `showcase`,
+The retired tests named in DD 4.43 (line 631: `dojo`, `workshop`, `workshop_phase2`, `workshop_boost`, `showcase`,
 `ui_workshop_modal`, `ui_workshop_showcase`) are not in the test lists.
 
 ## Open

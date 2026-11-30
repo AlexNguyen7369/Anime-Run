@@ -13,7 +13,7 @@ Related: `docs/GIFT_SPEC.md` (gift routes and the mailbox), `docs/WORLD2_SPEC.md
 
 "DD" below is `docs/GAME_DESIGN_REQUIREMENTS.md`. Code refs are repo-relative `path:line`.
 
-IVS name kept: the owned-character list is saved as `Cars` (DD 7, DD:1049 "`Cars` (sorted owned character ids; the IVS
+IVS name kept: the owned-character list is saved as `Cars` (DD 7, DD:1056 "`Cars` (sorted owned character ids; the IVS
 key name stays)"). Car = character everywhere below.
 
 ## 1. Store, keys and the session lock
@@ -27,7 +27,7 @@ DD 3 (DD:47): "Session-locked saves through `UpdateAsync`" (carried over from IV
 | DataStore | `PlayerStats_v2` (v1 kept untouched) | `src/server/PlayerData.luau:40` |
 | Key | `Player_<UserId>` | `src/server/PlayerData.luau:201-206` |
 | Studio test key | `Test_<TestSaveKey>_<UserId>` when ReplicatedStorage attribute `TestSaveKey` is set in Studio | `src/server/PlayerData.luau:199-204` |
-| `VERSION` | 19 (fixed: DD:1047 "Save (`PlayerData` VERSION 19; the shipped list is the rule, CORE-11") | `src/server/PlayerData.luau:41` |
+| `VERSION` | 19 (fixed: DD:1054 "Save (`PlayerData` VERSION 19; the shipped list is the rule, CORE-11") | `src/server/PlayerData.luau:41` |
 
 ### Load (one `UpdateAsync` per attempt)
 
@@ -87,7 +87,7 @@ No DD line gives them.
 
 ### Session bookkeeping (D-03)
 
-DD 7 (DD:1059): "Session bookkeeping (owner 2026-11-29, option a, no VERSION bump; the save is at VERSION 19 today):
+DD 7 (DD:1066): "Session bookkeeping (owner 2026-11-29, option a, no VERSION bump; the save is at VERSION 19 today):
 `SessionSeq` (top level) and `Lock = { ..., Seq }` number each session that takes the lock; a save from an older
 session that another server has since started is refused. Old saves read `SessionSeq` as 0; servers on an older build
 keep the field."
@@ -99,7 +99,7 @@ keep the field."
 
 ## 2. Saved keys
 
-DD 7 (DD:1047-1058) lists the keys; the shipped list is the rule (CORE-11). "Unknown ids are kept. Stamina is never
+DD 7 (DD:1054-1065) lists the keys; the shipped list is the rule (CORE-11). "Unknown ids are kept. Stamina is never
 saved. Pass ownership is never saved: Roblox owns it." The payload is built at `src/server/PlayerData.luau:562-614`.
 Load applies them at `:274-302` (each service's `Apply`); save reads them at `:552-561` (each service's `Snapshot`).
 "Default" is what a save without the key loads as.
@@ -108,7 +108,7 @@ Load applies them at `:274-302` (each service's `Apply`); save reads them at `:5
 |---|---|---|---|---|
 | `Money` | whole number, 0 to 1e30 (the nearest double of the exact balance) | 0 | `PlayerData.luau:275` | `PlayerData.luau:563` |
 | `Gems` | whole number, 0 to 1e30 (the nearest double of the exact balance) | 0 | `:276` | `:564` |
-| `MoneyExact`, `GemsExact` | decimal text of the exact balance, 0 to the cap (DD 7, DD:1058; DD 4.41) | none: the balance is the stored number | `:277`, `MoneyService.luau:181-205` (used only while its nearest double equals the stored `Money` / `Gems`) | `:611-614`, `MoneyService.luau:168-176` (only while `BigMoney.LIVE`, on since 2026-11-30) |
+| `MoneyExact`, `GemsExact` | decimal text of the exact balance, 0 to the cap (DD 7, DD:1065; DD 4.41) | none: the balance is the stored number | `:277`, `MoneyService.luau:181-205` (used only while its nearest double equals the stored `Money` / `Gems`) | `:611-614`, `MoneyService.luau:168-176` (only while `BigMoney.LIVE`, on since 2026-11-30) |
 | `BossCredit` | whole number, 0 to 1e9 | 0 | `:278` | `:565` |
 | `LastBossTeam` | string of comma ids, at most 200 chars | `""` | `:280-283` | `:566` |
 | `Sidekicks` | array of rows `{ Id, Entry, ... }`, unique `Entry` | `{}` | `SidekickService.luau:342-361`, `:394-415` | `SidekickService.luau:417-431` |
@@ -175,7 +175,7 @@ says "owner 2026-10-27", no DD line, so **proposed**). Counts at 1e9 (`PlayerDat
 ### 2c. Per-world keys (DD 4.47)
 
 DD 4.47: "Per world: `BestTrack`, `Checkpoint`, `RaceBestTimes` (World 2 saves them under `Worlds.W2`; World 1's
-layout is unchanged) and the team." DD 7 (DD:1054-1055): World 2's own keys under `Worlds.W2` are `BestTrack`,
+layout is unchanged) and the team." DD 7 (DD:1061-1062): World 2's own keys under `Worlds.W2` are `BestTrack`,
 `Checkpoint`, `RaceBestTimes`, `Team`, `Equipped`, `Awakening`, `Welcomed`.
 
 - World 1 keeps them at the top level; World n keeps them in `Worlds["W<n>"]` (`src/shared/WorldConfig.luau:19`,
@@ -196,7 +196,7 @@ layout is unchanged) and the team." DD 7 (DD:1054-1055): World 2's own keys unde
 ## 3. Money, MoneyEarned and DuelWins
 
 - Money is server-only; `leaderstats.Money` is a NumberValue so it can pass 9.2e18 (`src/server/MoneyService.luau:25-47`).
-- Exact big Money and Gems (DD 4.41 and DD 7, DD:1058, owner 2026-11-30): with `BigMoney.LIVE` on
+- Exact big Money and Gems (DD 4.41 and DD 7, DD:1065, owner 2026-11-30): with `BigMoney.LIVE` on
   (`src/shared/BigMoney.luau:18`) the server keeps the exact whole balances up to the cap; the leaderstat and the
   `Gems` attribute show their nearest doubles, and the save adds `MoneyExact` / `GemsExact` (section 2).
 - `MoneyService.Award` adds whole dollars of at least $1; nothing while the player is travelling. At the cap it pays
@@ -244,7 +244,7 @@ The save goes from VERSION 18 to 19; `WorkshopLevel`, `WorkshopStat` and `Showca
 
 Migrations with no version bump:
 
-- `Speed`: no longer written; old saves keep it, never read (DD 4.13, DD:193; DD 7, DD:1056).
+- `Speed`: no longer written; old saves keep it, never read (DD 4.13, DD:193; DD 7, DD:1063).
 - `EquippedAura` / `EquippedTrail` move to `SlotItems` slot 1 (`src/shared/MarketConfig.luau:133-137`); the old keys
   stay unread (`PlayerData.luau:45-46`).
 - Potion category aliases (`Luck`, `Money`, ...) read as tier I and are written again as tier I copies
@@ -252,7 +252,7 @@ Migrations with no version bump:
 - `StatAlloc` over the earned points is trimmed: Stamina, Money, Luck, then Speed (`GachaService.luau:972`, `:1045-1056`).
   `StatAlloc.Workshop` (retired 4.19) is never read (`GachaConfig.luau:17`).
 - `LastBossTeam` and session bookkeeping are additive with no bump (DD 7; `BOSS_EVENT_SPEC` "Saved team").
-- `MoneyExact` / `GemsExact` are additive with no bump (DD 7, DD:1058, owner 2026-11-30): a save without them loads
+- `MoneyExact` / `GemsExact` are additive with no bump (DD 7, DD:1065, owner 2026-11-30): a save without them loads
   from `Money` / `Gems`; an older build keeps them but writes `Money` alone, so the text no longer matches its double
   and the number wins (`src/server/MoneyService.luau:178-187`). A load that adds the VERSION 19 workshop refund
   ignores the text (`PlayerData.luau:277`).
@@ -268,7 +268,7 @@ Migrations with no version bump:
 
 ### Read-only session (D-09)
 
-DD 7 (DD:1060-1062): "when the save was written by a newer VERSION than this server's, the player plays read-only as
+DD 7 (DD:1067-1069): "when the save was written by a newer VERSION than this server's, the player plays read-only as
 before and sees a notice at once that stays until they leave: "This server runs an older version. Your progress here
 will not be saved. Rejoin to play on the latest version." (wording **proposed**)."
 
@@ -281,7 +281,7 @@ will not be saved. Rejoin to play on the latest version." (wording **proposed**)
 
 ### No save store (D-10)
 
-DD 7 (DD:1063-1064): "when the save store cannot be opened at all, the player is kicked with the same message as a
+DD 7 (DD:1070-1071): "when the save store cannot be opened at all, the player is kicked with the same message as a
 failed load (`PlayerData.FAIL_KICK`); nobody plays a session that cannot be saved."
 
 - When `getStore()` returns nil, `Load` goes through `failed()`: `DataFailed` and the `FAIL_KICK` kick
@@ -303,11 +303,11 @@ moves the session's saves to `ShadowStore`, an in-memory copy read once and neve
 
 ## Open
 
-- Fixed (commit c4bc1f5c): D-09 (owner 2026-11-30, DD 7, DD:1060-1062). The load sets `DataReadOnly` before
+- Fixed (commit c4bc1f5c): D-09 (owner 2026-11-30, DD 7, DD:1067-1069). The load sets `DataReadOnly` before
   `DataLoaded` (`src/server/PlayerData.luau:377-381`) and `Client/ReadOnlyNotice` shows the notice at once until the
   player leaves (`src/client/ReadOnlyNotice.client.luau:1-14`); tests `read_only_load_tells_the_player`
   (`src/server/ServerTest/Scenarios.luau:4789`) and `ui_data_read_only_notice_shown` (`src/client/UiTest/UiAuditUi.luau:857`).
-- Fixed (commit c4bc1f5c): D-10 (owner 2026-11-30, DD 7, DD:1063-1064). A nil `getStore()` goes through `failed()`:
+- Fixed (commit c4bc1f5c): D-10 (owner 2026-11-30, DD 7, DD:1070-1071). A nil `getStore()` goes through `failed()`:
   `DataFailed` and the `FAIL_KICK` kick (`src/server/PlayerData.luau:260-265`, `:250-259`); test
   `no_store_kicks_like_a_failed_load` (`src/server/ServerTest/Scenarios.luau:4816`).
 - Question (no ruling): DD 7 "Unknown ids are kept". Ownership lists keep unknown ids, but `Team` drops ids the catalog

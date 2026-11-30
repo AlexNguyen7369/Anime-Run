@@ -33,14 +33,12 @@ local AMBER_LAMP = Color3.fromHex("FFB765") -- the plaza lanterns' glow (PlazaAs
 -- back wall's inner face (Blender local x, y, z of its centre, width, height). From build_plaza.py stall/market_stall.
 local STALLS = {
 	SHOPStall = { Eave = Vector3.new(14.5, -6.75, 8.85), Screen = { 2.5, 4.3, 6.2, 4, 2.2 }, Color = GOLD },
-	POTIONSStall = { Eave = Vector3.new(14.5, -6.75, 8.85), Screen = { -2.5, 4.3, 6.2, 4, 2.2 }, Color = PINK },
 	MarketStall = { Eave = Vector3.new(20, -7.2, 8.75), Screen = { 0, 4.4, 6.8, 5, 1.6 }, Color = AMBER },
 }
 -- The same on set B's stalls once they are uploaded (Shared/PlazaPieces): the trim under the sign board or the canopy's front lip, the
 -- screen on the inner back wall (kept on set B, owner 2026-11-25; heights and depths measured on the draft meshes, proposed)
 local PIECE_STALLS = {
 	SHOPStall = { Eave = Vector3.new(6.4, -5.95, 10.1), Screen = { 0, 3.55, 6.2, 4, 2.2 }, Color = GOLD },
-	POTIONSStall = { Eave = Vector3.new(6, -8.25, 8.8), Screen = { 0, 4.7, 6.2, 4, 2.2 }, Color = PINK },
 	MarketStall = { Eave = Vector3.new(15, -5.5, 8.9), Screen = { 0, 4.4, 6.8, 5, 1.6 }, Color = AMBER },
 }
 local DRONE_HEIGHTS = { 15, 17, 16, 18 } -- above the floor, one per lantern

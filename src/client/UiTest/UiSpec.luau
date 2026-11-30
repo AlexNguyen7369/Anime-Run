@@ -2878,7 +2878,8 @@ UiSpec.Progression.FixtureChecks = {
 	-- retired: ui_speed_dial and ui_speed_float on foot (no speedometer, no Speed stat: design doc 4.13, owner 2026-11-01)
 	-- World billboards read parts near the hub: with StreamingEnabled they exist only while the
 	-- avatar stands there (on_foot = at the walk spawn in the hub), not while the main run races the chain
-	{ Setup = "on_foot", Scenario = "ui_billboards" },
+	-- (was ui_billboards, whose Needs auto_racing made the on-foot branch unreachable)
+	{ Setup = "on_foot", Scenario = "ui_plaza_on_foot" },
 	-- Design doc 4.29: beaten and locked enemy tiles side by side, with known best times
 	{ Setup = "defeated_states", Scenario = "ui_defeated" },
 	-- retired: ui_offline_welcome, ui_offline_double, ui_offline_zero (design doc 4.19, owner 2026-11-03)

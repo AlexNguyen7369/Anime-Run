@@ -62,12 +62,11 @@ local ALTARS = {
 }
 
 -- Meshes of today's that a piece of the same key stands in for; the Market's sign board is in its new mesh. MainPath: L5's path,
--- its stones from 56 studs (WORLD_REDESIGN_SPEC 4.3)
-local SAME_KEY = { "SHOPStall", "POTIONSStall", "MarketStall", "IndexBoard", "SkyLoop", "MainPath" }
+-- its stones from 56 studs (WORLD_REDESIGN_SPEC 4.3). No Potions stall or sky loop since hub layout H1 (owner 2026-11-30).
+local SAME_KEY = { "SHOPStall", "MarketStall", "IndexBoard", "MainPath" }
 -- Flat signs on the new boards: piece -> { sign text, studs ahead of the piece's origin, height over the floor }
 local SIGNS = {
 	SHOPStall = { "SHOP", 5.93, 11.2 },
-	POTIONSStall = { "POTIONS", 5.93, 11.2 },
 	MarketStall = { "MARKET", 4.15, 11.7 },
 	IndexBoard = { "RUNNER INDEX", -0.1, 10.7 },
 }
@@ -229,6 +228,7 @@ function PlazaPieces.Plan(layout, gateLocked)
 				local piece = PlazaPieces.Assets[key]
 				sign = table.clone(row)
 				sign.Pos = piece.Pos + piece.Face * at[2] + Vector3.new(0, at[3], 0)
+				sign.Face = piece.Face -- on the board, wherever the piece stands and turns (hub layout H1 moved the Shop)
 			end
 		end
 		table.insert(signs, sign)

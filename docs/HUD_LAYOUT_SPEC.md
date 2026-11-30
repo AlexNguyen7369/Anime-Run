@@ -13,7 +13,7 @@ Cited by: `src/client/HudChrome.client.luau`, `src/client/SafeInsets.client.luau
 `src/client/RollToast/RacerUiController.luau`, `src/client/RollToast/Ui/InventoryTabs.luau`, the UI harness
 (`src/client/UiTest/UiSpec.luau`, `UiScenarios.luau`, `UiResponsive.luau`, `UiShopMarket.luau`, `UiContracts.luau`,
 `UiAccessibility.luau`, `UiProgression.luau`, `UiBoostsRebirth.luau`) and `src/server/ServerTest/Scenarios.luau`.
-The design doc names it in DD 4.46 "HUD look" (line 834).
+The design doc names it in DD 4.46 "HUD look" (line 841).
 
 Many code comments carry owner dates from October 2026 (the IVS fork period). Those dates are kept here as history.
 Where the design doc does not hold the number, it is **proposed**.
@@ -27,7 +27,7 @@ DD 4.40 (line 574): "one column on the left edge holds Index, Items and Rebirth,
 edge holds Quests, Shop and Market. Daily and Settings stay as the top-right pills, Auto and Upgrade stay as the bottom
 pair beside the LEVEL / TURBO LUCK bars, all with the Tab tilt icons. The red count badge stays at the icon's top-left.
 Panels (4.42) centre between the two columns, 8 px clear of each." DD 4.40 (line 575) then moves Market out: "the
-right column holds Quests and Shop". DD 4.45 (line 666) adds "a new Summon button in the right column under Shop (key
+right column holds Quests and Shop". DD 4.45 (line 673) adds "a new Summon button in the right column under Shop (key
 letter G, **proposed**)".
 
 `Client/HudChrome` builds every entry (one ScreenGui `HudChrome`, DisplayOrder 1, IgnoreGuiInset,
@@ -77,7 +77,7 @@ Rules the code keeps:
   "hover grows, press shrinks, release pops back (sizes stay the HUD layout rule's 1.035 / 0.97, orchestrator
   default); disabled buttons do not move." Code: `src/client/RollToast/Ui/RacerMotion.luau:62`, `:76`;
   `UiSpec.luau:1095`.
-- The look of every entry is the DD 4.46 "HUD look" (line 824): "the 4.40 Tab tilt icons with white outlined labels
+- The look of every entry is the DD 4.46 "HUD look" (line 831): "the 4.40 Tab tilt icons with white outlined labels
   and key letters and no tile frame, dark round top-right pills, Money and Gems as gradient numbers with no plate ...
   Positions, sizes, key letters, badges and behaviour do not change (4.40, `HUD_LAYOUT_SPEC`)."
 - The Index is character discovery (DD 4.22, 4.29, 4.36, 4.38): its tabs are CHARACTERS, ENEMIES, SIDEKICKS and RELICS;
@@ -170,7 +170,7 @@ buttons stay pressable) now shows for every panel and popup without exception, a
   read-only (`src/client/ReadOnlyNotice.client.luau:1-16`; sizes **proposed**). Rules: `docs/SAVE_SPEC.md` section 5.
 - A panel's own backdrop is a non-interactive Frame, so the HUD stays clickable; a click that no GUI handled closes
   the panel (DD 4.33 "panels close on outside click (Duel excluded)"; `src/client/PanelFrame.luau:199-201`).
-  Transparent full-screen click-catchers are not "visible buttons" (`UiSpec.luau:4211`).
+  Transparent full-screen click-catchers are not "visible buttons" (`UiSpec.luau:4212`).
 
 **Hidden while a panel is open.**
 - The compact roll hides while any panel is open; the roll keeps playing (`src/client/RollToast/init.client.luau:850-859`).
@@ -200,7 +200,7 @@ join the client keeps collapsing it until it has stayed closed for 3 s, at most 
 - **Safe area.** Every player ScreenGui uses `ScreenInsets = DeviceSafeInsets`, set as it is added
   (`src/client/SafeInsets.client.luau:10-20`).
 - **Exempt.** Full-screen dims and overlays bleed edge to edge (`ScreenInsets.None`): `PanelDim`, `LoserScreen`,
-  `RollShowcase`, `NpcIndicator` (`SafeInsets.client.luau:8`; `UiSpec.luau:4207`).
+  `RollShowcase`, `NpcIndicator` (`SafeInsets.client.luau:8`; `UiSpec.luau:4208`).
 - **Gamepad focus.** On gamepad an opened panel takes the selection and keeps it inside (a selection group); B goes
   through the panel's Back; closing gives the previous selection back (`PanelSwitch.luau:75-166`). Popups outside the
   switch (`Client/ItemMenu`, `Client/RollOptions`) do the same through `Client/PopupFocus`
@@ -236,13 +236,13 @@ Bad input (NaN, negative, infinite) shows 0, "$0" or "x1". Counts in bags are sh
 The Speed stat and its read-out are retired (DD 4.13, owner 2026-11-01); `SpeedText` stays for plain counts and
 cruise, and `GainText` (section 10) is kept but has no live caller.
 
-**Odds format.** DD 6 (line 1032, U23, owner 2026-11-30, approved as recommended): "the odds of an outcome are
+**Odds format.** DD 6 (line 1039, U23, owner 2026-11-30, approved as recommended): "the odds of an outcome are
 written as a percentage wherever they are listed (Details, the summon page's rates, the Featured Banner), through one
 shared formatter at Details' precision, so one outcome reads the same text on every surface; a list is rounded so it
 sums to exactly 100%. The "1 in N" text on Index tiles stays (`MONETIZATION_SPEC`)." `HudFormat.Odds` is the "1 in N"
 text. The percent lists go through `Shared/OddsFormat` (4 decimals, largest-remainder shares; `src/shared/OddsFormat.luau`):
 the summon page's rates (`src/client/SummonScroll.luau:59-60`) and the Sidekick Details and Featured Banner
-(`src/client/SummonPanels.luau:119-129`, `:374`, `:486`). DD 6 (line 1036, owner 2026-11-30, "Both show pity odds"):
+(`src/client/SummonPanels.luau:119-129`, `:374`, `:486`). DD 6 (line 1043, owner 2026-11-30, "Both show pity odds"):
 while a pity tier is due, those surfaces show the pity odds the next summon rolls at (`SidekickConfig.ShownOdds`,
 `src/shared/SidekickConfig.luau:369-398`); otherwise the rotation's base odds. The character roll's Details keeps its
 own formatter (section "Open").
@@ -266,7 +266,7 @@ presets, each landing at once while reduced (`UiMotion.luau:23-24`):
 |---|---|---|
 | Panel open | scale 0.9 -> 1, Back easing, fade in, 0.2 s; list items cascade 0.03 s apart, at most 12 | `PanelSwitch.luau:173-175`, `:271`; `UiMotion.luau:236-249` |
 | Panel close | scale to 0.95, fade out, 0.12 s, then hide | `PanelSwitch.luau:173`, `:309` |
-| Scroll Dojo panel | unrolls from its centre (DD 4.46 line 791); reduced: a short fade | `PanelSwitch.luau:260-264` |
+| Scroll Dojo panel | unrolls from its centre (DD 4.46 line 798); reduced: a short fade | `PanelSwitch.luau:260-264` |
 | Pop | grows 12% in 0.07 s, back in 0.11 s (about 0.18 s) | `UiMotion.luau:54-79` |
 | SlideIn | from an offset, Back easing, 0.25 s, with fade | `:81-99` |
 | Pulse | loops to a goal and back; stops while reduced | `:140-143` |
@@ -275,7 +275,7 @@ presets, each landing at once while reduced (`UiMotion.luau:23-24`):
 | Fill | bar tween 0.2 s | `:379-386` |
 
 - A red badge pops when its count changes, never every refresh (`HudChrome.client.luau:458-470`).
-- DD 4.46 (line 791) replaces 4.20's panel open and close "for every redesigned panel and popup". A panel without a
+- DD 4.46 (line 798) replaces 4.20's panel open and close "for every redesigned panel and popup". A panel without a
   handscroll still uses the 0.9 / 0.95 scale.
 - Banners: the duel result is a mini banner, green on a win, red on a loss, navy otherwise
   (`src/client/DuelUi.client.luau:163-168`); the loser card keeps the 1200 x 620 aspect
@@ -287,7 +287,7 @@ presets, each landing at once while reduced (`UiMotion.luau:23-24`):
 ## Open
 - Market key letter: DD 4.40 line 575 "Its key letter M stays". The code keeps M as a key but draws no letter on
   the Market pill, as on Daily (`src/client/HudChrome.client.luau:257`). Owner question: should the pill show the M?
-- Fixed (commit c4bc1f5c): U23 (owner 2026-11-30, DD 6 line 1032). The summon page's rates, the Sidekick Details and
+- Fixed (commit c4bc1f5c): U23 (owner 2026-11-30, DD 6 line 1039). The summon page's rates, the Sidekick Details and
   the Featured Banner write odds through the one formatter `Shared/OddsFormat` at Details' precision
   (`src/client/SummonScroll.luau:59-60`, `src/client/SummonPanels.luau:128`, `:374`, `:486`); tests
   `sidekick_odds_one_format_rates`, `sidekick_odds_one_format_featured` (`src/client/UiTest/UiSidekicks.luau:1275`,

@@ -3,6 +3,7 @@
 -- -> character and where its feet stand, in the service's frame (X right, Y up, -Z the front). Nobody stands there while
 -- PlazaPieces.MERCHANTS_LIVE is off (it is on: owner 2026-11-25). Scale 1 is the built rig (a runner in game is RunnerFactory.SCALE of it); Kakashe is the smaller one, under the
 -- Sensei header as it is (owner 2026-11-25; 0.75 is the draft's). Feet are draft set B's (tools/blender/plaza/draft_merchants.py CAST), proposed.
+-- The Potions keeper (leaf_medic) left with its stall (hub layout H1, owner 2026-11-30); the character stays in the roster.
 -- Pose: limb -> degrees { x, y, z } about its top (the head about its bottom), as the draft turns it (draft_merchants.py turn(): its own axes, x
 -- right to the keeper's left, y to the back, z up); arms that rest on a counter hold the angle the draft solved. Yaw: degrees. Static poses on the
 -- existing rigs, proposed. HideName: no floating name, the Sensei header is there (owner 2026-11-25).
@@ -12,12 +13,6 @@ return {
 		Scale = 1,
 		Feet = Vector3.new(0, 1.5, -0.95),
 		Pose = { RightArm = { -52.55, 24, 0 }, LeftArm = { -54.35, -10, 0 } },
-	},
-	PotionsStall = {
-		Id = "leaf_medic",
-		Scale = 1,
-		Feet = Vector3.new(0, 1.2, -0.6),
-		Pose = { RightArm = { -56.01, 2, 0 }, LeftArm = { -56.01, -2, 0 } },
 	},
 	Marketplace = {
 		Id = "ds_flame",

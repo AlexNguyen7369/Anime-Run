@@ -16,6 +16,12 @@ blender-redo (feature/alex/blender-redo, last be7c855b): rules recorded for A3, 
 - bg-raga: export 0c3cb856, red tests a717a132, builder running.
 Owner questions open: docs/OWNER_QUESTIONS.md (performance budgets, Elf Mage lights, many earlier audit items).
 
+## RESUME HERE (2026-11-30 night, hub layout H1): PR #36 open, approved by a fresh reviewer agent (not a GitHub review), waiting for the owner
+- PR #36 (feature/alex/hub-layout -> main): hub layout H1 (owner 2026-11-30): World Portal on the right at (-70.51, 2.70), Shop and Index grouped by the Market, potion merchant removed, a blue outline track with 3 runners round the square floor in place of the sky loop; tidal3 slab ring 20.3 so the shards stay over the floor; gate label in front of the roof. Rules: design doc 4.43 "Hub layout H1", docs/WORLD_REDESIGN_SPEC.md 4.4 (positions proposed).
+- Fresh reviewer agent (the lead's, not a GitHub review): APPROVE; its non-blocking doc notes are fixed on the branch. Studio check by the lead passed (plaza_build, plaza_pieces, spawn_area, world_gate_rule, ui_portal_motion green both worlds) before the follow-up; the follow-up's Studio checks (ui_plaza_on_foot, the in-game shard check, join_labels_clear) are listed in the lead's notes.
+- Owner to do: merge PR #36, and answer the H1 readings in docs/OWNER_QUESTIONS.md "2026-11-30 hub layout H1" (floor outline as "the square", pedestal row on the right, Best Roll and Sensei outside the cluster, cluster behind the spawn, no Blender draft, Gojio's tag cut at the join view, the moved portal and smaller slab ring).
+- Plaza generator sources (tools/blender/plaza) reproduce PlazaAssets / PlazaPieceAssets byte for byte; mesh ids unchanged.
+
 ## RESUME HERE (2026-11-27 morning, VM): PR #33 open and approved by a fresh reviewer, waiting for the owner
 - PR #33 (feature/alex/world2-place cf46ddc5 -> main): World 2 round 2 (wide layout, re-fit, rendering fixes, team of 3, boss gate + Gojio, spawn floor, arenas, skies, effects LIVE off). Fresh review APPROVE; notes fixed. Owner said they approve in the morning: do NOT merge without them. World 1 Studio pass (spawn_area, world_layout, plaza_build, ui_team) still owed before merge; World 1 Studio was never open this round.
 - World 2 Studio final pass on 3f2f7863: ServerTest 92/1/11 (only boss_king_arena ids, red on main), UiTest 80/3 (known: run_visual throttling, Summon tile at rebirth 0).
@@ -304,7 +310,6 @@ Owner questions open: docs/OWNER_QUESTIONS.md (performance budgets, Elf Mage lig
 - Studio Edit holds these sources (pasted via MCP, byte-checked); place not saved. Test save previewed unlocked by client-only RebirthLevel=2.
 - Next: test-writer fixes UiSidekicks.luau:517-518 (Pity labels now "Legendary Pity"/"Mythic Pity") and :238-247 (stage Legendaries sorted by name); run ui_sidekicks, ui_sidekick_tutorial; PR with fresh review. Open: chest-of-gems image for More (upload needs owner word).
 
-
 ## RESUME HERE (2026-11-19, team-dojo): Team Select drafts waiting on the owner
 - Owner 2026-11-19: Summon preserved; Team Select only; "implement the correct backdrop that is within the reference image and propose more ui changes. give me several drafts". Goal `team-dojo` (docs/ORCHESTRATOR_GOALS.md), branch `orch/team-dojo/backdrop` from `feature/alex/sakura-polish` e987c91, worktree `../AnimeRun-orch/team-dojo`.
 - d1 plate: `tools/blender/team_dojo/build_team_dojo.py` (headless Blender 5.2.2; `blender -b --factory-startup -P build_team_dojo.py -- --variant main|alt`), renders `assets/ui/team_dojo/Backdrop.png`, `Backdrop_alt.png` (2560x1240). Not uploaded. Blender MCP was not running (addon outdated: `uvx mcp-for-blender install-addon`).
@@ -584,7 +589,6 @@ History: `current_progress.md`, `git log`.
   4. h5 `orch/hud-tech/h5`: build the approved draft (`tools/blender/plaza/build_cyber_plaza.py`, renders `assets/plaza_draft/Cyber_*.png`) in Studio: wall ring, blast door that opens on walk-in (StartPad) or Auto race, holo arch, drones, steel wings, hologram tree, Dojo tiers, Zone 0 night lighting, loading-screen backdrop, city hum. Overlaps the Saitamo session's PlazaAssets / PlazaSkyLoop / LoadingScreen edits: wait for those to commit or coordinate. Tests: `world_layout`, `spawn_area`, `dojo`, `workshop`.
 - Studio is shared (`playtest-fixes-event-roster` uses it): one job at a time.
 - Done = all four merged, pushed, then a full screenshot set (desktop and phone: HUD, Index and Quests panels wide, boss team and rewards, plaza from the spawn, door opening, Dojos, loading screen) published as one artifact for the owner's approval. No PR into main until the owner approves.
-
 
 ## UI icons, wider panels, techy dojo spawn, boss screens: proposals (2026-11-10, orchestrator)
 - Owner asked for: a button icon redesign, wider panels ("Panels wider", same height), a techy dojo spawn (both hybrid and full cyber references; reach: plaza, player Dojos, loading screen), an enclosed spawn as one direction (tracks hidden until auto racing), and boss team selection plus boss rewards screens.

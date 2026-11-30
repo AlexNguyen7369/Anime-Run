@@ -25,7 +25,6 @@ local TRUNK_RADIUS = { GreatSakura = 3.2 }
 local REPLACES = {
 	StartGate = "HeroTorii",
 	ShopStall = "SHOPStall",
-	PotionsStall = "POTIONSStall",
 	Marketplace = "MarketStall",
 	IndexBoard = "IndexBoard",
 	-- the terrace mesh carries the spawn disc; the steps keep the collision (design doc 4.43)

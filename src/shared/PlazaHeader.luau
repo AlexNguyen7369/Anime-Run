@@ -12,6 +12,10 @@ local SQUARE_SIDE = 0.7 -- of the box height: a square turned 45 degrees then ju
 local TEXT_HEIGHT = 0.52 -- of the box height: the emblem pokes out above and below the word
 local ANGLES = { Gem = { 45 }, Star = { 0, 45 } }
 
+-- The RACE START header's size (Client/PlazaWayfinding builds it with this; the server's join-view label check reads the same
+-- number). Proposed.
+PlazaHeader.RACE_START_SIZE = UDim2.fromOffset(280, 110)
+
 -- shape is "Gem" or "Star". Text and frames stay unthemed: nothing calls UiTheme.Apply on a world billboard.
 function PlazaHeader.Build(adornee, name, text, shape, color, size, distance)
 	local gui = Instance.new("BillboardGui")

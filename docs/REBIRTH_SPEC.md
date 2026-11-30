@@ -23,7 +23,7 @@ stat points), `Client/RollToast/RacerUiController` (panel). Tests: `Phase2Tests.
 - "Player levels and XP are removed. Rebirth n+1 needs Money >= `BASE_MONEY` x `MONEY_GROWTH`^n: $100K for rebirth 1,
   x10 each up to rebirth 7, then x4 each (placeholder; ...). Old saves keep `Level` / `XP` unread. The rebirth XP
   multi is gone; the luck totals table is unchanged."
-- DD 4.35 (line 432): "Rebirth keeps Gems." DD 4.47 (line 844): Rebirth is shared across worlds.
+- DD 4.35 (line 432): "Rebirth keeps Gems." DD 4.47 (line 851): Rebirth is shared across worlds.
 
 ## Automatic bonus rev. 4
 
@@ -134,7 +134,7 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
 
 - Rebirth 1: Summon and Bosses buttons, the plaza SIDEKICKS sign and the Bag's Sidekicks and Relics tabs show (DD 4.36
   line 438). Rebirth 2: the Sidekick vendor and its free summon (DD 4.36 line 440).
-- World 2 opening rule: World 1 Track 10 beaten and rebirth >= 5 (DD 4.47 line 842).
+- World 2 opening rule: World 1 Track 10 beaten and rebirth >= 5 (DD 4.47 line 849).
 
 ## Open
 
@@ -142,7 +142,7 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
   `Phase2Tests.luau:850` calls it a placeholder. DD 4.14 (line 209) says "+1 stat point" with no marker, so it is fixed.
   The value matches; only the marker differs. No ruling id.
 - The luck totals table is on the DD list "Not changed, waiting on the owner" ("rebirth luck table", change log
-  2026-11-20 entry, line 1322), while DD 4.14 (line 219) says "the luck totals table is unchanged". The code keeps the rev. 4 table. No
+  2026-11-20 entry, line 1332), while DD 4.14 (line 219) says "the luck totals table is unchanged". The code keeps the rev. 4 table. No
   ruling id.
 - No DD rule for refusing a rebirth while Auto race is on ("Stop Auto before rebirthing",
   `src/server/RebirthService.luau:86-88`), or for refusing it when the save failed to load (`:80-82`; other services

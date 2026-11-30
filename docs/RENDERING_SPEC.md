@@ -83,7 +83,7 @@ Road slab thickness 2 studs (`ROAD_THICKNESS`, `src/shared/TrackBuilder.luau:48`
 
 ## 3. Shadows
 
-DD 7 line 1080 (fixed, owner 2026-11-30, approved as recommended): "`CanTouch` only on WinPads; flat road slabs cast no
+DD 7 line 1087 (fixed, owner 2026-11-30, approved as recommended): "`CanTouch` only on WinPads; flat road slabs cast no
 shadows; at most 3,500 shadow casters within 1,024 studs."
 
 - A flat road slab is a `Road` part with no `Support<i>` sibling (the audit's check, PERF-05).
@@ -97,7 +97,7 @@ shadows; at most 3,500 shadow casters within 1,024 studs."
 
 ## 4. Lights
 
-DD 7 line 1081 (fixed, owner 2026-11-30): "Lights: at most 24 within 256 studs and at most 128 within 1,024 studs."
+DD 7 line 1088 (fixed, owner 2026-11-30): "Lights: at most 24 within 256 studs and at most 128 within 1,024 studs."
 Counted around any road sample (PERF-06 `lights_near`, `lights_in_radius`).
 
 Code today:
@@ -111,7 +111,7 @@ Code today:
 
 ## 5. CanTouch
 
-DD 7 line 1080 (fixed): "`CanTouch` only on WinPads". The approved check counts the parts under each track model
+DD 7 line 1087 (fixed): "`CanTouch` only on WinPads". The approved check counts the parts under each track model
 (PERF-05 `touch_only_on_pads`).
 
 Code today:
@@ -128,7 +128,7 @@ Code today:
 
 ## 6. Model wrappers
 
-DD 7 line 1079 (fixed): "No one-part Model wrappers around props."
+DD 7 line 1086 (fixed): "No one-part Model wrappers around props."
 
 Code today: `BiomeDressing.place` wraps every prop in a Model (`src/shared/BiomeDressing.luau:171-174`); heroes clone
 the `HeroLodTemplate` Model. The audit counted 12,706 one-part wrappers in World 1 (PERF-04). See Open.
@@ -152,12 +152,12 @@ The setting is Settings > REDUCED EFFECTS: the player attribute `ReduceEffects`,
 - Boss effects (DD 4.37, line 528): "the in-game Effects setting (the `ReduceEffects` toggle) and Roblox Reduced Motion
   turn boss visual effects off completely (no particles, beams, circles, trails, flashes, light pulses or camera
   shake ...). Gameplay telegraphs stay in both modes". Details: `docs/BOSS_EVENT_SPEC.md`.
-- World 2 edge haze (DD 7 line 1082, fixed): "World 2 edge haze: at most 3 layers under REDUCED EFFECTS." Code today:
+- World 2 edge haze (DD 7 line 1089, fixed): "World 2 edge haze: at most 3 layers under REDUCED EFFECTS." Code today:
   `EdgeHaze.Layers()` returns one layer per band, 9 bands (`src/shared/EdgeHaze.luau:15-25`, `:146-154`), and
   `Client/EdgeHaze` does not read `ReduceEffects` (`src/client/EdgeHaze.client.luau:51`). See Open.
-- Runner effects (DD 7 line 1086, fixed): "Runner effects at most 400 particles per runner". Code today:
+- Runner effects (DD 7 line 1093, fixed): "Runner effects at most 400 particles per runner". Code today:
   `RunnerEffects` has no cap and does not read `ReduceEffects` (PERF-11). See Open.
-- Elf Mage arena real lights (DD 4.37 "Her colosseum, C", line 487, owner 2026-11-30; change log 2026-11-30 entry, line 1109;
+- Elf Mage arena real lights (DD 4.37 "Her colosseum, C", line 487, owner 2026-11-30; change log 2026-11-30 entry, line 1119;
   `docs/BOSS_EVENT_SPEC.md` "Colosseum C" REDUCED EFFECTS): "Under REDUCED EFFECTS (the `ReduceEffects` toggle) her
   arena's glow is off, and so are its real lights (owner 2026-11-30): the 8 torches and the pool spot (her key, rim
   and staff light are hers, not the arena's); they go off at once when the toggle goes on and come back when it goes
@@ -167,7 +167,7 @@ The setting is Settings > REDUCED EFFECTS: the player attribute `ReduceEffects`,
 
 ## 8. Other approved budgets
 
-DD 7 lines 1071-1087 (owner 2026-11-30, approved as recommended) also fix the race route lookup, late track build,
+DD 7 lines 1078-1094 (owner 2026-11-30, approved as recommended) also fix the race route lookup, late track build,
 terrain, streaming hook, race route payload, idle duel tick and theme-module budgets. They are owned by
 TRACKS_AND_BIOMES_SPEC, BIOME_ENVIRONMENT_SPEC 3 "Budget" and the code areas named in the rulings table; this spec
 does not restate them. Checks: `tools/lune/perf_budget.luau` (red budget tests, commit 468df7cc), the PERF groups of `tools/lune/biome_harness.luau`, the
@@ -175,21 +175,21 @@ Studio perf tests.
 
 ## Open
 
-- Shadows: DD 7 line 1080 "flat road slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs". Road
+- Shadows: DD 7 line 1087 "flat road slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs". Road
   slabs keep default `CastShadow = true` (`src/shared/TrackBuilder.luau:316-328`, `:447-454`); audit worst 4,980.
   Ruling "Perf: CanTouch / shadows" (PERF-05).
-- CanTouch: DD 7 line 1080 "`CanTouch` only on WinPads". Road, wall and support parts keep default `CanTouch = true`
+- CanTouch: DD 7 line 1087 "`CanTouch` only on WinPads". Road, wall and support parts keep default `CanTouch = true`
   (`src/shared/TrackBuilder.luau:316-328`); audit 19,441 in World 1. Ruling PERF-05.
 - CanTouch scope (question): the spawn-area pads (`src/server/RunnerService.luau:614-626`) and world gates
   (`src/server/WorldTravel.luau:423-432`) need `Touched` but are not WinPads. The approved check counts only track
   models; the DD line has no scope. Owner to confirm the rule covers track parts only.
-- Lights: DD 7 line 1081 "at most 24 within 256 studs and at most 128 within 1,024 studs". Tunnel strips
+- Lights: DD 7 line 1088 "at most 24 within 256 studs and at most 128 within 1,024 studs". Tunnel strips
   (`src/shared/Tunnel.luau:560-600`) give 73 / 482 (audit). Ruling "Perf: lights" (PERF-06).
-- Model wrappers: DD 7 line 1079 "No one-part Model wrappers around props". `src/shared/BiomeDressing.luau:174`
+- Model wrappers: DD 7 line 1086 "No one-part Model wrappers around props". `src/shared/BiomeDressing.luau:174`
   wraps every prop. Ruling "Perf: Model wrappers" (PERF-04).
-- Edge haze: DD 7 line 1082 "at most 3 layers under REDUCED EFFECTS". `src/shared/EdgeHaze.luau:146-154` always
+- Edge haze: DD 7 line 1089 "at most 3 layers under REDUCED EFFECTS". `src/shared/EdgeHaze.luau:146-154` always
   returns 9 layers; `src/client/EdgeHaze.client.luau:51` ignores `ReduceEffects`. Ruling "Perf: edge haze" (PERF-07).
-- Runner particles: DD 7 line 1086 "Runner effects at most 400 particles per runner". No cap in
+- Runner particles: DD 7 line 1093 "Runner effects at most 400 particles per runner". No cap in
   `src/shared/RunnerEffects.luau`; audit worst 599. Ruling "Perf: particles, duel tick, themes" (PERF-11).
 - Fixed (commit 1761ae8b): Elf Mage arena real lights. The ruling is in DD 4.37 "Her colosseum, C" (line 487) and
   BOSS_EVENT_SPEC "Colosseum C"; the 8 torches and the pool spot go `Enabled = false` under REDUCED EFFECTS and back on
