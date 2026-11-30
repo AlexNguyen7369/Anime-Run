@@ -136,10 +136,19 @@ Let `d` be the distance from the nearest road centre line and `W/2 = 20` the roa
   new track's props move. Its WinPad joins the route, then it gets `BuiltAt`.
 - Chunk order: plaza and Track 1 first, then zones 2..10 outward. `ReplicatedStorage` attribute `TerrainProgress`
   (0-1), `TerrainNearReady = true` once the plaza and Track 1 are written and their stand-in ground is cleared (the loading screen waits for this), and `TerrainReady = true` at the end. The harness waits for `TerrainReady`.
-- Chunks are 256 x 256 studs (placeholder) in XZ, written with `Terrain:WriteVoxels` at resolution 4, with one
-  `task.wait()` per chunk. Water goes in the same call (material `Water`, occupancy 1 below the biome's water level).
+- Chunks are 256 x 256 studs (placeholder) in XZ, written with `Terrain:WriteVoxels` at resolution 4, with at least
+  one `task.wait()` per chunk, and also one between the chunk's column rows once a step has run past
+  `TerrainBuilder.SLICE` (placeholder 0.03 s), so no step runs over the 0.05 s budget (owner 2026-11-30, performance
+  budgets (design doc 7)). Water goes in the same call (material `Water`, occupancy 1 below the biome's water level).
   Each chunk's shaped layer starts below both its lowest column top and any tunnel hollow floor in it, so the floor
   fill never closes a tunnel.
+- Skipped chunks (owner 2026-11-30, performance budgets (design doc 7); audit PERF-03): a chunk whose centre lies more
+  than `SKIRT + 40 + POLY_STEP + 181` studs (the chunk's half-diagonal; all placeholders through `SKIRT`, `POLY_STEP`
+  and the chunk size) from every road's centre line, so all its columns lie past the skirt, and that no shaped terrain
+  feature reaches (`TerrainShape.FeatureIn`), is not written (`TerrainBuilder.Chunks()`).
+- Build timing (owner 2026-11-30, performance budgets (design doc 7)): `ReplicatedStorage` attributes
+  `TerrainBuildSeconds` (the whole build, s) and `TerrainMaxStep` (the longest run between two yields, s), set at the
+  end of the build.
 - Vertical range: floor Y = -24 (placeholder) to the top of the highest ridge. Under the corridor the terrain is only
   6 voxels deep.
 - Budget: the whole world written in at most 45 s on the Studio server (placeholder target); logged as
@@ -299,6 +308,15 @@ Owner 2026-10-31: Track 7 runs inside a tunnel for its whole length. The biome m
 - **Lights**: one `SurfaceLight` or neon strip per `LightEvery` studs, `Shadows = false`. REDUCED EFFECTS halves the
   count (client hides every second light). Every `SIDE_LIGHTS`-th (3rd) strip also gets one strip over the middle of
   each side whose half-width is at least `SIDE_LIGHT_HALF` (40).
+  - Light budget (owner 2026-11-30, performance budgets (design doc 7): at most 24 lights within 256 studs, 128 within
+    1,024; audit PERF-06): every strip is Neon, but only every `Tunnel.LIGHT_STRIDE`-th ceiling strip (placeholder 3)
+    holds a real `SurfaceLight`, `Range` 40 (placeholder), and carries attribute `Lit` (1, 2, ...). Side strips carry
+    no light. The flicker runs only on lit strips, stepped at 20 Hz (placeholder). REDUCED EFFECTS still halves the
+    real lights: the client hides lit strips by `Lit` (every second one) and unlit strips by `Index` as before, since
+    lit strips can all share one `Index` parity.
+- **Shadows and touch** (owner 2026-11-30, performance budgets (design doc 7); audit PERF-05): nothing inside a tunnel
+  casts a shadow except the portals, nor do the track's `Road`, `Walls` and `Supports` under a `Ceiling`. `CanTouch`
+  is off on every tunnel and track part except the WinPads.
 - **Zone lighting, underground (no sky)**: an Atmosphere profile flag `Underground = true`. The client then sets
   `CelestialBodiesShown = false`, `StarCount = 0`, a plain dark Skybox, `Brightness = 0`, `ClockTime = 0`, a low
   `OutdoorAmbient`, an interior `Ambient`, `EnvironmentDiffuseScale` and `EnvironmentSpecularScale` low, Clouds
@@ -503,6 +521,9 @@ Atmosphere = {
   they do not draw past about 500 studs. Budget: at most 600 curtain segments (`ZONE_MAX`) and 1,500 fog parts
   (`ZONE_PARTS_MAX`) a zone, 3,000 segments in all (`TOTAL_MAX`). Client constants (proposed): parts `THICK` 0.2 studs,
   each panel `OVERLAP` 0.5 studs longer so bends leave no slit, standing on `GROUND` -1 (TerrainShape.GROUND_TOP).
+- REDUCED EFFECTS (owner 2026-11-30, performance budgets (design doc 7): at most 3 layers when reduced; audit PERF-07):
+  only 3 layers are built, the band steps `EdgeHaze.REDUCED_STEPS` 1, 5 and 9 (**proposed**: the near-solid base, one
+  soft step half way up the fade and the faint top). With the setting off the normal look is unchanged.
 
 ## 6. Audio (client only)
 - Source: in-house loops and one-shots. Agents make them with python3 (numpy filtered noise, tones, layered and
@@ -718,13 +739,23 @@ Owner redesign 2026-10-31.
   - zone particles off, one-shots off (the loop stays); landmark particle emitters (`BiomeDressing`, tag
     `BiomeEmitter`) off too;
   - beams and lights tagged `BiomeEffect` (fight scene) hidden or dimmed per their `Reduce` / `ReducedBrightness`
-    attributes; tunnel light strips: every second one hidden;
+    attributes; tunnel light strips: every second real light (by `Lit`) and every second unlit strip (by `Index`)
+    hidden (3.5);
   - Bloom, SunRays and Grade at the baseline (no per-zone post-FX); Atmosphere and Sky still switch;
   - `Lighting.GlobalShadows = false` client-local, and `CastShadow = false` on mesh landmarks and props;
   - far landmark detail: SLIM / LOD stays on, but the client hides each hero landmark's detail meshes (tag
     `BiomeDetail`) past 400 studs (placeholder).
 
   Off restores everything at once. There is no separate mobile budget.
+- Performance budgets (owner 2026-11-30, performance budgets (design doc 7); `docs/audit/2026-11-29/performance.md`):
+  - Single-part props are bare parts (PERF-04): a prop Model holding one BasePart and nothing else is replaced by that
+    part after the build. The part takes the wrapper's name and attributes, and its old name goes in attribute
+    `PartName` (Client/TrackFx reads the prop key from it). Kept as Models: heroes (`Hero`), `BasePivot`-posed props,
+    any Model whose `ModelStreamingMode` is not `Default`, `BiomeMesh` boxes, and a wrapper whose attribute would
+    overwrite a different value on the part.
+  - Flat road slabs (pieces with no support under them) cast no shadow (PERF-05); loop pieces keep theirs.
+  - Another player's runner copy farther than 1,280 studs from the camera (StreamingTargetRadius 1,024 +
+    StreamingMinRadius 256, both proposed above; derived, **proposed**) is not posed (PERF-09).
 
 ## 9. Code layout and build order
 
@@ -736,6 +767,10 @@ Owner redesign 2026-10-31.
   (registry), `src/client/BiomeEnvironment.client.luau` (zone, atmosphere, audio, quality hook),
   `BiomeDressing.SnapToTerrain` and mesh defs in `BiomeDressing`, the `Main.server.luau` order (3.1), the baseplate
   rule (2.4), test scenarios (section 10).
+- Each world ships only its own theme modules (owner 2026-11-30, performance budgets (design doc 7): at most 64 KB of
+  the other world's; audit PERF-15), by `globIgnorePaths` in the project files: World 1 (`default.project.json`)
+  ships no `BiomeThemes/World2`; World 2 (`world2.project.json`) ships only `Speedway`, `Snow`, `Kit` and `init` of
+  World 1's theme modules.
 
 ### 9.2 Working rules
 - Biome work owns only its own `src/shared/BiomeThemes/<Key>.luau`, `assets/biomes/<Key>/` and `assets/audio/<Key>/`.

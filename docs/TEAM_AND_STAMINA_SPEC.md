@@ -182,6 +182,11 @@ Stamina = Base(rarity or override)
     `OwnedAuras` / `OwnedTrails` repeat an id once per copy; an old save's single entry is 1 copy. An id sits on as many
     slots as it has copies: equipping it with every copy worn moves it from the lowest other slot wearing it.
   - Cruise and the runner's aura / trail effect use the active slot's items (slot 1 on foot).
+  - Particle budget (owner 2026-11-30, performance budgets (design doc 7): at most 400 particles per runner; audit
+    PERF-11): aura 120 + trail 280 = 400 steady particles (rate x mean lifetime summed over a profile's emitters; the
+    split is **proposed**), `Shared/RunnerEffects.PARTICLE_CAP`. A profile over its cap has every emitter's rate scaled
+    down by the same factor, so it keeps its look, only thinner (today only `void_trail`). The boss-event thinning
+    multiplies on top.
   - UI: an owned aura / trail shows three slot buttons (each with that slot's aura / trail); tapping a slot equips the
     item there, tapping the slot that already has it takes it off (Market detail pane and Backpack). The Market keeps
     BUY below 3 copies, and the Market and Backpack show the copy count. On desktop, BUY replaces the description while

@@ -115,6 +115,10 @@ Layout ideas from the owner's reference (redesign 2026-11-05), no copied art. Mo
 - Below: **Auto-Sell** (one toggle per rarity, off by default), Summon 1x and Summon 10x. The cost shows large above them.
 - More Gems column: Small, Medium, Large and Huge, biggest first. A "+N% More!" badge is calculated from the listed prices against the smallest pack and rounded down.
 - A blur covers the world while the page is open.
+- World labels (owner 2026-11-30, performance budgets (design doc 7); audit PERF-08): every BillboardGui the game puts
+  in Workspace carries the CollectionService tag `WorldLabel` (`Shared/WorldLabel`), set where it is made. While the
+  summon preview is open, `Client/SidekickUi` hides the tagged labels outside its stage, from the tag's list and
+  signals (no Workspace-wide hook), and restores them on close.
 - Left out of the reference on purpose: luck potions, Shiny Hunter, rate up, extra banners.
 - Drawn portraits appear only in the Sidekick index, Bag equip (owner 2026-11-05) and the summon page's Featured Banner rows (owner 2026-11-22, design doc 4.36). `render_portrait.py --blend` renders them.
 - Uploaded models and images are listed in the generated `src/shared/SidekickArt.luau`, never in the character registries (`CharacterModelAssets`, `CharacterPortraits`, `CharacterHeads`), so no Sidekick reaches character code.

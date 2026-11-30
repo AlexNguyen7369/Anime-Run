@@ -434,8 +434,9 @@ proposed.**
 - Only the track the camera is in runs (`BiomeEnvironment.ZoneAt` at the camera focus); a zone change tears the old one
   down. REDUCED EFFECTS (`ReduceEffects`, BIOME_ENVIRONMENT_SPEC 8) turns all of it off; lamp brightness is then left to
   `Client/BiomeEnvironment`.
-- Anchors: a named placed prop (its draft key, read from the `Placed_<i>` model: the mesh child's name, the fallback parts'
-  name or the lane C `Mesh` attribute; `Offset` is a point of its box, -1..1 per axis) or a track-local spot (`At` along
+- Anchors: a named placed prop (its draft key, read from the `Placed_<i>` prop: the mesh child's name, the fallback parts'
+  name or the lane C `Mesh` attribute; a `Placed_<i>` prop of one part is a bare part, not a Model, with its mesh's or
+  part's name in attribute `PartName` (owner 2026-11-30, performance budgets (design doc 7); BIOME_ENVIRONMENT_SPEC 8); `Offset` is a point of its box, -1..1 per axis) or a track-local spot (`At` along
   the centre line, `Side`, `Lateral`, `Height`, from `TrackBuilder.Layout`). Never a world position, so the effects follow
   the re-laid tracks. A track's origin is computed on the client from the chain as Main.server builds it
   (`TrackBuilder.CHAIN_ORIGIN`, `Layout`, `EndCFrame`; `TrackFxPlan.ChainOrigins`), never read from a streamed part: with
