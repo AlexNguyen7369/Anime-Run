@@ -1361,7 +1361,9 @@ UiSpec.PhoneViewsHidden = { "MarketUi/Backdrop/Panel/Detail" }
 -- the "Loading next track" notice), SidekickAltarLock (cb67aab, the plaza altar's lock BillboardGui, made once the plaza
 -- streams in) and BossVfxScreen (60657fc, BossVfx's screen-edge flashes, made on the first boss attack). StaminaBar
 -- (Client/StaminaBar attach: one BillboardGui per visible runner, parented to PlayerGui while it runs) and SummonFx
--- (Client/SummonAltarFx build: the altar ring/beam ScreenGui, made on the first summon reveal).
+-- (Client/SummonAltarFx build: the altar ring/beam ScreenGui, made on the first summon reveal). ReadOnlyNotice
+-- (Client/ReadOnlyNotice, D-09, design doc 7 "Read-only session"): exists only while DataReadOnly is set, built at once
+-- and kept until the player leaves; judged by ui_data_read_only_notice_shown (UiSpec.ReadOnlyNotice).
 UiSpec.TransientGuis = {
 	LoadingScreen = true,
 	ArrivalReveal = true,
@@ -1372,6 +1374,17 @@ UiSpec.TransientGuis = {
 	BossVfxScreen = true,
 	StaminaBar = true,
 	SummonFx = true,
+	ReadOnlyNotice = true,
+}
+
+-- The read-only session notice (Client/ReadOnlyNotice; docs/GAME_DESIGN_REQUIREMENTS.md 7 "Read-only session", D-09,
+-- owner 2026-11-30): ScreenGui `Gui` only while DataReadOnly is true, over every panel and popup (DisplayOrder 63; the
+-- boss rewards popup is 62), display only. Text is the wording **proposed** in the design doc.
+UiSpec.ReadOnlyNotice = {
+	Gui = "ReadOnlyNotice",
+	DisplayOrder = 63,
+	Message = "Plate/Message",
+	Text = "This server runs an older version. Your progress here will not be saved. Rejoin to play on the latest version.",
 }
 
 UiSpec.IgnoreGuis = {

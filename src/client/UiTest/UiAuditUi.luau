@@ -762,7 +762,33 @@ function Audit.Build(h)
 		h.setPanels({ "ShopUi/Backdrop" })
 		h.frames(3)
 		h.checkList(res, "read_only_notice_stays_over_panel", shownNotice())
+		-- UiSpec.ReadOnlyNotice: its own ScreenGui, above every panel, display only; gone once DataReadOnly clears
+		local RO = Spec.ReadOnlyNotice
+		local gui = playerGui:FindFirstChild(RO.Gui)
+		local message = h.find(RO.Gui .. "/" .. RO.Message)
+		h.check(
+			res,
+			"read_only_notice_gui",
+			gui and gui.ClassName or "missing",
+			"ScreenGui",
+			gui ~= nil and gui:IsA("ScreenGui")
+		)
+		local order = gui and gui:IsA("ScreenGui") and gui.DisplayOrder or -1
+		h.check(res, "read_only_notice_display_order", order, RO.DisplayOrder, order == RO.DisplayOrder)
+		local text = message and message.Text or "missing"
+		h.check(res, "read_only_notice_text", text, RO.Text, text == RO.Text)
+		local clickable = {}
+		for _, d in gui and gui:GetDescendants() or {} do
+			if d:IsA("GuiButton") or (d:IsA("GuiObject") and d.Active) then
+				table.insert(clickable, d.Name)
+			end
+		end
+		h.checkList(res, "read_only_notice_takes_no_click", clickable)
 		restoreAttrs()
+		local gone = waitUntil(function()
+			return player:GetAttribute("DataReadOnly") == true or playerGui:FindFirstChild(RO.Gui) == nil
+		end, 1)
+		h.check(res, "read_only_notice_follows_attribute", gone, true, gone == true)
 		restorePanels()
 	end
 
