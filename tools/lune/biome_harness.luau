@@ -26,9 +26,11 @@ print = function(...)
 	rawPrint(...)
 end
 
--- Model methods Lune lacks: bounding box oriented like the first part (props are yaw-only, all parts share it)
+-- Model methods Lune lacks: bounding box oriented like the first part (props are yaw-only, all parts share it).
+-- parts(prop): the BaseParts of a prop, the prop itself when it is a bare part (audit PERF-04: BiomeDressing unwraps a
+-- one-part Model into its part), so every per-part check sees the same parts either way
 local function parts(m)
-	local o = {}
+	local o = m:IsA("BasePart") and { m } or {}
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			table.insert(o, d)
@@ -36,6 +38,7 @@ local function parts(m)
 	end
 	return o
 end
+local propParts = parts -- the same, for blocks where a local `parts` list shadows it (the tunnel checks)
 R.implementMethod("Model", "GetBoundingBox", function(m)
 	local ps = parts(m)
 	local rot = ps[1] and ps[1].CFrame.Rotation or R.CFrame.identity
@@ -85,6 +88,33 @@ R.implementMethod("Model", "PivotTo", function(m, to)
 	end
 	pivots[m] = to
 end)
+-- PERF-04: a prop may be a bare BasePart. The engine's PVInstance methods on a part, which Lune lacks: GetPivot is
+-- CFrame * PivotOffset and PivotTo moves the part so that holds. No GetBoundingBox: the engine has none on a part
+-- (game code calling it must fail here too); tests use boxOf.
+for _, cls in { "Part", "WedgePart", "MeshPart", "TrussPart", "CornerWedgePart", "SpawnLocation", "Seat" } do
+	pcall(R.implementMethod, cls, "GetPivot", function(p)
+		return p.CFrame * p.PivotOffset
+	end)
+	pcall(R.implementMethod, cls, "PivotTo", function(p, to)
+		p.CFrame = to * p.PivotOffset:Inverse()
+		p.Position = p.CFrame.Position -- Lune stores Position apart from CFrame
+	end)
+end
+-- A prop's box: a Model's GetBoundingBox; a bare part's own CFrame and Size (what GetBoundingBox gave for the one-part
+-- Model it was unwrapped from)
+local function boxOf(prop)
+	if prop:IsA("BasePart") then
+		return prop.CFrame, prop.Size
+	end
+	return prop:GetBoundingBox()
+end
+-- A prop's direct child `name`; a bare part stands for its one child, named by its PartName attribute (PERF-04)
+local function propChild(prop, name)
+	if prop:IsA("BasePart") then
+		return prop:GetAttribute("PartName") == name and prop or nil
+	end
+	return prop:FindFirstChild(name)
+end
 
 -- script tree over the filesystem
 local cache = {}
@@ -147,10 +177,16 @@ function Node:GetChildren()
 	return o
 end
 local tags = {}
+local tagged = {} -- tag -> { [instance] = true }, for HasTag (BiomeDressing's PERF-04 unwrap keeps BiomeMesh props)
 local CS = {
 	AddTag = function(_, i, t)
 		tags[t] = tags[t] or {}
 		table.insert(tags[t], i)
+		tagged[t] = tagged[t] or setmetatable({}, { __mode = "k" })
+		tagged[t][i] = true
+	end,
+	HasTag = function(_, i, t)
+		return tagged[t] ~= nil and tagged[t][i] == true
 	end,
 	GetTagged = function(_, t)
 		return tags[t] or {}
@@ -215,12 +251,19 @@ local function req(node)
 			table.insert(out, line)
 			continue
 		end
-		local ind, obj = line:match("^(%s*)([%w_%.]+)%.CFrame = .+[^%(,{]$")
-		local ind2, obj2 = line:match("^(%s*)([%w_%.]+)%.Position [%-%+]?= .*Vector3.+[^%(,{]$")
-		if obj and not line:find("%-%-") then
-			line = line .. "; __syncP(" .. obj .. ")"
+		-- a trailing comment is set aside, so a commented write is synced too (PERF-04: BiomeDressing moves a bare-part
+		-- prop with `prop.CFrame = cf -- ...`); not when a quote comes before the "--" (it may be inside a string)
+		local code, tail = line, ""
+		local at = string.find(line, "%s%-%-")
+		if at and not string.find(string.sub(line, 1, at), "[\"']") then
+			code, tail = string.sub(line, 1, at - 1), string.sub(line, at)
+		end
+		local ind, obj = code:match("^(%s*)([%w_%.]+)%.CFrame = .+[^%(,{]$")
+		local ind2, obj2 = code:match("^(%s*)([%w_%.]+)%.Position [%-%+]?= .*Vector3.+[^%(,{]$")
+		if obj and not code:find("%-%-") then
+			line = code .. "; __syncP(" .. obj .. ")" .. tail
 		elseif obj2 then
-			line = line .. "; __syncC(" .. obj2 .. ")"
+			line = code .. "; __syncC(" .. obj2 .. ")" .. tail
 		end
 		table.insert(out, line)
 	end
@@ -709,7 +752,7 @@ local function placedOk(origin, row, def, prop, name, turn)
 	local base = origin
 		* R.CFrame.new(row[2], row[3], row[4])
 		* R.CFrame.fromEulerAnglesYXZ(row[7] or 0, row[5], row[8] or 0)
-	local mesh = prop:FindFirstChild(name)
+	local mesh = propChild(prop, name)
 	if mesh then
 		local size = def.Size * s
 		-- the placement function's own frame (BiomeDressing.MeshCFrame: a World 2 draft mesh is turned 180 degrees about its
@@ -736,7 +779,7 @@ local function placedOk(origin, row, def, prop, name, turn)
 			)
 	end
 	for j, q in def.Parts do
-		local part = prop:FindFirstChild(name .. j)
+		local part = propChild(prop, name .. j)
 		if not part then
 			return false, "neither its mesh part nor fallback part " .. j .. " is built"
 		end
@@ -2473,7 +2516,7 @@ end
 
 -- Worst float (base above ground) of a prop over its footprint on a 1-stud grid, by `ground`
 local function gapOf(prop, ground)
-	local cf, size = prop:GetBoundingBox()
+	local cf, size = boxOf(prop)
 	local baseY = cf.Position.Y - size.Y / 2
 	local worst, wx, wz = 0, 0, 0
 	for a = -size.X / 2, size.X / 2 + 0.01, 1 do
@@ -2494,7 +2537,7 @@ for _, m in models do
 	local n, overH, overV, worstH, worstV, wname, seated, inCorr = 0, 0, 0, 0, 0, "", 0, 0
 	for _, prop in env:GetChildren() do
 		if
-			prop:IsA("Model")
+			(prop:IsA("Model") or prop:IsA("BasePart")) -- PERF-04: a one-part prop is a bare part
 			and (prop:GetAttribute("Pad") or prop:GetAttribute("Pinned"))
 			and not prop:GetAttribute("Tunnel") -- on the tunnel floor, not the terrain (fw6 checks below)
 		then
@@ -2992,7 +3035,7 @@ do
 				elseif prop:GetAttribute("Tunnel") then
 					-- every part's 8 corners (the model box here is oriented like its first part, which may be turned)
 					local ok, lowY, cx, cz, n, pts = true, math.huge, 0, 0, 0, {}
-					for _, part in prop:GetDescendants() do
+					for _, part in propParts(prop) do
 						if not part:IsA("BasePart") then
 							continue
 						end
@@ -3014,7 +3057,7 @@ do
 					end
 					local okBase, x, floorY = inside(R.Vector3.new(cx / n, lowY, cz / n), true, reach)
 					ok = ok and okBase
-					local size = select(2, prop:GetBoundingBox())
+					local size = select(2, boxOf(prop))
 					local onBay = floorY == Tunnel.PLATFORM -- fw8: raised onto a bay platform
 					nIn += ok and 1 or 0
 					nOut += ok and 0 or 1
@@ -3272,7 +3315,7 @@ do
 							nAll += 1
 							nMain += ((key == "L" and seg.BayLeft) or (key == "R" and seg.BayRight)) and 0 or 1
 							local lane, clear = false, false
-							for _, part in prop:GetDescendants() do
+							for _, part in propParts(prop) do
 								if part:IsA("BasePart") then
 									for _, c in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
 										local w = part.CFrame:PointToWorldSpace(
