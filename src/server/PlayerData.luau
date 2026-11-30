@@ -247,6 +247,7 @@ function PlayerData.Load(player, userId)
 	local function apply(data)
 		money.Value = cleanInt(cleanInt(data.Money, 0, MAX_MONEY, 0) + workshopRefund(data), 0, MAX_MONEY, 0)
 		player:SetAttribute("Gems", cleanInt(data.Gems, 0, MAX_MONEY, 0))
+		MoneyService.ApplySave(player, data, workshopRefund(data) == 0) -- BigMoney.LIVE only: MoneyExact, GemsExact
 		player:SetAttribute("BossCredit", cleanInt(data.BossCredit, 0, MAX_DUEL_WINS, 0)) -- version 17 and older: none
 		-- Additive, older saves have none. Ids are judged at each join (BossEventService).
 		player:SetAttribute(
@@ -588,6 +589,10 @@ local function save(player, userId, release, frozen)
 		OfflineAt = clock(),
 		Version = VERSION,
 	}
+	-- BigMoney.LIVE only (docs/BIG_MONEY_DESIGN.md "Save"): MoneyExact / GemsExact, additive, no VERSION bump.
+	for key, value in MoneyService.SaveFields(player) or {} do
+		payload[key] = value
+	end
 	local refused, readOnly = false, false
 	local known = giftReceipts[player] or {}
 	local mySeq = sessions[player]

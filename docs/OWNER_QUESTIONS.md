@@ -542,6 +542,7 @@ You ruled "arena glow follows REDUCED EFFECTS". The draft calls glow the unlit g
 
 ## 2026-11-30: Exact big Money and Gems design (needs owner approval before any save change)
 Design: `docs/BIG_MONEY_DESIGN.md` on branch `orch/full-audit/fa-bigmoney` (0d39cb1b). Exact base-10^7 values in memory, saved as extra text fields `MoneyExact` / `GemsExact` next to the old numbers (additive, no version bump). Prototype is behind `BigMoney.LIVE = false`; offline bigmoney 25/0, bigmoney_service 45/0, LIVE forced on 126/0. Question: approve the format so the flag can be turned on and checked in Studio?
+  Answered 2026-11-30 (owner): the format is approved and `BigMoney.LIVE` is on, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.41 "Huge balances", section 7 and the change log.
 
 ## 2026-11-30 Mage arena C: banner and motif images (rules-auditor, needs owner)
 - `Image_motif` and `Image_banner` (uploaded and Approved, ids in `tools/blender/arena/mage_c_assets.json`, not signed) draw the
@@ -552,3 +553,14 @@ Design: `docs/BIG_MONEY_DESIGN.md` on branch `orch/full-audit/fa-bigmoney` (0d39
   as they are; (b) redraw the ornament further from the reference, re-upload both.
   Answered, owner 2026-11-30: "Use them as they are" (a). Both signed `2026-11-30 owner`, ids in the table, no re-upload;
   recorded in design doc 4.37 (her colosseum C).
+
+## 2026-11-30 full-audit: exact big Money, what a sale reports (orch/full-audit/fa-bigmoney)
+- Proposed by the lead (design doc 4.41, BIG_MONEY_DESIGN "Where it stands"): every payout reports and counts what was
+  actually paid, not its price. At the 1e30 cap an auto-sold roll's `SoldFor` is $0 (or the room left), a Relic sale
+  returns what was paid, and MONEY EARNED adds only what was paid; with exact Money off, past 2^53 MONEY EARNED adds the
+  rounded rise. Below the cap nothing changes. Built and tested on the branch; please approve or reject.
+- Answered 2026-11-30 (owner): "Count only what's paid". Roll results, MONEY EARNED and the Backpack sale dialog and
+  mass-sell bar show the real payout, $0 at the cap. Recorded in design doc 4.41.
+
+## 2026-11-30 fa-bigmoney: sale preview in the rollback mode (nothing blocked)
+With exact Money on (the shipped setting), the Backpack sale preview is exact. Only with exact Money switched off (rollback), past 2^53 below the cap, the preview shows the list price while the sale pays the nearest storable amount. Recorded as a proposed exception in BAG_AND_AUTOSELL_SPEC. Should the rollback mode also preview the rounded payout? (Recommended: no; it is a fallback mode only.)

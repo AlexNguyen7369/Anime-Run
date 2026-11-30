@@ -8,6 +8,18 @@ BagConfig.PASS_BONUS = 100
 BagConfig.MAX_SELL_CHANCE = 1e18
 BagConfig.NEW_SAVE_CHANCE = 1 -- a brand new save's auto sell N: Commons, 1 in 1 (owner 2026-11-20, design doc 4.41)
 
+-- What a sale would pay (owner 2026-11-30, design doc 4.41 "count only what's paid"): the total, held to the room left
+-- under the Money cap that the server publishes as the player attribute ROOM_ATTRIBUTE (set only while the room is under
+-- 2^53, nil otherwise). Display only: the server decides the payment (MoneyService.Award).
+BagConfig.ROOM_ATTRIBUTE = "MoneyRoom"
+
+function BagConfig.Payout(total, room)
+	if type(room) ~= "number" or room ~= room then
+		return total
+	end
+	return math.min(total, math.max(0, room))
+end
+
 BagConfig.SELL_PRICE = {
 	Common = 2, -- audit 2026-11-20 (was 5)
 	Uncommon = 10,

@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BigMoney = require(Shared.BigMoney)
 local UpgradeTree = require(Shared.UpgradeTree)
 local UpgradeConfig = require(Shared.UpgradeConfig)
 
@@ -190,8 +191,15 @@ function UpgradeService.Buy(player, tileId)
 	if not ok then
 		return false, reason
 	end
-	local money = moneyValue(player)
-	money.Value -= UpgradeTree.Price(tileId)
+	if BigMoney.LIVE then
+		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md); late: MoneyService -> GachaService -> UpgradeService
+		if require(script.Parent.MoneyService).Spend(player, UpgradeTree.Price(tileId)) == nil then
+			return false, "money"
+		end
+	else
+		local money = moneyValue(player)
+		money.Value -= UpgradeTree.Price(tileId)
+	end
 	local entry = Instance.new("StringValue")
 	entry.Name = tileId
 	entry.Value = tileId
