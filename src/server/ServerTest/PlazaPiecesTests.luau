@@ -227,7 +227,7 @@ function Tests.plaza_pieces()
 				pedestalShown = pedestalShown or row.Key == "LegendPedestal"
 			end
 			flag(w .. "exclusive_pedestal_follows_switch", pedestalShown == Pieces.EXCLUSIVE_PEDESTAL_LIVE)
-			-- audit 2026-11-29 T-26: the owner's switch itself is pinned (design doc line 956, owner 2026-11-29: hidden from
+			-- audit 2026-11-29 T-26: the owner's switch itself is pinned (design doc line 342, 4.24 rule; change log line 1140, owner 2026-11-29: hidden from
 			-- the spawn in both worlds "for now"); turning it back on needs the owner and a rule entry first
 			flag(
 				w .. "exclusive_pedestal_hidden_owner_2026_11_29",

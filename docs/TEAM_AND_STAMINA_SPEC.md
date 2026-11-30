@@ -29,7 +29,8 @@ Relies on `docs/GAME_DESIGN_REQUIREMENTS.md` sections 4.2-4.8 and 7. Numbers are
 Sizes, timings and colours **proposed**. Approved walkthrough, condensed:
 - Layout and look from 2026-11-20: design doc 4.45 "Team Select night dojo" (owner-approved Studio draft; replaces T2 ledger scroll
   and the base layout where they differ). Where this list differs, 4.45 wins.
-- Opens from the Team button (T), a click on the team minibar, or the plaza Team altar prompt; all call
+- Opens from the Team button (T), a click on the team minibar, or the plaza Team altar prompt (the altar becomes a Team merchant
+  stall on the hub's right, prompt "Team" kept: owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 6); all call
   `PanelSwitch.Action("Team")`. The shared Sakura transition (`Client/UiTransition`, cyan accent) covers the open and close;
   movement is locked while open (`Client/InputLock`).
 - On open the draft is a copy of the saved `Team`. Tap an altar to select it (it takes the "Selected" plate and a brighter ring; 4.45 "Team Select night dojo", open question), then a roster card: the member's

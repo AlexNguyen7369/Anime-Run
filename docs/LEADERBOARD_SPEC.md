@@ -15,8 +15,11 @@ Design doc rules:
   passes are removed for now".
 - DD 4.13, line 192 (owner 2026-11-01): removed "the Speed leaderboard".
 - DD 4.43, line 616 (owner 2026-11-11): the Best Roll building stands on the showpiece ring at (83.9, 3.1), front
-  facing the spawn.
-- DD 7, line 1072 (owner 2026-11-30, approved as recommended): `docs/LEADERBOARD_SPEC.md` is written from the code for
+  facing the spawn. (Spot replaced 2026-11-30 by DD 4.43 "Sakura Dojo Hub" item 1: beside the Race Start gate opposite the
+  Sensei.)
+- DD 4.43 "Sakura Dojo Hub" item 2 (owner 2026-11-30): the leaderboards return as new board models; the logic and stores
+  are kept (replaces DD 4.16's removal).
+- DD 7, line 1085 (owner 2026-11-30, approved as recommended): `docs/LEADERBOARD_SPEC.md` is written from the code for
   review.
 - DD 4.24, line 353: a fresh-save Studio session (`TestSaveKey`) "skips leaderboards".
 
@@ -24,6 +27,8 @@ IVS name carried over: the store `LB_RarestCar_v1` keeps its IVS "Car" name (car
 permanent.
 
 ## 1. Status
+
+**Returning (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 2):** the three boards come back as new Blender board models on the hub's left side: the dormant MoneyEarned and Rolls boards start again (their writes resume) and RarestCharacter continues, while the service logic, config and stores below stay unchanged. The 3-board list (Money Earned, Most Rolls, Rarest Character) is **proposed**, as in WORLD_REDESIGN_SPEC 4.5. Placement and panel layout: `docs/WORLD_REDESIGN_SPEC.md` 4.5 "Leaderboards". Until that build lands, the status below describes the code.
 
 Leaderboards are **retired**: removed from the plaza (DD 4.16, owner 2026-11-01). No board sign is built
 (`src/shared/SpawnArea.luau:1365`). Only the Best Roll pedestal (3a) stays. `LeaderboardService` starts with the
@@ -76,7 +81,8 @@ The pedestal stays and shows the best roll (DD 4.16, line 244).
   and a `Stats` billboard with `Title` "BEST ROLL EVER", `Odds`, `Character` and `Player`.
 - Placed at its ring slot, world (83.9, 3.1) (`src/shared/LeaderboardConfig.luau:25-35`; DD 4.43, line 616). Under DD 4.43
   "Hub layout H1" (owner 2026-11-30) Best Roll keeps its place; the Shop it once faced moved into the Market cluster
-  behind the spawn.
+  behind the spawn. Replaced 2026-11-30 by DD 4.43 "Sakura Dojo Hub" item 1: Best Roll moves beside the Race Start gate,
+  opposite the Sensei (`docs/WORLD_REDESIGN_SPEC.md` 4.5, **proposed**).
 - Filled by `LeaderboardService` from row 1 of the `RarestCharacter` board (`src/server/LeaderboardService.luau:214-241`):
   `Odds` = "1 in <Chance>" (`HudFormat.Odds`), `Character` = the catalog character with that `Chance`, `Player` =
   "by <name>"; `NO_DATA` with no row. The character's runner rig stands on the mount at `MODEL_SCALE`, its name label

@@ -86,5 +86,5 @@ trail, unequip clears everything.
 - The name "Panel Art and Gifting" covers no live code beyond runner effects. Owner to confirm that Market art stays in
   DD 4.46 / `UI_SCROLL_SPEC` and gifting in `GIFT_SPEC`, or rename the citation.
 - `src/server/ServerTest/RunnerEffectTests.luau:2-4` still quotes IVS terms ("chassis", `EquippedAura` /
-  `EquippedTrail`, "design doc ~line 737"); the code uses `Slot<n>Aura` / `Slot<n>Trail` and the Torso (DD 4.13).
+  `EquippedTrail`, "design doc ~line 750"); the code uses `Slot<n>Aura` / `Slot<n>Trail` and the Torso (DD 4.13).
   Wording only; behaviour matches.

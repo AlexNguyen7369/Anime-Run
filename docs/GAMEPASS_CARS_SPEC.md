@@ -36,7 +36,7 @@ pass and then owned like any other character:
   keeps the runner in the save (MONETIZATION_SPEC "Saitamo").
 - It is never listed through `Pass_<characterId>`: the attribute is `Pass_exclusive_runner` (a pass id), not
   `Pass_punch_hero`.
-- The spawn pedestal is hidden for now (DD change log line 1126, owner 2026-11-29: "remove saitama gamepass pedastal,
+- The spawn pedestal is hidden for now (DD change log line 1140, owner 2026-11-29: "remove saitama gamepass pedastal,
   can keep in game files for later addition"); the pass, model and code stay.
 
 ## 3. "The Backpack Cars tab lists owned gamepass cars"

@@ -91,7 +91,7 @@ How the effects combine:
 
 - The Stamina branch is "priced like the Speed branch (weight 1, placeholder)" (DD 4.6 line 120). The other weights
   (Money 1, Luck 1.2, Roll Speed 1.5, Turbo 2, Walkspeed 0.5, Inventory 1) are owner (code) values.
-- Early tier prices are on the DD list "Not changed, waiting on the owner" (DD change log, 2026-11-20 entry, line 1332).
+- Early tier prices are on the DD list "Not changed, waiting on the owner" (DD change log, 2026-11-20 entry, line 1346).
 
 ## 3. Tier gate
 
@@ -104,7 +104,7 @@ How the effects combine:
   (`src/server/RaceService.luau:99-107`, `src/server/UpgradeService.luau:212-221`). A frozen (Travelling) player's
   finish does not raise it (`src/server/RaceService.luau:102`).
 - Owner (code, 2026-10-02). "Speed III BestTrack 2 gate" is on the DD list "Not changed, waiting on the owner"
-  (change log, 2026-11-20 entry, line 1332).
+  (change log, 2026-11-20 entry, line 1346).
 
 ## 4. Turbo
 
@@ -134,7 +134,7 @@ How the effects combine:
 - The tree is a full-screen overlay (owner 2026-10-26, `src/client/UiTest/UiSpec.luau:1099-1108`): while it is open,
   its ScreenGui may cover anything in other ScreenGuis and the panel band rules do not apply. Overlaps inside it stay
   checked.
-- Look: DD 4.46 (lines 790-791): "Not in scope (owner 2026-11-20): the Upgrades tree keeps today's look, full-screen
+- Look: DD 4.46 (lines 803-804): "Not in scope (owner 2026-11-20): the Upgrades tree keeps today's look, full-screen
   layout and open motion."
 - Exit and HUD: DD 4.33 (line 417, "owner to review"): "Upgrades has no EXIT and hides the HUD buttons while open".
   The tree closes only through its Close (X) button (`src/client/UiTest/UiSpec.luau:2640-2641`). The columns and bars
@@ -171,9 +171,9 @@ How the effects combine:
   DD 4.41 "Exact big Money and Gems", owner 2026-11-30) the price goes through `MoneyService.Spend`, exact past 2^53;
   a balance short of the price there is refused as "money" with nothing taken (`src/server/UpgradeService.luau:194-202`;
   commit 0d39cb1b, live since 5501ff57).
-- Saved: `Upgrades` (sorted tile ids), `BestTrack`, `TurboCount` (DD 7 lines 1057-1058). Unknown ids are kept and never
+- Saved: `Upgrades` (sorted tile ids), `BestTrack`, `TurboCount` (DD 7 lines 1070-1071). Unknown ids are kept and never
   count (`src/server/UpgradeService.luau:240-270`). `Upgrades` and `TurboCount` are shared across worlds; `BestTrack`
-  is per world (DD 4.47 lines 851-852).
+  is per world (DD 4.47 lines 864-865).
 - Rebirth keeps every tile, `BestTrack` and `TurboCount` (pinned: `Phase2Tests.luau:1037-1044`). DD 4.14 (line 215):
   "Rebirth resets Money."
 - Admin `/wipe` clears the tree (`src/server/AdminService.luau:592`).
@@ -184,7 +184,7 @@ How the effects combine:
   Stamina's, the price formula or the tier gate. Their owner dates (2026-10-02, 2026-10-12, 2026-10-22, 2026-10-27)
   are only in code comments (`src/shared/UpgradeConfig.luau:2`, `:10`; `Scenarios.luau:11299`, `:11339`). Not a
   conflict; the owner may want them recorded in the DD. No ruling id.
-- DD change log line 1332 (2026-11-20 entry) lists "Speed III BestTrack 2 gate" and "early tier prices" as "Not changed, waiting on the
+- DD change log line 1346 (2026-11-20 entry) lists "Speed III BestTrack 2 gate" and "early tier prices" as "Not changed, waiting on the
   owner". The code keeps the gate of section 3 and the prices of section 2. No ruling id.
 - World 2: the gate reads that world's own `BestTrack` (`src/server/UpgradeService.luau:94`), so tier III+ tiles a
   player does not own yet stay gated in World 2 until its tracks are beaten. Asked in `docs/OWNER_QUESTIONS.md`

@@ -83,11 +83,11 @@ of repeating it. Carried over from IVS (car -> character rename only).
   `BestTrack`, `TurboCount`, `TurboEvery`, `TurboMulti`, `UpgradesBuyable` (`src/server/UpgradeService.luau:2-4`).
 - Save format (added at PlayerData VERSION 4): `{ Upgrades = { id, ... } sorted, BestTrack = n, TurboCount = n }`
   (`src/server/UpgradeService.luau:223-238`; written at `src/server/PlayerData.luau:584-586`). Today's save is VERSION
-  19 (DD 7 line 1054).
+  19 (DD 7 line 1067).
 - Load: junk gives a fresh tree; unknown ids are kept but never count; ids longer than 64 or duplicates are dropped
   (`src/server/UpgradeService.luau:240-270`). A save without `TurboCount` (VERSION 3) continues the old bar at
   `Rolls % 10` (`src/server/UpgradeService.luau:263-266`).
-- World 2: `BestTrack` is per world, `Upgrades` and `TurboCount` are shared (DD 4.47 lines 851-852;
+- World 2: `BestTrack` is per world, `Upgrades` and `TurboCount` are shared (DD 4.47 lines 864-865;
   `src/shared/WorldConfig.luau:19`).
 
 ## Remote

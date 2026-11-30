@@ -30,11 +30,11 @@ This spec covers only what the dressing builder and its two client helpers do. "
 - DD 4.25 (line 366): Tracks 6-10 build after join, "one track at a time (...), each build yielding inside: at least
   once per 200 props and no stretch over 0.1 s without a yield, an approved performance budget (owner 2026-11-30,
   approved as recommended)".
-- DD 7 "Performance budgets" (lines 1078-1094, owner 2026-11-30, approved as recommended), the lines that touch
-  dressing: line 1086 "No one-part Model wrappers around props."; line 1087 "`CanTouch` only on WinPads; flat road
-  slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs."; line 1088 "Lights: at most 24 within 256
+- DD 7 "Performance budgets" (lines 1091-1107, owner 2026-11-30, approved as recommended), the lines that touch
+  dressing: line 1099 "No one-part Model wrappers around props."; line 1100 "`CanTouch` only on WinPads; flat road
+  slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs."; line 1101 "Lights: at most 24 within 256
   studs and at most 128 within 1,024 studs."
-- DD 5 (line 998-1001): no ripped model or texture; free Creator Store assets only with the IP check, scripts stripped,
+- DD 5 (line 1011-1014): no ripped model or texture; free Creator Store assets only with the IP check, scripts stripped,
   id and creator in the biome asset ledger.
 
 ## 2. Themes
@@ -60,7 +60,7 @@ Order of work inside one track:
 1. An `Environment` folder under the track model; attribute `Biome` set (:861-864).
 2. Ground tiles take the theme colour and material and sit `GROUND_STEP` lower per track number, so neighbouring
    grounds do not z-fight (:869-879, :31).
-3. Gate (Layers 4, below), unless `Gate.Skip` (Track 1: the plaza torii is its gate, owner 2026-10-30) (:905).
+3. Gate (Layers 4, below), unless `Gate.Skip` (Track 1: the plaza torii is its gate, owner 2026-10-30; the pagoda gate of design doc 4.43 "Sakura Dojo Hub" item 1 stands in for it from 2026-11-30) (:905).
 4. World 2 explicit placements and draft lamps (`placed`, :756; WORLD2_SPEC "Blender first").
 5. Pinned heroes (`At`), then Track 7's fight scene, then landmarks at corners, crests and every `Landmarks.Every`
    waypoints, and horizon pieces at corners and every `HORIZON_EVERY` waypoints (:917-1042).
@@ -222,7 +222,7 @@ Dressing builds everything on the server; the client switches the heavy layers (
 - after `Prune`, no prop within `CLEARANCE` of any road, wall, checkpoint, pad or spawn-area part;
 - the part count within the length-scaled budget (`EnvironmentTests.luau:885-886`);
 - two builds give the same prop names and CFrames;
-- a gate on the first straight with the biome sign facing the runner (Track 1: the torii within 150 studs)
+- a gate on the first straight with the biome sign facing the runner (Track 1: the torii within 150 studs; the pagoda gate once the Sakura Dojo Hub lands)
   (:892-951);
 - landmarks, horizon, at least 10 scatter props and 5 flat patches on the ground after Prune (:104-110, :992);
 - particles: only `BiomeParticles`, one per landmark, Rate at most 8; Track 7's fight scene at most 12 emitters;
@@ -235,15 +235,15 @@ The on-demand dev scenarios `terrain_built` (:1305), `tunnel_clear` (:1487), `zo
 
 ## Open
 
-- DD 7 line 1086: "No one-part Model wrappers around props." `place` wraps every prop in a `Model`, one MeshPart or one
+- DD 7 line 1099: "No one-part Model wrappers around props." `place` wraps every prop in a `Model`, one MeshPart or one
   part included (`src/shared/BiomeDressing.luau:171-270`), and each ground patch is a one-part `Patch_` Model
   (:651-654). BIOME_ENVIRONMENT_SPEC 8 still says "Dressing models default to `Nonatomic`". Ruling "Perf: Model
   wrappers" (PERF-04, owner 2026-11-30); code fix not landed.
-- DD 4.25 line 366 and DD 7 line 1082-1083: a late track build yields "at least once per 200 props and no stretch over
+- DD 4.25 line 366 and DD 7 line 1095-1096: a late track build yields "at least once per 200 props and no stretch over
   0.1 s without a yield". `Prune` (:1211-1237) and `SnapToTerrain` (:1487-1781) never yield, and each rebuilds the
   blocker grid; the only yield is in `place` (:264-268). Ruling "Perf: late track build" (PERF-02, owner 2026-11-30);
   code fix not landed.
-- DD 7 line 1088: "Lights: at most 24 within 256 studs and at most 128 within 1,024 studs." The dressing adds a
+- DD 7 line 1101: "Lights: at most 24 within 256 studs and at most 128 within 1,024 studs." The dressing adds a
   PointLight per glowing landmark (:249-255), one on each glowing gate (:591-597) and up to `PLACED_LIGHTS` = 48 draft
   lamps per World 2 track (:743, :817-851) with no count against that budget. The audit's over-budget counts come from
   Track 7's tunnel strips (PERF-06); whether dressing lights alone stay inside the budget is not measured. Question for

@@ -118,7 +118,7 @@ Notes:
   racing"; no track with that number: "there is no Track n".
 - `/tp vfxarea` / `/tp home` call `RunnerService.Teleport` (`src/server/RunnerService.luau:466-478`): auto racing
   stops first, then the avatar is held on foot like the walk spawn. No live avatar: "no avatar to move".
-- `/world1` and `/world2`: DD 4.47 (line 848): "It is **locked for everyone** for now ("COMING SOON"); admins travel
+- `/world1` and `/world2`: DD 4.47 (line 861): "It is **locked for everyone** for now ("COMING SOON"); admins travel
   with `/world2` and back with `/world1`." `WorldTravel.CanEnter` judges the target, not the sender
   (`src/server/WorldTravel.luau:89-106`): `/world2 <non-admin>` is refused "COMING SOON" while the gate is shut.
   Travel is refused in Studio and in the world the player is already in (`WorldTravel.luau:171-191`).

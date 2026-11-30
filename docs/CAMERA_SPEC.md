@@ -14,7 +14,9 @@ Rule source: `docs/GAME_DESIGN_REQUIREMENTS.md` section 4.12 (owner request 2026
 - Stopped runner, held duel start, race end, respawn: nothing is forced; the regular camera carries on from where it is.
 - Join (owner 2026-11-30): on joining either world the camera starts behind the player facing Race Start; respawns keep the
   regular camera. `SpawnArea.JOIN_CAMERA` (Back 12.5, Up 5, Head 5.5, was 4.5 until the hub layout H1 of 2026-11-30 moved the World Portal to the right, `docs/WORLD_REDESIGN_SPEC.md` 4.4: studs behind the walk spawn along the path, over its
-  root, and the look-at point over the terrace top) **proposed**. Code: `Client/JoinCamera`, `SpawnArea.JoinCamera`.
+  root, and the look-at point over the terrace top) **proposed**. Code: `Client/JoinCamera`, `SpawnArea.JoinCamera`. The join
+  frame is re-tuned at the Sakura Dojo Hub's Blender draft (design doc 4.43 "Sakura Dojo Hub"; `docs/WORLD_REDESIGN_SPEC.md` 4.5): the pagoda gate,
+  the terraces and the carpet replace the torii, the path and the deck; the rule (behind the player, facing Race Start) stays.
 - Outside races: the regular camera (placeholder). No runner moves outside a race; the avatar walks freely.
 - TOP-DOWN VIEW on: top-down wins while both are on (it owns the camera as `Scriptable`).
 - Code: `Client/RunnerView` render step (before the default camera), no second camera controller.

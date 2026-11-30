@@ -9,7 +9,7 @@ Cited by: `src/shared/DuelConfig.luau`, `src/server/DuelService.luau`, `src/serv
 `src/server/ServerTest/DuelTests.luau`, `src/server/ServerTest/Scenarios.luau`, `src/client/UiTest/UiDuel.luau`,
 `src/client/UiTest/UiSpec.luau`, `src/client/UiTest/UiScenarios.luau`.
 
-Design doc rules (DD 4.49, lines 972-982; owner 2026-11-30, approved as recommended):
+Design doc rules (DD 4.49, lines 985-995; owner 2026-11-30, approved as recommended):
 
 > - Duel numbers are the shipped `DuelConfig` values (no stake; request cooldown 10 s, track pick 15 s, invite 15 s,
 >   countdown 3 s, race timeout 180 s; **placeholders**), to be written into `docs/DUEL_SPEC.md` from the code for
@@ -20,7 +20,7 @@ Design doc rules (DD 4.49, lines 972-982; owner 2026-11-30, approved as recommen
 > - A forfeit before the release (leaving, Stop or Auto off before or during the countdown) ends the duel with no win
 >   for anyone; a forfeit after the release still gives the other player the win (S-09)
 
-Two more owner rulings, DD 4.49, lines 978-979 (owner 2026-11-30):
+Two more owner rulings, DD 4.49, lines 991-992 (owner 2026-11-30):
 
 > (a) A pick whose target is already held by another duel cancels the request with "Busy".
 > (b) A target who leaves while being picked cancels the request quietly: the picker closes, with no message.
@@ -31,9 +31,9 @@ Other DD lines that touch duels:
 - DD 4.3, line 92: the Auto restart after a soft end happens "unless the player, a duel or an event changed the state
   first (owner 2026-11-20)".
 - DD 4.33, line 417: "panels close on outside click (Duel excluded)".
-- DD 7, line 1060: `DuelWins` is a saved field.
-- DD 7, line 1093: "the idle duel tick allocates at most 16 KB per 10,000 ticks".
-- Change log 2026-10-30 (line 1249): "instant start is solo only, duels keep the countdown hold."
+- DD 7, line 1073: `DuelWins` is a saved field.
+- DD 7, line 1106: "the idle duel tick allocates at most 16 KB per 10,000 ticks".
+- Change log 2026-10-30 (line 1263): "instant start is solo only, duels keep the countdown hold."
 
 IVS name carried over: the save key and attribute names are unchanged (`DuelWins`, `AutoRacing`); a "runner" is the
 character model that IVS called the car.
@@ -100,7 +100,7 @@ character model that IVS called the car.
    needed), disabled while its owner auto races (`src/server/DuelService.luau:351-373`, `:414-419`). The client hides
    its own prompt (`src/client/DuelUi.client.luau:343-365`).
 9. **Leaving.** A target who leaves while being picked cancels the request quietly: the picker closes, with no
-   message (ruling b, DD 4.49:979, owner 2026-11-30). Any other leave during Picking or Invited cancels with `Left`
+   message (ruling b, DD 4.49:992, owner 2026-11-30). Any other leave during Picking or Invited cancels with `Left`
    (the leaver is not told); during the countdown it ends the duel with no win, during the race it is a forfeit (rule
    6, S-09) (`src/server/DuelService.luau:330-344`). A world-travel leave keeps the request cooldown
    (`src/server/DuelService.luau:345-348`).
@@ -111,11 +111,11 @@ character model that IVS called the car.
 
 | Name | Value | Where | Status |
 |---|---|---|---|
-| `REQUEST_COOLDOWN` | 10 s between two requests of one player | `src/shared/DuelConfig.luau:5` | **placeholder** (DD 4.49:973) |
-| `PICK_TIMEOUT` | 15 s to pick a track | `src/shared/DuelConfig.luau:6` | **placeholder** (DD 4.49:973) |
-| `INVITE_TIMEOUT` | 15 s to answer; no answer is a decline | `src/shared/DuelConfig.luau:7` | **placeholder** (DD 4.49:973) |
-| `COUNTDOWN` | 3 s hold once both are seated | `src/shared/DuelConfig.luau:8` | **placeholder** (DD 4.49:974) |
-| `RACE_TIMEOUT` | 180 s after the release, then a draw | `src/shared/DuelConfig.luau:9` | **placeholder** (DD 4.49:974) |
+| `REQUEST_COOLDOWN` | 10 s between two requests of one player | `src/shared/DuelConfig.luau:5` | **placeholder** (DD 4.49:986) |
+| `PICK_TIMEOUT` | 15 s to pick a track | `src/shared/DuelConfig.luau:6` | **placeholder** (DD 4.49:986) |
+| `INVITE_TIMEOUT` | 15 s to answer; no answer is a decline | `src/shared/DuelConfig.luau:7` | **placeholder** (DD 4.49:986) |
+| `COUNTDOWN` | 3 s hold once both are seated | `src/shared/DuelConfig.luau:8` | **placeholder** (DD 4.49:987) |
+| `RACE_TIMEOUT` | 180 s after the release, then a draw | `src/shared/DuelConfig.luau:9` | **placeholder** (DD 4.49:987) |
 | `PROMPT_DISTANCE` | 10 studs | `src/shared/DuelConfig.luau:10` | **proposed** |
 | `REMOTE_INTERVAL` | 0.25 s between two client messages | `src/shared/DuelConfig.luau:11` | **proposed** |
 | Prompt hold | 0.5 s | `src/server/DuelService.luau:362` | **proposed** |
@@ -123,9 +123,9 @@ character model that IVS called the car.
 | `MAX_DUEL_WINS` | 1e9 (save clamp) | `src/server/PlayerData.luau:50` | **proposed** |
 | Client invite fallback close | `INVITE_TIMEOUT` + 1 s | `src/client/DuelUi.client.luau:239` | **proposed** |
 | Result / cancel toast | 3 s | `src/client/DuelUi.client.luau:318` | **proposed** |
-| Stake | none | `src/shared/DuelConfig.luau:2` | fixed (DD 4.49:973 "no stake") |
+| Stake | none | `src/shared/DuelConfig.luau:2` | fixed (DD 4.49:986 "no stake") |
 
-Performance (DD 7, line 1093, fixed): the idle duel tick allocates at most 16 KB per 10,000 ticks.
+Performance (DD 7, line 1106, fixed): the idle duel tick allocates at most 16 KB per 10,000 ticks.
 
 ## 3. Implementation
 
@@ -194,6 +194,6 @@ Performance (DD 7, line 1093, fixed): the idle duel tick allocates at most 16 KB
 - Fixed (commit 03ab3d21): S-09. A forfeit during the countdown ends the duel with no `Result` and no `DuelWins`
   (`src/server/DuelService.luau:286-288`, `:129-137`); `duel_forfeit_leave` now expects no win
   (`src/server/ServerTest/DuelTests.luau:1358-1361`).
-- PERF-14: DD 7:1093 "the idle duel tick allocates at most 16 KB per 10,000 ticks". Still open: `Tick` makes two
+- PERF-14: DD 7:1106 "the idle duel tick allocates at most 16 KB per 10,000 ticks". Still open: `Tick` makes two
   tables every Heartbeat even with no duel (`seen = {}` and `table.clone(duelOf)`,
   `src/server/DuelService.luau:317-326`).

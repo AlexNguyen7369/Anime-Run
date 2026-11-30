@@ -89,7 +89,9 @@ look, which is not used.
 - Reduced: periods 4 times longer, no tide, wave or wobble, the 3 outlines hidden, no emitters: 21 pieces, 1.7 studs/s.
 
 ## Race Start: `gyro` "Starter Gyro"
-Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2026-11-29).
+Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2026-11-29). From 2026-11-30 the gyro stays in
+the opening of the hub's pagoda gate (design doc 4.43 "Sakura Dojo Hub" item 1), which replaces the torii; the pagoda's opening must fit the
+rings (outer radius 8.6) with the sheet's motion unchanged (`docs/WORLD_REDESIGN_SPEC.md` 4.5).
 - Pieces (**proposed** values): three nested rings of arc shards in the torii's opening: 8 black lacquer (`Outer`, radius
   8.6, a turn in 16 s), 6 vermilion (`Middle`, 6.6, 12 s the other way), 5 gold (`Inner`, 4.7, 10 s); the outer two with a
   gold inlay; 6 darts (`Dart`, a stream once per 4 s, spinning once a second); one ring of light (`GoRing`).

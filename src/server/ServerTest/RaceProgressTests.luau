@@ -482,7 +482,7 @@ function Tests.race_progress_map()
 		times.Record(player, 1, 75.125)
 		flag("v11_atomic_save", (data.Save(player, id, true)))
 		local saved = fake.data[data.KeyFor(id)]
-		-- Design doc 7 "Saved data" (GAME_DESIGN_REQUIREMENTS.md:1056): "Unknown ids are kept"; RACE_PROGRESS_MAP_SPEC.md
+		-- Design doc 7 "Saved data" (GAME_DESIGN_REQUIREMENTS.md:1076): "Unknown ids are kept"; RACE_PROGRESS_MAP_SPEC.md
 		-- "Unknown track keys of another build with a real time are kept on save". "999" is such a key (a track number
 		-- as tostring(number) writes it, a real time), so it stays; "01" is no track number tostring ever writes and
 		-- "3" = -1 is no real time, so both go. The live snapshot holds this build's tracks only.

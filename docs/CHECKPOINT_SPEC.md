@@ -44,7 +44,7 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 | `true` | sets the attribute `Checkpoint` = n | DD 4.15 |
 
 - The track count is the race route's (`src/server/CheckpointService.luau:13-16`). World 2 has its own route,
-  `BestTrack` and `Checkpoint` (DD 4.47 lines 851-852; `src/shared/WorldConfig.luau:19`).
+  `BestTrack` and `Checkpoint` (DD 4.47 lines 864-865; `src/shared/WorldConfig.luau:19`).
 - Save: `Checkpoint` is saved and loads as a whole number of at least 1 (default 1)
   (`src/server/PlayerData.luau:299`, `:605`). It is clamped to the open tracks when it is used, not when it is
   stored: `Effective(checkpoint, BestTrack, count)` (`src/shared/CheckpointConfig.luau:34-36`).

@@ -164,7 +164,7 @@ Numbers are **proposed** unless the design doc fixes them. Plan of record:
   answer "unknown" at once. Checks at the same time share one lookup and wait for it at most `RANK_LOOK_TIMEOUT`
   (placeholder 10 s), then answer "unknown". Unknown is never an admin.
 ### Gate
-- `SpawnArea.WorldGate`, hub-local (194, -176) on the plaza's south-east corner, facing the spawn (moved by the owner's spawn L5, owner 2026-11-29: hub-local (78, 30), plaza (-40, 110) on the north edge beside the boss gate, `docs/WORLD_REDESIGN_SPEC.md` 4.3; moved again by the owner's hub layout H1, owner 2026-11-30: hub-local (47.49, -77.30), plaza (-70.51, 2.70) on the right of the spawn facing, `docs/WORLD_REDESIGN_SPEC.md` 4.4): draft B, the
+- `SpawnArea.WorldGate`, hub-local (194, -176) on the plaza's south-east corner, facing the spawn (moved by the owner's spawn L5, owner 2026-11-29: hub-local (78, 30), plaza (-40, 110) on the north edge beside the boss gate, `docs/WORLD_REDESIGN_SPEC.md` 4.3; moved again by the owner's hub layout H1, owner 2026-11-30: hub-local (47.49, -77.30), plaza (-70.51, 2.70) on the right of the spawn facing, `docs/WORLD_REDESIGN_SPEC.md` 4.4; replaced 2026-11-30 by design doc 4.43 "Sakura Dojo Hub" items 1 and 11: the ahead-right terrace, `docs/WORLD_REDESIGN_SPEC.md` 4.5): draft B, the
   shrine gatehouse (owner 2026-11-25; `docs/WORLD_REDESIGN_SPEC.md` 4.2 has its look, label and touch box). In World 1 it is locked:
   its locked mesh (barred doors, chain, padlock), an invisible barrier, "WORLD 2 / COMING SOON"; touching the barrier shows "COMING
   SOON". Open but not qualified: "Beat Track 10" / "Reach Rebirth 5" (TeamToast, `RunEvent { Kind = "WorldGate" }`).
@@ -323,7 +323,7 @@ written before the swap.
   12 fill rows of "A with 12", the drops of question 32) change together in one commit, so the old mesh never stands in the new box.
   With its placements it leaves the "No spot at the approved scale" list below. Not covered by these words: the kaiju's overlaps with
   other tracks' props (still **Open**), the vans' own spots, Studio checks, place saves and publishing.
-- Spawn pieces (owner 2026-11-25, WORLD_REDESIGN_SPEC 4.2): gate, boss gate, stalls and merchants are World 1's; the Summon altar is draft A here and draft B in World 1.
+- Spawn pieces (owner 2026-11-25, WORLD_REDESIGN_SPEC 4.2): gate, boss gate, stalls and merchants are World 1's; the Summon altar is draft A here and draft B in World 1. (Layout and stall looks replaced 2026-11-30 by design doc 4.43 "Sakura Dojo Hub" item 11: World 1's Sakura Dojo Hub in the Rift Shrine look, with an expanded TwinRoof court; WORLD_REDESIGN_SPEC 4.5.)
 - Ground ownership (owner 2026-11-25, the overlap question): where two tracks' scenery meets, a spot belongs to the track
   whose road (nearest centre line) is nearest; other tracks' props there are moved or removed. Before any frozen track
   changes, a full count (props and heroes per track) goes to the owner; the freezes and the re-export hold stand until

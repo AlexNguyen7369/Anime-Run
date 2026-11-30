@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: no code file cites this spec yet. DD 7 (DD:1075-1076) asks for it: "A gift spec (`docs/GIFT_SPEC.md`:
+Cited by: no code file cites this spec yet. DD 7 (DD:1088-1089) asks for it: "A gift spec (`docs/GIFT_SPEC.md`:
 pending gifts, the `Open` list and `Released` flag, the 600 s pending timeout, receipts and `RECEIPT_DAYS`) is
 written the same way." Code: `src/server/GiftService.luau`, `src/server/GiftMailbox.luau`,
 `src/server/PlayerData.luau` (mailbox), `src/client/GiftPicker.luau`, `src/client/ShopUi.client.luau` (Gift buttons),
@@ -62,7 +62,7 @@ DataStore `GiftRoutes_v1` under `Buyer_<UserId>` as `Pending` (`:39-44`, `:115-1
 | Number | Value | Status | Code |
 |---|---|---|---|
 | `COOLDOWN` | 2 s between Prepare calls of one buyer | **proposed** | `src/server/GiftService.luau:12` |
-| `PENDING_TIMEOUT` | 600 s: an unpaid pending gift older than this stops blocking | named in DD 7 (DD:1076) "the 600 s pending timeout" | `:13` |
+| `PENDING_TIMEOUT` | 600 s: an unpaid pending gift older than this stops blocking | named in DD 7 (DD:1089) "the 600 s pending timeout" | `:13` |
 | `RECEIPT_DAYS` | 90 days | fixed, DD 4.13 (DD:202) "expires after `RECEIPT_DAYS` (90)" | `:14` |
 | Grant count per potion | 1 to 1000 | **proposed** | `:62`, `src/server/GiftMailbox.luau:13` |
 

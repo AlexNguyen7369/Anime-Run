@@ -90,7 +90,7 @@ Nothing car-shaped stays in the game:
   every avatar. Every spot is on the spawn disc (radius 9.5) and faces the start gate as the centre does. The server places
   every avatar after the engine spawns it, so the `SpawnLocation` part keeps its 12 x 12 look (`SpawnArea.SCATTER`,
   `SpawnArea.ScatterCFrame`, Server/RunnerService; test players without a client stay at the centre).
-- **Plaza size** (owner 2026-11-26: "Go ahead and expand spawn location radius to your descretion. You approve this change";
+- **Plaza size** (the square floor, its growth parts and tree pit, and "nothing approved moves" replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" items 1, 5, 7 and 9) (owner 2026-11-26: "Go ahead and expand spawn location radius to your descretion. You approve this change";
   lead's choice under owner 2026-11-26, every size **proposed**; design doc 4.43 "Wider floor"; the same in both worlds):
   the walkable floor grows on its three open sides; nothing approved moves (the spawn at (0, 0), the ring of 84 with its
   six buildings, and every "Unchanged" item below keep their spots). World (x, z) edges: west -94 (unchanged, 2.00 studs
@@ -101,7 +101,7 @@ Nothing car-shaped stays in the game:
   real track chains (2026-11-26), every gap at least today's 2.00: World 1 and World 2 east 56.4, north 30.0, south 2.00;
   World 2 option C (66856b89) east clear, north 30.0, south 2.00. South stops at -119: at -132 Track 1's wall would be 0.69
   studs off. Scenery the spawn-area pruning clears grows with the floor.
-- **Start gate**: a large torii-style gate; walking through it starts the run (the
+- **Start gate**: a large torii-style gate (the torii replaced 2026-11-30 by the pagoda gate, 4.5); walking through it starts the run (the
   IVS `StartPad` rules and cooldown, tag `StartPad`).
 - **Two wings** (owner 2026-11-10, design doc 4.24; replaces the service row; **positions replaced 2026-11-11 by the Spawn showpiece below**): same panels, prompts and remotes as now. Positions were Roblox world (x, z) at the floor, from the Blender draft `assets/plaza_draft/Layout_C.png`. The path axis runs from the spawn (0, 0) to the gate pad (-84, 78).
   - Economy wing, each front facing (0.68, 0.73): Shop (-13.7, -50.0), Potions (-29.8, -35.1), Market (-46.0, -20.1), Index (-62.1, -5.1). (Potions removed 2026-11-30, 4.4.)
@@ -111,13 +111,13 @@ Nothing car-shaped stays in the game:
 - **Replaced 2026-11-25 (owner, 4.2):** the Index, Team altar and Saitamo pedestal positions and the sky-loop posts below give way to the fuller layout of 4.2; every other position in this section stays.
 - **Spawn showpiece** (owner picked draft C "Terrace, wide court" 2026-11-11, design doc 4.43; built the same day): a raised landmark at the spawn, the six service buildings on a ring round it, every front facing the spawn. Roblox world (x, z) at the floor; sizes proposed, the arrangement fixed.
   - Terrace (`Showpiece` mesh over `SpawnArea`'s Terrace1-3 cylinder stand-ins, which keep the collision): 3 steps of radius 26 / 20 / 14, each 0.8 tall, top at y 3.4 (`SpawnArea.SPAWN_TOP`); the SpawnLocation and the walk spawn on the top step; a spawn disc of radius 9.5 with a neon rim; a petal moat from radius 10 to 13.4 with 8 bloom jets and 8 small lanterns baked into the mesh. The spawn mosaic is retired. The path's stones start 27 studs out (replaced 2026-11-29 by the owner's L5 deck, 4.3: they start at 56).
-  - Saitamo exclusive pedestal on the middle step at (11.6, 12.5), rig feet at y 5.2, facing the spawn (-0.68, -0.73) (moved 2026-11-25 to (-16.5, 4.4), 4.2; moved 2026-11-29 by the owner's L5 to slot 1 of the deck, 4.3, and still hidden).
-  - Ring of radius 84 (`build_plaza.py` `ring_spot`): one slot every 45 degrees from the gate's angle, the slot on the gate axis empty and the one before it the Team altar (owner 2026-11-17, design doc 4.45: (-3.1, 83.9), a stacked octagonal shrine of 3 tiers with cyan edge light, prompt "Team", sizes **proposed**). Shop (-83.9, -3.1), Potions (-57.2, -61.6), Market (3.1, -83.9), Index (61.6, -57.2), Best Roll (83.9, 3.1), Sidekick summon altar (57.2, 61.6). The draft had the ring at 88, where the Shop and Best Roll backs touched the floor edge (x +-94).
-  - Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei (-80.0, 57.9) facing the path, Great Sakura (80, 118), sky loop (radius 62: the ring stands outside it, the terrace inside), the 188 x 220 `Floor` part (the floor grows round it, "Plaza size" below). (The sky loop is replaced 2026-11-30 by the outline track, 4.4.)
+  - Saitamo exclusive pedestal on the middle step at (11.6, 12.5), rig feet at y 5.2, facing the spawn (-0.68, -0.73) (moved 2026-11-25 to (-16.5, 4.4), 4.2; moved 2026-11-29 by the owner's L5 to slot 1 of the deck, 4.3, and still hidden; replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 3: pedestal 1 of three on the right, facing the spawn, still hidden).
+  - Ring of radius 84 (`build_plaza.py` `ring_spot`): one slot every 45 degrees from the gate's angle, the slot on the gate axis empty and the one before it the Team altar (owner 2026-11-17, design doc 4.45: (-3.1, 83.9), a stacked octagonal shrine of 3 tiers with cyan edge light, prompt "Team", sizes **proposed**). Shop (-83.9, -3.1), Potions (-57.2, -61.6), Market (3.1, -83.9), Index (61.6, -57.2), Best Roll (83.9, 3.1), Sidekick summon altar (57.2, 61.6) (the ring's spots, the Team altar's included, replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" items 1, 5 and 6). The draft had the ring at 88, where the Shop and Best Roll backs touched the floor edge (x +-94).
+  - Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei (-80.0, 57.9) facing the path, Great Sakura (80, 118), sky loop (radius 62: the ring stands outside it, the terrace inside), the 188 x 220 `Floor` part (the floor grows round it, "Plaza size" below). (The sky loop is replaced 2026-11-30 by the outline track, 4.4. The torii and its 4 lanterns, the Great Sakura, the `Floor` and the ring's positions replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub"; the gate pad and the Sensei stay.)
   - Floating headers move with their buildings (Client/PlazaWayfinding). Positions are copied in `SpawnArea`, `LeaderboardConfig.BEST_ROLL`, `PlazaWayfinding`, the `spawn_area` scenario and `PlazaAssets` (generated).
 - **Index board** (scroll wall) and the checkpoint NPC as a **sensei**
   (same `CheckpointService` rules).
-- Look: a few lanterns, one cherry tree, stone paving, wooden roofs; no logos or real names (design doc section 5).
+- Look: a few lanterns, one cherry tree (replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub": many sakura, lanterns along the carpet and rim), stone paving, wooden roofs; no logos or real names (design doc section 5).
 
 ### 4.1 Cyber accents (owner 2026-11-10, design doc 4.24 "Dojo with cyber accents")
 Added on top of the plaza as built; nothing is moved, hidden or relit, and there is no wall, door or enclosure.
@@ -125,16 +125,16 @@ Added on top of the plaza as built; nothing is moved, hidden or relit, and there
 a failure only warns). Places come from `Shared/PlazaAssets` `Placed` and the Blender draft's geometry. Every part is
 anchored, non-colliding (CanCollide, CanTouch and CanQuery off) and casts no shadow. Sizes, colours, amounts and
 positions are **proposed**; warm gold, amber and paper, one pink accent, matching the HUD.
-- **Torii** (pad (-84, 78)): a gold neon line on both faces of the tie beam (26 wide, 27 up) and an amber line up the
+- **Torii** (pad (-84, 78); replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub": thin neon trim on the pagoda gate and the roofs, toned to fit): a gold neon line on both faces of the tie beam (26 wide, 27 up) and an amber line up the
   inner side of each post (22 tall, 3 to 25 up). 4 parts.
 - **RACE START scanning ring** (replaced by the owner's portal pick `gyro`, owner 2026-11-29, `docs/PORTAL_MOTION_SPEC.md`; kept until that build ships): a vertical gold holo ring (radius 7, centre 8.5 up, 14 bars, 25% clear) in the gate's
   opening, turning about its vertical axis on near clients (tag `BiomeSpin`, `Client/BiomeAmbience`). 14 parts.
 - **Stall roofs**: a neon line under the lower roof's front eave of Shop (gold, 14.5 wide), Potions (pink, 14.5; removed 2026-11-30, 4.4) and
   Market (amber, 20). 3 parts (2 since 2026-11-30).
-- **Wall screens**: one small lit screen per stall on the back wall's inner face, seen through the open front, a neon
+- **Wall screens** (dropped 2026-11-30, 4.5, design doc 4.43 "Sakura Dojo Hub" item 7): one small lit screen per stall on the back wall's inner face, seen through the open front, a neon
   frame in the stall's colour round a paper-to-amber glow: Shop and Potions (removed 2026-11-30, 4.4) 4 x 2.2 at 6.2 up, Market 5 x 1.6 at
   6.8 up. 6 parts (4 since 2026-11-30).
-- **Drones**: 4 warm steel discs (4 across) with a gold rim (one pink) and an amber lamp with a soft light, 15 to 18
+- **Drones** (spots replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub"; the drones stay, restyled): 4 warm steel discs (4 across) with a gold rim (one pink) and an amber lamp with a soft light, 15 to 18
   above the 4 stone lanterns by the gate, bobbing on near clients (tag `BiomeBob`). 12 parts.
 - Total 39 parts, 4 lights. No new client script, asset or sound.
 
@@ -146,21 +146,21 @@ WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels s
 - World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged. Proposed: the label moves up,
   a non-disc touch part, a locked and an open mesh.
   - Position replaced 2026-11-29 by the owner's L5 (4.3: plaza (-40, 110), hub-local (78, 30)), then 2026-11-30 by hub
-    layout H1 (4.4: plaza (-70.51, 2.70), on the right; first H1 build (-71.4, 18.6)). Lock rule and destination unchanged.
+    layout H1 (4.4: plaza (-70.51, 2.70), on the right; first H1 build (-71.4, 18.6)); replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 1: the ahead-right terrace. Lock rule and destination unchanged.
   - Label replaced 2026-11-30 by 4.4 "Gate label": it hangs in front of the roof, toward the spawn, so the roof still never
     hides it.
-- Boss gate (new): gate draft A (stone ring). Owner 2026-11-25: stands next to the Summon altar (read of "spawn altar";
+- Boss gate (new): gate draft A (stone ring). Owner 2026-11-25: stands next to the Summon altar (spot replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 8: the ahead-left terrace) (read of "spawn altar";
   spot S4 (2.5, 94.8) facing the spawn, full size, owner 2026-11-25 "approved all", orchestrator's reading), does the same as clicking the Bosses button (opens the Bosses
   popup), closed while no boss event is active and open while one is. **Proposed**: closed, its prompt does nothing; it
-  changes no boss rule, timing or reward; below the rebirth level that hides the Bosses button it stays closed.
+  changes no boss rule, timing or reward; below the rebirth level that hides the Bosses button it stays closed (replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 8: below rebirth 2 its prompt shows a locked message; from rebirth 2 it opens the Bosses popup).
   Owner 2026-11-25: the closed gate is the approved draft as it was (no added rim or back plate).
   Owner 2026-11-26: "Ensure boss gate added to world 2 location, gate A of approved gate blends": the gate stands in World 2's
   spawn at S4 with the uploaded draft A meshes (`BossGateClosed` 125398438490160, `BossGateOpen` 85973554587379);
-  `BossGateConfig.LIVE` is true in World 2 only. World 1 keeps it off (the owner named World 2; lead's reading). The guide
+  `BossGateConfig.LIVE` is true in World 2 only. World 1 keeps it off (the owner named World 2; lead's reading) (replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 8: on in both worlds; the guide stays World 2 only). The guide
   keeps his own switch (`BossGuideConfig.LIVE`): on in World 2 only too (owner 2026-11-26, "Approve 1-4", item 4), the same
   per-world table as the gate's.
 - Layout (owner 2026-11-25): the Saitamo statue and the Index board may move so they block nothing (the world gate, the
-  Summon altar and the boss gate from the spawn). Fuller layout approved (owner 2026-11-25, same words and reading): statue (-16.5, 4.4) (replaced 2026-11-29 by the owner's L5 slot 1, 4.3), Index (76.7, -34.2), Team altar (-35.0, 76.4), loop posts 45 to 19, 100 to 75, 315 to 322 degrees; to fix while building: the gate's left pillar cut on the join view, the statue over the RACE START sign. The
+  Summon altar and the boss gate from the spawn). Fuller layout approved (owner 2026-11-25, same words and reading): statue (-16.5, 4.4) (replaced 2026-11-29 by the owner's L5 slot 1, 4.3), Index (76.7, -34.2), Team altar (-35.0, 76.4) (Index and Team altar spots replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub"), loop posts 45 to 19, 100 to 75, 315 to 322 degrees; to fix while building: the gate's left pillar cut on the join view, the statue over the RACE START sign. The
   Index keeps its prompt, panel and header. The sky loop and its posts (removed 2026-11-30, 4.4) stay in that
   layout. Owner, same day: "propose new format of spawn if needed": a fuller new layout may also be proposed; nothing
   moves until the owner approves it.
@@ -224,22 +224,22 @@ Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s 
 
 - World Portal (owner 2026-11-29): gate draft B at plaza (-40, 110), hub-local (78, 30), facing the spawn as before; look,
   label, lock rule, destination and touch box unchanged. (Position replaced 2026-11-30 by 4.4: plaza (-70.51, 2.70),
-  hub-local (47.49, -77.30), on the right.) It replaces the "Position ... unchanged" of 4.2, WORLD2_SPEC "Gate"
+  hub-local (47.49, -77.30), on the right; replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 1: the ahead-right terrace.) It replaces the "Position ... unchanged" of 4.2, WORLD2_SPEC "Gate"
   hub-local (194, -176) and `SpawnArea.WORLD_GATE_POS` (`src/shared/SpawnArea.luau`). In World 2 it is the return gate at the
   same spot.
-- Boss Gate (owner 2026-11-29, unchanged): S4 (2.5, 94.8) as 4.2. L5 does not turn or move it.
-- Terrace deck (owner 2026-11-29): the three steps of radius 26 / 20 / 14 stay; a deck is added over their gate side, a raised
+- Boss Gate (owner 2026-11-29, unchanged): S4 (2.5, 94.8) as 4.2. L5 does not turn or move it. (S4 replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 8: the ahead-left terrace, both worlds.)
+- Terrace deck (owner 2026-11-29; replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 4: the deck is removed): the three steps of radius 26 / 20 / 14 stay; a deck is added over their gate side, a raised
   prow toward Race Start: 24 wide, at the spawn's height (y 3.4, `SpawnArea.SPAWN_TOP`), from 13.5 to 48 studs out along the
   path, with a balustrade, ending in four broad steps down to the path at 56 studs. The path's stones start at 56 studs (was 27);
   the path stays 12 wide and plain (section 7). The stairs end 6 studs before the sky loop's arch posts (the loop is removed 2026-11-30, 4.4). It needs a new
   `Showpiece` mesh and new collision stand-ins in `SpawnArea`.
-- Pedestal slots (owner 2026-11-29): four bastions on the deck's right-hand balustrade (the player's right, facing Race Start),
+- Pedestal slots (owner 2026-11-29; replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 3: three pedestals on the right, no buds, facing the spawn): four bastions on the deck's right-hand balustrade (the player's right, facing Race Start),
   each 8.4 square with 1.6 between them; the left side stays open to the gates (since 4.4 the World Portal is on the right; owner question in `docs/OWNER_QUESTIONS.md` "2026-11-30 hub layout H1"). Each slot is the Saitamo pedestal's plinth.
   All four are built as sealed lotus buds: a slot with no statue shows a sleeping white glow and a sealed lotus bud on a gold
   collar. Slot 1 is the Saitamo pedestal's place; it stays hidden (`PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`, owner
   2026-11-29 "stays hidden"), so slot 1 shows the bud; turning the switch on puts the statue, header and prompt of section 7 on
   slot 1. Slots 2 to 4 have no pass.
-  Facing (owner 2026-11-30, "Face the path"): every slot, and the statue on slot 1 when it returns, turns toward the walkway as drafted, so players walking to the race see them front-on; this replaces the older "statue faces the spawn" reading for the slots.
+  Facing (owner 2026-11-30, "Face the path"; for the new pedestals replaced the same day by "Face the spawn", 4.5): every slot, and the statue on slot 1 when it returns, turns toward the walkway as drafted, so players walking to the race see them front-on; this replaces the older "statue faces the spawn" reading for the slots.
 
 | Slot | Plaza (x, z) | Hub-local (x, z) | Floor y | Studs from spawn | Turn | Along / beside the path |
 |---|---|---|---|---|---|---|
@@ -254,13 +254,14 @@ Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s 
   ... Position ... unchanged" and WORLD2_SPEC "Gate": the World Portal row above. Kept word for word (the sky loop, the Potions stall and the Shop and Index slots replaced 2026-11-30 by 4.4): one `SpawnLocation` at
   the plaza centre (section 4); the spawn faces the gate, the path runs straight to the StartPad, the StartPad stays (section
   7 "Sight line"); "Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei, Great Sakura, sky loop, the `Floor`
-  part" (section 4); the floor edges and every piece at least 2 studs inside them; the ring of 84 and its buildings.
+  part" (section 4); the floor edges and every piece at least 2 studs inside them; the ring of 84 and its buildings. (The torii,
+  the Great Sakura, the `Floor` and its edges, the ring of 84 and its buildings, and the deck and slot 1 above replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub".)
 
 ### 4.4 Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1")
 Both worlds' hubs. Left and right are the player's at the spawn (0, 0) facing Race Start: facing (-0.7328, 0.6805), right
 (-0.6805, -0.7328) (world x, z; world = hub-local - `SpawnArea.CENTRE` (118, -80)). Positions **proposed**; the
 arrangement is fixed (owner 2026-11-30). This replaces the World Portal's place of 4.3, the Shop, Potions and Index slots
-of 4.2 and 4.3, and the sky loop of section 7.
+of 4.2 and 4.3, and the sky loop of section 7. (The positions below and the outline corners round `SAKURA_PIT` are replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub".)
 
 | Piece | World (x, z) | Hub-local | Side | Note |
 |---|---|---|---|---|
@@ -278,7 +279,7 @@ of 4.2 and 4.3, and the sky loop of section 7.
   prompt, sign, header and accents move and turn with it; the keepers' names keep `merchant_name_readable_*`.
 - **Outline track** (replaces the sky loop, its ribbon mesh and its posts; **proposed** values): a thin neon strip on the
   paved floor along its outline, inset 5 studs from `FLOOR_REACH` and round the Great Sakura's tree pit (`SAKURA_PIT`):
-  corners (-89, -114), (126.6, -114), (126.6, 127), (97, 127), (97, 105), (63, 105), (63, 127), (-89, 127), closed
+  corners (replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 10: the round outline) (-89, -114), (126.6, -114), (126.6, 127), (97, 127), (97, 105), (63, 105), (63, 127), (-89, 127), closed
   (lap about 957 studs). Width 1.2, 0.1 thick, top 0.12 over the floor top, colour #39C8FF in World 1 and the World 2
   plaza cyan (design doc 4.47); no collision, touch, query or shadow. Built by `SpawnArea` as Model `OutlineTrack` from
   one corner list (`SpawnArea.OutlineTrack()`), which the client also follows.
@@ -309,6 +310,100 @@ of 4.2 and 4.3, and the sky loop of section 7.
   tweak brings it in without losing the World Portal from the frame, and the Boss Gate stays (`docs/OWNER_QUESTIONS.md`
   "2026-11-30 hub layout H1").
 
+### 4.5 Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub")
+Both worlds' hubs, rebuilt from the owner's reference (look and layout only). Every value in this section is **proposed**
+and is a starting point for the Blender layout draft, which the owner approves before any piece is modelled; the
+arrangement is fixed by the design doc. Directions use the frame of 4.4: facing (-0.7328, 0.6805), right (-0.6805,
+-0.7328), world (x, z), spawn (0, 0). Positions below are given as an angle from straight ahead (+ to the right) and a
+distance from the spawn.
+
+**Ground.** Floor top y 1, spawn terrace unchanged (top y 3.4). Layout draft picks (owner 2026-11-30, design doc 4.43 item 9): the plateau fills the unused space inside Track 1's loop to the left and behind (about 1.4 times the first draft's area); the gate stands just ahead of the pad, 46 wide; the outside slope is 30 degrees; the World Portal terrace top is at most 6; the ridge has a saddle behind the Boss Gate. The redrafted positions (`assets/hub_draft/report.md`) replace the table below once the owner approves the renders. Today's floor allows about 128 studs ahead and 138 to
+the right before the west edge (x -94, 2 studs from Track 1's first straight, which runs back along the hub's right
+side from the Race Start pad), and about 175 behind and 180 to the left. The plateau is a rounded outline inside those
+limits: bounded by x >= -92 on the right and ahead-right, about 165 behind (room for the altar court), about 150 to
+the left. The L5 prow deck, the L5 slots, the Great Sakura and its tree pit, and the `FloorRects` growth parts are
+retired; the floor is rebuilt as one paved plateau (ring paving) plus collision stand-ins.
+
+| Piece | Angle | Distance | Size | Note |
+|---|---|---|---|---|
+| Race Start pagoda gate | 0 | 115 | about 58 wide, 2 tiers | pad (-84, 78) and its link to Track 1 unchanged; gyro motion kept in the opening |
+| Red carpet | 0 | 27 to 107 | 14 wide | blossom motifs; lanterns every 16 studs both sides |
+| Sakura islands | +-18 | 55 | radius 12 | one tree each, low rail |
+| Sensei | as today | | | (-80.0, 57.9), right of the gate |
+| Best Roll pedestal | about -8 | 99 | as today | left of the gate, mirroring the Sensei |
+| Boss Gate terrace | -40 | 95 | about 40 x 30, top +8 | stairs toward the spawn; gate faces the spawn |
+| World Portal terrace | +40 | 75 | about 34 x 26, top +8 | kept inside x >= -92; the portal's shards stay over the terrace |
+| Leaderboards | -62 | 85 | 3 boards, each about 14 wide x 20 tall | one plinth, crowns gold/silver/bronze |
+| Gamepass pedestals | +62 | 75 | 3 octagons, 7 across, 4 apart | aura rings purple, orange, blue; no figures, no lotus bud; each faces the spawn (owner 2026-11-30, "Face the spawn"); pedestal 1 is the hidden Saitamo place, plain like 2 and 3 |
+| Index / Market / Shop | -85 / -105 / -125 | 90 / 95 / 95 | stalls about 22 wide | fronts face the spawn |
+| Quests / Team / Items | +85 / +105 / +125 | 80 / 85 / 90 | stalls about 22 wide | fronts face the spawn |
+| Summon altar court | 180 | 120 (centre) | about 90 across, sunken 4 | wide stairs (about 36) from the plateau |
+
+**Summon altar court.** Built on each world's existing altar mesh (World 1 AltarGreatLotus about 66 wide; World 2
+AltarTwinRoof about 67 wide), which stays at the court's centre and is not remodelled. Added around it: a sunken
+paved disc about 90 across, a stepped gold and stone base ring, two gold rings orbiting the top (moving parts, about one
+turn per 12 s and 18 s, opposite ways), magenta rune circles on the floor that pulse, two kitsune statues on short
+plinths, red sakura banners, lanterns, two sakura trees and a stream of petals rising round the Mythic model
+(particles). The prompt, the turning Mythic model and the locked look below rebirth 2 stay (SIDEKICK_SPEC). Moving
+parts and particles are client-side and off under REDUCED EFFECTS and Reduced Motion (design doc 4.20).
+
+**Leaderboards.** `LeaderboardService` and `LeaderboardConfig` are kept; only the board models change. Each board is
+its own mesh with a cream panel part carrying a SurfaceGui: title, rows 1-10, #1 to #3 larger with crown colours.
+`LeaderboardService.render` targets the new models by name (`SpawnArea/Leaderboards/Board_<Id>`). Money Earned and
+Most Rolls writes resume; Rarest Character continues. Fresh-save and harness sessions skip writes (design doc 4.24).
+
+**Boss Gate.** Built in both worlds (`BossGateConfig.LIVE_IN` both true). Anybody can walk to it. Owner 2026-11-30,
+"Opens Bosses popup": for a player at rebirth 2 or more its prompt opens the Bosses popup as before (4.2, design doc
+4.37), where the event rules (teleport window, equipped Sidekick) apply unchanged; below rebirth 2 the gate shows a
+locked message instead (wording **proposed**: "Rebirth 2 needed"). The rebirth-2 lock is at the gate only: the Bosses
+button and the 30-minute invite keep their own rules. Its closed and open looks stay (4.2). Gojio (BOSS_GUIDE_SPEC) stays
+World 2 only, so `BossGuideConfig.LIVE_IN` no longer matches the gate's.
+
+**Stalls.** Items: potion stall front (bottles, red and yellow awning); prompt "Items" opens the Market on its Potions
+tab. Quests: gold-framed noticeboard under a small roof; prompt "Quests" opens the Quests panel. Team: a purple merchant
+stall with three generic busts (no character likeness) on the Team altar's slab; prompt "Team" (design doc 4.45).
+Headers follow design doc 4.24 "Service headers"; the Items header and the Quests header are new (owner 2026-11-30, "Yes, both").
+
+**Cyber accents** (owner 2026-11-30, "Keep, toned to fit"; replaces 4.1's torii trim, wall screens and drone spots). Thin
+neon trim on the stall roofs and the pagoda gate and the drones stay, restyled to the Sakura Dojo look (warm gold and
+sakura pink, thinner lines); the stall wall screens are dropped. World 2 keeps its cyan accents.
+
+**Mountain ring and outside terrain.** Inside: stylised stepped cliff meshes (about 8 segments), sakura woods, lanterns,
+two waterfalls into pools on the left and behind. Ridge 30 to 70 studs above the floor, highest behind the Boss Gate
+terrace. Gaps at Race Start and the terraces. Outside: smooth Terrain (grass, ground, rock, a little moss) generated by
+`TerrainShape`, sloping from the ridge down to the surrounding ground and blending into the track biome's terrain and
+dressing. Proposed rule: from any road, no visible terrain face is steeper than 35 degrees over a rise of more than 20 studs,
+apart from rock outcrops under 12 studs tall; no part wall faces a road. Along the right side (Track 1 within a few
+studs) and on the right-behind side by the floor's south edge (z -119, Track 1 about 2 studs off, toward the altar
+court and Items) the ring is a low mossy stone bank no taller than 6 studs above the floor, with the red railing on it.
+Nothing of the hub or its terrain comes within 2 studs of any road (**proposed**, the floor's present gap).
+
+**Runner lane.** The neon lane of 4.4 runs on the plateau inside the railing, inset 5, round the whole outline,
+crossing the carpet's head and passing above the altar stairs; 3 runners as today; World 2 cyan.
+
+**Budgets (proposed).** Gates 26,000 triangles; altar additions 12,000 per world; boards and pedestals 6,000; stalls
+14,000; ground 8,000; dressing kit 9,000 (placed as copies); cliffs and waterfalls 18,000. Lantern and crystal glow is
+emissive, not lights: the hub adds no more than 8 lights and stays inside the 24-within-256 budget (RENDERING_SPEC).
+
+**World 2.** Same layout, pieces and ring with the Rift Shrine palette (dusk, cyan accents), its own expanded TwinRoof
+court, the floating islands and the rift outside the ring (`PlazaLook`).
+
+**This replaces** (owner 2026-11-30): section 4 "Plaza size" (square floor, growth parts, tree pit, "nothing approved moves"), "Start gate" (the torii), "Unchanged" (torii and its 4 lanterns, Great
+Sakura, `Floor`) and "Look"'s one cherry tree; 4.1 torii neon, wall screens and drone spots; 4.2 the boss gate's spot,
+"World 1 keeps it off" and "below the rebirth level that hides the Bosses button it stays closed"; 4.2 the Index and
+Team altar spots; 4.2 the World gate position; section 4 "Spawn showpiece"'s Saitamo pedestal spot and ring of 84 spots
+(Team altar, Best Roll, Sidekick altar); 4.3 the deck and the pedestal slots, the World Portal row, the Boss Gate at S4
+and "Kept word for word"'s torii, Great Sakura, `Floor` and ring of 84; 4.4 the positions table and the outline corners round
+`SAKURA_PIT`; section 7 "Start gate", "Path", "Best Roll", "Spawn"'s L5 deck, "Exclusive pedestal"'s slot, "Wayfinding"'s torii
+banner and "Trees". Everything else
+stays.
+
+**Tests.** Written red first: `hub_leaderboards`, `hub_pedestals` (3, no prompt, no figure), `hub_altar_court`,
+`hub_boss_gate_eligibility` (rebirth 1 gets the locked message, rebirth 2 opens the Bosses popup), `hub_items_prompt`,
+`hub_rim_natural` (terrain samples along every road that sees the hub), `hub_road_clearance`; `plaza_build`,
+`plaza_pieces`, `spawn_area`, `world_layout`, the environment zone checks and `ui_plaza_on_foot` updated to the new
+positions.
+
 ## 5. Player plots: removed (owner 2026-11-11, design doc 4.43)
 
 - Removed: the 7 plots, the Dojo squad (Showcase), the workshop stat boost and levels, the WORKSHOP panel and the remotes `WorkshopOpen`, `WorkshopUpgrade`, `SetWorkshopStat` and `SetShowcase`.
@@ -325,19 +420,19 @@ Draft: `tools/blender/plaza/build_plaza.py` (1 Blender unit = 1 stud, positions 
 before any Studio work. All values below are **proposed**. Mesh and tri counts: printed by the build. Ledger: `tools/blender/plaza/plaza_assets.json`.
 - **Sight line**: the spawn faces the gate across the plaza. The main path runs straight
   from the spawn to the StartPad. The SpawnLocation stays at the plaza centre and the StartPad stays where it is.
-- **Start gate**: torii about 2x taller and turned to face the spawn along the path. Footprint stays clear of the road.
-- **Path** (owner 2026-11-04): 12 wide and plain, with 2 stone lanterns on each side at its gate end. No small torii, lantern strings or banners.
+- **Start gate**: torii about 2x taller and turned to face the spawn along the path (replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub": the pagoda gate). Footprint stays clear of the road.
+- **Path** (owner 2026-11-04; replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub": the red carpet with lanterns): 12 wide and plain, with 2 stone lanterns on each side at its gate end. No small torii, lantern strings or banners.
 - **Service positions**: section 4 Two wings (owner 2026-11-10; replaces the x = -72 service row).
 - **Market** (owner 2026-11-04): one in-house stall built from the plaza kit in `build_plaza.py`, with auras and trails on display; it opens the same Market panel. No fork art (`SpawnMarketplace`, `MarketplaceBuilder` retired), no vendor stalls, no courtyard.
 - **Rebirth** (owner 2026-11-04): the shrine is removed; Rebirth opens from its HUD tile.
-- **Best Roll**: pedestal of radius 9 on the showpiece ring at (83.9, 3.1) (section 4, design doc 4.43; was the summon wing, before that (-8.5, -75)).
-- **Spawn**: the 3-step terrace (section 4 Spawn showpiece): the `Showpiece` mesh over `SpawnArea`'s Terrace steps, with the spawn disc, its neon rim and the petal moat on top. The stone mosaic is retired (design doc 4.43). The terrace gains the L5 deck toward Race Start (owner 2026-11-29, 4.3).
+- **Best Roll**: pedestal of radius 9 on the showpiece ring at (83.9, 3.1) (spot replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub": beside the Race Start gate opposite the Sensei) (section 4, design doc 4.43; was the summon wing, before that (-8.5, -75)).
+- **Spawn**: the 3-step terrace (section 4 Spawn showpiece): the `Showpiece` mesh over `SpawnArea`'s Terrace steps, with the spawn disc, its neon rim and the petal moat on top. The stone mosaic is retired (design doc 4.43). The terrace gains the L5 deck toward Race Start (owner 2026-11-29, 4.3; the deck replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 4: removed, the red carpet starts at the terrace).
 - **Sky loop legs**: the leg in front of the MARKET sign moves to about 200 degrees (owner 2026-11-04). (Removed 2026-11-30 with the sky loop, 4.4.)
-- **Exclusive pedestal** (owner 2026-11-10; replaces the 2 Legends, design doc 4.24 and 4.35; its place is L5 slot 1 since owner 2026-11-29, 4.3): one pedestal about 9 studs tall on the terrace's middle step at (11.6, 12.5), facing the spawn (design doc 4.43; was the summon wing's gate end), glow ring in the Mythic colour. Client-only (`Client/PlazaSkyLoop`, `PlazaAssets.Exclusive`): Saitamo's model, a `Shared/PlazaHeader` header SAITAMO over a MYTHIC label, and a prompt that opens the 999 Robux pass and names 350 studs/s; the prompt is off once owned. No Legends remain. **Hidden for now** (owner 2026-11-29): `PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false` keeps the stand and statue out of the spawn; the pass and code stay.
+- **Exclusive pedestal** (owner 2026-11-10; replaces the 2 Legends, design doc 4.24 and 4.35; its place is L5 slot 1 since owner 2026-11-29, 4.3; replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 3: pedestal 1 of three, facing the spawn, still hidden): one pedestal about 9 studs tall on the terrace's middle step at (11.6, 12.5), facing the spawn (design doc 4.43; was the summon wing's gate end), glow ring in the Mythic colour. Client-only (`Client/PlazaSkyLoop`, `PlazaAssets.Exclusive`): Saitamo's model, a `Shared/PlazaHeader` header SAITAMO over a MYTHIC label, and a prompt that opens the 999 Robux pass and names 350 studs/s; the prompt is off once owned. No Legends remain. **Hidden for now** (owner 2026-11-29): `PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false` keeps the stand and statue out of the spawn; the pass and code stay.
 - **Sky loop**: a raised ribbon above the plaza at radius about 62, height about 30, carrying the client-only runners. (Removed 2026-11-30, owner: replaced by the outline track, 4.4.)
-- **Wayfinding**: RACE START banner on the torii under its tie beam; large flat MARKET sign on the Market, facing +x (owner 2026-11-04; no arch). Client/PlazaWayfinding draws the floating labels (Race Start from `PlazaAssets.Landmarks`)
+- **Wayfinding**: RACE START banner on the torii under its tie beam (on the pagoda gate from 2026-11-30, 4.5); large flat MARKET sign on the Market, facing +x (owner 2026-11-04; no arch). Client/PlazaWayfinding draws the floating labels (Race Start from `PlazaAssets.Landmarks`)
   as client-only attachments, so streaming never hides them.
-- **Service headers** (owner 2026-11-04; the POTIONS header removed 2026-11-30 with its stall, 4.4): `Shared/PlazaHeader` builds every floating header, plain GUI Instances with no image asset. Emblems and colours (proposed): RACE START green star, MARKET purple gem, SHOP blue gem, POTIONS magenta gem, INDEX gold star, SENSEI orange star. Client/PlazaWayfinding draws Race Start, Market, Shop, Potions and Index; Market, Shop, Potions and Index share one size, show out to about 150 studs and hide within about 10. SpawnArea builds Sensei on the server.
+- **Service headers** (owner 2026-11-04; the POTIONS header removed 2026-11-30 with its stall, 4.4; ITEMS and QUESTS headers added 2026-11-30, 4.5): `Shared/PlazaHeader` builds every floating header, plain GUI Instances with no image asset. Emblems and colours (proposed): RACE START green star, MARKET purple gem, SHOP blue gem, POTIONS magenta gem, INDEX gold star, SENSEI orange star. Client/PlazaWayfinding draws Race Start, Market, Shop, Potions and Index; Market, Shop, Potions and Index share one size, show out to about 150 studs and hide within about 10. SpawnArea builds Sensei on the server.
 - **Reveal** (Client/ArrivalFlow): first join, after the loading screen, a skippable camera sweep of about 5 s that ends, skipped or not, behind the player looking at the gate; Reduced Motion: a still of the plaza, then a cut.
 - **Starter pick**: popup with a lighter dim, opens after the reveal, with a watchdog so it always opens. A pick plays a petal burst and the character's hero pose beside the spawn for about 4 s; the first auto-roll waits about 5 s so its result card does not cover it.
 - **Trail**: 12 flat neon discs along the path pulsing in a wave toward the gate, with petals drifting the same way, until the first run. Reduced Motion: steady discs, no petals.
@@ -347,7 +442,7 @@ before any Studio work. All values below are **proposed**. Mesh and tri counts: 
 - **Harness saves** (design doc 4.24, 2026-11-24): `ServerTest/HarnessSave.Isolate()` runs before any harness changes a player (server tests, `UiTestSetup` fixtures, `UiTestSetupRequest`, and on `UiTestRun` / `UiTestClick` / `UiTestScenario` set from the Server datamodel). It calls `PlayerData.IsolateForTests()`: saves go to `Server/ShadowStore`, an in-memory store that reads each key from the DataStore once and never writes it; `PlayerData.SetStore(nil)` returns to that copy. Gift routes go to memory, leaderboards skip. The server then sets ReplicatedStorage `SaveIsolated` = true; the client harness waits 10 s for it and otherwise reports `save_isolated` failed and runs nothing. A trigger set only on the Client datamodel is refused. The real save keeps this session's lock until it times out (120 s), so the next Play can wait up to that long to load. Test: ServerTest `harness_save`.
 - **Load** (2026-11-10): the loading screen waits for `TerrainNearReady` (plaza and Track 1 terrain, their stand-in ground cleared), `PlazaReady` and, per on-screen character (team, Legends, starters), the `CharacterModels` attribute `Loaded_<id>` (set after each model's load, failed or not). It then preloads what is on screen in 4 streams: images only from HUD ScreenGuis visible at join; hidden panels load behind the game. After the screen closes and `CharacterModels` Ready is set, the other characters preload `LATER_CHUNK` (4) at a time with `LATER_PAUSE` (0.5 s) between calls (placeholders). The starter pick and the pick reveal wait on their own ids' `Loaded_<id>`.
 - **Sensei**: beside the gate (section 4; `CheckpointConfig.NPC_POS`).
-- **Trees** (owner 2026-11-04): one Great Sakura, at (80, 118), just past the floor's edge, clear of the road, with a solid invisible trunk. No smaller trees, planters or benches.
+- **Trees** (owner 2026-11-04; replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 7: many sakura, the Great Sakura retired): one Great Sakura, at (80, 118), just past the floor's edge, clear of the road, with a solid invisible trunk. No smaller trees, planters or benches.
 - **Atmosphere**: zone 0 has a petal emitter (Rate 10, Reduced Effects rules as other zones) and `AmbForest` + `SfxWindChime` at volume 0.2.
 - **Index icon**: a fan of three cards, in-house (`tools/blender/plaza/index_icon.py`), replaces the car (section 1).
 

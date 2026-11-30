@@ -9,7 +9,7 @@ Cited by: `src/client/UiTest/UiSpec.luau:809` (whole spec), `:834` (section 1), 
 
 `docs/MONETIZATION_SPEC.md` is the parent spec: pass effects, ownership (`Server/PassService`), odds disclosure and
 restricted players live there and win over this file. MONETIZATION_SPEC says it "Replaces `GAMEPASS_SHOP_SPEC` and
-`SHOP_PURCHASES_SPEC`, which code cited but which were never in this repo"; DD 7 "Missing specs" (lines 1072-1077,
+`SHOP_PURCHASES_SPEC`, which code cited but which were never in this repo"; DD 7 "Missing specs" (lines 1085-1090,
 owner 2026-11-30) now asks for this file written from the code, citations kept. Products, receipts and codes:
 `docs/SHOP_PURCHASES_SPEC.md`. Gifts: `docs/GIFT_SPEC.md`.
 
@@ -18,7 +18,7 @@ Roblox owns prices and ownership, the server grants (`:1-3`).
 
 ## 1. Layout
 
-DD 4.46 (lines 813-814): "Shop: the one long list laid out in three columns: Gamepasses; Potions and the bundle;
+DD 4.46 (lines 826-827): "Shop: the one long list laid out in three columns: Gamepasses; Potions and the bundle;
 Server Luck and Codes. Paid offers are burgundy cards with pink rims. Potions keep the game's own art".
 
 - ScreenGui `ShopUi` (`ResetOnSpawn = false`, `DisplayOrder = 7`), full-screen `Backdrop` (transparent, not a
@@ -67,7 +67,7 @@ Prices are placeholders except Saitamo's."
   (`MonetizationConfig.luau:8-20`).
 - A gamepass card: icon, name, description, the Buy button and a greyed Gift pill (passes cannot be gifted)
   (`src/client/ShopUi.client.luau:354-367`, `:592-594`, `:637-651`).
-- "Details" (a word, never a bare icon; DD 6 lines 1036-1038) on the `PaidLuck` cards and VIP (VIP carries +10% Luck):
+- "Details" (a word, never a bare icon; DD 6 lines 1049-1051) on the `PaidLuck` cards and VIP (VIP carries +10% Luck):
   `luck_1`, `luck_2`, `vip`, `potion_luck_pack`, `potion_bundle` (`:330-344`, `:364-366`, `:393-395`, `:442`). It opens
   the roll odds list (`RollOptions.OpenDetails`).
 
@@ -86,7 +86,7 @@ mark, the price and a pill:
   game remote is called (`:315-326`). Ownership is then set by `Server/PassService` (MONETIZATION_SPEC "Ownership").
 - A purchase cue (`ShopBought`) plays when Roblox reports the pass bought, or when a product's `Boost_` attribute rises
   within `GRANT_WAIT` 120 s (**proposed**) of the prompt (`:208-240`).
-- Restricted players (DD 6 lines 1048-1049; MONETIZATION_SPEC "Restricted players"): they cannot buy Lucky, ULTRA Lucky,
+- Restricted players (DD 6 lines 1061-1062; MONETIZATION_SPEC "Restricted players"): they cannot buy Lucky, ULTRA Lucky,
   the luck pack or the bundle. The paid-luck Gift button follows the same rule (ECON-06, owner 2026-11-30): greyed,
   "Not available", never prompts, redrawn when the attribute changes (`src/client/ShopUi.client.luau:547-591`); the
   server refuses the gift too (`docs/GIFT_SPEC.md` section 2).

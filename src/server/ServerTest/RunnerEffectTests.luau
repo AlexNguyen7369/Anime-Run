@@ -1,7 +1,7 @@
 --!nonstrict
 -- BRIEF: Void Trail rework (src/shared/RunnerEffects.luau). docs/PANEL_ART_GIFTING_SPEC.md: "Effects attach to the
 -- chassis, have no collision, and never change mass or controls. Equip, respawn and skin replacement preserve the
--- server-owned EquippedAura/EquippedTrail attributes". docs/GAME_DESIGN_REQUIREMENTS.md (~line 737): distinct
+-- server-owned EquippedAura/EquippedTrail attributes". docs/GAME_DESIGN_REQUIREMENTS.md (4.13 "Auras and trails"): distinct
 -- cosmetic in-world profiles applied to the shared root part without changing physics or equip authority.
 -- Runs on a fake player's real auto-racing runner (RunnerService.Attach -> RaceService run), like auto_toggle.
 -- Anime Run (docs/WORLD_REDESIGN_SPEC.md section 2): the runner is the anchored rig and "Auras and trails attach to
