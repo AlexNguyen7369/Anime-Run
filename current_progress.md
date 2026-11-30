@@ -432,8 +432,9 @@
 429. 2026-11-30 — Alex Nguyen — Applied the owner's cap ruling to exact big Money: at the 1e30 cap a single, mass or Relic sale goes through and pays what fits (possibly $0) and auto sell sells for $0, reversing the lead's refusal; tests red first, bigmoney_service 61/0 in both worlds, 4.41 and the design doc updated.
 430. 2026-11-30 — Alex Nguyen — Exact big Money: auto sell and Relic sales report what was paid with a Sold flag for $0 sales (proposed to the owner), the LIVE-off "nearest storable amount, never $0" sale rule restored after the rules audit, bag spec updated; tests red first, bigmoney_service 71/0 both worlds, re-audit PASS.
 431. 2026-11-30 — Alex Nguyen — Recorded the owner's "count only what's paid" ruling for exact big Money and made the Backpack sale dialog and mass-sell bar show the real payout ($0 at the cap) from a server-published MoneyRoom attribute; tests red first, bigmoney_service 80/0 in both worlds.
+432. 2026-11-30 — Alex Nguyen — Integrated fa-duelboss into feature/alex/full-audit (S-10 leave combined with BOSS-01 rejoin, leave_rejoin_combined test), renumbered design doc Duels and weather to 4.49, brought in the three ruling test fixes (ECON-08 both Money modes, CORE-07 gacha thresholds, Relic Common 2), and recorded the rejoin and cap-minus-one owner questions after a no-FAIL rules audit.
 
 ## What's next
-**Studio run of the integrated full-audit branch (feature/alex/full-audit with origin/main, fa-perf, fa-rules, fa-tests, fa-bigmoney and fa-duelboss merged).**
+**Studio run of the integrated full-audit branch (feature/alex/full-audit), then the owner's answer on the boss rejoin rule.**
 
-**Why this is next:** every merged branch is green offline, but the boot steps, the portal pieces, exact Money LIVE and the duel and boss fixes have not yet run together in Studio, and fa-econ and fa-specs land on top of this branch.
+**Why this is next:** every merged branch is green offline, but exact Money LIVE, the portal pieces and the duel and boss fixes have not run together in Studio; the boss rejoin behaviour stays as built until the owner rules (OWNER_QUESTIONS 2026-11-30), and fa-econ and fa-specs land on top of this branch.
