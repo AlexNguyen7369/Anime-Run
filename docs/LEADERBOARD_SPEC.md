@@ -28,7 +28,7 @@ permanent.
 
 ## 1. Status
 
-**Returning (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 2):** the three boards come back as new Blender board models on the hub's left side: the dormant MoneyEarned and Rolls boards start again (their writes resume) and RarestCharacter continues, while the service logic, config and stores below stay unchanged. The 3-board list (Money Earned, Most Rolls, Rarest Character) is **proposed**, as in WORLD_REDESIGN_SPEC 4.5. Placement and panel layout: `docs/WORLD_REDESIGN_SPEC.md` 4.5 "Leaderboards". Until that build lands, the status below describes the code.
+**Returning (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 2):** the three boards come back as new Blender board models on the hub's left side: the dormant MoneyEarned and Rolls boards start again (their writes resume) and RarestCharacter continues, while the service logic, config and stores below stay unchanged. The 3-board list (Money Earned, Most Rolls, Rarest Character) is **proposed**, as in WORLD_REDESIGN_SPEC 4.5. Rows render in two columns, the name on the left and the value on the right; Most Rolls values end in " rolls" (owner 2026-11-30, review picks B1 and B4); stores, writes and reads are unchanged. Placement and panel layout: `docs/WORLD_REDESIGN_SPEC.md` 4.5 "Leaderboards". Until that build lands, the status below describes the code.
 
 Leaderboards are **retired**: removed from the plaza (DD 4.16, owner 2026-11-01). No board sign is built
 (`src/shared/SpawnArea.luau:1365`). Only the Best Roll pedestal (3a) stays. `LeaderboardService` starts with the
