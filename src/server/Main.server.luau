@@ -260,16 +260,22 @@ for i = JOIN_TRACKS + 1, #entries do
 	table.insert(remaining, entries[i].Number)
 	byNumber[entries[i].Number] = entries[i]
 end
+-- Each track's longest stretch between two yields of its build, prune and snap is its BuildStall (s, os.clock; budget
+-- 0.1 s, owner 2026-11-30): BiomeDressing's meter, started after the mesh preload (which waits on its own).
 while #remaining > 0 do
 	local number = TrackBuild.Order(remaining, playerTracks())[1]
 	table.remove(remaining, table.find(remaining, number))
 	local entry = byNumber[number]
+	BiomeDressing.Assets.Preload({ entry.Biome }) -- buildTrack's own call is then a no-op
+	BiomeDressing.StallReset()
 	buildTrack(entry)
 	local others = table.clone(trackModels)
 	table.insert(trackModels, entry.Model)
-	BiomeDressing.Prune(trackModels, { spawnArea }, { entry.Model })
-	BiomeDressing.Prune({ entry.Model }, nil, others)
-	BiomeDressing.SnapToTerrain(trackModels, { entry.Model })
+	-- one blocker grid (every built road, wall, pad and the spawn area) for the three calls: none of them moves one
+	local blockers = BiomeDressing.Blockers(trackModels, { spawnArea })
+	BiomeDressing.Prune(trackModels, { spawnArea }, { entry.Model }, blockers)
+	BiomeDressing.Prune({ entry.Model }, nil, others, blockers)
+	BiomeDressing.SnapToTerrain(trackModels, { entry.Model }, blockers)
 	for _, list in { RaceService.GetRoute().Tracks, RaceService.GetRoute().Pads } do
 		for _, track in list do
 			if track.Number == number then
@@ -277,6 +283,7 @@ while #remaining > 0 do
 			end
 		end
 	end
+	entry.Model:SetAttribute("BuildStall", BiomeDressing.Stall())
 	entry.Model:SetAttribute("BuiltAt", os.clock())
 	TrackBuild.SetPending(number, nil)
 	task.wait()

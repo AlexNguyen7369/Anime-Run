@@ -157,7 +157,36 @@ end
 -- One prop as a Model whose base centre is `base` and whose -Z faces the road. `inTunnel`: it stands inside a
 -- Tunnel (spec 3.5), so SnapToTerrain leaves it where it is.
 BiomeDressing.YIELD_EVERY = 200 -- placeholder: props placed between yields of a build
+-- placeholder: seconds of Prune / SnapToTerrain work (and their blocker grid) between yields, well under the late
+-- build's 0.1 s stretch (owner 2026-11-30, design doc 4.25); they also yield every YIELD_EVERY props, whichever first
+BiomeDressing.YIELD_SLICE = 0.02
 local placedSinceYield = 0
+-- The yield meter: the longest os.clock stretch between two of this module's yields since StallReset (the late build's
+-- BuildStall, design doc 4.25). Yields outside this module are not seen, so a stretch across one only reads longer.
+local meter = { at = os.clock(), worst = 0, units = 0 }
+local function yieldNow()
+	meter.worst = math.max(meter.worst, os.clock() - meter.at)
+	meter.units = 0
+	task.wait()
+	meter.at = os.clock()
+end
+-- `units` props done: yields after YIELD_EVERY of them or YIELD_SLICE seconds since the last yield, whichever first
+local function pace(units)
+	meter.units += units
+	if meter.units >= BiomeDressing.YIELD_EVERY or os.clock() - meter.at >= BiomeDressing.YIELD_SLICE then
+		yieldNow()
+	end
+end
+-- Starts a new measured stretch (the caller just yielded); returns the worst stretch of the one that ends
+function BiomeDressing.StallReset()
+	local worst = math.max(meter.worst, os.clock() - meter.at)
+	meter.at, meter.worst, meter.units = os.clock(), 0, 0
+	return worst
+end
+-- The longest stretch since StallReset, counting the open one
+function BiomeDressing.Stall()
+	return math.max(meter.worst, os.clock() - meter.at)
+end
 -- Open Cloud's GLB import turns the geometry 180 degrees about Y (X and Z negated): a World 2 draft mesh
 -- (def.ImportTurn, Kit.fromDraft) is turned back about its own centre, so it faces as in its approved Blender draft and a
 -- split mesh's pieces join (docs/WORLD2_SPEC.md "Blender first", import turn). Its box is symmetric: size and footprint
@@ -264,7 +293,7 @@ local function place(folder, biome, def, base, name, glow, particles, inTunnel)
 	placedSinceYield += 1
 	if placedSinceYield >= BiomeDressing.YIELD_EVERY then
 		placedSinceYield = 0
-		task.wait() -- one track's burst of props does not freeze the server
+		yieldNow() -- one track's burst of props does not freeze the server (count only: WorldTests biome_runtime)
 	end
 	return #model:GetChildren()
 end
@@ -1114,17 +1143,19 @@ local function overlaps(cfA, halfA, cfB, halfB)
 	return true
 end
 
+-- Every blocker part, its owner (the track of a Road or Walls part, for skipRoads) and its source (the track model or
+-- the `extra` instance it came from, for a shared grid's filter)
 local function blockers(trackModels, extra)
-	local list, owner = {}, {}
-	local function addAll(root, model)
+	local list, owner, source = {}, {}, {}
+	local function addAll(root, model, src)
 		if root:IsA("BasePart") then
 			table.insert(list, root)
-			owner[#list] = model
+			owner[#list], source[#list] = model, src
 		end
 		for _, d in root:GetDescendants() do
 			if d:IsA("BasePart") then
 				table.insert(list, d)
-				owner[#list] = model
+				owner[#list], source[#list] = model, src
 			end
 		end
 	end
@@ -1132,19 +1163,19 @@ local function blockers(trackModels, extra)
 		for _, name in { "Road", "Walls", "Checkpoint" } do
 			local child = model:FindFirstChild(name)
 			if child then
-				addAll(child, name ~= "Checkpoint" and model or nil) -- owner: a track's own Road and Walls
+				addAll(child, name ~= "Checkpoint" and model or nil, model) -- owner: a track's own Road and Walls
 			end
 		end
 		local pad = model:FindFirstChild("WinPad", true)
 		if pad then
-			addAll(pad)
+			addAll(pad, nil, model)
 		end
 	end
 	local columns = #list -- parts after this index are `extra` (the spawn area): blockers at every height
 	for _, inst in extra or {} do
-		addAll(inst)
+		addAll(inst, nil, inst)
 	end
-	return list, columns, owner
+	return list, columns, owner, source
 end
 
 local function cells(lo, hi, fn)
@@ -1155,17 +1186,44 @@ local function cells(lo, hi, fn)
 	end
 end
 
--- Broad-phase grid of the blockers, and a test: does `prop`, grown by CLEARANCE, touch any of them?
-local function clearance(trackModels, extra)
+-- Broad-phase grid of the blockers ({ [cell] = boxes }). `paced`: yields on the meter while it builds.
+local function blockerGrid(trackModels, extra, paced)
 	local grid = {}
-	local list, columns, owner = blockers(trackModels, extra)
+	local list, columns, owner, source = blockers(trackModels, extra)
 	for k, part in list do
 		local lo, hi = bounds(part.CFrame, part.Size)
-		local box = { lo, hi, part.CFrame, part.Size / 2, k > columns, owner[k] }
+		local box = { lo, hi, part.CFrame, part.Size / 2, k > columns, owner[k], source[k] }
 		cells(lo, hi, function(key)
 			grid[key] = grid[key] or {}
 			table.insert(grid[key], box)
 		end)
+		if paced then
+			pace(0)
+		end
+	end
+	return grid
+end
+
+-- One blocker grid of `trackModels` and `extra` for several Prune / SnapToTerrain calls (a late track, design doc
+-- 4.25): each call then reads only the boxes of its own trackModels and extra, as if it had built its own grid. Valid
+-- while no Road, Walls, Checkpoint, WinPad or `extra` part moves, appears or goes.
+function BiomeDressing.Blockers(trackModels, extra)
+	return { Grid = blockerGrid(trackModels, extra, true) }
+end
+
+-- A test: does `prop`, grown by CLEARANCE, touch any blocker of trackModels and extra? `shared`: a Blockers grid
+-- holding at least those, read instead of building one; `paced`: a grid built here yields on the meter.
+local function clearance(trackModels, extra, shared, paced)
+	local grid, allowed = nil, nil
+	if shared then
+		grid, allowed = shared.Grid, {}
+		for _, list in { trackModels, extra or {} } do
+			for _, inst in list do
+				allowed[inst] = true
+			end
+		end
+	else
+		grid = blockerGrid(trackModels, extra, paced)
 	end
 	local grow = Vector3.one * BiomeDressing.CLEARANCE
 	-- skipRoads (an approved draft's placement): no track's Road and Walls block it (WORLD2_SPEC 2026-11-24)
@@ -1184,6 +1242,7 @@ local function clearance(trackModels, extra)
 						hit = hit
 							or (
 								not (skipRoads and box[6])
+								and (not allowed or allowed[box[7]] == true)
 								and lo.X < box[2].X
 								and hi.X > box[1].X
 								and (box[5] or lo.Y < box[2].Y and hi.Y > box[1].Y)
@@ -1207,14 +1266,16 @@ end
 -- The spawn area (`extra`) is an area on the ground, so a prop also may not hang over it at any height (a giant
 -- tree's canopy above the floor): its parts block as vertical columns.
 -- `targets` (default trackModels): only their props are tested, against the roads of trackModels (a late-built track,
--- design doc 4.25).
-function BiomeDressing.Prune(trackModels, extra, targets)
-	local touches = clearance(trackModels, extra)
+-- design doc 4.25). `shared`: a BiomeDressing.Blockers grid holding trackModels and extra. It yields on the meter
+-- (YIELD_EVERY props or YIELD_SLICE seconds).
+function BiomeDressing.Prune(trackModels, extra, targets, shared)
+	local touches = clearance(trackModels, extra, shared, true)
 	local removed = 0
 	for _, model in targets or trackModels do
 		local folder = model:FindFirstChild("Environment")
 		local cut = {} -- PlacedGroup of a removed piece: its sibling pieces go too
 		for _, prop in folder and folder:GetChildren() or {} do
+			pace(1)
 			if touches(prop, string.match(prop.Name, "^Placed_") ~= nil) then
 				if prop:GetAttribute("FightScene") then
 					warn("[BiomeDressing] fight scene of " .. model.Name .. " is within CLEARANCE of a road: removed")
@@ -1227,6 +1288,7 @@ function BiomeDressing.Prune(trackModels, extra, targets)
 			end
 		end
 		for _, prop in next(cut) and folder:GetChildren() or {} do
+			pace(0)
 			if cut[prop:GetAttribute("PlacedGroup")] then
 				prop:Destroy()
 				removed += 1
@@ -1484,7 +1546,9 @@ end
 -- `targets` (default trackModels): only their props move; every road, pinned hero and pad of trackModels still
 -- blocks them, the other models' props read where they already stand (a late-built track, design doc 4.25).
 -- Returns how many props moved, how many were dropped, and heroes dropped per biome ({ [biome] = count }).
-function BiomeDressing.SnapToTerrain(trackModels, targets)
+-- `shared`: a BiomeDressing.Blockers grid holding trackModels. It yields on the meter (YIELD_EVERY props or YIELD_SLICE
+-- seconds).
+function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 	local TerrainShape = require(script.Parent.TerrainShape)
 	if not TerrainShape.Ready() then
 		return 0, 0, {}
@@ -1494,7 +1558,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets)
 	for _, model in targets do
 		isTarget[model] = true
 	end
-	local touches = clearance(trackModels)
+	local touches = clearance(trackModels, nil, shared, true)
 	local moved, dropped = 0, 0
 	local heroes, heroDropped = {}, {} -- biome -> heroes left, heroes dropped
 	-- Pinned heroes first (spec 3.2): each is raised onto a pad levelled to the natural height at its centre, before
@@ -1505,6 +1569,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets)
 	for _, model in trackModels do
 		local folder = not isTarget[model] and model:FindFirstChild("Environment")
 		for _, prop in folder and folder:GetChildren() or {} do
+			pace(0)
 			if prop:IsA("Model") and not prop:GetAttribute("Tunnel") then
 				local cf, size = prop:GetBoundingBox()
 				local half = Vector2.new(size.X / 2, size.Z / 2)
@@ -1519,6 +1584,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets)
 	for _, model in targets do
 		local folder = model:FindFirstChild("Environment")
 		for _, prop in folder and folder:GetChildren() or {} do
+			pace(0)
 			if prop:IsA("Model") and prop:GetAttribute("Pinned") and not prop:GetAttribute("Tunnel") then
 				local cf, size = prop:GetBoundingBox()
 				local pivot = prop:GetPivot()
@@ -1641,6 +1707,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets)
 				if not boxes then
 					boxes = {}
 					for _, other in folder:GetChildren() do
+						pace(0)
 						if
 							other:IsA("Model")
 							and not string.match(other.Name, "^Patch_")
@@ -1652,7 +1719,12 @@ function BiomeDressing.SnapToTerrain(trackModels, targets)
 					end
 				end
 				local box = { CFrame = cf, Half = Vector2.new(size.X / 2, size.Z / 2) }
+				local scanned = 0
 				for other, b in boxes do
+					scanned += 1
+					if scanned % 256 == 0 then
+						pace(0) -- a folder holds up to ~4,000 footprints
+					end
 					if other ~= prop and other.Parent and footprintsOverlap(box, b) then
 						return true
 					end
@@ -1660,6 +1732,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets)
 				return false
 			end
 			for _, prop in folder and folder:GetChildren() or {} do
+				pace(padPass and 0 or 1) -- a prop counts once over the two passes
 				-- pinned heroes are already on their pads (above); tunnel props stay on the tunnel floor (spec 3.5)
 				if
 					prop:IsA("Model")
@@ -1688,6 +1761,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets)
 						and TerrainShape.CorridorLow(cf, grown)
 					then
 						for step = SNAP_SLIDE_STEP, SNAP_SLIDE_MAX, SNAP_SLIDE_STEP do
+							pace(0) -- each try tests the prop against every footprint of its folder
 							local shift = -g.Unit * step
 							if
 								not TerrainShape.CorridorLow(cf + shift, grown)
@@ -1724,6 +1798,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets)
 						if g.Magnitude > 1e-3 and g.Magnitude < math.huge then
 							local dir = g.Unit
 							for step = SNAP_SLIDE_STEP, SNAP_SLIDE_MAX, SNAP_SLIDE_STEP do
+								pace(0) -- each try tests the prop against every footprint of its folder
 								local shift = dir * step
 								local p = cf.Position + shift
 								local sdy, scentre = fit(prop, cf, size, shift)
