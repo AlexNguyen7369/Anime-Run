@@ -517,6 +517,10 @@ UiSpec.Rebirth = {
 		"Stats not ready",
 		"Travelling", -- W2-02: a travelling player (Server/WorldTravel's freeze); shown as is
 	},
+	-- What the rebirth_travelling_reply_readable click's Prepare.Before saw of ButtonLabel: every Text it took from before the
+	-- click (the reply reverts to ButtonText 2.5 s after the answer, often before an After runs past Waits.ClickSettle).
+	-- Texts = { string }; Missing = true when the label was not found.
+	ReplyWatch = {},
 	-- TextColor3 / BackgroundColor3 families (0..1 channels): gold = the 4.42 heading colour (AnimeSkin Section role,
 	-- UI audit G11, c56aaf3; were red, yellow, purple); green = the 4.42 met bar fill; ink and vermilion = the 4.46
 	-- headings and met bar fill.
@@ -2954,11 +2958,34 @@ table.insert(UiSpec.ServerSetup, {
 	When = "after 'rebirth_eligible', 'spy' and 'progression_spy', before the rebirth_travelling_reply_readable click; "
 		.. "restore after",
 })
+-- The reply shows for 2.5 s only (RacerUiController), so this notes every ButtonLabel Text from before the click on.
+local function watchRebirthReply()
+	local watch = UiSpec.Rebirth.ReplyWatch
+	table.clear(watch)
+	watch.Texts = {}
+	local node = game:GetService("Players").LocalPlayer:FindFirstChild("PlayerGui")
+	for piece in string.gmatch(UiSpec.Rebirth.Button, "[^/]+") do
+		node = node and node:FindFirstChild(piece)
+	end
+	local label = node and node:FindFirstChild(UiSpec.Rebirth.ButtonLabel, true)
+	if not (label and label:IsA("TextLabel")) then
+		watch.Missing = true
+		return nil
+	end
+	local connection = label:GetPropertyChangedSignal("Text"):Connect(function()
+		table.insert(watch.Texts, label.Text)
+	end)
+	return function()
+		connection:Disconnect()
+	end
+end
+local rebirthTravellingPrepare = rebirthPrepare(true)
+rebirthTravellingPrepare.Before = watchRebirthReply
 table.insert(UiSpec.Clicks, {
 	Id = "rebirth_travelling_reply_readable",
 	Gui = "RacerRebirth",
 	Path = "Panel/Face/RebirthButton/Face",
-	Prepare = rebirthPrepare(true),
+	Prepare = rebirthTravellingPrepare,
 	NeedSetup = { "rebirth_eligible", "spy", "progression_spy", "rebirth_reply_travelling" },
 	Expect = {
 		Remote = { Name = "Rebirth", Arg = "none" },

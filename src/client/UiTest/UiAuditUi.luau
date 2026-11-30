@@ -270,6 +270,13 @@ function Audit.Build(h)
 	-- character Details): the roll odds Details (Client/RollOptions, also opened by the luck Shop cards) writes every row's
 	-- Percent as Shared/OddsFormat.Significant(row.Percent) for GachaConfig.OddsPercents at the shown luck (the server's
 	-- GetRollLuck answer; the Turbo tab multiplies it by the turbo multi), so one outcome reads the same text everywhere.
+	-- The rows are judged against exactly what the panel painted, read through the read-only getter
+	-- RollOptions.Shown() -> (luck: number, turbo: number, turboTab: boolean): luck is the cached GetRollLuck answer the
+	-- list was painted with (1 before any answer), turbo the cached turbo multi, turboTab true while the Turbo tab is
+	-- shown; the painted luck is luck * (turboTab and turbo or 1). RollOptions sets those values and repaints with no
+	-- yield between, so a read here (which does not yield) sees the state the rows were painted from. A second check
+	-- (design doc 6: "Paid luck boosts must show updated odds while active") requires that shown luck to be the server's
+	-- live GetRollLuck answer within one REFRESH_SECONDS (2 s) repaint plus 1 s.
 	function scenarios.ui_roll_odds_one_format(res)
 		h.waitGuis()
 		local RollOptions = require(script.Parent.Parent:WaitForChild("RollOptions"))
@@ -284,48 +291,80 @@ function Audit.Build(h)
 		if not list or type(significant) ~= "function" then
 			return
 		end
+		local shownFn = RollOptions.Shown
+		local hasShown = type(shownFn) == "function"
+		h.check(res, "roll_odds_shown_getter_exists", type(shownFn), "function", hasShown)
+		local function readShown()
+			if not hasShown then
+				return nil
+			end
+			local ok, luck, turbo, turboTab = pcall(shownFn)
+			if ok and type(luck) == "number" and type(turbo) == "number" and type(turboTab) == "boolean" then
+				return luck, turbo, turboTab
+			end
+			return nil
+		end
 		RollOptions.OpenDetails()
 		waitUntil(function()
 			return details.Visible and list:FindFirstChildWhichIsA("Frame") ~= nil
 		end, 5)
-		task.wait(0.3) -- GetRollLuck answers nil inside its cooldown; RollOptions asked just now
-		local okLuck, luck, turbo = pcall(function()
-			return ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("GetRollLuck"):InvokeServer()
-		end)
-		luck = okLuck and type(luck) == "number" and luck or 1
-		turbo = okLuck and type(turbo) == "number" and turbo or 1
-		local shown = {}
-		for _, line in list:GetChildren() do
-			local percent = line:IsA("Frame") and line:FindFirstChild("Percent")
-			if percent and percent:IsA("TextLabel") then
-				shown[line.Name] = percent.Text
+		-- No yield from here to the check: the rows and the shown values are one painted state.
+		local luck, turbo, turboTab = readShown()
+		local differ = {}
+		if luck == nil then
+			differ = { "RollOptions.Shown missing or not (number, number, boolean)" }
+		else
+			local shown = {}
+			for _, line in list:GetChildren() do
+				local percent = line:IsA("Frame") and line:FindFirstChild("Percent")
+				if percent and percent:IsA("TextLabel") then
+					shown[line.Name] = percent.Text
+				end
 			end
-		end
-		-- the Normal or the Turbo tab may be the one shown: every row must match one of the two lists
-		local best = nil
-		for _, at in { luck, luck * turbo } do
-			local differ, rows = {}, 0
-			for _, row in GachaConfig.OddsPercents(at) do
+			local rows = 0
+			for _, row in GachaConfig.OddsPercents(luck * (turboTab and turbo or 1)) do
 				rows += 1
 				local want = significant(row.Percent)
 				if shown[row.Spec.Id] ~= want then
 					table.insert(differ, ("%s %s want %s"):format(row.Spec.Id, tostring(shown[row.Spec.Id]), want))
 				end
 			end
-			if not best or #differ < #best then
-				best = differ
-			end
 			if rows == 0 then
-				best = { "no OddsPercents rows" }
+				differ = { "no OddsPercents rows" }
 			end
 		end
 		h.check(
 			res,
 			"roll_odds_rows_through_significant",
-			#best == 0 and "same" or table.concat(best, "; ", 1, math.min(#best, 5)),
+			#differ == 0 and "same" or table.concat(differ, "; ", 1, math.min(#differ, 5)),
 			"same",
-			#best == 0
+			#differ == 0
 		)
+		-- GetRollLuck answers nil inside its REMOTE_COOLDOWN (0.15 s) after RollOptions' own read: retry until a number.
+		local luckRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("GetRollLuck")
+		local serverLuck = nil
+		local askUntil = os.clock() + 2
+		repeat
+			local ok, answer = pcall(function()
+				return luckRemote:InvokeServer()
+			end)
+			if ok and type(answer) == "number" then
+				serverLuck = answer
+			else
+				task.wait(0.2)
+			end
+		until serverLuck ~= nil or os.clock() > askUntil
+		-- The panel rereads every REFRESH_SECONDS (2 s) while open: poll for one repaint plus 1 s, no tolerance on the value.
+		local live = serverLuck ~= nil
+			and hasShown
+			and waitUntil(function()
+				return readShown() == serverLuck
+			end, 3)
+		local liveGot = if serverLuck == nil
+			then "no GetRollLuck answer in 2 s"
+			elseif not hasShown then "RollOptions.Shown missing"
+			else ("shown %s server %s"):format(tostring((readShown())), tostring(serverLuck))
+		h.check(res, "roll_odds_luck_is_live", live == true and "same" or liveGot, "same", live == true)
 		RollOptions.Shut(details)
 		waitUntil(function()
 			return not details.Visible
@@ -494,11 +533,19 @@ function Audit.Build(h)
 		end
 		local before = cancels()
 		switch.Close("DuelPick")
+		-- "At once": PanelSwitch.IsOpen turns false in the same call (the U05 hook in DuelUi fires Cancel on that change),
+		-- while the picker is a handscroll panel that stays Visible through its DojoHandscroll.CLOSE (0.25 s) roll-up.
+		local closedAtOnce = not switch.IsOpen("DuelPick")
+		h.check(res, "pick_closed_at_once", closedAtOnce, true, closedAtOnce)
+		local hidden = waitUntil(function()
+			return not h.visible(pick)
+		end, 1)
+		h.check(res, "pick_panel_closed", hidden and "hidden" or "visible", "hidden", hidden == true)
+		-- Counted only after the roll-up has ended, so a second, duplicate cancel (say at the hide) has time to land.
 		waitUntil(function()
 			return cancels() > before
 		end, 0.5)
-		task.wait(0.1) -- a second, duplicate cancel would land here
-		h.check(res, "pick_panel_closed", h.visible(pick), false, not h.visible(pick))
+		task.wait(0.1)
 		local sent = cancels() - before
 		h.check(res, "duel_pick_close_cancels", sent, 1, sent == 1)
 		restorePanels()
