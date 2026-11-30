@@ -425,8 +425,9 @@
 422. 2026-11-30 — Alex Nguyen — Built hub layout H1 in both worlds (owner 2026-11-30): World Portal moved to the right of the spawn facing, Shop and Index grouped beside the Market, the potion merchant removed, and a blue outline track with 3 runners round the square floor replacing the sky loop and its posts, rules first, red tests first, offline green, rules audit PASS.
 423. 2026-11-30 — Alex Nguyen — Brought the plaza generator sources to hub layout H1 so they reproduce PlazaAssets and PlazaPieceAssets byte for byte (placements and removed rows only, ids kept) and closed the hand-edit exception in WORLD_REDESIGN_SPEC 4.4, rules audit PASS.
 424. 2026-11-30 — Alex Nguyen — Fixed the hub layout H1 Studio findings: World Portal moved to (-70.51, 2.70) and its tidal3 slab ring to radius 20.3 so the shards stay over the floor, the gate label hung in front of the roof to clear RACE START in the join view, and the on-foot plaza checks made reachable, rules and red tests first, offline green, rules audit PASS.
+425. 2026-11-30 — Alex Nguyen — Made the PR #36 review notes: cleaned the World gate and World Portal notes in WORLD_REDESIGN_SPEC, marked the Potions and sky loop lines of the design doc replaced by H1, added the hub layout handoff entry, and spaced the plaza runners by the number that loaded, rules audit PASS.
 
 ## What's next
-**Studio rerun of feature/alex/hub-layout in both worlds (ui_plaza_on_foot, ui_portal_motion with world_portal_shards_inside_floor, plaza_build join_labels_clear and gate label checks, spawn_area RING, the join view screenshots), then open the PR once the owner has seen them.**
+**Owner to merge PR #36 (feature/alex/hub-layout into main) and answer the hub layout H1 readings in docs/OWNER_QUESTIONS.md "2026-11-30 hub layout H1".**
 
-**Why this is next:** the follow-up is green offline, but the moving shards, the label in the join view and the on-foot runner checks only prove out in Studio, and main takes H1 only through a reviewed PR.
+**Why this is next:** the PR has a fresh reviewer agent's APPROVE and its notes are fixed; only the owner merges to main, and the readings (floor outline, pedestal row, cluster, Gojio's tag, the moved portal) stay as built until the owner rules.
