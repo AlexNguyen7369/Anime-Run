@@ -441,6 +441,7 @@ local function newPart(folder, name, size, cf, color, material)
 	p.Material = material
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.CanTouch = false -- PERF-05 (owner 2026-11-30): only WinPads have a Touched listener under a track
 	p.Parent = folder
 	return p
 end
@@ -633,10 +634,37 @@ function Tunnel.Build(model, layout, theme, origin)
 			block("Portal" .. tag .. "Top", -l - W, r + W, h + C, top)
 		end
 	end
-	local count = 0
+	-- PERF-05 (owner 2026-11-30: at most 3,500 shadow casters within 1,024 studs): under the earth no sun reaches the
+	-- inside and the strips' lights cast no shadows (spec 3.5), so nothing inside casts one: the tunnel's own parts but
+	-- the portals (they stand in the open), and the track's road, walls and supports under the ceiling
+	local count, roofs = 0, {}
 	for _, d in folder:GetDescendants() do
 		if d:IsA("BasePart") then
 			count += 1
+			if not string.match(d.Name, "^Portal") then
+				d.CastShadow = false
+			end
+			if string.match(d.Name, "^Ceiling") then
+				local half = Vector2.new(d.Size.X, d.Size.Z).Magnitude / 2
+				table.insert(roofs, { CFrame = d.CFrame, Half = d.Size / 2, Reach2 = half * half })
+			end
+		end
+	end
+	for _, name in { "Road", "Walls", "Supports" } do
+		local parts = model:FindFirstChild(name)
+		for _, p in parts and parts:GetChildren() or {} do
+			local pos = p.Position
+			for _, roof in roofs do
+				local o = roof.CFrame.Position
+				local dx, dz = pos.X - o.X, pos.Z - o.Z
+				if dx * dx + dz * dz <= roof.Reach2 then
+					local lp = roof.CFrame:PointToObjectSpace(pos)
+					if lp.Y < 0 and math.abs(lp.X) <= roof.Half.X and math.abs(lp.Z) <= roof.Half.Z then
+						p.CastShadow = false
+						break
+					end
+				end
+			end
 		end
 	end
 	folder:SetAttribute("From", s0)

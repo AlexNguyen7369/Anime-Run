@@ -28,6 +28,7 @@ local UiTheme = require(script.Parent.UiTheme)
 local PayoutCurve = require(script.Parent.PayoutCurve)
 local WorldConfig = require(script.Parent.WorldConfig)
 local HudFormat = require(script.Parent.HudFormat)
+local WorldLabel = require(script.Parent.WorldLabel)
 
 local TrackBuilder = {}
 
@@ -323,6 +324,9 @@ local function newPart(model, name, size, cframe, color, material)
 	p.Material = material or Enum.Material.SmoothPlastic
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
+	-- PERF-05 (owner 2026-11-30): only the WinPad has a Touched listener under a track (Server/MoneyService); it turns
+	-- CanTouch back on
+	p.CanTouch = false
 	p.Parent = model
 	return p
 end
@@ -498,6 +502,9 @@ function TrackBuilder.Build(spec, origin)
 				colors.Support,
 				Enum.Material.Concrete
 			)
+		else
+			-- PERF-05 (owner 2026-11-30): a flat slab stands 1 stud out of the ground, so its shadow is not worth drawing
+			road.CastShadow = false
 		end
 	end
 
@@ -567,6 +574,7 @@ function TrackBuilder.Build(spec, origin)
 	CollectionService:AddTag(winPad, "WinPad")
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "WinText"
+	WorldLabel.Tag(billboard)
 	billboard.Adornee = winPad
 	billboard.Size = UDim2.fromOffset(120, 50)
 	billboard.StudsOffset = Vector3.new(0, 5, 0)
