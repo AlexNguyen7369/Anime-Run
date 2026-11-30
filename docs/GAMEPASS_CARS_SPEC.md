@@ -2,6 +2,7 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/client/UiTest/UiContracts.luau:651`, `src/client/UiTest/UiSpec.luau:853`.
 
@@ -18,7 +19,7 @@ Name: the file keeps its IVS name. IVS sold some cars only through gamepasses; i
   (`src/shared/CharacterCatalog.luau:157-161`: "Kept for the old character API: there are no gamepass characters, so
   always empty."). Test `no_pass_characters` pins it (`src/server/ServerTest/CatalogTests.luau:237-238`).
 - The Shop has no Featured section of character cards (`src/client/UiTest/UiSpec.luau:843-845`;
-  `src/client/UiTest/UiShopMarket.luau:493`: "retired: the Featured gamepass-car cards").
+  `src/client/UiTest/UiShopMarket.luau:509`: "retired: the Featured gamepass-car cards").
 
 ## 2. The one pass that grants a character: Saitamo
 
@@ -35,7 +36,7 @@ pass and then owned like any other character:
   keeps the runner in the save (MONETIZATION_SPEC "Saitamo").
 - It is never listed through `Pass_<characterId>`: the attribute is `Pass_exclusive_runner` (a pass id), not
   `Pass_punch_hero`.
-- The spawn pedestal is hidden for now (DD change log line 1113, owner 2026-11-29: "remove saitama gamepass pedastal,
+- The spawn pedestal is hidden for now (DD change log line 1116, owner 2026-11-29: "remove saitama gamepass pedastal,
   can keep in game files for later addition"); the pass, model and code stay.
 
 ## 3. "The Backpack Cars tab lists owned gamepass cars"
@@ -54,7 +55,7 @@ The IVS rule cited by `src/client/UiTest/UiContracts.luau:651`. Today:
 | `CharacterCatalog.Passes()` | `src/shared/CharacterCatalog.luau:157-161` | always empty |
 | Contract loop over `Catalog.Passes()` | `src/client/UiTest/UiContracts.luau:661-665` | adds nothing |
 | `UiSpec.Shop.OwnedCharacter` ("Equip" / "Equipped") | `src/client/UiTest/UiSpec.luau:853-855` | IVS Featured button text; no card uses it |
-| `ownedNow` branch of `priceProblems` | `src/client/UiTest/UiShopMarket.luau:361-372` | every caller passes `false` |
+| `ownedNow` branch of `priceProblems` | `src/client/UiTest/UiShopMarket.luau:377-388` | every caller passes `false` |
 
 ## Open
 

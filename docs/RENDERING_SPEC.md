@@ -2,6 +2,7 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/LightingConfig.luau:2` (section 1), `src/shared/TrackBuilder.luau:453` (section 2),
 `src/server/Main.server.luau:189` (section 1, start order).
@@ -115,14 +116,15 @@ DD 7 line 1080 (fixed): "`CanTouch` only on WinPads". The approved check counts 
 
 Code today:
 
-- WinPad: `CanTouch = true` (`src/shared/TrackBuilder.luau:564`); `MoneyService` pays on its `Touched`
-  (`src/server/MoneyService.luau:136-146`).
+- WinPad: `CanTouch = true` (`src/shared/TrackBuilder.luau:564`); `MoneyService` listens to its `Touched`
+  (`src/server/MoneyService.luau:355-365`), but a touch pays nothing: a track is paid once, at its finish, by
+  RaceService (`MoneyService.PadTouched`, `:342-347`; rules audit ECON-11, commit 6ae63a87).
 - Track start part: `CanTouch = false` (`src/shared/TrackBuilder.luau:619`).
 - Biome visual parts: `CanTouch = false` (`src/shared/BiomeDressing.luau:112-117`).
 - Tunnel bands and strips: `CanTouch = false` (`src/shared/Tunnel.luau:525`, `:575`).
 - Road, walls and supports keep the default `CanTouch = true` (`newPart`). See Open.
 - Outside the track models, two kinds of parts rely on `Touched`: the spawn-area pads
-  (`src/server/RunnerService.luau:610-622`) and the world gates (`src/server/WorldTravel.luau:411-420`). See Open.
+  (`src/server/RunnerService.luau:614-626`) and the world gates (`src/server/WorldTravel.luau:423-432`). See Open.
 
 ## 6. Model wrappers
 
@@ -155,17 +157,20 @@ The setting is Settings > REDUCED EFFECTS: the player attribute `ReduceEffects`,
   `Client/EdgeHaze` does not read `ReduceEffects` (`src/client/EdgeHaze.client.luau:51`). See Open.
 - Runner effects (DD 7 line 1086, fixed): "Runner effects at most 400 particles per runner". Code today:
   `RunnerEffects` has no cap and does not read `ReduceEffects` (PERF-11). See Open.
-- Elf Mage arena real lights: the owner's answer of 2026-11-30, verbatim, "if reduced effect option is toggled on,
-  then no" (`docs/audit/2026-11-29/rulings-2026-11-30.md:3`), to the question at `docs/OWNER_QUESTIONS.md:498-499`
-  ("Should REDUCED EFFECTS also switch the real lights off?"). The rulings file leaves its recording to another agent
-  (`rulings-2026-11-30.md:9-10`); it is not in the DD on this branch. See Open.
+- Elf Mage arena real lights (DD 4.37 "Her colosseum, C", line 487, owner 2026-11-30; change log 2026-11-30 entry, line 1109;
+  `docs/BOSS_EVENT_SPEC.md` "Colosseum C" REDUCED EFFECTS): "Under REDUCED EFFECTS (the `ReduceEffects` toggle) her
+  arena's glow is off, and so are its real lights (owner 2026-11-30): the 8 torches and the pool spot (her key, rim
+  and staff light are hers, not the arena's); they go off at once when the toggle goes on and come back when it goes
+  off, live, with no rejoin; with REDUCED EFFECTS off they behave as before, dimming with her strike." Code: the 9
+  Arena lights are set `Enabled = false` (never destroyed) and back on live (`src/client/BossMageArenaView.luau:17-22`,
+  `:111-122`, `:449`; commit 1761ae8b; UI test `ui_boss_mage_arena_lights_reduced`).
 
 ## 8. Other approved budgets
 
 DD 7 lines 1071-1087 (owner 2026-11-30, approved as recommended) also fix the race route lookup, late track build,
 terrain, streaming hook, race route payload, idle duel tick and theme-module budgets. They are owned by
 TRACKS_AND_BIOMES_SPEC, BIOME_ENVIRONMENT_SPEC 3 "Budget" and the code areas named in the rulings table; this spec
-does not restate them. Checks: `tools/lune/perf_budget.luau` (on branch fa-perf, not merged here), the PERF groups of `tools/lune/biome_harness.luau`, the
+does not restate them. Checks: `tools/lune/perf_budget.luau` (red budget tests, commit 468df7cc), the PERF groups of `tools/lune/biome_harness.luau`, the
 Studio perf tests.
 
 ## Open
@@ -175,8 +180,8 @@ Studio perf tests.
   Ruling "Perf: CanTouch / shadows" (PERF-05).
 - CanTouch: DD 7 line 1080 "`CanTouch` only on WinPads". Road, wall and support parts keep default `CanTouch = true`
   (`src/shared/TrackBuilder.luau:316-328`); audit 19,441 in World 1. Ruling PERF-05.
-- CanTouch scope (question): the spawn-area pads (`src/server/RunnerService.luau:610-622`) and world gates
-  (`src/server/WorldTravel.luau:411-420`) need `Touched` but are not WinPads. The approved check counts only track
+- CanTouch scope (question): the spawn-area pads (`src/server/RunnerService.luau:614-626`) and world gates
+  (`src/server/WorldTravel.luau:423-432`) need `Touched` but are not WinPads. The approved check counts only track
   models; the DD line has no scope. Owner to confirm the rule covers track parts only.
 - Lights: DD 7 line 1081 "at most 24 within 256 studs and at most 128 within 1,024 studs". Tunnel strips
   (`src/shared/Tunnel.luau:560-600`) give 73 / 482 (audit). Ruling "Perf: lights" (PERF-06).
@@ -186,6 +191,6 @@ Studio perf tests.
   returns 9 layers; `src/client/EdgeHaze.client.luau:51` ignores `ReduceEffects`. Ruling "Perf: edge haze" (PERF-07).
 - Runner particles: DD 7 line 1086 "Runner effects at most 400 particles per runner". No cap in
   `src/shared/RunnerEffects.luau`; audit worst 599. Ruling "Perf: particles, duel tick, themes" (PERF-11).
-- Elf Mage arena real lights: owner 2026-11-30 "if reduced effect option is toggled on, then no" is not yet written
-  into the DD or BOSS_EVENT_SPEC; per `docs/OWNER_QUESTIONS.md:499` the 9 real lights stay on under REDUCED EFFECTS
-  today. Handled by another agent per `rulings-2026-11-30.md:9-10`.
+- Fixed (commit 1761ae8b): Elf Mage arena real lights. The ruling is in DD 4.37 "Her colosseum, C" (line 487) and
+  BOSS_EVENT_SPEC "Colosseum C"; the 8 torches and the pool spot go `Enabled = false` under REDUCED EFFECTS and back on
+  live (`src/client/BossMageArenaView.luau:111-122`, `:449`).

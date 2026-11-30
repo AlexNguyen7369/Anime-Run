@@ -2,10 +2,11 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/BiomeDressing.luau`, `src/shared/BiomeMeshCodec.luau`, `src/client/BiomeAmbience.client.luau`,
 `src/client/BiomeMeshes.client.luau`, `src/server/ServerTest/EnvironmentTests.luau`,
-`src/server/ServerTest/Scenarios.luau` (`Scenarios.environment`, :12319).
+`src/server/ServerTest/Scenarios.luau` (`Scenarios.environment`, :12725).
 
 Related specs (this one never contradicts them; they win on their topics):
 - `docs/TRACKS_AND_BIOMES_SPEC.md` "Biomes": the biome list, the `BiomeThemes` + `BiomeDressing` pattern, the
@@ -215,7 +216,7 @@ Dressing builds everything on the server; the client switches the heavy layers (
 ## 7. Acceptance (harness scenario `environment`)
 
 `EnvironmentTests.environment` (`EnvironmentTests.luau:490`), registered as `Scenarios.environment`
-(`Scenarios.luau:12319`). It builds the chain twice, unparented, and checks for every chain track:
+(`Scenarios.luau:12725`). It builds the chain twice, unparented, and checks for every chain track:
 - an `Environment` folder and the `Biome` attribute; the theme pieces of section 2;
 - every BasePart anchored with `CanCollide`, `CanTouch` and `CanQuery` false;
 - after `Prune`, no prop within `CLEARANCE` of any road, wall, checkpoint, pad or spawn-area part;
@@ -229,8 +230,8 @@ Dressing builds everything on the server; the client switches the heavy layers (
 - Track 6 street wall: at least 60 blocks, no overlaps, 70% coverage of probes (:126-129, :1083);
 - `Lighting`, its children, fog, colour shift and exposure unchanged, night biomes included (:1184-1185).
 
-The on-demand dev scenarios `terrain_built` (:1305), `tunnel_clear` (:1487), `zone_switch` (:1582),
-`server_lighting_unchanged` (:1669) and `assets_ip` (:1790) belong to BIOME_ENVIRONMENT_SPEC section 10.
+The on-demand dev scenarios `terrain_built` (:1305), `tunnel_clear` (:1487), `zone_switch` (:1584),
+`server_lighting_unchanged` (:1671) and `assets_ip` (:1792) belong to BIOME_ENVIRONMENT_SPEC section 10.
 
 ## Open
 

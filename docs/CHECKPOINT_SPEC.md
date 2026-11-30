@@ -2,13 +2,14 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/client/UiTest/UiContracts.luau:87`, `src/server/ServerTest/UiTestSetup.server.luau:1484`.
 
 Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` (the remote), `Server/RaceService`
 (start, loss, loop, bonus), `Client/CheckpointUi` (Tracks panel), `Client/CheckpointBonusPopup`, `Shared/SpawnArea`
-(the sensei and his prompt). Tests: `Phase2Tests.luau` checkpoint block (from line 1238), UiSpec `checkpoint_*`
-(`src/client/UiTest/UiSpec.luau:3923-4016`), StaminaTests and Scenarios payout checks.
+(the sensei and his prompt). Tests: `Phase2Tests.luau` checkpoint block (from line 1271), UiSpec `checkpoint_*`
+(`src/client/UiTest/UiSpec.luau:3963-4056`), StaminaTests and Scenarios payout checks.
 
 ## 1. Rule (DD 4.15, lines 221-240; DD 3 line 37)
 
@@ -45,13 +46,13 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 - The track count is the race route's (`src/server/CheckpointService.luau:13-16`). World 2 has its own route,
   `BestTrack` and `Checkpoint` (DD 4.47 lines 844-845; `src/shared/WorldConfig.luau:19`).
 - Save: `Checkpoint` is saved and loads as a whole number of at least 1 (default 1)
-  (`src/server/PlayerData.luau:271`, `:585`). It is clamped to the open tracks when it is used, not when it is
+  (`src/server/PlayerData.luau:299`, `:605`). It is clamped to the open tracks when it is used, not when it is
   stored: `Effective(checkpoint, BestTrack, count)` (`src/shared/CheckpointConfig.luau:34-36`).
 
 ## 3. Tracks panel (UI)
 
 - Opened by the sensei's ProximityPrompt `OpenCheckpoints` ("Tracks", "Track overview", 10 studs,
-  `src/shared/SpawnArea.luau:1274-1281`, `src/shared/CheckpointConfig.luau:12`); the prompt toggles the panel
+  `src/shared/SpawnArea.luau:1412-1419`, `src/shared/CheckpointConfig.luau:12`); the prompt toggles the panel
   (`src/client/CheckpointUi.client.luau:378-383`). The sensei stands at world (-80.0, 57.9) (DD 4.43 line 616;
   `src/shared/CheckpointConfig.luau:9-11`).
 - The panel uses `PanelFrame.Attach` with theme "Checkpoints" and title "Tracks" (owner 2026-10-20,
@@ -80,28 +81,28 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 ## 4. Runs: start, loss, loop
 
 - Every NPC run starts on `RaceService.StartTrackFor(player)` = the effective checkpoint
-  (`src/server/RaceService.luau:984`, `:988-992`). A start past Track 1 jumps the runner to that track
-  (`:660-662`).
+  (`src/server/RaceService.luau:989`, `:993-997`). A start past Track 1 jumps the runner to that track
+  (`:665-667`).
 - Loss: the runner goes back to the start of the checkpoint track at once, stamina refills from slot 1, and a `Reset`
-  event names the checkpoint track and the lost track (`src/server/RaceService.luau:530-540`).
-- Win on the last track: the run loops back to the checkpoint track (`src/server/RaceService.luau:520-525`). This is the
+  event names the checkpoint track and the lost track (`src/server/RaceService.luau:534-544`).
+- Win on the last track: the run loops back to the checkpoint track (`src/server/RaceService.luau:524-529`). This is the
   DD 3 rule (CORE-10); the audit's test `loop_returns_to_checkpoint` pins it.
 
 ## 5. Checkpoint bonus
 
 - `Bonus(k) = min(BONUS_CAP, 1 + BONUS_PER_TRACK x k)`, k = run track index - checkpoint track index
-  (`src/shared/CheckpointConfig.luau:39-41`; `src/server/RaceService.luau:490`).
+  (`src/shared/CheckpointConfig.luau:39-41`; `src/server/RaceService.luau:494`).
 
 | Constant | Value | Status | Code |
 |---|---|---|---|
 | `BONUS_PER_TRACK` | 0.1 (+10% per track) | **placeholder**, DD 4.15 line 236 | `CheckpointConfig.luau:14` |
 | `BONUS_CAP` | 3 (x3) | **placeholder**, DD 4.15 line 237 | `CheckpointConfig.luau:15` |
 
-- A won track pays `floor(MoneyService.Quote(pad) x Bonus(k))` into Money at its finish (`src/server/RaceService.luau:490-491`).
+- A won track pays `floor(MoneyService.Quote(pad) x Bonus(k))` into Money at its finish (`src/server/RaceService.luau:494-495`).
   The checkpoint track itself has k = 0 and pays x1.
 - k restarts because the run restarts at the checkpoint track index on a loss or loop, and a new run starts there.
 - The exhaustion share (team exhausted) is also multiplied by `Bonus(k)` of the track being raced
-  (`src/server/RaceService.luau:664-680`). See Open.
+  (`src/server/RaceService.luau:669-685`). See Open.
 - World 2 applies the same bonus (`docs/WORLD2_SPEC.md` line 224).
 
 ## 6. Bonus popup
@@ -114,7 +115,7 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 
 ## Open
 
-- The exhaustion share is multiplied by the checkpoint bonus (`src/server/RaceService.luau:678`). DD 4.15 gives the
+- The exhaustion share is multiplied by the checkpoint bonus (`src/server/RaceService.luau:683`). DD 4.15 gives the
   bonus to "each track won after the checkpoint track"; DD 2 step 5 pays "the per-distance share of the current
   track" and says nothing about the bonus. Not a contradiction found, but no rule covers it; `docs/WORLD2_SPEC.md`
   line 224 assumes it. Owner to confirm. No ruling id.

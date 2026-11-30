@@ -2,9 +2,10 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/UpgradeConfig.luau:3`, `src/shared/UpgradeTree.luau:3`, `src/server/UpgradeService.luau:2`,
-`src/server/Main.server.luau:217`, `src/server/ServerTest/Scenarios.luau:3975`, `:5837`, `:10884`, `:10988`.
+`src/server/Main.server.luau:217`, `src/server/ServerTest/Scenarios.luau:4062`, `:6115`, `:11290`, `:11394`.
 
 This file says how the tree is built. Every number and rule (bonuses, prices, gate, turbo tiers, UI colours, refusal
 reasons) lives in `docs/UPGRADE_TREE_SPEC.md`; where a number is needed here, this file names the spec section instead
@@ -51,7 +52,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
 
 - Tiers and multis: `docs/UPGRADE_TREE_SPEC.md` section 4.
 - The turbo rhythm comes from the saved `TurboCount` (rolls since the last turbo roll), not from `Rolls`
-  (`src/server/UpgradeService.luau:154-170`). `GachaService.Roll` calls `UpgradeService.AdvanceTurbo` once per roll and
+  (`src/server/UpgradeService.luau:155-171`). `GachaService.Roll` calls `UpgradeService.AdvanceTurbo` once per roll and
   multiplies that roll's luck by its answer (`src/server/GachaService.luau:395`).
 - The player attributes `TurboCount`, `TurboEvery` and `TurboMulti` drive the TURBO bar (display only).
 
@@ -59,37 +60,39 @@ of repeating it. Carried over from IVS (car -> character rename only).
 
 | Effect | Read by | Code |
 |---|---|---|
-| Money | `GachaService.MoneyMulti` (track payouts) | `src/server/GachaService.luau:792-808`, `:897-903` |
-| Luck | `GachaService.Luck` (every roll) | `src/server/GachaService.luau:905-914` |
-| Speed | `GachaService.CruiseFor` -> `RaceConfig.SpeedMulti` | `src/server/GachaService.luau:836-852`, `src/shared/RaceConfig.luau:41-51` |
-| Stamina | `GachaService.StaminaMulti` (read at run start) | `src/server/GachaService.luau:823-830` |
-| Inventory | `GachaService.BagCap` -> `BagConfig.Cap` | `src/server/GachaService.luau:285-287`, `src/shared/BagConfig.luau:22-24` |
-| Roll Speed | `GachaService.RollInterval` (auto-roll loop) | `src/server/GachaService.luau:1061-1066` |
+| Money | `GachaService.MoneyMulti` (track payouts) | `src/server/GachaService.luau:797-813`, `:903-909` |
+| Luck | `GachaService.Luck` (every roll) | `src/server/GachaService.luau:911-920` |
+| Speed | `GachaService.CruiseFor` -> `RaceConfig.SpeedMulti` | `src/server/GachaService.luau:841-858`, `src/shared/RaceConfig.luau:41-51` |
+| Stamina | `GachaService.StaminaMulti` (read at run start) | `src/server/GachaService.luau:828-835` |
+| Inventory | `GachaService.BagCap` -> `BagConfig.Cap` | `src/server/GachaService.luau:285-287`, `src/shared/BagConfig.luau:34-36` |
+| Roll Speed | `GachaService.RollInterval` (auto-roll loop) | `src/server/GachaService.luau:1067-1072` |
 | Turbo | `UpgradeService.AdvanceTurbo` in `GachaService.Roll` | `src/server/GachaService.luau:395` |
-| Walkspeed | `RunnerService` on spawn and on change | `src/server/RunnerService.luau:139-145`, `:652` |
+| Walkspeed | `RunnerService` on spawn and on change | `src/server/RunnerService.luau:143-149`, `:656` |
 
-- `UpgradeService.OnChanged(fn)` runs listeners after tiles or `BestTrack` change (`src/server/UpgradeService.luau:72-75`):
-  GachaService refreshes cruise and the bag (`src/server/GachaService.luau:145`, `:1175`), RunnerService re-applies
+- `UpgradeService.OnChanged(fn)` runs listeners after tiles or `BestTrack` change (`src/server/UpgradeService.luau:73-76`):
+  GachaService refreshes cruise and the bag (`src/server/GachaService.luau:145`, `:1184`), RunnerService re-applies
   WalkSpeed.
-- UpgradeService requires only shared modules, because GachaService, MoneyService and RunnerService require it
-  (`src/server/UpgradeService.luau:6-7`).
+- UpgradeService requires only shared modules at load, because GachaService, MoneyService and RunnerService require it
+  (`src/server/UpgradeService.luau:6-7`). With exact Money on (`BigMoney.LIVE`, DD 4.41) `Buy` requires
+  `MoneyService` late, inside the call, to take the price through `MoneyService.Spend`
+  (`src/server/UpgradeService.luau:194-202`; commit 0d39cb1b, live since 5501ff57).
 
 ## Data and save
 
 - Live state on the player: `player.Upgrades`, one StringValue per owned tile (Name = Value = tile id); attributes
   `BestTrack`, `TurboCount`, `TurboEvery`, `TurboMulti`, `UpgradesBuyable` (`src/server/UpgradeService.luau:2-4`).
 - Save format (added at PlayerData VERSION 4): `{ Upgrades = { id, ... } sorted, BestTrack = n, TurboCount = n }`
-  (`src/server/UpgradeService.luau:215-230`; written at `src/server/PlayerData.luau:564-566`). Today's save is VERSION
+  (`src/server/UpgradeService.luau:223-238`; written at `src/server/PlayerData.luau:584-586`). Today's save is VERSION
   19 (DD 7 line 1047).
 - Load: junk gives a fresh tree; unknown ids are kept but never count; ids longer than 64 or duplicates are dropped
-  (`src/server/UpgradeService.luau:232-262`). A save without `TurboCount` (VERSION 3) continues the old bar at
-  `Rolls % 10` (`src/server/UpgradeService.luau:255-258`).
+  (`src/server/UpgradeService.luau:240-270`). A save without `TurboCount` (VERSION 3) continues the old bar at
+  `Rolls % 10` (`src/server/UpgradeService.luau:263-266`).
 - World 2: `BestTrack` is per world, `Upgrades` and `TurboCount` are shared (DD 4.47 lines 844-845;
   `src/shared/WorldConfig.luau:19`).
 
 ## Remote
 
-- `Remotes.BuyUpgrade` (RemoteFunction), created by `UpgradeService.Start` (`src/server/UpgradeService.luau:271-298`).
+- `Remotes.BuyUpgrade` (RemoteFunction), created by `UpgradeService.Start` (`src/server/UpgradeService.luau:282-309`).
 - Argument: the tile id only. Reply: `ok, reason`. Refusal reasons and their order: `docs/UPGRADE_TREE_SPEC.md`
   section 6. Only buyable tiles fire the remote (a gated tile shows "Reach Track N" and is inactive); a refusal reason
   is shown as is in the Details status (`src/client/ProgressionUi.client.luau:282-283`).
@@ -99,7 +102,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
 ## UI
 
 - Client code: `Client/ProgressionUi` (state, clicks, refresh) and `Client/RollToast/Ui/UpgradeTreeView` (drawing);
-  chrome generated from `ui/specs/RacerUpgrades.ui.json` (`src/client/UiTest/UiSpec.luau:2612-2616`).
+  chrome generated from `ui/specs/RacerUpgrades.ui.json` (`src/client/UiTest/UiSpec.luau:2631-2635`).
 - Parts: `RacerUpgrades` ScreenGui with TreeTitle, Close, ZoomTools (+ and -), Details and Balance in the ScreenGui;
   `Panel/Canvas` (a clipping ScrollingFrame) / `TreeWorld` (UIScale `TreeZoom`) holds the Start node and one TextButton
   per tile, named by its id.
@@ -123,7 +126,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
 
 The original plan text is not in the repo. The steps below are rebuilt from the code and its test comments, in the
 order the code shows them, so the test citation "Phase 2 plan step 7" resolves. Phase 1 was the pure rules
-(`UpgradeConfig`, `UpgradeTree`; `Scenarios.luau:10883-10887`).
+(`UpgradeConfig`, `UpgradeTree`; `Scenarios.luau:11289-11293`).
 
 1. `UpgradeService` state: `Setup`, `Owned`, the `Upgrades` folder and attributes.
 2. Purchase: `Buy` with the refusal order of spec section 6, the exact price taken once.
@@ -132,7 +135,7 @@ order the code shows them, so the test citation "Phase 2 plan step 7" resolves. 
 5. Effects: Money, Luck, Speed and Stamina bonuses, roll interval and Turbo in GachaService (table above).
 6. Walkspeed through RunnerService and `OnChanged`.
 7. Save: PlayerData VERSION 4 saves `Upgrades`, `BestTrack`, `TurboCount` through `Snapshot` / `Apply` ("Data and
-   save" above; pinned by `Scenarios.luau:3974-3985`).
+   save" above; pinned by `Scenarios.luau:4061-4072`).
 8. UI: the tree panel, its badge and the click contracts (UI section above).
 
 ## Open

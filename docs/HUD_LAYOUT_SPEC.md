@@ -2,6 +2,7 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/client/HudChrome.client.luau`, `src/client/SafeInsets.client.luau`, `src/client/PanelBand.luau`,
 `src/client/PanelSwitch.luau`, `src/client/PopupFocus.luau`, `src/client/PanelFrame.luau`, `src/client/UiMotion.luau`,
@@ -90,8 +91,8 @@ Rules the code keeps:
   panel's own script owns everything else. Opening one registered panel closes the others (`src/client/PanelSwitch.luau:365-415`).
 - Hand-built panels take the shared frame `PanelFrame.Attach` (`src/client/PanelFrame.luau:131`): the panel is marked
   `PanelFrame`, takes the opaque theme body and, since DD 4.46, the Scroll Dojo handscroll (`PanelFrame.luau:2-3`).
-  Users: Market (`src/client/MarketUi.client.luau:599-600`), Shop (`src/client/ShopUi.client.luau:701-702`),
-  Checkpoints (`src/client/UiTest/UiContracts.luau:87-88`), Daily (`src/client/BoostDailyUi.client.luau:909`).
+  Users: Market (`src/client/MarketUi.client.luau:599-600`), Shop (`src/client/ShopUi.client.luau:717-718`),
+  Checkpoints (`src/client/UiTest/UiContracts.luau:87-88`), Daily (`src/client/BoostDailyUi.client.luau:910`).
 - One frame for every panel and popup: DD 4.42 "Wider panels" (line 601): "every panel and popup frame is 1200 x 620
   design units". Code: `src/client/IndexAnimeStyle.luau:27` (`W = 1200, H = 620`; phone frame 650 x 420, **proposed**).
   The Items panel is 50 units taller (DD 4.46 "Items", **proposed**; `UiSpec.luau:924`).
@@ -106,7 +107,7 @@ Buying and equipping go to the server (`MarketPurchase`, `MarketEquip`). On phon
 ## 3. Items (Backpack) and the Index header
 
 - Items tabs: Misc (potions), Trails, Auras, Characters, Sidekicks, Relics (`src/client/BackpackUi.client.luau:131`).
-  It opens on Characters (`:259`). Sidekicks and Relics show from rebirth 1 (DD 4.36 line 438; `:1132`).
+  It opens on Characters (`:259`). Sidekicks and Relics show from rebirth 1 (DD 4.36 line 438; `:1140`).
 - A potion tile asks the server to use one; a trail or aura tile picks it and the team slot buttons put it on a slot
   (DD 4.13 per-slot auras and trails); a character tile shows its details and spares; the Team is set in the Team
   panel, not here (DD 4.40 line 575, 4.45) (`BackpackUi.client.luau:2-8`).
@@ -164,9 +165,12 @@ buttons stay pressable) now shows for every panel and popup without exception, a
   popup registered with `PanelSwitch.DimWith` shows (`src/client/PanelSwitch.luau:55-73`; `HudChrome.client.luau:598`).
 - The second column has its own ScreenGui at DisplayOrder 1, under every panel's (2 and up) and above the dim
   (`BossEventUi.client.luau:215-222`).
+- The read-only session notice (DD 7 D-09, owner 2026-11-30) is its own ScreenGui `ReadOnlyNotice` at DisplayOrder 63,
+  over every panel and popup, a plate at the top centre that never takes a click; it exists only while the session is
+  read-only (`src/client/ReadOnlyNotice.client.luau:1-16`; sizes **proposed**). Rules: `docs/SAVE_SPEC.md` section 5.
 - A panel's own backdrop is a non-interactive Frame, so the HUD stays clickable; a click that no GUI handled closes
   the panel (DD 4.33 "panels close on outside click (Duel excluded)"; `src/client/PanelFrame.luau:199-201`).
-  Transparent full-screen click-catchers are not "visible buttons" (`UiSpec.luau:4171`).
+  Transparent full-screen click-catchers are not "visible buttons" (`UiSpec.luau:4211`).
 
 **Hidden while a panel is open.**
 - The compact roll hides while any panel is open; the roll keeps playing (`src/client/RollToast/init.client.luau:850-859`).
@@ -196,7 +200,7 @@ join the client keeps collapsing it until it has stayed closed for 3 s, at most 
 - **Safe area.** Every player ScreenGui uses `ScreenInsets = DeviceSafeInsets`, set as it is added
   (`src/client/SafeInsets.client.luau:10-20`).
 - **Exempt.** Full-screen dims and overlays bleed edge to edge (`ScreenInsets.None`): `PanelDim`, `LoserScreen`,
-  `RollShowcase`, `NpcIndicator` (`SafeInsets.client.luau:8`; `UiSpec.luau:4167`).
+  `RollShowcase`, `NpcIndicator` (`SafeInsets.client.luau:8`; `UiSpec.luau:4207`).
 - **Gamepad focus.** On gamepad an opened panel takes the selection and keeps it inside (a selection group); B goes
   through the panel's Back; closing gives the previous selection back (`PanelSwitch.luau:75-166`). Popups outside the
   switch (`Client/ItemMenu`, `Client/RollOptions`) do the same through `Client/PopupFocus`
@@ -236,7 +240,12 @@ cruise, and `GainText` (section 10) is kept but has no live caller.
 written as a percentage wherever they are listed (Details, the summon page's rates, the Featured Banner), through one
 shared formatter at Details' precision, so one outcome reads the same text on every surface; a list is rounded so it
 sums to exactly 100%. The "1 in N" text on Index tiles stays (`MONETIZATION_SPEC`)." `HudFormat.Odds` is the "1 in N"
-text. The percent lists are in section "Open".
+text. The percent lists go through `Shared/OddsFormat` (4 decimals, largest-remainder shares; `src/shared/OddsFormat.luau`):
+the summon page's rates (`src/client/SummonScroll.luau:59-60`) and the Sidekick Details and Featured Banner
+(`src/client/SummonPanels.luau:119-129`, `:374`, `:486`). DD 6 (line 1036, owner 2026-11-30, "Both show pity odds"):
+while a pity tier is due, those surfaces show the pity odds the next summon rolls at (`SidekickConfig.ShownOdds`,
+`src/shared/SidekickConfig.luau:369-398`); otherwise the rotation's base odds. The character roll's Details keeps its
+own formatter (section "Open").
 
 ## 9. Read-outs
 
@@ -245,7 +254,7 @@ text. The percent lists are in section "Open".
   `MoneyDeep` gradient (`RacerUiController.luau:61-66`); Gems are blue (`:67-69`).
 - The shown numbers count up towards the server's values through `HudFormat.Approach` (`RacerUiController.luau:1443-1455`):
   smooth, at rate 8 per second (**placeholder**, `HudFormat.luau:6`), never overshooting, never counting down while
-  the value rises. The text may trail the server by about one 0.5 s step, never lead it (`UiScenarios.luau:5720-5721`).
+  the value rises. The text may trail the server by about one 0.5 s step, never lead it (`UiScenarios.luau:5736-5737`).
 - A payout shows "Cashed out +$X" by the Money counter (DD 4.40 line 576; DD 2 step 4).
 
 ## 10. Motion presets
@@ -278,10 +287,13 @@ presets, each landing at once while reduced (`UiMotion.luau:23-24`):
 ## Open
 - Market key letter: DD 4.40 line 575 "Its key letter M stays". The code keeps M as a key but draws no letter on
   the Market pill, as on Daily (`src/client/HudChrome.client.luau:257`). Owner question: should the pill show the M?
-- Odds format (U23): DD 6 line 1032 "through one shared formatter at Details' precision". Code still has separate
-  percent formatters: `src/client/SummonScroll.luau:58-63` (2 decimals, 3 below 0.01%),
-  `src/client/SummonPanels.luau:153` and `:365-367` (2 or 4 decimals), `src/client/RollOptions.luau:265-271`. Ruling
-  U23 (owner 2026-11-30); code fix not landed.
+- Fixed (commit c4bc1f5c): U23 (owner 2026-11-30, DD 6 line 1032). The summon page's rates, the Sidekick Details and
+  the Featured Banner write odds through the one formatter `Shared/OddsFormat` at Details' precision
+  (`src/client/SummonScroll.luau:59-60`, `src/client/SummonPanels.luau:128`, `:374`, `:486`); tests
+  `sidekick_odds_one_format_rates`, `sidekick_odds_one_format_featured` (`src/client/UiTest/UiSidekicks.luau:1275`,
+  `:1288`). Still open, question only: the character roll's Details (`Client/RollOptions`) keeps its own percent text,
+  3 significant digits however small (`src/client/RollOptions.luau:264-271`), not `OddsFormat`. The ruling named only
+  the summon surfaces; does DD 6 "wherever they are listed (Details, ...)" cover it?
 - Counter count-down: DD 4.20 line 272 "HUD counters (Money, Gems) count up / down over ~0.3 s". Code counts up only
   and snaps down at once (`src/shared/HudFormat.luau:116-118`). No ruling.
 - Dim for every panel: DD 4.42 line 596 "now shows for every panel and popup without exception". Code turns the
@@ -292,5 +304,5 @@ presets, each landing at once while reduced (`UiMotion.luau:23-24`):
   height 500 or less (`HudChrome.client.luau:512-518`); a tablet taller than 500 keeps full size, only the Auto /
   Upgrade pair may shrink. Question for the owner: is that the rule?
 - Panel open scale (comment only, from `docs/OWNER_QUESTIONS.md`): DD 4.20 line 267 "scale 0.9 -> 1". Code uses 0.9
-  (`src/client/PanelSwitch.luau:271`; `UiSpec.luau:1466`), but the comment at `src/client/UiTest/UiSpec.luau:70`
+  (`src/client/PanelSwitch.luau:271`; `UiSpec.luau:1479`), but the comment at `src/client/UiTest/UiSpec.luau:70`
   still says 0.92. No behaviour differs.

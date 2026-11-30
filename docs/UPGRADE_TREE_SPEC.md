@@ -2,10 +2,11 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/shared/UpgradeConfig.luau:2`, `src/server/ServerTest/Scenarios.luau:5781`, `:10884`, `:10925`, `:10989`,
-`src/client/UiTest/UiProgression.luau:70`, `src/client/UiTest/UiSpec.luau:1099`, `:2616`, `:2638`, `:2745`,
-`src/client/UiTest/UiScenarios.luau:4941`, `:5183`.
+Cited by: `src/shared/UpgradeConfig.luau:2`, `src/server/ServerTest/Scenarios.luau:6059`, `:11290`, `:11331`, `:11395`,
+`src/client/UiTest/UiProgression.luau:70`, `src/client/UiTest/UiSpec.luau:1099`, `:2635`, `:2657`, `:2764`,
+`src/client/UiTest/UiScenarios.luau:4957`, `:5199`.
 
 This file holds the numbers and the rules. How the tree is built (hex layout, node graph, code paths, save format,
 UI parts): `docs/UPGRADE_TREE_DESIGN.md`. That file points here for every number and does not repeat them.
@@ -25,7 +26,7 @@ owner date recorded only in a code comment, not in the DD; **proposed** = no own
 - A tile needs the tile before it: tier 1 needs the branch's `Parent`, tier n needs tier n-1
   (`src/shared/UpgradeTree.luau:31`). Display name: branch name and a Roman numeral, e.g. "Luck III"
   (`src/shared/UpgradeTree.luau:27`).
-- 8 branches, 39 tiles (`src/shared/UpgradeConfig.luau:25-118`; pinned by `Scenarios.luau:10890-10893`):
+- 8 branches, 39 tiles (`src/shared/UpgradeConfig.luau:25-118`; pinned by `Scenarios.luau:11296-11299`):
 
 | Branch (id) | Tiers | Effect per owned tier | Weight | Parent | Status | Code |
 |---|---|---|---|---|---|---|
@@ -53,14 +54,14 @@ DD quotes:
 
 How the effects combine:
 - Money, Luck, Speed, Stamina and Inventory bonuses are summed over owned tiles (`src/shared/UpgradeTree.luau:137-153`).
-  Money and Luck are added into the additive `1 + points x per point + bonus` part (`src/shared/GachaConfig.luau:150-163`,
-  `src/server/GachaService.luau:897-908`). Speed goes into `RaceConfig.SpeedMulti`'s additive part together with the
-  rebirth +5% per level (DD 4.13 lines 189-190; `src/server/GachaService.luau:845`). Stamina goes into the stamina
-  multi (`src/server/GachaService.luau:823-830`). Inventory adds bag spaces (`src/server/GachaService.luau:285-287`).
+  Money and Luck are added into the additive `1 + points x per point + bonus` part (`src/shared/GachaConfig.luau:170-183`,
+  `src/server/GachaService.luau:903-914`). Speed goes into `RaceConfig.SpeedMulti`'s additive part together with the
+  rebirth +5% per level (DD 4.13 lines 189-190; `src/server/GachaService.luau:851`). Stamina goes into the stamina
+  multi (`src/server/GachaService.luau:828-835`). Inventory adds bag spaces (`src/server/GachaService.luau:285-287`).
 - Roll interval = 3 s / product(1 + 0.15 per owned Roll Speed tier), never below 2 s
   (`src/shared/UpgradeConfig.luau:16-17`, `src/shared/UpgradeTree.luau:157-167`): 2.609, 2.268, then 2.0 s. Tiers III to
-  V hit the 2 s floor and change nothing today (pinned: `Scenarios.luau:10933`). Base 3 s: DD 3 (line 42) "Auto-roll
-  every 3 s (placeholder)". 2x Auto-Roll halves the result (`src/server/GachaService.luau:1061-1066`).
+  V hit the 2 s floor and change nothing today (pinned: `Scenarios.luau:11339`). Base 3 s: DD 3 (line 42) "Auto-roll
+  every 3 s (placeholder)". 2x Auto-Roll halves the result (`src/server/GachaService.luau:1067-1072`).
 - Walkspeed: the highest owned tier's value replaces the base 16 (`src/shared/UpgradeTree.luau:177-180`).
 - Turbo: section 4.
 
@@ -75,7 +76,7 @@ How the effects combine:
 - Depth = steps from Start: tier n of a branch off Start is depth n; a branch off another tile adds that tile's depth
   (`src/shared/UpgradeTree.luau:21`, `:28`). Turbo uses its own `PriceDepth` 2, 4, 6, 7
   (`src/shared/UpgradeConfig.luau:64`).
-- Prices (pinned by `Scenarios.luau:10915-10924`):
+- Prices (pinned by `Scenarios.luau:11321-11330`):
 
 | Branch | I | II | III | IV | V |
 |---|---|---|---|---|---|
@@ -90,20 +91,20 @@ How the effects combine:
 
 - The Stamina branch is "priced like the Speed branch (weight 1, placeholder)" (DD 4.6 line 120). The other weights
   (Money 1, Luck 1.2, Roll Speed 1.5, Turbo 2, Walkspeed 0.5, Inventory 1) are owner (code) values.
-- Early tier prices are on the DD list "Not changed, waiting on the owner" (DD change log line 1319).
+- Early tier prices are on the DD list "Not changed, waiting on the owner" (DD change log, 2026-11-20 entry, line 1322).
 
 ## 3. Tier gate
 
 - A tile of tier 3 or more needs `BestTrack >= min(tier - 1, number of tracks)`
   (`src/shared/UpgradeConfig.luau:13-14`, `src/shared/UpgradeTree.luau:91-98`). Tiers 1 and 2 are never gated. Turbo
-  gates by its own tier, not by its depth (pinned: `Scenarios.luau:12061`).
+  gates by its own tier, not by its depth (pinned: `Scenarios.luau:12467`).
 - So tier III needs Track 2 beaten, IV Track 3, V Track 4. The track count comes from the chain the server builds
-  (`src/server/Main.server.luau:217`); with 0 tracks the gate is open (`src/server/UpgradeService.luau:23`).
+  (`src/server/Main.server.luau:217`); with 0 tracks the gate is open (`src/server/UpgradeService.luau:24`).
 - `BestTrack` only goes up. RaceService raises it on a won track (NPC mode) or a finished one (no NPC)
-  (`src/server/RaceService.luau:98-106`, `src/server/UpgradeService.luau:204-213`). A frozen (Travelling) player's
-  finish does not raise it (`src/server/RaceService.luau:101`).
+  (`src/server/RaceService.luau:99-107`, `src/server/UpgradeService.luau:212-221`). A frozen (Travelling) player's
+  finish does not raise it (`src/server/RaceService.luau:102`).
 - Owner (code, 2026-10-02). "Speed III BestTrack 2 gate" is on the DD list "Not changed, waiting on the owner"
-  (line 1319).
+  (change log, 2026-11-20 entry, line 1322).
 
 ## 4. Turbo
 
@@ -120,12 +121,12 @@ How the effects combine:
 | Turbo III | x500 | 500 | owner (code, 2026-10-12) |
 | Turbo IV | x1000 | 1000 | owner (code, 2026-10-12) |
 
-  Source: `src/shared/UpgradeConfig.luau:65-70`; pinned `Scenarios.luau:10926-10931` ("Owner, 2026-10-12 ...
+  Source: `src/shared/UpgradeConfig.luau:65-70`; pinned `Scenarios.luau:11332-11337` ("Owner, 2026-10-12 ...
   replaces x10/15, x50/25, x100/40, x1000/100").
 - Turbo forks off Roll Speed I, so it is never the first purchase (`src/shared/UpgradeConfig.luau:61`).
 - The bar is `TurboCount`, rolls since the last turbo roll, saved. A roll is turbo when `TurboCount + 1 >= Every`; then
-  the count goes to 0 (`src/server/UpgradeService.luau:156-170`). Buying a tier keeps the progress, capped at
-  `Every - 1` (`src/server/UpgradeService.luau:116-122`).
+  the count goes to 0 (`src/server/UpgradeService.luau:157-171`). Buying a tier keeps the progress, capped at
+  `Every - 1` (`src/server/UpgradeService.luau:117-123`).
 - A roll that does not happen (full bag, auto sell off) does not move the bar: `docs/BAG_AND_AUTOSELL_SPEC.md` "Full bag".
 
 ## 5. UI rules
@@ -136,11 +137,11 @@ How the effects combine:
 - Look: DD 4.46 (lines 783-784): "Not in scope (owner 2026-11-20): the Upgrades tree keeps today's look, full-screen
   layout and open motion."
 - Exit and HUD: DD 4.33 (line 417, "owner to review"): "Upgrades has no EXIT and hides the HUD buttons while open".
-  The tree closes only through its Close (X) button (`src/client/UiTest/UiSpec.luau:2621-2622`). The columns and bars
+  The tree closes only through its Close (X) button (`src/client/UiTest/UiSpec.luau:2640-2641`). The columns and bars
   hide while it is open; the Auto / Upgrade pair stays, as DD 4.27 (line 360) keeps it drawn on desktop
   (`src/client/HudChrome.client.luau:592-597`).
 - Each tile's click box is 100 x 106 (NODE_HEIGHT = row step), so neighbouring tiles never overlap (owner 2026-10-26,
-  `src/client/UiTest/UiSpec.luau:2638-2640`, `src/client/RollToast/Ui/UpgradeTreeView.luau:11`).
+  `src/client/UiTest/UiSpec.luau:2657-2659`, `src/client/RollToast/Ui/UpgradeTreeView.luau:11`).
 - A tile's price line shows, from the server's state (`src/client/RollToast/Ui/UpgradeTreeView.luau:204-227`):
 
 | State (`CanBuy` reason) | Price line | Colour |
@@ -153,34 +154,39 @@ How the effects combine:
 
   A buyable price is green if affordable, red if not (`src/client/UiTest/UiProgression.luau:70`).
 - The HUD Upgrade button's badge counts the tiles that can be bought now (`UpgradesBuyable`,
-  `src/server/UpgradeService.luau:121`, `src/client/HudChrome.client.luau:493`).
+  `src/server/UpgradeService.luau:122`, `src/client/HudChrome.client.luau:493`).
 - The client never assumes a purchase: it asks, then redraws from the server's state
   (`src/client/ProgressionUi.client.luau:273-288`).
 
 ## 6. Server rules
 
 - The server decides every purchase. `Remotes.BuyUpgrade(tileId)` returns ok, reason; the client never sends a price
-  (`src/server/UpgradeService.luau:5`, `:284-289`).
-- Refusal order (`src/server/UpgradeService.luau:184-201`, `src/shared/UpgradeTree.luau:102-123`): "Data not loaded"
-  (save not loaded yet; a failed load plays on unsaved), "cooldown" (within 0.15 s of the last accepted request,
+  (`src/server/UpgradeService.luau:5`, `:295-300`).
+- Refusal order (`src/server/UpgradeService.luau:185-209`, `src/shared/UpgradeTree.luau:102-123`): "Data not loaded"
+  (save not loaded yet, a failed load plays on unsaved; also while the player is frozen as `Travelling`, WORLD2_SPEC
+  "Undecided arrival", W2-02, owner 2026-11-30; `src/server/UpgradeService.luau:277-280`, `:296-298`, commit c4bc1f5c),
+  "cooldown" (within 0.15 s of the last accepted request,
   **proposed**), "unknown", "owned", "locked", "gated", "money". A refusal changes nothing.
-- A purchase takes the exact price from Money once and grants the tile.
+- A purchase takes the exact price from Money once and grants the tile. With exact Money on (`BigMoney.LIVE` true,
+  DD 4.41 "Exact big Money and Gems", owner 2026-11-30) the price goes through `MoneyService.Spend`, exact past 2^53;
+  a balance short of the price there is refused as "money" with nothing taken (`src/server/UpgradeService.luau:194-202`;
+  commit 0d39cb1b, live since 5501ff57).
 - Saved: `Upgrades` (sorted tile ids), `BestTrack`, `TurboCount` (DD 7 lines 1050-1051). Unknown ids are kept and never
-  count (`src/server/UpgradeService.luau:232-262`). `Upgrades` and `TurboCount` are shared across worlds; `BestTrack`
+  count (`src/server/UpgradeService.luau:240-270`). `Upgrades` and `TurboCount` are shared across worlds; `BestTrack`
   is per world (DD 4.47 lines 844-845).
-- Rebirth keeps every tile, `BestTrack` and `TurboCount` (pinned: `Phase2Tests.luau:1035-1042`). DD 4.14 (line 215):
+- Rebirth keeps every tile, `BestTrack` and `TurboCount` (pinned: `Phase2Tests.luau:1037-1044`). DD 4.14 (line 215):
   "Rebirth resets Money."
-- Admin `/wipe` clears the tree (`src/server/AdminService.luau:583`).
+- Admin `/wipe` clears the tree (`src/server/AdminService.luau:592`).
 
 ## Open
 
 - The DD has no line for the Luck, Roll Speed, Turbo and Walkspeed branches, `BASE_PRICE` 150, the weights other than
   Stamina's, the price formula or the tier gate. Their owner dates (2026-10-02, 2026-10-12, 2026-10-22, 2026-10-27)
-  are only in code comments (`src/shared/UpgradeConfig.luau:2`, `:10`; `Scenarios.luau:10885`, `:10925`). Not a
+  are only in code comments (`src/shared/UpgradeConfig.luau:2`, `:10`; `Scenarios.luau:11291`, `:11331`). Not a
   conflict; the owner may want them recorded in the DD. No ruling id.
-- DD change log line 1319 lists "Speed III BestTrack 2 gate" and "early tier prices" as "Not changed, waiting on the
+- DD change log line 1322 (2026-11-20 entry) lists "Speed III BestTrack 2 gate" and "early tier prices" as "Not changed, waiting on the
   owner". The code keeps the gate of section 3 and the prices of section 2. No ruling id.
-- World 2: the gate reads that world's own `BestTrack` (`src/server/UpgradeService.luau:93`), so tier III+ tiles a
+- World 2: the gate reads that world's own `BestTrack` (`src/server/UpgradeService.luau:94`), so tier III+ tiles a
   player does not own yet stay gated in World 2 until its tracks are beaten. Asked in `docs/OWNER_QUESTIONS.md`
   2026-11-24 item 4, unanswered. Owned tiles keep working.
 - Comment only: `src/shared/UpgradeConfig.luau:109` says the Inventory branch's "5 tiers and Weight are placeholders"

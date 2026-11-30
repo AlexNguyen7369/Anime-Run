@@ -2,9 +2,10 @@
 
 Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiSpec.luau:809` (whole spec), `:834` (section 1), `:854` (section 2 "Owned"), `:2997`;
-`src/client/UiTest/UiShopMarket.luau:2`; `src/server/ServerTest/ShopPurchaseTests.luau:3` and `:219` (section 2).
+Cited by: `src/client/UiTest/UiSpec.luau:809` (whole spec), `:834` (section 1), `:854` (section 2 "Owned"), `:3016`;
+`src/client/UiTest/UiShopMarket.luau:2`; `src/server/ServerTest/ShopPurchaseTests.luau:3` and `:235` (section 2).
 
 `docs/MONETIZATION_SPEC.md` is the parent spec: pass effects, ownership (`Server/PassService`), odds disclosure and
 restricted players live there and win over this file. MONETIZATION_SPEC says it "Replaces `GAMEPASS_SHOP_SPEC` and
@@ -23,23 +24,23 @@ Server Luck and Codes. Paid offers are burgundy cards with pink rims. Potions ke
 - ScreenGui `ShopUi` (`ResetOnSpawn = false`, `DisplayOrder = 7`), full-screen `Backdrop` (transparent, not a
   GuiButton, so the HUD behind stays clickable; the world dim is HudChrome's), `Panel` in the Index frame
   (`PanelFrame.Attach`, theme "Shop", title "Shop", `MaxWidth` 900) (`src/client/ShopUi.client.luau:139-169`,
-  `:702-710`). Opened by the HUD Shop tile through `PanelSwitch` "Shop" (`:151`, `:539`). Closes on X or an outside
-  click (`:588-593`).
+  `:718-726`). Opened by the HUD Shop tile through `PanelSwitch` "Shop" (`:151`, `:541`). Closes on X or an outside
+  click (`:604-609`).
 - One scrolling list `Items` (`:173-181`). Its sections are direct children, in this order (`LayoutOrder` 2-6):
 
 | Section | Title (subtitle) | Contents | Ref |
 |---|---|---|---|
-| `Gamepasses` | "Gamepasses" ("Account-bound • no gifting") | `Grid`: one card per `MonetizationConfig.Gamepasses` entry, named by its `Id` | `:344-365` |
-| `Potions` | "Potions" ("(POTIONS LAST 60 SECONDS EACH)", from `BoostConfig` LuckI's `Duration`) | `Packs`: one card per Section `Potions` product; then the `Bundle` banner (Section `Bundle` product, its bottles per category and "x120 Potions!") | `:367-442` |
-| `ServerLuck` | none; banner "DOUBLE Server Luck!", note "Server-wide • no gifting" | `Tiers`: one row per Section `ServerLuck` product | `:444-484` |
-| `Codes` | "Codes" | `Box`: `Input` (placeholder "Enter code here.."), `Redeem`, `Status`; footer hint "Follow the socials on the game page for codes!" | `:27`, `:486-531` |
-| `Thanks` | "♥  Thanks for your support!  ♥" | text only | `:533-537` |
+| `Gamepasses` | "Gamepasses" ("Account-bound • no gifting") | `Grid`: one card per `MonetizationConfig.Gamepasses` entry, named by its `Id` | `:346-367` |
+| `Potions` | "Potions" ("(POTIONS LAST 60 SECONDS EACH)", from `BoostConfig` LuckI's `Duration`) | `Packs`: one card per Section `Potions` product; then the `Bundle` banner (Section `Bundle` product, its bottles per category and "x120 Potions!") | `:369-444` |
+| `ServerLuck` | none; banner "DOUBLE Server Luck!", note "Server-wide • no gifting" | `Tiers`: one row per Section `ServerLuck` product | `:446-486` |
+| `Codes` | "Codes" | `Box`: `Input` (placeholder "Enter code here.."), `Redeem`, `Status`; footer hint "Follow the socials on the game page for codes!" | `:27`, `:488-533` |
+| `Thanks` | "♥  Thanks for your support!  ♥" | text only | `:535-539` |
 
 - Desktop: three columns, Gamepasses (500 units), Potions (288), then Server Luck, Codes and Thanks stacked in the
   third. Phone (`g.Small`): every section full width, stacked in the order above; potion packs stay two per row
-  (`:711-790`). All sizes in design units are **proposed** (`:28-40`: "Sizes are placeholders").
+  (`:727-806`). All sizes in design units are **proposed** (`:28-40`: "Sizes are placeholders").
 - Paid cards: burgundy fill, pink rim, gold Robux price, cream Buy pill (`:41-48`, `:84-88`, `:183-191`).
-- On open the first 12 cards fade in one after another (`:792-811`).
+- On open the first 12 cards fade in one after another (`:808-827`).
 - No Featured section: there are no gamepass characters (`docs/GAMEPASS_CARS_SPEC.md`; `UiSpec.luau:843-845`).
 
 ## 2. Gamepasses and Buy buttons
@@ -62,47 +63,49 @@ Prices are placeholders except Saitamo's."
 | `exclusive_runner` | Saitamo | 999 | fixed: DD 4.39 line 563 "Saitamo (999 Robux)" |
 
 - Every gamepass has a whole, positive `RobuxPrice` (test `shop_gamepasses_robux_price`,
-  `src/server/ServerTest/ShopPurchaseTests.luau:219-225`). All ten have live `GamepassId`s
+  `src/server/ServerTest/ShopPurchaseTests.luau:235-241`). All ten have live `GamepassId`s
   (`MonetizationConfig.luau:8-20`).
 - A gamepass card: icon, name, description, the Buy button and a greyed Gift pill (passes cannot be gifted)
-  (`src/client/ShopUi.client.luau:352-365`, `:576-578`, `:621-635`).
+  (`src/client/ShopUi.client.luau:354-367`, `:592-594`, `:637-651`).
 - "Details" (a word, never a bare icon; DD 6 lines 1029-1031) on the `PaidLuck` cards and VIP (VIP carries +10% Luck):
-  `luck_1`, `luck_2`, `vip`, `potion_luck_pack`, `potion_bundle` (`:328-342`, `:362-364`, `:391-393`, `:440`). It opens
+  `luck_1`, `luck_2`, `vip`, `potion_luck_pack`, `potion_bundle` (`:330-344`, `:364-366`, `:393-395`, `:442`). It opens
   the roll odds list (`RollOptions.OpenDetails`).
 
-The Buy button (`buyButton`, `src/client/ShopUi.client.luau:261-326`) is one TextButton named `Buy` holding the Robux
+The Buy button (`buyButton`, `src/client/ShopUi.client.luau:263-328`) is one TextButton named `Buy` holding the Robux
 mark, the price and a pill:
 
 | State | Pill text | Price | Pressable | Ref |
 |---|---|---|---|---|
-| Id 0 (`GamepassId` / `ProductId`) | "Coming soon" (pill renamed `Soon`) | listed price, greyed | no | `:282-289` |
-| Pass owned (`Pass_<id>` attribute true) | "OWNED" | hidden | no | `:243-259`, `:293-295` |
-| `PaidLuck` item while `PaidRandomRestricted` is not false | "Not available" | hidden | no | `:294-295` |
-| Otherwise | "Buy" | Roblox's live `PriceInRobux` once known, else `RobuxPrice`, thousands separated | yes | `:290-312` |
+| Id 0 (`GamepassId` / `ProductId`) | "Coming soon" (pill renamed `Soon`) | listed price, greyed | no | `:284-291` |
+| Pass owned (`Pass_<id>` attribute true) | "OWNED" | hidden | no | `:247-261`, `:295`, `:297` |
+| `PaidLuck` item while `PaidRandomRestricted` is not false | "Not available" | hidden | no | `:296-297`, `:246` |
+| Otherwise | "Buy" | Roblox's live `PriceInRobux` once known, else `RobuxPrice`, thousands separated | yes | `:292-314` |
 
-- Ownership and restriction redraw live when the attributes change (`:308-311`).
+- Ownership and restriction redraw live when the attributes change (`:310-313`).
 - A press opens Roblox's own prompt: `PromptGamePassPurchase` for a pass, `PromptProductPurchase` for a product. No
-  game remote is called (`:313-324`). Ownership is then set by `Server/PassService` (MONETIZATION_SPEC "Ownership").
+  game remote is called (`:315-326`). Ownership is then set by `Server/PassService` (MONETIZATION_SPEC "Ownership").
 - A purchase cue (`ShopBought`) plays when Roblox reports the pass bought, or when a product's `Boost_` attribute rises
   within `GRANT_WAIT` 120 s (**proposed**) of the prompt (`:208-240`).
 - Restricted players (DD 6 lines 1041-1042; MONETIZATION_SPEC "Restricted players"): they cannot buy Lucky, ULTRA Lucky,
-  the luck pack or the bundle. The Gift button must follow the same rule for paid luck (ECON-06, see Open).
+  the luck pack or the bundle. The paid-luck Gift button follows the same rule (ECON-06, owner 2026-11-30): greyed,
+  "Not available", never prompts, redrawn when the attribute changes (`src/client/ShopUi.client.luau:547-591`); the
+  server refuses the gift too (`docs/GIFT_SPEC.md` section 2).
 
 ## Open
 
 - `docs/MONETIZATION_SPEC.md:4` still says it "Replaces `GAMEPASS_SHOP_SPEC` and `SHOP_PURCHASES_SPEC`". DD 7
   "Missing specs" (owner 2026-11-30) now asks for both files. MONETIZATION_SPEC:4 needs an owner-approved edit; until
   then MONETIZATION_SPEC wins wherever the two overlap.
-- ECON-06 (owner 2026-11-30, approved as recommended): MONETIZATION_SPEC "Restricted players": "for a paid-luck
-  product (`MonetizationConfig.PaidLuck`) a restricted buyer's Gift button shows the same message and never prompts".
-  Code: `giftButton` enables Gift whenever the product has both ids and never reads `PaidRandomRestricted`
-  (`src/client/ShopUi.client.luau:543-575`). The fix has not landed.
+- Fixed (commit c4bc1f5c): ECON-06 (owner 2026-11-30). `giftButton` greys a paid-luck Gift with the Buy's "Not
+  available" and never prompts while `PaidRandomRestricted` is not false, redrawing on the attribute
+  (`src/client/ShopUi.client.luau:547-591`); `GiftService.Prepare` refuses it too (`src/server/GiftService.luau:141-151`).
 - `UiSpec.Shop.OwnedCharacter` ("Equip" / "Equipped", `src/client/UiTest/UiSpec.luau:853-855`) and the `ownedNow`
-  branch of the UI test (`src/client/UiTest/UiShopMarket.luau:361-372`) are leftovers of IVS gamepass cars; every
-  caller passes `false` (`:508`, `:520-527`). DD 4.1 (lines 56-57) removed gamepass cars. Dormant, not a live conflict.
-- Both `Server/PassService` and `Server/ShopService` write `PaidRandomRestricted`. ShopService re-reads the policy at
-  join and on every `BossBuy` / `GemPackBuy` press, and a failed read there sets it back to true
-  (`src/server/ShopService.luau:277-288`, `:303`, `:324`, `:395-398`); its comment says a failure "reads as restricted
-  until the player rejoins" (`:394`). PassService retries until an answer (`src/server/PassService.luau:72-79`,
-  `:100-107`). MONETIZATION_SPEC names only PassService and says "A failed read counts as restricted until a retry
-  succeeds". Safe-side (never wrongly unrestricted), but the owner of the attribute is unclear. Question only.
+  branch of the UI test (`src/client/UiTest/UiShopMarket.luau:377-388`) are leftovers of IVS gamepass cars; every
+  caller passes `false` (`:524`, `:545-552`). DD 4.1 (lines 56-57) removed gamepass cars. Dormant, not a live conflict.
+- Partly fixed (commit 6ae63a87, ECON-15): `Server/ShopService`'s failed policy read now keeps the last known answer
+  and never turns a successful "allowed" off; with no answer yet it counts as restricted
+  (`src/server/ShopService.luau:306-328`). Still open, question only: both `Server/PassService` and `Server/ShopService`
+  write `PaidRandomRestricted` (ShopService at join and on every `BossBuy` / `GemPackBuy` press, `:343`, `:364`,
+  `:435-438`; PassService retries until an answer, `src/server/PassService.luau:72-79`, `:100-107`), while
+  MONETIZATION_SPEC names only PassService; and the comment at `src/server/ShopService.luau:434` still says a failure
+  "reads as restricted until the player rejoins", which no longer matches the code above it.
