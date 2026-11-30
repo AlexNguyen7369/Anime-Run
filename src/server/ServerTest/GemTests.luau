@@ -79,12 +79,16 @@ function Tests.gems()
 			Pads = {},
 			Tracks = {},
 		}
+		-- The NPC lane is 0.01 studs (the runner's track is still 40). CORE-02 / ECON-02 (design doc 4.49 "Night Race
+		-- cap", owner 2026-11-30): "after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1`", the
+		-- NpcSpeeds hook included, so FAST cannot be huge: at the cap it ends this lane in ~13 microseconds, before the
+		-- runner's one-frame finish (a loss), while SLOW (0.001 studs/s) still needs 10 s (a win).
 		for number = 1, 4 do
 			local start = (number - 1) * 2 + 1
 			local path = {
-				Waypoints = { points[start], points[start + 1], points[start + 2] },
-				Curvature = { 0, 0, 0 },
-				Length = 40,
+				Waypoints = { points[start], points[start] + Vector3.new(0, 0, -0.01) },
+				Curvature = { 0, 0 },
+				Length = 0.01,
 			}
 			table.insert(route.Tracks, {
 				Number = number,
@@ -124,7 +128,7 @@ function Tests.gems()
 			run:Destroy()
 			return gems(p) - before, result and result.Result
 		end
-		local SLOW, FAST = 0.001, 1e12
+		local SLOW, FAST = 0.001, require(Shared.RaceConfig).MAX_CRUISE - 1 -- FAST: the capped top (design doc 4.49)
 
 		-- Track wins: n Gems, plus 10 x n when the win raises BestTrack (design doc 4.35, spec "Gems").
 		local winner = newPlayer()

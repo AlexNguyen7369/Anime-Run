@@ -469,8 +469,23 @@ function Tests.make(helpers)
 			local feet0 = runner:GetBoundingBox().Position
 			local speed0 = type(run.TargetSpeed) == "number" and run.TargetSpeed or 0
 			local t0 = os.clock()
+			-- S-02 (design doc 4.13, owner 2026-11-30, approved as recommended): "The admin commands /kami and /equip
+			-- keep working during a run (admin test tools); only the player's own single equip (Index, roll toast) is
+			-- refused mid-run". The player's own equip first: refused, nothing changes; then the admin /equip path
+			-- (AdminService "equip": GachaService.Equip(p, id, true)) switches the character mid-run.
+			local ownOk, ownEquip = pcall(Gacha.Equip, player, to.Id)
+			flag(
+				"switch_own_equip_refused_mid_run",
+				player:GetAttribute("AutoRacing") == true
+					and ownOk
+					and ownEquip == false
+					and player:GetAttribute("EquippedCharacter") == from.Id
+					and RunnerService.GetRunner(player) == runner,
+				tostring(ownEquip),
+				"false"
+			)
 			local okSwitch = pcall(function()
-				assert(Gacha.Equip(player, to.Id) == true, "equip refused")
+				assert(Gacha.Equip(player, to.Id, true) == true, "equip refused")
 				RunnerService.ApplyCharacter(player)
 			end)
 			flag("switch_no_error", okSwitch)
