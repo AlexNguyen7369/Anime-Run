@@ -11,6 +11,10 @@
 -- Also: stylua --check src, selene src (0 errors; warnings no more than SELENE_WARNINGS_MAX, today's count),
 -- tools/lune/reexport_compare_test, tools/lune/reply_format_check (fa-econ2) and tools/summon/check_hybrid.luau,
 -- each exit 0.
+-- 2026-11-30 (fa-fix-loss): a row may carry a third field, extra environment for its run: FRAMES = "1" drives RunService
+-- frames in server_scenarios (its header), so gems and race_progress_map (they wait on a race finish) run offline and are
+-- pinned here. race_progress_map's floor 254 is its count once PlayerData.carryUnknown drops "01" (design doc 7 "Unknown
+-- ids are kept" covers track numbers only); until that code fix it is red on v11_payload_and_release (253/1).
 -- A red here is a finding to report, never a floor to lower.
 --   lune run tools/lune/offline_suite [1|2]        (from the repo root; SUITE_JOBS=<n> parallel runs, default 4)
 local process = require("@lune/process")
@@ -19,7 +23,7 @@ local task = require("@lune/task")
 local TIMEOUT = 300 -- s per target
 local SELENE_WARNINGS_MAX = 19 -- 2026-11-29: 17 shadowing, 1 unused_variable, 1 roblox_manual_fromscale_or_fromoffset
 
--- { target, passed-check floor }
+-- { target, passed-check floor, extra environment or nil }
 local GREEN = {
 	[1] = {
 		{ "Scenarios.admin_rank", 16 },
@@ -41,6 +45,7 @@ local GREEN = {
 		{ "Scenarios.data", 158 },
 		{ "Scenarios.economy", 12 },
 		{ "Scenarios.gacha", 408 },
+		{ "Scenarios.gems", 85, { FRAMES = "1" } }, -- new 2026-11-30 (fa-fix-loss: FRAMES)
 		{ "Scenarios.gifting", 38 },
 		{ "Scenarios.gift_mailbox", 33 },
 		{ "Scenarios.harness_save", 24 },
@@ -50,6 +55,7 @@ local GREEN = {
 		{ "Scenarios.plaza_build_pending", 1 },
 		{ "Scenarios.plaza_build", 189 },
 		{ "Scenarios.plaza_pieces", 324 },
+		{ "Scenarios.race_progress_map", 254, { FRAMES = "1" } }, -- new 2026-11-30 (fa-fix-loss: FRAMES)
 		{ "Scenarios.rebirth", 60 },
 		{ "Scenarios.relics", 722 }, -- new 2026-11-30 (ServerTestRunning set offline)
 		{ "Scenarios.roll_anim", 78 },
@@ -97,6 +103,7 @@ local GREEN = {
 		{ "Scenarios.data", 158 },
 		{ "Scenarios.economy", 12 },
 		{ "Scenarios.gacha", 396 },
+		{ "Scenarios.gems", 85, { FRAMES = "1" } }, -- new 2026-11-30 (fa-fix-loss: FRAMES)
 		{ "Scenarios.gifting", 38 },
 		{ "Scenarios.gift_mailbox", 33 },
 		{ "Scenarios.harness_save", 24 },
@@ -106,6 +113,7 @@ local GREEN = {
 		{ "Scenarios.plaza_build_pending", 1 },
 		{ "Scenarios.plaza_build", 189 },
 		{ "Scenarios.plaza_pieces", 324 },
+		{ "Scenarios.race_progress_map", 254, { FRAMES = "1" } }, -- new 2026-11-30 (fa-fix-loss: FRAMES)
 		{ "Scenarios.rebirth", 60 },
 		{ "Scenarios.relics", 722 },
 		{ "Scenarios.roll_anim", 78 },
@@ -155,14 +163,12 @@ local EXCLUDED = {
 		["Scenarios.boss_paid"] = "Remotes BossBuy / GemPackBuy / BossUseCredit missing: ShopService is not started by the runner (red 176/3)",
 		["Scenarios.duel"] = "Remotes.Duel missing and no live three-track route offline (red 12/3)",
 		["Scenarios.environment"] = "NOT RUN: EnvironmentTests:359 nil GetChildren (no built biomes offline) (NOTRUN)",
-		["Scenarios.gems"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.index"] = "no built track: TrackBuilder:609 indexes a nil part (mock) (red 37/1)",
 		["Scenarios.late_data"] = "the join snapshot is taken by Harness.server only, never offline (red 74/32)",
 		["Scenarios.money"] = "NOT RUN: TrackBuilder:609 nil X (no built track offline) (NOTRUN)",
 		["Scenarios.multiplayer"] = "no NPC race remote and no collision groups in the mock (red 2/3)",
 		["Scenarios.npc"] = "needs a built NPC chain and a driven run (no physics offline) (red 22/1)",
 		["Scenarios.powerups"] = "no live route offline (no built track) (red 1/1)",
-		["Scenarios.race_progress_map"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.race"] = "NOT RUN: TrackBuilder:609 nil X (no built track offline) (NOTRUN)",
 		["Scenarios.road_surface_clear"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.runner_effects"] = "times out (> 180 s) offline (TIMEOUT)",
@@ -199,14 +205,12 @@ local EXCLUDED = {
 		["Scenarios.boss_paid"] = "Remotes BossBuy / GemPackBuy / BossUseCredit missing: ShopService is not started by the runner (red 176/3)",
 		["Scenarios.duel"] = "Remotes.Duel missing and no live three-track route offline (red 12/3)",
 		["Scenarios.environment"] = "NOT RUN: EnvironmentTests:359 nil GetChildren (no built biomes offline) (NOTRUN)",
-		["Scenarios.gems"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.index"] = "no built track: TrackBuilder:609 indexes a nil part (mock) (red 37/1)",
 		["Scenarios.late_data"] = "the join snapshot is taken by Harness.server only, never offline (red 74/32)",
 		["Scenarios.money"] = "NOT RUN: TrackBuilder:609 nil X (no built track offline) (NOTRUN)",
 		["Scenarios.multiplayer"] = "no NPC race remote and no collision groups in the mock (red 2/3)",
 		["Scenarios.npc"] = "needs a built NPC chain and a driven run (no physics offline) (red 22/1)",
 		["Scenarios.powerups"] = "no live route offline (no built track) (red 1/1)",
-		["Scenarios.race_progress_map"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.race"] = "NOT RUN: TrackBuilder:609 nil X (no built track offline) (NOTRUN)",
 		["Scenarios.road_surface_clear"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.runner_effects"] = "times out (> 180 s) offline (TIMEOUT)",
@@ -234,10 +238,11 @@ local jobs = tonumber(process.env.SUITE_JOBS) or 4
 local results, running = {}, 0
 local failed = 0
 
-local function run(world, target, floor)
+local function run(world, target, floor, env)
 	local out = process.exec(
 		"timeout",
-		{ tostring(TIMEOUT), "lune", "run", "tools/lune/server_scenarios", tostring(world), target }
+		{ tostring(TIMEOUT), "lune", "run", "tools/lune/server_scenarios", tostring(world), target },
+		env and { env = env } or nil -- added to this process's environment, which the run inherits
 	)
 	local text = out.stdout .. "\n" .. out.stderr
 	local pass, fail =
@@ -274,7 +279,7 @@ for _, world in { 1, 2 } do
 		end
 		running += 1
 		task.spawn(function()
-			local ok, err = pcall(run, world, row[1], row[2])
+			local ok, err = pcall(run, world, row[1], row[2], row[3])
 			if not ok then
 				table.insert(results, { world, row[1], "runner error: " .. tostring(err), 0, row[2] })
 			end

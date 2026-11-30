@@ -3,6 +3,12 @@
 --   lune run tools/lune/server_scenarios <world 1|2> <Tests module>.<function> ...      (from the repo root)
 --   e.g. lune run tools/lune/server_scenarios 2 World2CastTests.world2_cast
 -- W2_ART=1 in the environment gives every Sidekick of the world a Model. Studio stays the authority; this only catches what needs no engine.
+-- SIGNALS=deferred runs every signal handler at the next resumption point (task.defer, skipped if disconnected by then),
+-- like Studio's default SignalBehavior (Deferred); without it handlers run at once (task.spawn), which can hide a test or
+-- service that reads state a handler sets on the line right after the write that fires it.
+-- FRAMES=1 drives RunService at 60 Hz (PreSimulation, PostSimulation, Heartbeat, Stepped, in that order each frame), for
+-- tests that wait on a frame (a race finish: GemTests.gems, RaceProgressTests.race_progress_map). Without it no frame
+-- signal ever fires, as before.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local process = require("@lune/process")
@@ -11,6 +17,8 @@ local serde = require("@lune/serde")
 local task = require("@lune/task")
 
 local WORLD = tonumber(process.args[1]) or 1
+local DEFERRED = process.env.SIGNALS == "deferred" -- see the header
+local FRAMES = process.env.FRAMES == "1" -- see the header
 
 -- Signals and Instances ------------------------------------------------------------------------------------------------
 
@@ -47,7 +55,16 @@ local function newSignal()
 	end
 	function signal:Fire(...)
 		for _, connection in table.clone(signal.List) do
-			task.spawn(connection.Fn, ...)
+			if DEFERRED then
+				local args = table.pack(...)
+				task.defer(function()
+					if connection.Connected then
+						connection.Fn(table.unpack(args, 1, args.n))
+					end
+				end)
+			else
+				task.spawn(connection.Fn, ...)
+			end
 		end
 	end
 	return signal
@@ -70,6 +87,7 @@ local SIGNALS = {
 	Heartbeat = true,
 	Stepped = true,
 	PreSimulation = true,
+	PostSimulation = true,
 	PromptGamePassPurchaseFinished = true,
 	Event = true,
 }
@@ -600,6 +618,20 @@ end
 -- As ServerTest/Harness.server sets it for its whole run in Studio: live code that branches on a test run (BossEventService
 -- Hooks.PickBoss keeps an event started without a boss on the default, Big Raga) sees the same as there, not a random pick.
 ReplicatedStorage:SetAttribute("ServerTestRunning", true)
+if FRAMES then -- see the header; process.exit below ends the loop with the run
+	local runService = game:GetService("RunService")
+	local clock = 0
+	task.spawn(function()
+		while true do
+			local dt = task.wait(1 / 60)
+			clock += dt
+			runService.PreSimulation:Fire(dt)
+			runService.PostSimulation:Fire(dt)
+			runService.Heartbeat:Fire(dt)
+			runService.Stepped:Fire(clock, dt)
+		end
+	end)
+end
 for i = 2, #process.args do
 	local moduleName, name, maker = string.match(process.args[i], "^(%w+)%.([%w_]+)(:?m?a?k?e?)$")
 	local ok, report = pcall(function()

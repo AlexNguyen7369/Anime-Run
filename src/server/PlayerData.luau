@@ -516,7 +516,7 @@ local function carryUnknown(payload, view)
 			-- a track number of another build with a real time; junk keys and values still go
 			if
 				type(track) == "string"
-				and string.match(track, "^%d+$")
+				and string.match(track, "^[1-9]%d*$")
 				and #track <= 6
 				and not knownTracks[track]
 				and payload.RaceBestTimes[track] == nil

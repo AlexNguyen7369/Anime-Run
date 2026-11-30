@@ -38,7 +38,7 @@ local COMMON_RANGE, SECRET_BASE = { 12, 15 }, 30 -- owner 2026-11-02; the others
 local DRAIN_TOL = 0.01 -- spec: drain rate per rarity within 1%
 local SPEED_TOL = 1e-6 -- swap cruise: fixed per character (design doc 4.13)
 local SLOW_NPC = 0.001 -- studs/s: the NPC never wins
-local FAST_NPC = 1e7 -- studs/s: the NPC always wins
+local FAST_NPC = 1e7 -- studs/s: RaceService caps it at MAX_CRUISE - 1 (design doc 4.49); on the 0.01-stud test lane it wins
 local OLD_VERSION = 12 -- the save VERSION before Team (PlayerData)
 local TEAM_SIZE = 3 -- both worlds (design doc 4.2; World 2 too since owner 2026-11-26, 4.47, World2TeamTests)
 local UNOWNED = TEAM_SIZE + 2 -- ids[UNOWNED] is never granted; ids 1..TEAM_SIZE + 1 are owned (one past the size)
@@ -655,18 +655,23 @@ function Tests.stamina()
 		return r
 	end
 	local track1, track2 = route.Tracks[1], route.Tracks[2]
-	-- Test route: the live route with the NPC lanes' Curvature dropped. NpcRacer.Profile caps the NPC at grip speed in
-	-- corners whatever NpcSpeeds says, so FAST_NPC alone still takes seconds and a jump to the finish won. Without the
-	-- cap FAST_NPC finishes at once, so the Tie and Refill jumps are real losses. Runner path and indices unchanged.
+	-- Test route: the live route with each NPC lane cut to its first 0.01 studs, straight. CORE-02 / ECON-02 (design doc
+	-- 4.49 "Night Race cap", owner 2026-11-30): "after the weather multiplier an enemy's speed is capped at
+	-- `MAX_CRUISE - 1`", the NpcSpeeds hook included, so FAST_NPC runs at 799 at most and would need most of a second
+	-- on a live lane (and longer in corners: NpcRacer.Profile holds it to grip speed there), and a jump to the finish
+	-- would win. On 0.01 studs it ends in ~13 microseconds, so the Tie, Refill and Pay jumps are real losses, while
+	-- SLOW_NPC still needs 10 s, longer than the 3.2 s this test runs. Runner path and indices unchanged.
 	local liveRoute = route
 	route = table.clone(liveRoute)
 	route.Tracks = {}
 	for i, t in liveRoute.Tracks do
 		local copy = table.clone(t)
-		if type(t.Npc) == "table" and type(t.Npc.Path) == "table" then
+		local lane = type(t.Npc) == "table" and t.Npc.Path
+		if type(lane) == "table" and type(lane.Waypoints) == "table" and #lane.Waypoints >= 2 then
+			local a, b = lane.Waypoints[1], lane.Waypoints[2]
+			local along = (b - a).Magnitude > 1e-6 and (b - a).Unit or Vector3.new(0, 0, -1)
 			copy.Npc = table.clone(t.Npc)
-			copy.Npc.Path = table.clone(t.Npc.Path)
-			copy.Npc.Path.Curvature = {}
+			copy.Npc.Path = { Waypoints = { a, a + along * 0.01 }, Curvature = { 0, 0 }, Length = 0.01 }
 		end
 		route.Tracks[i] = copy
 	end
