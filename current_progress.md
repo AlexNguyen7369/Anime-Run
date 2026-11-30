@@ -410,8 +410,9 @@
 407. 2026-11-30 — Alex Nguyen — Fixed the lifecycle and concurrency findings of the full game audit (failed late tracks retried then ended with Auto off, isolated boot steps and boss ticks, loops that survive errors, StartPad waits for the save, slot 1 restored after a run, departed players released), red tests first, rules audit PASS, Studio green.
 408. 2026-11-30 — Alex Nguyen — Recorded the owner's "approve everything else" ruling for 56 open full-audit items as rules in the design doc and specs (new 4.48 Duels and weather), answered each in OWNER_QUESTIONS and listed them with code tasks and test changes in docs/audit/2026-11-29/rulings-2026-11-30.md.
 409. 2026-11-30 — Alex Nguyen — Wrote the 24 cited-but-missing specs and GIFT_SPEC from the code for owner review (CORE-05, ECON-13), design doc rules in the body and code differences listed under Open, rules audit PASS.
+410. 2026-11-30 — Alex Nguyen — Listed the 32 owner questions found while writing the specs from code in docs/OWNER_QUESTIONS.md ("2026-11-30 fa-specs"), each with its spec, code ref and a recommended answer where one is obvious.
 
 ## What's next
-**Implement the code tasks from docs/audit/2026-11-29/rulings-2026-11-30.md (D-09, D-10, S-03, S-05, S-08, S-09, S-10, U05, U23, ECON-01, ECON-06, W2-01, W2-02, the Night Race cap and the PERF budgets) red test first, flip the tests whose expectation changed, and bring the 25 new specs' Open lists to the owner.**
+**Merge fa-specs into feature/alex/full-audit, then get the owner's answers to the "2026-11-30 fa-specs" questions and refresh the specs' Open sections against the integrated code once the fa-econ, fa-duelboss and fa-perf2 fixes land.**
 
-**Why this is next:** every cited spec now exists, so the audit PR into main waits only on code that matches the rules, a rules audit and a full harness run; the specs' Open items name exactly the code gaps those tasks close.
+**Why this is next:** the audit PR into main needs specs whose Open lists match the merged code, and the owner's answers turn the open questions into rules the specs can state.
