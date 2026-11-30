@@ -644,6 +644,92 @@ function Tests.world2_cast()
 		flag("starter_only_in_world1", asked == (require(Shared.WorldConfig).Id == 1), asked)
 	end)
 
+	-- W2-01. Rule: design doc 4.47 "Boss events in World 2" (W2-01, owner 2026-11-30, approved as recommended): "Unchanged
+	-- includes damage and lap speed: inside a boss event a World 1 character uses its full cruise, not the x0.1 carry". The
+	-- boss hit is docs/BOSS_EVENT_SPEC.md's Damage x Relic x SpeedScale(cruise); the event team's cruise (BossTeamCruise<n>,
+	-- what the event run and the minibar use) is the full one. Races keep the carry (cruise_carry_* above). In World 1 the
+	-- carry is 1, so this passes there and pins that nothing changes.
+	section("boss_full_cruise", function()
+		local S = require(Server.BossEventService)
+		local Cfg = require(Shared.BossEventConfig)
+		local GachaService = require(Server.GachaService)
+		local SidekickService = require(Server.SidekickService)
+		local SidekickConfig = require(Shared.SidekickConfig)
+		local WorldConfig = require(Shared.WorldConfig)
+		local T0 = 1000000
+		local oldHooks = table.clone(S.Hooks)
+		local clock = T0
+		local runs = {}
+		local inner, innerErr = xpcall(function()
+			local module = Server.PlayerData:Clone()
+			module.Name, module.Parent = "ServerTestWorld2CastBossData", Server
+			table.insert(cleanup, module)
+			local data = require(module)
+			data.SetStore(H.store())
+			local p = H.player(cleanup, UID + 50)
+			data.Load(p, UID + 50)
+			local id = "leaf_hero"
+			local spec = catalog.Get(id)
+			flag("boss_full_cruise_world1_character", spec ~= nil and spec.World == 1, spec and spec.World, 1)
+			GachaService.Grant(p, id)
+			local _, entry = SidekickService.Grant(p, "side_knight")
+			SidekickService.Equip(p, id, entry)
+			S.Hooks.DamageMulti = function()
+				return 1
+			end
+			for _, name in { "Arrive", "Depart", "Chat", "MoveChat", "RewardPopup", "BossHits" } do
+				S.Hooks[name] = function() end
+			end
+			S.Hooks.PayStage = function()
+				return true
+			end
+			S.Hooks.StartRun = function(player, team, lane)
+				local line = {}
+				for slot in team do
+					table.insert(line, slot)
+				end
+				local run = { TargetSpeed = 0, Waiting = false, Team = team, Lane = lane, Slot = 1, Line = line }
+				run.Stamina = table.create(#team, 100)
+				function run:Destroy() end
+				function run:ReviveAt() end
+				runs[player] = run
+				return run
+			end
+			S.SetClock(function()
+				return clock
+			end)
+			S.Reset(T0)
+			S.Start("Test")
+			flag("boss_full_cruise_joined", S.Join(p) == true)
+			S.SetTeam(p, { id })
+			-- The full cruise: the raced cruise with the World 2 carry taken back out
+			local carry = (WorldConfig.Id == 2 and spec.World == 1) and race.CARRY_CRUISE or 1
+			local raced = GachaService.CruiseFor(p, id, 1, { id })
+			local full = raced / carry
+			r.metrics.boss_full_cruise_raced = raced
+			r.metrics.boss_full_cruise_full = full
+			local want = SidekickConfig.Get("side_knight").Damage * Cfg.SpeedScale(full)
+			local shown = p:GetAttribute("BossTeamCruise1")
+			flag("boss_team_cruise_is_full", near(shown, full), shown, full)
+			flag("boss_team_damage_full_cruise", near(S.TeamDamage(p), want), S.TeamDamage(p), want)
+			clock = T0 + Cfg.PrepSeconds + Cfg.IntroSeconds + 1
+			S.Advance(clock)
+			flag("boss_full_cruise_running", runs[p] ~= nil)
+			local hit = S.RecordHit(p, 1)
+			flag("boss_hit_same_in_both_worlds", near(hit, want), hit, want)
+		end, debug.traceback)
+		pcall(function()
+			for name, fn in oldHooks do
+				S.Hooks[name] = fn
+			end
+			S.SetClock(nil)
+			S.Reset(workspace:GetServerTimeNow())
+		end)
+		if not inner then
+			error(innerErr, 0)
+		end
+	end)
+
 	for _, instance in cleanup do
 		instance:Destroy()
 	end

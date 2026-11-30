@@ -17,6 +17,8 @@
 --   ui_backpack_copies_badge               U15  an open Characters grid redraws a card when its Copies change
 --   reduced_tutorial_ring_still            U20  REDUCED EFFECTS turned on after a spotlight exists stops its ring pulse
 --   ui_duel_toast_text_fits                U21  every duel cancel text fits its toast plate
+--   ui_duel_pick_close_cancels             U05  closing the track picker without a pick sends the Duel "Cancel" action
+--                                               (design doc 4.48, owner 2026-11-30, approved as recommended)
 -- U16 and U17 are clicks (UiSpec.Clicks ui_upgrade_refused_tile_recovers, ui_settings_footer_follows_tab), judged by
 -- the After conditions here. Local attribute writes on the LocalPlayer never replicate and are put back; no gameplay
 -- remote is fired; fixtures come from UiTestSetup.
@@ -375,6 +377,65 @@ function Audit.Build(h)
 	end
 
 	---------------------------------------------------------------------------------------------------------------
+	-- U05. Rule: design doc 4.48 (owner 2026-11-30, approved as recommended): "Closing the track picker without a pick (X,
+	-- Escape or another panel) cancels the request at once." The picker is shown by the duel_pick fixture, then closed through
+	-- PanelSwitch (the path the X button, Escape and another panel all take); the click spy (ServerSetup "spy") must record
+	-- exactly one Remotes.Duel call ("Cancel") from this player within 0.5 s. The X button itself: UiSpec click duel_pick_close.
+	function scenarios.ui_duel_pick_close_cancels(res)
+		h.waitGuis()
+		local HttpService = game:GetService("HttpService")
+		local pick = h.find(Spec.Duel.Pick)
+		h.check(res, "pick_panel_present", pick ~= nil, true, pick ~= nil)
+		if not pick then
+			return
+		end
+		if not ReplicatedStorage:FindFirstChild("UiTestSpy") then
+			h.requestSetup("spy")
+		end
+		local spy = ReplicatedStorage:WaitForChild("UiTestSpy", 3)
+		h.check(res, "spy_installed", spy ~= nil, true, spy ~= nil)
+		if not spy then
+			return
+		end
+		local function cancels()
+			local raw = spy:GetAttribute(Spec.Duel.Remote)
+			local ok, list = pcall(HttpService.JSONDecode, HttpService, type(raw) == "string" and raw or "[]")
+			local n = 0
+			for _, entry in ok and type(list) == "table" and list or {} do
+				local args = type(entry) == "table" and entry.args or {}
+				if entry.user == player.UserId and args[1] == "Cancel" then
+					n += 1
+				end
+			end
+			return n
+		end
+		local restorePanels = h.setPanels({})
+		local UiDuel = require(script.Parent.UiDuel)
+		UiDuel.SetQuiet(true) -- this PickTrack is this scenario's, not ui_duel's
+		local ok = h.requestSetup("duel_pick")
+		h.check(res, "setup_duel_pick", ok == true, true, ok == true)
+		local opened = waitUntil(function()
+			return h.visible(pick)
+		end, 3)
+		UiDuel.SetQuiet(false)
+		h.check(res, "pick_panel_shown", opened == true, true, opened == true)
+		if not opened then
+			restorePanels()
+			return
+		end
+		local before = cancels()
+		switch.Close("DuelPick")
+		waitUntil(function()
+			return cancels() > before
+		end, 0.5)
+		task.wait(0.1) -- a second, duplicate cancel would land here
+		h.check(res, "pick_panel_closed", h.visible(pick), false, not h.visible(pick))
+		local sent = cancels() - before
+		h.check(res, "duel_pick_close_cancels", sent, 1, sent == 1)
+		restorePanels()
+	end
+
+	---------------------------------------------------------------------------------------------------------------
 	-- U08: the once-a-second auto-open (BoostDailyUi) calls showDaily -> PanelSwitch.Toggle("Daily") whenever today is
 	-- unclaimed and it has not auto-opened today, whatever panel is open. Its "already shown today" flag is a script
 	-- local, so the test re-arms it the way a new UTC day does: with Shop open and DailyLast = yesterday (local, never
@@ -701,6 +762,7 @@ function Audit.Build(h)
 			"ui_backpack_copies_badge",
 			"reduced_tutorial_ring_still",
 			"ui_duel_toast_text_fits",
+			"ui_duel_pick_close_cancels",
 		},
 		-- Run alone with UiTestScenario: ui_roll_emphasized would judge this emphasized roll in a full run
 		Alone = { "ui_emphasized_roll_never_over_panel" },

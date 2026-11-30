@@ -2358,6 +2358,44 @@ function Tests.make(deps)
 				run:Destroy()
 			end)
 
+			-- S-05. Rule: docs/BOSS_EVENT_SPEC.md "Dodge bar", Trust (S-05, owner 2026-11-30, approved as recommended; replaces the
+			-- client time stamp): "the server judges a Dodge press ... by its own arrival time, not by a client stamp. A press counts
+			-- if it arrives inside the window widened by a latency allowance (half the player's measured round trip, at most 0.25 s,
+			-- proposed) and before the move lands; a late press is a miss." Fakes have no measured round trip; the late press arrives
+			-- past even the largest allowance (0.25 s, plus the old 0.03 s slack), still before the moment.
+			serviceSection("dodge_arrival_time", function()
+				local BossDodge = require(Shared.BossDodge)
+				begin()
+				local a = fighter()
+				S.Join(a)
+				walk(FIGHT)
+				local function windowOf(index)
+					local spot = BossDodge.Spot(a:GetAttribute("UserId") or 0, T0, index, 1)
+					return BossDodge.Window(spot, T0 + FIGHT + BossDodge.Moment(index), 1)
+				end
+				-- Moment 1: a stamp inside the spot, arriving 0.32 s after the window closed (before the moment): a miss
+				eq("dodge_arrival_moment_1_is_impact", select(2, BossDodge.Moment(1)), "Impact")
+				local from1, till1 = windowOf(1)
+				local late = till1 + 0.32
+				flag("dodge_arrival_late_before_moment", late < T0 + FIGHT + BossDodge.Moment(1), late - T0)
+				to(late - T0)
+				local ok, why = S.Dodge(a, 1, (from1 + till1) / 2)
+				eq("boss_dodge_late_stamp_refused", ok, false)
+				eq("boss_dodge_late_stamp_reason", why, "Missed")
+				to(FIGHT + BossDodge.Moment(1) + 0.05)
+				local run = log.Runs[a]
+				near("boss_dodge_late_press_is_hit", run and run.Stamina[1], 100 - Cfg.Stage(1).AttackStaminaCost)
+				-- Moment 3: arriving in the middle of the spot counts, whatever stamp the client sent
+				local from3, till3 = windowOf(3)
+				to((from3 + till3) / 2 - T0)
+				local okOld = S.Dodge(a, 3, from3 - 1)
+				eq("boss_dodge_on_time_arrival_counts", okOld, true)
+				-- Moment 4: arriving before the spot is early, whatever stamp the client sent
+				local from4, till4 = windowOf(4)
+				to(from4 - 0.1 - T0)
+				eq("boss_dodge_early_arrival_refused", S.Dodge(a, 4, (from4 + till4) / 2), false)
+			end)
+
 			serviceSection("hp", function()
 				begin()
 				local players = {}
@@ -2436,6 +2474,41 @@ function Tests.make(deps)
 			end)
 
 			-- BOSS_EVENT_SPEC 1:00-3:00: a leaver before 3:00 removes 4,000 from both, never below 1 current HP.
+			-- S-10. Rule: docs/BOSS_EVENT_SPEC.md timeline row 1:00-3:00 (S-10, owner 2026-11-30, approved as recommended): "A leaver
+			-- before teleporting closes removes 7,500 from both (proposed) and takes back the damage they dealt: current HP becomes the
+			-- remaining players' max HP minus the remaining players' own damage, never below 1".
+			serviceSection("leave_gives_back_own_damage", function()
+				begin()
+				local a, b, c = fighter(), fighter(), fighter()
+				S.Join(a)
+				S.Join(b)
+				S.Join(c)
+				to(FIGHT)
+				for _ = 1, 10000 do
+					if S.DamageOf(b) >= 3000 or not S.IsIn(b) then
+						break
+					end
+					S.RecordHit(b)
+				end
+				for _ = 1, 5 do
+					S.RecordHit(a)
+					S.RecordHit(c)
+				end
+				to(CLOSE - 1)
+				flag("test_leaver_dealt_3000", S.DamageOf(b) >= 3000 and S.IsIn(b), S.DamageOf(b), 3000)
+				flag("test_stayers_hit", S.DamageOf(a) > 0 and S.DamageOf(c) > 0, S.DamageOf(a))
+				local stayers = S.DamageOf(a) + S.DamageOf(c)
+				S.Leave(b, "Left")
+				eq("leave_own_damage_max", S.State().MaxHp, 2 * HP)
+				near("boss_leave_gives_back_own_damage", S.State().Hp, 2 * HP - stayers)
+				-- From 3:00 a leave changes nothing (BOSS_EVENT_SPEC 1:00-3:00 row: only a leaver before teleporting closes)
+				to(CLOSE + 1)
+				local hp, max = S.State().Hp, S.State().MaxHp
+				S.Leave(c, "Left")
+				near("leave_after_close_same_hp", S.State().Hp, hp)
+				eq("leave_after_close_same_max", S.State().MaxHp, max)
+			end)
+
 			serviceSection("leave_never_heals", function()
 				begin()
 				local a, b = fighter(), fighter()
@@ -2474,6 +2547,7 @@ function Tests.make(deps)
 				near("low_join_leave_same_hp", S.State().Hp, low)
 				eq("low_join_leave_same_max", S.State().MaxHp, 2 * HP)
 				S.Leave(b, "Left")
+				-- Rechecked for S-10 (rulings 2026-11-30): the new formula, HP - a's own damage (over 1.5 x HP), is below 1: the floor stays
 				eq("low_leave_floor_of_1", S.State().Hp, 1)
 				eq("low_leave_lowers_max", S.State().MaxHp, HP)
 				to(FIGHT + 1)

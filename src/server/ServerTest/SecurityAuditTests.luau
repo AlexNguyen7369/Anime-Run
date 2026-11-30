@@ -10,9 +10,9 @@
 --   GiftService.PromptFinished(userId, productId, purchased): the PromptProductPurchaseFinished handler's body (S-04).
 --   RunnerService.RequestSetAutoRace(player, enabled): the SetAutoRace remote's body, rate limit included (S-15).
 --
--- S-03 (gear moved mid-event) has no rule in the docs (BossEventTests header: "changing gear mid-event" not pinned): the
--- check asserts the audit's reading and waits for the owner. S-10 is not here: BOSS_EVENT_SPEC's timeline row 1:00-3:00
--- ("a leaver before teleporting closes removes 7,500 from both", proposed) is what the code does. S-05, S-09, S-14: owner calls.
+-- Rulings of 2026-11-30 (docs/audit/2026-11-29/rulings-2026-11-30.md): S-03 is design doc 4.37 "Gear in an event"; S-08,
+-- S-09 and U05 are design doc 4.48. S-05 and S-10 are in BossEventTests (docs/BOSS_EVENT_SPEC.md "Dodge bar" Trust, and the
+-- 1:00-3:00 row). S-14: GiftTests.
 --
 -- Fake players are Folders. helpers.newFakeCharacter (Scenarios.luau) is needed only by auto_toggle_burst_limited; offline
 -- (lune, make({})) that scenario stops at its seam or fixture check.
@@ -286,8 +286,10 @@ function Tests.make(helpers)
 		return r
 	end
 
-	-- S-03 (medium, NEEDS OWNER: no rule says whether gear may change mid-event): a Sidekick or Relic moved onto the slot
-	-- about to hit must not raise that slot's damage.
+	-- S-03 (medium). Rule: design doc 4.37 "Gear in an event (S-03)" (owner 2026-11-30, approved as recommended): "once a
+	-- player's event team is locked (the spawn at 1:00, or at once for a late joiner) until they leave the event, their Sidekick
+	-- and Relic equips are refused, so every hit uses the gear worn when the team locked." So: equips still work in preparation
+	-- (the lock is not at arrival), are refused from the spawn and at once for a late joiner, and work again after the leave.
 	function out.boss_gear_locked_in_event()
 		local r, flag = H.report("boss_gear_locked_in_event")
 		local S = H.module(Server, "BossEventService")
@@ -298,14 +300,22 @@ function Tests.make(helpers)
 			return r
 		end
 		withBossEvent(flag, "boss_gear", function(fx)
-			local c1, c2 = fx.chars[1], fx.chars[2]
+			local c1, c2, c3 = fx.chars[1], fx.chars[2], fx.chars[3]
 			local p = fx.newPlayer()
 			local strong = fx.wear(p, c1, "side_knight")
 			fx.wear(p, c2, "side_chain")
+			fx.wear(p, c3, "side_chain")
 			local _, relic = Relic.Grant(p, "relic_nail") -- Damage +6%
 			Relic.Equip(p, c1, relic)
 			flag("boss_gear_fixture_joined", fx.S.Join(p) == true)
 			fx.S.SetTeam(p, { c1, c2 })
+			-- Preparation (before 1:00): the team is not locked yet, so equips still work (not locked at arrival)
+			local _, prepSide = Sidekick.Grant(p, "side_chain")
+			local _, prepRelic = Relic.Grant(p, "relic_cube")
+			local prepSideOk = Sidekick.Equip(p, c3, prepSide)
+			flag("boss_gear_prep_sidekick_equip_allowed", prepSideOk == true, tostring(prepSideOk), "true")
+			local prepRelicOk = Relic.Equip(p, c3, prepRelic)
+			flag("boss_gear_prep_relic_equip_allowed", prepRelicOk == true, tostring(prepRelicOk), "true")
 			fx.to(fx.Cfg.PrepSeconds + fx.Cfg.IntroSeconds + 1)
 			flag("boss_gear_fixture_running", fx.log.Runs[p] ~= nil)
 			local d = fx.S.RecordHit(p, 2)
@@ -320,6 +330,26 @@ function Tests.make(helpers)
 			flag("boss_gear_relic_equip_refused", okRelic == false, tostring(okRelic), "false")
 			local d3 = fx.S.RecordHit(p, 2)
 			flag("boss_gear_relic_move_no_gain", approx(d3, d), d3, d)
+			-- Taking gear off is an equip too: refused while locked
+			local okOff = Sidekick.Equip(p, c3, nil)
+			flag("boss_gear_sidekick_unequip_refused", okOff == false, tostring(okOff), "false")
+			-- A late joiner (after 1:00) is locked at once
+			local q = fx.newPlayer()
+			local qStrong = fx.wear(q, c1, "side_knight")
+			fx.wear(q, c2, "side_chain")
+			local _, qRelic = Relic.Grant(q, "relic_nail")
+			flag("boss_gear_fixture_late_joined", fx.S.Join(q) == true)
+			local qSide = Sidekick.Equip(q, c2, qStrong)
+			flag("boss_gear_late_joiner_sidekick_refused", qSide == false, tostring(qSide), "false")
+			local qRel = Relic.Equip(q, c2, qRelic)
+			flag("boss_gear_late_joiner_relic_refused", qRel == false, tostring(qRel), "false")
+			-- After the leave the lock ends: equips work again
+			fx.S.Leave(p, "Left")
+			flag("boss_gear_fixture_left", fx.S.IsIn(p) == false)
+			local afterSide = Sidekick.Equip(p, c2, strong)
+			flag("boss_gear_after_leave_sidekick_allowed", afterSide == true, tostring(afterSide), "true")
+			local afterRelic = Relic.Equip(p, c2, relic)
+			flag("boss_gear_after_leave_relic_allowed", afterRelic == true, tostring(afterRelic), "true")
 		end)
 		return r
 	end
@@ -499,29 +529,63 @@ function Tests.make(helpers)
 		return r
 	end
 
-	-- S-08 (low): a duel request must not lock the target before the requester picks a track.
-	function out.duel_target_free_while_picking()
-		local r, flag = H.report("duel_target_free_while_picking")
+	-- Duel fixture: on-foot fakes (Folders; a Humanoid with health, RaceEvent "Off", not racing) on an injected clock, every
+	-- message captured. RunnerService's seat and release are stubbed (offline there is no route): SetAutoRace(p, true, opts)
+	-- seats at once and calls opts.OnSeated, SetAutoRace(p, false) is Stop. body(fx) gets { Duel, onFoot, sent, setNow, now }.
+	local function withDuel(flag, prefix, body)
 		local Duel = H.module(Server, "DuelService")
 		local Runner = H.module(Server, "RunnerService")
-		flag("duel_target_api_exists", Duel ~= nil and Runner ~= nil and type(Duel.Request) == "function")
+		flag(prefix .. "_api_exists", Duel ~= nil and Runner ~= nil and type(Duel.Request) == "function")
 		if not (Duel and Runner) then
-			return r
+			return
 		end
-		local cleanup, players, characters = {}, {}, {}
-		local oldGetCharacter = Runner.GetCharacter
+		local cleanup, players, characters, auto, sent = {}, {}, {}, {}, {}
+		local old = {}
+		for _, name in { "GetCharacter", "SetAutoRace", "IsAutoRacing", "GetRunner", "ReleaseDuel" } do
+			old[name] = Runner[name]
+		end
 		local now = 5000
 		local ok, err = pcall(function()
 			Duel.SetClock(function()
 				return now
 			end)
-			Duel.SetNotify(function() end)
-			-- On foot without physics: a Humanoid with health, RaceEvent "Off", not racing
+			Duel.SetNotify(function(player, message)
+				table.insert(sent, { Player = player, Message = message })
+			end)
 			Runner.GetCharacter = function(player)
-				return characters[player] or oldGetCharacter(player)
+				return characters[player] or old.GetCharacter(player)
 			end
-			local function onFoot(name, n)
-				local p = folderPlayer(cleanup, "Duel" .. name, UID + 20 + n)
+			Runner.SetAutoRace = function(player, on, opts)
+				if not characters[player] then
+					return old.SetAutoRace(player, on, opts)
+				end
+				auto[player] = on == true or nil
+				if on and type(opts) == "table" and type(opts.OnSeated) == "function" then
+					opts.OnSeated()
+				end
+				return true
+			end
+			Runner.IsAutoRacing = function(player)
+				if not characters[player] then
+					return old.IsAutoRacing(player)
+				end
+				return auto[player] == true
+			end
+			Runner.GetRunner = function(player)
+				if not characters[player] then
+					return old.GetRunner(player)
+				end
+				return auto[player] and characters[player] or nil
+			end
+			Runner.ReleaseDuel = function(player, opts)
+				if not characters[player] then
+					return old.ReleaseDuel(player, opts)
+				end
+			end
+			local count = 0
+			local function onFoot(name)
+				count += 1
+				local p = folderPlayer(cleanup, "Duel" .. name, UID + 20 + count)
 				p:SetAttribute("DataLoaded", true)
 				p:SetAttribute("AutoRacing", false)
 				p:SetAttribute("RaceEvent", "Off")
@@ -536,20 +600,184 @@ function Tests.make(helpers)
 				table.insert(players, p)
 				return p
 			end
-			local a, b, c = onFoot("A", 1), onFoot("B", 2), onFoot("C", 3)
-			flag("duel_target_fixture_requested", Duel.Request(a, b) == true)
-			flag("duel_target_free_before_pick", Duel.StateOf(b) == "None", Duel.StateOf(b), "None")
-			local accepted, reason = Duel.Request(c, b)
-			flag("duel_target_second_request_accepted", accepted == true, tostring(reason), "true")
+			body({
+				Duel = Duel,
+				onFoot = onFoot,
+				sent = sent,
+				now = function()
+					return now
+				end,
+				setNow = function(t)
+					now = t
+				end,
+			})
 		end)
 		for _, p in players do
 			pcall(Duel.PlayerLeft, p)
 		end
-		Runner.GetCharacter = oldGetCharacter
+		for name, fn in old do
+			Runner[name] = fn
+		end
 		pcall(Duel.SetClock, nil)
 		pcall(Duel.SetNotify, nil)
 		destroyAll(cleanup)
-		flag("duel_target_no_error", ok, ok and 1 or tostring(err))
+		flag(prefix .. "_no_error", ok, ok and 1 or tostring(err))
+	end
+
+	-- Messages of one Type sent to `player` after index `from`.
+	local function messagesTo(sent, from, player, kind)
+		local list = {}
+		for i = from + 1, #sent do
+			local m = sent[i].Message
+			if sent[i].Player == player and type(m) == "table" and m.Type == kind then
+				table.insert(list, m)
+			end
+		end
+		return list
+	end
+
+	-- S-08 (low). Rule: design doc 4.48 (S-08, owner 2026-11-30, approved as recommended): "While a requester picks a track,
+	-- only the requester is busy: the target stays free for other requests and is held only once the invite is sent".
+	function out.duel_target_free_while_picking()
+		local r, flag = H.report("duel_target_free_while_picking")
+		withDuel(flag, "duel_target", function(fx)
+			local Duel = fx.Duel
+			local a, b, c, d = fx.onFoot("A"), fx.onFoot("B"), fx.onFoot("C"), fx.onFoot("D")
+			flag("duel_target_fixture_requested", Duel.Request(a, b) == true)
+			flag("duel_target_requester_picking", Duel.StateOf(a) == "Picking", Duel.StateOf(a), "Picking")
+			flag("duel_target_free_before_pick", Duel.StateOf(b) == "None", Duel.StateOf(b), "None")
+			local accepted, reason = Duel.Request(c, b)
+			flag("duel_target_second_request_accepted", accepted == true, tostring(reason), "true")
+			-- The requester stays busy while picking
+			local toA, whyA = Duel.Request(b, a)
+			flag("duel_target_requester_still_busy", toA == false and whyA == "Busy", tostring(whyA), "Busy")
+			-- The invite holds the target: A's pick reaches B, C's later pick does not
+			local from = #fx.sent
+			flag("duel_target_fixture_a_picks", Duel.Pick(a, 1) == true)
+			flag("duel_target_held_once_invited", Duel.StateOf(b) == "Invited", Duel.StateOf(b), "Invited")
+			local picked = Duel.Pick(c, 1)
+			flag("duel_target_held_refuses_second_pick", picked == false, tostring(picked), "false")
+			local invites = messagesTo(fx.sent, from, b, "Invite")
+			flag("duel_target_one_invite", #invites == 1 and invites[1].Opponent == a.Name, #invites, 1)
+			flag("duel_target_invite_kept", Duel.StateOf(b) == "Invited", Duel.StateOf(b), "Invited")
+			local toB, whyB = Duel.Request(d, b)
+			flag("duel_target_held_is_busy", toB == false and whyB == "Busy", tostring(whyB), "Busy")
+			-- A picked target may ask somebody else while its challenger picks
+			local e, f, g = fx.onFoot("E"), fx.onFoot("F"), fx.onFoot("G")
+			flag("duel_target_fixture_e_requests", Duel.Request(e, f) == true)
+			local asks, whyF = Duel.Request(f, g)
+			flag("duel_target_may_request_while_picked", asks == true, tostring(whyF), "true")
+		end)
+		return r
+	end
+
+	-- S-09 (low). Rule: design doc 4.48 (S-09, owner 2026-11-30, approved as recommended): "A forfeit before the release
+	-- (leaving, Stop or Auto off before or during the countdown) ends the duel with no win for anyone; a forfeit after the release
+	-- still gives the other player the win".
+	function out.duel_countdown_forfeit_no_win()
+		local r, flag = H.report("duel_countdown_forfeit_no_win")
+		local Config = H.module(Shared, "DuelConfig")
+		withDuel(flag, "duel_forfeit", function(fx)
+			local Duel = fx.Duel
+			local function wins(p)
+				return p:GetAttribute("DuelWins") or 0
+			end
+			-- Request -> pick -> accept: Countdown for both (the stub seats at once)
+			local function countdown(tag, a, b)
+				fx.setNow(fx.now() + Config.REQUEST_COOLDOWN + 1)
+				local ready = Duel.Request(a, b) == true and Duel.Pick(a, 1) == true and Duel.Respond(b, true) == true
+				ready = ready and Duel.StateOf(a) == "Countdown" and Duel.StateOf(b) == "Countdown"
+				flag("duel_forfeit_fixture_" .. tag .. "_countdown", ready, Duel.StateOf(a), "Countdown")
+				return ready
+			end
+			local a, b = fx.onFoot("A"), fx.onFoot("B")
+			-- Stop (Auto off) during the countdown
+			if countdown("stop", a, b) then
+				local wa, wb = wins(a), wins(b)
+				pcall(require(Server.RunnerService).SetAutoRace, a, false)
+				Duel.Tick()
+				flag("duel_forfeit_stop_ends", Duel.StateOf(a) == "None" and Duel.StateOf(b) == "None", Duel.StateOf(b))
+				flag("duel_countdown_forfeit_no_win", wins(b) == wb, wins(b), wb)
+				flag("duel_countdown_forfeit_quitter_no_win", wins(a) == wa, wins(a), wa)
+			end
+			-- Leaving during the countdown
+			if countdown("leave", b, a) then
+				local wa, wb = wins(a), wins(b)
+				Duel.PlayerLeft(b, true)
+				Duel.Tick()
+				flag("duel_forfeit_leave_ends", Duel.StateOf(a) == "None", Duel.StateOf(a), "None")
+				flag("duel_countdown_leave_no_win", wins(a) == wa, wins(a), wa)
+				flag("duel_countdown_leave_leaver_no_win", wins(b) == wb, wins(b), wb)
+			end
+			-- After the release a forfeit still gives the other player the win
+			local c, d = fx.onFoot("C"), fx.onFoot("D")
+			if countdown("race", c, d) then
+				local wc, wd = wins(c), wins(d)
+				fx.setNow(fx.now() + Config.COUNTDOWN + 0.1)
+				Duel.Tick()
+				flag("duel_forfeit_fixture_released", Duel.StateOf(c) == "Racing", Duel.StateOf(c), "Racing")
+				pcall(require(Server.RunnerService).SetAutoRace, c, false)
+				Duel.Tick()
+				flag("duel_race_forfeit_other_wins", wins(d) == wd + 1, wins(d), wd + 1)
+				flag("duel_race_forfeit_quitter_no_win", wins(c) == wc, wins(c), wc)
+			end
+		end)
+		return r
+	end
+
+	-- U05 (medium, server side). Rule: design doc 4.48 (U05, owner 2026-11-30, approved as recommended): "Closing the track
+	-- picker without a pick (X, Escape or another panel) cancels the request at once". The rulings table: "DuelService gains a
+	-- cancel action". Seam: DuelService.Cancel(player), and the Remotes.Duel action "Cancel" routed to it.
+	function out.duel_pick_cancel()
+		local r, flag = H.report("duel_pick_cancel")
+		withDuel(flag, "duel_cancel", function(fx)
+			local Duel = fx.Duel
+			local api = type(Duel.Cancel) == "function"
+			flag("duel_cancel_api_exists", api)
+			if not api then
+				return
+			end
+			local a, b, c = fx.onFoot("A"), fx.onFoot("B"), fx.onFoot("C")
+			flag("duel_cancel_nothing_pending_refused", Duel.Cancel(a) == false)
+			flag("duel_cancel_fixture_requested", Duel.Request(a, b) == true)
+			-- Only the requester's picker closes: the target cannot cancel a request it has not seen
+			flag(
+				"duel_cancel_by_target_refused",
+				Duel.Cancel(b) == false and Duel.StateOf(a) == "Picking",
+				Duel.StateOf(a)
+			)
+			local from = #fx.sent
+			flag("duel_cancel_by_requester_ok", Duel.Cancel(a) == true)
+			flag("duel_cancel_clears_requester", Duel.StateOf(a) == "None", Duel.StateOf(a), "None")
+			flag("duel_cancel_clears_target", Duel.StateOf(b) == "None", Duel.StateOf(b), "None")
+			flag("duel_cancel_target_not_told", #messagesTo(fx.sent, from, b, "Invite") == 0)
+			local again = Duel.Request(c, b)
+			flag("duel_cancel_target_free_after", again == true, tostring(again), "true")
+			flag("duel_cancel_pick_after_cancel_refused", Duel.Pick(a, 1) == false)
+			-- Remotes.Duel "Cancel": the client's close reaches Cancel. Firing OnServerEvent from the server works offline only
+			Duel.Start()
+			local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+			local remote = remotes and remotes:FindFirstChild("Duel")
+			local fired = remote ~= nil
+				and pcall(function()
+					local d = fx.onFoot("D")
+					local e = fx.onFoot("E")
+					assert(Duel.Request(d, e) == true, "the remote fixture request was refused")
+					remote.OnServerEvent:Fire(d, "Cancel")
+					task.wait()
+					r.metrics.duel_cancel_remote_state = Duel.StateOf(d)
+				end)
+			if fired then
+				flag(
+					"duel_cancel_remote_action",
+					r.metrics.duel_cancel_remote_state == "None",
+					tostring(r.metrics.duel_cancel_remote_state),
+					"None"
+				)
+			else
+				r.metrics.duel_cancel_remote_action = "not checked: OnServerEvent cannot be fired here (Studio)"
+			end
+		end)
 		return r
 	end
 

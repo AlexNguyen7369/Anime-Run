@@ -1079,7 +1079,10 @@ function Tests.make()
 			to(M - Osu.OpenSeconds - T0 + 0.01)
 			local _, openWhy = S.Osu(p, 2, 2, clock)
 			flag("osu_open_from_open_seconds", openWhy ~= "No circles", openWhy)
-			eq("osu_future_stamp_refused", pressAt(1, beat(1), beat(1) - 0.1), false)
+			-- S-05 (docs/BOSS_EVENT_SPEC.md "Dodge bar" Trust, owner 2026-11-30, approved as recommended): a rhythm click is judged
+			-- by its arrival, not by the client's stamp. Was osu_future_stamp_refused (false): a click arriving 0.1 s before its
+			-- beat, inside Tolerance, counts whatever stamp it carries.
+			eq("osu_on_beat_arrival_counts_whatever_the_stamp", pressAt(1, beat(1) + 5, beat(1) - 0.1), true)
 			p, run, M, beat, pressAt = osuFresh()
 			eq("osu_late_stamp_refused", pressAt(1, beat(1), beat(1) + 0.52), false)
 			eq("osu_late_stamp_spends_circle", pressAt(1, clock), false)
