@@ -34,6 +34,26 @@ function Tests.slot_items()
 	}, copies)
 	flag("slot_items_two_copies_two_slots", two[1].Trail == "solar_trail" and two[2].Trail == "solar_trail")
 	flag("slot_items_third_slot_no_copy", two[3].Trail == nil)
+	-- ECON-05 (docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion sources", owner 2026-11-30, approved as recommended): "the
+	-- Market sells every potion for Money: tier I $5,000, tier II $10,000, tier III $20,000 (prices **proposed**;
+	-- `BoostConfig`)". Flipped from the audit's market_sells_no_potions.
+	local BoostConfig = require(Shared.BoostConfig)
+	local prices, sold, priceBad = { 5000, 10000, 20000 }, {}, nil
+	for _, item in Market.Items.Potion do
+		sold[item.Id] = item
+	end
+	for _, category in BoostConfig.Order do
+		for tier, price in prices do
+			local boost = BoostConfig.ItemsFor(category)[tier]
+			local item = boost and sold[boost.Id]
+			if not (item and item.Price == price) then
+				priceBad = priceBad
+					or ((boost and boost.Id or category .. tier) .. " " .. tostring(item and item.Price))
+			end
+		end
+	end
+	flag("market_sells_every_potion_for_money", #Market.Items.Potion == 4 * 3, #Market.Items.Potion, 12)
+	flag("market_potion_prices_5000_10000_20000", priceBad == nil, priceBad or "all", "all")
 	local bad = Market.CleanSlotItems({ SlotItems = "junk" }, copies)
 	flag("slot_items_junk_safe", #bad == Market.SLOTS and next(bad[1]) == nil)
 	flag("slot_items_nil_save_safe", #Market.CleanSlotItems(nil, copies) == Market.SLOTS)

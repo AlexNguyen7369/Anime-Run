@@ -206,6 +206,9 @@ function RelicService.Start()
 			if player:GetAttribute("DataLoaded") ~= true then
 				return false, "Data not loaded"
 			end
+			if player:GetAttribute("Travelling") == true then
+				return false, "Travelling" -- Server/WorldTravel's freeze (W2-02): a frozen player gains nothing
+			end
 			local at = os.clock()
 			if lastRequest[player] and at - lastRequest[player] < RelicService.REMOTE_COOLDOWN then
 				return false, "Please wait"

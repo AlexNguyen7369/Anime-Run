@@ -146,6 +146,72 @@ function Tests.gifting()
 				and type(receipts.undated.At) == "number"
 				and math.abs(receipts.undated.At - now) <= 5
 		)
+		-- ECON-06 (docs/MONETIZATION_SPEC.md "Restricted players", owner 2026-11-30, approved as recommended): "for a
+		-- paid-luck product (`MonetizationConfig.PaidLuck`) ... the server refuses `GiftService.Prepare` with "Not
+		-- available on your account", and a paid-luck gift to a restricted recipient is refused the same way."
+		local REFUSED = "Not available on your account"
+		local function restricted(id)
+			local p = {
+				UserId = id,
+				GetAttribute = function(_, name)
+					if name == "DataLoaded" or name == "PaidRandomRestricted" then
+						return true
+					end
+					return nil
+				end,
+			}
+			online[id] = p
+			return p
+		end
+		local function free(id)
+			local p = player(id)
+			online[id] = p
+			return p
+		end
+		local luckPack, bundle, moneyPack = nil, nil, nil
+		for _, candidate in config.Products do
+			luckPack = luckPack or (candidate.Id == "potion_luck_pack" and candidate or nil)
+			bundle = bundle or (candidate.Id == "potion_bundle" and candidate or nil)
+			moneyPack = moneyPack or (candidate.Id == "potion_money_pack" and candidate or nil)
+		end
+		flag(
+			"gift_paid_luck_products_listed",
+			luckPack ~= nil
+				and bundle ~= nil
+				and moneyPack ~= nil
+				and config.PaidLuck[luckPack.Id] == true
+				and config.PaidLuck[bundle.Id] == true
+				and not config.PaidLuck[moneyPack.Id]
+		)
+		local restrictedBuyer, freeRecipient = restricted(991131), free(991132)
+		local freeBuyer, restrictedRecipient = free(991133), restricted(991134)
+		local function refused(name, from, item, to)
+			local before = H.copy(store.data["Buyer_" .. tostring(from.UserId)])
+			local okPrep, why = service.Prepare(from, item.Id, to.UserId)
+			flag(
+				name,
+				okPrep == false and why == REFUSED,
+				tostring(okPrep) .. " " .. tostring(why),
+				"false " .. REFUSED
+			)
+			flag(name .. "_writes_nothing", H.same(store.data["Buyer_" .. tostring(from.UserId)], before))
+		end
+		if luckPack and bundle and moneyPack then
+			refused("gift_refused_for_restricted_paid_luck", restrictedBuyer, luckPack, freeRecipient)
+			refused("gift_refused_for_restricted_paid_luck_bundle", restricted(991137), bundle, freeRecipient)
+			refused("gift_refused_to_restricted_recipient_paid_luck", freeBuyer, luckPack, restrictedRecipient)
+			refused("gift_refused_to_restricted_recipient_paid_luck_bundle", free(991138), bundle, restrictedRecipient)
+			-- not paid luck: a restricted buyer or recipient may still gift Money potions (spec: the rule is paid luck);
+			-- fresh buyers, so a pending gift a red run left above does not block these
+			flag(
+				"gift_restricted_buyer_money_pack_allowed",
+				service.Prepare(restricted(991135), moneyPack.Id, freeRecipient.UserId) == true
+			)
+			flag(
+				"gift_restricted_recipient_money_pack_allowed",
+				service.Prepare(free(991136), moneyPack.Id, restrictedRecipient.UserId) == true
+			)
+		end
 		service.COOLDOWN = 10
 		flag("gift_cooldown_enforced", service.Prepare(sender, product.Id, other.UserId) == false)
 		flag("gift_deposit_only_after_route", attempts >= 3)

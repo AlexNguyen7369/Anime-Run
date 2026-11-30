@@ -91,12 +91,16 @@ function Daily.Claim(player)
 	if player:GetAttribute("DataFailed") or not player:GetAttribute("DataLoaded") then
 		return false, "Data not loaded"
 	end
+	if player:GetAttribute("Travelling") == true then
+		return false, "Travelling" -- Server/WorldTravel's freeze (W2-02): a frozen player gains nothing
+	end
 	if player:GetAttribute("DailyLast") == today then
 		return false, "Already claimed today"
 	end
 	local previous = player:GetAttribute("DailyLast")
 	local streak = player:GetAttribute("DailyStreak") or 0
-	streak = previous == today - 1 and math.min(streak + 1, #Config.Rewards) or 1
+	-- Design doc 4.46 "Daily rewards" (ECON-01): after Day 7 the streak starts again at Day 1, as a missed day does
+	streak = (previous == today - 1 and streak < #Config.Rewards) and math.max(streak, 0) + 1 or 1
 	local reward = Config.Rewards[streak]
 	player:SetAttribute("DailyLast", today)
 	player:SetAttribute("DailyStreak", streak)

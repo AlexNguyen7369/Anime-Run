@@ -320,11 +320,17 @@ function WorldTravel.Arrived(player, recheck)
 	-- `keep`; docs/BUGS.md w2-sendback-stale-team), until it may stay
 	player:SetAttribute("SendingBack", if allowed then nil else true)
 	if allowed then
+		if not busy[player] then
+			player:SetAttribute("Travelling", nil) -- W2-02: the undecided arrival's freeze ends (a real trip keeps its own)
+		end
 		if recheck > 0 then
 			pcall(WorldTravel.Stayed, player)
 		end
 		return false, "may stay"
 	end
+	-- docs/WORLD2_SPEC.md "Undecided arrival" (W2-02): frozen as a travelling player (MoneyService, GachaService,
+	-- RaceService pay nothing) until the check decides; a send-back keeps the freeze through its trips
+	player:SetAttribute("Travelling", true)
 	if unknown and recheck < WorldTravel.ADMIN_RECHECKS then
 		task.delay(WorldTravel.ADMIN_RECHECK, function()
 			if player.Parent then
@@ -341,9 +347,15 @@ function WorldTravel.Arrived(player, recheck)
 end
 
 -- The arrival check once the save loaded or failed (Go then writes it and releases its lock). A load still undecided
--- after ARRIVAL_WAIT is kicked: acting earlier could freeze a player whose load then finishes mid-trip.
+-- after ARRIVAL_WAIT is kicked: acting earlier could freeze a player whose load then finishes mid-trip. In World 2 the
+-- player is frozen (Travelling) from the start of the wait until Arrived decides.
 function WorldTravel.Arrive(player)
 	local deadline = os.clock() + WorldTravel.ARRIVAL_WAIT
+	if WorldConfig.Id == 2 and not (RunService:IsStudio() and not WorldTravel.AllowStudio) then
+		-- docs/WORLD2_SPEC.md "Undecided arrival" (W2-02): frozen from the join until Arrived decides (it unfreezes a
+		-- player who may stay)
+		player:SetAttribute("Travelling", true)
+	end
 	local function decided()
 		return player:GetAttribute("DataLoaded") == true or player:GetAttribute("DataFailed") == true
 	end

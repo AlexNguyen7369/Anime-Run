@@ -145,8 +145,11 @@ end
 
 -- A remote call before this player's save loaded is refused: the load would overwrite what it changed. A failed load
 -- (Studio without API access) plays on unsaved.
+-- Server/WorldTravel's freeze (Travelling; docs/WORLD2_SPEC.md "Undecided arrival", W2-02) is refused too: a frozen
+-- player gains nothing.
 local function loading(player)
 	return player:GetAttribute("DataLoaded") ~= true and player:GetAttribute("DataFailed") ~= true
+		or player:GetAttribute("Travelling") == true
 end
 
 function MarketService.Start()

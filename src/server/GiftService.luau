@@ -12,6 +12,7 @@ local GiftService = {}
 GiftService.COOLDOWN = 2
 GiftService.PENDING_TIMEOUT = 600 -- s: an unpaid pending gift (no PurchaseId) older than this is dropped
 GiftService.RECEIPT_DAYS = 90 -- a routed receipt is kept this long, then pruned
+local RESTRICTED = "Not available on your account" -- the Shop's refusal for a restricted player (Server/ShopService)
 local store, mailboxFn, playerSource
 local busy, lastRequest = {}, {}
 
@@ -136,6 +137,17 @@ function GiftService.Prepare(player, id, recipientId)
 	local recipient = players():GetPlayerByUserId(recipientId)
 	if not loaded(recipient) then
 		return false, "Recipient must be in this server with loaded data"
+	end
+	-- docs/MONETIZATION_SPEC.md "Restricted players" (ECON-06): no paid-luck gift from or to a restricted player
+	-- (PaidRandomRestricted, Server/PassService)
+	if
+		Config.PaidLuck[product.Id]
+		and (
+			player:GetAttribute("PaidRandomRestricted") == true
+			or recipient:GetAttribute("PaidRandomRestricted") == true
+		)
+	then
+		return false, RESTRICTED
 	end
 	local buyerId = player.UserId
 	if busy[buyerId] or (lastRequest[buyerId] and os.clock() - lastRequest[buyerId] < GiftService.COOLDOWN) then

@@ -45,6 +45,11 @@ function WorldWelcome.Start()
 		player:GetAttributeChangedSignal("DataLoaded"):Connect(function()
 			WorldWelcome.Check(player)
 		end)
+		-- Server/WorldTravel freezes an undecided arrival (Travelling) past its load (W2-02): one who may stay is
+		-- welcomed when the freeze ends
+		player:GetAttributeChangedSignal("Travelling"):Connect(function()
+			WorldWelcome.Check(player)
+		end)
 		WorldWelcome.Check(player)
 	end
 	Players.PlayerAdded:Connect(watch)

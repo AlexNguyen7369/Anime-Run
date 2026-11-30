@@ -32,6 +32,7 @@ local PathDriver = require(Shared.PathDriver)
 local RunnerFactory = require(Shared.RunnerFactory)
 local NpcConfig = require(Shared.NpcConfig)
 local NpcRacer = require(Shared.NpcRacer)
+local RaceConfig = require(Shared.RaceConfig)
 local CheckpointConfig = require(Shared.CheckpointConfig)
 local GemConfig = require(Shared.GemConfig)
 local CharacterCatalog = require(Shared.CharacterCatalog)
@@ -422,7 +423,10 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		end
 		local cfg = track.Npc.Config
 		local speed = options.NpcSpeeds and options.NpcSpeeds[track.Number] or cfg.Speed
-		speed *= require(script.Parent.WeatherService).Multipliers().NpcSpeed
+		-- Design doc 4.49 "Night Race cap" (CORE-02, ECON-02): weather never lifts an enemy to MAX_CRUISE; after the
+		-- multiplier it is capped at MAX_CRUISE - 1 (799, proposed), so a team at the cap can still win.
+		local multiplier = require(script.Parent.WeatherService).Multipliers().NpcSpeed
+		speed = math.min(speed * multiplier, RaceConfig.MAX_CRUISE - 1)
 		local profile = track.Npc.Profile
 		if speed ~= profile.Speed then
 			profile = NpcRacer.Profile(track.Npc.Path, speed)

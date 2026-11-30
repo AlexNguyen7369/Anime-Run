@@ -6,7 +6,7 @@
 -- Player, then ReplicatedStorage UiTestSetupDone = the same string. On error UiTestSetupError =
 -- "<id>:<nonce>:<message>" is set first, and Done is still set.
 --
--- Ids: snapshot, restore, spy, team_states, team_states_clear, team_full, no_passes, sidekick_states, sidekick_pity_due, sidekick_big_reveal, sidekick_tutorial_ready, sidekick_tutorial:*, sidekick_follow_*, boss_ui_*, relic_states, relic_states_bare, index_states, daily_unclaimed, daily_claimed, checkpoint_locked, checkpoint_open, defeated_states, showdown_start, showdown_win, quest_incomplete, quest_complete, stat_points, no_stat_points, auto_racing, on_foot, lose_event, cash_out_notice, turbo_next,
+-- Ids: snapshot, restore, spy, team_states, team_states_clear, team_full, no_passes, sidekick_states, sidekick_pity_due, sidekick_legendary_due, sidekick_big_reveal, sidekick_tutorial_ready, sidekick_tutorial:*, sidekick_follow_*, boss_ui_*, relic_states, relic_states_bare, index_states, daily_unclaimed, daily_claimed, checkpoint_locked, checkpoint_open, defeated_states, showdown_start, showdown_win, quest_incomplete, quest_complete, stat_points, no_stat_points, auto_racing, on_foot, lose_event, cash_out_notice, turbo_next,
 -- emphasized_next, auto_roll_on, auto_roll_off, run_visual, rebirth_eligible, rebirth_not_eligible, duel_* (every id: UiSpec.ServerSetup), roll_odds_*, weather_* (rain, night, gold, aurora, clear, clear_event, rain_roll).
 -- (Ported from the ServerSetup snippets in Client/UiTest/UiSpec.luau.)
 
@@ -342,6 +342,7 @@ local function restoreSidekicks(player)
 		sidekickUiClock(0)
 	end
 	unscriptSidekickRolls(player)
+	player:SetAttribute("UiTestPityBefore", nil)
 	local saved = sidekickSnapshots[player]
 	if saved then
 		live("SidekickService").Apply(player, saved.state)
@@ -370,12 +371,31 @@ function setups.sidekick_states(player)
 	player:SetAttribute("RebirthLevel", config.UnlockRebirth)
 end
 
+-- Player attribute UiTestPityBefore = "<mythic>:<legendary>": the counts a pity fixture found, so the pity odds checks
+-- (Client/UiTest/UiSidekicks, design doc 6 "Pity odds on every surface") can put them back through sidekick_ui_pity.
+local function notePityBefore(player, saved)
+	player:SetAttribute("UiTestPityBefore", ("%d:%d"):format(saved.SidekickPity or 0, saved.SidekickLegendaryPity or 0))
+end
+
 -- sidekick_states with the Mythic due on the next summon, so Details shows the guaranteed odds (design doc section 6).
 function setups.sidekick_pity_due(player)
 	setups.sidekick_states(player)
 	local service = live("SidekickService")
 	local saved = service.Snapshot(player)
+	notePityBefore(player, saved)
 	saved.SidekickPity = require(Shared.SidekickConfig).PityCount - 1
+	service.Apply(player, saved)
+end
+
+-- sidekick_states with the Legendary due and the Mythic not (count 0), so every summon surface shows the Legendary pity
+-- odds (design doc 6 "Pity odds on every surface", owner 2026-11-30).
+function setups.sidekick_legendary_due(player)
+	setups.sidekick_states(player)
+	local service = live("SidekickService")
+	local saved = service.Snapshot(player)
+	notePityBefore(player, saved)
+	saved.SidekickPity = 0
+	saved.SidekickLegendaryPity = require(Shared.SidekickConfig).LegendaryPityCount - 1
 	service.Apply(player, saved)
 end
 

@@ -242,6 +242,8 @@ end)
 local chrome -- PanelFrame's controller (below): its Frame is the Index frame
 -- Greyed, disabled, the pill showing a word instead of Buy and no price: an owned pass, or paid luck for a restricted
 -- player (design doc 6).
+-- What a restricted player's paid-luck Buy and Gift say (docs/MONETIZATION_SPEC.md "Restricted players").
+local RESTRICTED = "Not available"
 local function setBlocked(button, price, word)
 	button.Active = word == nil
 	button:FindFirstChild("Robux").Visible = word == nil
@@ -292,7 +294,7 @@ local function buyButton(parent, kind, id, robuxPrice, item)
 	local function refreshBlocked()
 		local owned = kind == "pass" and player:GetAttribute("Pass_" .. item.Id) == true
 		local restricted = config.PaidLuck[item.Id] and player:GetAttribute("PaidRandomRestricted") ~= false
-		setBlocked(button, price, owned and "OWNED" or restricted and "Not available" or nil)
+		setBlocked(button, price, owned and "OWNED" or restricted and RESTRICTED or nil)
 		if not (owned or restricted) then
 			price.Text = listed
 		end
@@ -539,36 +541,50 @@ caption("Thanks", list, "Item", {
 -- The HudChrome Shop tile opens it (PanelSwitch.Toggle("Shop")).
 local openGift = require(script.Parent:WaitForChild("GiftPicker")).Create(panel, list, backdrop)
 -- Adds Gift beside the card's Buy and, when gifting is off, the reason caption (reason false: none). The card's
--- layout places them.
+-- layout places them. A paid-luck product (docs/MONETIZATION_SPEC.md "Restricted players", ECON-06) is off while the
+-- buyer is restricted (PaidRandomRestricted not false, as its Buy) and says the Buy's "Not available"; it redraws when
+-- the attribute changes. The server refuses such a gift either way (Server/GiftService.Prepare).
 local function giftButton(box, product, reason)
-	local enabled = product and (product.GiftProductId or 0) > 0 and (product.ProductId or 0) > 0
+	local giftable = product and (product.GiftProductId or 0) > 0 and (product.ProductId or 0) > 0
 	if not box:FindFirstChild("Buy") then
 		return
 	end
-	local gift = make("TextButton", "Gift", box, {
-		Text = "Gift",
-		Active = enabled == true,
-		AutoButtonColor = enabled == true,
-	})
+	local paidLuck = giftable and config.PaidLuck[product.Id] == true
+	local gift = make("TextButton", "Gift", box, { Text = "Gift" })
 	corner(gift, 10)
-	-- kit.css .gift: a gold pill, greyed while gifting is off
-	Dojo.Fill(gift, enabled and GOLD or OFF_FILL)
-	gift:SetAttribute("DojoTextColor", enabled and Dojo.Colors.Ink or OFF_TEXT)
 	role(gift, "Item")
-	if not enabled then
-		UiFeedback.DeniedPress(gift)
-		if reason ~= false then
-			caption("GiftReason", box, "Caption", {
-				Text = reason or "Gift unavailable • coming soon",
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-				-- Design doc 4.46 (shop frame): a gamepass card has no room for it; the Gamepasses heading says it once.
-				Visible = box.Parent ~= grid,
-			}, PINK_TEXT)
+	UiFeedback.DeniedPress(gift)
+	local why = nil
+	if not giftable and reason ~= false or paidLuck then
+		why = caption("GiftReason", box, "Caption", {
+			Text = reason or "Gift unavailable • coming soon",
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			-- Design doc 4.46 (shop frame): a gamepass card has no room for it; the Gamepasses heading says it once.
+			Visible = box.Parent ~= grid,
+		}, PINK_TEXT)
+	end
+	local function enabled()
+		return giftable == true and not (paidLuck and player:GetAttribute("PaidRandomRestricted") ~= false)
+	end
+	local function refresh()
+		local on = enabled()
+		gift.Active, gift.AutoButtonColor = on, on
+		-- kit.css .gift: a gold pill, greyed while gifting is off
+		Dojo.Fill(gift, on and GOLD or OFF_FILL)
+		gift:SetAttribute("DojoTextColor", on and Dojo.Colors.Ink or OFF_TEXT)
+		gift.TextColor3 = on and Dojo.Colors.Ink or OFF_TEXT
+		if paidLuck and why then
+			why.Text = RESTRICTED
+			why.Visible = not on
 		end
 	end
+	refresh()
+	if paidLuck then
+		player:GetAttributeChangedSignal("PaidRandomRestricted"):Connect(refresh)
+	end
 	gift.Activated:Connect(function()
-		if enabled then
+		if gift.Active and enabled() then
 			openGift(product)
 		end
 	end)

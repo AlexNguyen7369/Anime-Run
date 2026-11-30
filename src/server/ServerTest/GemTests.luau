@@ -276,9 +276,146 @@ function Tests.gems()
 		flag("rebirth_keeps_gems", reborn:GetAttribute("Gems") == 77, gems(reborn), 77)
 		data.Save(reborn, rebornId, true)
 		flag("rebirth_saves_gems", store.data[data.KeyFor(rebornId)].Gems == 77)
+
+		-- ECON-03 (docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion sources", owner 2026-11-30, approved as recommended):
+		-- "every track won adds one tier I potion to the bag, the category turning with the track number (Luck, Money,
+		-- Speed, Stamina from Track 1; `BoostConfig.WinReward`)". Flipped from the audit's track_win_gives_no_potion.
+		local BoostConfig, boosts = require(Shared.BoostConfig), require(Server.BoostService)
+		local potionWinner = newPlayer()
+		for number = 1, 3 do
+			local id = BoostConfig.WinReward(number)
+			local before = boosts.Count(potionWinner, id)
+			local _, result = raceTrack(potionWinner, number, SLOW)
+			flag(
+				"track_win_gives_one_potion_" .. number,
+				result == "Win" and boosts.Count(potionWinner, id) == before + 1,
+				boosts.Count(potionWinner, id) - before,
+				1
+			)
+			local item = BoostConfig.Get(id)
+			flag(
+				"track_win_potion_is_tier_1_" .. number,
+				item ~= nil and item.Tier == 1 and item.Category == BoostConfig.Order[(number - 1) % 4 + 1]
+			)
+		end
+		local potionLoser = newPlayer()
+		local loseBefore = boosts.Count(potionLoser, BoostConfig.WinReward(1))
+		raceTrack(potionLoser, 1, FAST)
+		flag("track_loss_gives_no_potion", boosts.Count(potionLoser, BoostConfig.WinReward(1)) == loseBefore)
 	end, debug.traceback)
 	flag("gems_completed", ok, ok and 1 or tostring(err))
 	Quest.REMOTE_COOLDOWN, Admin.AllowStudio = oldCooldown, oldStudio
+	for _, run in runs do
+		pcall(run.Destroy, run)
+	end
+	for _, instance in cleanup do
+		instance:Destroy()
+	end
+	return r
+end
+-- CORE-02 / ECON-02 on its own, without a finish to reach (Tests.gems waits on PostSimulation, so it runs in Studio
+-- only): the race RaceService starts, read from its Start event. Offline: lune run tools/lune/server_scenarios <1|2>
+-- GemTests.npc_weather_cap
+function Tests.npc_weather_cap()
+	local r, flag = H.report("npc_weather_cap")
+	local cleanup, runs = {}, {}
+	local ok, err = xpcall(function()
+		local RaceService, gacha = require(Server.RaceService), require(Server.GachaService)
+		local factory, catalog = require(Shared.RunnerFactory), require(Shared.CharacterCatalog)
+		local npc, npcConfig = require(Shared.NpcRacer), require(Shared.NpcConfig)
+		local module = Server.PlayerData:Clone()
+		module.Name, module.Parent = "ServerTestNpcCapData", Server
+		table.insert(cleanup, module)
+		local data = require(module)
+		data.SetStore(H.store())
+		local nextId = UID + 500
+		local function newPlayer()
+			nextId += 1
+			local p = H.player(cleanup, nextId)
+			data.Setup(p)
+			gacha.Setup(p)
+			return p
+		end
+		-- one synthetic track, as Tests.gems builds four
+		local points = {}
+		for i = 0, 2 do
+			table.insert(points, Vector3.new(0, 2100, -i * 20))
+		end
+		local path = { Waypoints = points, Curvature = { 0, 0, 0 }, Length = 40 }
+		local route = {
+			Path = { WorldWaypoints = points, Curvature = table.create(3, 0), Width = 40, Closed = false },
+			Pads = {},
+			Tracks = {
+				{
+					Number = 1,
+					StartIndex = 1,
+					FinishIndex = 3,
+					Npc = { Config = npcConfig.For(1), Path = path, Profile = npc.Profile(path, 1) },
+				},
+			},
+		}
+		local function startRun(p, options)
+			local runner = factory.build(catalog.All()[1].Id)
+			runner.Name, runner.Parent = "ServerTestNpcCapRunner", p
+			local run = RaceService.NewRun(runner, route, p, options)
+			table.insert(runs, run)
+			return run
+		end
+		-- CORE-02 / ECON-02 (docs/GAME_DESIGN_REQUIREMENTS.md 4.49 "Night Race cap", owner 2026-11-30, approved as
+		-- recommended): "weather never lifts an enemy to `MAX_CRUISE` or above (4.13): after the weather multiplier an
+		-- enemy's speed is capped at `MAX_CRUISE - 1` (799 studs/s, **proposed**)". Read from the race RaceService starts
+		-- (its Start event's Speed, the speed the NPC profile is built from), in every weather, for every track's enemy.
+		local RaceConfig, WeatherConfig = require(Shared.RaceConfig), require(Shared.WeatherConfig)
+		local weather = require(Server.WeatherService)
+		local CAP = RaceConfig.MAX_CRUISE - 1
+		local function startSpeed(npcSpeed)
+			local p, speed = newPlayer(), nil
+			local run = startRun(p, {
+				Npc = true,
+				StartTrack = 1,
+				NpcSpeeds = { [1] = npcSpeed },
+				OnRaceEvent = function(event)
+					if event.Type == "Start" and speed == nil then
+						speed = event.Speed
+					end
+				end,
+			})
+			run:Destroy()
+			return speed
+		end
+		local weatherOk, weatherErr = pcall(function()
+			local at = workspace:GetServerTimeNow()
+			for _, id in WeatherConfig.Order do
+				weather.SetEvent(id, at)
+				local multi = weather.Multipliers().NpcSpeed
+				local worst = -math.huge
+				for n = 1, 10 do
+					local raw = npcConfig.For(n).Speed
+					local shown = startSpeed(raw)
+					local capped = math.min(raw * multi, CAP)
+					flag(
+						"npc_speed_capped_" .. id .. "_track_" .. n,
+						type(shown) == "number" and math.abs(shown - capped) < 1e-6,
+						shown,
+						capped
+					)
+					worst = math.max(worst, type(shown) == "number" and shown or math.huge)
+				end
+				flag("npc_speed_under_cap_in_every_weather_" .. id, worst < RaceConfig.MAX_CRUISE, worst, CAP)
+				if id == "night" then
+					-- the audit's ECON-02 check, read from the started race instead of the config product
+					flag("weather_night_npc_under_max_cruise", worst < RaceConfig.MAX_CRUISE, worst, CAP)
+				end
+			end
+			-- an enemy already at MAX_CRUISE before the weather is held at the cap too, never lifted
+			weather.SetEvent("night", at)
+			local top = startSpeed(RaceConfig.MAX_CRUISE)
+			flag("npc_speed_at_max_cruise_capped_at_799", top == CAP, top, CAP)
+		end)
+		pcall(weather.SetEvent, "", workspace:GetServerTimeNow())
+		flag("npc_speed_cap_no_error", weatherOk, weatherOk and 1 or tostring(weatherErr))
+	end, debug.traceback)
+	flag("npc_weather_cap_completed", ok, ok and 1 or tostring(err))
 	for _, run in runs do
 		pcall(run.Destroy, run)
 	end

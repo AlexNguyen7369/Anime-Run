@@ -69,6 +69,7 @@ return {
 		"gift_mailbox",
 		"slot_items",
 		"gems",
+		"npc_weather_cap", -- full-audit CORE-02 / ECON-02: an enemy after weather is capped at MAX_CRUISE - 1
 		"sidekicks",
 		"sidekick_rotation",
 		"world2_cast",
@@ -88,6 +89,7 @@ return {
 		"character_models",
 		"sidekick_follow",
 		"sidekick_pity",
+		"sidekick_pity_odds", -- design doc 6 "Pity odds on every surface" (owner 2026-11-30): SidekickConfig.ShownOdds
 		"sidekick_tutorial",
 		"relics",
 		"boss_arena",
