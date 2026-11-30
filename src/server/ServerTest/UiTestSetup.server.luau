@@ -7,7 +7,7 @@
 -- "<id>:<nonce>:<message>" is set first, and Done is still set.
 --
 -- Ids: snapshot, restore, spy, team_states, team_states_clear, team_full, no_passes, sidekick_states, sidekick_pity_due, sidekick_legendary_due, sidekick_big_reveal, sidekick_tutorial_ready, sidekick_tutorial:*, sidekick_follow_*, boss_ui_*, relic_states, relic_states_bare, index_states, daily_unclaimed, daily_claimed, checkpoint_locked, checkpoint_open, defeated_states, showdown_start, showdown_win, quest_incomplete, quest_complete, stat_points, no_stat_points, auto_racing, on_foot, lose_event, cash_out_notice, turbo_next,
--- emphasized_next, auto_roll_on, auto_roll_off, run_visual, rebirth_eligible, rebirth_not_eligible, duel_* (every id: UiSpec.ServerSetup), roll_odds_*, weather_* (rain, night, gold, aurora, clear, clear_event, rain_roll).
+-- emphasized_next, auto_roll_on, auto_roll_off, run_visual, rebirth_eligible, rebirth_not_eligible, rebirth_reply_travelling, duel_* (every id: UiSpec.ServerSetup), roll_odds_*, weather_* (rain, night, gold, aurora, clear, clear_event, rain_roll).
 -- (Ported from the ServerSetup snippets in Client/UiTest/UiSpec.luau.)
 
 local HttpService = game:GetService("HttpService")
@@ -1467,6 +1467,15 @@ function setups.rebirth_not_eligible(player)
 	rebirthMoneyFixture(player, -1)
 end
 
+-- W2-02 (fa-econ2): the intercepted Rebirth answers as the real server does for a travelling player
+-- (RebirthService.Rebirth: false, "Travelling"), so the button's label can be judged on that reply. Needs
+-- 'progression_spy' first; the spy folder (and with it this reply) is gone on 'restore'.
+function setups.rebirth_reply_travelling(_player)
+	local folder = assert(ReplicatedStorage:FindFirstChild("UiTestSpy"), "spy setup required first")
+	assert(folder:GetAttribute("ProgressionIntercepted") == true, "progression_spy required first")
+	folder:SetAttribute("RebirthReply", "Travelling")
+end
+
 function setups.progression_buyable(player)
 	progressionSnapshot(player)
 	live("UpgradeService").Apply(player, { Upgrades = {}, BestTrack = 0, TurboCount = 0 })
@@ -1820,6 +1829,9 @@ local function progressionSpy()
 						return true, "Dodged"
 					end
 					return true
+				end
+				if name == "Rebirth" and type(folder:GetAttribute("RebirthReply")) == "string" then
+					return false, folder:GetAttribute("RebirthReply") -- ServerSetup rebirth_reply_travelling
 				end
 				local text = ...
 				if name == "RedeemCode" and type(text) == "string" and string.sub(text, 1, 7) == "UITEST-" then
