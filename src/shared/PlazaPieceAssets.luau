@@ -137,7 +137,7 @@ return {
 		},
 	},
 	MainPath = {
-		Asset = 0,
+		Asset = 136082168151991,
 		Hash = "e7c6fa71a757e1a2",
 		Pos = Vector3.new(0.000, 1.080, -0.000),
 		Face = Vector3.new(0.0000, 0, 1.0000),
@@ -204,7 +204,7 @@ return {
 		},
 	},
 	PedestalBud = {
-		Asset = 0,
+		Asset = 89337225304922,
 		Hash = "faf5daf26364e251",
 		Pos = Vector3.new(-23.737, 3.400, 0.890),
 		Face = Vector3.new(0.9494, 0, 0.3142),
@@ -281,7 +281,7 @@ return {
 		},
 	},
 	TerraceDeck = {
-		Asset = 0,
+		Asset = 93150299863440,
 		Hash = "a27222dd12c50aad",
 		Pos = Vector3.new(0.000, 0.000, -0.000),
 		Face = Vector3.new(-0.7328, 0, 0.6805),
