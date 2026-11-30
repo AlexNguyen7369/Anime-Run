@@ -412,6 +412,7 @@
 409. 2026-11-30 — Alex Nguyen — Changed the L5 slot and Saitamo statue facing tests from facing the spawn to facing the path as drafted (owner 2026-11-30 "Face the path").
 410. 2026-11-30 — Alex Nguyen — Built spawn layout L5 in game with stand-ins (World Portal moved to hub-local (78, 30) in both worlds, SpawnArea.Deck with stairs and four bastions, four lotus-bud slots facing the path, hidden Saitamo data on slot 1, MainPath swap), regenerating the plaza tables with their writers; offline L5 checks green except two that read Shared/PlazaAssets Showpiece/MainPath.
 411. 2026-11-30 — Alex Nguyen — Pointed the L5 stair and path checks at the exported TerraceDeck and L5 MainPath piece rows, same facts and tolerances; plaza_build and plaza_pieces green in both worlds.
+412. 2026-11-30 — Alex Nguyen — Wrote red tests for the Studio join bugs: join spots and SpawnLocation top clear of plaza geometry, the real avatar standing within 5 s (spawn_area, Studio), and a SpawnArea.JoinCamera contract looking at Race Start with it in frame in both worlds.
 
 ## What's next
 **Settle the two red L5 checks (l5_showpiece_reaches_stairs, l5_path_starts_at_56): they read Shared/PlazaAssets Showpiece/MainPath, but the export put the deck in the new TerraceDeck piece and the new path in Shared/PlazaPieceAssets; the test author or owner decides which contract holds, then run the Studio check both worlds before the upload.**

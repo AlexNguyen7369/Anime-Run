@@ -431,6 +431,122 @@ local function run(scenario, pending)
 		end
 		flag("l5_spawn_and_scatter_face_race_start", worstFace >= 0.9, worstFace, 0.9)
 
+		-- Join inside geometry (Studio 2026-11-30, World 1 first join on c14bf83a: the avatar inside Terrace1 at y ~1, stuck in
+		-- GettingUp). Section 4: the SpawnLocation and the walk spawn are on the terrace's top step, every scatter spot on the spawn
+		-- disc. A standing avatar's box (JOIN_BOX wide, 5 tall from its feet, feet WALK_ROOT_HEIGHT under the root, lifted 0.1)
+		-- at the walk spawn and at each of the 18 scatter spots, and the box the engine spawns into over the whole SpawnLocation
+		-- top, overlap no colliding part of the plaza (stand-ins included). spawn_area judges the real avatar in Studio.
+		local solids = {}
+		for _, d in area:GetDescendants() do
+			if d:IsA("BasePart") and d.CanCollide ~= false then
+				table.insert(solids, d)
+			end
+		end
+		local function footprint(cf, size)
+			local pts, dirs = {}, {}
+			for _, x in { -1, 1 } do
+				for _, y in { -1, 1 } do
+					for _, z in { -1, 1 } do
+						local w = cf:PointToWorldSpace(Vector3.new(x * size.X, y * size.Y, z * size.Z) / 2)
+						table.insert(pts, w)
+					end
+				end
+			end
+			for _, v in { cf.RightVector, cf.UpVector, cf.LookVector } do
+				local d = Vector2.new(v.X, v.Z)
+				if d.Magnitude > 1e-3 then
+					table.insert(dirs, d.Unit)
+				end
+			end
+			return pts, dirs
+		end
+		local function boxesOverlap(cfA, sizeA, cfB, sizeB)
+			local a, da = footprint(cfA, sizeA)
+			local b, db = footprint(cfB, sizeB)
+			local function range(pts, f)
+				local least, most = math.huge, -math.huge
+				for _, p in pts do
+					local v = f(p)
+					least, most = math.min(least, v), math.max(most, v)
+				end
+				return least, most
+			end
+			local ay0, ay1 = range(a, function(p)
+				return p.Y
+			end)
+			local by0, by1 = range(b, function(p)
+				return p.Y
+			end)
+			if ay1 <= by0 + 0.01 or by1 <= ay0 + 0.01 then
+				return false
+			end
+			for _, dirs in { da, db } do
+				for _, d in dirs do
+					for _, ax in { d, Vector2.new(-d.Y, d.X) } do
+						local f = function(p)
+							return p.X * ax.X + p.Z * ax.Y
+						end
+						local a0, a1 = range(a, f)
+						local b0, b1 = range(b, f)
+						if a1 <= b0 + 0.05 or b1 <= a0 + 0.05 then
+							return false
+						end
+					end
+				end
+			end
+			return true
+		end
+		local JOIN_BOX = 4
+		local function standsClear(rootCF)
+			local feet = rootCF.Position.Y - SpawnArea.WALK_ROOT_HEIGHT
+			local cf = CFrame.new(rootCF.Position.X, feet + 0.1 + 2.5, rootCF.Position.Z) * rootCF.Rotation
+			local hits = {}
+			for _, part in solids do
+				if boxesOverlap(cf, Vector3.new(JOIN_BOX, 5, JOIN_BOX), part.CFrame, part.Size) then
+					table.insert(hits, part.Name)
+				end
+			end
+			return hits
+		end
+		local spots = { walk }
+		for i = 1, 18 do
+			table.insert(spots, CFrame.new(taken[i]) * walk.Rotation)
+		end
+		local blocked = {}
+		for i, spot in spots do
+			local hits = standsClear(spot)
+			if #hits > 0 then
+				table.insert(
+					blocked,
+					("%s: %s"):format(i == 1 and "walk" or "spot " .. (i - 1), table.concat(hits, " "))
+				)
+			end
+		end
+		flag("join_spots_clear_of_plaza", #blocked == 0, #blocked == 0 and 0 or table.concat(blocked, "; "), 0)
+		local spawnLoc = area:FindFirstChild("Spawn")
+		local engineHits = {}
+		if spawnLoc then
+			local top = spawnLoc.CFrame.Position.Y + spawnLoc.Size.Y / 2
+			local cf = CFrame.new(spawnLoc.CFrame.Position.X, top + 0.1 + 2.5, spawnLoc.CFrame.Position.Z)
+			for _, part in solids do
+				if
+					part ~= spawnLoc
+					and boxesOverlap(cf, Vector3.new(spawnLoc.Size.X, 5, spawnLoc.Size.Z), part.CFrame, part.Size)
+				then
+					table.insert(engineHits, part.Name)
+				end
+			end
+		end
+		flag(
+			"join_spawn_location_top_clear",
+			spawnLoc ~= nil and #engineHits == 0,
+			spawnLoc and (#engineHits == 0 and 0 or table.concat(engineHits, " ")) or "no Spawn",
+			0
+		)
+		-- the walk spawn's feet stand on the terrace top, not under it (the capture: y ~1, the floor)
+		local feetY = walk.Position.Y - SpawnArea.WALK_ROOT_HEIGHT
+		flag("join_feet_on_terrace_top", math.abs(feetY - SpawnArea.SPAWN_TOP) <= L5.TopTol, feetY, SpawnArea.SPAWN_TOP)
+
 		-- The terrace deck (4.3 "Terrace deck"): collision stand-ins in SpawnArea.Deck. The three steps stay (spawn_area
 		-- spawn_terrace_*). Sampled in the path frame: the highest top of a colliding Deck part over each point.
 		local deck = area:FindFirstChild("Deck")
@@ -690,6 +806,29 @@ local function run(scenario, pending)
 			end
 			flag("l5_join_" .. name .. "_in_frame", framed == #pts, ("%d of %d"):format(framed, #pts), #pts)
 		end
+		-- The join camera (Studio 2026-11-30, World 2 join on c14bf83a: the camera looked down -Z, Race Start, the World 1 portal
+		-- and buds 2-4 behind or beside it). Section 7 "Sight line" and 4.3 "Join view": every join, in both worlds, new or returning
+		-- player, the camera starts behind the avatar looking at Race Start, not only the avatar's facing. Contract (proposed):
+		-- SpawnArea.JoinCamera(startCFrame) is that camera's CFrame, which the client sets on every join. Its look points at the
+		-- StartPad within SPAWN_FACING (0.9, spawn_area) and Race Start's torii and sign are whole in its 16:9 frame.
+		local joinCamera = type(SpawnArea.JoinCamera) == "function" and SpawnArea.JoinCamera(CFrame.new()) or nil
+		flag("join_camera_contract", typeof(joinCamera) == "CFrame", joinCamera and 1 or "no SpawnArea.JoinCamera", 1)
+		local camLook = joinCamera and flat(joinCamera.LookVector) or Vector2.zero
+		local camToPad = joinCamera and (SpawnArea.PAD_CENTRE - flat(joinCamera.Position)).Unit or Vector2.zero
+		local camDot = camLook.Magnitude > 1e-3 and camLook.Unit:Dot(camToPad) or -1
+		flag("join_camera_looks_at_race_start", camDot >= 0.9, camDot, 0.9)
+		for _, name in { "RaceStartTorii", "RaceStartSign" } do
+			local framed, pts = 0, grid(targets[name])
+			for _, p in pts do
+				local l = joinCamera and joinCamera:PointToObjectSpace(p)
+				local depth = l and -l.Z or 0
+				framed += (depth > 0 and math.abs(l.X / depth) <= tanH and math.abs(l.Y / depth) <= tanV) and 1 or 0
+			end
+			flag("join_camera_" .. name .. "_in_frame", framed == #pts, ("%d of %d"):format(framed, #pts), #pts)
+		end
+		local behindPortal = joinCamera and joinCamera:PointToObjectSpace(Vector3.new(portalAt.X, 18, portalAt.Y)).Z < 0
+		flag("join_camera_world_portal_ahead", behindPortal == true, behindPortal and 1 or 0, 1)
+
 		Switch.LIVE = gateWas
 		local view = SpawnArea.Build(CFrame.new())
 		Switch.LIVE = true

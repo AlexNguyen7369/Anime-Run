@@ -8876,6 +8876,56 @@ function Scenarios.spawn_area()
 
 	-- Isolation: every fake avatar here is created up to ~30 studs from the walk spawn and then sent to it, so the
 	-- real Studio player is kept off that whole patch (radius 40)
+	-- The real avatar at join (Studio 2026-11-30, World 1 first join on c14bf83a: inside Terrace1 at y ~1, stuck in GettingUp;
+	-- the fake characters above never meet the engine's own spawn). Section 4: a player joins on foot at the walk spawn on the
+	-- terrace's top step. Each real player on foot within SPAWN_JOIN_NEAR of the spawn ends standing within SPAWN_JOIN_SETTLE
+	-- seconds: feet on the terrace top (root at SPAWN_TERRACE_TOP + WALK_ROOT_HEIGHT within the standing band), no colliding
+	-- plaza part in the box round its root, and its Humanoid not GettingUp, FallingDown, Ragdoll or Physics. Studio only (a
+	-- server with a player); no player, no check.
+	local SPAWN_JOIN_NEAR, SPAWN_JOIN_SETTLE = 30, 5
+	local BAD_STATES = {
+		[Enum.HumanoidStateType.GettingUp] = true,
+		[Enum.HumanoidStateType.FallingDown] = true,
+		[Enum.HumanoidStateType.Ragdoll] = true,
+		[Enum.HumanoidStateType.Physics] = true,
+	}
+	for _, p in game:GetService("Players"):GetPlayers() do
+		local character = p.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local hum = character and character:FindFirstChildOfClass("Humanoid")
+		if
+			not (root and hum)
+			or p:GetAttribute("AutoRacing") == true
+			or hdist(root.Position, walkCF.Position) > SPAWN_JOIN_NEAR
+		then
+			continue
+		end
+		local params = OverlapParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { area }
+		local t0, why = os.clock(), "never sampled"
+		local standing = false
+		while os.clock() - t0 <= SPAWN_JOIN_SETTLE do
+			local h = root.Position.Y - SPAWN_TERRACE_TOP
+			local inside = {}
+			for _, hit in Workspace:GetPartBoundsInBox(root.CFrame, Vector3.new(2, 2, 1), params) do
+				if hit.CanCollide then
+					table.insert(inside, hit.Name)
+				end
+			end
+			local state = hum:GetState()
+			standing = h >= SPAWN_STAND_MIN and h <= SPAWN_STAND_MAX and #inside == 0 and not BAD_STATES[state]
+			if standing then
+				break
+			end
+			why = ("root %.2f over the terrace top, %s, inside %s"):format(h, state.Name, table.concat(inside, " "))
+			RunService.Heartbeat:Wait()
+		end
+		check(checks, "join_real_avatar_standing_" .. p.Name, standing and 1 or 0, 1, standing)
+		if not standing then
+			metrics["join_real_avatar_" .. p.Name] = why
+		end
+	end
 	local releaseSpawn = clearSpawnOfRealPlayers(walkCF.Position, 40)
 	local ok, err = pcall(body)
 	check(checks, "spawn_area_no_error", ok and 1 or 0, 1, ok)
