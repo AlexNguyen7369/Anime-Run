@@ -7636,11 +7636,64 @@ local function billboardsAtHub(res)
 	)
 	-- WORLD_REDESIGN_SPEC 4.2 (owner 2026-11-25, fuller layout): the moved Index and Team altar keep their floating
 	-- headers over them (Client/PlazaWayfinding). World (x, z); 8 studs: a header may hang over its building's front.
-	for key, at in { Index = Vector2.new(76.7, -34.2), Team = Vector2.new(-35.0, 76.4) } do
+	-- Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): the Shop and the Index moved into the Market's cluster (Index
+	-- was (76.7, -34.2)), and the Potions header went with its stall.
+	for key, at in
+		{ Index = Vector2.new(35.661, -76.055), Shop = Vector2.new(-27.18, -79.481), Team = Vector2.new(-35.0, 76.4) }
+	do
 		local anchor = Workspace.Terrain:FindFirstChild("Wayfinding_" .. key)
 		local p = anchor and anchor.WorldPosition
 		local off = p and (Vector2.new(p.X, p.Z) - at).Magnitude or -1
 		check(res, "header_" .. key .. "_over_moved_building", off, 8, p ~= nil and off <= 8)
+	end
+	local potionsHeader = Workspace.Terrain:FindFirstChild("Wayfinding_Potions")
+	check(
+		res,
+		"header_no_Potions",
+		potionsHeader and potionsHeader:GetFullName() or "none",
+		"none",
+		potionsHeader == nil
+	)
+	-- The outline track's runners (hub layout H1, WORLD_REDESIGN_SPEC 4.4; Workspace.PlazaRunners while the camera is within 450
+	-- studs of the plaza): 3 rigs on the floor at hip height, each within 1 stud of the lane's centre line (SpawnArea.OutlineTrack(),
+	-- world x, z) and moving. A sky loop rig at y 30 fails.
+	do
+		local SpawnArea = require(Shared:WaitForChild("SpawnArea"))
+		local okLane, lane = pcall(function()
+			return SpawnArea.OutlineTrack()
+		end)
+		lane = okLane and type(lane) == "table" and #lane > 1 and lane or nil
+		local function offLane(p)
+			local nearest = math.huge
+			for i, a in lane or {} do
+				local ab = lane[i % #lane + 1] - a
+				local t = ab.Magnitude > 0 and math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1) or 0
+				nearest = math.min(nearest, (p - (a + ab * t)).Magnitude)
+			end
+			return nearest
+		end
+		local folder = Workspace:WaitForChild("PlazaRunners", UiSpec.Waits.GuiAppear)
+		local rigs = {}
+		for _, m in folder and folder:GetChildren() or {} do
+			if m:IsA("Model") then
+				table.insert(rigs, m)
+			end
+		end
+		check(res, "plaza_runners_three", #rigs, 3, #rigs == 3)
+		local before = {}
+		for i, rig in rigs do
+			before[i] = rig:GetPivot().Position
+		end
+		task.wait(0.25)
+		local wrong = lane == nil and { "no SpawnArea.OutlineTrack" } or {}
+		for i, rig in rigs do
+			local p = rig:GetPivot().Position
+			local off, moved = offLane(Vector2.new(p.X, p.Z)), (p - before[i]).Magnitude
+			if lane and (off > 1 or p.Y > 8 or moved < 1) then
+				table.insert(wrong, ("%s: %.1f off the lane, y %.1f, moved %.1f"):format(rig.Name, off, p.Y, moved))
+			end
+		end
+		checkList(res, "plaza_runners_on_outline_track", #rigs == 0 and { "no runners" } or wrong)
 	end
 end
 

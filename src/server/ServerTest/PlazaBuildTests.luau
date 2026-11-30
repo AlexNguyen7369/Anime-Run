@@ -11,7 +11,11 @@
 --   merchant_*: Shared/PlazaMerchants' cast, the same in both worlds, standing static at the five stalls.
 --   stall_*: the services' places, facings and prompts. The Index and the Team altar move to the fuller layout; every other
 --     row passes before the build and must stay so.
---   layout_*: the statue and the sky loop's posts of the fuller layout.
+--   layout_*: the statue of the fuller layout (its sky loop posts went with the loop, hub layout H1).
+--   hub_*, outline_track_*, *_mesh_at_stand_in: hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1",
+--     WORLD_REDESIGN_SPEC 4.4): the world gate on the right, the Boss Gate and the altar on the left, Shop, Market and Index in
+--     one cluster facing the spawn, no potion merchant, the outline track in place of the sky loop, nothing new on the spawn,
+--     the deck, the path or the gate pad, and every mesh placement on its stand-in.
 -- Sizes are the drafts' (**proposed** in the spec). Names the build does not have yet (PlazaAssets keys and LoopPosts, the
 -- altar's Look attribute, PlazaMerchants, MerchantSpot, BossGate, OpenBosses, TalkBossGuide) are this test's contract,
 -- **proposed**.
@@ -33,7 +37,9 @@ local GATE = {
 	-- hub-local. Was (194, -176) ("Position ... unchanged", 4.2); replaced by the owner's L5 (2026-11-29, WORLD_REDESIGN_SPEC
 	-- 4.3 "World Portal": plaza (-40, 110), hub-local (78, 30); design doc 4.43 "Balcony prow" 1, 4.47; WORLD2_SPEC "Gate"),
 	-- the same spot in both worlds (World 2's return gate)
-	At = Vector2.new(78, 30),
+	-- replaced by the owner's hub layout H1 (2026-11-30, WORLD_REDESIGN_SPEC 4.4 "World Portal": plaza (-71.4, 18.6),
+	-- hub-local (46.6, -61.4), on the player's right; design doc 4.43 "Hub layout H1" 1). Was (78, 30).
+	At = Vector2.new(46.6, -61.4),
 	DoorWidth = 17.2, -- 2 * AR
 	DoorMinWidth = 15, -- no gap wide enough to run past the touch part
 	DoorTop = 24.2, -- SPRING + AR
@@ -47,18 +53,10 @@ local GATE = {
 local STALLS = {
 	{
 		Name = "ShopStall",
-		At = Vector2.new(34.058, -83.109),
+		At = Vector2.new(90.820, -159.481), -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4); was (34.058, -83.109)
 		Prompt = "OpenShop",
 		Action = "Open Shop",
 		Object = "SHOP",
-		Distance = 10,
-	},
-	{
-		Name = "PotionsStall",
-		At = Vector2.new(60.842, -141.555),
-		Prompt = "OpenPotions",
-		Action = "Potions",
-		Object = "POTIONS",
 		Distance = 10,
 	},
 	{
@@ -71,7 +69,7 @@ local STALLS = {
 	},
 	{
 		Name = "IndexBoard",
-		At = Vector2.new(194.7, -114.2),
+		At = Vector2.new(153.661, -156.055), -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4); was (194.7, -114.2)
 		Prompt = "OpenIndex",
 		Action = "Open Index",
 		Object = "Runner Index",
@@ -112,7 +110,6 @@ local LAYOUT = {
 	-- "Pedestal slots" row 1 (-23.7, 0.9); design doc 4.24 "Exclusive pedestal", 4.43 "Balcony prow" 3). Still faces the
 	-- spawn (section 4 and design doc 4.43 "Spawn showpiece": only the pedestal's place is replaced).
 	Statue = Vector2.new(-23.7, 0.9),
-	Posts = { 19, 75, 200, 250, 322 }, -- degrees in the world (x, z) plane from +x
 	Floor = Vector2.new(94, 110), -- half of SpawnArea.FLOOR_SIZE
 	FloorMargin = 1, -- studs (proposed)
 	GuideApart = 4, -- studs between the gate's and the guide's prompt parts, so both can be reached (proposed)
@@ -129,17 +126,16 @@ local L5 = {
 	Landmarks = {
 		{ "Spawn", Vector2.new(0, 0) },
 		{ "RaceStart", Vector2.new(-84.0, 78.0) },
-		{ "WorldGate", Vector2.new(-40.0, 110.0) },
+		{ "WorldGate", Vector2.new(-71.4, 18.6) }, -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4); was (-40, 110)
 		{ "BossGate", Vector2.new(2.5, 94.8) },
 		{ "TeamAltar", Vector2.new(-35.0, 76.4) },
 		{ "CheckpointNpc", Vector2.new(-80.0, 57.9) },
 		{ "SidekickAltar", Vector2.new(57.2, 61.6) },
 		{ "GreatSakura", Vector2.new(80.0, 118.0) },
 		{ "BestRoll", Vector2.new(83.9, 3.1) },
-		{ "IndexBoard", Vector2.new(76.7, -34.2) },
+		{ "IndexBoard", Vector2.new(35.7, -76.1) }, -- hub layout H1 (4.4); was (76.7, -34.2)
 		{ "Marketplace", Vector2.new(3.1, -83.9) },
-		{ "PotionsStall", Vector2.new(-57.2, -61.6) },
-		{ "ShopStall", Vector2.new(-83.9, -3.1) },
+		{ "ShopStall", Vector2.new(-27.2, -79.5) }, -- hub layout H1 (4.4); was (-83.9, -3.1). The Potions stall is removed.
 	},
 	-- 4.3 "Pedestal slots", plaza (x, z), in fill order; slot 1 is the Saitamo pedestal's place
 	Slots = { Vector2.new(-23.7, 0.9), Vector2.new(-31.1, 7.7), Vector2.new(-38.4, 14.5), Vector2.new(-45.7, 21.3) },
@@ -163,27 +159,63 @@ local L5 = {
 	TopTol = 0.1, -- as spawn_area SPAWN_TOP_TOL
 	EdgeMin = 2, -- "the floor edges and every piece at least 2 studs inside them" (4.3, kept)
 	Pit = { 68, 92, 110 }, -- x0, x1, z0 of the Great Sakura's open ground (section 4 "Plaza size")
-	-- The join camera (draft_spawn_layouts.py join_eye, Roblox's default third person): 12.5 studs behind the avatar along the path
-	-- and 5 over its root (root = terrace top + 3), looking through the head (terrace top + 4.5); 70 degrees vertical, a 16:9 frame
+	-- The join camera (draft_spawn_layouts.py join_eye, Roblox's default third person): JoinBack studs behind the avatar along the
+	-- path and JoinUp over its root (root = terrace top + 3), looking through the head (terrace top + Head); 70 degrees vertical, a
+	-- 16:9 frame. Read from SpawnArea.JOIN_CAMERA below (hub layout H1: Head 4.5 -> 5.5, docs/CAMERA_SPEC.md "Join"); these are
+	-- the spec's values, pinned by join_camera_numbers.
 	JoinBack = 12.5,
 	JoinUp = 5,
-	Head = 4.5,
+	Head = 5.5,
 	Fov = 70,
 	Aspect = 16 / 9,
 	CoverSkip = 3, -- studs: a hit within this of the target is the target's own (draft visibility())
 	-- Targets (draft targets()): centre (plaza x, z), width across the view, bottom and top over the floor
 	RaceStartSign = { Vector2.new(-84, 78), 19.5, 18.6, 24.6 },
 	RaceStartTorii = { Vector2.new(-84, 78), 31.0, 0, 39.6 },
-	WorldPortal = { Vector2.new(-40, 110), 35.5, 0, 36.5 }, -- design doc 4.43 "Balcony prow" 1: "whole in the join view"
+	-- design doc 4.43 "Balcony prow" 1: "whole in the join view"; at hub layout H1's spot (4.43 "Hub layout H1" 1)
+	WorldPortal = { Vector2.new(-71.4, 18.6), 35.5, 0, 36.5 },
 	Grid = 11,
 }
 
 local CAST = { -- owner 2026-11-25, "approved merchant casts"; names are the tweaked ones (design doc 5)
 	ShopStall = { "sea_navigator", "Nammi" },
-	PotionsStall = { "leaf_medic", "Sakara" },
 	Marketplace = { "ds_flame", "Rengoko" },
 	IndexBoard = { "fr_mage", "Frierin" },
 	CheckpointNpc = { "leaf_copycat", "Kakashe" },
+}
+
+-- Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1", WORLD_REDESIGN_SPEC 4.4; positions and sizes proposed, the
+-- arrangement fixed). Plaza (x, z).
+local H1 = {
+	-- the merchant cluster: Shop, Market, Index, every footprint corner within Radius of the Market, about Gap apart
+	ClusterCentre = Vector2.new(3.109, -83.942),
+	ClusterRadius = 48,
+	ClusterGap = 6,
+	-- each stall's mesh key (PlazaPieceAssets and PlazaAssets.Placed) and the SpawnArea stand-in it stands on
+	Stalls = { { "SHOPStall", "ShopStall" }, { "MarketStall", "Marketplace" }, { "IndexBoard", "IndexBoard" } },
+	-- the outline track: SpawnArea.OUTLINE_TRACK and the closed corner list of SpawnArea.OutlineTrack()
+	Track = { Inset = 5, Width = 1.2, Top = 0.12, Thickness = 0.1 },
+	Corners = {
+		Vector2.new(-89, -114),
+		Vector2.new(126.6, -114),
+		Vector2.new(126.6, 127),
+		Vector2.new(97, 127),
+		Vector2.new(97, 105),
+		Vector2.new(63, 105),
+		Vector2.new(63, 127),
+		Vector2.new(-89, 127),
+	},
+	-- World 1 the sky loop's blue; World 2 the plaza cyan (design doc 4.47; Shared/PlazaLook Glow.Glow_neonb)
+	Colour = { Color3.fromHex("#39C8FF"), Color3.fromHex("#3CE6FF") },
+	TrackEdgeMin = 4, -- the strip (half width and 0.6 ends included) stays this far inside the floor's edges and off the tree pit
+	-- studs from the strip to every colliding ground part but Floor*, StartPad (the strip passes under it) and Terrace*;
+	-- a ground part starts under RunnerHeight over the floor (roofs and eaves pass over a lapping runner)
+	TrackClear = 0.5,
+	RunnerHeight = 6,
+	-- the World Portal's clearances (WORLD_REDESIGN_SPEC 4.4; the plan measured 3.68 to the bastions and 5.09 to the path on the
+	-- mesh's box; the stand-in's 30-wide dais octagon reaches about 0.4 further toward the bastions)
+	GateDeckMin = 3,
+	GatePathMin = 5,
 }
 
 local function find(root, class, name)
@@ -762,12 +794,17 @@ local function run(scenario, pending)
 		-- Join view (4.3 "Join view", design doc 4.43 "Balcony prow" 1): from the default join camera, Race Start (torii and sign)
 		-- and the World Portal are whole in the 16:9 frame, and no part or mesh covers the RACE START sign. Cover: every visible
 		-- part of the plaza as shipped (the boss gate by its switch) but the torii and the pad, and the box of every mesh the
-		-- shipped dressing plan stands but the torii's own and the sky loop's (its box is the whole loop; the draft's renders judge
-		-- its arches). Not covered: the merchants' rigs, the floating headers, the client's statue (hidden, owner 2026-11-29).
+		-- shipped dressing plan stands but the torii's own (the sky loop's exclusion went with the loop, hub layout H1 2026-11-30).
+		-- Not covered: the merchants' rigs, the floating headers, the client's statue (hidden, owner 2026-11-29).
 		local axis3 = Vector3.new(axis.X, 0, axis.Y)
 		local spawn3 = Vector3.new(HUB.X, 0, HUB.Y)
-		local eye = spawn3 - axis3 * L5.JoinBack + Vector3.new(0, spawnTop + 3 + L5.JoinUp, 0)
-		local camera = CFrame.lookAt(eye, spawn3 + Vector3.new(0, spawnTop + L5.Head, 0))
+		-- the join camera's numbers as SpawnArea ships them (one source with SpawnArea.JoinCamera), pinned to the spec's
+		local J = type(SpawnArea.JOIN_CAMERA) == "table" and SpawnArea.JOIN_CAMERA or {}
+		local joinNumbers = ("%s %s %s"):format(tostring(J.Back), tostring(J.Up), tostring(J.Head))
+		local wantNumbers = ("%s %s %s"):format(tostring(L5.JoinBack), tostring(L5.JoinUp), tostring(L5.Head))
+		flag("join_camera_numbers", joinNumbers == wantNumbers, joinNumbers, wantNumbers)
+		local eye = spawn3 - axis3 * (J.Back or L5.JoinBack) + Vector3.new(0, spawnTop + 3 + (J.Up or L5.JoinUp), 0)
+		local camera = CFrame.lookAt(eye, spawn3 + Vector3.new(0, spawnTop + (J.Head or L5.Head), 0))
 		local tanV = math.tan(math.rad(L5.Fov / 2))
 		local tanH = tanV * L5.Aspect
 		local function inFrame(p)
@@ -841,7 +878,7 @@ local function run(scenario, pending)
 		end
 		for _, row in shippedPlan.Placed do
 			local asset = shippedPlan.Assets[row.Key]
-			if asset and row.Key ~= "HeroTorii" and row.Key ~= "SkyLoop" then
+			if asset and row.Key ~= "HeroTorii" then -- the sky loop's exclusion went with the loop (hub layout H1)
 				for _, p in asset.Parts do
 					local cf, size = assetBox(row.Pos + Vector3.new(HUB.X, 0, HUB.Y), row.Face, p)
 					table.insert(covers, { row.Key, cf, size })
@@ -878,7 +915,7 @@ local function run(scenario, pending)
 			#signPts
 		)
 
-		-- The fuller layout's statue and posts
+		-- The fuller layout's statue
 		local exclusive = PlazaAssets.Exclusive
 		local moved = (flat(exclusive.Pos) - LAYOUT.Statue).Magnitude
 		flag("layout_statue", moved <= LAYOUT.PosTol, moved, LAYOUT.PosTol)
@@ -887,16 +924,518 @@ local function run(scenario, pending)
 		-- across to the path and 0.55 back toward the walker coming from the spawn). Same 0.98 as before.
 		local front = flat(exclusive.Face).Unit:Dot(L5.SlotFace)
 		flag("layout_statue_faces_path", front >= 0.98, front, 0.98)
-		local posts = Pieces and Pieces.Ready("SkyLoop") and pieceRows.SkyLoop.Posts
-		local same = type(posts) == "table" and #posts == #LAYOUT.Posts
-		for i, deg in LAYOUT.Posts do
-			same = same and posts[i] == deg
+		-- layout_loop_posts retired 2026-11-30: hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1" 5) removes the sky
+		-- loop and its posts; the outline track's checks below take its place.
+
+		-- Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1", WORLD_REDESIGN_SPEC 4.4), both worlds
+		-- Footprints on the floor plane: a part's (or a box's) 8 corners and its turned axes, and the gap between two (SAT; <= 0
+		-- overlaps)
+		local function print2d(cf, size)
+			local pts, dirs = {}, {}
+			for _, x in { -1, 1 } do
+				for _, y in { -1, 1 } do
+					for _, z in { -1, 1 } do
+						local w = cf:PointToWorldSpace(Vector3.new(x * size.X, y * size.Y, z * size.Z) / 2)
+						table.insert(pts, Vector2.new(w.X, w.Z))
+					end
+				end
+			end
+			for _, v in { cf.RightVector, cf.UpVector, cf.LookVector } do
+				local d = Vector2.new(v.X, v.Z)
+				if d.Magnitude > 1e-3 then
+					table.insert(dirs, d.Unit)
+				end
+			end
+			return { Points = pts, Dirs = dirs }
+		end
+		local function gap2d(a, b)
+			local best = -math.huge
+			for _, poly in { a, b } do
+				for _, d in poly.Dirs do
+					for _, ax in { d, Vector2.new(-d.Y, d.X) } do
+						local aMin, aMax, bMin, bMax = math.huge, -math.huge, math.huge, -math.huge
+						for _, p in a.Points do
+							aMin, aMax = math.min(aMin, p:Dot(ax)), math.max(aMax, p:Dot(ax))
+						end
+						for _, p in b.Points do
+							bMin, bMax = math.min(bMin, p:Dot(ax)), math.max(bMax, p:Dot(ax))
+						end
+						best = math.max(best, bMin - aMax, aMin - bMax)
+					end
+				end
+			end
+			return best
+		end
+		local function partsOf(root, collidingOnly)
+			local out = {}
+			for _, d in root and root:GetDescendants() or {} do
+				if d:IsA("BasePart") and (not collidingOnly or d.CanCollide ~= false) then
+					table.insert(out, { Name = d.Name, CFrame = d.CFrame, Size = d.Size })
+				end
+			end
+			return out
+		end
+		-- the boxes of a mesh row's parts stood at `frame` (an asset's front is its +Z, as assetBox)
+		local function meshBoxes(key, frame)
+			local out, row = {}, pieceRows[key]
+			for _, p in frame and row and row.Parts or {} do
+				local look = frame.LookVector
+				local cf, size = assetBox(frame.Position, look, p)
+				table.insert(out, { Name = key, CFrame = cf, Size = size })
+			end
+			return out
+		end
+		local function closest(listA, listB)
+			local g, pair = math.huge, nil
+			for _, a in listA do
+				local pa = print2d(a.CFrame, a.Size)
+				for _, b in listB do
+					local d = gap2d(pa, print2d(b.CFrame, b.Size))
+					if d < g then
+						g, pair = d, a.Name .. "/" .. b.Name
+					end
+				end
+			end
+			return g, pair
+		end
+		local function value(g, pair)
+			return g == math.huge and "missing" or ("%.2f %s"):format(g, pair or "")
+		end
+		local function sideOf(p) -- hub-local; > 0: the player's right at the spawn, facing Race Start
+			local _, s = along(p)
+			return s
+		end
+
+		-- 1. The world gate on the right; the Boss Gate (World 2's, built here with its switch on) and the Summon altar on the left
+		local gateSide = exactly.WorldGate and sideOf(exactly.WorldGate)
+		flag("hub_world_gate_right", gateSide ~= nil and gateSide > 0, gateSide or "missing", "> 0")
+		local bossModel = area:FindFirstChild("BossGate")
+		local bossPart = bossModel and bossModel.PrimaryPart
+		local bossSide = bossPart and sideOf(flat(bossPart.CFrame.Position))
+		flag("hub_boss_gate_left", bossSide ~= nil and bossSide < 0, bossSide or "missing", "< 0")
+		local altarModel = area:FindFirstChild("SidekickAltar")
+		local altarPart = altarModel and altarModel.PrimaryPart
+		local altarSide = altarPart and sideOf(flat(altarPart.CFrame.Position))
+		flag("hub_altar_left", altarSide ~= nil and altarSide < 0, altarSide or "missing", "< 0")
+
+		-- 2. Every mesh placement stands on its stand-in: the gate's meshes on the built Portal, facing as it does; each stall's
+		-- mesh (Shared/PlazaPieceAssets) and its Placed row (Shared/PlazaAssets: the legacy mesh, the accents) on the stall's frame
+		local gateLook2 = portalPart and flat(portalPart.CFrame.LookVector)
+		for _, key in { "WorldGateLocked", "WorldGateOpen" } do
+			local row = pieceRows[key]
+			local at = row and row.Pos and flat(row.Pos) + HUB
+			local off = at and exactly.WorldGate and (at - exactly.WorldGate).Magnitude or -1
+			flag("gate_mesh_at_stand_in_" .. key, at ~= nil and exactly.WorldGate ~= nil and off <= TOL, off, TOL)
+			local dot = row and row.Face and gateLook2 and flat(row.Face).Unit:Dot(gateLook2.Unit) or -1
+			flag("gate_mesh_faces_as_stand_in_" .. key, dot >= 0.98, dot, 0.98)
+		end
+		local stallFrames = {}
+		for _, pair in H1.Stalls do
+			local key, name = pair[1], pair[2]
+			local model = area:FindFirstChild(name)
+			local spot = find(model, "Attachment", "MerchantSpot")
+			local merchant = require(Shared.PlazaMerchants)[name]
+			-- MerchantSpot = the stall's frame * its keeper's Feet (SpawnArea merchantSpot); the frame's look faces the spawn
+			local frame = spot and merchant and spot.WorldCFrame * CFrame.new(-merchant.Feet)
+			stallFrames[name] = frame
+			local here = frame and flat(frame.Position)
+			local hereLook = frame and flat(frame.LookVector).Unit
+			local rows = { { "stall_mesh", pieceRows[key] } }
+			for _, placedRow in PlazaAssets.Placed do
+				if placedRow.Key == key then
+					table.insert(rows, { "stall_placed_row", placedRow })
+				end
+			end
+			if #rows == 1 then
+				table.insert(rows, { "stall_placed_row", nil })
+			end
+			for _, r0 in rows do
+				local row = r0[2]
+				local at = row and row.Pos and flat(row.Pos) + HUB
+				local off = at and here and (at - here).Magnitude or -1
+				flag(r0[1] .. "_at_stand_in_" .. key, at ~= nil and here ~= nil and off <= TOL, off, TOL)
+				local dot = row and row.Face and hereLook and flat(row.Face).Unit:Dot(hereLook) or -1
+				flag(r0[1] .. "_faces_as_stand_in_" .. key, dot >= 0.98, dot, 0.98)
+			end
+		end
+
+		-- 3. The merchant cluster: Shop, Market and Index, every corner of their stand-ins and of their meshes stood on them within
+		-- the cluster radius of the Market, about 6 studs apart, each facing the spawn (stall_*_facing above)
+		local clusterAt = H1.ClusterCentre + HUB
+		local footprints, standIns, meshes = {}, {}, {}
+		for _, pair in H1.Stalls do
+			local key, name = pair[1], pair[2]
+			standIns[name] = partsOf(area:FindFirstChild(name), true)
+			meshes[name] = meshBoxes(key, stallFrames[name])
+			local boxes = partsOf(area:FindFirstChild(name), false)
+			for _, b in meshes[name] do
+				table.insert(boxes, b)
+			end
+			footprints[name] = boxes
+			local far = -1
+			for _, b in boxes do
+				for _, p in print2d(b.CFrame, b.Size).Points do
+					far = math.max(far, (p - clusterAt).Magnitude)
+				end
+			end
+			flag(
+				"hub_cluster_" .. name .. "_within_radius",
+				#boxes > 0 and far <= H1.ClusterRadius,
+				far,
+				H1.ClusterRadius
+			)
+		end
+		-- the gap between neighbours' footprints (their colliding stand-ins); their meshes' part boxes never meet
+		for _, pair in { { "ShopStall", "Marketplace" }, { "Marketplace", "IndexBoard" } } do
+			local g, between = closest(standIns[pair[1]], standIns[pair[2]])
+			flag(
+				"hub_cluster_gap_" .. pair[1] .. "_" .. pair[2],
+				g >= H1.ClusterGap and g < math.huge,
+				value(g, between),
+				H1.ClusterGap
+			)
+			local gm, meshPair = closest(meshes[pair[1]], meshes[pair[2]])
+			flag(
+				"hub_cluster_meshes_apart_" .. pair[1] .. "_" .. pair[2],
+				gm > 0 and gm < math.huge,
+				value(gm, meshPair),
+				"> 0"
+			)
+		end
+
+		-- 4. No potion merchant (4.43 "Hub layout H1" 4): no stall, prompt, mesh, sign or keeper (merchant_cast_is_four)
+		flag("stall_no_PotionsStall", area:FindFirstChild("PotionsStall") == nil)
+		flag("no_prompt_OpenPotions", find(area, "ProximityPrompt", "OpenPotions") == nil)
+		local potionRows = {}
+		if PlazaAssets.Assets.POTIONSStall then
+			table.insert(potionRows, "PlazaAssets.Assets")
+		end
+		if pieceRows.POTIONSStall then
+			table.insert(potionRows, "PlazaPieceAssets")
+		end
+		for _, list in { { "Placed", shippedPlan.Placed }, { "PlazaAssets.Placed", PlazaAssets.Placed } } do
+			for _, row in list[2] do
+				if row.Key == "POTIONSStall" then
+					table.insert(potionRows, list[1])
+				end
+			end
+		end
+		for _, list in { { "Signs", shippedPlan.Signs }, { "PlazaAssets.Signs", PlazaAssets.Signs } } do
+			for _, row in list[2] do
+				if row.Text == "POTIONS" then
+					table.insert(potionRows, list[1] .. " POTIONS")
+				end
+			end
 		end
 		flag(
-			"layout_loop_posts",
-			same,
-			posts and table.concat(posts, " ") or "missing",
-			table.concat(LAYOUT.Posts, " ")
+			"no_potions_meshes_or_signs",
+			#potionRows == 0,
+			#potionRows == 0 and 0 or table.concat(potionRows, ", "),
+			0
+		)
+
+		-- 5. No sky loop (4.43 "Hub layout H1" 5): no ribbon mesh, posts or loop numbers anywhere
+		local loopLeft = {}
+		if PlazaAssets.Assets.SkyLoop then
+			table.insert(loopLeft, "PlazaAssets.Assets")
+		end
+		if pieceRows.SkyLoop then
+			table.insert(loopLeft, "PlazaPieceAssets (posts " .. tostring(pieceRows.SkyLoop.Posts ~= nil) .. ")")
+		end
+		for _, list in { { "PlazaAssets.Placed", PlazaAssets.Placed }, { "Plan", shippedPlan.Placed } } do
+			for _, row in list[2] do
+				if row.Key == "SkyLoop" then
+					table.insert(loopLeft, list[1])
+				end
+			end
+		end
+		if shippedPlan.Assets.SkyLoop then
+			table.insert(loopLeft, "Plan.Assets")
+		end
+		for _, field in { "LoopRadius", "LoopHeight" } do
+			if PlazaAssets[field] ~= nil then
+				table.insert(loopLeft, field)
+			end
+		end
+		if area:FindFirstChild("SkyLoop", true) then
+			table.insert(loopLeft, "SpawnArea.SkyLoop")
+		end
+		flag("no_sky_loop", #loopLeft == 0, #loopLeft == 0 and 0 or table.concat(loopLeft, ", "), 0)
+
+		-- 6. The outline track: SpawnArea.OUTLINE_TRACK, the corner list SpawnArea.OutlineTrack() (from FLOOR_REACH and
+		-- SAKURA_PIT) and Model OutlineTrack, one flat neon strip along it
+		local T = type(SpawnArea.OUTLINE_TRACK) == "table" and SpawnArea.OUTLINE_TRACK or {}
+		local gotNumbers = ("%s %s %s %s"):format(
+			tostring(T.Inset),
+			tostring(T.Width),
+			tostring(T.Top),
+			tostring(T.Thickness)
+		)
+		local trackSpec = H1.Track
+		local wantTrack = ("%s %s %s %s"):format(trackSpec.Inset, trackSpec.Width, trackSpec.Top, trackSpec.Thickness)
+		flag("outline_track_numbers", gotNumbers == wantTrack, gotNumbers, wantTrack)
+		local function corners()
+			if type(SpawnArea.OutlineTrack) ~= "function" then
+				return nil
+			end
+			local okCall, list = pcall(SpawnArea.OutlineTrack)
+			if not okCall or type(list) ~= "table" then
+				return nil
+			end
+			list = table.clone(list)
+			-- closed: the first corner may be repeated at the end
+			if
+				#list > 1
+				and typeof(list[1]) == "Vector2"
+				and typeof(list[#list]) == "Vector2"
+				and (list[1] - list[#list]).Magnitude < 0.01
+			then
+				table.remove(list)
+			end
+			return list
+		end
+		local function sameCorners(list, wanted)
+			if not list or #list ~= #wanted then
+				return false
+			end
+			for i, c in wanted do
+				if typeof(list[i]) ~= "Vector2" or (list[i] - c).Magnitude > 0.01 then
+					return false
+				end
+			end
+			return true
+		end
+		local function listText(list)
+			local out = {}
+			for _, c in list or {} do
+				table.insert(out, typeof(c) == "Vector2" and ("(%g, %g)"):format(c.X, c.Y) or tostring(c))
+			end
+			return list and table.concat(out, " ") or "no SpawnArea.OutlineTrack"
+		end
+		local track = corners()
+		flag("outline_track_corners", sameCorners(track, H1.Corners), listText(track), listText(H1.Corners))
+		-- derived, not written down: the corners follow FLOOR_REACH and SAKURA_PIT (put back after)
+		local reachTable, pit = SpawnArea.FLOOR_REACH, SpawnArea.SAKURA_PIT
+		local oldWest, oldPit = reachTable.West, pit and table.clone(pit)
+		reachTable.West = oldWest - 2
+		if pit then
+			pit[1], pit[2] = pit[1] + 2, pit[2] - 2
+		end
+		local shifted = corners()
+		reachTable.West = oldWest
+		if pit then
+			pit[1], pit[2] = oldPit[1], oldPit[2]
+		end
+		local wantMoved = {}
+		for _, c in H1.Corners do
+			local x = c.X == -89 and -91 or c.X == 63 and 65 or c.X == 97 and 95 or c.X
+			table.insert(wantMoved, Vector2.new(x, c.Y))
+		end
+		flag(
+			"outline_track_follows_floor_reach",
+			sameCorners(shifted, wantMoved),
+			listText(shifted),
+			listText(wantMoved)
+		)
+
+		local outline = area:FindFirstChild("OutlineTrack")
+		local strips = {}
+		for _, d in outline and outline:GetDescendants() or {} do
+			if d:IsA("BasePart") then
+				table.insert(strips, d)
+			end
+		end
+		flag(
+			"outline_track_model",
+			outline ~= nil and outline:IsA("Model") and #strips > 0,
+			outline and #strips or "no SpawnArea.OutlineTrack",
+			"a Model with strips"
+		)
+		-- each strip: flat, Width across, Thickness tall, its top Top over the floor
+		local badStrip = {}
+		for _, part in strips do
+			local across, tall = math.min(part.Size.X, part.Size.Z), part.Size.Y
+			local top = part.CFrame.Position.Y + tall / 2
+			local up = math.abs(part.CFrame.UpVector.Y)
+			if
+				up < 0.999
+				or math.abs(across - trackSpec.Width) > 0.01
+				or math.abs(tall - trackSpec.Thickness) > 0.01
+				or math.abs(top - (FLOOR + trackSpec.Top)) > 0.01
+			then
+				table.insert(badStrip, ("%s %.2f x %.2f top %.2f"):format(part.Name, across, tall, top))
+			end
+		end
+		flag(
+			"outline_track_strip_size",
+			#strips > 0 and #badStrip == 0,
+			#badStrip == 0 and #strips or table.concat(badStrip, "; "),
+			"all"
+		)
+		-- every side of the lap carries a strip on its line, end to end
+		local uncovered = {}
+		for i, a in H1.Corners do
+			local b = H1.Corners[i % #H1.Corners + 1]
+			local mid, dir, len = (a + b) / 2 + HUB, (b - a).Unit, (b - a).Magnitude
+			local covered = false
+			for _, part in strips do
+				local long = part.Size.X >= part.Size.Z and part.CFrame.RightVector or part.CFrame.LookVector
+				local length = math.max(part.Size.X, part.Size.Z)
+				local onLine = (flat(part.CFrame.Position) - mid).Magnitude <= 0.05
+				covered = covered or (onLine and math.abs(flat(long).Unit:Dot(dir)) >= 0.999 and length >= len - 0.01)
+			end
+			if not covered then
+				table.insert(uncovered, ("%d (%g, %g)-(%g, %g)"):format(i, a.X, a.Y, b.X, b.Y))
+			end
+		end
+		flag(
+			"outline_track_along_corners",
+			#strips > 0 and #uncovered == 0,
+			#uncovered == 0 and 0 or table.concat(uncovered, "; "),
+			0
+		)
+		local wantColour = H1.Colour[world]
+		local offColour, loose = {}, {}
+		for _, part in strips do
+			local c = part.Color
+			local same = math.abs(c.R - wantColour.R) < 0.003
+				and math.abs(c.G - wantColour.G) < 0.003
+				and math.abs(c.B - wantColour.B) < 0.003
+			if not same or part.Material ~= Enum.Material.Neon then
+				table.insert(offColour, part.Name)
+			end
+			if not part.Anchored or part.CanCollide or part.CanTouch or part.CanQuery or part.CastShadow then
+				table.insert(loose, part.Name)
+			end
+		end
+		flag(
+			"outline_track_colour_w" .. world,
+			#strips > 0 and #offColour == 0,
+			#strips == 0 and "no strips" or #offColour == 0 and 0 or table.concat(offColour, " "),
+			"neon " .. wantColour:ToHex()
+		)
+		flag(
+			"outline_track_no_collide_touch_query",
+			#strips > 0 and #loose == 0,
+			#strips == 0 and "no strips" or #loose == 0 and 0 or table.concat(loose, " "),
+			0
+		)
+		-- inside the floor's edges and off the Great Sakura's tree pit (x 68-92, z over 110)
+		local function pitGap(q) -- plaza (x, z): distance to the pit's open ground, negative inside
+			local dx = math.max(L5.Pit[1] - q.X, q.X - L5.Pit[2], 0)
+			local dz = math.max(L5.Pit[3] - q.Y, 0)
+			if dx == 0 and dz == 0 then
+				return -1
+			end
+			return math.sqrt(dx * dx + dz * dz)
+		end
+		local trackGap = math.huge
+		for _, part in strips do
+			for _, c in partCorners(part) do
+				local p = Vector2.new(c.X, c.Z)
+				trackGap = math.min(trackGap, edgeGap(p), pitGap(p - HUB))
+			end
+		end
+		flag(
+			"outline_track_inside_floor",
+			#strips > 0 and trackGap >= H1.TrackEdgeMin,
+			trackGap == math.huge and "missing" or trackGap,
+			H1.TrackEdgeMin
+		)
+		-- clear of every colliding ground part of the plaza: it passes the torii and the World Portal's foot without touching them
+		local ground = {}
+		for _, d in area:GetDescendants() do
+			local own = outline and d:IsDescendantOf(outline)
+			local skip = string.sub(d.Name, 1, 5) == "Floor"
+				or d.Name == "StartPad"
+				or string.sub(d.Name, 1, 7) == "Terrace"
+			if d:IsA("BasePart") and not own and not skip and d.CanCollide ~= false then
+				local bottom = math.huge
+				for _, c in partCorners(d) do
+					bottom = math.min(bottom, c.Y)
+				end
+				if bottom < FLOOR + H1.RunnerHeight then
+					table.insert(ground, { Name = d.Name, CFrame = d.CFrame, Size = d.Size })
+				end
+			end
+		end
+		local laneGap, lanePair = closest(partsOf(outline, false), ground)
+		flag(
+			"outline_track_clear_of_ground_parts",
+			#strips > 0 and laneGap >= H1.TrackClear,
+			value(laneGap, lanePair),
+			H1.TrackClear
+		)
+
+		-- 7. Nothing blocks the spawn, the deck, the path or the gate pad: no part of the moved pieces (the World Portal as shipped
+		-- and as uploaded, its meshes, the Shop, Market and Index and their meshes, the outline track) overlaps the spawn, its
+		-- terrace, the deck (bastions and stairs included), the path (its stones from 56 studs to the pad) or the pad (the strip
+		-- passes under the pad: WORLD_REDESIGN_SPEC 4.4); the World Portal keeps the plan's clearances
+		local padAlong = exactly.RaceStart and (along(exactly.RaceStart)) or 114.6
+		local pathTo = padAlong - SpawnArea.PAD_SIZE / 2
+		local pathMid = HUB + axis * (L5.StairsTo + pathTo) / 2
+		local pathBand = {
+			Name = "Path",
+			CFrame = CFrame.lookAt(
+				Vector3.new(pathMid.X, FLOOR, pathMid.Y),
+				Vector3.new(pathMid.X + axis.X, FLOOR, pathMid.Y + axis.Y)
+			),
+			Size = Vector3.new(2 * L5.PathHalf, 1, pathTo - L5.StairsTo),
+		}
+		local deckBoxes = partsOf(deck, false)
+		local blockers = { pathBand }
+		for _, b in deckBoxes do
+			table.insert(blockers, b)
+		end
+		for _, name in { "Spawn", "Terrace1", "Terrace2", "Terrace3" } do
+			local p = area:FindFirstChild(name)
+			if p and p:IsA("BasePart") then
+				table.insert(blockers, { Name = name, CFrame = p.CFrame, Size = p.Size })
+			end
+		end
+		local padBox = padPart and { { Name = "StartPad", CFrame = padPart.CFrame, Size = padPart.Size } } or {}
+		local gateFrame = portalPart
+			and exactly.WorldGate
+			and CFrame.lookAt(
+				Vector3.new(exactly.WorldGate.X, FLOOR, exactly.WorldGate.Y),
+				Vector3.new(HUB.X, FLOOR, HUB.Y)
+			)
+		local gateBoxes = partsOf(worldGate, false)
+		for _, b in partsOf(pieceGate, false) do
+			table.insert(gateBoxes, b)
+		end
+		for _, key in { "WorldGateLocked", "WorldGateOpen" } do
+			for _, b in meshBoxes(key, gateFrame) do
+				table.insert(gateBoxes, b)
+			end
+		end
+		local pieces = { WorldGate = gateBoxes, OutlineTrack = partsOf(outline, false) }
+		for name, boxes in footprints do
+			pieces[name] = boxes
+		end
+		for name, boxes in pieces do
+			local g, pair = closest(boxes, blockers)
+			if name ~= "OutlineTrack" then
+				local gPad, pairPad = closest(boxes, padBox)
+				if gPad < g then
+					g, pair = gPad, pairPad
+				end
+			end
+			flag("hub_clear_" .. name, #boxes > 0 and g > 0, value(g, pair), "> 0")
+		end
+		local deckGap, deckPair = closest(gateBoxes, deckBoxes)
+		flag(
+			"hub_world_gate_clear_of_deck",
+			deckGap >= H1.GateDeckMin and deckGap < math.huge,
+			value(deckGap, deckPair),
+			H1.GateDeckMin
+		)
+		local pathGap = closest(gateBoxes, { pathBand })
+		flag(
+			"hub_world_gate_clear_of_path",
+			pathGap >= H1.GatePathMin and pathGap < math.huge,
+			value(pathGap),
+			H1.GatePathMin
 		)
 
 		-- Boss gate A and its guide
@@ -1210,7 +1749,8 @@ local function run(scenario, pending)
 		for _ in cast or {} do
 			rows += 1
 		end
-		flag("merchant_cast_is_five", rows == 5, rows, 5)
+		-- four since hub layout H1 removed the Potions keeper (owner 2026-11-30; was merchant_cast_is_five)
+		flag("merchant_cast_is_four", rows == 4, rows, 4)
 		for stall, want in CAST do
 			local id, name = want[1], want[2]
 			local row = cast and cast[stall]

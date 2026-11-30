@@ -180,6 +180,19 @@ function Module.Build(h)
 			"none",
 			#missing == 0
 		)
+		-- Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): the World Portal's motion follows the built gate wherever it
+		-- stands (its swept space reaches about 22.8 across and 21.6 deep, PORTAL_MOTION_SPEC): every piece within 32 studs of
+		-- the gate's PrimaryPart on the floor plane
+		local builtGate = area:FindFirstChild("WorldGate")
+		local gateRoot = builtGate and builtGate.PrimaryPart
+		if gateRoot and models.WorldPortal then
+			local far = 0
+			for _, p in pieces(models.WorldPortal) do
+				local at = p:IsA("Model") and p:GetPivot().Position or p.Position
+				far = math.max(far, Vector2.new(at.X - gateRoot.Position.X, at.Z - gateRoot.Position.Z).Magnitude)
+			end
+			check("world_portal_motion_at_gate", far, 32, far <= 32)
+		end
 		check("scene_moving_pieces", #all, Checks.MAX_PIECES, #all > 0 and #all <= Checks.MAX_PIECES)
 		check("scene_emitters", #allEmitters, Checks.MAX_EMITTERS, #allEmitters <= Checks.MAX_EMITTERS)
 		-- every portal emitter shows its uploaded texture (docs/PORTAL_EXPORT.md "Emitter textures", uploaded 2026-11-30)
@@ -192,8 +205,7 @@ function Module.Build(h)
 						and type(PM.EmitterTexture) == "function"
 						and (
 							PM.EmitterTexture(Keys, row.Sheet, e.Name)
-							or row.Closed
-								and PM.EmitterTexture(Keys, row.Closed, e.Name)
+							or row.Closed and PM.EmitterTexture(Keys, row.Closed, e.Name)
 						)
 					if not wantTex or e.Texture ~= wantTex then
 						table.insert(untextured, ("%s/%s %q"):format(land, e.Name, e.Texture))
