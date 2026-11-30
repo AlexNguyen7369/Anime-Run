@@ -309,7 +309,12 @@ local function stepAll(localOnly)
 		if root and eye and now - (view.At or 0) < 1 / FAR_RATE and (root.Position - eye).Magnitude > FAR_STUDS then
 			continue
 		end
-		step(view, now)
+		-- One view's error never stops the other runners or the camera follow after this (lifecycle audit LC-12)
+		local ok, err = pcall(step, view, now)
+		if not ok and not view.StepFailed then
+			view.StepFailed = true
+			warn("RunnerView: a runner failed to draw: " .. tostring(err))
+		end
 	end
 end
 

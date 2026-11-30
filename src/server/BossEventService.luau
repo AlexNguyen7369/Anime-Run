@@ -74,6 +74,17 @@ local function safely(fn, ...)
 	return ok, result
 end
 
+-- One member's work in a tick, isolated (lifecycle audit LC-07): a fault in one member's state warns once for that member and
+-- never stops the event for the others, its end checks or the next event.
+local function forMember(member, fn, ...)
+	local ok, err = pcall(fn, ...)
+	if not ok and member and not member.Faulted then
+		member.Faulted = true
+		warn("BossEventService: a member's tick failed: " .. tostring(err))
+	end
+	return ok
+end
+
 local previewBoss -- the boss whose poses an on arena preview delivered
 
 -- Design doc 7 "Join size": a boss's pose copy (and its arena's late data, the row's Arena) leaves ReplicatedStorage after its event
@@ -613,11 +624,13 @@ local function startStage2(current)
 	for player, member in current.Members do
 		member.Spared, member.Pressed, member.ChargedTo, member.Vulnerable = {}, {}, 0, false
 		armHits(player, member, current.ScreamEndsAt) -- no hit is owed for the scream
-		player:SetAttribute("BossStatus", nil)
-		if member.Run and member.Run.Waiting then
-			member.Run:ReviveAt(Cfg.ScreamSeconds) -- the cutscene skips exhaustion
-			player:SetAttribute("BossWaitEndsAt", nil)
-		end
+		forMember(member, function()
+			player:SetAttribute("BossStatus", nil)
+			if member.Run and member.Run.Waiting then
+				member.Run:ReviveAt(Cfg.ScreamSeconds) -- the cutscene skips exhaustion
+				player:SetAttribute("BossWaitEndsAt", nil)
+			end
+		end)
 	end
 	publish()
 	payStage(current, 1, current.Phase1MaxHp)
@@ -1053,7 +1066,7 @@ function BossEventService.End(reason)
 	dropPoses(ending.Boss)
 	sendHits(ending.Members, now(), true)
 	for player, member in ending.Members do
-		release(player, member, true)
+		forMember(member, release, player, member, true) -- one member's fault never keeps the others in the event
 	end
 	-- The last stage's defeat pays it; a timeout there still sends the popup when an earlier stage paid.
 	local last = ending.Boss.Stages
@@ -1063,7 +1076,7 @@ function BossEventService.End(reason)
 		end
 		for player, member in ending.Members do
 			local outcome = reason == "Defeated" and "Defeated" or "Survived"
-			rewardPopup(player, member, outcome, last, ending.MaxHp, ending.Boss.Id)
+			forMember(member, rewardPopup, player, member, outcome, last, ending.MaxHp, ending.Boss.Id)
 		end
 	end
 	return true
@@ -1077,9 +1090,38 @@ function BossEventService.Reset(at)
 	publish()
 end
 
--- One event's clock at `at`: the spawn, the end of the intro, every hit due, the ends.
-local function tick(at)
-	local current = event
+-- One member's share of a tick: its moves, its status, its hits.
+local function tickMember(current, player, member, at)
+	local t = scheduleT(at) -- for each member: a hit below can start stage 2 or fell the golem and move the schedule
+	chargeMoves(player, member, t)
+	if current.Minion then
+		chargeMinion(player, member, at)
+	end
+	player:SetAttribute("BossStatus", statusJson(t, member, at))
+	if not player.Parent then
+		BossEventService.Leave(player, "Left")
+	elseif member.Run and member.Run.Waiting then
+		-- The wait owes nothing afterward, nor does a scream it ran into.
+		armHits(player, member, math.max(at, current.ScreamEndsAt or at))
+	elseif member.Run then
+		for slot, id in member.Team do
+			while
+				event == current
+				and current.Members[player] == member
+				and member.NextHits[slot] <= at + TIME_EPSILON
+			do
+				member.NextHits[slot] += hitSpacing(player, id) -- first: a hit that starts stage 2 rearms the timers itself
+				-- A slot out of the line lets its beat pass: it keeps its place in the spread and owes nothing.
+				if table.find(lineOf(member, member.Team), slot) then
+					BossEventService.RecordHit(player, slot)
+				end
+			end
+		end
+	end
+end
+
+-- One event's clock at `at`: the spawn, the end of the intro, every hit due (each member isolated). The ends: tick below.
+local function tickBody(current, at)
 	local elapsed = at - current.StartAt
 	local phase = BossEventService.PhaseAt(elapsed)
 	if phase == "Fight" and current.Phase ~= phase then
@@ -1124,39 +1166,26 @@ local function tick(at)
 		if event ~= current then -- a hit below defeated the boss
 			return
 		end
-		local t = scheduleT(at) -- for each member: a hit below can start stage 2 or fell the golem and move the schedule
-		chargeMoves(player, member, t)
-		if current.Minion then
-			chargeMinion(player, member, at)
-		end
-		player:SetAttribute("BossStatus", statusJson(t, member, at))
-		if not player.Parent then
-			BossEventService.Leave(player, "Left")
-		elseif member.Run and member.Run.Waiting then
-			-- The wait owes nothing afterward, nor does a scream it ran into.
-			armHits(player, member, math.max(at, current.ScreamEndsAt or at))
-		elseif member.Run then
-			for slot, id in member.Team do
-				while
-					event == current
-					and current.Members[player] == member
-					and member.NextHits[slot] <= at + TIME_EPSILON
-				do
-					member.NextHits[slot] += hitSpacing(player, id) -- first: a hit that starts stage 2 rearms the timers itself
-					-- A slot out of the line lets its beat pass: it keeps its place in the spread and owes nothing.
-					if table.find(lineOf(member, member.Team), slot) then
-						BossEventService.RecordHit(player, slot)
-					end
-				end
-			end
-		end
+		forMember(member, tickMember, current, player, member, at)
 	end
 	if event ~= current then
 		return
 	end
-	sendHits(current.Members, at)
-	for player in current.Members do
-		player:SetAttribute("BossTeamDamage", BossEventService.TeamDamage(player)) -- the running character and refills change it
+	safely(sendHits, current.Members, at)
+	for player, member in current.Members do
+		forMember(member, function()
+			player:SetAttribute("BossTeamDamage", BossEventService.TeamDamage(player)) -- the running character and refills change it
+		end)
+	end
+end
+
+-- One event's clock at `at`. The ends are always checked, whatever failed in the body.
+local function tick(at)
+	local current = event
+	local elapsed = at - current.StartAt
+	safely(tickBody, current, at)
+	if event ~= current then
+		return
 	end
 	if (elapsed >= Cfg.JoinSeconds or current.Stage == 2) and next(current.Members) == nil then
 		BossEventService.End("NoPlayers") -- nobody came, or nobody is left and nobody can come
@@ -1190,7 +1219,7 @@ function BossEventService.Advance(at)
 		return
 	end
 	if event then
-		tick(at)
+		safely(tick, at) -- the next event is scheduled even when this one's tick failed
 	end
 	if at >= nextAt then
 		nextAt += Cfg.IntervalSeconds * (math.floor((at - nextAt) / Cfg.IntervalSeconds) + 1)

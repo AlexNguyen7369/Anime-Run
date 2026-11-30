@@ -110,142 +110,289 @@ do
 	end
 	BiomeDressing.Assets.Preload(biomes)
 end
-for i = 1, math.min(JOIN_TRACKS, #entries) do
-	buildTrack(entries[i])
-	task.wait() -- ~98k studs of road: one track per frame keeps Studio under its unyielding-script limit
-end
-
--- The plaza hub beside Track 1's start: players join, respawn and stop here, and walk through its torii to race
-local track1Start = entries[1].Model:FindFirstChild("Start", true).CFrame
-local spawnArea = SpawnArea.Build(track1Start)
-spawnArea.Parent = Workspace
-require(script.Parent.BossGuide).Start(track1Start) -- Gojio at the boss gate (WORLD_REDESIGN_SPEC 4.2)
-require(script.Parent.BossGate).Start() -- WORLD_REDESIGN_SPEC 4.2: open while a boss event is active
-do -- the open world gate and the World 2 arrival check (design doc 4.47)
-	local WorldTravel = require(script.Parent.WorldTravel)
-	WorldTravel.IsAdmin = AdminService.IsAdmin
-	WorldTravel.Start()
-	local WorldWelcome = require(script.Parent.WorldWelcome) -- World 2's first-arrival welcome
-	WorldWelcome.Start()
-end
 local trackModels = {} -- the built models; late tracks join it, so TerrainBuilder's final pass reaches them too
-for _, entry in entries do
-	if entry.Model then
-		table.insert(trackModels, entry.Model)
-	end
-end
-
--- The lighting baseline goes in before WeatherService snapshots it (docs/RENDERING_SPEC.md)
-require(Shared.LightingConfig).Apply()
--- The player's runner auto-races the whole chain at the speed from their saved stats
-RaceService.Start(RaceService.BuildRoute(entries))
-WeatherService.Start()
-require(script.Parent.CharacterModelService).Start() -- loads the uploaded runner models in the background
-PlayerData.Start()
-UpgradeService.SetTrackCount(#chain) -- the tree's tier gate (docs/UPGRADE_TREE_DESIGN.md)
-UpgradeService.Start() -- the money upgrade tree: Remotes.BuyUpgrade and the UPGRADES badge
-GachaService.Start() -- free auto-rolls (after each save loads), the character index and stat points
-MoneyService.Start()
-RunnerService.Start()
-require(script.Parent.PlazaDressing).Start(spawnArea) -- the plaza meshes, in the background (design doc 4.24)
-do -- cyber accents on top of the plaza (4.24 "Dojo with cyber accents"); a failure only warns
-	local ok, err = pcall(function()
-		require(script.Parent.PlazaAccents).Build()
-	end)
+-- Start-up (lifecycle audit LC-06): each step runs isolated (Server/Boot), so one that fails warns and the rest still start:
+-- the saves (PlayerData) and the receipt handler (ShopService) never wait on a track, the plaza or a cosmetic step.
+local track1Start, spawnArea, plate
+-- One try at building `entry` with build(entry): a try that fails leaves no half-built model behind for the retry.
+local function buildOne(entry, build)
+	local ok, err = pcall(build, entry)
 	if not ok then
-		warn("[PlazaAccents] skipped: " .. tostring(err))
-	end
-end
--- scenery keeps clear of every road and the plaza
-BiomeDressing.Prune(trackModels, { spawnArea })
--- Terrain shape (docs/BIOME_ENVIRONMENT_SPEC.md 3.1): flat at the plaza, checkpoints, WinPads and the VFX floor
-do
-	-- the VFX floor is built on the first `/tp vfxarea` (AdminService), so its ground is cleared as an XZ box
-	local half = Vector2.new(VfxArea.FLOOR_SIZE.X, VfxArea.FLOOR_SIZE.Z) / 2
-	local centre = Vector2.new(VfxArea.CENTER.X, VfxArea.CENTER.Z)
-	local clear = { { Min = centre - half, Max = centre + half } }
-	for _, entry in entries do
 		if entry.Model then
-			table.insert(clear, entry.Model:FindFirstChild("Checkpoint"))
-			table.insert(clear, entry.Model:FindFirstChild("WinPad", true))
-		else
-			table.insert(clear, TrackBuilder.CheckpointBox(entry.Layout, entry.Origin)) -- not built yet
-		end
-	end
-	TerrainShape.Prepare(entries, clear, { spawnArea })
-	for _, entry in entries do
-		ReplicatedStorage:SetAttribute("BiomeZone_" .. entry.Number, TerrainShape.ZonePolyline(entry.Number))
-	end
-	ReplicatedStorage:SetAttribute("PlazaRadius", TerrainShape.PlazaRadius())
-end
-BiomeDressing.SnapToTerrain(trackModels)
-for _, model in trackModels do
-	model:SetAttribute("BuiltAt", os.clock())
-	TrackBuild.SetPending(model:GetAttribute("Number"), nil)
-end
-
-local plate
--- Safety baseplate (docs/WORLD_REDESIGN_SPEC.md section 3): tiles of the authored Workspace.Baseplate under the
--- tracks and the plaza plus a margin (a part can be at most 2048 studs wide).
-do
-	local MARGIN = 64
-	local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
-	for _, root in { folder, spawnArea } do
-		for _, d in root:GetDescendants() do
-			if d:IsA("BasePart") then
-				local cf, size = d.CFrame, d.Size
-				local half = (cf.RightVector * size.X):Abs() / 2
-					+ (cf.UpVector * size.Y):Abs() / 2
-					+ (cf.LookVector * size.Z):Abs() / 2
-				lo = Vector2.new(math.min(lo.X, d.Position.X - half.X), math.min(lo.Y, d.Position.Z - half.Z))
-				hi = Vector2.new(math.max(hi.X, d.Position.X + half.X), math.max(hi.Y, d.Position.Z + half.Z))
+			local at = table.find(trackModels, entry.Model)
+			if at then
+				table.remove(trackModels, at)
 			end
+			entry.Model:Destroy()
+			entry.Model = nil
 		end
+		error(err, 0)
 	end
-	local box = TerrainShape.Box() -- the late tracks' centre lines and skirt: they have no parts yet
-	if box then
-		lo, hi = lo:Min(box.Min), hi:Max(box.Max)
-	end
-	lo, hi = TrackBuilder.PlateBox(entries, lo, hi) -- and their Ground, which can reach past that box
-	lo -= Vector2.one * MARGIN
-	hi += Vector2.one * MARGIN
-	local authored = Workspace:FindFirstChild("Baseplate")
-	local template = authored and authored:IsA("BasePart") and authored or Instance.new("Part")
-	plate = Instance.new("Model")
-	plate.Name = "Baseplate"
-	for _, t in TrackBuilder.PlateTiles(lo, hi) do -- neighbours overlap slightly: no point falls between two tiles
-		local tile = template:Clone()
-		tile.Name = t.Name
-		tile.Anchored = true
-		tile.Size = Vector3.new(t.Size.X, template.Size.Y, t.Size.Y)
-		tile.CFrame = CFrame.new(t.Centre.X, template.Position.Y, t.Centre.Y)
-		tile.Parent = plate
-	end
-	if authored then
-		authored:Destroy()
-	end
-	plate.Parent = Workspace
 end
--- The services start while the terrain writes; it then lowers and hides the baseplate (spec 2.4)
-task.spawn(TerrainBuilder.Build, trackModels, plate)
-MarketService.Start() -- the spawn-area aura and trail market (physical prompt + client button)
-RebirthService.Start()
-BoostService.Start()
-DailyLoginService.Start()
-DuelService.Start() -- player vs player duels, no stake (docs/DUEL_SPEC.md)
-CheckpointService.Start() -- pick the starting track at the plaza sensei (design doc 4.15)
-require(script.Parent.SidekickService).Start() -- summons, bag and equip remotes (design doc 4.36)
-require(script.Parent.RelicService).Start() -- the Relic equip remote (design doc 4.38)
-require(script.Parent.BossEventService).Init() -- the 30 minute boss event (design doc 4.37)
-QuestService.Start() -- UTC daily and weekly quest tracking (docs/QUESTS_SPEC.md)
-require(script.Parent.PassService).Start() -- gamepass ownership and the paid random items policy
-ShopService.Start() -- Robux potion receipts and redeem codes (docs/MONETIZATION_SPEC.md)
-AdminService.Start() -- chat admin commands (docs/ADMIN_COMMANDS_SPEC.md)
-LeaderboardService.Start({ "RarestCharacter" }) -- feeds the Best Roll pedestal only; the boards stay removed (design doc 4.16)
+local function plazaList()
+	return { spawnArea }
+end
+local bootReport = require(script.Parent.Boot).Run({
+	{
+		Name = "JoinTracks",
+		Required = false,
+		Fn = function()
+			for i = 1, math.min(JOIN_TRACKS, #entries) do
+				TrackBuild.TryBuild(entries[i].Number, function()
+					buildOne(entries[i], buildTrack)
+				end) -- retried once; a second failure marks it failed (design doc 4.25)
+				task.wait() -- ~98k studs of road: one track per frame keeps Studio under its unyielding-script limit
+			end
+			for _, entry in entries do
+				if entry.Model then
+					table.insert(trackModels, entry.Model)
+				end
+			end
+		end,
+	},
+	{
+		-- The plaza hub beside Track 1's start: players join, respawn and stop here, and walk through its torii to race
+		Name = "Plaza",
+		Required = false,
+		Fn = function()
+			track1Start = entries[1].Model:FindFirstChild("Start", true).CFrame
+			spawnArea = SpawnArea.Build(track1Start)
+			spawnArea.Parent = Workspace
+		end,
+	},
+	{
+		Name = "BossGuide",
+		Required = false,
+		Fn = function()
+			require(script.Parent.BossGuide).Start(track1Start) -- Gojio at the boss gate (WORLD_REDESIGN_SPEC 4.2)
+		end,
+	},
+	{
+		Name = "BossGate",
+		Required = false,
+		Fn = function()
+			require(script.Parent.BossGate).Start() -- WORLD_REDESIGN_SPEC 4.2: open while a boss event is active
+		end,
+	},
+	{
+		Name = "WorldTravel",
+		Required = false,
+		Fn = function() -- the open world gate and the World 2 arrival check (design doc 4.47)
+			local WorldTravel = require(script.Parent.WorldTravel)
+			WorldTravel.IsAdmin = AdminService.IsAdmin
+			WorldTravel.Start()
+			local WorldWelcome = require(script.Parent.WorldWelcome) -- World 2's first-arrival welcome
+			WorldWelcome.Start()
+		end,
+	},
+	{
+		-- The lighting baseline goes in before WeatherService snapshots it (docs/RENDERING_SPEC.md)
+		Name = "Lighting",
+		Required = false,
+		Fn = function()
+			require(Shared.LightingConfig).Apply()
+		end,
+	},
+	{
+		-- The player's runner auto-races the whole chain at the speed from their saved stats
+		Name = "RaceService",
+		Required = true,
+		Fn = function()
+			RaceService.Start(RaceService.BuildRoute(entries))
+		end,
+	},
+	{ Name = "WeatherService", Required = false, Fn = WeatherService.Start },
+	{
+		Name = "CharacterModelService",
+		Required = false,
+		Fn = function()
+			require(script.Parent.CharacterModelService).Start() -- loads the uploaded runner models in the background
+		end,
+	},
+	{ Name = "PlayerData", Required = true, Fn = PlayerData.Start },
+	{
+		Name = "UpgradeService",
+		Required = true,
+		Fn = function()
+			UpgradeService.SetTrackCount(#chain) -- the tree's tier gate (docs/UPGRADE_TREE_DESIGN.md)
+			UpgradeService.Start() -- the money upgrade tree: Remotes.BuyUpgrade and the UPGRADES badge
+		end,
+	},
+	{ Name = "GachaService", Required = true, Fn = GachaService.Start }, -- free auto-rolls, the character index and stat points
+	{ Name = "MoneyService", Required = true, Fn = MoneyService.Start },
+	{ Name = "RunnerService", Required = true, Fn = RunnerService.Start },
+	{
+		Name = "PlazaDressing",
+		Required = false,
+		Fn = function()
+			require(script.Parent.PlazaDressing).Start(spawnArea) -- the plaza meshes, in the background (design doc 4.24)
+		end,
+	},
+	{
+		Name = "PlazaAccents", -- cyber accents on top of the plaza (4.24 "Dojo with cyber accents")
+		Required = false,
+		Fn = function()
+			require(script.Parent.PlazaAccents).Build()
+		end,
+	},
+	{
+		Name = "Prune", -- scenery keeps clear of every road and the plaza
+		Required = false,
+		Fn = function()
+			BiomeDressing.Prune(trackModels, plazaList())
+		end,
+	},
+	{
+		-- Terrain shape (docs/BIOME_ENVIRONMENT_SPEC.md 3.1): flat at the plaza, checkpoints, WinPads and the VFX floor
+		Name = "TerrainShape",
+		Required = false,
+		Fn = function()
+			-- the VFX floor is built on the first `/tp vfxarea` (AdminService), so its ground is cleared as an XZ box
+			local half = Vector2.new(VfxArea.FLOOR_SIZE.X, VfxArea.FLOOR_SIZE.Z) / 2
+			local centre = Vector2.new(VfxArea.CENTER.X, VfxArea.CENTER.Z)
+			local clear = { { Min = centre - half, Max = centre + half } }
+			for _, entry in entries do
+				if entry.Model then
+					table.insert(clear, entry.Model:FindFirstChild("Checkpoint"))
+					table.insert(clear, entry.Model:FindFirstChild("WinPad", true))
+				else
+					table.insert(clear, TrackBuilder.CheckpointBox(entry.Layout, entry.Origin)) -- not built yet
+				end
+			end
+			TerrainShape.Prepare(entries, clear, plazaList())
+			for _, entry in entries do
+				ReplicatedStorage:SetAttribute("BiomeZone_" .. entry.Number, TerrainShape.ZonePolyline(entry.Number))
+			end
+			ReplicatedStorage:SetAttribute("PlazaRadius", TerrainShape.PlazaRadius())
+		end,
+	},
+	{
+		Name = "SnapToTerrain",
+		Required = false,
+		Fn = function()
+			BiomeDressing.SnapToTerrain(trackModels)
+		end,
+	},
+	{
+		-- The join tracks are released whatever failed above: a run never waits on a track that will not come (LC-05)
+		Name = "JoinTracksReady",
+		Required = true,
+		Fn = function()
+			for _, model in trackModels do
+				model:SetAttribute("BuiltAt", os.clock())
+			end
+			for i = 1, math.min(JOIN_TRACKS, #entries) do
+				if entries[i].Model then -- a failed one stays failed: no run moves onto it (design doc 4.25)
+					TrackBuild.SetPending(entries[i].Number, nil)
+				end
+			end
+		end,
+	},
+	{
+		-- Safety baseplate (docs/WORLD_REDESIGN_SPEC.md section 3): tiles of the authored Workspace.Baseplate under the
+		-- tracks and the plaza plus a margin (a part can be at most 2048 studs wide).
+		Name = "Baseplate",
+		Required = false,
+		Fn = function()
+			local MARGIN = 64
+			local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
+			for _, root in { folder, spawnArea } do
+				for _, d in root:GetDescendants() do
+					if d:IsA("BasePart") then
+						local cf, size = d.CFrame, d.Size
+						local half = (cf.RightVector * size.X):Abs() / 2
+							+ (cf.UpVector * size.Y):Abs() / 2
+							+ (cf.LookVector * size.Z):Abs() / 2
+						lo = Vector2.new(math.min(lo.X, d.Position.X - half.X), math.min(lo.Y, d.Position.Z - half.Z))
+						hi = Vector2.new(math.max(hi.X, d.Position.X + half.X), math.max(hi.Y, d.Position.Z + half.Z))
+					end
+				end
+			end
+			local box = TerrainShape.Box() -- the late tracks' centre lines and skirt: they have no parts yet
+			if box then
+				lo, hi = lo:Min(box.Min), hi:Max(box.Max)
+			end
+			lo, hi = TrackBuilder.PlateBox(entries, lo, hi) -- and their Ground, which can reach past that box
+			lo -= Vector2.one * MARGIN
+			hi += Vector2.one * MARGIN
+			local authored = Workspace:FindFirstChild("Baseplate")
+			local template = authored and authored:IsA("BasePart") and authored or Instance.new("Part")
+			plate = Instance.new("Model")
+			plate.Name = "Baseplate"
+			for _, t in TrackBuilder.PlateTiles(lo, hi) do -- neighbours overlap slightly: no point falls between two tiles
+				local tile = template:Clone()
+				tile.Name = t.Name
+				tile.Anchored = true
+				tile.Size = Vector3.new(t.Size.X, template.Size.Y, t.Size.Y)
+				tile.CFrame = CFrame.new(t.Centre.X, template.Position.Y, t.Centre.Y)
+				tile.Parent = plate
+			end
+			if authored then
+				authored:Destroy()
+			end
+			plate.Parent = Workspace
+		end,
+	},
+	{
+		-- The services start while the terrain writes; it then lowers and hides the baseplate (spec 2.4)
+		Name = "TerrainBuilder",
+		Required = false,
+		Fn = function()
+			task.spawn(TerrainBuilder.Build, trackModels, plate)
+		end,
+	},
+	{ Name = "MarketService", Required = true, Fn = MarketService.Start }, -- the spawn-area aura and trail market
+	{ Name = "RebirthService", Required = true, Fn = RebirthService.Start },
+	{ Name = "BoostService", Required = true, Fn = BoostService.Start },
+	{ Name = "DailyLoginService", Required = true, Fn = DailyLoginService.Start },
+	{ Name = "DuelService", Required = false, Fn = DuelService.Start }, -- player vs player duels, no stake (docs/DUEL_SPEC.md)
+	{ Name = "CheckpointService", Required = true, Fn = CheckpointService.Start }, -- the starting track (design doc 4.15)
+	{
+		Name = "SidekickService",
+		Required = true,
+		Fn = function()
+			require(script.Parent.SidekickService).Start() -- summons, bag and equip remotes (design doc 4.36)
+		end,
+	},
+	{
+		Name = "RelicService",
+		Required = true,
+		Fn = function()
+			require(script.Parent.RelicService).Start() -- the Relic equip remote (design doc 4.38)
+		end,
+	},
+	{
+		Name = "BossEventService",
+		Required = false,
+		Fn = function()
+			require(script.Parent.BossEventService).Init() -- the 30 minute boss event (design doc 4.37)
+		end,
+	},
+	{ Name = "QuestService", Required = true, Fn = QuestService.Start }, -- UTC daily and weekly quests (docs/QUESTS_SPEC.md)
+	{
+		Name = "PassService",
+		Required = true,
+		Fn = function()
+			require(script.Parent.PassService).Start() -- gamepass ownership and the paid random items policy
+		end,
+	},
+	{ Name = "ShopService", Required = true, Fn = ShopService.Start }, -- Robux potion receipts and redeem codes
+	{ Name = "AdminService", Required = false, Fn = AdminService.Start }, -- chat admin commands (docs/ADMIN_COMMANDS_SPEC.md)
+	{
+		Name = "LeaderboardService",
+		Required = false,
+		Fn = function()
+			LeaderboardService.Start({ "RarestCharacter" }) -- feeds the Best Roll pedestal only; the boards stay removed (4.16)
+		end,
+	},
+})
+if #bootReport.Failed > 0 then
+	warn("[Boot] start-up steps failed: " .. table.concat(bootReport.Failed, ", "))
+end
 
 -- Tracks 6-10 behind the game (design doc 4.25), one per frame, a track a player is on or headed to first. Each is
 -- pruned against every built road both ways, then snapped against every built road, pinned hero and pad;
--- TerrainBuilder writes its far zones well after this.
+-- TerrainBuilder writes its far zones well after this. A track that fails to build is released all the same (LC-05).
 local function playerTracks()
 	local list = {}
 	for _, player in game:GetService("Players"):GetPlayers() do
@@ -260,14 +407,12 @@ for i = JOIN_TRACKS + 1, #entries do
 	table.insert(remaining, entries[i].Number)
 	byNumber[entries[i].Number] = entries[i]
 end
-while #remaining > 0 do
-	local number = TrackBuild.Order(remaining, playerTracks())[1]
-	table.remove(remaining, table.find(remaining, number))
-	local entry = byNumber[number]
+local function buildLate(entry)
+	local number = entry.Number
 	buildTrack(entry)
 	local others = table.clone(trackModels)
 	table.insert(trackModels, entry.Model)
-	BiomeDressing.Prune(trackModels, { spawnArea }, { entry.Model })
+	BiomeDressing.Prune(trackModels, plazaList(), { entry.Model })
 	BiomeDressing.Prune({ entry.Model }, nil, others)
 	BiomeDressing.SnapToTerrain(trackModels, { entry.Model })
 	for _, list in { RaceService.GetRoute().Tracks, RaceService.GetRoute().Pads } do
@@ -278,6 +423,7 @@ while #remaining > 0 do
 		end
 	end
 	entry.Model:SetAttribute("BuiltAt", os.clock())
-	TrackBuild.SetPending(number, nil)
-	task.wait()
 end
+TrackBuild.BuildLate(remaining, function(number)
+	buildOne(byNumber[number], buildLate)
+end, playerTracks)

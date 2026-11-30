@@ -456,7 +456,10 @@ function SidekickService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(1)
-			publishRotation() -- an unchanged value replicates nothing
+			local ok, err = pcall(publishRotation) -- an unchanged value replicates nothing; a failure never freezes it (LC-08)
+			if not ok then
+				warn("SidekickService rotation: " .. tostring(err))
+			end
 		end
 	end)
 end

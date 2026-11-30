@@ -270,7 +270,10 @@ function LeaderboardService.Start(boardIds)
 	task.spawn(function()
 		while true do
 			if quiet() then
-				LeaderboardService.Refresh(only)
+				local ok, err = pcall(LeaderboardService.Refresh, only) -- one failed refresh never ends the loop (LC-08)
+				if not ok then
+					warn("LeaderboardService.Refresh: " .. tostring(err))
+				end
 			end
 			task.wait(Config.REFRESH)
 		end
@@ -280,7 +283,10 @@ function LeaderboardService.Start(boardIds)
 			task.wait(Config.WRITE_INTERVAL)
 			if quiet() then
 				for _, player in Players:GetPlayers() do
-					LeaderboardService.Write(player, only)
+					local ok, err = pcall(LeaderboardService.Write, player, only)
+					if not ok then
+						warn("LeaderboardService.Write: " .. tostring(err))
+					end
 				end
 			end
 		end

@@ -8521,6 +8521,7 @@ function Scenarios.spawn_area()
 	local okSetup = pcall(function()
 		Money.Setup(player)
 		PlayerData.Setup(player)
+		player:SetAttribute("DataLoaded", true) -- as a loaded real player: the StartPad refuses a save still loading (C-03)
 	end)
 	check(checks, "spawn_fake_player_setup", okSetup and 1 or 0, 1, okSetup)
 
@@ -12394,6 +12395,26 @@ Scenarios.runner_effects = require(script.Parent.RunnerEffectTests).make({
 	newFakeCharacter = newFakeCharacter,
 	clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
 })
+-- Lifecycle and concurrency audits 2026-11-29 (LC-03..LC-10, C-03, C-04, C-08, C-09), red first: failures stay isolated, nobody
+-- is left frozen or invisible, per-player state is released. No new local here.
+do
+	local lifecycle = require(script.Parent.LifecycleAuditTests).make({
+		newFakeCharacter = newFakeCharacter,
+		clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
+	})
+	Scenarios.player_tables_released_on_leave = lifecycle.player_tables_released_on_leave -- LC-03
+	Scenarios.runner_state_stays_forgotten = lifecycle.runner_state_stays_forgotten -- C-08
+	Scenarios.load_apply_error_fails_cleanly = lifecycle.load_apply_error_fails_cleanly -- LC-04
+	Scenarios.late_track_error_releases_hold = lifecycle.late_track_error_releases_hold -- LC-05
+	Scenarios.boot_isolates_failed_step = lifecycle.boot_isolates_failed_step -- LC-06
+	Scenarios.boss_tick_isolates_member_error = lifecycle.boss_tick_isolates_member_error -- LC-07
+	Scenarios.auto_roll_survives_roll_error = lifecycle.auto_roll_survives_roll_error -- LC-08
+	Scenarios.shop_state_kept_until_leave_save = lifecycle.shop_state_kept_until_leave_save -- LC-09 / C-10
+	Scenarios.failed_start_puts_avatar_back = lifecycle.failed_start_puts_avatar_back -- LC-10
+	Scenarios.pad_start_waits_for_load = lifecycle.pad_start_waits_for_load -- C-03
+	Scenarios.run_end_restores_slot1 = lifecycle.run_end_restores_slot1 -- C-04
+	Scenarios.showdown_survives_previous_run = lifecycle.showdown_survives_previous_run -- C-09
+end
 -- Audit fixes 2026-11-20 (commit c80e4de, design doc 4.2 and 4.3): kept rolls fill empty Team slots; Auto restarts after
 -- an exhausted run. No new local here.
 do

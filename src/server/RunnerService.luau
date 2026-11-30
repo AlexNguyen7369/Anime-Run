@@ -64,6 +64,7 @@ local lastToggle = {} -- player -> os.clock() of the last accepted remote reques
 local lastPadStart = {} -- player -> os.clock() of the last stop or StartPad start (StartPad cooldown)
 
 local DUEL_SLOT_GAP = 8 -- studs between the two held duel runners (the road is 40 wide)
+local PART_WAIT = 10 -- seconds an avatar's Humanoid / HumanoidRootPart may take to appear (a destroyed one never parks a thread)
 
 local function userIdOf(player)
 	local ok, id = pcall(function()
@@ -272,10 +273,13 @@ local standUp -- forward declaration (defined below)
 -- A hold (RunnerService.HoldAt) has At = cframe in place of Track and Slot.
 local function spawnRunner(player, character, gen, duel)
 	removeRunner(player)
-	character:WaitForChild("Humanoid")
-	local root = character:WaitForChild("HumanoidRootPart")
+	local humanoid = character:WaitForChild("Humanoid", PART_WAIT)
+	local root = character:WaitForChild("HumanoidRootPart", PART_WAIT)
 	if generation[player] ~= gen then
 		return
+	end
+	if not (humanoid and root) then
+		error("the avatar has no Humanoid or HumanoidRootPart")
 	end
 	hideCharacter(character)
 
@@ -333,6 +337,21 @@ function standUp(player, gen)
 	placeAtWalkSpawn(player, character, gen)
 end
 
+-- spawnRunner, isolated (lifecycle audit LC-10): a start that fails after the avatar was hidden puts it back on foot
+-- (visible, able to walk, AutoRacing off), unless a newer request already took over. True if it started.
+local function startRunner(player, character, gen, duel)
+	local ok, err = pcall(spawnRunner, player, character, gen, duel)
+	if ok then
+		return true
+	end
+	warn("RunnerService: a run failed to start: " .. tostring(err))
+	if generation[player] == gen then
+		local back = setState(player, false)
+		standUp(player, back)
+	end
+	return false
+end
+
 local function isAlive(character)
 	local humanoid = character and character.Parent and character:FindFirstChildOfClass("Humanoid")
 	return humanoid ~= nil and humanoid.Health > 0
@@ -349,12 +368,14 @@ local function adopt(player, character)
 	-- The runner goes when the avatar dies, however it got the runner (joined racing, or resumed after walking)
 	if not watched[character] then
 		watched[character] = true
-		local humanoid = character:WaitForChild("Humanoid")
-		humanoid.Died:Once(function()
-			if characters[player] == character then
-				removeRunner(player)
-			end
-		end)
+		local humanoid = character:WaitForChild("Humanoid", PART_WAIT)
+		if humanoid then
+			humanoid.Died:Once(function()
+				if characters[player] == character then
+					removeRunner(player)
+				end
+			end)
+		end
 	end
 end
 
@@ -362,7 +383,7 @@ end
 function RunnerService.Attach(player, character)
 	adopt(player, character)
 	local gen = setState(player, true)
-	spawnRunner(player, character, gen)
+	startRunner(player, character, gen)
 end
 
 function RunnerService.IsAutoRacing(player)
@@ -389,13 +410,24 @@ function RunnerService.GetRun(player)
 	return runs[player]
 end
 
+-- True while any per-player table of this module holds `player` (tests: forget() leaves nothing behind, C-08).
+function RunnerService.Tracked(player)
+	for _, map in { runners, carryWelds, runs, characters, racing, generation, lastToggle, lastPadStart } do
+		if map[player] ~= nil then
+			return true
+		end
+	end
+	return false
+end
+
 -- Turns auto race on (fresh runner at the start) or off (avatar on foot beside the track). Returns the state.
 -- Anything but a boolean is ignored. The last request wins, even while an earlier one is still seating.
 -- `duel` (server only, DuelService): see spawnRunner.
 function RunnerService.SetAutoRace(player, enabled, duel)
 	if type(enabled) ~= "boolean" or enabled == RunnerService.IsAutoRacing(player) then
-		if enabled == false then
-			generation[player] = (generation[player] or 0) + 1 -- an Off while on foot still cancels a pending auto restart
+		if enabled == false and generation[player] ~= nil then
+			-- an Off while on foot still cancels a pending auto restart; a player forget() dropped stays dropped (C-08)
+			generation[player] += 1
 		end
 		return RunnerService.IsAutoRacing(player)
 	end
@@ -406,7 +438,7 @@ function RunnerService.SetAutoRace(player, enabled, duel)
 	local gen = setState(player, enabled)
 	lastPadStart[player] = os.clock() -- the StartPad waits START_COOLDOWN after any start or stop
 	if enabled then
-		spawnRunner(player, character, gen, duel)
+		startRunner(player, character, gen, duel)
 	else
 		standUp(player, gen) -- removing the runner destroys its run; NPC wins were already paid at each finish
 	end
@@ -485,14 +517,20 @@ function RunnerService.RunHeld(player, route, options)
 	return run
 end
 
+-- A remote call before this player's save loaded is refused: the load would overwrite what it changed. A failed load
+-- (Studio without API access) plays on unsaved.
+local function loading(player)
+	return player:GetAttribute("DataLoaded") ~= true and player:GetAttribute("DataFailed") ~= true
+end
+
 -- A part touched the StartPad: if it belongs to `player`'s living, visible avatar that is on foot, auto racing
 -- starts (unless the player stopped or started less than SpawnArea.START_COOLDOWN ago). Returns true if it started.
 function RunnerService.PadTouched(player, hit)
 	if player == nil or racing[player] == true or typeof(hit) ~= "Instance" then
 		return false
 	end
-	if player:GetAttribute("BossEvent") == true or player:GetAttribute("Travelling") == true then
-		return false
+	if player:GetAttribute("BossEvent") == true or player:GetAttribute("Travelling") == true or loading(player) then
+		return false -- a run before the save loaded would be overwritten by the load (C-03), as the remote refuses it
 	end
 	local character = characters[player]
 	if not isAlive(character) or hidden[character] or not hit:IsDescendantOf(character) then
@@ -510,8 +548,8 @@ function RunnerService.OnCharacter(player, character)
 	adopt(player, character)
 	local gen = setState(player, false)
 	removeRunner(player)
-	character:WaitForChild("HumanoidRootPart")
-	if generation[player] ~= gen then
+	local root = character:WaitForChild("HumanoidRootPart", PART_WAIT)
+	if generation[player] ~= gen or not root then
 		return
 	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -533,12 +571,6 @@ local function forget(player)
 	generation[player] = nil
 	lastToggle[player] = nil
 	lastPadStart[player] = nil
-end
-
--- A remote call before this player's save loaded is refused: the load would overwrite what it changed. A failed load
--- (Studio without API access) plays on unsaved.
-local function loading(player)
-	return player:GetAttribute("DataLoaded") ~= true and player:GetAttribute("DataFailed") ~= true
 end
 
 -- The SetAutoRace remote's body: a client's Auto toggle, type-checked and rate limited (TOGGLE_COOLDOWN between requests).

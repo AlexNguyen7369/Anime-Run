@@ -111,6 +111,19 @@ return {
 		"track_loading",
 		"team_fill", -- audit fixes 2026-11-20 (commit c80e4de): kept rolls fill empty Team slots
 		"auto_restart", -- audit fixes 2026-11-20 (commit c80e4de): Auto restarts 3 s after an exhausted run
+		-- lifecycle and concurrency audits 2026-11-29 (Server/ServerTest/LifecycleAuditTests)
+		"player_tables_released_on_leave", -- LC-03: the load guard lets a departed player go
+		"runner_state_stays_forgotten", -- C-08: no RunnerService state comes back after forget
+		"load_apply_error_fails_cleanly", -- LC-04: an Apply error fails the load and hands the lock back
+		"late_track_error_releases_hold", -- LC-05: one late track's error builds the rest and holds no run
+		"boot_isolates_failed_step", -- LC-06: a failed start-up step does not stop the later ones
+		"boss_tick_isolates_member_error", -- LC-07: one member's error does not stop or strand the event
+		"auto_roll_survives_roll_error", -- LC-08: auto-roll keeps rolling after an error
+		"shop_state_kept_until_leave_save", -- LC-09 / C-10: codes survive a late leave save
+		"failed_start_puts_avatar_back", -- LC-10: a failed start leaves the avatar visible and walking
+		"pad_start_waits_for_load", -- C-03: the StartPad waits for the save to load
+		"run_end_restores_slot1", -- C-04: slot 1's character on foot after a run
+		"showdown_survives_previous_run", -- C-09: a stopped run's timer keeps the next run's showdown
 		"gift_stale_pending", -- saved-data audit 2026-11-29 D-05: a paid gift keeps its recipient
 		"save_close", -- saved-data audit 2026-11-29 D-01, D-11: OfflineOnly, a SKIP in Studio
 		"save_records", -- saved-data audit 2026-11-29 D-02..D-04, D-06..D-08: OfflineOnly, a SKIP in Studio
