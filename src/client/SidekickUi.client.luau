@@ -573,17 +573,28 @@ local function refresh()
 		math.max(0, math.floor((rotation.EndsAt or workspace:GetServerTimeNow()) - workspace:GetServerTimeNow()))
 	canvas.Timer.Text = string.format("%02d:%02d", seconds // 60, seconds % 60)
 	-- Design doc 6 "Odds format" (U23): the page shows the Details dialog's shares (Shared/OddsFormat, rounded so the
-	-- list sums to exactly 100%), so one outcome reads the same text on both
-	local values = {}
-	for _, id in rotation.Ids or {} do
-		if Config.Get(id) then
-			values[id] = (rotation.Odds or {})[id] or 0
+	-- list sums to exactly 100%), so one outcome reads the same text on both. Design doc 6 "Pity odds on every surface"
+	-- (owner 2026-11-30): they are SidekickConfig.ShownOdds, the odds the next summon rolls at with a pity tier due.
+	local rows = {}
+	local ids = table.clone(rotation.Ids or {})
+	if rotation.SecretId then
+		table.insert(ids, rotation.SecretId)
+	end
+	for _, id in ids do
+		local row = Config.Get(id)
+		if row then
+			local onBanner = table.clone(row)
+			onBanner.Odds = (rotation.Odds or {})[id] or 0
+			table.insert(rows, onBanner)
 		end
 	end
-	if rotation.SecretId and Config.Get(rotation.SecretId) then
-		values[rotation.SecretId] = (rotation.Odds or {})[rotation.SecretId] or 0
-	end
-	local steps = OddsFormat.Shares(values)
+	local steps = OddsFormat.Shares(
+		Config.ShownOdds(
+			rows,
+			player:GetAttribute("SidekickPity") or 0,
+			player:GetAttribute("SidekickLegendaryPity") or 0
+		)
+	)
 	local sums = {}
 	for id, count in steps do
 		local row = Config.Get(id)
@@ -865,6 +876,10 @@ ReplicatedStorage:GetAttributeChangedSignal("SidekickRotation"):Connect(renderRo
 player.AttributeChanged:Connect(function(name)
 	if name == "Gems" or name == "RebirthLevel" or name:sub(1, 8) == "Sidekick" then
 		refresh()
+	end
+	-- A pity count moved: an open Details or Featured Banner follows (design doc 6 "Pity odds on every surface")
+	if panels and (name == "SidekickPity" or name == "SidekickLegendaryPity") then
+		panels.Refresh()
 	end
 end)
 task.spawn(function()

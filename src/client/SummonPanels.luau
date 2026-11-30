@@ -116,6 +116,19 @@ local function oddsList(rotation)
 	return out
 end
 
+-- The display shares (OddsFormat steps by id) of an oddsList at these pity counts: SidekickConfig.ShownOdds, so a due
+-- tier reads 100% split over its Sidekicks and the rest 0% (design doc 6 "Pity odds on every surface"). Also the tier.
+local function shownSteps(list, mythicPity, legendaryPity)
+	local rows = {}
+	for i, item in list do
+		local onBanner = table.clone(item.Row)
+		onBanner.Odds = item.Odds
+		rows[i] = onBanner
+	end
+	return OddsFormat.Shares(SidekickConfig.ShownOdds(rows, mythicPity, legendaryPity)),
+		SidekickConfig.DueTier(mythicPity, legendaryPity, rows)
+end
+
 -- `canvas`: the summon page's canvas. `deps`: Rotation() -> the published rotation; Toast(text); BuyPack(pack);
 -- Remotes (Folder). Returns the panels object.
 function SummonPanels.new(canvas, deps)
@@ -323,7 +336,13 @@ function SummonPanels.new(canvas, deps)
 	-- 2. Featured Banner: this rotation's featured units with their rates.
 	function self.Featured()
 		local list = oddsList(deps.Rotation())
-		local steps = OddsFormat.ListSteps(list) -- Details' shares, so a unit reads the same here (design doc 6, U23)
+		-- Details' shares at the player's pity counts, so a unit reads the same here (design doc 6, U23 and "Pity odds on
+		-- every surface")
+		local steps = shownSteps(
+			list,
+			player:GetAttribute("SidekickPity") or 0,
+			player:GetAttribute("SidekickLegendaryPity") or 0
+		)
 		table.sort(list, function(a, b)
 			local ra = table.find(GachaConfig.RARITY_ORDER, a.Row.Rarity) or 0
 			local rb = table.find(GachaConfig.RARITY_ORDER, b.Row.Rarity) or 0
@@ -367,35 +386,21 @@ function SummonPanels.new(canvas, deps)
 
 	-- 3. Show Chances: the odds summed per rarity (and the Secret), shown before any summon; under each total every
 	-- Sidekick of the live banner at its own rate (SIDEKICK_SPEC "Panels", owner 2026-11-20). The rates are the server's
-	-- (Rotation.Odds, the roll weights), rounded so the shown numbers sum to exactly 100%.
+	-- (Rotation.Odds, the roll weights, through SidekickConfig.ShownOdds), rounded so the shown numbers sum to exactly 100%.
 	function self.Chances()
 		-- A due pity guarantee is the odds now (SIDEKICK_SPEC "No luck ... only pity does, and Details shows it"; section 6):
 		-- the tier reads 100%, split evenly over its Sidekicks (the server picks one of them), every other rarity 0%.
-		local list, byRarity, values = oddsList(deps.Rotation()), {}, {}
-		local offered = {}
-		for i, item in list do
-			offered[i] = item.Row
-		end
-		local tier = SidekickConfig.DueTier(
+		local list, byRarity = oddsList(deps.Rotation()), {}
+		local steps, tier = shownSteps(
+			list,
 			player:GetAttribute("SidekickPity") or 0,
-			player:GetAttribute("SidekickLegendaryPity") or 0,
-			offered
+			player:GetAttribute("SidekickLegendaryPity") or 0
 		)
-		local inTier = 0
-		for _, item in list do
-			inTier += (tier and item.Row.Rarity == tier) and 1 or 0
-		end
 		for _, item in list do
 			local rarity = item.Row.Rarity
 			byRarity[rarity] = byRarity[rarity] or {}
 			table.insert(byRarity[rarity], item)
-			if tier then
-				values[item.Row.Id] = rarity == tier and 100 / inTier or 0
-			else
-				values[item.Row.Id] = item.Odds
-			end
 		end
-		local steps = OddsFormat.Shares(values)
 		local order = table.clone(RARITIES)
 		table.insert(order, 1, "Secret")
 		local shown = {}
@@ -500,10 +505,13 @@ function SummonPanels.new(canvas, deps)
 		end
 	end
 
-	-- The live banner moved on (a new rotation slot): an open Details is rebuilt from it.
+	-- The live banner moved on (a new rotation slot) or a pity count changed: an open Details or Featured Banner is rebuilt,
+	-- so it keeps showing the odds the next summon rolls at (design doc 6 "Pity odds on every surface").
 	function self.Refresh()
 		if overlay.Visible and panel.Name == "ShowChances" then
 			self.Chances()
+		elseif overlay.Visible and panel.Name == "FeaturedBanner" then
+			self.Featured()
 		end
 	end
 
