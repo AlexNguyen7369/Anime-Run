@@ -1,7 +1,8 @@
 -- The offline gate (audit 2026-11-29 T-02, T-07, T-09, T-15; docs/audit/2026-11-29/tests.md). A pinned list of the server
 -- scenarios that are green offline, per world, with a floor on their passed checks taken from the run of 2026-11-29 at
--- a1e72285 (World 1: 53 green, World 2: 55). Each runs in its own process through tools/lune/server_scenarios; a target
--- passes when it reports fail = 0, at least one check (a run with zero checks is a fail, T-09) and pass >= its floor.
+-- a1e72285, raised since as targets turned green or grew (2026-11-30 fa-rollanim: World 1: 54 green, World 2: 56).
+-- Each runs in its own process through tools/lune/server_scenarios; a target passes when it reports fail = 0, at least
+-- one check (a run with zero checks is a fail, T-09) and pass >= its floor.
 -- Every other registered target is in EXCLUDED with the reason it is not green offline; nothing is silently left out
 -- (tools/lune/registration_check asserts every scenario is in Scenarios.luau or here).
 -- 2026-11-30 (fa-cleanup): server_scenarios sets ServerTestRunning as the Studio harness does, so an event started without a
@@ -51,7 +52,7 @@ local GREEN = {
 		{ "Scenarios.plaza_pieces", 324 },
 		{ "Scenarios.rebirth", 60 },
 		{ "Scenarios.relics", 722 }, -- new 2026-11-30 (ServerTestRunning set offline)
-		{ "Scenarios.roll_anim", 77 },
+		{ "Scenarios.roll_anim", 78 },
 		{ "Scenarios.sidekick_attacks", 619 },
 		{ "Scenarios.sidekick_follow", 97 },
 		{ "Scenarios.sidekick_pity", 203 },
@@ -106,8 +107,8 @@ local GREEN = {
 		{ "Scenarios.plaza_build", 189 },
 		{ "Scenarios.plaza_pieces", 324 },
 		{ "Scenarios.rebirth", 60 },
-		{ "Scenarios.relics", 703 },
-		{ "Scenarios.roll_anim", 77 },
+		{ "Scenarios.relics", 722 },
+		{ "Scenarios.roll_anim", 78 },
 		{ "Scenarios.sidekick_attacks", 619 },
 		{ "Scenarios.sidekick_follow", 93 },
 		{ "Scenarios.sidekick_pity", 203 },
