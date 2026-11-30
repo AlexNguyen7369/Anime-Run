@@ -361,6 +361,114 @@ function Tests.bigmoney_service()
 			Money.Award(p, 1e20)
 			flag("award_caps", money.Value == 1e30 and BigMoney.eq(Money.Balance(p), 1e30))
 
+			-- A sale at or near the cap (rules audit, 4.41 / ECON-08): refused, the copies stay, the balance is unchanged;
+			-- never paid $0 or part of the price. A sale that lands exactly on the cap pays in full.
+			do
+				local Gacha = require(Server.GachaService)
+				local Relic = require(Server.RelicService)
+				local Catalog = require(ReplicatedStorage.Shared.CharacterCatalog)
+				local Bag = require(ReplicatedStorage.Shared.BagConfig)
+				local RelicConfig = require(ReplicatedStorage.Shared.RelicConfig)
+				local common = nil
+				for _, spec in Catalog.Rollable() do
+					if spec.Rarity == "Common" then
+						common = spec
+						break
+					end
+				end
+				local price = Bag.SELL_PRICE.Common
+				local cap = BigMoney.toString(1e30)
+				local seller = folderPlayer(cleanup, "CapSale")
+				Gacha.Setup(seller)
+				local cash = Money.Setup(seller)
+				Gacha.Grant(seller, common.Id)
+				seller.GachaData[common.Id]:SetAttribute("Copies", 3)
+				seller:SetAttribute("DataLoaded", true)
+				-- the exact balance: the cap (the double 1e30) plus `delta` (0 or a minus)
+				local function capPlus(delta)
+					-- a changed leaderstat resets the exact store when next read (an equal write would not)
+					cash.Value = 0
+					Money.Balance(seller)
+					cash.Value = 1e30
+					if delta ~= 0 then
+						Money.Adjust(seller, delta)
+					end
+				end
+				local function gachaSale(label, delta, sell)
+					capPlus(delta)
+					local before = BigMoney.toString(Money.Balance(seller))
+					local copies = Gacha.Copies(seller, common.Id)
+					local sold = sell()
+					local after = BigMoney.toString(Money.Balance(seller))
+					flag(
+						"cap_" .. label .. "_refused_kept",
+						sold ~= true and Gacha.Copies(seller, common.Id) == copies and after == before,
+						("sold=%s copies=%s/%s money=%s/%s"):format(
+							tostring(sold),
+							Gacha.Copies(seller, common.Id),
+							copies,
+							after,
+							before
+						)
+					)
+				end
+				gachaSale("gacha_sale_at_cap", 0, function()
+					return (Gacha.SellSpares(seller, common.Id, 1))
+				end)
+				gachaSale("gacha_sale_near_cap", -(price - 1), function() -- room for less than the price
+					return (Gacha.SellSpares(seller, common.Id, 1))
+				end)
+				gachaSale("gacha_mass_sale_at_cap", 0, function()
+					return (Gacha.SellSparesMany(seller, { common.Id }))
+				end)
+				-- lands exactly on the cap: paid in full
+				seller.GachaData[common.Id]:SetAttribute("Copies", 2)
+				capPlus(-price)
+				local landOk = Gacha.SellSpares(seller, common.Id, 1)
+				flag(
+					"cap_gacha_sale_to_cap_pays",
+					landOk == true and BigMoney.toString(Money.Balance(seller)) == cap,
+					BigMoney.toString(Money.Balance(seller)),
+					cap
+				)
+
+				local relicRow = nil
+				for _, list in RelicConfig.Bosses do
+					for _, row in list do
+						local spec = RelicConfig.Get(row.Id)
+						if spec and not spec.Chest and Bag.SELL_PRICE[spec.Rarity] then
+							relicRow = row
+							break
+						end
+					end
+					if relicRow then
+						break
+					end
+				end
+				flag("cap_relic_found", relicRow ~= nil)
+				if relicRow then
+					local holder = folderPlayer(cleanup, "CapRelic")
+					local relicCash = Money.Setup(holder)
+					local _, entry = Relic.Grant(holder, relicRow.Id)
+					relicCash.Value = 1e30
+					local before = BigMoney.toString(Money.Balance(holder))
+					local sold = Relic.Sell(holder, entry)
+					local kept = false
+					for _, row in Relic.Snapshot(holder).Relics or {} do
+						kept = kept or row.Entry == entry
+					end
+					flag(
+						"cap_relic_sale_refused_kept",
+						sold ~= true and kept and BigMoney.toString(Money.Balance(holder)) == before,
+						("sold=%s kept=%s money=%s"):format(
+							tostring(sold),
+							tostring(kept),
+							BigMoney.toString(Money.Balance(holder))
+						)
+					)
+				end
+			end
+
 			-- Admin adjust: signed, held at 0
 			money.Value = TWO53
 			Money.Adjust(p, 3)

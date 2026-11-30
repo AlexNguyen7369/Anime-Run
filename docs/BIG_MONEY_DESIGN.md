@@ -32,7 +32,7 @@ so each step is exact in a double. API:
 | `add`, `sub`, `mul`, `compare`, `eq`, `lt`, `le`, `min`, `max`, `clamp`, `isZero`, `isNegative`, `is` | exact |
 | `scale(a, m)` | a times a multiplier, rounding rule below |
 | `commas(a)` | "9,007,199,254,740,993" (an exact read-out; the HUD keeps HudFormat's short text) |
-| `LIVE` | the single switch, `false` |
+| `LIVE` | the single switch, `true` (owner 2026-11-30) |
 
 Rounding rules (owner decisions D3, D4):
 - `toNumber`: nearest double, ties to even. Round-trips: `toNumber(from(x)) == x` for every whole double `x`.
@@ -163,6 +163,11 @@ change; `bigmoney`, `bigmoney_service`, `bigmoney_live` are registered in Scenar
    between builds. No store name change, no VERSION change.
 5. After a week: check a few saved records of late players in the DataStore editor (`MoneyExact` present, matching).
 6. Later (optional): retire `MoneyService.Exact` and the "nearest storable amount" sale path (dead while LIVE is on).
+
+Where it stands (lead 2026-11-30): `LIVE = true` on the task branch `orch/full-audit/fa-bigmoney`. The branch does not
+land until step 3, the Studio pass, is green. The cap stays the double 1e30 the code has always used
+(1000000000000000019884624838656 exactly), so no existing save or value changes; owner to confirm. A sale that would pass
+the cap is refused and keeps its copies, as with LIVE off (rules audit, ECON-08); other awards are held at the cap.
 
 Proposed rule text (for the owner): "Money and Gems are exact whole numbers up to the 1e30 cap. The save keeps
 `MoneyExact` and `GemsExact` (decimal text) beside `Money` and `Gems` (their nearest doubles), additive, no VERSION bump;

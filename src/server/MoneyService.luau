@@ -174,7 +174,7 @@ function MoneyService.ApplySave(player, data, moneyAsSaved)
 end
 
 -- Returns the new balance, or nil if the amount is not a sane number of at least $1 (or the player is travelling).
--- `exact`: refuse (nil, nothing paid) unless the balance moves by exactly the amount and stays under the cap. For a sale,
+-- `exact`: refuse (nil, nothing paid) unless the balance moves by exactly the amount and stays within the cap. For a sale,
 -- where something is taken in return: a sale is refused rather than take the copy for a rounded or lost payment (ECON-08).
 function MoneyService.Award(player, amount, exact)
 	if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount > MAX_AWARD then
@@ -185,8 +185,13 @@ function MoneyService.Award(player, amount, exact)
 		return nil
 	end
 	if BigMoney.LIVE then
-		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md): every whole dollar lands, a sale included
-		local shown = setMoney(player, BigMoney.add((moneyState(player)).Big, amount))
+		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md): every whole dollar lands, a sale included. A sale (`exact`) that
+		-- would pass the cap is refused, so its copies stay: never $0 or part of the price (4.41, ECON-08).
+		local total = BigMoney.add((moneyState(player)).Big, amount)
+		if exact and BigMoney.lt(CAP, total) then
+			return nil
+		end
+		local shown = setMoney(player, total)
 		player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + amount, MAX_MONEY))
 		return shown
 	end
