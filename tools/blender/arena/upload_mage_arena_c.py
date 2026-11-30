@@ -29,7 +29,8 @@ TABLE = os.path.join(up.REPO, "src", "late", "BossMageArena", "BossMageArenaAsse
 CONFIG = os.path.join(up.REPO, "src", "shared", "BossArenaConfig.luau")
 CONFIG_ROW = "colosseum"  # her row of BossArenaConfig
 TRIS_MAX, PIECES_MAX, MESH_TRIS_MAX, LIGHTS_MAX = 90000, 220, 20000, 12  # owner 2026-11-30, "budget yes"
-PAD = 0.025  # half the 0.05 studs a level sheet's box is given in the table
+PAD = 0.025  # half the 0.05 studs a level sheet's box is given in the table: allowed on the deck, never at the Ceiling
+CEIL_EPS = 0.001  # at the Ceiling (the dome's spring) a box's bottom may dip only this under it, as the game's checks allow
 
 
 def lane_band(src=None, row=CONFIG_ROW):
@@ -60,7 +61,7 @@ def crossing(t, band):
 		near = math.hypot(max(abs(lx) - sx / 2, 0.0), max(abs(lz) - sz / 2, 0.0))
 		pad = PAD if sy <= 0.05 else 0.0
 		y0, y1 = y - sy / 2, y + sy / 2
-		if not (y1 <= slack + 0.005 + pad or y0 >= ceil - 0.005 - pad or far <= lo + 0.005 or near >= hi - 0.005):
+		if not (y1 <= slack + 0.005 + pad or y0 >= ceil - CEIL_EPS or far <= lo + 0.005 or near >= hi - 0.005):
 			out.append((p["Name"], round(y0, 2), round(y1, 2), round(near, 2), round(far, 2)))
 	return out
 
@@ -209,6 +210,9 @@ def self_test():
 	assert crossing(on(CFrame=[30, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]), (10, 20)) == []
 	assert crossing(on(CFrame=[15, 60, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]), (10, 20)) == [], "a box over the ceiling"
 	assert crossing(on(CFrame=[15, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], Size=[2, 0.05, 2]), (10, 20)) == [], "a sheet on the deck"
+	assert crossing(on(CFrame=[0, 50, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], Size=[60, 0.05, 60]), (10, 20)), "a sheet on the ceiling over the band passed"
+	assert crossing(on(CFrame=[0, 50.025, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], Size=[60, 0.05, 60]), (10, 20)) == [], "a sheet over the ceiling"
+	assert crossing(on(CFrame=[45, 50, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], Size=[4, 0.05, 4]), (10, 20)) == [], "a sheet on the ceiling outside the band"
 	assert crossing(on(CFrame=[0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], Size=[60, 2, 2]), (10, 20)), "a box round the centre passed"
 	c, s = math.cos(1), math.sin(1)  # turned boxes: radial at r 25 (clear), and a long tangent one at r 21 reaching to 20.4 (clear) or 19.5
 	assert crossing(on(CFrame=[25 * c, 1, -25 * s, c, 0, s, 0, 1, 0, -s, 0, c], Size=[4, 2, 1]), (10, 20)) == []

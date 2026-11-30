@@ -49,6 +49,7 @@ TRIS_BUDGET, PIECES_BUDGET, LIGHTS_MAX = c.BUDGET_TRIS, c.BUDGET_PIECES, c.MAX_L
 LANE_SLACK = 0.3  # a sheet whose top is no higher over the deck may lie on the band (paving, lane lines), as in the King's arena
 LANE_CEIL = c.DOME_BASE  # the dome springs here (83): a box wholly above it is the dome over the lanes, not on them
 EPS = 0.005  # the table's rounding
+CEIL_EPS = 0.001  # at the spring the game's checks (BossMageTests c_meshes, UiBossMage) allow only this
 PAD = 0.025  # half the 0.05 studs a level sheet's box is given in the table (a stand-in Part is never thinner)
 GLOW_TAG = "MageArenaGlow"
 STRIKE_DIM = 0.2  # proposed: as "the arena's own torches dimmed to about 20%" (BOSS_EVENT_SPEC, Elf Mage strike lighting)
@@ -275,13 +276,21 @@ def box_radii(faces, turn=0.0):
 
 def band_clear(z0, z1, near, far, pad=0.0):
 	"""True when a box stays out of the lane band: a sheet on the deck, a box over the dome's spring, or wholly inside or outside
-	the band's radii. pad: how much a level sheet's box in the table was thickened (each side)."""
-	return z1 <= LANE_SLACK + EPS + pad or z0 >= LANE_CEIL - EPS - pad or far <= LANE_IN + EPS or near >= LANE_OUT - EPS
+	the band's radii. pad: how much a level sheet's box in the table was thickened (each side); allowed on the deck only. At the
+	spring a box's bottom, as placed, may not dip under it: a level sheet lying exactly on the spring is drawn from 0.025 below
+	and stands in the band, so it must be clear by its radii (cut into ring sectors)."""
+	return z1 <= LANE_SLACK + EPS + pad or z0 >= LANE_CEIL - CEIL_EPS or far <= LANE_IN + EPS or near >= LANE_OUT - EPS
 
 
 def fits(faces, turn=0.0):
+	"""True when the faces make one piece: under the mesh size limit and its box, as the table places it (a level sheet given
+	0.05 studs), out of the lane band."""
 	sx, sy, z0, z1, near, far = box_radii(faces, turn)
-	return max(sx, sy, z1 - z0) < SIZE_MAX and band_clear(z0, z1, near, far)
+	pad = 0.0
+	if z1 - z0 < 2 * PAD:
+		mid = (z0 + z1) / 2
+		z0, z1, pad = mid - PAD, mid + PAD, PAD
+	return max(sx, sy, z1 - z0) < SIZE_MAX and band_clear(z0, z1, near, far, pad)
 
 
 def sweep(faces):

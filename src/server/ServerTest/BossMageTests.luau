@@ -1527,7 +1527,7 @@ function Tests.make()
 			eq("c_catalog_arena_named", row and row.Arena, "BossMageArena")
 			local rows = type(data) == "table" and type(data.Meshes) == "table" and data.Meshes or {}
 			local count, pieces, triangles, glowRows, glowPieces = 0, 0, 0, 0, 0
-			local bad, onLanes, inHerSpace = {}, {}, {}
+			local bad, onLanes, inHerSpace, atSpring = {}, {}, {}, {}
 			local inner, outer = M.InnerRadius, M.InnerRadius + M.Width
 			for key, mesh in rows do
 				count += 1
@@ -1591,6 +1591,16 @@ function Tests.make()
 					elseif inHeight and rMin < inner then
 						table.insert(inHerSpace, tag)
 					end
+					-- At the spring no sheet allowance: a box whose bottom dips under C_CEILING over r < outer stands in the band,
+					-- as UiBossMage judges the arena in game (a level sheet at the spring is drawn 0.025 below it).
+					if
+						not inHeight
+						and top > C_SLACK + C_SHEET + 1e-3
+						and bottom < C_CEILING - 1e-3
+						and rMin < outer - C_EDGE
+					then
+						table.insert(atSpring, tag)
+					end
 				end
 			end
 			r.metrics.c_mesh_rows = count
@@ -1608,6 +1618,7 @@ function Tests.make()
 			)
 			eq("c_lanes_clear", table.concat(onLanes, ","), "")
 			eq("c_her_space_clear", table.concat(inHerSpace, ","), "")
+			eq("c_spring_clear", table.concat(atSpring, ","), "")
 			-- Lights (owner 2026-11-30, fixed): at most 12 real lights, the torches, the pool spot and hers among them.
 			local lights = type(data) == "table" and data.Lights
 			local lightCount, arenaLights = 0, 0
