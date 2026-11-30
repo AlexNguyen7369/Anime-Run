@@ -1038,11 +1038,11 @@ function BossEventService.Leave(player, reason)
 	if event.Stage == 1 and now() - event.StartAt < Cfg.JoinSeconds then
 		event.MaxHp -= Cfg.HpPerPlayer
 		-- The leaver takes back their own damage (S-10, BOSS_EVENT_SPEC 1:00-3:00): the remaining players' max HP minus the
-		-- remaining players' own damage, never below 1. An emptied arena has MaxHp 0, so Hp is 0 too: the next joiner starts
-		-- from exactly one player's HP.
+		-- remaining players' own damage to the boss (StageDamage[1]: a golem's HP is not the boss's), never below 1. An emptied
+		-- arena has MaxHp 0, so Hp is 0 too: the next joiner starts from exactly one player's HP.
 		local dealt = 0
 		for _, other in event.Members do
-			dealt += other.Damage
+			dealt += other.StageDamage[1]
 		end
 		event.Hp = math.min(math.max(event.MaxHp - dealt, 1), event.MaxHp)
 	end
