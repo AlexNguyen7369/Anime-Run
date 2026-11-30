@@ -280,7 +280,7 @@ end
 
 -- His entrance (BOSS_EVENT_SPEC "The Golden King", an open question taken as Big Raga's rise): up through the mound over
 -- RiseSeconds. One schedule, no golem.
-local function stepKing()
+local function stepKing(dt)
 	local KingPoses = views.boss_king.Poses
 	local now = Workspace:GetServerTimeNow()
 	local since = sinceSpawn(now)
@@ -294,14 +294,15 @@ local function stepKing()
 	end
 	mage:Step(rise, move, localTime)
 	views.boss_king.Vfx.Step(since, move, localTime)
+	BossKingArenaView.Step(folder, rise, move, dt) -- his halo and the arena's effects (REDUCED EFFECTS)
 	BossVfx.ScrubStep()
 end
 
 -- The spawn rise (BOSS_EVENT_SPEC Flow, 1:00), through the dais from under the track, and every frame of the boss after it.
-local function step()
+local function step(dt)
 	if mage then
 		if builtBoss == "boss_king" then
-			stepKing()
+			stepKing(dt)
 		else
 			stepMage()
 		end
