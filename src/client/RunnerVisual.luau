@@ -235,6 +235,69 @@ function RunnerVisual.PoseDash(model, root, u, side)
 end
 
 local routes = {} -- RunRoutes folder name -> { Wps, Arc, Closed }
+local indexes = {} -- RunRoutes folder name -> { Folder, ByName, Kids, Dirty, Conns }
+
+local function disconnectIndex(index)
+	for _, c in index.Conns do
+		c:Disconnect()
+	end
+end
+
+-- The folder's child count, from one copy of its children; the name index waits until the route is complete.
+local function recount(index)
+	index.Kids, index.ByName, index.Dirty = #index.Folder:GetChildren(), nil, false
+end
+
+-- One pass over the folder: name -> first child of that name (FindFirstChild's answer).
+local function nameIndex(index)
+	if not index.ByName then
+		local byName = {}
+		for _, child in index.Folder:GetChildren() do
+			if byName[child.Name] == nil then
+				byName[child.Name] = child
+			end
+		end
+		index.ByName = byName
+	end
+	return index.ByName
+end
+
+-- The folder's lookup state, kept current by its child signals; a new folder of the name starts over.
+local function indexOf(name, folder)
+	local index = indexes[name]
+	if index and index.Folder == folder then
+		if index.Dirty then
+			recount(index)
+		end
+		return index
+	end
+	if index then
+		disconnectIndex(index)
+	end
+	index = { Folder = folder, Conns = {} }
+	recount(index)
+	table.insert(
+		index.Conns,
+		folder.ChildAdded:Connect(function(child)
+			if index.Dirty then
+				return
+			end
+			index.Kids += 1
+			local byName = index.ByName
+			if byName and byName[child.Name] == nil then
+				byName[child.Name] = child
+			end
+		end)
+	)
+	table.insert(
+		index.Conns,
+		folder.ChildRemoved:Connect(function()
+			index.Dirty = true -- rare: recount once on the next lookup so duplicate names resolve as FindFirstChild does
+		end)
+	)
+	indexes[name] = index
+	return index
+end
 
 -- The route's waypoints once every one has replicated, else nil.
 function RunnerVisual.RouteOf(name)
@@ -248,12 +311,17 @@ function RunnerVisual.RouteOf(name)
 	local root = ReplicatedStorage:FindFirstChild("RunRoutes")
 	local folder = root and root:FindFirstChild(name)
 	local count = folder and folder:GetAttribute("Count")
-	if not (folder and type(count) == "number" and #folder:GetChildren() >= count and count >= 2) then
+	if not (folder and type(count) == "number" and count >= 2) then
 		return nil
 	end
+	local index = indexOf(name, folder)
+	if index.Kids < count then
+		return nil
+	end
+	local byName = nameIndex(index)
 	local wps = table.create(count)
 	for i = 1, count do
-		local v = folder:FindFirstChild(tostring(i))
+		local v = byName[tostring(i)]
 		if not v then
 			return nil
 		end
@@ -262,6 +330,8 @@ function RunnerVisual.RouteOf(name)
 	-- Closed: a lap route (design doc 4.37). The folder attribute is set by whoever publishes the route.
 	cached = { Wps = wps, Arc = PathDriver.Arc(wps), Closed = folder:GetAttribute("Closed") == true }
 	routes[name] = cached
+	disconnectIndex(index)
+	indexes[name] = nil
 	return cached
 end
 
