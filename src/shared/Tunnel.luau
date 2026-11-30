@@ -53,7 +53,7 @@ Tunnel.LIGHT =
 -- strip stays Neon, but only every LIGHT_STRIDE-th ceiling strip (the rows that also carry the side strips) holds a
 -- SurfaceLight, attribute Lit (1, 2, ...). Placeholder: its Range (40, was 20 on every strip) spans the gap to the next
 -- lit strip near the ceiling, as the old row did
-Tunnel.LIGHT_STRIDE = 3
+Tunnel.LIGHT_STRIDE = 3 -- placeholder (owner 2026-11-30 light budget above is the rule)
 
 local function colour(c, fallback)
 	if typeof(c) == "Color3" then

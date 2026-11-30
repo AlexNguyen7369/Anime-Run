@@ -141,7 +141,8 @@ end
 
 -- REDUCED EFFECTS (design doc 4.10 "Heavy layers follow the REDUCED EFFECTS setting"; owner 2026-11-30, at most 3
 -- layers when reduced, the normal look unchanged; docs/audit/2026-11-29/performance.md PERF-07): the BANDS steps kept,
--- the near-solid base, one soft step half way up the fade and the faint top, so a third of the overdraw
+-- the near-solid base, one soft step half way up the fade and the faint top, so a third of the overdraw. Proposed:
+-- which steps (1, 5, 9) are kept is tunable; at most 3 layers is the owner's budget
 EdgeHaze.REDUCED_STEPS = { 1, 5, 9 }
 
 -- The parts that draw the band, bottom to top: nested layers that all start at BASE, { top, transparency }. Each band

@@ -621,7 +621,7 @@ end
 CollectionService:GetInstanceAddedSignal(EFFECT_TAG):Connect(applyEffect)
 
 -- Tunnel light strips (spec 3.5; tag TunnelLight = Shared/Tunnel.LIGHT_TAG, attribute Index): REDUCED EFFECTS hides
--- every second strip and stops the flicker; otherwise one lit strip (attribute Lit, the ones holding a SurfaceLight,
+-- every second lit strip (by Lit) and every second unlit one (by Index) and stops the flicker; otherwise one lit strip (attribute Lit, the ones holding a SurfaceLight,
 -- Shared/Tunnel.LIGHT_STRIDE) in FLICKER_EVERY flickers while near the camera. PERF-06: the flicker steps FLICKER_HZ
 -- times a second over those strips only and writes a property only when a strip goes dark or comes back
 local LIGHT_TAG = "TunnelLight"
@@ -639,7 +639,11 @@ local function applyLight(strip)
 	if light and type(lit) == "number" and lit % FLICKER_EVERY == 0 and not flickers[strip] then
 		flickers[strip] = { Light = light, Brightness = light.Brightness, Seed = index * 0.37, Dark = false }
 	end
-	local off = reduced() and index % 2 == 0
+	-- REDUCED EFFECTS halves the real lights (spec 3.5): only every LIGHT_STRIDE-th row is lit and side strips also
+	-- advance Index, so the lit strips can all share one Index parity; hide them by their own count, Lit, instead.
+	-- Unlit Neon strips keep hiding every second Index, as before
+	local key = if type(lit) == "number" then lit else index
+	local off = reduced() and key % 2 == 0
 	strip.LocalTransparencyModifier = off and 1 or 0
 	local f = flickers[strip]
 	if f then

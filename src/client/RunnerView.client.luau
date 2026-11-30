@@ -293,9 +293,10 @@ local function step(view, now)
 	end
 end
 
--- Past the streaming radius (StreamingTargetRadius 1,024 + StreamingMinRadius 256, default.project.json /
--- world2.project.json, BIOME_ENVIRONMENT_SPEC.md section 8) a copy cannot be on screen: it is not posed (audit PERF-09).
-local FAR_STUDS = 1280
+-- Past the streaming radius a copy cannot be on screen: it is not posed (audit PERF-09). Proposed, and derived: it is
+-- StreamingTargetRadius 1,024 + StreamingMinRadius 256 (default.project.json / world2.project.json), both proposed in
+-- BIOME_ENVIRONMENT_SPEC.md section 8; change it with them
+local FAR_STUDS = 1280 -- proposed (derived, see above)
 
 -- Where `view`'s runner is at `now`, from what the rig publishes (the point `step` would pose it at, give or take a lane
 -- slide), with no write to the copy. Nil if unknown.

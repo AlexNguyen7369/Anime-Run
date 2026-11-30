@@ -502,8 +502,9 @@ function TrackBuilder.Build(spec, origin)
 				colors.Support,
 				Enum.Material.Concrete
 			)
-		else
-			-- PERF-05 (owner 2026-11-30): a flat slab stands 1 stud out of the ground, so its shadow is not worth drawing
+		elseif not piece.Loop then
+			-- PERF-05 (owner 2026-11-30): a flat slab stands 1 stud out of the ground, so its shadow is not worth drawing.
+			-- Loop pieces (Support = false too) stand up in the air and keep their shadow
 			road.CastShadow = false
 		end
 	end

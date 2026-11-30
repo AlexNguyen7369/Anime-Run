@@ -156,7 +156,9 @@ end
 
 -- One prop as a Model whose base centre is `base` and whose -Z faces the road. `inTunnel`: it stands inside a
 -- Tunnel (spec 3.5), so SnapToTerrain leaves it where it is.
-BiomeDressing.YIELD_EVERY = 200 -- placeholder: props placed between yields of a build
+-- Props placed between yields of a build: design doc 4.25 (owner 2026-11-30) fixes at least one yield per 200 props,
+-- so it may be lowered, never raised above 200
+BiomeDressing.YIELD_EVERY = 200
 -- placeholder: seconds of Prune / SnapToTerrain work (and their blocker grid) between yields, well under the late
 -- build's 0.1 s stretch (owner 2026-11-30, design doc 4.25); they also yield every YIELD_EVERY props, whichever first
 BiomeDressing.YIELD_SLICE = 0.02
