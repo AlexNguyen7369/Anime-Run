@@ -537,7 +537,7 @@ Atmosphere = {
   "Ambience" (Volume 1) under `SoundService`.
 - Two Sound objects A/B crossfade over `BLEND_SECONDS`, in step with the atmosphere blend.
 - `SoundService.AmbientReverb` is set per zone (client-local) at the blend midpoint.
-- The existing Settings SOUND toggle already mutes every Sound in the game (`Client/SoundMute`, through SoundGroups: the
+- The existing Settings SOUND toggle already mutes every Sound in the game, within the mute limit below (`Client/SoundMute`, through SoundGroups: the
   top of each Sound's group chain goes to Volume 0, ungrouped Sounds join `SoundService.SoundMute`; no whole-game or
   whole-Workspace `DescendantAdded` hook, lead 2026-11-30 under the performance budgets, design doc 7). The Ambience
   A/B groups keep their crossfade; their parent `Ambience` is the one silenced. No new mute is needed.

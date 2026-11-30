@@ -12,7 +12,7 @@
 --   or Player.Character changing) or destroyed (Destroy disconnects it). Streaming: parts that stream into a character
 --   fire its own DescendantAdded; a character model that streams back in is caught by its AncestryChanged (the same
 --   instance; its Sounds are scanned again) or by Player.Character changing (a new instance). Nothing per streamed part.
--- - a top group whose Volume is written while muted keeps the new value (0 too) for the unmute and stays at 0. Our own
+-- - a top group whose Volume is written while muted keeps the new value for the unmute (a write of 0 fires no event while the group is at 0, so it is not seen) and stays at 0. Our own
 --   writes are counted per group, since Workspace.SignalBehavior is Deferred and a flag would be clear by the time the
 --   handler runs.
 -- Unmuting puts back every group's Volume and takes SoundMute off the Sounds it was put on. A write that fails stays
