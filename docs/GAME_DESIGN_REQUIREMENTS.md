@@ -568,6 +568,7 @@ before any Studio work.
 - With auto sell on, a full bag keeps rolling and selling what is at or under N, and still shows the BAG FULL text. A roll rarer than N needs a space, so at a full bag it does not happen, with Rolls and Turbo unmoved (owner 2026-11-06).
 - Selling never takes a copy a player already holds down to none: the last copy stays. Auto sell only ever sells the roll itself.
 - Sell spares (orchestrator proposal, owner approved the plan 2026-11-04): a Backpack card sells spare copies of that character, never the last one, so a full bag can always be emptied. The player chooses how many and confirms in a dialog (owner 2026-11-05).
+  Huge balances (owner 2026-11-30): until exact big Money exists, a sale at a balance too large to add its price exactly still goes through and pays the nearest storable amount, never $0, so the bag can always be emptied. The MONEY EARNED board stores scores above 9e18 log-scaled (order stays correct; about 13 significant digits shown). Exact big Money and Gems: a wider save format is to be designed and brought to the owner before any save change (owner 2026-11-30).
 - Mass sell (owner 2026-11-05): the Backpack's Characters tab has a select mode to sell all spares of several characters at once, after one confirmation. The last copy of each stays.
 - Sale prices are not scaled by Money multis. Spec: `docs/BAG_AND_AUTOSELL_SPEC.md`.
 
