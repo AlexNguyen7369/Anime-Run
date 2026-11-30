@@ -18,8 +18,8 @@
 --   reduced_tutorial_ring_still            U20  REDUCED EFFECTS turned on after a spotlight exists stops its ring pulse
 --   ui_duel_toast_text_fits                U21  every duel cancel text fits its toast plate
 --   ui_duel_pick_close_cancels             U05  closing the track picker without a pick sends the Duel "Cancel" action
---                                               (design doc 4.48, owner 2026-11-30, approved as recommended)
---   ui_duel_pick_target_left_quiet         4.48 the target left while being picked: the picker closes, no toast
+--                                               (design doc 4.49, owner 2026-11-30, approved as recommended)
+--   ui_duel_pick_target_left_quiet         4.49 the target left while being picked: the picker closes, no toast
 --                                               (owner 2026-11-30)
 -- U16 and U17 are clicks (UiSpec.Clicks ui_upgrade_refused_tile_recovers, ui_settings_footer_follows_tab), judged by
 -- the After conditions here. Local attribute writes on the LocalPlayer never replicate and are put back; no gameplay
@@ -379,7 +379,7 @@ function Audit.Build(h)
 	end
 
 	---------------------------------------------------------------------------------------------------------------
-	-- U05. Rule: design doc 4.48 (owner 2026-11-30, approved as recommended): "Closing the track picker without a pick (X,
+	-- U05. Rule: design doc 4.49 (owner 2026-11-30, approved as recommended): "Closing the track picker without a pick (X,
 	-- Escape or another panel) cancels the request at once." The picker is shown by the duel_pick fixture, then closed through
 	-- PanelSwitch (the path the X button, Escape and another panel all take); the click spy (ServerSetup "spy") must record
 	-- exactly one Remotes.Duel call ("Cancel") from this player within 0.5 s. The X button itself: UiSpec click duel_pick_close.
@@ -438,7 +438,7 @@ function Audit.Build(h)
 	end
 
 	---------------------------------------------------------------------------------------------------------------
-	-- Rule: design doc 4.48 (owner 2026-11-30): "A target who leaves while being picked cancels the request quietly: the
+	-- Rule: design doc 4.49 (owner 2026-11-30): "A target who leaves while being picked cancels the request quietly: the
 	-- picker closes, with no message" (the owner chose "Cancel quietly" over "Cancel with a toast"). The server sends
 	-- Cancelled { Reason = "TargetLeft" } (UiSpec.Duel.QuietReasons); the fixture duel_pick_target_left fires PickTrack, then
 	-- that. The picker must close and DuelUi/Toast must never show. The "OPPONENT LEFT" toast for an opponent leaving an

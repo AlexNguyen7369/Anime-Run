@@ -3380,7 +3380,7 @@ UiSpec.Duel = {
 		Declined = "DUEL DECLINED",
 		InviteTimeout = "NO ANSWER",
 		PickTimeout = "DUEL CANCELLED",
-		-- The opponent left an invite, a countdown or a race: the toast stays (design doc 4.48, owner 2026-11-30). A target
+		-- The opponent left an invite, a countdown or a race: the toast stays (design doc 4.49, owner 2026-11-30). A target
 		-- leaving while being picked is Reason "TargetLeft": no toast (UiSpec.Duel.QuietReasons, ui_duel_pick_target_left_quiet).
 		Left = "OPPONENT LEFT",
 		NotOnFoot = "PLAYER IS RACING",
@@ -3389,7 +3389,7 @@ UiSpec.Duel = {
 		NotLoaded = "PLAYER NOT READY",
 	},
 	CancelDefault = "DUEL CANCELLED", -- any other Reason
-	-- Cancelled reasons that close the duel panels with no toast (design doc 4.48, owner 2026-11-30: a target who leaves
+	-- Cancelled reasons that close the duel panels with no toast (design doc 4.49, owner 2026-11-30: a target who leaves
 	-- while being picked cancels the request quietly).
 	QuietReasons = { TargetLeft = true },
 	ToastSeconds = 3, -- the Toast hides this long after a Result / Cancelled
@@ -3474,7 +3474,7 @@ duelClick({
 	NeedSetup = { "spy", "duel_pick" },
 	Expect = { Panels = { ["DuelUi/PickPanel"] = false }, Remote = { Name = "Duel", Args = { "Pick", 2 } } },
 })
--- U05 (design doc 4.48, owner 2026-11-30, approved as recommended): "Closing the track picker without a pick (X, Escape or
+-- U05 (design doc 4.49, owner 2026-11-30, approved as recommended): "Closing the track picker without a pick (X, Escape or
 -- another panel) cancels the request at once". Was Remote = false; the close now sends the Duel "Cancel" action.
 duelClick({
 	Id = "duel_pick_close",
@@ -3501,7 +3501,7 @@ duelClick({
 	Path = "Grid/Index",
 	Prepare = only("DuelUi/PickPanel"),
 	NeedSetup = { "spy" },
-	-- U05 (design doc 4.48): another panel closing the picker cancels the request too (was Remote = false)
+	-- U05 (design doc 4.49): another panel closing the picker cancels the request too (was Remote = false)
 	Expect = {
 		Panels = { ["RacerIndex/Panel"] = true, ["DuelUi/PickPanel"] = false },
 		Remote = { Name = "Duel", Args = { "Cancel" } },
@@ -3522,7 +3522,7 @@ for _, panel in { "PickPanel", "InvitePanel" } do
 		Manual = ESCAPE_MANUAL,
 		Prepare = only("DuelUi/" .. panel),
 		NeedSetup = { "spy" },
-		-- U05 (design doc 4.48): Escape on the picker cancels the request (was Remote = false); the invite is unchanged
+		-- U05 (design doc 4.49): Escape on the picker cancels the request (was Remote = false); the invite is unchanged
 		Expect = {
 			Panels = { ["DuelUi/" .. panel] = false },
 			Remote = panel == "PickPanel" and { Name = "Duel", Args = { "Cancel" } } or false,

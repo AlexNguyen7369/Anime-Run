@@ -42,7 +42,7 @@ when all 3 are empty, or when the player loses a track to the NPC.
 | Auto-roll every 3 s (placeholder), turbo luck every 10th roll x30 (placeholder; x10 until 2026-11-20), rarest-first roll check `min(1, luck / Chance)` | `GachaConfig` |
 | Index: discovering = owning; stat points from unique discoveries; allocations saved, points derived | `GachaService` |
 | Duplicates add `Copies` and pay no Money, unless sold (owner 2026-11-04, 4.36) | IVS 2026-10-22 |
-| Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner 2026-11-03); numbers and the Night Race cap: 4.48 (owner 2026-11-30, approved as recommended) | IVS `docs/WEATHER_EVENTS_SPEC.md` (to be written here from the code for review, 4.48) |
+| Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner 2026-11-03); numbers and the Night Race cap: 4.49 (owner 2026-11-30, approved as recommended) | IVS `docs/WEATHER_EVENTS_SPEC.md` (to be written here from the code for review, 4.49) |
 | Rebirth resets Money (4.14) | `RebirthService` |
 | Session-locked saves through `UpdateAsync` | `PlayerData` |
 | Server decides every number that matters; the client only displays | IVS "Technical and data requirements" |
@@ -962,7 +962,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
     little particles; their paths and counts stay, their bob is cut with their size (**proposed**), and the gate's
     particles are about half their old size (**proposed**). The Boss Gate and Race Start are unchanged.
 
-### 4.48 Duels and weather (carried over from IVS; rulings owner 2026-11-30, approved as recommended)
+### 4.49 Duels and weather (carried over from IVS; rulings owner 2026-11-30, approved as recommended)
 - Duel numbers are the shipped `DuelConfig` values (no stake; request cooldown 10 s, track pick 15 s, invite 15 s,
   countdown 3 s, race timeout 180 s; **placeholders**), to be written into `docs/DUEL_SPEC.md` from the code for review
   (ECON-13) (owner 2026-11-30, approved as recommended).
@@ -1088,11 +1088,13 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
-- 2026-11-30: owner, answering two duel questions (4.48): a pick whose target is already held by another duel cancels the
+- 2026-11-30: section number only, no rule change: "Duels and weather" is renumbered 4.48 -> 4.49, because main's
+  "Plaza portal motion" (owner 2026-11-29) already holds 4.48; every reference to duels or weather now cites 4.49.
+- 2026-11-30: owner, answering two duel questions (4.49): a pick whose target is already held by another duel cancels the
   request with "Busy"; a target who leaves while being picked cancels the request quietly (the picker closes, no message).
 - 2026-11-30: owner: "approve everything else": every open full-audit item (audit of 2026-11-29) approved with the
   recommended option, recorded where each rule lives and listed in `docs/audit/2026-11-29/rulings-2026-11-30.md`
-  (3, 4.5, 4.7, 4.8, 4.13, 4.14, 4.22, 4.25, 4.36, 4.37, 4.41, 4.46, 4.47, 4.48 new, 5, 6, 7).
+  (3, 4.5, 4.7, 4.8, 4.13, 4.14, 4.22, 4.25, 4.36, 4.37, 4.41, 4.46, 4.47, 4.49 new, 5, 6, 7).
 - 2026-11-30: owner, on the L5 pedestal slots (4.43 "Balcony prow" 3, WORLD_REDESIGN_SPEC 4.3): "Face the path". So every slot, and the Saitamo statue on slot 1 when it returns, faces the walkway as drafted, not the spawn (owner 2026-11-30). Recorded here on 2026-11-30 from WORLD_REDESIGN_SPEC 4.3, where it was written first.
 - 2026-11-30: owner, answering OWNER_QUESTIONS "Elf Mage arena lights under REDUCED EFFECTS": with REDUCED EFFECTS on, the Elf Mage arena's real lights (8 torches and the pool spot, the 9 Light instances) are also off; with it off they behave as before, including dimming with her strike (4.37 "Her colosseum, C", BOSS_EVENT_SPEC "Colosseum C").
 - 2026-11-30: owner, on the approval pages "Elf Mage arena drafts" (https://claude.ai/artifact/SpVv6hreJqLNKkUXWPcsDH) and "Big Raga arena drafts" (https://claude.ai/artifact/3JUuve3xGXFtDnnPMHsphK): "mage C, budget yes, landmarks yes; glow dims with strike: yes; arena glow follows REDUCED EFFECTS: yes" and "raga B, pylons, sunset profile yes, budget yes, rail 1.2 yes, CastShadow off yes" (4.37, section 7). So: the Elf Mage's colosseum is rendition C, shipped as her per-boss late meshes, budget 90,000 mesh triangles, 220 placed pieces and 12 lights, its eight landmarks, arcade, balustrade, votives and vines approved, its unlit glow and baked pools dimming with her strike dim, its glow following REDUCED EFFECTS; Big Raga's sky arena is rendition B "Last light", shipped as his per-boss late meshes, beacon pylons instead of arches over the lanes, a sunset profile for his arena zone, budget 100,000 mesh triangles, 200 placed pieces, 580 cloud puffs and 12 point lights, the outer rail lowered from 5 to 1.2 studs, CastShadow off on landmarks, pylons and islands. Phase 2 stays darkish with no red tint.

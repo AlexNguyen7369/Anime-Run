@@ -1,7 +1,7 @@
 --!nonstrict
 -- Client presentation for the server-authoritative duel flow (docs/DUEL_SPEC.md section 3).
 -- This script owns no duel state: it only renders Remotes.Duel messages and sends the allowed actions back to the
--- server (Pick, Respond, and Cancel when the track picker closes without a pick, design doc 4.48 U05).
+-- server (Pick, Respond, and Cancel when the track picker closes without a pick, design doc 4.49 U05).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -170,7 +170,7 @@ local TOAST_COLOR = { ["YOU WIN!"] = Palette.MoneyDeep, ["YOU LOSE"] = Palette.D
 PanelSwitch.Register("DuelPick", pickPanel)
 PanelSwitch.Register("DuelInvite", invitePanel)
 
--- U05 (design doc 4.48): closing the track picker without a pick (X, Escape or another panel opening) cancels the
+-- U05 (design doc 4.49): closing the track picker without a pick (X, Escape or another panel opening) cancels the
 -- request at once. pickShown tracks the picker; a pick, or a new pick list replacing the old one, clears it first.
 local pickShown = false
 PanelSwitch.OnChange(function()

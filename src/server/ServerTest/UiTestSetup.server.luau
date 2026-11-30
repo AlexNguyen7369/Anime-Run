@@ -1614,7 +1614,7 @@ do
 		duel_result_draw = { pick(), result("Draw", 12.3, 12.3) },
 		duel_toast_panel = { result("Win", 12.3, 13.1, "Index") },
 		duel_cancel_unknown = { invite, { Type = "Cancelled", Reason = "UiTestUnknownReason" } },
-		-- design doc 4.48 (owner 2026-11-30): the target left while being picked: a quiet close, no toast
+		-- design doc 4.49 (owner 2026-11-30): the target left while being picked: a quiet close, no toast
 		duel_pick_target_left = { pick(), { Type = "Cancelled", Reason = "TargetLeft" } },
 	}
 	-- UiSpec.Duel.CancelText

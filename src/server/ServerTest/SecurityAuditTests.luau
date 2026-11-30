@@ -11,7 +11,7 @@
 --   RunnerService.RequestSetAutoRace(player, enabled): the SetAutoRace remote's body, rate limit included (S-15).
 --
 -- Rulings of 2026-11-30 (docs/audit/2026-11-29/rulings-2026-11-30.md): S-03 is design doc 4.37 "Gear in an event"; S-08,
--- S-09 and U05 are design doc 4.48. S-05 and S-10 are in BossEventTests (docs/BOSS_EVENT_SPEC.md "Dodge bar" Trust, and the
+-- S-09 and U05 are design doc 4.49. S-05 and S-10 are in BossEventTests (docs/BOSS_EVENT_SPEC.md "Dodge bar" Trust, and the
 -- 1:00-3:00 row). S-14: GiftTests.
 --
 -- Fake players are Folders. helpers.newFakeCharacter (Scenarios.luau) is needed only by auto_toggle_burst_limited; offline
@@ -636,7 +636,7 @@ function Tests.make(helpers)
 		return list
 	end
 
-	-- S-08 (low). Rule: design doc 4.48 (S-08, owner 2026-11-30, approved as recommended): "While a requester picks a track,
+	-- S-08 (low). Rule: design doc 4.49 (S-08, owner 2026-11-30, approved as recommended): "While a requester picks a track,
 	-- only the requester is busy: the target stays free for other requests and is held only once the invite is sent".
 	function out.duel_target_free_while_picking()
 		local r, flag = H.report("duel_target_free_while_picking")
@@ -671,7 +671,7 @@ function Tests.make(helpers)
 		return r
 	end
 
-	-- Owner rulings 2026-11-30 (design doc 4.48 "Duels and weather"): "A pick whose target is already held by another duel
+	-- Owner rulings 2026-11-30 (design doc 4.49 "Duels and weather"): "A pick whose target is already held by another duel
 	-- cancels the request with \"Busy\"" and "A target who leaves while being picked cancels the request quietly: the picker
 	-- closes, with no message" (no toast: the quiet Reason "TargetLeft"; the client side is UiAuditUi ui_duel_pick_target_left_quiet).
 	function out.duel_held_target_and_target_left()
@@ -714,7 +714,7 @@ function Tests.make(helpers)
 		return r
 	end
 
-	-- S-09 (low). Rule: design doc 4.48 (S-09, owner 2026-11-30, approved as recommended): "A forfeit before the release
+	-- S-09 (low). Rule: design doc 4.49 (S-09, owner 2026-11-30, approved as recommended): "A forfeit before the release
 	-- (leaving, Stop or Auto off before or during the countdown) ends the duel with no win for anyone; a forfeit after the release
 	-- still gives the other player the win".
 	function out.duel_countdown_forfeit_no_win()
@@ -768,7 +768,7 @@ function Tests.make(helpers)
 		return r
 	end
 
-	-- U05 (medium, server side). Rule: design doc 4.48 (U05, owner 2026-11-30, approved as recommended): "Closing the track
+	-- U05 (medium, server side). Rule: design doc 4.49 (U05, owner 2026-11-30, approved as recommended): "Closing the track
 	-- picker without a pick (X, Escape or another panel) cancels the request at once". The rulings table: "DuelService gains a
 	-- cancel action". Seam: DuelService.Cancel(player), and the Remotes.Duel action "Cancel" routed to it.
 	function out.duel_pick_cancel()

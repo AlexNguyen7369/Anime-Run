@@ -16,7 +16,7 @@
 -- The players are fakes (a Folder plus an R6 rig given to RunnerService.OnCharacter), as in the auto_toggle scenario.
 -- The duels race the LIVE route (RaceService.GetRoute()); the options.Duel run is tested alone on its own chain.
 --
--- Rulings 2026-11-30 (docs/audit/2026-11-29/rulings-2026-11-30.md), design doc 4.48, owner approved as recommended:
+-- Rulings 2026-11-30 (docs/audit/2026-11-29/rulings-2026-11-30.md), design doc 4.49, owner approved as recommended:
 --   S-08 "While a requester picks a track, only the requester is busy: the target stays free for other requests and is held
 --        only once the invite is sent". Changed here: duel_request_state_picking_for_both (now the requester only, plus
 --        duel_request_target_free_while_picking), busy_target_asked and busy_target_asks (now accepted). busy_target_asks_requester
@@ -773,7 +773,7 @@ function Tests.duel()
 		local accepted = service.Request(A.Player, B.Player)
 		flag("duel_request_accepted", accepted == true)
 		flag("duel_request_state_picking_for_requester", state(A) == "Picking", tostring(state(A)), "Picking")
-		-- S-08 (design doc 4.48): the target is not held before the invite
+		-- S-08 (design doc 4.49): the target is not held before the invite
 		flag("duel_request_target_free_while_picking", state(B) == "None", tostring(state(B)), "None")
 		local asked = msgs(from, A, "PickTrack")
 		local ask = asked[1] or {}
@@ -789,8 +789,8 @@ function Tests.duel()
 		-- in a pending request the requester is busy, both directions
 		refused("busy_requester_asked", C, A, "Busy")
 		refused("busy_requester_asks", A, C, "Busy")
-		refused("busy_target_asks_requester", B, A, "Busy") -- A, the requester, is busy (design doc 4.48, S-08)
-		-- S-08 (design doc 4.48): the target stays free for other requests while A picks. Each accepted side request is
+		refused("busy_target_asks_requester", B, A, "Busy") -- A, the requester, is busy (design doc 4.49, S-08)
+		-- S-08 (design doc 4.49): the target stays free for other requests while A picks. Each accepted side request is
 		-- dropped again by its own requester leaving (a fresh fake), so A's request to B goes on untouched.
 		local function freeTarget(label, requester, target, drop)
 			local before = #sent
@@ -1277,7 +1277,7 @@ function Tests.duel()
 			end
 		end
 
-		-- Duel 2a, forfeit by Stop Auto during the countdown: no win for anyone (S-09, design doc 4.48)
+		-- Duel 2a, forfeit by Stop Auto during the countdown: no win for anyone (S-09, design doc 4.49)
 		local d2a = begin("duel_countdown_forfeit", A, B, 1)
 		if d2a.Ready then
 			flag("duel_countdown_forfeit_still_counting", both(A, B, "Countdown"), tostring(state(A)), "Countdown")
@@ -1285,7 +1285,7 @@ function Tests.duel()
 			finish("duel_countdown_forfeit", d2a, "NoWin", "NoWin")
 		end
 
-		-- Duel 2, forfeit by Stop Auto during the race: the other player wins (after the release, design doc 4.48)
+		-- Duel 2, forfeit by Stop Auto during the race: the other player wins (after the release, design doc 4.49)
 		local d2 = begin("duel_forfeit_stop", A, B, 1)
 		if d2.Ready and release("duel_forfeit_stop", d2) then
 			frames(1)
@@ -1353,7 +1353,7 @@ function Tests.duel()
 			finish("duel_same_step", d4, wantA, wantB)
 		end
 
-		-- Duel 5, forfeit by leaving during the countdown: no win for anyone (S-09, design doc 4.48; was "the other player wins")
+		-- Duel 5, forfeit by leaving during the countdown: no win for anyone (S-09, design doc 4.49; was "the other player wins")
 		local L3 = newFake("LeftCountdown", nil, 0)
 		local d5 = begin("duel_forfeit_leave", L3, B, 1)
 		if d5.Ready then

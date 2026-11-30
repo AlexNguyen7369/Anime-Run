@@ -5,7 +5,7 @@
 -- winner gets DuelWins + 1. No stake: a duel run has no NPC, pays no pad and no checkpoint.
 --
 -- One table per pair. Phases: "Picking" -> "Invited" -> "Countdown" -> "Racing". While A picks only A is busy
--- (duelOf[A]); B is held (duelOf[B]) from the pick on (design doc 4.48, S-08). Tick() (every Heartbeat) handles the timeouts, the release, forfeits and finished races.
+-- (duelOf[A]); B is held (duelOf[B]) from the pick on (design doc 4.49, S-08). Tick() (every Heartbeat) handles the timeouts, the release, forfeits and finished races.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -67,7 +67,7 @@ function DuelService.Choices(a, b)
 	return list
 end
 
--- The requests still in "Picking" that name `player` as their target (that target is not held yet, design doc 4.48).
+-- The requests still in "Picking" that name `player` as their target (that target is not held yet, design doc 4.49).
 local function pickingFor(player)
 	local list = {}
 	for p, duel in duelOf do
@@ -121,7 +121,7 @@ local function cancel(duel, reason, except)
 end
 
 -- Ends a race (or its countdown): results, DuelWins, both runners removed, both players on foot at the walk spawn.
--- `cancelReason` (a forfeit before the release, design doc 4.48 S-09): no result and no win; a Cancelled message instead.
+-- `cancelReason` (a forfeit before the release, design doc 4.49 S-09): no result and no win; a Cancelled message instead.
 local function finish(duel, resultA, resultB, cancelReason)
 	clear(duel)
 	local results = { [duel.A] = resultA, [duel.B] = resultB }
@@ -157,7 +157,7 @@ function DuelService.Request(a, b)
 	if not (onFoot(a) and onFoot(b)) then
 		return false, "NotOnFoot"
 	end
-	-- Only a requester still picking, or a held target, is busy (design doc 4.48, S-08)
+	-- Only a requester still picking, or a held target, is busy (design doc 4.49, S-08)
 	if duelOf[a] or duelOf[b] then
 		return false, "Busy"
 	end
@@ -194,7 +194,7 @@ function DuelService.Pick(a, trackNumber)
 	return true
 end
 
--- The requester closed the track picker without a pick (design doc 4.48, U05): the request ends at once. Only the
+-- The requester closed the track picker without a pick (design doc 4.49, U05): the request ends at once. Only the
 -- requester, only while picking; the target was never told, so nobody is notified.
 function DuelService.Cancel(a)
 	local duel = duelOf[a]
@@ -280,7 +280,7 @@ local function tickDuel(duel, now)
 	else
 		local outA, outB = forfeited(duel, duel.A), forfeited(duel, duel.B)
 		if (outA or outB) and duel.Phase == "Countdown" then
-			-- A forfeit before the release: no win for anyone (design doc 4.48, S-09)
+			-- A forfeit before the release: no win for anyone (design doc 4.49, S-09)
 			finish(duel, nil, nil, duel.Left and "Left" or "Forfeit")
 		elseif outA or outB then
 			finish(

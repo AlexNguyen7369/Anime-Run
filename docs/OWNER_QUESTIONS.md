@@ -360,7 +360,7 @@ In the World 2 place the server harness reports these as SKIP with a reason, cou
 - S-05: Dodge and Osu presses in the boss event accept the client's own time stamp, so a script can dodge perfectly and late presses count. The spec accepts client timing today. Keep it, or judge timing on the server? (`BossEventService.luau:890, 938`)
   Answered 2026-11-30: judge Dodge presses and rhythm clicks on the server's arrival time with a latency allowance (proposed), recorded in docs/BOSS_EVENT_SPEC.md "Dodge bar" (Trust).
 - S-09: DuelWins can be traded by forfeiting on purpose. Fixing it changes a DUEL_SPEC rule. Keep as is, or stop forfeits from counting? (`DuelService.luau`)
-  Answered 2026-11-30: a forfeit before the release ends the duel with no win, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48 (DUEL_SPEC is not in the repo).
+  Answered 2026-11-30: a forfeit before the release ends the duel with no win, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49 (DUEL_SPEC is not in the repo).
 - `docs/SAVE_SPEC.md` and `docs/LEADERBOARD_SPEC.md` are cited by the code but do not exist. Should I write them from the code as it is, for you to approve?
   Answered 2026-11-30: write them from the code for review (follow-up task), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Missing specs".
 
@@ -385,7 +385,7 @@ From docs/audit/2026-11-29/rules.md (each item has both sides quoted with file:l
 - ECON-10: Inventory branch: the design doc marks 50 per tier as proposed, the spec and the code mark it owner
   Answered 2026-11-30: 50 per tier is the owner's fixed value, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.41.
 - ECON-13: Duels and weather ship with numbers that have no rule in this repo: the specs the code cites are absent
-  Answered 2026-11-30: duel and weather numbers are the shipped values, to be written into DUEL_SPEC and WEATHER_EVENTS_SPEC from the code for review, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48.
+  Answered 2026-11-30: duel and weather numbers are the shipped values, to be written into DUEL_SPEC and WEATHER_EVENTS_SPEC from the code for review, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49.
 - ECON-14: TEAM_AND_STAMINA_SPEC says the Stamina pack has ProductId 0; the config has a live id
   Answered 2026-11-30: the live ProductId is right, recorded in docs/TEAM_AND_STAMINA_SPEC.md "Stamina potion".
 - SIDE-03: Relic Common sell price: RELIC_SPEC says 5, code pays 2 (BAG spec says 2)
@@ -412,11 +412,11 @@ From docs/audit/2026-11-29/rules.md (each item has both sides quoted with file:l
 ## 2026-11-29 full-audit: code differs from a fixed rule (kind a)
 The rule is fixed, but the code may carry a later decision of yours that never reached the doc. A red test asserting the doc is written for each; no code changes until you say the doc or the code is right. (CORE-01, mid-run Equip, is fixed as exploit S-02.)
 - CORE-02: Night Race makes the Track 10 enemy faster than the cruise cap
-  Answered 2026-11-30: the cap holds: after weather an enemy is capped at `MAX_CRUISE - 1` (799, proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48 "Night Race cap".
+  Answered 2026-11-30: the cap holds: after weather an enemy is capped at `MAX_CRUISE - 1` (799, proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49 "Night Race cap".
 - CORE-11: Save version and field list in section 7 differ from the save code
   Answered 2026-11-30: the save code is right (VERSION 19, `Cars`, no `Speed`), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Save".
 - ECON-02: Night Race multiplies NPC speed by 1.25: the Track 10 enemy runs at 974 studs/s, above MAX_CRUISE (800)
-  Answered 2026-11-30: same as CORE-02: capped at `MAX_CRUISE - 1` (799, proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48 "Night Race cap".
+  Answered 2026-11-30: same as CORE-02: capped at `MAX_CRUISE - 1` (799, proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49 "Night Race cap".
 - ECON-04: Potion numbers: design doc x1.5 for 15 minutes (Stamina) and x1.25 (Speed); code has 3 tiers x1.25 / x1.5 / x2 lasting 60 s
   Answered 2026-11-30: the code is right: tiers x1.25 / x1.5 / x2 for 60 s (placeholders), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion tiers" and 4.13, docs/TEAM_AND_STAMINA_SPEC.md "Stamina potion".
 - SIDE-01: The rotation's Mythic never rotates: 4 listed Mythics (2 per world) can never be summoned
@@ -436,7 +436,7 @@ The rule is fixed, but the code may carry a later decision of yours that never r
 - Day 7 (also ECON-01): the design doc says "Daily rewards: 7 days; claimed days get a seal; today glows vermilion" and says nothing about after Day 7. Today an unbroken streak pays Day 7 (World 2: rarest unowned character up to Legendary) every day from then on. Should the streak loop back to Day 1 after Day 7, stay on Day 7, or something else?
   Answered 2026-11-30: loop back to Day 1 after Day 7, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily rewards".
 - U05: closing the duel track picker sends no cancel, so the other player sees "PLAYER IS BUSY" for 15 s and later a stray toast. The existing test expects closing to send nothing. Should closing the picker cancel the duel?
-  Answered 2026-11-30: closing the picker cancels the request, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48.
+  Answered 2026-11-30: closing the picker cancels the request, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49.
 - U15: the Backpack copies badge — should it count total owned or spares only?
   Answered 2026-11-30: total owned (spares + 1), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.22.
 - U23: no rule on how roll odds are written (for example "1 in 50,000" or "0.002%"). Which format?
@@ -448,7 +448,7 @@ The rule is fixed, but the code may carry a later decision of yours that never r
 
 ## 2026-11-29 full-audit: duel busy state (S-08)
 While player A picks a track for a duel against B, B shows as "Busy" to everyone else, so repeated requests can keep B busy, or spam invites. Existing duel tests expect "busy for both players" while picking, and docs/DUEL_SPEC.md (cited by the code) is not in the repo. Should a player being picked against stay free for other invites until the duel is sent, or stay busy as today?
-  Answered 2026-11-30: B stays free until the invite is sent, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.48.
+  Answered 2026-11-30: B stays free until the invite is sent, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49.
 
 ## 2026-11-29 full-audit: from the rules audit of the security fixes
 - Admin equips mid-run: TEAM_AND_STAMINA_SPEC.md:211-213 says the single equip "(Index, roll toast, /kami)" is "Disabled during a run", while design doc 4.13 (line 188-190) gives /kami no run limit, and `/equip` is in no doc. The fix refuses the player's Equip mid-run and leaves /kami and /equip working mid-run, as before. Should the admin commands also be refused mid-run?
