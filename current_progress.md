@@ -408,6 +408,7 @@
 405. 2026-11-29 — Alex Nguyen — Drafted the current spawn plaza and 5 alternative layouts in Blender (all facing Race Start, with Saitamo and future pass pedestal slots), with plans, join views and a scored comparison in docs/SPAWN_LAYOUT_DRAFT.md.
 406. 2026-11-29 — Alex Nguyen — Remodelled the Golden King's arena in Blender over three passes (renditions A, B, C, then A2/B2 and A3/B3 from an independent review); A3 is the pick to show, at 158,760 triangles and 269 pieces.
 407. 2026-11-29 — Alex Nguyen — Wrote the owner's Blender picks into the rules (Golden King arena A3 with a 160,000-triangle / 300-piece budget, spawn layout L5 with four hidden pedestal slots, portal motion tidal3 / gyro / gyre3 with a bare closed gate and swinging doors, a plaza effect budget, Reduced Motion slow drift), rules audit PASS.
+408. 2026-11-30 — Alex Nguyen — Re-rendered the Elf Mage and Big Raga arenas in Blender over two to three passes with blind reviews, and wrote the owner's picks into the rules (Elf Mage C with new landmarks and glow that dims with her strike and follows REDUCED EFFECTS; Big Raga B with pylons, a sunset profile, a 1.2-stud rail and no landmark shadows), rules audit PASS.
 
 ## What's next
 **Build the approved drafts in game: export and upload the A3 arena meshes as per-boss late data, move the plaza to layout L5, and replay the portal motion sheets in a client script, each red-test first with a Studio check.**
