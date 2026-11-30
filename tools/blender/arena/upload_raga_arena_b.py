@@ -86,7 +86,7 @@ def lua(v):
 	if isinstance(v, str):
 		return json.dumps(v)
 	if isinstance(v, (int, float)):
-		return "%g" % v if isinstance(v, int) else ("%.4f" % v).rstrip("0").rstrip(".")
+		return "%d" % v if isinstance(v, int) else ("%.4f" % v).rstrip("0").rstrip(".")  # %d: a 15-digit asset id, never 1.2e+14
 	if isinstance(v, list):
 		return "{ %s }" % ", ".join(lua(x) for x in v) if v else "{}"
 	return "{ %s }" % ", ".join("%s = %s" % (k if k.isidentifier() else "[%s]" % json.dumps(k), lua(x)) for k, x in v.items() if x is not None and not k.endswith("Note"))
@@ -189,6 +189,7 @@ def self_test():
 	assert [r[0] for r in wanted(t, {"A": {"Hash": "h", "Asset": 7}}, [], False)] == ["B", "C"]
 	assert [r[0] for r in wanted(t, {}, ["Image_laneA"], False)] == ["Image_laneA"]
 	assert "Asset = 7," in table(t, {"A": {"Hash": "h", "Asset": 7, "Reviewed": "x"}})
+	assert "Asset = 114582233960896," in table(t, {"A": {"Hash": "h", "Asset": 114582233960896, "Reviewed": "x"}}), "an id keeps every digit"
 	assert "Asset = 7," not in table(t, {"A": {"Hash": "h", "Asset": 7}}), "an unreviewed id is never used"
 	assert "Asset = 7," not in table(t, {"A": {"Hash": "old", "Asset": 7, "Reviewed": "x"}}), "a stale id is never used"
 	bad = (

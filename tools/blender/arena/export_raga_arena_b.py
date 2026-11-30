@@ -437,6 +437,11 @@ def lights(fires):
 	return rows
 
 
+# Phase 2 ambient (proposed): #303188 from 5370a164. Ambient x (0.45, 0.5, 0.9) gave #313188, whose R equal to G read a
+# fraction above G in Studio and failed raga_phase2_ambient_no_red, so red stays strictly under green.
+P2_AMBIENT = "#303188"
+
+
 def lighting():
 	"""The sunset profile as the draft sets it (sky, sun, ambient, air, grade), and Phase 2's darkish grade with no red in it.
 	Draft numbers are kept as they are; every Roblox value under "Proposed" is mine and to be tuned in Studio."""
@@ -446,6 +451,7 @@ def lighting():
 	sk = c.SKIES[G["sky"]]
 	amb = tuple(float(x) * G["amb_s"] for x in c.hexc(G["amb"]))
 	tint, k, scol, ev = G["p2"]
+	assert int(P2_AMBIENT[1:3], 16) < int(P2_AMBIENT[3:5], 16) <= int(P2_AMBIENT[5:7], 16), "Phase 2 ambient carries a red tint"
 	assert tint[0] <= tint[1] <= tint[2] and scol[0] <= scol[2] and G["p2_air"][0] <= G["p2_air"][2], "Phase 2 carries a red tint"
 	return {
 		"Note": "Draft numbers from build_raga_arena_v2/v3/v4.py, rendition B. 'Proposed' rows are Roblox values to tune in Studio. Azimuth: counter-clockwise from +X seen from above, in the draft's frame; Direction: the unit vector toward the sun in the table's frame.",
@@ -461,7 +467,7 @@ def lighting():
 			"Rule": "darkish for the rest of Phase 2, no red tint (owner 2026-11-06; BOSS_EVENT_SPEC 'Phase 2'). Asserted here: red <= green <= blue in the sky tint, red <= blue in the sun and the air.",
 			"SkyTint": list(tint), "SunStrengthScale": k, "SunColor": to_hex(srgb(scol)), "ExposureDelta": ev, "AirColor": to_hex(srgb(G["p2_air"])),
 			"WheelGlow": G["p2_wheel"], "SealGlowScale": 4, "BossScale": c.GROWTH,
-			"Proposed": {"ColorCorrection": {"TintColor": to_hex(srgb(scol)), "Brightness": -0.08, "Contrast": 0.1, "Saturation": -0.1}, "Ambient": to_hex(tuple(a * t for a, t in zip(amb, (0.45, 0.5, 0.9)))), "SunBrightnessScale": k},
+			"Proposed": {"ColorCorrection": {"TintColor": to_hex(srgb(scol)), "Brightness": -0.08, "Contrast": 0.1, "Saturation": -0.1}, "Ambient": P2_AMBIENT, "SunBrightnessScale": k},
 		},
 	}
 
