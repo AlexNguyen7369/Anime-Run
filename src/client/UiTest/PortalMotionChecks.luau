@@ -70,7 +70,7 @@ Checks.WORLD_GATE_EMITTER_SIZE = { RiftMotes = 0.21, CrownGlint = 0.18 } -- abou
 -- WORLD_REDESIGN_SPEC 4.4 "Shards inside the floor" (proposed, 2026-11-30): every shard's rotated box, posed from the sheet
 -- with no player near and with a player near, at least this far inside every floor edge
 Checks.WORLD_GATE_FLOOR_MARGIN = 1
-Checks.WORLD_GATE_SLAB_RADIUS = 20.5 -- PORTAL_MOTION_SPEC "tidal3": the slab ring (proposed; was 22.5 until 2026-11-30)
+Checks.WORLD_GATE_SLAB_RADIUS = 20.3 -- PORTAL_MOTION_SPEC "tidal3": the slab ring (proposed; 22.5 until 2026-11-30, then 20.5 left 0.91 inside)
 Checks.WORLD_GATE_SWEEP = { Until = 30, Step = 0.05 } -- seconds: one slab turn (30 s) covers every phase of the rings
 -- Each portal emitter's texture (docs/PORTAL_EXPORT.md "Emitter textures"): name pattern -> uploaded texture key
 Checks.EMITTER_TEXTURES = {
