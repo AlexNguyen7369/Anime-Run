@@ -172,9 +172,9 @@ return {
 		{ Key = "MarketStall", Pos = Vector3.new(3.109, 1.000, -83.942), Face = Vector3.new(-0.0370, 0, 0.9993) },
 		{ Key = "IndexBoard", Pos = Vector3.new(76.700, 1.000, -34.200), Face = Vector3.new(-0.9133, 0, 0.4072) },
 		{ Key = "SkyLoop", Pos = Vector3.new(0.000, 0.000, -0.000), Face = Vector3.new(0.0000, 0, 1.0000) },
-		{ Key = "LegendPedestal", Pos = Vector3.new(-16.500, 2.600, 4.400), Face = Vector3.new(0.9662, 0, -0.2577) },
+		{ Key = "LegendPedestal", Pos = Vector3.new(-23.737, 3.400, 0.890), Face = Vector3.new(0.9494, 0, 0.3142) },
 	},
-	Exclusive = { Id = "punch_hero", Pos = Vector3.new(-16.500, 5.200, 4.400), Face = Vector3.new(0.9662, 0, -0.2577) },
+	Exclusive = { Id = "punch_hero", Pos = Vector3.new(-23.737, 6.000, 0.890), Face = Vector3.new(0.9494, 0, 0.3142) },
 	Signs = {
 		{
 			Text = "SHOP",

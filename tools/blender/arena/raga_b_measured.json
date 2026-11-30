@@ -1,0 +1,292 @@
+{
+ "Extents": {
+  "RingKerbIn_Palette_01": [
+   {
+    "Name": "RingKerbIn_Palette_01",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_02",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_03",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_04",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_05",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_06",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_07",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_08",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_09",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_10",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_11",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_12",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_13",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_14",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_15",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   },
+   {
+    "Name": "RingKerbIn_Palette_16",
+    "RMax": 550.003,
+    "RMin": 542.0,
+    "YMax": 2.7,
+    "YMin": -1.5
+   }
+  ],
+  "RingRailOut_Palette_01": [
+   {
+    "Name": "RingRailOut_Palette_01",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_02",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_03",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_04",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_05",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_06",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_07",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_08",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_09",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_10",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_11",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_12",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_13",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_14",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_15",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   },
+   {
+    "Name": "RingRailOut_Palette_16",
+    "RMax": 633.0,
+    "RMin": 630.0,
+    "YMax": 1.45,
+    "YMin": 0.0
+   }
+  ]
+ },
+ "Note": "Written by gen_raga_arena_late.py --measure from build/arena/raga_b/*.glb. Do not edit by hand.",
+ "Puffs": {
+  "CloudAdrift_01": 4,
+  "CloudAdrift_02": 4,
+  "CloudAdrift_03": 2,
+  "CloudAdrift_04": 2,
+  "CloudAdrift_05": 4,
+  "CloudAdrift_06": 4,
+  "CloudAdrift_07": 4,
+  "CloudAdrift_08": 4,
+  "CloudAdrift_09": 2,
+  "CloudAdrift_10": 3,
+  "CloudLake": 91,
+  "CloudPeaks_01": 8,
+  "CloudPeaks_02": 8,
+  "CloudPeaks_03": 8,
+  "CloudPeaks_04": 10,
+  "CloudPeaks_05": 3,
+  "CloudPeaks_06": 4,
+  "CloudPeaks_07": 7,
+  "CloudPeaks_08": 11,
+  "CloudPeaks_09": 6,
+  "CloudPeaks_10": 7,
+  "CloudPeaks_11": 10,
+  "CloudPeaks_12": 7,
+  "CloudPeaks_13": 7,
+  "CloudTowers_01": 8,
+  "CloudTowers_02": 8,
+  "CloudTowers_03": 8,
+  "CloudTowers_04": 4,
+  "CloudTowers_05": 2,
+  "CloudTowers_06": 1,
+  "CloudTowers_07": 1,
+  "CloudTowers_08": 4,
+  "CloudTowers_09": 4,
+  "CloudTowers_10": 4,
+  "CloudTowers_11": 4,
+  "CloudTowers_12": 4,
+  "CloudTowers_13": 4,
+  "CloudTowers_14": 9,
+  "CloudTowers_15": 4,
+  "CloudTowers_16": 4,
+  "CloudTowers_17": 8,
+  "CloudTowers_18": 8,
+  "CloudTowers_19": 2,
+  "CloudTowers_20": 2,
+  "CloudTowers_21": 4,
+  "CloudTowers_22": 4,
+  "CloudTowers_23": 2,
+  "CloudTowers_24": 1,
+  "CloudTowers_25": 1,
+  "CloudTowers_26": 8,
+  "CloudTowers_27": 8,
+  "CloudTowers_28": 4,
+  "CloudTowers_29": 5,
+  "CloudWisps_01": 7,
+  "CloudWisps_02": 8,
+  "CloudWisps_03": 7,
+  "CloudWisps_04": 8
+ }
+}

@@ -72,8 +72,17 @@ local FORTIFIED_NOTICE = "The Golden King has fortified his defenses"
 local KING_CHEST = "relic_chest_king"
 local SHOW_WAIT = 2
 local BUILD_WAIT = 8
--- His own arena's part budget (BOSS_EVENT_SPEC "The Golden King's arena": target about 1,200, proposed; measured and reported).
-local KING_ARENA_PARTS_MAX = 1250
+-- His arena's ready signal: Client/BossKingArenaView sets KingArena's attribute Built once every piece is placed and the mesh
+-- loads have finished or timed out (its LOAD_TIMEOUT, 10 s), so a cold session waits on the loads: that timeout plus a margin.
+local KING_BUILT_WAIT = 15
+-- His arena's budget, A3 (owner 2026-11-29, fixed; design doc 4.37 "The Golden King's arena, A3", BOSS_EVENT_SPEC "The Golden
+-- King's arena, A3" Budget and Test lines; replaces the 1,250-part cap of the 2026-11-12 primitive build for his arena only): at
+-- most 300 placed pieces (every BasePart under KingArena, MeshParts and stand-ins alike, repeats included) and at most 160,000 mesh
+-- triangles. Luau exposes no triangle count on a MeshPart, so triangles are read from the generated late table's recorded counts
+-- (BossKingArena Meshes[key].Triangles, one per placed MeshPart). Effect stand-ins (flames, glows, glints) are particles and lights,
+-- counted apart: they are not BaseParts under KingArena.
+local KING_ARENA_PARTS_MAX = 300
+local KING_ARENA_TRIANGLES_MAX = 160000
 local PEAK_WATCH = 1.5
 local VOLLEY_COUNT, VOLLEY_EVERY, VOLLEY_TIME_SLACK = 14, 0.15, 0.02
 local PER_VOLLEY_MIN, PER_VOLLEY_MAX = 7, 10
@@ -187,6 +196,109 @@ function Module.Build(h)
 	local function stateOf(id)
 		local card = cardOf(id)
 		return card and card:GetAttribute("State")
+	end
+	-- His arena's geometry (ui_boss_king_arena, ui_boss_king_arena_standins): every BasePart under KingArena by its box (a
+	-- MeshPart's Size is its mesh's box). Returns { Parts, Meshes, OnLanes, TallInside, MoundTop }.
+	local LANE_SLACK = 0.3 -- studs over the deck a lane line, inlay or paving piece may stand
+	local INNER_MAX = 12
+	local function boxCorners(part)
+		local list, half = {}, part.Size / 2
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					table.insert(list, part.CFrame:PointToWorldSpace(half * Vector3.new(sx, sy, sz)))
+				end
+			end
+		end
+		return list
+	end
+	local function scanKingArena(arena, Arena)
+		local mound = arena:FindFirstChild("KingMound", true)
+		local out = { Parts = 0, Meshes = 0, OnLanes = {}, TallInside = {}, MoundTop = -math.huge, Mound = mound }
+		local inner, outer = Arena.InnerRadius, Arena.InnerRadius + Arena.Width
+		for _, d in arena:GetDescendants() do
+			if d:IsA("BasePart") then
+				out.Parts += 1
+				out.Meshes += d:IsA("MeshPart") and 1 or 0
+				local rMin, rMax, top = math.huge, 0, -math.huge
+				for _, c in boxCorners(d) do
+					local r = Vector2.new(c.X - Arena.Center.X, c.Z - Arena.Center.Z).Magnitude
+					rMin, rMax, top = math.min(rMin, r), math.max(rMax, r), math.max(top, c.Y)
+				end
+				-- a part's footprint can span the band with every corner outside it: count its centre's reach too
+				local centre = Vector2.new(d.Position.X - Arena.Center.X, d.Position.Z - Arena.Center.Z).Magnitude
+				rMin = math.min(rMin, math.max(0, centre - Vector2.new(d.Size.X, d.Size.Z).Magnitude / 2))
+				local isMound = mound ~= nil and (d == mound or d:IsDescendantOf(mound))
+				if isMound then
+					out.MoundTop = math.max(out.MoundTop, top)
+				end
+				if top > Arena.Y + LANE_SLACK and rMax > inner and rMin < outer then
+					table.insert(out.OnLanes, d.Name)
+				end
+				if not isMound and rMax < inner and top > Arena.Y + INNER_MAX then
+					table.insert(out.TallInside, d.Name)
+				end
+			end
+		end
+		return out
+	end
+	-- His arena's late table on this client (design doc 7 "Join size": ReplicatedStorage.LateData.BossKingArena, delivered with
+	-- his event; never at join). Nil until it has arrived.
+	local function kingArenaData(seconds)
+		return waitFor(function()
+			local okData, data = pcall(function()
+				return require(Shared:WaitForChild("LateData")).Peek("BossKingArena")
+			end)
+			return okData and type(data) == "table" and data or nil
+		end, seconds or BUILD_WAIT)
+	end
+	local function assetDigits(text)
+		return type(text) == "string" and string.match(text, "(%d+)%D*$") or nil
+	end
+	-- The A3 mesh contract (BOSS_EVENT_SPEC "The Golden King's arena, A3": ships as meshes, late data, the build code only places
+	-- it): every row of data.Meshes stands once per entry of its Placed, as BaseParts named its key; Asset > 0 as MeshParts with
+	-- MeshId rbxassetid://<Asset>; Asset 0 (not uploaded) as a stand-in Part (not a MeshPart) of the row's Size, so the arena
+	-- still works. Returns { Triangles, Unknown (MeshParts not from a row), Miscounted, WrongKind, Rows, Uploaded }.
+	local function meshContract(arena, data)
+		local rows = type(data) == "table" and type(data.Meshes) == "table" and data.Meshes or {}
+		local byId, seen, out =
+			{}, {}, { Triangles = 0, Unknown = {}, Miscounted = {}, WrongKind = {}, Rows = 0, Uploaded = 0 }
+		for key, row in rows do
+			out.Rows += 1
+			seen[key] = 0
+			if type(row) == "table" and type(row.Asset) == "number" and row.Asset > 0 then
+				byId[tostring(row.Asset)] = key
+				out.Uploaded += 1
+			end
+		end
+		for _, d in arena:GetDescendants() do
+			if d:IsA("MeshPart") and d.MeshId ~= "" then
+				local key = byId[assetDigits(d.MeshId) or ""]
+				if key then
+					out.Triangles += tonumber(rows[key].Triangles) or math.huge
+				else
+					table.insert(out.Unknown, d.Name .. ":" .. d.MeshId)
+				end
+			end
+			if d:IsA("BasePart") and seen[d.Name] ~= nil then
+				seen[d.Name] += 1
+				local row = rows[d.Name]
+				local uploaded = type(row.Asset) == "number" and row.Asset > 0
+				local isMesh = d:IsA("MeshPart") and assetDigits(d.MeshId) == tostring(row.Asset)
+				if uploaded ~= isMesh then
+					table.insert(out.WrongKind, d.Name .. (uploaded and ":not_its_mesh" or ":mesh_not_stand_in"))
+				elseif not uploaded and typeof(row.Size) == "Vector3" and (d.Size - row.Size).Magnitude > 0.05 then
+					table.insert(out.WrongKind, d.Name .. ":stand_in_size")
+				end
+			end
+		end
+		for key, row in rows do
+			local want = type(row) == "table" and type(row.Placed) == "table" and #row.Placed or -1
+			if seen[key] ~= want then
+				table.insert(out.Miscounted, ("%s:%d/%d"):format(key, seen[key], want))
+			end
+		end
+		return out
 	end
 	-- Every visible GuiObject under `path` sits inside BossesPanel's rect (2 px slack); returns the names that do not.
 	local function outsidePanel(path)
@@ -531,29 +643,24 @@ function Module.Build(h)
 	-- His own arena in game (design doc 4.37 "The Golden King's own arena", "Rework approvals"; BOSS_EVENT_SPEC "The Golden
 	-- King's arena"; task a8-arena). Contract (implementer: report a change, do not loosen): workspace.BossArenaPreview holds a
 	-- Folder or Model KingArena (his arena, every part of it under it) with the mound under a child named KingMound, and Model
-	-- GoldenKing. Checks: the arena's BaseParts (MeshParts included) reported and <= 1,250; nothing on the lane band above the
-	-- deck; nothing inside the ring over 12 studs but the mound; his feet (the lowest corner of his leg parts) about 12 over the
+	-- GoldenKing; KingArena's attribute Built turns true once the build is done (pieces placed, mesh loads finished or timed
+	-- out). Checks: the arena's BaseParts (MeshParts and stand-ins included) <= 300 and its mesh triangles <= 160,000 (A3
+	-- budget, owner 2026-11-29, replaces the 1,250 cap; triangles from the late table's recorded counts); A3 (owner 2026-11-29):
+	-- ReplicatedStorage.LateData.BossKingArena has arrived with his event, Meshes = { [key] = { Asset (number, 0 = not uploaded),
+	-- Triangles, Size, Center?, Placed = { CFrame from Arena.Center }, Mound? } }, and the arena places each row once per Placed
+	-- as BaseParts named the key (MeshPart rbxassetid://<Asset>, or a stand-in Part of Size when Asset is 0), the Mound rows under
+	-- KingMound; no MeshPart from outside the table (UiTestSetup's boss_ui_ fixtures deliver BossKingArena as a real event does);
+	-- nothing on the lane band above the deck (a part is judged by its box: a ring-shaped mesh crossing the band fails, so meshes
+	-- over the stands are cut in sectors); nothing inside the ring over 12 studs but the mound; his feet (the lowest corner of his leg parts) about 12 over the
 	-- mound's top; the camera's FOV 80 (owner 2026-11-12, was 60) for the whole event in his arena (no change during a move), 100
 	-- in the mage's and Big Raga's; the sunset profile (BiomeEnvironment.Profile(ARENA_ZONE, "boss_king")) applied in his event, the zone's own after.
 	function scenarios.ui_boss_king_arena(res)
 		local Lighting = game:GetService("Lighting")
-		local LANE_SLACK = 0.3 -- studs over the deck a lane line or paving piece may stand
-		local INNER_MAX = 12
 		local camera = workspace.CurrentCamera
 		local function fov()
 			return math.round(camera.FieldOfView * 100) / 100
 		end
-		local function corners(part)
-			local list, half = {}, part.Size / 2
-			for _, sx in { -1, 1 } do
-				for _, sy in { -1, 1 } do
-					for _, sz in { -1, 1 } do
-						table.insert(list, part.CFrame:PointToWorldSpace(half * Vector3.new(sx, sy, sz)))
-					end
-				end
-			end
-			return list
-		end
+		local corners = boxCorners
 		local hp = Cfg.HpPerPlayer
 		local fovBefore = camera.FieldOfView
 		local ok, err = xpcall(function()
@@ -576,43 +683,48 @@ function Module.Build(h)
 			if not (arena and Arena) then
 				return
 			end
-			task.wait(1) -- the build may place its pieces over a few frames
-			local mound = arena:FindFirstChild("KingMound", true)
+			-- Scan once the view says it is built (every piece placed, the mesh loads finished or timed out), not after a fixed wait.
+			local built = waitFor(function()
+				return arena:GetAttribute("Built") == true
+			end, KING_BUILT_WAIT)
+			check(res, "king_arena_built_in_time", built == true, true)
+			local scan = scanKingArena(arena, Arena)
+			local mound, moundTop = scan.Mound, scan.MoundTop
 			check(res, "king_mound_present", mound ~= nil, true)
-			local parts, onLanes, tallInside, moundTop = 0, {}, {}, -math.huge
-			local inner, outer = Arena.InnerRadius, Arena.InnerRadius + Arena.Width
-			for _, d in arena:GetDescendants() do
-				if d:IsA("BasePart") then
-					parts += 1
-					local rMin, rMax, top = math.huge, 0, -math.huge
-					for _, c in corners(d) do
-						local r = Vector2.new(c.X - Arena.Center.X, c.Z - Arena.Center.Z).Magnitude
-						rMin, rMax, top = math.min(rMin, r), math.max(rMax, r), math.max(top, c.Y)
-					end
-					-- a part's footprint can span the band with every corner outside it: count its centre's reach too
-					local centre = Vector2.new(d.Position.X - Arena.Center.X, d.Position.Z - Arena.Center.Z).Magnitude
-					rMin = math.min(rMin, math.max(0, centre - Vector2.new(d.Size.X, d.Size.Z).Magnitude / 2))
-					local isMound = mound ~= nil and (d == mound or d:IsDescendantOf(mound))
-					if isMound then
-						moundTop = math.max(moundTop, top)
-					end
-					if top > Arena.Y + LANE_SLACK and rMax > inner and rMin < outer then
-						table.insert(onLanes, d.Name)
-					end
-					if not isMound and rMax < inner and top > Arena.Y + INNER_MAX then
-						table.insert(tallInside, d.Name)
-					end
-				end
-			end
+			-- A3 budget (owner 2026-11-29, fixed): placed pieces, every BasePart under KingArena.
 			h.check(
 				res,
 				"king_arena_parts",
-				parts,
+				scan.Parts,
 				"<= " .. KING_ARENA_PARTS_MAX,
-				parts > 0 and parts <= KING_ARENA_PARTS_MAX
+				scan.Parts > 0 and scan.Parts <= KING_ARENA_PARTS_MAX
 			)
-			h.checkList(res, "king_arena_lanes_clear", onLanes)
-			h.checkList(res, "king_arena_inside_ring_under_12", tallInside)
+			h.checkList(res, "king_arena_lanes_clear", scan.OnLanes)
+			h.checkList(res, "king_arena_inside_ring_under_12", scan.TallInside)
+			-- A3 ships as meshes, his per-boss late data (design doc 4.37 A3, 7 "Join size"): the table has arrived with his
+			-- event, the build places its rows and nothing else as meshes, and the triangles are its recorded counts.
+			local data = kingArenaData()
+			check(res, "king_arena_late_data_arrived", data ~= nil, true)
+			local mesh = meshContract(arena, data)
+			h.check(res, "king_arena_mesh_rows", mesh.Rows, "> 0", mesh.Rows > 0)
+			h.checkList(res, "king_arena_meshes_from_late_data", mesh.Unknown)
+			h.checkList(res, "king_arena_rows_placed_once_each", mesh.Miscounted)
+			h.checkList(res, "king_arena_mesh_or_stand_in", mesh.WrongKind)
+			h.check(
+				res,
+				"king_arena_triangles",
+				mesh.Triangles,
+				"<= " .. KING_ARENA_TRIANGLES_MAX,
+				mesh.Triangles <= KING_ARENA_TRIANGLES_MAX
+			)
+			-- Every uploaded row stands as a mesh: with any upload, MeshParts are in the arena.
+			h.check(
+				res,
+				"king_arena_has_meshes_when_uploaded",
+				scan.Meshes,
+				mesh.Uploaded > 0 and "> 0" or "any",
+				mesh.Uploaded == 0 or scan.Meshes > 0
+			)
 			-- The camera in Prep (still Prep here; the hover below moves to the fight). FOV 80: owner change 2026-11-12 after playing
 			-- (design doc 4.37 "Golden King camera"; was 60).
 			check(res, "king_fov_80_in_prep", waitIs(fov, 80), 80)
@@ -761,6 +873,230 @@ function Module.Build(h)
 		end, debug.traceback)
 		h.check(res, "king_arena_checks_completed", ok and "yes" or tostring(err), "yes", ok)
 		camera.FieldOfView = fovBefore
+		state(res, "Idle", 0)
+		setup(res, "restore:boss_ui")
+	end
+
+	-- His arena with no upload (owner 2026-11-29, BOSS_EVENT_SPEC "The Golden King's arena, A3"; the stand-in rule of
+	-- Shared/PlazaPieces and PlazaPieceAssets: a row with Asset 0 is not uploaded yet and the game keeps a stand-in there). Test
+	-- side: every row of this client's BossKingArena table is set to Asset 0 (put back after) and the arena is built again (boss
+	-- switch). Contract as ui_boss_king_arena: each row stands once per Placed as a stand-in Part named its key, of its Size, no
+	-- MeshPart anywhere under KingArena, the mound under KingMound; the arena still works: <= 300 pieces, lanes clear, nothing
+	-- over 12 inside the ring but the mound, his feet over the mound (> 7). Then the ids go back and the meshes return.
+	function scenarios.ui_boss_king_arena_standins(res)
+		local hp = Cfg.HpPerPlayer
+		local saved, data = {}, nil
+		local function inArena(name)
+			local folder = workspace:FindFirstChild("BossArenaPreview")
+			return folder and folder:FindFirstChild(name, true)
+		end
+		local function rebuilt(before)
+			boss(res, "boss_mage")
+			waitFor(function()
+				return inArena("KingArena") == nil
+			end, BUILD_WAIT)
+			boss(res, KING)
+			local arena = waitFor(function()
+				local found = inArena("KingArena")
+				return found ~= before and found or nil
+			end, BUILD_WAIT)
+			-- a fresh Built: the new folder starts false (found ~= before), and only its own build sets it true
+			local built = arena
+				and waitFor(function()
+					return arena.Parent ~= nil and arena:GetAttribute("Built") == true
+				end, KING_BUILT_WAIT)
+			check(res, "king_rebuild_built_in_time", built == true, true)
+			return arena
+		end
+		local ok, err = xpcall(function()
+			setup(res, "boss_ui_gear:2")
+			state(res, "Idle", 0)
+			boss(res, KING)
+			state(res, "Prep", 5, hp, hp, true, 100)
+			local Arena = ((optional("BossArenaConfig") or {}).For or function() end)(KING)
+			check(res, "king_arena_config_loads", Arena ~= nil, true)
+			data = kingArenaData()
+			check(res, "king_arena_late_data_arrived", data ~= nil, true)
+			local rows = data and type(data.Meshes) == "table" and data.Meshes or {}
+			local count = 0
+			for key, row in rows do
+				count += 1
+				if type(row) == "table" then
+					saved[key] = row.Asset
+					row.Asset = 0
+				end
+			end
+			h.check(res, "king_arena_mesh_rows", count, "> 0", count > 0)
+			local first = waitFor(function()
+				return inArena("KingArena")
+			end, BUILD_WAIT)
+			local arena = rebuilt(first)
+			check(res, "standin_arena_built", arena ~= nil, true)
+			if not (arena and Arena and count > 0) then
+				return
+			end
+			local okPeek, now = pcall(function()
+				return require(Shared:WaitForChild("LateData")).Peek("BossKingArena")
+			end)
+			check(res, "standin_table_kept", okPeek and rawequal(now, data), true) -- the build read the table set to Asset 0
+			local scan = scanKingArena(arena, Arena)
+			check(res, "standin_no_mesh_parts", scan.Meshes, 0)
+			check(res, "standin_mound_present", scan.Mound ~= nil, true)
+			local mesh = meshContract(arena, data)
+			h.checkList(res, "standin_rows_placed_once_each", mesh.Miscounted)
+			h.checkList(res, "standin_parts_of_row_size", mesh.WrongKind)
+			h.check(
+				res,
+				"standin_parts",
+				scan.Parts,
+				"<= " .. KING_ARENA_PARTS_MAX,
+				scan.Parts > 0 and scan.Parts <= KING_ARENA_PARTS_MAX
+			)
+			h.checkList(res, "standin_lanes_clear", scan.OnLanes)
+			h.checkList(res, "standin_inside_ring_under_12", scan.TallInside)
+			-- He still stands over the mound (clearance as ui_boss_king_arena's king_feet_over_mound).
+			state(res, "Fight", Cfg.PrepSeconds + Cfg.IntroSeconds + 1, hp, hp, true, 100)
+			local king = waitFor(function()
+				return inArena("GoldenKing")
+			end, BUILD_WAIT)
+			check(res, "standin_king_present", king ~= nil, true)
+			if king and scan.MoundTop > -math.huge then
+				task.wait(0.5)
+				local feet = math.huge
+				for _, d in king:GetDescendants() do
+					if d:IsA("BasePart") and string.find(d.Name, "Leg", 1, true) then
+						for _, c in boxCorners(d) do
+							feet = math.min(feet, c.Y)
+						end
+					end
+				end
+				h.check(res, "standin_king_feet_over_mound", feet - scan.MoundTop, "> 7", feet - scan.MoundTop > 7)
+			end
+			-- The ids go back: the uploaded rows stand as meshes again.
+			local uploaded = 0
+			for key, asset in saved do
+				rows[key].Asset = asset
+				uploaded += (type(asset) == "number" and asset > 0) and 1 or 0
+			end
+			saved = {}
+			state(res, "Prep", 5, hp, hp, true, 100)
+			local back = rebuilt(arena)
+			check(res, "meshes_arena_rebuilt", back ~= nil, true)
+			if back and uploaded > 0 then
+				local again = meshContract(back, data)
+				local meshes = scanKingArena(back, Arena).Meshes
+				h.check(res, "meshes_back_after_ids", meshes, "> 0", meshes > 0)
+				h.checkList(res, "meshes_back_mesh_or_stand_in", again.WrongKind)
+			end
+		end, debug.traceback)
+		h.check(res, "king_standin_checks_completed", ok and "yes" or tostring(err), "yes", ok)
+		for key, asset in saved do
+			local row = data and data.Meshes and data.Meshes[key]
+			if row then
+				row.Asset = asset
+			end
+		end
+		state(res, "Idle", 0)
+		setup(res, "restore:boss_ui")
+	end
+
+	-- His halo (design doc 4.37 "The Golden King's arena, A3": "a boss effect, so it follows REDUCED EFFECTS and Reduced Motion
+	-- (off under either)", owner 2026-11-29; BOSS_EVENT_SPEC "Halo", sizes and strengths proposed). Contract (implementer: report a
+	-- change, do not loosen): an instance named KingHalo somewhere under workspace.BossArenaPreview (on his model or in
+	-- BossEffects). Drawn means, under KingHalo (itself included): a BasePart with Transparency < 1, a Decal or Texture with
+	-- Transparency < 1 on a drawn part, an enabled ParticleEmitter or Beam, an enabled Light with Brightness > 0, or a visible
+	-- GuiObject (ImageTransparency or BackgroundTransparency < 1) in an enabled BillboardGui or SurfaceGui. Checks: drawn in his
+	-- idle in the fight with effects on; never drawn over 2 s with ReduceEffects on; drawn again with it off. Roblox Reduced
+	-- Motion cannot be set from a script (GuiService.ReducedMotionEnabled is the player's), so it is not driven here: the rule
+	-- holds it the same as ReduceEffects; when it is on during a run the idle check is reported, not failed.
+	function scenarios.ui_boss_king_halo(res)
+		local GuiService = game:GetService("GuiService")
+		local hp = Cfg.HpPerPlayer
+		local savedReduce = h.player:GetAttribute("ReduceEffects")
+		local function drawnPart(part)
+			return part ~= nil and part:IsA("BasePart") and part.Transparency < 1
+		end
+		local function guiOn(d)
+			local gui = d:FindFirstAncestorWhichIsA("LayerCollector")
+			if not (gui and gui.Enabled) then
+				return false
+			end
+			local node = d
+			while node and node ~= gui do
+				if node:IsA("GuiObject") and not node.Visible then
+					return false
+				end
+				node = node.Parent
+			end
+			local image = (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.ImageTransparency < 1
+			return image or d.BackgroundTransparency < 1
+		end
+		local function drawn(d)
+			if d:IsA("BasePart") then
+				return d.Transparency < 1
+			elseif d:IsA("Decal") then -- Texture is a Decal
+				return d.Transparency < 1 and drawnPart(d.Parent)
+			elseif d:IsA("ParticleEmitter") or d:IsA("Beam") then
+				return d.Enabled
+			elseif d:IsA("Light") then
+				return d.Enabled and d.Brightness > 0
+			elseif d:IsA("GuiObject") then
+				return guiOn(d)
+			end
+			return false
+		end
+		local function haloDrawn()
+			local folder = workspace:FindFirstChild("BossArenaPreview")
+			for _, d in folder and folder:GetDescendants() or {} do
+				if d.Name == "KingHalo" then
+					if drawn(d) then
+						return true
+					end
+					for _, inner in d:GetDescendants() do
+						if drawn(inner) then
+							return true
+						end
+					end
+				end
+			end
+			return false
+		end
+		local function haloExists()
+			local folder = workspace:FindFirstChild("BossArenaPreview")
+			return folder ~= nil and folder:FindFirstChild("KingHalo", true) ~= nil
+		end
+		local ok, err = xpcall(function()
+			setup(res, "boss_ui_gear:2")
+			h.player:SetAttribute("ReduceEffects", nil)
+			state(res, "Idle", 0)
+			boss(res, KING)
+			state(res, "Prep", 5, hp, hp, true, 100)
+			-- His idle in the fight, before his first move (as ui_boss_king_arena's hover window).
+			state(res, "Fight", Cfg.PrepSeconds + Cfg.IntroSeconds + 0.5, hp, hp, true, 100)
+			check(res, "king_halo_present", waitFor(haloExists, BUILD_WAIT) == true, true)
+			local reducedMotion = GuiService.ReducedMotionEnabled
+			if reducedMotion then
+				h.check(res, "king_halo_off_under_reduced_motion", haloDrawn(), false, not haloDrawn())
+			else
+				check(res, "king_halo_drawn_in_idle", waitIs(haloDrawn, true, 3), true)
+			end
+			-- REDUCED EFFECTS: off, and stays off.
+			h.player:SetAttribute("ReduceEffects", true)
+			check(res, "king_halo_off_reduced", waitIs(haloDrawn, false, 1), false)
+			local seen, stop = false, os.clock() + 2
+			while os.clock() < stop do
+				seen = seen or haloDrawn()
+				task.wait(0.05)
+			end
+			check(res, "king_halo_stays_off_reduced", seen, false)
+			-- Back on with effects on.
+			h.player:SetAttribute("ReduceEffects", nil)
+			if not reducedMotion then
+				check(res, "king_halo_back_with_effects", waitIs(haloDrawn, true, 3), true)
+			end
+		end, debug.traceback)
+		h.check(res, "king_halo_checks_completed", ok and "yes" or tostring(err), "yes", ok)
+		h.player:SetAttribute("ReduceEffects", savedReduce)
 		state(res, "Idle", 0)
 		setup(res, "restore:boss_ui")
 	end

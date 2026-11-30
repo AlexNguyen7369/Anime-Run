@@ -495,8 +495,60 @@ The fix for stale-server overwrites (D-03) adds a top-level saved field `Session
 A Roblox receipt names only the product, so to make a late receipt reach the right person (D-05) the fix keeps unresolved gifts in an `Open` list and refuses a NEW gift of the same product to a DIFFERENT recipient with the existing message "Finish your pending gift first". Same product to the same recipient still works. Downside: if the old prompt is lost and never reports closing, that buyer cannot gift that product to someone else until the entry expires (RECEIPT_DAYS, 90 days). Accept this ("one unresolved gift per product per buyer"), shorten the expiry, or choose another design? Branch held until you rule.
   Answered 2026-11-29: accept, recorded in design doc line 193.
 
+## 2026-11-29 blender-redo: the approval page's decisions (https://claude.ai/artifact/CaPY2cgKpvXSxBTGN5P5ss)
+Owner's line 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3; spawn L5; budgets yes", plus four follow-ups. Recorded in design doc 4.37, 4.43, 4.48 and the change log; specs BOSS_EVENT_SPEC, WORLD_REDESIGN_SPEC 4.3, PORTAL_MOTION_SPEC.
+1. Portals: pick per portal.
+   Answered 2026-11-29: World Portal `tidal3`, Race Start `gyro`, Boss Gate `gyre3` (open and change).
+2. Portals: Boss Gate closed look (A gyre3 shudder, B gyre2 bare, C gyre floating thorns).
+   Answered 2026-11-29: B, `gyre2` bare ("closed gyre2").
+3. Portals: plaza effect budget, per landmark or whole plaza.
+   Answered 2026-11-29 ("budgets yes"): whole plaza, at most 81 moving pieces and 16 emitters. Still open: the per-landmark 40 / 14 / 400, 30 Hz and 300-stud numbers stay proposed.
+4. Portals: Reduced Motion, slow drift or fully still.
+   Answered 2026-11-29: "Slow drift", at most about 2 studs/s, no pulses, flashes or embers.
+5. Portals: Race Start ring, ready/go beat tied to nothing or to the local player's run start.
+   Answered 2026-11-29 in part: `gyro` replaces the scanning ring. Still open: what the beat is tied to.
+6. Portals: swinging gate doors (open mesh re-uploaded in parts) or today's instant swap.
+   Answered 2026-11-29: "Swinging doors".
+7. Portals: dark thorns weak at 150 studs, accept or brighten.
+   Not answered.
+8. Arena: A3 or B3.
+   Answered 2026-11-29: A3.
+9. Arena: mesh budget in place of the 1,250-part cap.
+   Answered 2026-11-29 ("budgets yes"): 160,000 mesh triangles and 300 placed pieces. The test-writing agent changes `KING_ARENA_PARTS_MAX`.
+10. Arena: lighting rule for B3.
+    Answered 2026-11-29: not needed (A3 picked).
+11. Arena: new pieces (crowd cards, eight towers, royal box).
+    Answered 2026-11-29: accepted with A3, with the crest and canopy and the low-contrast lane inlays.
+12. Arena: does the halo follow the Effects toggle and Reduced Motion.
+    Answered 2026-11-29: "follow the toggle": REDUCED EFFECTS turns off the halo and the portal emitters; the moving pieces stay. Still open: the halo's fade timing and trigger.
+13. Arena: lane inlays against strike marks (untested).
+    Answered 2026-11-29 in part: the inlays are approved with A3. The contrast check against the strike marks has not been run.
+14. Spawn: layout.
+    Answered 2026-11-29: L5 Balcony Prow.
+15. Spawn: may the World Portal move.
+    Answered 2026-11-29: yes, by L5, to (-40, 110).
+16. Spawn: may the terrace change shape.
+    Answered 2026-11-29: yes, by L5 (the deck).
+17. Spawn: how many slots, and the sealed lotus bud for an empty one.
+    Answered 2026-11-29: L5's four slots, all built as sealed lotus buds.
+18. Spawn: does the Saitamo pedestal come back.
+    Answered 2026-11-29: "stays hidden" (`PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`).
+19. Spawn: turn the Boss Gate about 5 degrees to L3's spot.
+    Not answered; the Boss Gate stays at S4.
+
 ## 2026-11-30 blender-redo: Elf Mage arena lights under REDUCED EFFECTS
 You ruled "arena glow follows REDUCED EFFECTS". The draft calls glow the unlit glow pieces and baked light pools. Her arena also has 9 real lights (8 torches and a pool spot). Built for now with the narrower reading: glow pieces and pools turn off, the real lights stay on (they still dim with her strike). Should REDUCED EFFECTS also switch the real lights off?
+  Answered 2026-11-30: yes, with REDUCED EFFECTS on her 9 real lights are off too, recorded in docs/GAME_DESIGN_REQUIREMENTS.md change log 2026-11-30 and 4.37 "Her colosseum, C".
 
 ## 2026-11-30: Exact big Money and Gems design (needs owner approval before any save change)
 Design: `docs/BIG_MONEY_DESIGN.md` on branch `orch/full-audit/fa-bigmoney` (0d39cb1b). Exact base-10^7 values in memory, saved as extra text fields `MoneyExact` / `GemsExact` next to the old numbers (additive, no version bump). Prototype is behind `BigMoney.LIVE = false`; offline bigmoney 25/0, bigmoney_service 45/0, LIVE forced on 126/0. Question: approve the format so the flag can be turned on and checked in Studio?
+
+## 2026-11-30 Mage arena C: banner and motif images (rules-auditor, needs owner)
+- `Image_motif` and `Image_banner` (uploaded and Approved, ids in `tools/blender/arena/mage_c_assets.json`, not signed) draw the
+  pale onion-head ornament round an eye that `docs/char_evidence/boss_mage.md` "Room look" takes from the owner's references of
+  the show's fight room (episodes 24-26; 1085d787 redrew it closer). Design doc 5 bans show symbols in world art; 4.37 approves
+  "an inlaid motif" and "a violet tapestry of the motif". No rule says whether a show's background ornament is a show symbol.
+  No logo, kanji or text in either. Until the owner rules they stay `Asset = 0` (untextured fallback). Options: (a) sign them
+  as they are; (b) redraw the ornament further from the reference, re-upload both.
+  Answered, owner 2026-11-30: "Use them as they are" (a). Both signed `2026-11-30 owner`, ids in the table, no re-upload;
+  recorded in design doc 4.37 (her colosseum C).

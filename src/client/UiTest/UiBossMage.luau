@@ -4,6 +4,8 @@
 -- UiBossEvent, plus boss_ui_boss:<id> (ReplicatedStorage BossEventBoss) and boss_ui_osu_spy (a logging Remotes.BossOsu).
 --
 -- Contract these checks assume beyond the brief (boss-mage-code-plan.md section 4; implementer: report a change, do not loosen):
+--   Client/BossMageArenaView: the Folder MageArena has attribute Built, false when made, true once every piece is placed and the mesh
+--     loads have finished or timed out, false once it leaves Workspace; the arena scans wait for it.
 --   Shared/BossCatalog, Shared/BossMageArt (StaffIcon, OsuCircle, OsuRing, OsuHit, OsuMiss, StatusCrushed, Portrait), Shared/BossOsu,
 --     BossDodge.Moment(index, boss).
 --   Client/BossEventUi reads BossCatalog.Current() at use time: Warning text, BossBar/Title, Invite texts, TeamHud/RagaPortrait (the
@@ -88,7 +90,22 @@ local RING_BEAT_SLACK = 0.15
 local STAMP_SLACK = 0.1 -- s between the press and the spied stamp
 local SHOW_WAIT = 2
 local BUILD_WAIT = 8
-local PRIMITIVE_MAX = 1150 -- plan section 5 (budget about 1,050)
+-- An arena's ready signal: its view (Client/Boss*ArenaView) sets the arena folder's attribute Built once every piece is placed and
+-- the mesh loads have finished or timed out (its LOAD_TIMEOUT, 10 s), so a cold session waits on the loads: that timeout plus a
+-- margin. A rebuilt arena is a new folder, made with Built false, so waiting on the new folder's Built is a fresh signal.
+local MAGE_BUILT_WAIT = 15
+-- Her colosseum C's budget (owner 2026-11-30, fixed; design doc 4.37 "Her colosseum, C"; BOSS_EVENT_SPEC "Colosseum C" Budget and
+-- Test lines: the owner-approved change of PRIMITIVE_MAX, 1,150 primitive parts of the primitive build, to this budget, landing with
+-- the mesh build): at most 220 placed mesh pieces, 90,000 mesh triangles (from the late table's recorded counts: Luau has no
+-- triangle count on a MeshPart) and 12 lights. Flames, baked light pools and motes are counted apart.
+local MAGE_ARENA_PIECES_MAX, MAGE_ARENA_TRIANGLES_MAX, MAGE_ARENA_LIGHTS_MAX = 220, 90000, 12
+-- Her lanes and her space (scanMageArena): a deck sheet may stand MAGE_SLACK over the deck (plus the export's 0.025 half
+-- thickness); MAGE_CEILING is the dome's spring (BossColosseum DOME_BASE), the dome she is lowered through stands above it.
+local MAGE_SLACK, MAGE_CEILING = 0.325, 83
+local MAGE_GLOW_TAG = "MageArenaGlow"
+-- Her strike dim takes the arena's glow to at most this fraction (owner 2026-11-30 "glow dims with strike: yes"; how far is
+-- proposed, 0.2 in the export; 0.4 is the room's own dim bound in ui_boss_mage_vfx).
+local MAGE_GLOW_STRIKE_MAX = 0.4
 local PEAK_WATCH = 1.5
 -- Owner 2026-11-11 (BOSS_EVENT_SPEC "Strike window"): a strike every 0.15 s, 14 in the 2 s window, 7 to 10 bolts or beams each,
 -- at spots over the centre, all lanes and the walkway (the same plan with effects off, BOSS_EVENT_SPEC "Effects setting").
@@ -175,6 +192,203 @@ function Module.Build(h)
 	end
 	local function crossing(a, b)
 		return a.x + a.w > b.x and b.x + b.w > a.x and a.y + a.h > b.y and b.y + b.h > a.y
+	end
+
+	-- Her colosseum C (owner 2026-11-30; design doc 4.37 "Her colosseum, C", 7 "Join size"; BOSS_EVENT_SPEC "Colosseum C";
+	-- docs/ARENA_MAGE_C_EXPORT.md). Contract (implementer: report a change, do not loosen): workspace.BossArenaPreview holds a
+	-- Folder or Model MageArena with every piece of her arena under it (not her model, the golem or BossEffects). Her late table
+	-- ReplicatedStorage.LateData.BossMageArena (BossMageTests c_meshes) arrives with her event (UiTestSetup's boss_ui_ fixtures
+	-- deliver it as a real event does); each row of its Meshes stands once per entry of Placed as BaseParts named its key: a
+	-- MeshPart with MeshId rbxassetid://<Asset> when Asset > 0, a stand-in Part (not a MeshPart) of the row's Size when Asset is 0
+	-- (the arena still works). The only other BaseParts under MageArena: the table's Primitives and Colliders by Name (the kerb and
+	-- the floor collider, laid by the builder) and baked pool cards (attribute Pool = true); those are counted apart, as the
+	-- budget counts flames, pools and motes apart. Pieces: the rows' BaseParts, <= 220; triangles: the rows' recorded Triangles
+	-- per placed MeshPart, <= 90,000; lights: every Light under BossArenaPreview outside BossEffects (torches, the pool spot, her
+	-- key, rim and staff), <= 12 (owner 2026-11-30, fixed).
+	--   Glow (owner 2026-11-30: "glow dims with strike: yes", "arena glow follows REDUCED EFFECTS: yes"): CollectionService tag
+	--   MageArenaGlow on every BasePart of a row with Glow = true, on every baked pool (one instance a Pools row, attribute Pool =
+	--   true: a Decal, Texture or card) and on every Light whose table row has Role "Arena". Each tagged instance carries number
+	--   attribute Glow: the fraction of its full strength it draws now (1 at rest). Her strike dim (BossVfxForce Lightning, the
+	--   window ui_boss_mage_vfx's room watch reads) takes every tagged instance's Glow to at most MAGE_GLOW_STRIKE_MAX and the
+	--   tagged Lights' Brightness to that fraction of their rest value or less (the fraction is proposed: 0.2 in the export); 1.2 s
+	--   after the window they are back. Under REDUCED EFFECTS (ReduceEffects; Roblox Reduced Motion is the player's and not driven)
+	--   the tagged pieces and pools are off: Glow 0, no tagged BasePart drawn as Neon, no tagged pool drawn.
+	local function mageWaitFor(fn, seconds)
+		local deadline = os.clock() + (seconds or BUILD_WAIT)
+		local value = fn()
+		while not value and os.clock() < deadline do
+			task.wait(0.05)
+			value = fn()
+		end
+		return value
+	end
+	local function inPreview(name)
+		local folder = workspace:FindFirstChild("BossArenaPreview")
+		return folder and folder:FindFirstChild(name, true)
+	end
+	local function mageArenaData(seconds)
+		return mageWaitFor(function()
+			local okData, data = pcall(function()
+				return require(Shared:WaitForChild("LateData")).Peek("BossMageArena")
+			end)
+			return okData and type(data) == "table" and data or nil
+		end, seconds)
+	end
+	local function assetDigits(text)
+		return type(text) == "string" and string.match(text, "(%d+)%D*$") or nil
+	end
+	local function boxOf(part)
+		local list, half = {}, part.Size / 2
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					table.insert(list, part.CFrame:PointToWorldSpace(half * Vector3.new(sx, sy, sz)))
+				end
+			end
+		end
+		return list
+	end
+	-- Names of the table's builder parts (Primitives, Colliders), counted apart.
+	local function apartNames(data)
+		local names = {}
+		for _, list in { type(data) == "table" and data.Primitives, type(data) == "table" and data.Colliders } do
+			for _, row in type(list) == "table" and list or {} do
+				if type(row) == "table" and type(row.Name) == "string" then
+					names[row.Name] = true
+				end
+			end
+		end
+		return names
+	end
+	-- Her arena by its parts: { Pieces, Meshes, Apart, Unknown, OnLanes, InHerSpace, Lights }. Judged by each part's box as the
+	-- server's c_meshes judges the table: nothing between MAGE_SLACK and MAGE_CEILING over the deck reaches into r < 126 (the lane
+	-- band, 70 to 126, and inside it her space).
+	local function scanMageArena(arena, Arena, data)
+		local rows = type(data) == "table" and type(data.Meshes) == "table" and data.Meshes or {}
+		local apart = apartNames(data)
+		local out = { Pieces = 0, Meshes = 0, Apart = 0, Unknown = {}, OnLanes = {}, InHerSpace = {}, Lights = 0 }
+		local inner, outer = Arena.InnerRadius, Arena.InnerRadius + Arena.Width
+		for _, d in arena:GetDescendants() do
+			if d:IsA("BasePart") then
+				if rows[d.Name] == nil then
+					if apart[d.Name] or d:GetAttribute("Pool") == true then
+						out.Apart += 1
+					else
+						table.insert(out.Unknown, d.Name)
+					end
+				else
+					out.Pieces += 1
+					out.Meshes += d:IsA("MeshPart") and 1 or 0
+					local rMin, rMax, top, bottom = math.huge, 0, -math.huge, math.huge
+					for _, c in boxOf(d) do
+						local r = Vector2.new(c.X - Arena.Center.X, c.Z - Arena.Center.Z).Magnitude
+						rMin, rMax = math.min(rMin, r), math.max(rMax, r)
+						top, bottom = math.max(top, c.Y), math.min(bottom, c.Y)
+					end
+					-- nearest distance from the axis to an upright box, exactly; a tilted one by its centre's reach
+					if d.CFrame.UpVector.Y > 0.9999 then
+						local o = d.CFrame:PointToObjectSpace(Vector3.new(Arena.Center.X, d.Position.Y, Arena.Center.Z))
+						local half = d.Size / 2
+						local dx, dz = math.max(0, math.abs(o.X) - half.X), math.max(0, math.abs(o.Z) - half.Z)
+						rMin = math.min(rMin, math.sqrt(dx * dx + dz * dz))
+					else
+						local centre =
+							Vector2.new(d.Position.X - Arena.Center.X, d.Position.Z - Arena.Center.Z).Magnitude
+						rMin = math.min(rMin, math.max(0, centre - Vector2.new(d.Size.X, d.Size.Z).Magnitude / 2))
+					end
+					local inHeight = top > Arena.Y + MAGE_SLACK + 1e-3 and bottom < Arena.Y + MAGE_CEILING - 1e-3
+					if inHeight and rMax > inner + 0.01 and rMin < outer - 0.01 then
+						table.insert(out.OnLanes, d.Name)
+					elseif inHeight and rMin < inner then
+						table.insert(out.InHerSpace, d.Name)
+					end
+				end
+			end
+		end
+		local folder = workspace:FindFirstChild("BossArenaPreview")
+		local effects = folder and folder:FindFirstChild("BossEffects", true)
+		for _, d in folder and folder:GetDescendants() or {} do
+			if d:IsA("Light") and not (effects and d:IsDescendantOf(effects)) then
+				out.Lights += 1
+			end
+		end
+		return out
+	end
+	-- The C mesh contract (above): { Triangles, Unknown (MeshParts not from a row), Miscounted, WrongKind, Rows, Uploaded }.
+	local function mageMeshContract(arena, data)
+		local rows = type(data) == "table" and type(data.Meshes) == "table" and data.Meshes or {}
+		local byId, seen, out =
+			{}, {}, { Triangles = 0, Unknown = {}, Miscounted = {}, WrongKind = {}, Rows = 0, Uploaded = 0 }
+		for key, row in rows do
+			out.Rows += 1
+			seen[key] = 0
+			if type(row) == "table" and type(row.Asset) == "number" and row.Asset > 0 then
+				byId[tostring(row.Asset)] = key
+				out.Uploaded += 1
+			end
+		end
+		for _, d in arena:GetDescendants() do
+			if d:IsA("MeshPart") and d.MeshId ~= "" then
+				local key = byId[assetDigits(d.MeshId) or ""]
+				if key then
+					out.Triangles += tonumber(rows[key].Triangles) or math.huge
+				else
+					table.insert(out.Unknown, d.Name .. ":" .. d.MeshId)
+				end
+			end
+			if d:IsA("BasePart") and seen[d.Name] ~= nil then
+				seen[d.Name] += 1
+				local row = rows[d.Name]
+				local uploaded = type(row.Asset) == "number" and row.Asset > 0
+				local isMesh = d:IsA("MeshPart") and assetDigits(d.MeshId) == tostring(row.Asset)
+				if uploaded ~= isMesh then
+					table.insert(out.WrongKind, d.Name .. (uploaded and ":not_its_mesh" or ":mesh_not_stand_in"))
+				elseif not uploaded and typeof(row.Size) == "Vector3" and (d.Size - row.Size).Magnitude > 0.05 then
+					table.insert(out.WrongKind, d.Name .. ":stand_in_size")
+				end
+			end
+		end
+		for key, row in rows do
+			local want = type(row) == "table" and type(row.Placed) == "table" and #row.Placed or -1
+			if seen[key] ~= want then
+				table.insert(out.Miscounted, ("%s:%d/%d"):format(key, seen[key], want))
+			end
+		end
+		return out
+	end
+	-- The budget and geometry checks shared by ui_boss_mage_arena and its stand-in run.
+	local function checkMageArena(res, tag, arena, Arena, data)
+		local scan = scanMageArena(arena, Arena, data)
+		h.check(
+			res,
+			tag .. "_pieces",
+			scan.Pieces,
+			"<= " .. MAGE_ARENA_PIECES_MAX,
+			scan.Pieces > 0 and scan.Pieces <= MAGE_ARENA_PIECES_MAX
+		)
+		h.checkList(res, tag .. "_no_parts_outside_table", scan.Unknown)
+		h.checkList(res, tag .. "_lanes_clear", scan.OnLanes)
+		h.checkList(res, tag .. "_her_space_clear", scan.InHerSpace)
+		h.check(
+			res,
+			tag .. "_lights",
+			scan.Lights,
+			"<= " .. MAGE_ARENA_LIGHTS_MAX,
+			scan.Lights <= MAGE_ARENA_LIGHTS_MAX
+		)
+		local mesh = mageMeshContract(arena, data)
+		h.check(res, tag .. "_mesh_rows", mesh.Rows, "> 0", mesh.Rows > 0)
+		h.checkList(res, tag .. "_meshes_from_late_data", mesh.Unknown)
+		h.checkList(res, tag .. "_rows_placed_once_each", mesh.Miscounted)
+		h.checkList(res, tag .. "_mesh_or_stand_in", mesh.WrongKind)
+		h.check(
+			res,
+			tag .. "_triangles",
+			mesh.Triangles,
+			"<= " .. MAGE_ARENA_TRIANGLES_MAX,
+			mesh.Triangles <= MAGE_ARENA_TRIANGLES_MAX
+		)
+		return scan, mesh
 	end
 
 	-- Per-boss texts, the versus portrait and the Crushed status.
@@ -909,21 +1123,46 @@ function Module.Build(h)
 				end, SHOW_WAIT),
 				true
 			)
-			local primitives = 0
-			local folder = workspace:FindFirstChild("BossArenaPreview")
-			local effects = inArena("BossEffects")
-			for _, d in folder and folder:GetDescendants() or {} do
-				if d:IsA("BasePart") and not d:IsA("MeshPart") and not (effects and d:IsDescendantOf(effects)) then
-					primitives += 1
-				end
+			-- Her arena's budget (owner 2026-11-30, replaces PRIMITIVE_MAX's 1,150 primitive parts): the C pieces under MageArena
+			-- (rows of her late table, meshes or stand-ins) <= 220 and > 0, triangles <= 90,000, lights <= 12; ui_boss_mage_arena
+			-- checks the rest of the contract.
+			local arenaFolder = inArena("MageArena")
+			local arenaConfig = ((optional("BossArenaConfig") or {}).For or function() end)(MAGE)
+			local arenaData = mageArenaData(SHOW_WAIT)
+			check(res, "mage_arena_built", arenaFolder ~= nil, true)
+			if arenaFolder and arenaConfig and arenaData then
+				local scan = scanMageArena(arenaFolder, arenaConfig, arenaData)
+				h.check(
+					res,
+					"arena_pieces",
+					scan.Pieces,
+					"<= " .. MAGE_ARENA_PIECES_MAX,
+					scan.Pieces > 0 and scan.Pieces <= MAGE_ARENA_PIECES_MAX
+				)
+				local tris = mageMeshContract(arenaFolder, arenaData).Triangles
+				h.check(
+					res,
+					"arena_triangles",
+					tris,
+					"<= " .. MAGE_ARENA_TRIANGLES_MAX,
+					tris <= MAGE_ARENA_TRIANGLES_MAX
+				)
+				h.check(
+					res,
+					"arena_lights",
+					scan.Lights,
+					"<= " .. MAGE_ARENA_LIGHTS_MAX,
+					scan.Lights <= MAGE_ARENA_LIGHTS_MAX
+				)
+			else
+				h.check(
+					res,
+					"arena_pieces",
+					"no MageArena or no BossMageArena table",
+					"<= " .. MAGE_ARENA_PIECES_MAX,
+					false
+				)
 			end
-			h.check(
-				res,
-				"arena_primitives",
-				primitives,
-				"<= " .. PRIMITIVE_MAX,
-				primitives > 0 and primitives <= PRIMITIVE_MAX
-			)
 			if not (mage and golem) then
 				return
 			end
@@ -1883,6 +2122,426 @@ function Module.Build(h)
 	-- segments, so rig_jointed_parts stays red then; the pose checks use only Head and Staff and still run. A sanity check that
 	-- lightning plays on the jointed rig, not exact numbers: at 1.0 s (cast raise, key 3 at 0.95 s) the staff's upper end is above
 	-- her head and the staff upright; at 2.05 s (the first strike, key 6 at 2.0 s "levelled at the arena") the staff is near level.
+	-- Her colosseum C in game (contract above the helpers: MageArena, late meshes, budget, lanes and her space clear).
+	function scenarios.ui_boss_mage_arena(res)
+		local ok, err = xpcall(function()
+			setup(res, "boss_ui_gear:2")
+			state(res, "Idle", 0)
+			boss(res, MAGE)
+			state(res, "Prep", 5, 4000, 4000, true, 100)
+			local Arena = ((optional("BossArenaConfig") or {}).For or function() end)(MAGE)
+			check(res, "mage_arena_config_loads", Arena ~= nil, true)
+			check(res, "mage_model_present", mageWaitFor(function()
+				return inPreview("ElfMage")
+			end) ~= nil, true)
+			local data = mageArenaData()
+			check(res, "mage_arena_late_data_arrived", data ~= nil, true)
+			local arena = mageWaitFor(function()
+				return inPreview("MageArena")
+			end)
+			check(res, "mage_arena_built", arena ~= nil and (arena:IsA("Folder") or arena:IsA("Model")), true)
+			if not (arena and Arena and data) then
+				return
+			end
+			-- Scan once the view says it is built (every piece placed, the mesh loads finished or timed out), not after a fixed wait.
+			local built = mageWaitFor(function()
+				return arena:GetAttribute("Built") == true
+			end, MAGE_BUILT_WAIT)
+			check(res, "mage_arena_built_in_time", built == true, true)
+			local scan, mesh = checkMageArena(res, "mage_arena", arena, Arena, data)
+			-- Every uploaded row stands as a mesh: with any upload, MeshParts are in the arena.
+			h.check(
+				res,
+				"mage_arena_has_meshes_when_uploaded",
+				scan.Meshes,
+				mesh.Uploaded > 0 and "> 0" or "any",
+				mesh.Uploaded == 0 or scan.Meshes > 0
+			)
+			-- Her parts and the golem's are not the arena's (they keep their own budgets).
+			local mage = inPreview("ElfMage")
+			check(res, "mage_model_not_in_arena", mage ~= nil and not mage:IsDescendantOf(arena), true)
+		end, debug.traceback)
+		h.check(res, "mage_arena_checks_completed", ok and "yes" or tostring(err), "yes", ok)
+		state(res, "Idle", 0)
+		setup(res, "restore:boss_ui")
+	end
+
+	-- Her arena with no upload (owner's standing rule, Shared/PlazaPieces stand-ins: a row with Asset 0 is not uploaded yet and the
+	-- game keeps a stand-in there). Test side: every row of this client's BossMageArena table is set to Asset 0 (put back after)
+	-- and the arena is built again (boss switch). Each row stands once per Placed as a stand-in Part named its key, of its Size, no
+	-- MeshPart under MageArena; the arena still works: <= 220 pieces, lanes and her space clear. Then the ids go back.
+	function scenarios.ui_boss_mage_arena_standins(res)
+		local saved, data = {}, nil
+		local function rebuilt(before)
+			boss(res, "boss_king")
+			mageWaitFor(function()
+				return inPreview("MageArena") == nil
+			end)
+			boss(res, MAGE)
+			local arena = mageWaitFor(function()
+				local found = inPreview("MageArena")
+				return found ~= before and found or nil
+			end)
+			-- a fresh Built: the new folder starts false (found ~= before), and only its own build sets it true
+			local built = arena
+				and mageWaitFor(function()
+					return arena.Parent ~= nil and arena:GetAttribute("Built") == true
+				end, MAGE_BUILT_WAIT)
+			check(res, "mage_rebuild_built_in_time", built == true, true)
+			return arena
+		end
+		local ok, err = xpcall(function()
+			setup(res, "boss_ui_gear:2")
+			state(res, "Idle", 0)
+			boss(res, MAGE)
+			state(res, "Prep", 5, 4000, 4000, true, 100)
+			local Arena = ((optional("BossArenaConfig") or {}).For or function() end)(MAGE)
+			check(res, "mage_arena_config_loads", Arena ~= nil, true)
+			data = mageArenaData()
+			check(res, "mage_arena_late_data_arrived", data ~= nil, true)
+			local rows = data and type(data.Meshes) == "table" and data.Meshes or {}
+			local count = 0
+			for key, row in rows do
+				count += 1
+				if type(row) == "table" then
+					saved[key] = row.Asset
+					row.Asset = 0
+				end
+			end
+			h.check(res, "mage_arena_mesh_rows", count, "> 0", count > 0)
+			local first = mageWaitFor(function()
+				return inPreview("MageArena")
+			end)
+			check(res, "mage_arena_built", first ~= nil, true)
+			local arena = first and rebuilt(first)
+			check(res, "standin_arena_built", arena ~= nil, true)
+			if not (arena and Arena and count > 0) then
+				return
+			end
+			local okPeek, now = pcall(function()
+				return require(Shared:WaitForChild("LateData")).Peek("BossMageArena")
+			end)
+			check(res, "standin_table_kept", okPeek and rawequal(now, data), true) -- the build read the table set to Asset 0
+			local scan = checkMageArena(res, "standin", arena, Arena, data)
+			check(res, "standin_no_mesh_parts", scan.Meshes, 0)
+			local uploaded = 0
+			for key, asset in saved do
+				rows[key].Asset = asset
+				uploaded += (type(asset) == "number" and asset > 0) and 1 or 0
+			end
+			saved = {}
+			local back = rebuilt(arena)
+			check(res, "meshes_arena_rebuilt", back ~= nil, true)
+			if back and uploaded > 0 then
+				local meshes = scanMageArena(back, Arena, data).Meshes
+				h.check(res, "meshes_back_after_ids", meshes, "> 0", meshes > 0)
+				h.checkList(res, "meshes_back_mesh_or_stand_in", mageMeshContract(back, data).WrongKind)
+			end
+		end, debug.traceback)
+		h.check(res, "mage_standin_checks_completed", ok and "yes" or tostring(err), "yes", ok)
+		for key, asset in saved do
+			local row = data and data.Meshes and data.Meshes[key]
+			if row then
+				row.Asset = asset
+			end
+		end
+		state(res, "Idle", 0)
+		setup(res, "restore:boss_ui")
+	end
+
+	-- Her arena's glow (contract above the helpers: tag MageArenaGlow, attribute Glow; strike dim and REDUCED EFFECTS).
+	function scenarios.ui_boss_mage_arena_glow(res)
+		local CollectionService = game:GetService("CollectionService")
+		local savedReduce = h.player:GetAttribute("ReduceEffects")
+		local function tagged()
+			local folder = workspace:FindFirstChild("BossArenaPreview")
+			local list = {}
+			for _, d in CollectionService:GetTagged(MAGE_GLOW_TAG) do
+				if folder and d:IsDescendantOf(folder) then
+					table.insert(list, d)
+				end
+			end
+			return list
+		end
+		local function poolDrawn(d)
+			if d:IsA("BasePart") then
+				return d.Transparency < 1
+			elseif d:IsA("Decal") then -- Texture is a Decal
+				return d.Transparency < 1
+			elseif d:IsA("GuiObject") then
+				local gui = d:FindFirstAncestorWhichIsA("LayerCollector")
+				return gui ~= nil and gui.Enabled and d.Visible
+			end
+			return false
+		end
+		-- { Most = highest Glow seen, Least, Neon = tagged BaseParts drawn Neon, Pools = pools drawn, Lights = { [light] = Brightness } }
+		local function glowNow()
+			local out = { Most = -math.huge, Least = math.huge, Neon = 0, Pools = 0, Lights = {}, Missing = 0 }
+			for _, d in tagged() do
+				local level = d:GetAttribute("Glow")
+				if type(level) ~= "number" then
+					out.Missing += 1
+				else
+					out.Most, out.Least = math.max(out.Most, level), math.min(out.Least, level)
+				end
+				if d:GetAttribute("Pool") == true then
+					out.Pools += poolDrawn(d) and 1 or 0
+				elseif d:IsA("BasePart") and d.Material == Enum.Material.Neon and d.Transparency < 1 then
+					out.Neon += 1
+				end
+				if d:IsA("Light") then
+					out.Lights[d] = d.Enabled and d.Brightness or 0
+				end
+			end
+			return out
+		end
+		local ok, err = xpcall(function()
+			setup(res, "boss_ui_gear:2")
+			h.player:SetAttribute("ReduceEffects", nil)
+			state(res, "Idle", 0)
+			boss(res, MAGE)
+			state(res, "Prep", 5, 4000, 4000, true, 100)
+			local data = mageArenaData()
+			check(res, "mage_arena_late_data_arrived", data ~= nil, true)
+			local arena = mageWaitFor(function()
+				return inPreview("MageArena")
+			end)
+			check(res, "mage_arena_built", arena ~= nil, true)
+			if not (arena and data) then
+				return
+			end
+			local built = mageWaitFor(function()
+				return arena:GetAttribute("Built") == true
+			end, MAGE_BUILT_WAIT)
+			check(res, "mage_glow_built_in_time", built == true, true)
+			-- What should carry the tag, from the table.
+			local rows = type(data.Meshes) == "table" and data.Meshes or {}
+			local wantPieces, wantPools, wantLights = 0, 0, 0
+			for _, row in rows do
+				if type(row) == "table" and row.Glow == true and type(row.Placed) == "table" then
+					wantPieces += #row.Placed
+				end
+			end
+			for _ in type(data.Pools) == "table" and data.Pools or {} do
+				wantPools += 1
+			end
+			for _, light in type(data.Lights) == "table" and data.Lights or {} do
+				wantLights += type(light) == "table" and light.Role == "Arena" and 1 or 0
+			end
+			local pieces, pools, lights = 0, 0, 0
+			for _, d in tagged() do
+				if d:GetAttribute("Pool") == true then
+					pools += 1
+				elseif d:IsA("Light") then
+					lights += 1
+				elseif d:IsA("BasePart") and type(rows[d.Name]) == "table" and rows[d.Name].Glow == true then
+					pieces += 1
+				end
+			end
+			h.check(res, "glow_pieces_tagged", pieces, wantPieces, wantPieces > 0 and pieces == wantPieces)
+			h.check(res, "glow_pools_tagged", pools, wantPools, wantPools > 0 and pools == wantPools)
+			h.check(res, "glow_arena_lights_tagged", lights, wantLights, wantLights > 0 and lights == wantLights)
+			local rest = glowNow()
+			check(res, "glow_attribute_on_every_tagged", rest.Missing, 0)
+			h.check(res, "glow_full_at_rest", rest.Least, ">= 0.99", rest.Least >= 0.99 and rest.Least < math.huge)
+			h.check(res, "glow_neon_drawn_at_rest", rest.Neon, "> 0", rest.Neon > 0)
+			h.check(res, "glow_pools_drawn_at_rest", rest.Pools, "> 0", rest.Pools > 0)
+
+			-- Her strike dim: Lightning forced, in the fight (as ui_boss_mage_vfx's room watch).
+			state(res, "Fight", Cfg.PrepSeconds + Cfg.IntroSeconds + 1, 4000, 4000, true, 100)
+			task.wait(1)
+			local before = glowNow()
+			ReplicatedStorage:SetAttribute("BossVfxForce", "")
+			task.wait()
+			ReplicatedStorage:SetAttribute("BossVfxForce", "Lightning")
+			local born, most, lightLow = os.clock(), -math.huge, {}
+			while os.clock() - born < 2.0 do
+				if os.clock() - born >= 0.5 and os.clock() - born <= 1.8 then
+					local now = glowNow()
+					most = math.max(most, now.Most)
+					for light, b in now.Lights do
+						lightLow[light] = math.min(lightLow[light] or math.huge, b)
+					end
+				end
+				task.wait(0.05)
+			end
+			h.check(res, "glow_dims_with_strike", most, "<= " .. MAGE_GLOW_STRIKE_MAX, most <= MAGE_GLOW_STRIKE_MAX)
+			local undimmed = {}
+			for light, b in before.Lights do
+				if b > 0 and (lightLow[light] or b) > MAGE_GLOW_STRIKE_MAX * b + 1e-3 then
+					table.insert(undimmed, light.Name)
+				end
+			end
+			h.checkList(res, "glow_arena_lights_dim_with_strike", undimmed)
+			task.wait(math.max(0, 2.0 + 0.5 + 1.2 - (os.clock() - born)))
+			local settled = glowNow()
+			h.check(
+				res,
+				"glow_back_after_strike",
+				settled.Least,
+				">= 0.99",
+				settled.Least >= 0.99 and settled.Least < math.huge
+			)
+			ReplicatedStorage:SetAttribute("BossVfxForce", "")
+
+			-- REDUCED EFFECTS: the arena's glow off, and stays off; back with effects on.
+			h.player:SetAttribute("ReduceEffects", true)
+			task.wait(1)
+			local seenOn, stop = false, os.clock() + 2
+			local off = glowNow()
+			while os.clock() < stop do
+				local now = glowNow()
+				seenOn = seenOn or now.Most > 0 or now.Neon > 0 or now.Pools > 0
+				task.wait(0.05)
+			end
+			h.check(res, "glow_off_reduced", off.Most, "0", off.Most == 0 or off.Most == -math.huge)
+			check(res, "glow_neon_off_reduced", off.Neon, 0)
+			check(res, "glow_pools_off_reduced", off.Pools, 0)
+			check(res, "glow_stays_off_reduced", seenOn, false)
+			h.player:SetAttribute("ReduceEffects", nil)
+			task.wait(1)
+			local back = glowNow()
+			h.check(res, "glow_back_with_effects", back.Least, ">= 0.99", back.Least >= 0.99 and back.Least < math.huge)
+		end, debug.traceback)
+		h.check(res, "mage_glow_checks_completed", ok and "yes" or tostring(err), "yes", ok)
+		ReplicatedStorage:SetAttribute("BossVfxForce", "")
+		h.player:SetAttribute("ReduceEffects", savedReduce)
+		state(res, "Idle", 0)
+		setup(res, "restore:boss_ui")
+	end
+
+	-- Her arena's real lights under REDUCED EFFECTS (owner 2026-11-30, design doc 4.37 "Her colosseum, C"): the 8 torches and the
+	-- pool spot (table rows with Role "Arena") go off at once when ReduceEffects goes on, are not destroyed, and are on again at
+	-- once when it goes off: at rest at their table brightness, mid-strike at the strike dim's level (their Glow reads it).
+	function scenarios.ui_boss_mage_arena_lights_reduced(res)
+		local savedReduce = h.player:GetAttribute("ReduceEffects")
+		local AT_ONCE = 0.25 -- s: a few frames
+		local ok, err = xpcall(function()
+			setup(res, "boss_ui_gear:2")
+			h.player:SetAttribute("ReduceEffects", nil)
+			state(res, "Idle", 0)
+			boss(res, MAGE)
+			state(res, "Prep", 5, 4000, 4000, true, 100)
+			local data = mageArenaData()
+			check(res, "lights_late_data_arrived", data ~= nil, true)
+			local arena = mageWaitFor(function()
+				return inPreview("MageArena")
+			end)
+			check(res, "lights_arena_built", arena ~= nil, true)
+			if not (arena and data) then
+				return
+			end
+			local built = mageWaitFor(function()
+				return arena:GetAttribute("Built") == true
+			end, MAGE_BUILT_WAIT)
+			check(res, "lights_built_in_time", built == true, true)
+			-- The Arena rows by name, and their Light instances under BossArenaPreview (outside BossEffects).
+			local restOf, want = {}, 0
+			for _, row in type(data.Lights) == "table" and data.Lights or {} do
+				if type(row) == "table" and row.Role == "Arena" and type(row.Name) == "string" then
+					restOf[row.Name] = row.Brightness
+					want += 1
+				end
+			end
+			local folder = workspace:FindFirstChild("BossArenaPreview")
+			local lights = {}
+			for _, d in folder and folder:GetDescendants() or {} do
+				if d:IsA("Light") and restOf[d.Name] ~= nil and not d:FindFirstAncestor("BossEffects") then
+					table.insert(lights, d)
+				end
+			end
+			h.check(res, "lights_arena_found", #lights, want, want > 0 and #lights == want)
+			local function list(pred)
+				local bad = {}
+				for _, light in lights do
+					if pred(light) then
+						table.insert(bad, light.Name)
+					end
+				end
+				return bad
+			end
+			local function within(seconds, pred)
+				local deadline = os.clock() + seconds
+				local bad = list(pred)
+				while #bad > 0 and os.clock() < deadline do
+					task.wait()
+					bad = list(pred)
+				end
+				return bad
+			end
+			local function isLit(light)
+				return light.Enabled
+			end
+			local function isDark(light)
+				return not light.Enabled
+			end
+			local function notAtRest(light)
+				local rest = restOf[light.Name]
+				return not (light.Enabled and math.abs(light.Brightness - rest) <= 0.01 * math.max(rest, 1e-3))
+			end
+			h.checkList(res, "lights_on_at_rest", list(notAtRest))
+
+			-- Toggle on, out of a strike: off at once, kept (not destroyed), and stays off.
+			h.player:SetAttribute("ReduceEffects", true)
+			h.checkList(res, "lights_off_at_once_reduced", within(AT_ONCE, isLit))
+			h.checkList(
+				res,
+				"lights_kept_reduced",
+				list(function(light)
+					return not light:IsDescendantOf(workspace)
+				end)
+			)
+			local stop, relit = os.clock() + 1.5, {}
+			while os.clock() < stop do
+				for _, name in list(isLit) do
+					relit[name] = true
+				end
+				task.wait(0.05)
+			end
+			local relitList = {}
+			for name in relit do
+				table.insert(relitList, name)
+			end
+			h.checkList(res, "lights_stay_off_reduced", relitList)
+
+			-- Toggle off: on again at once, at their table brightness.
+			h.player:SetAttribute("ReduceEffects", nil)
+			h.checkList(res, "lights_back_on_at_once", within(AT_ONCE, isDark))
+			h.checkList(res, "lights_back_at_rest_brightness", within(1, notAtRest))
+
+			-- Mid-strike: off at once, then on again at once at the strike dim's level (Glow is Brightness over rest).
+			state(res, "Fight", Cfg.PrepSeconds + Cfg.IntroSeconds + 1, 4000, 4000, true, 100)
+			task.wait(1)
+			ReplicatedStorage:SetAttribute("BossVfxForce", "")
+			task.wait()
+			ReplicatedStorage:SetAttribute("BossVfxForce", "Lightning")
+			task.wait(0.8)
+			h.player:SetAttribute("ReduceEffects", true)
+			h.checkList(res, "lights_off_at_once_mid_strike", within(AT_ONCE, isLit))
+			task.wait(0.3)
+			h.player:SetAttribute("ReduceEffects", nil)
+			h.checkList(res, "lights_back_on_at_once_mid_strike", within(AT_ONCE, isDark))
+			h.checkList(
+				res,
+				"lights_back_at_dim_level_mid_strike",
+				within(AT_ONCE, function(light)
+					local rest = restOf[light.Name]
+					local glow = light:GetAttribute("Glow")
+					local level = rest > 0 and math.clamp(light.Brightness / rest, 0, 1) or 1
+					return type(glow) ~= "number" or math.abs(glow - level) > 0.05
+				end)
+			)
+			ReplicatedStorage:SetAttribute("BossVfxForce", "")
+			task.wait(2.0 + 0.5 + 1.2)
+			h.checkList(res, "lights_at_rest_after_strike", within(1, notAtRest))
+		end, debug.traceback)
+		h.check(res, "mage_lights_checks_completed", ok and "yes" or tostring(err), "yes", ok)
+		ReplicatedStorage:SetAttribute("BossVfxForce", "")
+		h.player:SetAttribute("ReduceEffects", savedReduce)
+		state(res, "Idle", 0)
+		setup(res, "restore:boss_ui")
+	end
+
 	function scenarios.ui_boss_mage_rig(res)
 		local JOINTED = {
 			"Torso",

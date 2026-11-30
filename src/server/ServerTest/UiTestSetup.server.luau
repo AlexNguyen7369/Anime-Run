@@ -2026,7 +2026,18 @@ setupRequest.OnServerInvoke = function(player, request)
 		-- A faked boss state stands in for a real event, so it gets the late data a real one publishes (design doc 7 "Join size").
 		local lateData = Shared:FindFirstChild("LateData")
 		if lateData and (string.match(request, "^boss_ui_") or string.match(request, "^sidekick_follow_")) then
-			require(lateData).Deliver("BossRagaPoses", "BossMagePoses", "BossKingPoses", "SidekickAttacks")
+			require(lateData).Deliver(
+				"BossRagaPoses",
+				"BossMagePoses",
+				"BossKingPoses",
+				"BossKingArena",
+				"SidekickAttacks"
+			)
+			-- Her colosseum C's table (owner 2026-11-30, UiBossMage ui_boss_mage_arena): apart, so a missing table (before the
+			-- mesh build) fails only her arena checks, not every boss_ui_ fixture (Deliver errors on a missing name).
+			pcall(require(lateData).Deliver, "BossMageArena")
+			-- Big Raga's arena B (owner 2026-11-30): apart, since Deliver errors on a name ServerStorage.LateData does not hold yet.
+			pcall(require(lateData).Deliver, "BossRagaArena")
 		end
 		local tutorialStep, tutorialArg = string.match(request, "^sidekick_tutorial:(%a+):(%w+)$")
 		if tutorialStep then

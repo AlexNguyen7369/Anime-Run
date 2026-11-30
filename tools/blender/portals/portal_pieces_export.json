@@ -1,0 +1,1212 @@
+{
+ "Source": "tools/blender/portals/export_portals.py (generated; docs/PORTAL_MOTION_SPEC.md, owner 2026-11-29). Do not edit by hand.",
+ "Frames": {
+  "Mesh": "a moving piece's mesh is in the sheet's piece frame (x right, y back, z up, long axis +z), origin where motion.pose() puts it; the GLB is y-up: Roblox (x, z, -y)",
+  "ImportTurn": "Roblox's Open Cloud GLB import turns the geometry 180 degrees about Y (WORLD2_SPEC 'Import turn'): turn each MeshPart back about its own origin, as Server/PlazaDressing's IMPORT_TURN does",
+  "Center": "a part's box centre in the piece frame, Roblox axes, before the import turn: the MeshPart's own origin is its box centre",
+  "Glow": "the Glow part of a moving piece has no material: Neon in game; its shades are vertex colours (linear, glTF COLOR_0), Glow the shade with most area"
+ },
+ "Sheets": {
+  "world_portal_tidal3": {
+   "Leaf01": "WorldPortalLeaf",
+   "Leaf02": "WorldPortalLeaf",
+   "Leaf03": "WorldPortalLeaf",
+   "Leaf04": "WorldPortalLeaf",
+   "Leaf05": "WorldPortalLeaf",
+   "Leaf06": "WorldPortalLeaf",
+   "Leaf07": "WorldPortalLeaf",
+   "Slab01": "WorldPortalSlab",
+   "Slab02": "WorldPortalSlab",
+   "Slab03": "WorldPortalSlab",
+   "Slab04": "WorldPortalSlab",
+   "Slab05": "WorldPortalSlab",
+   "Slab06": "WorldPortalSlab",
+   "Crystal01": "WorldPortalCrystal",
+   "Crystal02": "WorldPortalCrystal",
+   "Crystal03": "WorldPortalCrystal",
+   "Crystal04": "WorldPortalCrystal",
+   "Crystal05": "WorldPortalCrystal",
+   "Crystal06": "WorldPortalCrystal",
+   "Crystal07": "WorldPortalCrystal",
+   "Crystal08": "WorldPortalCrystal",
+   "RippleIn1": "WorldPortalRippleIn",
+   "RippleIn2": "WorldPortalRippleIn",
+   "RippleOut": "WorldPortalRippleOut"
+  },
+  "race_start_gyro": {
+   "Outer01": "RaceStartOuter",
+   "Outer02": "RaceStartOuter",
+   "Outer03": "RaceStartOuter",
+   "Outer04": "RaceStartOuter",
+   "Outer05": "RaceStartOuter",
+   "Outer06": "RaceStartOuter",
+   "Outer07": "RaceStartOuter",
+   "Outer08": "RaceStartOuter",
+   "Middle01": "RaceStartMiddle",
+   "Middle02": "RaceStartMiddle",
+   "Middle03": "RaceStartMiddle",
+   "Middle04": "RaceStartMiddle",
+   "Middle05": "RaceStartMiddle",
+   "Middle06": "RaceStartMiddle",
+   "Inner01": "RaceStartInner",
+   "Inner02": "RaceStartInner",
+   "Inner03": "RaceStartInner",
+   "Inner04": "RaceStartInner",
+   "Inner05": "RaceStartInner",
+   "Dart01": "RaceStartDart",
+   "Dart02": "RaceStartDart",
+   "Dart03": "RaceStartDart",
+   "Dart04": "RaceStartDart",
+   "Dart05": "RaceStartDart",
+   "Dart06": "RaceStartDart",
+   "GoRing": "RaceStartGoRing"
+  },
+  "boss_gate_gyre3": {
+   "Thorn01": "BossGateThorn",
+   "Thorn02": "BossGateThorn",
+   "Thorn03": "BossGateThorn",
+   "Thorn04": "BossGateThorn",
+   "Thorn05": "BossGateThorn",
+   "Thorn06": "BossGateThorn",
+   "Thorn07": "BossGateThorn",
+   "Thorn08": "BossGateThorn",
+   "Thorn09": "BossGateThorn",
+   "Thorn10": "BossGateThorn",
+   "Thorn11": "BossGateThorn",
+   "Thorn12": "BossGateThorn",
+   "Shrapnel01": "BossGateShrapnel",
+   "Shrapnel02": "BossGateShrapnel",
+   "Shrapnel03": "BossGateShrapnel",
+   "Shrapnel04": "BossGateShrapnel",
+   "Shrapnel05": "BossGateShrapnel",
+   "Shrapnel06": "BossGateShrapnel",
+   "Shrapnel07": "BossGateShrapnel",
+   "Shrapnel08": "BossGateShrapnel",
+   "SealChains": null,
+   "LeafL": "BossGateLeafL",
+   "LeafR": "BossGateLeafR",
+   "FireSheet": "BossGateFireSheet",
+   "Flame01": "BossGateFlame01",
+   "Flame02": "BossGateFlame02",
+   "Flame03": "BossGateFlame03",
+   "Flame04": "BossGateFlame04",
+   "Flame05": "BossGateFlame05",
+   "Flame06": "BossGateFlame06",
+   "Flame07": "BossGateFlame07",
+   "Flame08": "BossGateFlame08",
+   "Flame09": "BossGateFlame09",
+   "SeamGlow": "BossGateSeamGlow",
+   "ShockRing": "BossGateShockRing"
+  },
+  "boss_gate_gyre2": {
+   "Thorn01": "BossGateThorn",
+   "Thorn02": "BossGateThorn",
+   "Thorn03": "BossGateThorn",
+   "Thorn04": "BossGateThorn",
+   "Thorn05": "BossGateThorn",
+   "Thorn06": "BossGateThorn",
+   "Thorn07": "BossGateThorn",
+   "Thorn08": "BossGateThorn",
+   "Thorn09": "BossGateThorn",
+   "Thorn10": "BossGateThorn",
+   "Thorn11": "BossGateThorn",
+   "Thorn12": "BossGateThorn",
+   "Shrapnel01": "BossGateShrapnel",
+   "Shrapnel02": "BossGateShrapnel",
+   "Shrapnel03": "BossGateShrapnel",
+   "Shrapnel04": "BossGateShrapnel",
+   "Shrapnel05": "BossGateShrapnel",
+   "Shrapnel06": "BossGateShrapnel",
+   "Shrapnel07": "BossGateShrapnel",
+   "Shrapnel08": "BossGateShrapnel",
+   "LeafL": "BossGateLeafL",
+   "LeafR": "BossGateLeafR",
+   "FireSheet": "BossGateFireSheet",
+   "Flame01": "BossGateFlame01",
+   "Flame02": "BossGateFlame02",
+   "Flame03": "BossGateFlame03",
+   "Flame04": "BossGateFlame04",
+   "Flame05": "BossGateFlame05",
+   "Flame06": "BossGateFlame06",
+   "Flame07": "BossGateFlame07",
+   "Flame08": "BossGateFlame08",
+   "Flame09": "BossGateFlame09",
+   "SeamGlow": "BossGateSeamGlow",
+   "ShockRing": "BossGateShockRing"
+  }
+ },
+ "Pieces": {
+  "WorldPortalLeaf": {
+   "Set": "world_portal",
+   "Hash": "6b2080d06ea51663",
+   "Tris": 40,
+   "Parts": {
+    "Body": {
+     "Size": [
+      5.8,
+      8.0,
+      1.6
+     ],
+     "Center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "Tris": 20,
+     "Colours": {
+      "cv1": "#9B6BF2",
+      "cv2": "#7444D8"
+     }
+    },
+    "Glow": {
+     "Size": [
+      4.4,
+      6.1,
+      2.2
+     ],
+     "Center": [
+      0.0,
+      0.1,
+      -0.0
+     ],
+     "Tris": 20,
+     "Glow": "#C98BFF",
+     "Colours": {
+      "fxv1": "#C98BFF"
+     }
+    }
+   }
+  },
+  "WorldPortalSlab": {
+   "Set": "world_portal",
+   "Hash": "61f098b196bc6102",
+   "Tris": 44,
+   "Parts": {
+    "Body": {
+     "Size": [
+      3.075,
+      7.6,
+      2.745
+     ],
+     "Center": [
+      0.029,
+      0.0,
+      -0.031
+     ],
+     "Tris": 24,
+     "Colours": {
+      "cv1": "#9B6BF2",
+      "cv2": "#7444D8",
+      "cv3": "#C4A2FF"
+     }
+    },
+    "Glow": {
+     "Size": [
+      1.273,
+      9.4,
+      1.194
+     ],
+     "Center": [
+      -0.03,
+      0.0,
+      -0.061
+     ],
+     "Tris": 20,
+     "Glow": "#9646FF",
+     "Colours": {
+      "fxv1": "#C98BFF",
+      "fxv2": "#9646FF",
+      "fxw": "#F0DCFF"
+     }
+    }
+   }
+  },
+  "WorldPortalCrystal": {
+   "Set": "world_portal",
+   "Hash": "2b0c01a63845d51b",
+   "Tris": 20,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.023,
+      7.6,
+      2.068
+     ],
+     "Center": [
+      0.103,
+      0.0,
+      -0.084
+     ],
+     "Tris": 20,
+     "Glow": "#9646FF",
+     "Colours": {
+      "fxv1": "#C98BFF",
+      "fxv2": "#9646FF",
+      "fxw": "#F0DCFF"
+     }
+    }
+   }
+  },
+  "WorldPortalRippleIn": {
+   "Set": "world_portal",
+   "Hash": "b7755bf81c4bf440",
+   "Tris": 88,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      17.0,
+      22.042,
+      0.05
+     ],
+     "Center": [
+      0.0,
+      0.321,
+      -0.0
+     ],
+     "Tris": 88,
+     "Glow": "#C98BFF",
+     "Colours": {
+      "fxv1": "#C98BFF"
+     }
+    }
+   }
+  },
+  "WorldPortalRippleOut": {
+   "Set": "world_portal",
+   "Hash": "b3bb75bffcd811ff",
+   "Tris": 88,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      17.0,
+      22.042,
+      0.05
+     ],
+     "Center": [
+      0.0,
+      0.321,
+      -0.0
+     ],
+     "Tris": 88,
+     "Glow": "#F0DCFF",
+     "Colours": {
+      "fxw": "#F0DCFF"
+     }
+    }
+   }
+  },
+  "RaceStartOuter": {
+   "Set": "race_start",
+   "Hash": "4d0cbead19ca6e91",
+   "Tris": 56,
+   "Parts": {
+    "Body": {
+     "Size": [
+      5.292,
+      1.212,
+      0.75
+     ],
+     "Center": [
+      0.0,
+      0.2,
+      -0.0
+     ],
+     "Tris": 28,
+     "Colours": {
+      "black": "#231F20",
+      "verm": "#D2341F"
+     }
+    },
+    "Glow": {
+     "Size": [
+      4.263,
+      0.64,
+      1.05
+     ],
+     "Center": [
+      0.0,
+      0.139,
+      -0.0
+     ],
+     "Tris": 28,
+     "Glow": "#FFC446",
+     "Colours": {
+      "fxg1": "#FFC446",
+      "fxgw": "#FFF0B8"
+     }
+    }
+   }
+  },
+  "RaceStartMiddle": {
+   "Set": "race_start",
+   "Hash": "7e75fde34c0c7fd9",
+   "Tris": 56,
+   "Parts": {
+    "Body": {
+     "Size": [
+      5.806,
+      1.287,
+      0.65
+     ],
+     "Center": [
+      0.0,
+      0.315,
+      -0.0
+     ],
+     "Tris": 28,
+     "Colours": {
+      "verm": "#D2341F",
+      "verm2": "#A92617"
+     }
+    },
+    "Glow": {
+     "Size": [
+      4.97,
+      0.754,
+      0.95
+     ],
+     "Center": [
+      0.0,
+      0.25,
+      -0.0
+     ],
+     "Tris": 28,
+     "Glow": "#FFC446",
+     "Colours": {
+      "fxg1": "#FFC446",
+      "fxgw": "#FFF0B8"
+     }
+    }
+   }
+  },
+  "RaceStartInner": {
+   "Set": "race_start",
+   "Hash": "1b42ba4b501fcbfb",
+   "Tris": 28,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      5.075,
+      1.13,
+      0.6
+     ],
+     "Center": [
+      0.0,
+      0.344,
+      -0.0
+     ],
+     "Tris": 28,
+     "Glow": "#FF9638",
+     "Colours": {
+      "fxg1": "#FFC446",
+      "fxg2": "#FF9638",
+      "fxgw": "#FFF0B8"
+     }
+    }
+   }
+  },
+  "RaceStartDart": {
+   "Set": "race_start",
+   "Hash": "bc1ce48a7731f2de",
+   "Tris": 16,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      1.163,
+      7.0,
+      1.148
+     ],
+     "Center": [
+      -0.055,
+      0.0,
+      0.002
+     ],
+     "Tris": 16,
+     "Glow": "#FFC446",
+     "Colours": {
+      "fxg1": "#FFC446",
+      "fxg2": "#FF9638",
+      "fxgw": "#FFF0B8"
+     }
+    }
+   }
+  },
+  "RaceStartGoRing": {
+   "Set": "race_start",
+   "Hash": "c080a0a17ec6ce2d",
+   "Tris": 112,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      17.2,
+      17.2,
+      0.05
+     ],
+     "Center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "Tris": 112,
+     "Glow": "#FFF0B8",
+     "Colours": {
+      "fxgw": "#FFF0B8"
+     }
+    }
+   }
+  },
+  "BossGateThorn": {
+   "Set": "boss_gate",
+   "Hash": "53a8bc020f5cb18a",
+   "Tris": 28,
+   "Parts": {
+    "Body": {
+     "Size": [
+      1.469,
+      8.6,
+      1.67
+     ],
+     "Center": [
+      0.032,
+      0.0,
+      -0.006
+     ],
+     "Tris": 20,
+     "Colours": {
+      "c1": "#605052",
+      "c2": "#524346",
+      "c3": "#A8918A"
+     }
+    },
+    "Glow": {
+     "Size": [
+      0.7,
+      5.6,
+      2.3
+     ],
+     "Center": [
+      0.0,
+      0.6,
+      -0.0
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe2": "#FF7A1E",
+      "fxe3": "#DE2A16"
+     }
+    }
+   }
+  },
+  "BossGateShrapnel": {
+   "Set": "boss_gate",
+   "Hash": "aaadaef2ec19f85e",
+   "Tris": 20,
+   "Parts": {
+    "Body": {
+     "Size": [
+      1.134,
+      3.0,
+      0.963
+     ],
+     "Center": [
+      -0.014,
+      0.0,
+      -0.079
+     ],
+     "Tris": 15,
+     "Colours": {
+      "r1": "#8A3A32",
+      "r3": "#BE6E5C"
+     }
+    },
+    "Glow": {
+     "Size": [
+      1.134,
+      3.0,
+      0.963
+     ],
+     "Center": [
+      -0.014,
+      0.0,
+      -0.079
+     ],
+     "Tris": 5,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame01": {
+   "Set": "boss_gate",
+   "Hash": "ef33831cb32f46b6",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      8.298,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      4.149,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame02": {
+   "Set": "boss_gate",
+   "Hash": "1598f7e69dad768c",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      11.395,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      5.698,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame03": {
+   "Set": "boss_gate",
+   "Hash": "06e965d35743e72d",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      9.925,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      4.963,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame04": {
+   "Set": "boss_gate",
+   "Hash": "6beac80e4fb44bea",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      8.808,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      4.404,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame05": {
+   "Set": "boss_gate",
+   "Hash": "72d4ce22beb1af52",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      7.502,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      3.751,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame06": {
+   "Set": "boss_gate",
+   "Hash": "83daf0c088d10ab9",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      10.814,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      5.407,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame07": {
+   "Set": "boss_gate",
+   "Hash": "1b52a1fe64dce51f",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      9.851,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      4.926,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame08": {
+   "Set": "boss_gate",
+   "Hash": "cd1a8e1af96baf58",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      11.299,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      5.649,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateFlame09": {
+   "Set": "boss_gate",
+   "Hash": "6ef23c4faed39196",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      2.6,
+      8.298,
+      0.48
+     ],
+     "Center": [
+      0.0,
+      4.149,
+      -0.12
+     ],
+     "Tris": 8,
+     "Glow": "#FF7A1E",
+     "Colours": {
+      "fxe1": "#FFD35A",
+      "fxe2": "#FF7A1E"
+     }
+    }
+   }
+  },
+  "BossGateSeamGlow": {
+   "Set": "boss_gate",
+   "Hash": "679e63fdff90b8f6",
+   "Tris": 8,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      0.5,
+      16.4,
+      0.3
+     ],
+     "Center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "Tris": 8,
+     "Glow": "#DE2A16",
+     "Colours": {
+      "fxe3": "#DE2A16"
+     }
+    }
+   }
+  },
+  "BossGateShockRing": {
+   "Set": "boss_gate",
+   "Hash": "9346ec4725fd3fd5",
+   "Tris": 112,
+   "Parts": {
+    "Glow": {
+     "Size": [
+      17.6,
+      17.6,
+      0.05
+     ],
+     "Center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "Tris": 112,
+     "Glow": "#FFD35A",
+     "Colours": {
+      "fxe1": "#FFD35A"
+     }
+    }
+   }
+  },
+  "BossGateOpenBody": {
+   "Set": "boss_gate_split",
+   "Hash": "147a7b395f9af5dc",
+   "Tris": 8058,
+   "Parts": {
+    "Body": {
+     "Size": [
+      35.2,
+      36.95,
+      29.6
+     ],
+     "Center": [
+      0.0,
+      18.475,
+      -0.0
+     ],
+     "Tris": 6240
+    },
+    "Glow_e1": {
+     "Size": [
+      32.496,
+      21.972,
+      12.884
+     ],
+     "Center": [
+      0.088,
+      15.936,
+      2.492
+     ],
+     "Tris": 278,
+     "Glow": "#FFD35A"
+    },
+    "Glow_e2": {
+     "Size": [
+      35.3,
+      25.772,
+      18.3
+     ],
+     "Center": [
+      0.0,
+      14.036,
+      0.85
+     ],
+     "Tris": 1504,
+     "Glow": "#FF7A1E"
+    },
+    "Glow_e3": {
+     "Size": [
+      21.015,
+      3.451,
+      1.95
+     ],
+     "Center": [
+      0.043,
+      7.241,
+      8.624
+     ],
+     "Tris": 36,
+     "Glow": "#DE2A16"
+    }
+   }
+  },
+  "BossGateLeafL": {
+   "Set": "boss_gate_split",
+   "Hash": "f21eaf3f8f6be8d3",
+   "Tris": 747,
+   "Parts": {
+    "Body": {
+     "Size": [
+      9.494,
+      17.5,
+      2.794
+     ],
+     "Center": [
+      4.153,
+      13.4,
+      0.803
+     ],
+     "Tris": 747
+    }
+   }
+  },
+  "BossGateLeafR": {
+   "Set": "boss_gate_split",
+   "Hash": "57d491f30b0eb822",
+   "Tris": 747,
+   "Parts": {
+    "Body": {
+     "Size": [
+      9.494,
+      17.5,
+      2.794
+     ],
+     "Center": [
+      -4.153,
+      13.4,
+      0.803
+     ],
+     "Tris": 747
+    }
+   }
+  },
+  "BossGateFireSheet": {
+   "Set": "boss_gate_split",
+   "Hash": "792ee7d378b28cbf",
+   "Tris": 966,
+   "Parts": {
+    "Glow_e1": {
+     "Size": [
+      17.36,
+      7.459,
+      1.76
+     ],
+     "Center": [
+      0.0,
+      3.749,
+      -0.0
+     ],
+     "Tris": 250,
+     "Glow": "#FFD35A"
+    },
+    "Glow_e2": {
+     "Size": [
+      17.36,
+      10.044,
+      1.32
+     ],
+     "Center": [
+      0.0,
+      5.042,
+      -0.0
+     ],
+     "Tris": 232,
+     "Glow": "#FF7A1E"
+    },
+    "Glow_e3": {
+     "Size": [
+      17.36,
+      13.627,
+      0.88
+     ],
+     "Center": [
+      0.0,
+      6.836,
+      -0.0
+     ],
+     "Tris": 186,
+     "Glow": "#DE2A16"
+    },
+    "Glow_e4": {
+     "Size": [
+      17.36,
+      17.443,
+      0.44
+     ],
+     "Center": [
+      0.0,
+      8.742,
+      0.0
+     ],
+     "Tris": 162,
+     "Glow": "#8C1210"
+    },
+    "Glow_evoid": {
+     "Size": [
+      17.56,
+      17.56,
+      0.05
+     ],
+     "Center": [
+      0.0,
+      8.8,
+      -0.0
+     ],
+     "Tris": 136,
+     "Glow": "#2A0606"
+    }
+   }
+  }
+ },
+ "BossGateSplit": {
+  "Of": "BossGateOpen",
+  "Faces": 5907,
+  "Place": {
+   "Pos": [
+    2.46,
+    1.0,
+    93.301
+   ],
+   "Face": [
+    -0.0264,
+    -0.9997
+   ]
+  },
+  "Origins": {
+   "LeafL": {
+    "Key": "BossGateLeafL",
+    "Sheet": [
+     -8.9,
+     2.9,
+     0.0
+    ],
+    "GateLocal": [
+     -8.9,
+     0.0,
+     -2.9
+    ],
+    "Axis": [
+     0,
+     1,
+     0
+    ],
+    "OpenDegrees": 98,
+    "Pose": "shut (the exported mesh); open is OpenDegrees about Axis through the origin"
+   },
+   "LeafR": {
+    "Key": "BossGateLeafR",
+    "Sheet": [
+     8.9,
+     2.9,
+     0.0
+    ],
+    "GateLocal": [
+     8.9,
+     0.0,
+     -2.9
+    ],
+    "Axis": [
+     0,
+     1,
+     0
+    ],
+    "OpenDegrees": -98,
+    "Pose": "shut (the exported mesh); open is OpenDegrees about Axis through the origin"
+   },
+   "FireSheet": {
+    "Key": "BossGateFireSheet",
+    "Sheet": [
+     0.0,
+     0.2,
+     4.6
+    ],
+    "GateLocal": [
+     0.0,
+     4.6,
+     -0.2
+    ]
+   }
+  }
+ },
+ "Emitters": {
+  "world_portal_tidal3": [
+   {
+    "Name": "RiftMotes",
+    "Texture": "PortalFx_Glint",
+    "Sheet": "soft four-point glint, white to violet"
+   },
+   {
+    "Name": "CrownGlint1",
+    "Texture": "PortalFx_Glint",
+    "Sheet": "soft four-point glint"
+   },
+   {
+    "Name": "CrownGlint3",
+    "Texture": "PortalFx_Glint",
+    "Sheet": "soft four-point glint"
+   },
+   {
+    "Name": "CrownGlint5",
+    "Texture": "PortalFx_Glint",
+    "Sheet": "soft four-point glint"
+   },
+   {
+    "Name": "CrownGlint7",
+    "Texture": "PortalFx_Glint",
+    "Sheet": "soft four-point glint"
+   }
+  ],
+  "race_start_gyro": [
+   {
+    "Name": "PadSparks",
+    "Texture": "PortalFx_Glint",
+    "Sheet": "soft gold glint"
+   }
+  ],
+  "boss_gate_gyre3": [
+   {
+    "Name": "Embers",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square, yellow to red"
+   },
+   {
+    "Name": "BrazierL",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "BrazierR",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "SealBurst",
+    "Texture": "PortalFx_Shard",
+    "Sheet": "iron shard glint"
+   },
+   {
+    "Name": "ThornEmbers1",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "ThornEmbers4",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "ThornEmbers7",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "ThornEmbers10",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "HornWispL",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square, dull red"
+   },
+   {
+    "Name": "HornWispR",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square, dull red"
+   }
+  ],
+  "boss_gate_gyre2": [
+   {
+    "Name": "Embers",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square, yellow to red"
+   },
+   {
+    "Name": "BrazierL",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "BrazierR",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "SealBurst",
+    "Texture": "PortalFx_Shard",
+    "Sheet": "iron shard glint"
+   },
+   {
+    "Name": "ThornEmbers1",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "ThornEmbers4",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "ThornEmbers7",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   },
+   {
+    "Name": "ThornEmbers10",
+    "Texture": "PortalFx_Ember",
+    "Sheet": "ember square"
+   }
+  ]
+ },
+ "Textures": {
+  "PortalFx_Glint": {
+   "File": "build/portals/textures/PortalFx_Glint.png",
+   "Drawn": "tools/blender/portals/portal_textures.py",
+   "For": "soft four-point glint"
+  },
+  "PortalFx_Ember": {
+   "File": "build/portals/textures/PortalFx_Ember.png",
+   "Drawn": "tools/blender/portals/portal_textures.py",
+   "For": "ember square"
+  },
+  "PortalFx_Shard": {
+   "File": "build/portals/textures/PortalFx_Shard.png",
+   "Drawn": "tools/blender/portals/portal_textures.py",
+   "For": "iron shard glint"
+  }
+ }
+}

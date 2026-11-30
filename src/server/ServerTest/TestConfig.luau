@@ -85,6 +85,7 @@ return {
 		"sidekick_tutorial",
 		"relics",
 		"boss_arena",
+		"boss_raga_arena_b", -- BossArenaTests: Big Raga's arena B as late meshes (owner 2026-11-30)
 		"boss_event",
 		"boss_anim",
 		"boss_paid",

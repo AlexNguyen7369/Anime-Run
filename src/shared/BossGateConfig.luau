@@ -33,6 +33,9 @@ BossGateConfig.MESH = { Closed = "BossGateClosed", Open = "BossGateOpen" }
 
 -- ReplicatedStorage attribute (Server/BossGate): true while a boss event is active
 BossGateConfig.OPEN_ATTRIBUTE = "BossGateOpen"
+-- ReplicatedStorage attribute (Server/PlazaDressing): true once the open mesh's body stands in place of the whole open mesh, so
+-- the clients build the leaves and the fire (Client/PortalMotionView; design doc 4.48, PORTAL_MOTION_SPEC "Uploads")
+BossGateConfig.SPLIT_ATTRIBUTE = "BossGateSplit"
 -- CollectionService tags of the stand-in's parts, shown while the gate is closed / open for this player (Client/BossGateView)
 BossGateConfig.CLOSED_TAG = "BossGateClosedPart"
 BossGateConfig.OPEN_TAG = "BossGateOpenPart"

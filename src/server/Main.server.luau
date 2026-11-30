@@ -236,6 +236,13 @@ local bootReport = require(script.Parent.Boot).Run({
 		end,
 	},
 	{
+		Name = "PortalPieceLoader",
+		Required = false,
+		Fn = function()
+			task.spawn(require(script.Parent.PortalPieceLoader).Start) -- the portal pieces' meshes for the clients (design doc 4.48)
+		end,
+	},
+	{
 		Name = "Prune", -- scenery keeps clear of every road and the plaza
 		Required = false,
 		Fn = function()

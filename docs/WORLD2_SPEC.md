@@ -164,7 +164,7 @@ Numbers are **proposed** unless the design doc fixes them. Plan of record:
   answer "unknown" at once. Checks at the same time share one lookup and wait for it at most `RANK_LOOK_TIMEOUT`
   (placeholder 10 s), then answer "unknown". Unknown is never an admin.
 ### Gate
-- `SpawnArea.WorldGate`, hub-local (194, -176) on the plaza's south-east corner, facing the spawn: draft B, the
+- `SpawnArea.WorldGate`, hub-local (194, -176) on the plaza's south-east corner, facing the spawn (moved by the owner's spawn L5, owner 2026-11-29: hub-local (78, 30), plaza (-40, 110) on the north edge beside the boss gate, `docs/WORLD_REDESIGN_SPEC.md` 4.3): draft B, the
   shrine gatehouse (owner 2026-11-25; `docs/WORLD_REDESIGN_SPEC.md` 4.2 has its look, label and touch box). In World 1 it is locked:
   its locked mesh (barred doors, chain, padlock), an invisible barrier, "WORLD 2 / COMING SOON"; touching the barrier shows "COMING
   SOON". Open but not qualified: "Beat Track 10" / "Reach Rebirth 5" (TeamToast, `RunEvent { Kind = "WorldGate" }`).

@@ -20,6 +20,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Arena = require(Shared.BossArenaConfig)
 local BossCatalog = require(Shared.BossCatalog)
 local Env = require(Shared.BiomeEnvironment)
+local LateData = require(Shared.LateData)
 local WeatherConfig = require(Shared.WeatherConfig)
 
 local player = Players.LocalPlayer
@@ -135,6 +136,8 @@ local UNDERGROUND = {
 
 local zone, profile, audio = nil, Env.Profile(0), {}
 local blendStart = -math.huge
+local quietBlend = false -- a blend with no haze peak (Big Raga's Phase 2 look coming or going)
+local blendBoss = nil -- the boss whose arena profile the last blend took (Env.Profile's second argument)
 local dirty = false
 local landed = true -- false from a blend's start until the frame that writes its goals
 
@@ -186,6 +189,35 @@ local function skyboxFace(face)
 	return Env.SkyboxFace(zone, profile, face) -- nil: the place's own face (target falls back to e.Server)
 end
 
+-- Big Raga's Phase 2 (BOSS_EVENT_SPEC "Phase 2", "Sky arena B"; owner 2026-11-06: darkish, no red tint): in his arena while
+-- BossEventStage is 2, the ambient, the air and the sun take his late table's Lighting.Phase2 (src/late/BossRagaArena; values
+-- proposed). The grade itself is Client/BossVfx's BossPhase2Tone. Nil outside it, or before the table has arrived.
+local PHASE2_BLEND = 0.8 -- s, as BossVfx's tone (proposed)
+local phase2Look = nil
+local function phase2()
+	if zone ~= Env.ARENA_ZONE or blendBoss ~= "boss_raga" or ReplicatedStorage:GetAttribute("BossEventStage") ~= 2 then
+		return nil
+	end
+	local data = LateData.Peek("BossRagaArena")
+	local look = type(data) == "table" and type(data.Lighting) == "table" and data.Lighting.Phase2
+	return type(look) == "table" and look or nil
+end
+local function phase2Value(e, v)
+	local look = phase2Look
+	if not look or v == nil then
+		return v
+	elseif e.Group == "Lighting" and e.Key == "Ambient" and look.Ambient then
+		return look.Ambient
+	elseif e.Group == "Lighting" and e.Key == "ColorShift_Top" and look.SunColor then
+		return look.SunColor
+	elseif e.Group == "Lighting" and e.Key == "Brightness" and type(v) == "number" then
+		return v * (look.SunBrightnessScale or 1)
+	elseif e.Group == "Atmosphere" and e.Key == "Color" and look.AirColor then
+		return look.AirColor
+	end
+	return v
+end
+
 -- The value an entry blends to in the current zone
 local function target(e)
 	local v
@@ -206,7 +238,7 @@ local function target(e)
 		v = UNDERGROUND[e.Group][e.Key]
 	elseif not (e.Reduce and reduced()) then
 		local group = profile[e.Group]
-		v = group and group[e.Key]
+		v = phase2Value(e, group and group[e.Key])
 	end
 	if v == nil then
 		return e.Server
@@ -407,7 +439,6 @@ local function preloadSky(z)
 end
 
 local swapped = true
-local blendBoss = nil -- the boss whose arena profile the last blend took (Env.Profile's second argument)
 local function startBlend(z, seconds)
 	zone = z
 	Env.CurrentZone = z
@@ -415,6 +446,8 @@ local function startBlend(z, seconds)
 	profile, audio = Env.Profile(z, blendBoss), Env.Audio(z)
 	blendStart = os.clock()
 	blendSeconds = seconds
+	quietBlend = false
+	phase2Look = phase2()
 	preloadSky(z + 1) -- the run goes through the tracks in Number order
 	swapped = false
 	landed = false
@@ -444,6 +477,16 @@ RunService.RenderStepped:Connect(function()
 	if camera then
 		box.CFrame = camera.CFrame * CFrame.new(0, 0, -Env.PARTICLE_AHEAD)
 	end
+	local look = phase2()
+	if look ~= phase2Look then -- Big Raga's Phase 2 look starts or ends: a short blend from where each value stands
+		phase2Look = look
+		for _, e in entries do
+			if bind(e) then
+				e.From = e.Current
+			end
+		end
+		blendStart, blendSeconds, quietBlend, landed = os.clock(), PHASE2_BLEND, true, false
+	end
 	local t = (os.clock() - blendStart) / blendSeconds
 	local blending = t < 1
 	-- The frame past the blend's end still writes the goals: a short blend (BLEND_MIN) over slow frames would otherwise stop at
@@ -454,7 +497,7 @@ RunService.RenderStepped:Connect(function()
 	dirty = false
 	landed = not blending
 	local k = Env.Ease(t)
-	local peak = blending and math.sin(math.pi * math.clamp(t, 0, 1)) or 0
+	local peak = blending and not quietBlend and math.sin(math.pi * math.clamp(t, 0, 1)) or 0
 	if not swapped and t >= 0.5 then
 		swapped = true
 		configureParticles()
