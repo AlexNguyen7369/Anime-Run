@@ -1,6 +1,7 @@
 # The Elf Mage's arena C: mesh export
 
-Status 2026-11-30: exported and checked offline. Nothing is uploaded and nothing in `src/` is written. Uploads wait for the
+Status 2026-11-30: exported and checked offline; built in game from her late table with stand-ins (below, not yet seen in
+Studio). Nothing is uploaded. Uploads wait for the
 Studio check with stand-ins (owner's standing rule).
 
 Rules: `docs/BOSS_EVENT_SPEC.md` "Colosseum C" and design doc 4.37 (owner 2026-11-30: "mage C, budget yes, landmarks yes; glow
@@ -17,6 +18,7 @@ blender -b --factory-startup -P tools/blender/arena/export_mage_arena_c.py      
 blender -b --factory-startup -P tools/blender/arena/export_mage_arena_c.py -- --check          # re-import and render
 python3 tools/blender/arena/upload_mage_arena_c.py --self-test
 python3 tools/blender/arena/upload_mage_arena_c.py                                             # --dry is the default
+python3 tools/blender/arena/gen_mage_arena_late.py                                             # the game's late table
 ```
 
 - Export writes `build/arena/mage_c/` (untracked): one `<key>.glb` per unique mesh, `images/<key>.png`, `layout.json`, and the
@@ -26,7 +28,20 @@ python3 tools/blender/arena/upload_mage_arena_c.py                              
   not sent at join), `--upload` sends meshes (`--images` the images too); an id enters the table only once its ledger row is
   `Reviewed`. Before anything it re-checks the budget and every placed box against the lane band read again from
   `src/shared/BossArenaConfig.luau` (`colosseum.InnerRadius`, `Width`). Only `--self-test` and `--dry` have been run.
-- No generator for her `src/late` table yet (the King has `gen_king_arena_late.py`); the builder task writes it.
+- `gen_mage_arena_late.py` writes `src/late/BossMageArena/init.luau` (tracked, generated, `--check` compares) from the table:
+  `Meshes[key] = { Asset = 0, Triangles, Size, StandIn, CastShadow, Texture?, Tint?, DoubleSided?, Glow?, GlowKind?, GlowColor?,
+  GlowStrength?, Placed = { CFrame } }` (Placed is the box centre, so no `Center`), `Images`, `Glow`, `Pools`, `Primitives`,
+  `Colliders`, `Lights`, `Effects` (flames, motes). It reads each `Asset` from the `BossMageArenaAssets` child when that exists, so
+  an upload needs no edit. `BossCatalog` `boss_mage.Arena` names it, so `BossEventService` delivers it with her event and removes
+  it after. No hashes and no colour strings in the table, and 6-digit runs are taken out of its strings (the late_data tests read
+  them as asset ids).
+- `Client/BossMageArenaView` (replaces `Client/BossColosseum`) places it under `BossArenaPreview.MageArena`: a MeshPart per placed
+  row once uploaded, a stand-in Part of the row's box in `StandIn` while `Asset` is 0; the kerb as 32 Parts and the floor
+  collider; one Decal per pool on an invisible card (attribute `Pool`). Lights, flames and motes under `MageArenaFx`. Glow: tag
+  `MageArenaGlow` and attribute `Glow` on the 34 glow pieces, 61 pool decals and 9 Arena lights; her strike dim (Lighting
+  `BossStrikeDim`, from `BossMageVfx`, unchanged) takes pieces and pools to `Glow.StrikeDim` (0.2) and the lights to her
+  strike lighting's 0.25; under REDUCED EFFECTS the glow meshes are matt in their colour, the pools hidden and the Arena lights
+  off (the tests' contract: every tagged instance at Glow 0); flames and motes also follow Roblox Reduced Motion (proposed).
 
 ## Counts
 
@@ -89,7 +104,7 @@ face up like a floor sheet and was culled from below; a level sheet above 20 stu
 
 ## Open points for the owner or the builder
 
-1. No upload, no Studio check, no `src/` table; import turn, vertex colour and `DoubleSided` (95 of 143) untested in Studio.
+1. No upload, no Studio check; import turn, vertex colour and `DoubleSided` (95 of 143) untested in Studio.
 2. The kerb as builder Parts, outside the piece count (as the King's ground ring). Owner's call if it should count.
 3. The strike-dim fraction and the REDUCED EFFECTS behaviour above are proposed.
 4. Light Range and Brightness, the floor collider, `CastShadow` (off for floor sheets and glow) are proposed.
