@@ -45,10 +45,20 @@ function MoneyService.Exact(balance, delta)
 	return (balance + delta) - balance == delta
 end
 
+-- The next storable balance above `value` (a double's step there: 1 below 2^53, 2 up to 2^54, 16,384 at 1e20).
+local function nextStorable(value)
+	if value < 2 ^ 53 then
+		return value + 1
+	end
+	local _, e = math.frexp(value)
+	return value + 2 ^ (e - 53)
+end
+
 -- Returns the new balance, or nil if the amount is not a sane number of at least $1 (or the player is travelling).
--- `exact`: refuse (nil, nothing paid) unless the balance moves by exactly the amount and stays under the cap. For a sale,
--- where something is taken in return: a sale is refused rather than take the copy for a rounded or lost payment (ECON-08).
-function MoneyService.Award(player, amount, exact)
+-- `sale`: something is taken in return (a bag or Relic sale). Past 2^53 a sale's price may not add exactly: it pays the
+-- nearest storable amount, and never $0: a sum that rounds back to the old balance adds the smallest storable step
+-- instead, so the bag can always be emptied (design doc 4.41 "Huge balances", owner 2026-11-30; rules audit ECON-08).
+function MoneyService.Award(player, amount, sale)
 	if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount > MAX_AWARD then
 		return nil
 	end
@@ -57,10 +67,11 @@ function MoneyService.Award(player, amount, exact)
 		return nil
 	end
 	local money = MoneyService.Setup(player)
-	if exact and (money.Value + amount > MAX_MONEY or not MoneyService.Exact(money.Value, amount)) then
-		return nil
+	local balance = money.Value + amount
+	if sale and balance == money.Value then
+		balance = nextStorable(money.Value)
 	end
-	money.Value = math.min(money.Value + amount, MAX_MONEY)
+	money.Value = math.min(balance, MAX_MONEY)
 	-- Lifetime Money earned (leaderboard, docs/SAVE_SPEC.md): every award counts, spending never lowers it.
 	player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + amount, MAX_MONEY))
 	return money.Value

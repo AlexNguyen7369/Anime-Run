@@ -151,7 +151,7 @@ function RelicService.Sell(player, entry)
 			return false, "Take it off first"
 		end
 	end
-	if MoneyService.Award(player, price, true) == nil then -- exact, as GachaService.SellSpares (ECON-08)
+	if MoneyService.Award(player, price, true) == nil then -- a sale, as GachaService.SellSpares (ECON-08)
 		return false, "Try again"
 	end
 	table.remove(current.Relics, index)
