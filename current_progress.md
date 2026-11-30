@@ -410,6 +410,7 @@
 407. 2026-11-30 — Alex Nguyen — Fixed the lifecycle and concurrency findings of the full game audit (failed late tracks retried then ended with Auto off, isolated boot steps and boss ticks, loops that survive errors, StartPad waits for the save, slot 1 restored after a run, departed players released), red tests first, rules audit PASS, Studio green.
 408. 2026-11-30 — Alex Nguyen — Turned exact big Money and Gems on (BigMoney.LIVE true) on the owner's approval of docs/BIG_MONEY_DESIGN.md: rule recorded in design doc 4.41 and section 7 (MoneyExact / GemsExact, no VERSION bump), old-save, round-trip and older-build tests added, rules_audit_arith 126/0 in both worlds offline.
 409. 2026-11-30 — Alex Nguyen — Fixed the rules audit finding on exact big Money: a sale that would pass the 1e30 cap is refused and keeps its copies (red test first, bigmoney_service 60/0 both worlds), cap recorded as the double 1e30 (lead, owner to confirm), LIVE stays true on the task branch until the Studio pass.
+410. 2026-11-30 — Alex Nguyen — Applied the owner's cap ruling to exact big Money: at the 1e30 cap a single, mass or Relic sale goes through and pays what fits (possibly $0) and auto sell sells for $0, reversing the lead's refusal; tests red first, bigmoney_service 61/0 in both worlds, 4.41 and the design doc updated.
 
 ## What's next
 **Run the Studio pass for exact big Money with LIVE on in both worlds (bigmoney_service, bigmoney_live, data, gems, bag) against a real DataStore save and load, then merge fa-bigmoney into feature/alex/full-audit.**
