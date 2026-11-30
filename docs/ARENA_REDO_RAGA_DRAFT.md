@@ -281,3 +281,24 @@ capture should decide between them, not these stills.
 17. The gold key band and studs on the inner kerb: new, flush with the lane band's edge.
 18. The wheel's self-glow in Phase 2: an effect on the boss (Effects toggle, Reduced Motion).
 19. Landmark order is now Temple, Sun Gate, Heaven's Gate, Round Temple, Beacon, Great Rings, Hanging Garden, Columns.
+
+## Pass 3 (2026-11-29, after the second blind review: "show", B first, A as the daylight fallback)
+
+Review scores for pass 2 (immersion / detail / readability / mood Phase 1 - Phase 2 / improvement): A 7 / 7 / 8 / 5-6 / 8,
+B 8 / 7 / 7 / 9-8 / 9. Two small fixes and one cheap extra. Earlier files are kept.
+
+- Scripts (new): `tools/blender/arena/build_raga_arena_v4.py` (on top of the unchanged pass-2 build), `build_raga_arena_v4a.py`,
+  `build_raga_arena_v4b.py`. Renders: `assets/arena_draft/redo_raga/RagaArenaV4<A|B>_<shot>.jpg`, the same shot set (A 9, B 8).
+- Geometry, counts and checks are pass 2's (A 90,534 triangles, B 88,230; 162 pieces; 455 puffs).
+
+What changed:
+1. B's Phase 2 (`02`). The world grade is cooler (red 0.13, green 0.22, blue 0.9 of the drawn sky; was 0.3, 0.3, 0.86) and the
+   air's colour is set to blue-violet for the phase. The magenta band is gone: the horizon is violet into navy. A dim, dull
+   ember is still just visible where the sun sits at the far left; it does not tint the scene.
+2. Kerb relief. The key band and studs are a matt pale gold (`#D9C596`, about a tenth darker than the kerb's marble) in
+   both renditions. Not changed: the kerb's own thin gold line and the lane lines, which are pass 1's and still bright in B `03`.
+3. A's cloud sea. A deeper blue sheet and bluer puff sides. The gain is small: blue shows in the gaps, the large flat puffs
+   are still pale grey-white in `06`. This stays A's weak shot.
+
+Looked at for this pass: B `02` and `03`, A `06`. The other V4 renders differ from pass 2 only by the kerb's colour and, in
+A, the sea; they were rendered by the same run and not inspected one by one.
