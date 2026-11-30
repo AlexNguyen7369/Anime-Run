@@ -277,6 +277,10 @@ local function spy()
 		end
 	end
 end
+-- The RequestSetup path (CLIENT_SETUPS) calls setups[id]; runSetup's "spy" special case still matches first.
+function setups.spy()
+	spy()
+end
 
 -- Run once per test session: the baseline is kept until 'restore' (a second snapshot must never overwrite it with
 -- state the tests already changed, e.g. after emphasized_next or turbo_next).
@@ -2021,6 +2025,9 @@ local CLIENT_SETUPS = {
 	impact_sounds_report = true,
 	sidekick_states = true,
 	duel_countdown = true, -- ui_boss: the Invite stays through a real Duel message
+	spy = true, -- ui_duel_pick_close_cancels: the click spy (Remotes.Duel "Cancel"); the full 'restore' removes it
+	duel_pick = true, -- ui_duel_pick_close_cancels (design doc 4.49 U05); a Duel fixture, nothing to restore
+	duel_pick_target_left = true, -- ui_duel_pick_target_left_quiet (design doc 4.49, owner 2026-11-30)
 	relic_states = true,
 	bag_full_hit = true, -- ui_bag_full
 	bag_full_sold = true,
