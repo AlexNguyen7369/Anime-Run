@@ -414,14 +414,26 @@ for i = JOIN_TRACKS + 1, #entries do
 	table.insert(remaining, entries[i].Number)
 	byNumber[entries[i].Number] = entries[i]
 end
+-- Each track's longest stretch between two yields of its build, prune and snap is its BuildStall (s, os.clock; budget
+-- 0.1 s, owner 2026-11-30): BiomeDressing's meter, started before the mesh preload so its theme walk (CPU only) counts.
+-- When the preload then waits on a mesh load, the meter restarts after the wait and the walk's time is kept as a floor.
 local function buildLate(entry)
 	local number = entry.Number
+	BiomeDressing.StallReset()
+	local walked, waited = BiomeDressing.Assets.Preload({ entry.Biome }) -- buildTrack's own call is then a no-op
+	local stallFloor = 0
+	if waited then
+		stallFloor = walked
+		BiomeDressing.StallReset()
+	end
 	buildTrack(entry)
 	local others = table.clone(trackModels)
 	table.insert(trackModels, entry.Model)
-	BiomeDressing.Prune(trackModels, plazaList(), { entry.Model })
-	BiomeDressing.Prune({ entry.Model }, nil, others)
-	BiomeDressing.SnapToTerrain(trackModels, { entry.Model })
+	-- one blocker grid (every built road, wall, pad and the plaza) for the three calls: none of them moves one
+	local blockers = BiomeDressing.Blockers(trackModels, plazaList())
+	BiomeDressing.Prune(trackModels, plazaList(), { entry.Model }, blockers)
+	BiomeDressing.Prune({ entry.Model }, nil, others, blockers)
+	BiomeDressing.SnapToTerrain(trackModels, { entry.Model }, blockers)
 	for _, list in { RaceService.GetRoute().Tracks, RaceService.GetRoute().Pads } do
 		for _, track in list do
 			if track.Number == number then
@@ -429,6 +441,7 @@ local function buildLate(entry)
 			end
 		end
 	end
+	entry.Model:SetAttribute("BuildStall", math.max(stallFloor, BiomeDressing.Stall()))
 	entry.Model:SetAttribute("BuiltAt", os.clock())
 end
 TrackBuild.BuildLate(remaining, function(number)

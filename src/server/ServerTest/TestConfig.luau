@@ -16,6 +16,7 @@ return {
 		environment = "names World 1's ten biomes; World 2's are checked offline only (tools/lune/biome_harness.luau, WORLD=2), no Studio scenario yet",
 		-- audit 2026-11-29 T-11: World 2 has no tunnel, so this checked nothing there and reported a literal pass
 		tunnel_clear = "World 1's tunnel (spec 3.5); World 2's tracks have none",
+		assets_ip = "requires all ten World 1 theme modules (EnvironmentTests BIOMES); World 2 ships only Speedway and Snow of them since audit PERF-15 (globIgnorePaths in world2.project.json), no World 2 Studio scenario yet",
 	},
 	-- audit 2026-11-29 T-11: World 2's own scenarios; in World 1 the harness reports them as SKIP, never a pass.
 	World2Only = {

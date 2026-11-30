@@ -253,6 +253,9 @@ In the World 2 place the server harness reports these as SKIP with a reason, cou
    (World 1 77/77, World 2 77/77); its Studio run in both places is still owed.
 4. Narrowed to World 1 inside scenarios that still run in World 2: `npc` holds enemy names to World 1's cast (World 2's
    enemies are still proposed); `weather` expects event-only characters in World 1 only (World 2 has none specified).
+5. `assets_ip`: now in `TestConfig.World1Only` (2026-11-30, audit PERF-15). It checks World 1's ten theme modules
+   only, and World 2 ships only `Speedway` and `Snow` of them (`globIgnorePaths` in `world2.project.json`). World 2's
+   ledgers are not checked in Studio; no World 2 scenario yet.
 
 ## 2026-11-24 roll_anim in World 2: emphasized roll across worlds (open; the game runs the rule as written)
 1. Design doc 4.40 says a roll gets the big popup when it is undiscovered and at least 100 times rarer than the

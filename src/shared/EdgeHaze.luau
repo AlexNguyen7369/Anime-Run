@@ -139,13 +139,26 @@ function EdgeHaze.EdgesFor(polys, n, plaza)
 	return segs
 end
 
+-- REDUCED EFFECTS (design doc 4.10 "Heavy layers follow the REDUCED EFFECTS setting"; owner 2026-11-30, at most 3
+-- layers when reduced, the normal look unchanged; docs/audit/2026-11-29/performance.md PERF-07): the BANDS steps kept,
+-- the near-solid base, one soft step half way up the fade and the faint top, so a third of the overdraw. Proposed:
+-- which steps (1, 5, 9) are kept is tunable; at most 3 layers is the owner's budget
+EdgeHaze.REDUCED_STEPS = { 1, 5, 9 }
+
 -- The parts that draw the band, bottom to top: nested layers that all start at BASE, { top, transparency }. Each band
 -- step is the product of the layers over it (one colour, so seen transparency multiplies), and every layer is at least
 -- the near-solid height: Roblox stops drawing small parts sooner with distance, so thin top strips vanished on far
--- panels and stepped the top line (Studio 2026-11-27).
-function EdgeHaze.Layers()
-	local layers = {}
+-- panels and stepped the top line (Studio 2026-11-27). `reduced`: only the REDUCED_STEPS steps.
+function EdgeHaze.Layers(reduced)
 	local b = EdgeHaze.BANDS
+	if reduced then
+		local kept = {}
+		for _, k in EdgeHaze.REDUCED_STEPS do
+			table.insert(kept, b[k])
+		end
+		b = kept
+	end
+	local layers = {}
 	for k = 1, #b do
 		local t = k < #b and b[k][2] / b[k + 1][2] or b[k][2]
 		table.insert(layers, { b[k][1], t })

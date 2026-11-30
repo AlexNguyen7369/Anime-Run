@@ -29,8 +29,13 @@ function TrackFxPlan.WorstCase(track)
 end
 
 -- Draft prop key of a placed prop Model (BiomeDressing: the mesh child is named the key, the fallback parts key..i,
--- a lane C box sets Model.Mesh = "<biome>_<key>"). Cut pieces keep their own key (Mountain_p1).
+-- a lane C box sets Model.Mesh = "<biome>_<key>"). Cut pieces keep their own key (Mountain_p1). A one-part prop is the
+-- bare part (audit PERF-04): its own name is in attribute PartName.
 function TrackFxPlan.PropName(model)
+	if model:IsA("BasePart") then
+		local name = model:GetAttribute("PartName")
+		return type(name) == "string" and (string.gsub(name, "%d+$", "")) or nil
+	end
 	local mesh = model:GetAttribute("Mesh")
 	if type(mesh) == "string" then
 		local key = string.match(mesh, "^[^_]+_(.+)$")

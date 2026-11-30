@@ -2,7 +2,9 @@
 -- The VIP pass's title (design doc 4.35): a label over the head on foot and a chat tag. Display only. Hidden while the
 -- player runs (auto race or a boss event): the avatar is hidden then, so the tag would float alone (owner 2026-11-09).
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
+local WorldLabel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WorldLabel"))
 
 local GOLD = Color3.fromRGB(255, 196, 70)
 local PASS = "Pass_vip"
@@ -10,6 +12,7 @@ local PASS = "Pass_vip"
 local function title(head)
 	local board = Instance.new("BillboardGui")
 	board.Name = "VipTitle"
+	WorldLabel.Tag(board)
 	board.Size = UDim2.fromOffset(80, 28)
 	board.StudsOffset = Vector3.new(0, 2.5, 0)
 	board.MaxDistance = 60 -- placeholder

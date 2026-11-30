@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 
 local CharacterCatalog = require(script.Parent.CharacterCatalog)
 local GachaConfig = require(script.Parent.GachaConfig)
+local WorldLabel = require(script.Parent.WorldLabel)
 
 local RunnerFactory = {}
 
@@ -171,6 +172,7 @@ function RunnerFactory.build(characterId, options)
 
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "NameLabel"
+	WorldLabel.Tag(billboard)
 	billboard.Adornee = model.Head
 	billboard.Size = UDim2.fromOffset(200, 40)
 	billboard.StudsOffset = Vector3.new(0, 2.2, 0) -- not scaled by SCALE: must clear big hair (tallest top 1.75 above the head centre)

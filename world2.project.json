@@ -1,5 +1,6 @@
 {
   "name": "AnimeRunWorld2",
+  "globIgnorePaths": ["src/shared/BiomeThemes/{City,Desert,Docks,Forest,PirateCoast,Space,Suburb,Volcano}.luau"],
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {

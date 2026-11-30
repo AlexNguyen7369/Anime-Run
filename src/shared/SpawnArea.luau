@@ -18,6 +18,7 @@ local BossGateConfig = require(script.Parent.BossGateConfig)
 local LeaderboardConfig = require(script.Parent.LeaderboardConfig)
 local CheckpointConfig = require(script.Parent.CheckpointConfig)
 local PlazaHeader = require(script.Parent.PlazaHeader)
+local WorldLabel = require(script.Parent.WorldLabel)
 local PlazaMerchants = require(script.Parent.PlazaMerchants)
 local PlazaPieces = require(script.Parent.PlazaPieces)
 local UiTheme = require(script.Parent.UiTheme)
@@ -343,6 +344,7 @@ end
 local function billboard(adornee, name, lines, size, height, distance)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = name
+	WorldLabel.Tag(gui)
 	gui.Size = size
 	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
 	gui.MaxDistance = distance or LABEL_DISTANCE
@@ -1336,6 +1338,7 @@ function SpawnArea.Build(startCFrame)
 		mount.WorldCFrame = frame * CFrame.new(x, top + cfg.HEIGHT, z)
 		local stats = Instance.new("BillboardGui")
 		stats.Name = "Stats"
+		WorldLabel.Tag(stats)
 		stats.Size = statsSize -- studs: the text keeps its size in the world
 		stats.Adornee = mount -- upright, unlike the turned cylinder: the offset below points straight up
 		stats.StudsOffsetWorldSpace = Vector3.new(0, statsHeight, 0)

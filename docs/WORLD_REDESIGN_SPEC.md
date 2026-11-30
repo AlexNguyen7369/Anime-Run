@@ -28,6 +28,13 @@ Nothing car-shaped stays in the game:
   server's anchored rig is the exact authoritative pose; each client renders the visible runner smoothly by
   interpolating along the path from the server's distance and speed, so players see no stutter. The IVS
   `rail_never_snaps` check is replaced by a client-side smoothness check.
+  - Route contract (owner 2026-11-30, performance budgets (design doc 7): at most 1 + waypoints / 256 replicated
+    instances per route; audit PERF-10): the runner model's attribute `RunRoute` names a Folder in
+    `ReplicatedStorage.RunRoutes` (one per route, shared by its runs, whole before any run names it). The Folder has
+    attributes `Count` (n waypoints), `Chunks` (k) and `Closed` (true on a lap route, else absent), and k StringValues
+    named "1".."k". Chunk j holds waypoints (j-1) x 256 + 1 .. min(j x 256, n) of the route's path, in order, each
+    written "x,y,z;" with every component "%.9g" (round-trips float32 exactly). 256 per chunk (`ROUTE_PACK` in
+    `Server/RaceService`) is the budget's figure: it may be raised, never lowered. `Server/RaceService` writes it; `Client/RunnerVisual.RouteOf` reads it.
 - Run animation is procedural and client-side (limb swing and bob from speed); it never changes the server pose.
   A character's optional `RunStyle` replaces the universal run (design doc 4.34). Both add the same client-side particle
   effect on each player's drawn runner (design doc 4.23): 3 emitters, 36 particles/s per runner (**proposed**), existing textures only.

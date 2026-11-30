@@ -753,6 +753,48 @@ function TerrainShape.Box()
 	return state and state.Box
 end
 
+-- Does a shaped feature reach into the XZ rectangle [x0, x1] x [z0, z1]: a clear slab or clear box (with the ground
+-- it flattens round it), a pad, a coast hull, a tunnel, a crater or the plaza? Each is tested by the PAD_BUCKET cells
+-- or the circle it is bucketed into, so a true may be loose but a false is exact. Server/TerrainBuilder skips a chunk
+-- past the skirt of every road only when this is false (audit PERF-03).
+function TerrainShape.FeatureIn(x0, z0, x1, z1)
+	local B = TerrainShape.PAD_BUCKET
+	-- a clear box flattens the grid's ground up to CLEARANCE + (SHOULDER - CORRIDOR) past it, read bilinear (+ CELL)
+	local g = TerrainShape.CLEARANCE + TerrainShape.SHOULDER - TerrainShape.CORRIDOR + TerrainShape.CELL
+	for i = math.floor((x0 - g) / B), math.floor((x1 + g) / B) do
+		for j = math.floor((z0 - g) / B), math.floor((z1 + g) / B) do
+			if state.Slabs[i * 65536 + j] then
+				return true
+			end
+		end
+	end
+	for i = math.floor(x0 / B), math.floor(x1 / B) do
+		for j = math.floor(z0 / B), math.floor(z1 / B) do
+			local key = i * 65536 + j
+			if state.Pads and state.Pads[key] or state.Tunnels and state.Tunnels[key] then
+				return true
+			end
+			for _, hulls in state.Hulls or {} do
+				if hulls[key] then
+					return true
+				end
+			end
+		end
+	end
+	local function near(cx, cz, r)
+		local dx, dz = math.max(x0 - cx, 0, cx - x1), math.max(z0 - cz, 0, cz - z1)
+		return dx * dx + dz * dz <= r * r
+	end
+	for _, pits in state.Pits do
+		for _, c in pits.Centres do
+			if near(c.X, c.Y, pits.Radius) then
+				return true
+			end
+		end
+	end
+	return state.PlazaRadius > 0 and near(0, 0, state.PlazaRadius)
+end
+
 -- "x,z;x,z;..." of track n's centre line, one point per POLY_STEP studs (published as BiomeZone_<n>)
 function TerrainShape.ZonePolyline(n)
 	local poly = state and state.Polys[n]

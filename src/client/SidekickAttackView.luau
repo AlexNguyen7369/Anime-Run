@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local WorldLabel = require(Shared:WaitForChild("WorldLabel"))
 local Arena = require(Shared:WaitForChild("BossArenaConfig"))
 local Art = require(Shared:WaitForChild("BossVfxArt"))
 local BossCatalog = require(Shared:WaitForChild("BossCatalog"))
@@ -706,6 +707,7 @@ end
 local function damageNumber(impact, hit)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "DamageNumber"
+	WorldLabel.Tag(gui)
 	gui.Size = UDim2.fromOffset(88, 29) -- pops up to its full size
 	gui.AlwaysOnTop = true
 	local drift = math.random(-NUMBER_DRIFT, NUMBER_DRIFT)

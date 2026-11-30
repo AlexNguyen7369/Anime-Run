@@ -118,8 +118,11 @@ local function await(id, entry)
 end
 
 -- Starts every Mesh key of the `biomes` (names in Shared/BiomeThemes) not tried yet, all in parallel, then waits for
--- them (each up to TIMEOUT). Main.server calls it before track builds, so the builds read a warm cache.
+-- them (each up to TIMEOUT). Main.server calls it before track builds, so the builds read a warm cache. Returns the
+-- seconds the theme walk (CPU only) took and whether it then yielded waiting on a load, so a caller timing its own
+-- yields (Main.server's BuildStall) can count the walk and drop the wait.
 function BiomeAssets.Preload(biomes)
+	local t0 = os.clock()
 	local seen, started, biome = {}, {}, nil
 	local function walk(t)
 		if seen[t] then
@@ -144,9 +147,12 @@ function BiomeAssets.Preload(biomes)
 			walk(theme)
 		end
 	end
+	local walked, waited = os.clock() - t0, false
 	for id, entry in started do
+		waited = waited or entry.Pending
 		await(id, entry)
 	end
+	return walked, waited
 end
 
 -- A new anchored, non-colliding MeshPart of the asset at `size`, or nil (use the parts fallback). `castShadow`: the

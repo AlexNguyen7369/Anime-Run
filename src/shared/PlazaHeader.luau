@@ -2,6 +2,8 @@
 -- The one look of the floating plaza headers (design doc 4.24 Service headers): a bold white italic word with a dark
 -- outline over a coloured emblem behind it. Plain GUI Instances, so no image upload. Display only. Sizes and colours
 -- are proposed placeholders.
+local WorldLabel = require(script.Parent.WorldLabel)
+
 local PlazaHeader = {}
 
 local OUTLINE = Color3.fromRGB(16, 20, 54)
@@ -14,6 +16,7 @@ local ANGLES = { Gem = { 45 }, Star = { 0, 45 } }
 function PlazaHeader.Build(adornee, name, text, shape, color, size, distance)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = name
+	WorldLabel.Tag(gui)
 	gui.Adornee = adornee
 	gui.Size = size
 	gui.MaxDistance = distance -- AlwaysOnTop stays off: these billboards do not draw with it

@@ -293,9 +293,48 @@ local function step(view, now)
 	end
 end
 
--- Every runner each render step; one farther than FAR_STUDS from the camera at FAR_RATE only (its dt adds up, so it
--- keeps its place). `localOnly` steps just this player's runner (the PreSimulation pass that carries the camera).
-local FAR_STUDS, FAR_RATE = math.huge, 15 -- off: the 15 Hz far pose made far runners pop (ui_run_visual pos_no_pop); set a distance to re-enable
+-- Past the streaming radius a copy cannot be on screen: it is not posed (audit PERF-09). Proposed, and derived: it is
+-- StreamingTargetRadius 1,024 + StreamingMinRadius 256 (default.project.json / world2.project.json), both proposed in
+-- BIOME_ENVIRONMENT_SPEC.md section 8; change it with them
+local FAR_STUDS = 1280 -- proposed (derived, see above)
+
+-- Where `view`'s runner is at `now`, from what the rig publishes (the point `step` would pose it at, give or take a lane
+-- slide), with no write to the copy. Nil if unknown.
+local function runAt(view, now)
+	local rig = view.Rig
+	local rd, rs = rig:GetAttribute("RunDistance"), rig:GetAttribute("RunSpeed")
+	local route = RunnerVisual.RouteOf(rig:GetAttribute("RunRoute"))
+	if not (route and type(rd) == "number" and type(rs) == "number") then
+		local held = view.Copy and view.Copy:GetAttribute("HeldPose")
+		return (held or rig:GetPivot()).Position
+	end
+	local arcEnd = route.Closed and math.huge or route.Arc[#route.Arc]
+	local target = math.clamp(rd + rs * (now - (view.ChangedAt or now)), 0, arcEnd)
+	local feet, k =
+		PathDriver.PoseAt(route.Wps, route.Arc, target, view.Route == route and view.Hint or nil, route.Closed)
+	if view.Route == route then
+		view.Hint = k
+	end
+	return feet.Position
+end
+
+-- True when `view` is another player's runner that is, and is drawn, beyond FAR_STUDS of the camera at `eye`: it keeps
+-- its last pose untouched. Checked every frame, so a runner coming into range (or the camera coming to it) is stepped
+-- that same frame; `step` then snaps it to its run's place (its dt and distance gap are large), so it never lags in.
+local function farAway(view, eye, now)
+	local root = view.Copy and view.Copy.PrimaryPart
+	if not (root and eye and view.Rig.Parent and not view.Dirty) then
+		return false
+	end
+	if (root.Position - eye).Magnitude <= FAR_STUDS then
+		return false -- the copy itself may be on screen
+	end
+	local at = runAt(view, now)
+	return at ~= nil and (at - eye).Magnitude > FAR_STUDS
+end
+
+-- Every runner each render step, except other players' runners out of range (farAway). `localOnly` steps just this
+-- player's runner (the PreSimulation pass that carries the camera).
 local function stepAll(localOnly)
 	local now = os.clock()
 	local camera = Workspace.CurrentCamera
@@ -305,8 +344,7 @@ local function stepAll(localOnly)
 		if localOnly and not mine then
 			continue
 		end
-		local root = not mine and view.Copy and view.Copy.PrimaryPart
-		if root and eye and now - (view.At or 0) < 1 / FAR_RATE and (root.Position - eye).Magnitude > FAR_STUDS then
+		if not mine and farAway(view, eye, now) then
 			continue
 		end
 		-- One view's error never stops the other runners or the camera follow after this (lifecycle audit LC-12)

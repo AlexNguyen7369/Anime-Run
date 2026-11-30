@@ -299,7 +299,25 @@ local function indexOf(name, folder)
 	return index
 end
 
--- The route's waypoints once every one has replicated, else nil.
+-- A packed chunk's waypoints (Server/RaceService.routeName: "x,y,z;" each) appended to `wps`; false if malformed.
+local function unpackChunk(text, wps)
+	if type(text) ~= "string" then
+		return false
+	end
+	for x, y, z in string.gmatch(text, "([^,;]+),([^,;]+),([^,;]+);") do
+		local px, py, pz = tonumber(x), tonumber(y), tonumber(z)
+		if not (px and py and pz) then
+			return false
+		end
+		table.insert(wps, Vector3.new(px, py, pz))
+	end
+	return true
+end
+
+-- The route's waypoints once every one has replicated, else nil. Two folder formats (contract RunRoute):
+--   packed (Server/RaceService today): attribute Chunks = k, StringValues "1".."k" of up to 256 waypoints each;
+--   per waypoint (older publishers and test fixtures): one Vector3Value per waypoint named "1".."n".
+-- Both carry Count = n; the children counted are the chunks or the waypoints.
 function RunnerVisual.RouteOf(name)
 	if type(name) ~= "string" then
 		return nil
@@ -314,18 +332,32 @@ function RunnerVisual.RouteOf(name)
 	if not (folder and type(count) == "number" and count >= 2) then
 		return nil
 	end
+	local chunks = folder:GetAttribute("Chunks")
+	local packed = type(chunks) == "number" and chunks >= 1
 	local index = indexOf(name, folder)
-	if index.Kids < count then
+	if index.Kids < (packed and chunks or count) then
 		return nil
 	end
 	local byName = nameIndex(index)
 	local wps = table.create(count)
-	for i = 1, count do
-		local v = byName[tostring(i)]
-		if not v then
+	if packed then
+		for j = 1, chunks do
+			local v = byName[tostring(j)]
+			if not (v and v:IsA("StringValue") and unpackChunk(v.Value, wps)) then
+				return nil
+			end
+		end
+		if #wps ~= count then
 			return nil
 		end
-		wps[i] = v.Value
+	else
+		for i = 1, count do
+			local v = byName[tostring(i)]
+			if not v then
+				return nil
+			end
+			wps[i] = v.Value
+		end
 	end
 	-- Closed: a lap route (design doc 4.37). The folder attribute is set by whoever publishes the route.
 	cached = { Wps = wps, Arc = PathDriver.Arc(wps), Closed = folder:GetAttribute("Closed") == true }

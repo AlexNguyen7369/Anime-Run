@@ -2,6 +2,7 @@
 -- VFX showcase area (docs/ADMIN_COMMANDS_SPEC.md, owner 2026-10-26): a flat testing floor far east of the track
 -- chain, reached only with `/tp vfxarea`. Client/VfxShowcase runs one local runner per Market trail / aura here.
 local UiTheme = require(script.Parent.UiTheme)
+local WorldLabel = require(script.Parent.WorldLabel)
 
 local VfxArea = {}
 
@@ -50,6 +51,7 @@ function VfxArea.Build()
 	floor.Parent = model
 	local sign = Instance.new("BillboardGui")
 	sign.Name = "Sign"
+	WorldLabel.Tag(sign)
 	sign.Size, sign.StudsOffset = UDim2.fromOffset(320, 60), Vector3.new(0, 12, -VfxArea.FLOOR_SIZE.Z / 2 + 6)
 	sign.MaxDistance = VfxArea.SHOW_RADIUS
 	local text = Instance.new("TextLabel")
