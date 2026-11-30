@@ -548,6 +548,9 @@ function Tests.bigmoney_service()
 					tostring(q:GetAttribute("MoneyRoom"))
 				)
 				qm.Value = 1e30
+				-- Changed handlers run deferred in the engine, so a raw write by other code (Rebirth, Upgrade, Admin,
+				-- PlayerData) updates MoneyRoom at the next resumption point
+				task.wait()
 				flag("room_zero_at_cap", q:GetAttribute("MoneyRoom") == 0, tostring(q:GetAttribute("MoneyRoom")), 0)
 				Money.Adjust(q, -1) -- the shown double stays 1e30; the exact store moves
 				flag(
@@ -566,6 +569,7 @@ function Tests.bigmoney_service()
 				Money.Spend(q, 5)
 				flag("room_after_spend", q:GetAttribute("MoneyRoom") == 5, tostring(q:GetAttribute("MoneyRoom")), 5)
 				qm.Value = 0 -- a direct write (a rebirth)
+				task.wait() -- Changed runs deferred: MoneyRoom follows at the next resumption point
 				flag(
 					"room_after_direct_write",
 					q:GetAttribute("MoneyRoom") == nil,
@@ -826,10 +830,18 @@ function Tests.bigmoney_service()
 			money.Value = 500
 			local _, paidSmall = Money.Award(p, 7, true)
 			flag("off_sale_small_exact", money.Value == 507 and paidSmall == 7, money.Value, 507)
+			-- Changed handlers run deferred in the engine, so a raw write by other code (Rebirth, Upgrade, Admin,
+			-- PlayerData) updates MoneyRoom at the next resumption point
 			money.Value = 1e30
+			task.wait()
 			flag("off_room_zero_at_cap", p:GetAttribute("MoneyRoom") == 0, tostring(p:GetAttribute("MoneyRoom")), 0)
 			money.Value = 5
+			task.wait() -- deferred Changed, as above
 			flag("off_room_nil_below", p:GetAttribute("MoneyRoom") == nil, tostring(p:GetAttribute("MoneyRoom")))
+			-- MoneyService's own writes publish MoneyRoom at once (as setMoney, Spend and Adjust do), with no yield: a
+			-- sale's caller may read the room on the next line. An Award that hits the cap leaves no room.
+			Money.Award(p, 1e30)
+			flag("off_award_room_at_once", p:GetAttribute("MoneyRoom") == 0, tostring(p:GetAttribute("MoneyRoom")), 0)
 		end)
 	end, debug.traceback)
 	for _, inst in cleanup do

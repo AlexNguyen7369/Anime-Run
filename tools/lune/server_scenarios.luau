@@ -3,6 +3,9 @@
 --   lune run tools/lune/server_scenarios <world 1|2> <Tests module>.<function> ...      (from the repo root)
 --   e.g. lune run tools/lune/server_scenarios 2 World2CastTests.world2_cast
 -- W2_ART=1 in the environment gives every Sidekick of the world a Model. Studio stays the authority; this only catches what needs no engine.
+-- SIGNALS=deferred runs every signal handler at the next resumption point (task.defer, skipped if disconnected by then),
+-- like Studio's default SignalBehavior (Deferred); without it handlers run at once (task.spawn), which can hide a test or
+-- service that reads state a handler sets on the line right after the write that fires it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local process = require("@lune/process")
@@ -11,6 +14,7 @@ local serde = require("@lune/serde")
 local task = require("@lune/task")
 
 local WORLD = tonumber(process.args[1]) or 1
+local DEFERRED = process.env.SIGNALS == "deferred" -- see the header
 
 -- Signals and Instances ------------------------------------------------------------------------------------------------
 
@@ -47,7 +51,16 @@ local function newSignal()
 	end
 	function signal:Fire(...)
 		for _, connection in table.clone(signal.List) do
-			task.spawn(connection.Fn, ...)
+			if DEFERRED then
+				local args = table.pack(...)
+				task.defer(function()
+					if connection.Connected then
+						connection.Fn(table.unpack(args, 1, args.n))
+					end
+				end)
+			else
+				task.spawn(connection.Fn, ...)
+			end
 		end
 	end
 	return signal
