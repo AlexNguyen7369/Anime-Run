@@ -40,7 +40,9 @@
 --
 -- Run(api, check): api = { PortalMotion, Sheets, Keys (Client/PortalPieceKeys), Fixture (optional:
 -- tools/lune/portal_motion_fixture.json decoded), Json (optional: { [name] = the JSON sheet decoded) }, TextureLedger
--- (optional: tools/blender/portals/portal_textures.json decoded) }; check(name, value, limit, pass).
+-- (optional: tools/blender/portals/portal_textures.json decoded), Gate (the World Portal's spot: { At = Vector2 world (x, z)
+-- of the gate, Toward = Vector2 world (x, z) of the spawn it faces, Floor = { MinX, MaxX, MinZ, MaxZ } world edges };
+-- offline from Shared/SpawnArea, in game from the built WorldGate) }; check(name, value, limit, pass).
 local Checks = {}
 
 Checks.PICKS = {
@@ -65,6 +67,11 @@ Checks.WORLD_GATE_SHARD_COUNT = 21 -- 7 leaves, 6 slabs, 8 crystals: the count s
 Checks.WORLD_GATE_SHARD_MAX = 2.5 -- studs: the largest part (a slab's lit heart, 9.4 long) at 0.25 is 2.35
 Checks.WORLD_GATE_BOB_MAX = 0.25 -- studs: the bob cut with the size (proposed: 0.7 -> 0.175, 0.9 -> 0.225)
 Checks.WORLD_GATE_EMITTER_SIZE = { RiftMotes = 0.21, CrownGlint = 0.18 } -- about 0.5 of 0.42 / 0.36 (proposed)
+-- WORLD_REDESIGN_SPEC 4.4 "Shards inside the floor" (proposed, 2026-11-30): every shard's rotated box, posed from the sheet
+-- with no player near and with a player near, at least this far inside every floor edge
+Checks.WORLD_GATE_FLOOR_MARGIN = 1
+Checks.WORLD_GATE_SLAB_RADIUS = 20.5 -- PORTAL_MOTION_SPEC "tidal3": the slab ring (proposed; was 22.5 until 2026-11-30)
+Checks.WORLD_GATE_SWEEP = { Until = 30, Step = 0.05 } -- seconds: one slab turn (30 s) covers every phase of the rings
 -- Each portal emitter's texture (docs/PORTAL_EXPORT.md "Emitter textures"): name pattern -> uploaded texture key
 Checks.EMITTER_TEXTURES = {
 	{ "^RiftMotes$", "PortalFx_Glint" },
@@ -720,6 +727,106 @@ function Checks.Run(api, check)
 				end
 			end
 			check("return_gate_blue", list(notBlue), "none", #notBlue == 0)
+		end
+	end
+
+	-- 9b. The World Portal's shards over the floor (WORLD_REDESIGN_SPEC 4.4 "Shards inside the floor", PORTAL_MOTION_SPEC
+	-- "tidal3", 2026-11-30): each Leaf, Slab and Crystal posed from the sheet over one slab turn, no player near and a player
+	-- near, its box (mesh.size, per axis the larger of it and its `add` meshes, times the pose scale) turned by the pose and
+	-- placed in the gate's frame as Client/PortalMotionView flatFrame (CFrame.lookAt(here, here - face), face toward the
+	-- spawn); the box's world x, z reach at least WORLD_GATE_FLOOR_MARGIN inside every floor edge
+	do
+		local wp = Sheets[Checks.PICKS.WorldPortal]
+		local radii = {}
+		for _, p in wp.pieces do
+			if string.match(p.name, "^Slab%d+$") and p.radius ~= Checks.WORLD_GATE_SLAB_RADIUS then
+				table.insert(radii, ("%s %s"):format(p.name, tostring(p.radius)))
+			end
+		end
+		check("world_portal_slab_radius", list(radii), Checks.WORLD_GATE_SLAB_RADIUS, #radii == 0)
+
+		local gate = api.Gate
+		if not (gate and gate.At and gate.Toward and gate.Floor) then
+			check("world_portal_shards_inside_floor", "no gate spot or floor given", "inside by 1", false)
+		else
+			local here = Vector3.new(gate.At.X, 0, gate.At.Y)
+			local face = Vector3.new(gate.Toward.X - gate.At.X, 0, gate.Toward.Y - gate.At.Y)
+			face = face.Magnitude > 1e-3 and face.Unit or Vector3.new(0, 0, 1)
+			-- CFrame.lookAt(here, here - face) built by hand: lune 0.10's CFrame.lookAt turns the wrong way off the axes
+			local frame = CFrame.fromMatrix(here, (-face):Cross(Vector3.new(0, 1, 0)), Vector3.new(0, 1, 0))
+			local fl, margin = gate.Floor, Checks.WORLD_GATE_FLOOR_MARGIN
+			local reach = { MinX = math.huge, MaxX = -math.huge, MinZ = math.huge, MaxZ = -math.huge }
+			local worst = {}
+			for i, p in wp.pieces do
+				if not isShard(p.name) then
+					continue
+				end
+				local m = p.mesh or {}
+				local sz = table.clone(m.size or { 0, 0, 0 })
+				for _, a in m.add or {} do
+					for k = 1, 3 do
+						sz[k] = math.max(sz[k], a.size[k])
+					end
+				end
+				-- sheet (x, y, z) -> Roblox local (x, z, y): the long axis (sheet z) is the CFrame's UpVector
+				local half = Vector3.new(sz[1], sz[3], sz[2]) / 2
+				for _, near in { 0, 1 } do
+					local opts = { states = { near = near } }
+					local steps = math.floor(Checks.WORLD_GATE_SWEEP.Until / Checks.WORLD_GATE_SWEEP.Step + 0.5)
+					for n = 0, steps do
+						local t = n * Checks.WORLD_GATE_SWEEP.Step
+						local cf, sc = pose(wp, i, t, opts)
+						local w = frame * cf
+						local h = half * sc
+						local ex = math.abs(w.RightVector.X) * h.X
+							+ math.abs(w.UpVector.X) * h.Y
+							+ math.abs(w.LookVector.X) * h.Z
+						local ez = math.abs(w.RightVector.Z) * h.X
+							+ math.abs(w.UpVector.Z) * h.Y
+							+ math.abs(w.LookVector.Z) * h.Z
+						local x, z = w.Position.X, w.Position.Z
+						for edge, gap in
+							{
+								MinX = x - ex - fl.MinX,
+								MaxX = fl.MaxX - (x + ex),
+								MinZ = z - ez - fl.MinZ,
+								MaxZ = fl.MaxZ - (z + ez),
+							}
+						do
+							if not worst[edge] or gap < worst[edge].gap then
+								worst[edge] = { gap = gap, what = ("%s near %d t %.2f"):format(p.name, near, t) }
+							end
+						end
+						reach.MinX, reach.MaxX = math.min(reach.MinX, x - ex), math.max(reach.MaxX, x + ex)
+						reach.MinZ, reach.MaxZ = math.min(reach.MinZ, z - ez), math.max(reach.MaxZ, z + ez)
+					end
+				end
+			end
+			local bad, least = {}, math.huge
+			for _, edge in { "MinX", "MaxX", "MinZ", "MaxZ" } do
+				local wv = worst[edge]
+				if wv then
+					least = math.min(least, wv.gap)
+					if wv.gap < margin then
+						table.insert(
+							bad,
+							("%s edge %.2f: %s reaches %.2f, %.2f inside"):format(
+								edge,
+								fl[edge],
+								wv.what,
+								reach[edge],
+								wv.gap
+							)
+						)
+					end
+				end
+			end
+			check(
+				"world_portal_shards_inside_floor",
+				#bad == 0 and ("least %.2f inside"):format(least) or list(bad),
+				"inside by " .. margin,
+				least ~= math.huge and #bad == 0
+			)
 		end
 	end
 

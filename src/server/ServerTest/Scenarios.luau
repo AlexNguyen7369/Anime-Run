@@ -7847,7 +7847,8 @@ local SPAWN_PLAZA = {
 		{ Name = "BossGate", At = Vector2.new(2.5, 94.8), Front = true }, -- spot S4
 		-- the World Portal on the player's right, facing the spawn (owner 2026-11-30, hub layout H1, WORLD_REDESIGN_SPEC 4.4;
 		-- design doc 4.43 "Hub layout H1" 1, 4.47); was L5's (-40, 110) (4.3), before that hub-local (194, -176)
-		{ Name = "WorldGate", At = Vector2.new(-71.4, 18.6), Front = true },
+		-- moved after the lead's Studio check (4.4 table, 2026-11-30): (-70.51, 2.70), front (0.9993, -0.0383); was (-71.4, 18.6)
+		{ Name = "WorldGate", At = Vector2.new(-70.51, 2.70), Front = true },
 	},
 	-- the Saitamo pedestal at L5 slot 1, on the deck's right-hand bastion (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal
 	-- slots" row 1; design doc 4.43 "Balcony prow" 3). Was (-16.5, 4.4) on the middle step (4.2's statue, section 4 Saitamo spot).

@@ -119,7 +119,29 @@ function Module.Build(h)
 			return ok and mod or nil
 		end
 		local PM, Sheets, Keys = try("PortalMotion"), try("PortalMotionSheets"), try("PortalPieceKeys")
-		Checks.Run({ PortalMotion = PM, Sheets = Sheets, Keys = Keys }, check)
+		-- world_portal_shards_inside_floor on the built hub: the WorldGate's PrimaryPart (where PortalMotionView poses the
+		-- World Portal), facing the Spawn, over the approved Floor part's box (WORLD_REDESIGN_SPEC 4.4)
+		local gateSpot = nil
+		do
+			local hub = workspace:FindFirstChild("SpawnArea")
+			local gateModel = hub and hub:FindFirstChild("WorldGate")
+			local root = gateModel and gateModel:IsA("Model") and gateModel.PrimaryPart
+			local spawn = hub and hub:FindFirstChild("Spawn")
+			local floor = hub and hub:FindFirstChild("Floor")
+			if root and spawn and spawn:IsA("BasePart") and floor and floor:IsA("BasePart") then
+				local fx = math.abs(floor.CFrame.RightVector.X) * floor.Size.X
+					+ math.abs(floor.CFrame.LookVector.X) * floor.Size.Z
+				local fz = math.abs(floor.CFrame.RightVector.Z) * floor.Size.X
+					+ math.abs(floor.CFrame.LookVector.Z) * floor.Size.Z
+				local c = floor.Position
+				gateSpot = {
+					At = Vector2.new(root.Position.X, root.Position.Z),
+					Toward = Vector2.new(spawn.Position.X, spawn.Position.Z),
+					Floor = { MinX = c.X - fx / 2, MaxX = c.X + fx / 2, MinZ = c.Z - fz / 2, MaxZ = c.Z + fz / 2 },
+				}
+			end
+		end
+		Checks.Run({ PortalMotion = PM, Sheets = Sheets, Keys = Keys, Gate = gateSpot }, check)
 
 		-- Race Start: the old scanning ring is gone (design doc 4.48, replacing 4.24's cyber-accent ring)
 		local scan = {}

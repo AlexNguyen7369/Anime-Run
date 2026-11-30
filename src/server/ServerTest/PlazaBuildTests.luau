@@ -39,7 +39,9 @@ local GATE = {
 	-- the same spot in both worlds (World 2's return gate)
 	-- replaced by the owner's hub layout H1 (2026-11-30, WORLD_REDESIGN_SPEC 4.4 "World Portal": plaza (-71.4, 18.6),
 	-- hub-local (46.6, -61.4), on the player's right; design doc 4.43 "Hub layout H1" 1). Was (78, 30).
-	At = Vector2.new(46.6, -61.4),
+	-- moved after the lead's Studio check (2026-11-30, WORLD_REDESIGN_SPEC 4.4 table: plaza (-70.51, 2.70), hub-local
+	-- (47.49, -77.30), front (0.9993, -0.0383), so its shards stay over the floor). Was (46.6, -61.4).
+	At = Vector2.new(47.49, -77.30),
 	DoorWidth = 17.2, -- 2 * AR
 	DoorMinWidth = 15, -- no gap wide enough to run past the touch part
 	DoorTop = 24.2, -- SPRING + AR
@@ -126,7 +128,7 @@ local L5 = {
 	Landmarks = {
 		{ "Spawn", Vector2.new(0, 0) },
 		{ "RaceStart", Vector2.new(-84.0, 78.0) },
-		{ "WorldGate", Vector2.new(-71.4, 18.6) }, -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4); was (-40, 110)
+		{ "WorldGate", Vector2.new(-70.51, 2.70) }, -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4); was (-71.4, 18.6), (-40, 110)
 		{ "BossGate", Vector2.new(2.5, 94.8) },
 		{ "TeamAltar", Vector2.new(-35.0, 76.4) },
 		{ "CheckpointNpc", Vector2.new(-80.0, 57.9) },
@@ -173,7 +175,7 @@ local L5 = {
 	RaceStartSign = { Vector2.new(-84, 78), 19.5, 18.6, 24.6 },
 	RaceStartTorii = { Vector2.new(-84, 78), 31.0, 0, 39.6 },
 	-- design doc 4.43 "Balcony prow" 1: "whole in the join view"; at hub layout H1's spot (4.43 "Hub layout H1" 1)
-	WorldPortal = { Vector2.new(-71.4, 18.6), 35.5, 0, 36.5 },
+	WorldPortal = { Vector2.new(-70.51, 2.70), 35.5, 0, 36.5 }, -- moved after the Studio check (4.4); was (-71.4, 18.6)
 	Grid = 11,
 }
 
@@ -216,6 +218,10 @@ local H1 = {
 	-- mesh's box; the stand-in's 30-wide dais octagon reaches about 0.4 further toward the bastions)
 	GateDeckMin = 3,
 	GatePathMin = 5,
+	-- 4.4 "Gate label" (proposed, 2026-11-30): the World Portal's label clears the RACE START header in the join view by this
+	-- many px at each screen height (16:9)
+	LabelGap = 8,
+	LabelHeights = { 400, 720, 1080 },
 }
 
 local function find(root, class, name)
@@ -865,6 +871,109 @@ local function run(scenario, pending)
 		end
 		local behindPortal = joinCamera and joinCamera:PointToObjectSpace(Vector3.new(portalAt.X, 18, portalAt.Y)).Z < 0
 		flag("join_camera_world_portal_ahead", behindPortal == true, behindPortal and 1 or 0, 1)
+
+		-- WORLD_REDESIGN_SPEC 4.4 "Gate label" (proposed, 2026-11-30): in the join view (the l5_join camera above) the World
+		-- Portal's label and the RACE START header stay at least LabelGap px apart at 400, 720 and 1080 px tall (16:9), and the
+		-- gate label is whole in the frame. Each label's centre: its adornee (an Attachment's world position, else the part's)
+		-- plus StudsOffsetWorldSpace, and StudsOffset along the camera; its px size Offset + Scale * H / (2 depth tan 35).
+		-- RACE START: Client/PlazaWayfinding hangs it at PlazaAssets.Landmarks.RaceStart (world, the spawn at (0, 0)) with
+		-- Shared/PlazaHeader.RACE_START_SIZE (the one number the client builds it with). Its own box already pokes over the
+		-- frame's top (not from H1): that is reported, as information, in join_labels_race_start_in_frame_info.
+		do
+			local function rectOf(centre, size, sizeOffset, h)
+				local l = camera:PointToObjectSpace(centre)
+				local depth = -l.Z
+				if depth <= 0 then
+					return nil
+				end
+				local w = h * L5.Aspect
+				local perStud = h / (2 * depth * tanV)
+				local pw, ph = size.X.Offset + size.X.Scale * perStud, size.Y.Offset + size.Y.Scale * perStud
+				local cx = w / 2 * (1 + l.X / depth / tanH) + (sizeOffset and sizeOffset.X or 0) * pw
+				local cy = h / 2 * (1 - l.Y / depth / tanV) - (sizeOffset and sizeOffset.Y or 0) * ph
+				return { L = cx - pw / 2, R = cx + pw / 2, T = cy - ph / 2, B = cy + ph / 2, W = w, H = h }
+			end
+			local function inside(box)
+				return box.L >= 0 and box.T >= 0 and box.R <= box.W and box.B <= box.H
+			end
+			local function over(box)
+				return math.max(-box.L, -box.T, box.R - box.W, box.B - box.H, 0)
+			end
+			local gateGui = worldGate and find(worldGate, "BillboardGui", "Label")
+			local gateCentre = nil
+			if gateGui then
+				local ad = gateGui.Adornee or gateGui.Parent
+				local base = nil
+				if ad and ad:IsA("Attachment") then
+					local part = ad.Parent
+					base = part and part:IsA("BasePart") and (part.CFrame * ad.CFrame).Position or nil
+				elseif ad and ad:IsA("BasePart") then
+					base = ad.CFrame.Position
+				end
+				if base then
+					gateCentre = base
+						+ (gateGui.StudsOffsetWorldSpace or Vector3.zero)
+						+ camera:VectorToWorldSpace(gateGui.StudsOffset or Vector3.zero)
+				end
+			end
+			local PlazaHeader = require(Shared.PlazaHeader)
+			local raceSize = PlazaHeader.RACE_START_SIZE
+			local raceAt = PlazaAssets.Landmarks and PlazaAssets.Landmarks.RaceStart
+			local raceCentre = raceAt and raceAt + Vector3.new(HUB.X, 0, HUB.Y)
+			local fails, info = {}, {}
+			if not gateCentre then
+				table.insert(fails, "no World Portal Label billboard on an Attachment or part")
+			end
+			if typeof(raceSize) ~= "UDim2" then
+				table.insert(fails, "no PlazaHeader.RACE_START_SIZE")
+			end
+			if not raceCentre then
+				table.insert(fails, "no PlazaAssets.Landmarks.RaceStart")
+			end
+			local worst = math.huge
+			if #fails == 0 then
+				for _, h in H1.LabelHeights do
+					local g = rectOf(gateCentre, gateGui.Size, gateGui.SizeOffset, h)
+					local rs = rectOf(raceCentre, raceSize, nil, h)
+					if not (g and rs) then
+						table.insert(fails, ("%d px: a label behind the camera"):format(h))
+						continue
+					end
+					local gap = math.max(rs.L - g.R, g.L - rs.R, rs.T - g.B, g.T - rs.B)
+					worst = math.min(worst, gap)
+					if gap < H1.LabelGap then
+						table.insert(fails, ("%d px: gap %.1f"):format(h, gap))
+					end
+					if not inside(g) then
+						table.insert(
+							fails,
+							("%d px: gate label %.0f px outside (%.0f..%.0f x %.0f..%.0f)"):format(
+								h,
+								over(g),
+								g.L,
+								g.R,
+								g.T,
+								g.B
+							)
+						)
+					end
+					table.insert(info, ("%d px: %.0f px outside"):format(h, over(rs)))
+				end
+			end
+			flag(
+				"join_labels_clear",
+				#fails == 0,
+				#fails == 0 and ("least gap %.1f px"):format(worst) or table.concat(fails, "; "),
+				("gap >= %d px, gate label in frame"):format(H1.LabelGap)
+			)
+			-- information only (always passes): how far RACE START's own box reaches past the frame
+			flag(
+				"join_labels_race_start_in_frame_info",
+				true,
+				#info > 0 and table.concat(info, "; ") or "not measured",
+				"information"
+			)
+		end
 
 		Switch.LIVE = gateWas
 		local view = SpawnArea.Build(CFrame.new())
@@ -1687,10 +1796,39 @@ local function run(scenario, pending)
 					)
 				end
 				local label = find(m, "BillboardGui", "Label")
-				local offset = label and (label.StudsOffsetWorldSpace or Vector3.zero).Y or 0
-				local height = portal.CFrame.Position.Y - FLOOR + offset
+				-- WORLD_REDESIGN_SPEC 4.4 "Gate label" (replaces 4.2's label over the roof, 2026-11-30): the roof never hides the
+				-- label because its anchor (an Attachment's or the part's spot plus StudsOffsetWorldSpace) stands on the spawn
+				-- side of the gatehouse's front face, and it reads over the doorway: its top (anchor + half its Scale height in
+				-- studs) over GATE.DoorTop. The front face: the farther toward the spawn of the built gate's box and MeshMax's
+				-- half depth, in the gate frame above (-Z toward the spawn).
 				if build[1] == "piece_" then
-					flag(named .. "_label_over_roof", label ~= nil and height >= GATE.RoofTop, height, GATE.RoofTop)
+					local anchor = nil
+					local ad = label and (label.Adornee or label.Parent)
+					if ad and ad:IsA("Attachment") and ad.Parent and ad.Parent:IsA("BasePart") then
+						anchor = (ad.Parent.CFrame * ad.CFrame).Position
+					elseif ad and ad:IsA("BasePart") then
+						anchor = ad.CFrame.Position
+					end
+					anchor = anchor and anchor + (label.StudsOffsetWorldSpace or Vector3.zero)
+					local frontFace = GATE.MeshMax.Z / 2
+					for _, d in m:GetDescendants() do
+						if d:IsA("BasePart") then
+							local pr = frame:ToObjectSpace(d.CFrame)
+							local zx = math.abs(pr.RightVector.Z) * d.Size.X
+								+ math.abs(pr.UpVector.Z) * d.Size.Y
+								+ math.abs(pr.LookVector.Z) * d.Size.Z
+							frontFace = math.max(frontFace, -pr.Position.Z + zx / 2)
+						end
+					end
+					local ahead = anchor and -frame:PointToObjectSpace(anchor).Z or -math.huge
+					local labelTop = anchor and anchor.Y - FLOOR + label.Size.Y.Scale / 2 or -math.huge
+					local okFront = ahead > frontFace and labelTop > GATE.DoorTop
+					flag(
+						named .. "_label_in_front_of_roof",
+						okFront,
+						anchor and ("%.2f toward the spawn, top %.2f"):format(ahead, labelTop) or "no label anchor",
+						("> front %.2f, top > %.1f"):format(frontFace, GATE.DoorTop)
+					)
 				end
 				local state2 = find(label, "TextLabel", "State")
 				local want = locked and "COMING SOON" or "ENTER"

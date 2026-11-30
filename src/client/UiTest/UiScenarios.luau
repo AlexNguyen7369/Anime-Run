@@ -154,7 +154,7 @@ UiScenarios.Names = {
 	-- Defeated Enemies page (design doc 4.29): structure here; both tile kinds and times after defeated_states
 	-- (UiSpec.Progression.FixtureChecks)
 	"ui_defeated",
-	-- Racing part (win pads, NPC label) here; its hub pedestal part runs in the on_foot fixture run
+	-- Racing part (win pads, NPC label) here; the hub part is ui_plaza_on_foot, in the on_foot fixture run
 	-- (UiSpec.Progression.FixtureChecks: StreamingEnabled streams the hub out while the main run races)
 	"ui_billboards",
 	"ui_panels",
@@ -7546,7 +7546,9 @@ function S.ui_loser(res)
 	loserRecapChecks(res, rec)
 end
 
--- ui_billboards on foot at the hub: the pedestal billboards (UiSpec.Billboards.BestRollStats).
+-- ui_plaza_on_foot (was ui_billboards' on-foot branch, which never ran: UiScenarios.Run asks for ui_billboards' Needs
+-- auto_racing first, also on the fixture path, since fb3b1e02): the pedestal billboards (UiSpec.Billboards.BestRollStats),
+-- the moved headers, no Potions header, and the outline track's runners.
 local function billboardsAtHub(res)
 	local spawnArea = Workspace:WaitForChild("SpawnArea", UiSpec.Waits.GuiAppear)
 	-- A GuiObject's rectangle lies inside its parent's, judged from UDim2 alone (a billboard's pixel size depends on
@@ -7697,14 +7699,18 @@ local function billboardsAtHub(res)
 	end
 end
 
+-- Runs only through UiSpec.Progression.FixtureChecks (UiTestScenario) after the on_foot fixture: no Needs entry (Run would
+-- ask for it and on_foot is not a client setup) and not in UiScenarios.Names (the main run races). StreamingEnabled streams
+-- the hub out while the runner races, so these are judged with the avatar on foot at the walk spawn.
+function S.ui_plaza_on_foot(res)
+	local onFoot = player:GetAttribute("AutoRacing") ~= true
+	check(res, "plaza_on_foot", onFoot and "on foot" or "auto racing", "on foot", onFoot)
+	billboardsAtHub(res)
+end
+
 function S.ui_billboards(res)
-	-- Two runs judge it: on foot at the hub (UiSpec.Progression.FixtureChecks on_foot) the pedestal billboards; auto
-	-- racing (the main run) the win pads beside the runner and the NPC label. StreamingEnabled streams the hub out while
-	-- the runner races and the chain out while the avatar stands at the hub.
-	if player:GetAttribute("AutoRacing") ~= true then
-		billboardsAtHub(res)
-		return
-	end
+	-- The main run (Needs auto_racing): the win pads beside the runner and the NPC label. The on-foot hub checks are
+	-- ui_plaza_on_foot.
 	local pads = CollectionService:GetTagged("WinPad")
 	check(res, "win_pads_present", #pads, ">= 1", #pads >= 1)
 	local wrong = {}
