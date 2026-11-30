@@ -192,8 +192,7 @@ function Module.Build(h)
 						and type(PM.EmitterTexture) == "function"
 						and (
 							PM.EmitterTexture(Keys, row.Sheet, e.Name)
-							or row.Closed
-								and PM.EmitterTexture(Keys, row.Closed, e.Name)
+							or row.Closed and PM.EmitterTexture(Keys, row.Closed, e.Name)
 						)
 					if not wantTex or e.Texture ~= wantTex then
 						table.insert(untextured, ("%s/%s %q"):format(land, e.Name, e.Texture))
