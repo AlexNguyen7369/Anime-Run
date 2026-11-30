@@ -521,7 +521,7 @@ AdminService.Commands = {
 			return CharacterCatalog.Get(id) and id or nil
 		end,
 		Apply = function(p, id)
-			if GachaService.Equip(p, id) then
+			if GachaService.Equip(p, id, true) then
 				return true, "equipped " .. id
 			end
 			return false, id .. " is not owned (use /give " .. id .. ")"

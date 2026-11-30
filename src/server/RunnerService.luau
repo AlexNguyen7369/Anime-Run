@@ -26,7 +26,9 @@ local RunnerEffects = require(Shared.RunnerEffects)
 
 local RunnerService = {}
 
-RunnerService.TOGGLE_COOLDOWN = 0.75 -- seconds between toggle requests from one player (remote only)
+-- Seconds between toggle requests from one player (remote only): the Auto button's 1 s press lock (design doc 4.40 "Auto
+-- state"; ROLL_ANIMATION_SPEC "Auto toggle"; HudChrome AUTO_LOCK), enforced on the server too (security audit S-15).
+RunnerService.TOGGLE_COOLDOWN = 1
 RunnerService.RESTART_DELAY = 3 -- seconds on foot after an exhausted Auto run before the next starts (proposed, design doc 4.3)
 RunnerService.RUNNER_TAG = "RunnerRig" -- every player's server runner (Client/RunnerView draws it smoothly)
 
@@ -539,6 +541,21 @@ local function loading(player)
 	return player:GetAttribute("DataLoaded") ~= true and player:GetAttribute("DataFailed") ~= true
 end
 
+-- The SetAutoRace remote's body: a client's Auto toggle, type-checked and rate limited (TOGGLE_COOLDOWN between requests).
+-- Returns true if the request was passed on to SetAutoRace.
+function RunnerService.RequestSetAutoRace(player, enabled)
+	if type(enabled) ~= "boolean" or player:GetAttribute("BossEvent") == true or loading(player) then
+		return false -- an event's runner is the event's: BossEventLeave or dying is the way out
+	end
+	local now = os.clock()
+	if lastToggle[player] and now - lastToggle[player] < RunnerService.TOGGLE_COOLDOWN then
+		return false
+	end
+	lastToggle[player] = now
+	RunnerService.SetAutoRace(player, enabled)
+	return true
+end
+
 function RunnerService.Start()
 	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
 	if not remotes then
@@ -552,17 +569,7 @@ function RunnerService.Start()
 		remote.Name = "SetAutoRace"
 		remote.Parent = remotes
 	end
-	remote.OnServerEvent:Connect(function(player, enabled)
-		if type(enabled) ~= "boolean" or player:GetAttribute("BossEvent") == true or loading(player) then
-			return -- an event's runner is the event's: BossEventLeave or dying is the way out
-		end
-		local now = os.clock()
-		if lastToggle[player] and now - lastToggle[player] < RunnerService.TOGGLE_COOLDOWN then
-			return
-		end
-		lastToggle[player] = now
-		RunnerService.SetAutoRace(player, enabled)
-	end)
+	remote.OnServerEvent:Connect(RunnerService.RequestSetAutoRace)
 
 	local function onCharacter(player, character)
 		RunnerService.OnCharacter(player, character)

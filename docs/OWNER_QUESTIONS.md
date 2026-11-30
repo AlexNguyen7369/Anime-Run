@@ -405,3 +405,36 @@ The rule is fixed, but the code may carry a later decision of yours that never r
 
 ## 2026-11-29 full-audit: World 2 ids that keep words of the real names (CORE-04)
 34 World 2 ids start with or contain a word of the real source name (character ids `kaiju_*`, `punch_*`, `solo_*`, `saw_*`, `dan_granny`; series ids `kaiju`, `punch`, `solo`, `saw`). Design doc section 5 keeps real names out of ids, and renaming a saved id is forbidden without you. Keep them, or rename them with a save migration?
+
+## 2026-11-29 full-audit: duel busy state (S-08)
+While player A picks a track for a duel against B, B shows as "Busy" to everyone else, so repeated requests can keep B busy, or spam invites. Existing duel tests expect "busy for both players" while picking, and docs/DUEL_SPEC.md (cited by the code) is not in the repo. Should a player being picked against stay free for other invites until the duel is sent, or stay busy as today?
+
+## 2026-11-29 full-audit: from the rules audit of the security fixes
+- Admin equips mid-run: TEAM_AND_STAMINA_SPEC.md:211-213 says the single equip "(Index, roll toast, /kami)" is "Disabled during a run", while design doc 4.13 (line 188-190) gives /kami no run limit, and `/equip` is in no doc. The fix refuses the player's Equip mid-run and leaves /kami and /equip working mid-run, as before. Should the admin commands also be refused mid-run?
+- Gift spec: the only gift rules are design doc lines 193 and 341 ("a paid gift is not lost or paid twice"). The fix adds a `Released` flag in the GiftRoutes_v1 store (a closed, unpaid prompt lets the buyer start a new gift and a late receipt still routes). Should a gift spec be written (pending, Released, the 600 s timeout, receipts) for you to approve? (Joins the missing-spec question above.)
+
+## 2026-11-29 full-audit: performance budgets to approve (all proposed; tests in orch/full-audit/fa-perf)
+Today's value in brackets. Approve, change or drop each:
+- Route lookup scaling ratio ≤ 3 and a partial lookup ≤ 2 ms for 200 calls [4.63; 11.3 ms]
+- Late track build yields at least once per 200 props, no stall over 0.1 s [0 yields; 3-22 s stretches offline]. Design doc 4.25 says late tracks build "one per frame": does that mean a whole track in one frame, or one track at a time with yields inside?
+- Terrain: no chunks past the skirt [225 World 1, 36 World 2]; no step over 0.05 s; whole build ≤ 45 s (BIOME_ENVIRONMENT_SPEC:145)
+- No one-part Model wrappers [up to 4,169 per track]
+- CanTouch only on WinPads [479-4,463 per track]; no shadows from flat road slabs [112-1,405]; ≤ 3,500 shadow casters within 1,024 studs [4,980 World 1]
+- Lights ≤ 24 within 256 studs, ≤ 128 within 1,024 [73 / 482 World 1]
+- World 2 edge haze ≤ 3 layers under REDUCED EFFECTS [9]
+- Streaming hook cost ≤ 1.5x plus 1 ms; a far runner posed ≤ 2 times [every frame today]
+- Race route ≤ 1 + n/256 instances per client [8,549]
+- Runner particles ≤ 400 (WORLD2_SPEC:519) [585]; idle duel tick ≤ 16 KB [~935 KB]; theme payload ≤ 64 KB [961 / 185 KB]
+
+## 2026-11-29 full-audit: from the test-suite work
+- The Money stat point (+10% Money per point, pinned as 1.2 at 2 points in the new test) is in no doc. Write the rule, or tell me the right value?
+- Relic Common sell price: RELIC_SPEC.md:60 says 5, the code pays 2 (the 2026-11-20 change to 2 was for characters). Same as SIDE-03 / ECON-09 above; the new literal test `sell_price_literal_Common` stays red until you rule.
+- Paid boss spawn refusal text: BOSS_EVENT_SPEC.md:203 only says a restricted player sees "an error"; the new UI test pins today's sentence "Paid spawns are not available on your account". Keep that exact wording as the rule?
+
+## 2026-11-29 full-audit: new save bookkeeping field (blocks landing the saved-data fixes, orch/full-audit/fa-data 676613cb)
+The fix for stale-server overwrites (D-03) adds a top-level saved field `SessionSeq` and a `Lock.Seq` key; save VERSION stays 19. It is additive: old saves read it as 0, old-build servers keep it. Design doc section 7 (line 945) is the only list of save fields and is stale (it says VERSION 1 and does not list `Lock`). Bumping VERSION would make old-build servers go read-only during a rollout. Which do you want: (a) record `SessionSeq` / `Lock.Seq` in section 7 with no VERSION bump, (b) the same with a VERSION bump, or (c) rule that lock bookkeeping is not a "saved field"? I recommend (a). Section 7 also needs refreshing to today's VERSION and fields either way.
+  Answered 2026-11-29: option (a), recorded in design doc section 7.
+
+## 2026-11-29 full-audit: gift routing fix needs your pick (orch/full-audit/fa-gift fe05fe8c; ties to S-14 above)
+A Roblox receipt names only the product, so to make a late receipt reach the right person (D-05) the fix keeps unresolved gifts in an `Open` list and refuses a NEW gift of the same product to a DIFFERENT recipient with the existing message "Finish your pending gift first". Same product to the same recipient still works. Downside: if the old prompt is lost and never reports closing, that buyer cannot gift that product to someone else until the entry expires (RECEIPT_DAYS, 90 days). Accept this ("one unresolved gift per product per buyer"), shorten the expiry, or choose another design? Branch held until you rule.
+  Answered 2026-11-29: accept, recorded in design doc line 193.
