@@ -275,8 +275,8 @@ function Audit.Build(h)
 	-- list was painted with (1 before any answer), turbo the cached turbo multi, turboTab true while the Turbo tab is
 	-- shown; the painted luck is luck * (turboTab and turbo or 1). RollOptions sets those values and repaints with no
 	-- yield between, so a read here (which does not yield) sees the state the rows were painted from. A second check
-	-- (design doc 6: "Paid luck boosts must show updated odds while active") requires that shown luck to be the server's
-	-- live GetRollLuck answer within one REFRESH_SECONDS (2 s) repaint plus 1 s.
+	-- (design doc 6: "Paid luck boosts must show updated odds while active") requires that shown luck and shown turbo to
+	-- be exactly the server's live GetRollLuck answer (luck, turbo multi) within one REFRESH_SECONDS (2 s) repaint plus 1 s.
 	function scenarios.ui_roll_odds_one_format(res)
 		h.waitGuis()
 		local RollOptions = require(script.Parent.Parent:WaitForChild("RollOptions"))
@@ -342,28 +342,41 @@ function Audit.Build(h)
 		)
 		-- GetRollLuck answers nil inside its REMOTE_COOLDOWN (0.15 s) after RollOptions' own read: retry until a number.
 		local luckRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("GetRollLuck")
-		local serverLuck = nil
+		local serverLuck, serverTurbo = nil, nil
 		local askUntil = os.clock() + 2
 		repeat
-			local ok, answer = pcall(function()
+			local ok, answer, turboAnswer = pcall(function()
 				return luckRemote:InvokeServer()
 			end)
 			if ok and type(answer) == "number" then
-				serverLuck = answer
+				serverLuck, serverTurbo = answer, turboAnswer
 			else
 				task.wait(0.2)
 			end
 		until serverLuck ~= nil or os.clock() > askUntil
-		-- The panel rereads every REFRESH_SECONDS (2 s) while open: poll for one repaint plus 1 s, no tolerance on the value.
-		local live = serverLuck ~= nil
-			and hasShown
-			and waitUntil(function()
-				return readShown() == serverLuck
-			end, 3)
-		local liveGot = if serverLuck == nil
-			then "no GetRollLuck answer in 2 s"
-			elseif not hasShown then "RollOptions.Shown missing"
-			else ("shown %s server %s"):format(tostring((readShown())), tostring(serverLuck))
+		-- The panel rereads every REFRESH_SECONDS (2 s) while open: poll for one repaint plus 1 s, no tolerance on the values.
+		-- Both the shown luck and the shown turbo multi (Shown()'s 2nd value) must equal the server's answer exactly.
+		local function matches()
+			local shownLuck, shownTurbo = readShown()
+			return shownLuck == serverLuck and shownTurbo == serverTurbo
+		end
+		local live = serverLuck ~= nil and type(serverTurbo) == "number" and hasShown and waitUntil(matches, 3)
+		local liveGot
+		if serverLuck == nil then
+			liveGot = "no GetRollLuck answer in 2 s"
+		elseif type(serverTurbo) ~= "number" then
+			liveGot = "GetRollLuck turbo not a number: " .. tostring(serverTurbo)
+		elseif not hasShown then
+			liveGot = "RollOptions.Shown missing"
+		else
+			local shownLuck, shownTurbo = readShown()
+			liveGot = ("shown luck %s turbo %s, server luck %s turbo %s"):format(
+				tostring(shownLuck),
+				tostring(shownTurbo),
+				tostring(serverLuck),
+				tostring(serverTurbo)
+			)
+		end
 		h.check(res, "roll_odds_luck_is_live", live == true and "same" or liveGot, "same", live == true)
 		RollOptions.Shut(details)
 		waitUntil(function()
@@ -487,8 +500,10 @@ function Audit.Build(h)
 	---------------------------------------------------------------------------------------------------------------
 	-- U05. Rule: design doc 4.49 (owner 2026-11-30, approved as recommended): "Closing the track picker without a pick (X,
 	-- Escape or another panel) cancels the request at once." The picker is shown by the duel_pick fixture, then closed through
-	-- PanelSwitch (the path the X button, Escape and another panel all take); the click spy (ServerSetup "spy") must record
-	-- exactly one Remotes.Duel call ("Cancel") from this player within 0.5 s. The X button itself: UiSpec click duel_pick_close.
+	-- PanelSwitch (the path the X button, Escape and another panel all take). PanelSwitch.IsOpen must turn false in the Close
+	-- call itself; the click spy (ServerSetup "spy") must record a Remotes.Duel call ("Cancel") from this player within 0.5 s
+	-- of the Close; the picker must then hide (its handscroll roll-up) within 1 s; and after the hide the total must still be
+	-- exactly one Cancel (no duplicate). The X button itself: UiSpec click duel_pick_close.
 	function scenarios.ui_duel_pick_close_cancels(res)
 		h.waitGuis()
 		local HttpService = game:GetService("HttpService")
@@ -537,14 +552,23 @@ function Audit.Build(h)
 		-- while the picker is a handscroll panel that stays Visible through its DojoHandscroll.CLOSE (0.25 s) roll-up.
 		local closedAtOnce = not switch.IsOpen("DuelPick")
 		h.check(res, "pick_closed_at_once", closedAtOnce, true, closedAtOnce)
+		local cancelStart = os.clock()
+		local cancelledAtOnce = waitUntil(function()
+			return cancels() > before
+		end, 0.5)
+		local cancelAfter = os.clock() - cancelStart
+		h.check(
+			res,
+			"duel_pick_cancel_at_once",
+			cancelledAtOnce and "within 0.5 s" or ("none after %.2f s"):format(cancelAfter),
+			"within 0.5 s",
+			cancelledAtOnce == true
+		)
 		local hidden = waitUntil(function()
 			return not h.visible(pick)
 		end, 1)
 		h.check(res, "pick_panel_closed", hidden and "hidden" or "visible", "hidden", hidden == true)
-		-- Counted only after the roll-up has ended, so a second, duplicate cancel (say at the hide) has time to land.
-		waitUntil(function()
-			return cancels() > before
-		end, 0.5)
+		-- Recounted only after the roll-up has ended, so a second, duplicate cancel (say at the hide) has time to land.
 		task.wait(0.1)
 		local sent = cancels() - before
 		h.check(res, "duel_pick_close_cancels", sent, 1, sent == 1)
