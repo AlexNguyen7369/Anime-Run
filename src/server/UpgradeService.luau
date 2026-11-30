@@ -52,7 +52,7 @@ local function moneyValue(player)
 	end
 	local money = stats:FindFirstChild("Money")
 	if not money then
-		money = Instance.new("IntValue")
+		money = Instance.new("NumberValue") -- as MoneyService.Setup: an IntValue tops out at about 9.2e18
 		money.Name = "Money"
 		money.Value = 0
 		money.Parent = stats

@@ -11,17 +11,41 @@ local Tests = {}
 local TOPICS = { "Intro", "What", "When", "Join", "Rewards", "Gate" }
 local GATE_NEAR = 30 -- studs from the gate's centre at most: he stands at the gate (proposed)
 local LINE_MAX = 170 -- characters: one short line per page (BOSS_GUIDE_SPEC)
--- Design doc section 5: no real character, series or boss name in the conversation.
+-- Design doc section 5: no real character, series or boss name in the conversation. The names are stored only as
+-- { length, hash } (CatalogTests' djb2 encoding, owner 2026-10-28: the names never ship, not even in tests); a name is
+-- found anywhere in the text, as a plain substring.
 local REAL = {
-	"gojo",
-	"mahoraga",
-	"frieren",
-	"gilgamesh",
-	"jujutsu",
-	"fate/stay",
-	"sukuna",
-	"saitama",
+	{ 4, 2090299606 },
+	{ 8, 963842139 },
+	{ 7, 1090972917 },
+	{ 9, 789293634 },
+	{ 7, 2081047238 },
+	{ 9, 941810296 },
+	{ 6, 480391554 },
+	{ 7, 35406450 },
 }
+
+local function nameHash(s)
+	local x = 5381
+	for i = 1, #s do
+		x = (x * 33 + string.byte(s, i)) % 2147483647
+	end
+	return x
+end
+
+-- The "length:hash" of every REAL entry found in `text` (already lowercased).
+local function realNamesIn(text)
+	local found = {}
+	for _, entry in REAL do
+		for i = 1, #text - entry[1] + 1 do
+			if nameHash(string.sub(text, i, i + entry[1] - 1)) == entry[2] then
+				table.insert(found, entry[1] .. ":" .. entry[2])
+				break
+			end
+		end
+	end
+	return found
+end
 
 local function prompts(root)
 	local found = {}
@@ -161,10 +185,8 @@ function Tests.boss_guide()
 			if #page.Text == 0 or #page.Text > LINE_MAX then
 				table.insert(long, page.Id .. " " .. #page.Text)
 			end
-			for _, name in REAL do
-				if string.find(string.lower(page.Text), name, 1, true) then
-					table.insert(real, name)
-				end
+			for _, key in realNamesIn(string.lower(page.Text)) do
+				table.insert(real, key)
 			end
 		end
 		flag("lines_short_" .. label, #long == 0, words(long), "")

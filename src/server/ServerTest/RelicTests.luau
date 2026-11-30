@@ -64,12 +64,34 @@ local BOSS = "big_raga"
 local STATS = { "Damage", "AttackSpeed", "Luck", "Money", "Speed", "Stamina" }
 local STAT_COUNT = { Common = 1, Rare = 1, Epic = 2, Legendary = 3, Mythic = 4, Secret = 6 } -- design doc 4.38
 local RARITIES = { "Common", "Rare", "Epic", "Legendary", "Mythic", "Secret" }
-local SOURCE_NAMES = { "sukuna", "gojo", "mahoraga", "sixeyes" } -- section 5; compared with letters only
+-- Section 5 source names, compared with letters only. Stored only as { length, hash } (CatalogTests' djb2 encoding,
+-- owner 2026-10-28: the names never ship, not even in tests).
+local SOURCE_NAME_HASHES = { { 6, 480391554 }, { 4, 2090299606 }, { 8, 963842139 }, { 7, 365765244 } }
 local T0 = 1000000 -- the fake boss clock's start
 local WINDOW = 60 -- s of hits counted in the attack speed checks
 
 local function approx(a, b)
 	return type(a) == "number" and type(b) == "number" and math.abs(a - b) < 1e-6
+end
+
+local function nameHash(text)
+	local x = 5381
+	for i = 1, #text do
+		x = (x * 33 + string.byte(text, i)) % 2147483647
+	end
+	return x
+end
+
+-- True when a SOURCE_NAME_HASHES name is a substring of `letters` (lowercased, letters only).
+local function sourceNameIn(letters)
+	for _, entry in SOURCE_NAME_HASHES do
+		for i = 1, #letters - entry[1] + 1 do
+			if nameHash(string.sub(letters, i, i + entry[1] - 1)) == entry[2] then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 -- A stand-in for Random: hands out `values` in order, then repeats the last. Draws counts the calls.
@@ -210,9 +232,7 @@ function Tests.relics()
 				local letters = string.gsub(string.lower(row.Id .. " " .. row.Name), "%A", "")
 				local clean = catalogTests.realNameIn(string.lower(row.Id)) == nil
 					and catalogTests.realNameIn(string.lower(row.Name)) == nil
-				for _, name in SOURCE_NAMES do
-					clean = clean and string.find(letters, name, 1, true) == nil
-				end
+				clean = clean and not sourceNameIn(letters)
 				flag("no_real_name_" .. label, clean, row.Id .. " " .. row.Name)
 				local count, valid = 0, true
 				for stat, value in row.Bonuses do
@@ -730,9 +750,7 @@ function Tests.relics()
 				local letters = string.gsub(string.lower(chest.Id .. " " .. chest.Name), "%A", "")
 				local clean = catalogTests.realNameIn(string.lower(chest.Id)) == nil
 					and catalogTests.realNameIn(string.lower(chest.Name)) == nil
-				for _, name in SOURCE_NAMES do
-					clean = clean and string.find(letters, name, 1, true) == nil
-				end
+				clean = clean and not sourceNameIn(letters)
 				flag("chest_no_real_name_" .. id, clean, chest.Name)
 				local sum = 0
 				for _, row in chest.Table do

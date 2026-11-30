@@ -80,9 +80,31 @@ local function whole(value)
 	if type(value) ~= "number" or value ~= value or value < 0 or value == math.huge then
 		return 0
 	end
-	-- shortcut: OrderedDataStore holds int64, so scores past 9e18 (World 2 Money) tie at the top; switch the
-	-- MoneyEarned board to a log-scaled score if that matters.
+	-- OrderedDataStore holds int64: past 9e18 a board score ties at the top (MoneyEarned uses moneyScore instead).
 	return math.min(math.floor(value), 9e18)
+end
+
+-- The MONEY EARNED board's stored score (rules audit W2-04): the whole amount up to 9e18, as before, so entries written
+-- before stay in order; above it, 9e18 plus a whole number of 1,024-steps (a double's step there) growing with the
+-- logarithm of the amount, so lifetime Money up to the 1e30 cap keeps its order and stays under int64's 2^63.
+-- moneyFromScore turns a score back into the amount the sign shows (to about 13 significant digits above 9e18).
+local SCALE_FROM = 9e18
+local SCALE_STEP = 1024
+local SCALE_PER_LOG = 8e12 -- steps per natural-log unit: ln(1e30 / 9e18) x 8e12 x 1,024 = 2.08e17, under 2^63 - 9e18
+local MONEY_CAP = 1e30
+local function moneyScore(value)
+	if type(value) ~= "number" or value ~= value or value <= SCALE_FROM then
+		return whole(value)
+	end
+	local steps = math.floor(math.log(math.min(value, MONEY_CAP) / SCALE_FROM) * SCALE_PER_LOG)
+	return SCALE_FROM + SCALE_STEP * steps
+end
+
+local function moneyFromScore(score)
+	if type(score) ~= "number" or score <= SCALE_FROM then
+		return score
+	end
+	return SCALE_FROM * math.exp((score - SCALE_FROM) / SCALE_STEP / SCALE_PER_LOG)
 end
 
 -- The player's score on every board, as integers.
@@ -96,7 +118,7 @@ function LeaderboardService.Scores(player)
 		end
 	end
 	return {
-		MoneyEarned = whole(player:GetAttribute("MoneyEarned")),
+		MoneyEarned = moneyScore(player:GetAttribute("MoneyEarned")),
 		Rolls = whole(player:GetAttribute("Rolls")),
 		RarestCharacter = whole(rarest),
 	}
@@ -163,7 +185,7 @@ local function rowText(board, rank, entry)
 		local spec = carByChance(entry.Score)
 		return head .. "  " .. (spec and spec.Name .. "  " or "") .. HudFormat.Odds(entry.Score)
 	elseif board.Id == "MoneyEarned" then
-		return head .. "  " .. HudFormat.MoneyText(entry.Score)
+		return head .. "  " .. HudFormat.MoneyText(moneyFromScore(entry.Score))
 	end
 	return head .. "  " .. HudFormat.SpeedText(entry.Score)
 end
