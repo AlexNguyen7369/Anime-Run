@@ -3,7 +3,8 @@
 Status 2026-11-30: exported and checked offline; built in game from her late table (below, not yet seen in Studio).
 2026-11-30: all 143 meshes and 19 images uploaded under the owner's login (Studio `open_cloud_invoke`, not this script's
 `--upload`), all Approved; meshes resolved to MeshIds (sizes within 1%), signed `2026-11-30 rules-auditor` except
-`Image_banner` and `Image_motif` (held for the owner: docs/OWNER_QUESTIONS.md 2026-11-30), which stay `Asset = 0`.
+`Image_banner` and `Image_motif`, held for the owner (docs/OWNER_QUESTIONS.md 2026-11-30) and signed `2026-11-30 owner`
+("Use them as they are", design doc 4.37): the table holds all 162 ids (143 meshes, 19 images).
 
 Rules: `docs/BOSS_EVENT_SPEC.md` "Colosseum C" and design doc 4.37 (owner 2026-11-30: "mage C, budget yes, landmarks yes; glow
 dims with strike: yes; arena glow follows REDUCED EFFECTS: yes"): at most 90,000 mesh triangles, 220 placed mesh pieces, 12
