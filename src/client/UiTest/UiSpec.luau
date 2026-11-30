@@ -3380,6 +3380,8 @@ UiSpec.Duel = {
 		Declined = "DUEL DECLINED",
 		InviteTimeout = "NO ANSWER",
 		PickTimeout = "DUEL CANCELLED",
+		-- The opponent left an invite, a countdown or a race: the toast stays (design doc 4.48, owner 2026-11-30). A target
+		-- leaving while being picked is Reason "TargetLeft": no toast (UiSpec.Duel.QuietReasons, ui_duel_pick_target_left_quiet).
 		Left = "OPPONENT LEFT",
 		NotOnFoot = "PLAYER IS RACING",
 		Busy = "PLAYER IS BUSY",
@@ -3387,6 +3389,9 @@ UiSpec.Duel = {
 		NotLoaded = "PLAYER NOT READY",
 	},
 	CancelDefault = "DUEL CANCELLED", -- any other Reason
+	-- Cancelled reasons that close the duel panels with no toast (design doc 4.48, owner 2026-11-30: a target who leaves
+	-- while being picked cancels the request quietly).
+	QuietReasons = { TargetLeft = true },
 	ToastSeconds = 3, -- the Toast hides this long after a Result / Cancelled
 	ShowGrace = 0.3, -- s after a message for the UI to show its state
 	Grace = 0.75, -- s around the "about 1 s" / "3 s" hide times
@@ -3445,6 +3450,12 @@ do
 		})
 		table.insert(UiSpec.Duel.FixtureChecks, { Setup = id, Scenario = "ui_duel" })
 	end
+	-- Not a ui_duel fixture (ui_duel would wait for a toast): UiAuditUi ui_duel_pick_target_left_quiet runs it itself.
+	table.insert(UiSpec.ServerSetup, {
+		Id = "duel_pick_target_left",
+		When = "requested by UiAuditUi ui_duel_pick_target_left_quiet",
+		What = "Fires Remotes.Duel at the test client only (0.6 s apart): PickTrack, then Cancelled { Reason = 'TargetLeft' }.",
+	})
 	-- With the real Track buttons present (a script can not create them), the generic geometry rules again
 	table.insert(UiSpec.Duel.FixtureChecks, { Setup = "duel_pick", Scenario = "ui_inventory" })
 	table.insert(UiSpec.Duel.FixtureChecks, { Setup = "duel_pick", Scenario = "ui_layout" })

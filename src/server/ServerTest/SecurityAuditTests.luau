@@ -673,7 +673,7 @@ function Tests.make(helpers)
 
 	-- Owner rulings 2026-11-30 (design doc 4.48 "Duels and weather"): "A pick whose target is already held by another duel
 	-- cancels the request with \"Busy\"" and "A target who leaves while being picked cancels the request quietly: the picker
-	-- closes, with no message". Server side only: what DuelUi shows on that close is the client's (see the handoff note).
+	-- closes, with no message" (no toast: the quiet Reason "TargetLeft"; the client side is UiAuditUi ui_duel_pick_target_left_quiet).
 	function out.duel_held_target_and_target_left()
 		local r, flag = H.report("duel_held_target_and_target_left")
 		withDuel(flag, "duel_held", function(fx)
@@ -705,7 +705,11 @@ function Tests.make(helpers)
 				#messagesTo(fx.sent, from, e, "Invite") + #messagesTo(fx.sent, from, d, "Invite") == 0
 			)
 			flag("duel_left_pick_after_refused", Duel.Pick(e, 1) == false)
-			r.metrics.duel_left_picker_messages = #messagesTo(fx.sent, from, e, "Cancelled")
+			-- Quietly (owner 2026-11-30, "Cancel quietly" over "Cancel with a toast"): the picker gets one Cancelled with the quiet
+			-- Reason "TargetLeft" (it closes the picker; DuelUi shows no toast for it, UiSpec.Duel.QuietReasons), never "Left".
+			local heard = messagesTo(fx.sent, from, e, "Cancelled")
+			local quiet = heard[1] and heard[1].Reason
+			flag("duel_left_picker_told_quietly", #heard == 1 and quiet == "TargetLeft", tostring(quiet), "TargetLeft")
 		end)
 		return r
 	end
