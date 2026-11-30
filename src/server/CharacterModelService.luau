@@ -20,6 +20,7 @@ local BossMagePoses = require(Shared.LateData).Get("BossMagePoses")
 local BossRagaPoses = require(Shared.LateData).Get("BossRagaPoses")
 local CharacterCatalog = require(Shared.CharacterCatalog)
 local RunnerFactory = require(Shared.RunnerFactory)
+local SoundGroups = require(Shared.SoundGroups)
 local SidekickArt = require(Shared.SidekickArt)
 local SidekickConfig = require(Shared.SidekickConfig)
 local WorldConfig = require(Shared.WorldConfig)
@@ -33,7 +34,9 @@ local function fetch(assetId)
 	local baked = ServerStorage:FindFirstChild("BakedModels")
 	local copy = baked and baked:FindFirstChild(tostring(assetId))
 	if copy then
-		return true, copy:Clone()
+		copy = copy:Clone()
+		SoundGroups.Adopt(copy) -- a Sound in an uploaded model is silenced by the SOUND toggle through its group
+		return true, copy
 	end
 	local ok, asset
 	for attempt = 1, 3 do -- all load at once, so a throttled request gets another try
@@ -44,6 +47,9 @@ local function fetch(assetId)
 			break
 		end
 		task.wait(attempt)
+	end
+	if ok then
+		SoundGroups.Adopt(asset)
 	end
 	return ok, asset
 end

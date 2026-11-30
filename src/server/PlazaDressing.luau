@@ -15,6 +15,7 @@ local Layout = require(Shared.PlazaAssets)
 local UiTheme = require(Shared.UiTheme)
 local PlazaPieceLook = require(Shared.PlazaPieceLook)
 local PlazaPieces = require(Shared.PlazaPieces)
+local SoundGroups = require(Shared.SoundGroups)
 local Look = require(Shared.PlazaLook) -- World 2's colours and lights (design doc 4.47); empty in World 1
 
 local PlazaDressing = {}
@@ -56,6 +57,7 @@ local function loadAsset(key, row)
 		warn("[PlazaDressing] " .. key .. " failed to load, keeping the stand-in: " .. tostring(asset))
 		return
 	end
+	SoundGroups.Adopt(asset) -- a Sound in an uploaded model is silenced by the SOUND toggle through its group
 	local parts = {}
 	for _, d in asset:GetDescendants() do
 		local name = PlazaPieces.PartName(d.Name)

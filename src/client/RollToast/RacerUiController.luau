@@ -1527,35 +1527,11 @@ RunService.Heartbeat:Connect(function(dt)
 	local position = wrapper.Position
 	wrapper.Position = UDim2.new(0.5, 0, position.Y.Scale, position.Y.Offset)
 end)
--- Session-local audio preference: preserve authored volumes and mute new sounds too.
-local muted = false
-local volumes = setmetatable({}, { __mode = "k" })
-local function applySound(sound)
-	if sound:IsA("Sound") then
-		if volumes[sound] == nil then
-			volumes[sound] = sound.Volume
-		end
-		sound.Volume = muted and 0 or volumes[sound]
-	end
-end
-local addedHook = nil -- game.DescendantAdded, connected only while muted
+-- Session-local audio preference (Client/SoundMute: through SoundGroups, no whole-game hook; lead 2026-11-30, PERF-08)
+local SoundMute = require(client.SoundMute)
 settings.SoundToggle.Activated:Connect(function()
-	muted = not muted
-	if muted then
-		addedHook = game.DescendantAdded:Connect(applySound)
-		for _, descendant in ipairs(game:GetDescendants()) do
-			applySound(descendant)
-		end
-	else
-		addedHook:Disconnect()
-		addedHook = nil
-		for sound, volume in volumes do -- only sounds muted this session hold a stored volume
-			if sound.Parent then
-				sound.Volume = volume
-			end
-		end
-	end
-	switch(settings.SoundToggle, not muted)
+	SoundMute.Set(not SoundMute.IsMuted())
+	switch(settings.SoundToggle, not SoundMute.IsMuted())
 	UiFeedback.Play("Toggle")
 end)
 settings.EffectsToggle.Activated:Connect(function()

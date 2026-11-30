@@ -379,8 +379,9 @@ local function configureParticles()
 	end
 end
 
--- Audio: SoundGroup "Ambience" (Volume 1) with two sub-groups A / B that crossfade; the Sounds keep Volume 1 so the
--- Settings SOUND toggle (RacerUiController, Sound.Volume) still mutes them
+-- Audio: SoundGroup "Ambience" (Volume 1) with two sub-groups A / B that crossfade. The Settings SOUND toggle
+-- (Client/SoundMute) zeroes the top group Ambience, never A / B, so the crossfade may write them while muted; the
+-- one-shots carry Ambience too, so a Sound made in Workspace while muted is silent with no hook.
 local ambience = SoundService:FindFirstChild("Ambience") or Instance.new("SoundGroup")
 ambience.Name = "Ambience"
 ambience.Volume = 1
