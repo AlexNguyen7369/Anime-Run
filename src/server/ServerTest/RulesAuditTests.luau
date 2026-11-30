@@ -339,7 +339,7 @@ function Tests.make(_deps)
 			flag("money_exact_past_2_53", start - money.Value == price, start - money.Value, price)
 		end)
 
-		-- ECON-08: a sale at a huge balance pays, or refuses and keeps the copies; never takes them for nothing.
+		-- ECON-08: a sale at a huge balance never takes the copy for nothing (owner ruling 2026-11-30 below).
 		section("bag_sale_huge", function()
 			local Bag = require(Shared.BagConfig)
 			local common = nil
@@ -361,18 +361,18 @@ function Tests.make(_deps)
 			p:SetAttribute("DataLoaded", true)
 			local start = 2 ^ 60
 			money.Value = start
+			-- Owner 2026-11-30 (design doc "Huge balances"): the sale goes through and pays the nearest storable amount to the
+			-- price, at least one storable step, never $0. One storable step at `start`: 2^(exponent - 52).
+			local _, exponent = math.frexp(start)
+			local step = 2 ^ (exponent - 53)
+			local price = Bag.SELL_PRICE.Common
+			local want = math.max(step, math.floor(price / step + 0.5) * step)
 			local ok = Gacha.SellSpares(p, common.Id, 1)
-			flag(
-				"bag_sale_at_huge_money_pays_or_refuses",
-				(ok == true and money.Value - start == Bag.SELL_PRICE.Common)
-					or (ok ~= true and Gacha.Copies(p, common.Id) == 1),
-				("sold=%s paid=%s copies=%s"):format(
-					tostring(ok),
-					tostring(money.Value - start),
-					Gacha.Copies(p, common.Id)
-				),
-				Bag.SELL_PRICE.Common
-			)
+			local rise = money.Value - start
+			flag("bag_sale_at_huge_money_goes_through", ok == true, tostring(ok), "true")
+			flag("bag_sale_at_huge_money_takes_copy", Gacha.Copies(p, common.Id) == 0, Gacha.Copies(p, common.Id), 0)
+			flag("bag_sale_at_huge_money_loses_nothing", money.Value >= start, rise, 0)
+			flag("bag_sale_at_huge_money_pays_nearest_storable", rise == want and rise > 0, rise, want)
 		end)
 
 		-- ECON-11: a WinPad touch pays nothing outside a won race (the race already pays at its finish).
