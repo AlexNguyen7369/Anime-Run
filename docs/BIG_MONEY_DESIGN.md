@@ -115,8 +115,9 @@ the "+$X" gain pop is the difference of two doubles, so a $2 sale at 2^60 shows 
 
 ## 5. Replication
 
-Attributes and NumberValues are doubles, so the client keeps getting the nearest double, as today: no new replicated
-data, no new remote. The exact value stays on the server (D2). If a panel ever needs every digit, add a `MoneyExact`
+Attributes and NumberValues are doubles, so the client keeps getting the nearest double, as today: no new remote. One
+new attribute, `MoneyRoom` (the room left under the cap, for the sale preview, owner 2026-11-30), is set only while that
+room is under 2^53, so normal play replicates nothing new. The exact value stays on the server (D2). If a panel ever needs every digit, add a `MoneyExact`
 string attribute set beside the leaderstat (about 20 bytes per change), or send the exact gain in the existing payout
 event for the "+$X" pop. Recommendation: neither now.
 
@@ -173,10 +174,11 @@ through and pays whatever fits under the cap, possibly $0, so a full bag can alw
 the roll for $0 and the balance stays at the cap (owner 2026-11-30; replaces the lead's "refused, keeps its copies" of
 the same day). With LIVE off, a sale past 2^53 goes through and pays the nearest storable amount, never $0 below the
 cap (a sum that rounds back adds one storable step; owner 2026-11-30, 4.41); at the cap it pays what fits, as with LIVE
-on. Every payout reports and counts what was paid, not its price (**proposed**, lead 2026-11-30, owner to rule
-in docs/OWNER_QUESTIONS.md; under 4.41's "the server decides every number"): an auto-sold roll's `SoldFor` is the money paid ($0 or the room left at the cap), with its own
+on. Every payout reports and counts what was paid, not its price (owner 2026-11-30, "count only what's paid"): an auto-sold roll's `SoldFor` is the money paid ($0 or the room left at the cap), with its own
 `Sold` flag so the client still treats it as sold; a Relic sale returns what was paid; `MoneyEarned` adds only what was
-paid.
+paid. The Backpack's sale dialog and mass-sell bar show what a sale would pay: the server publishes the player attribute
+`MoneyRoom`, the room left under the cap, only while it is under 2^53 (nil otherwise), and the client shows
+`BagConfig.Payout(total, MoneyRoom)`.
 
 Proposed rule text (for the owner): "Money and Gems are exact whole numbers up to the 1e30 cap. The save keeps
 `MoneyExact` and `GemsExact` (decimal text) beside `Money` and `Gems` (their nearest doubles), additive, no VERSION bump;

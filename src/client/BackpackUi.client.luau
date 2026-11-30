@@ -467,8 +467,8 @@ sellSpares.Activated:Connect(function()
 				"Are you sure you want to sell %d %s for $%s?",
 				n,
 				n == 1 and "copy of " .. spec.Name or "copies of " .. spec.Name,
-				HudFormat.Short(n * price)
-			)
+				HudFormat.Short(BagConfig.Payout(n * price, player:GetAttribute(BagConfig.ROOM_ATTRIBUTE)))
+			) -- what would be paid: $0 at the Money cap (owner 2026-11-30, design doc 4.41)
 		end,
 	}, function(n)
 		local ok = ItemMenu.Ask("SellSpares", sellSpares, "MoneyBig", chosenCharacter, n)
@@ -723,6 +723,7 @@ local function drawMassBar()
 		spares += copies
 		money += copies * (spec and BagConfig.SELL_PRICE[spec.Rarity] or 0)
 	end
+	money = BagConfig.Payout(money, player:GetAttribute(BagConfig.ROOM_ATTRIBUTE)) -- what would be paid (owner 2026-11-30)
 	massGo.Text = string.format("Sell %d spare%s +$%s", spares, spares == 1 and "" or "s", HudFormat.Short(money))
 	massGo.Active = spares > 0
 	g.Button(massGo, spares > 0 and "Danger" or "Idle")
@@ -995,6 +996,12 @@ massSell.Activated:Connect(function()
 	end
 	UiFeedback.Play("TabSwitch")
 	render()
+end)
+-- The room under the Money cap moved (the server's MoneyRoom): the bar shows what would be paid now.
+player:GetAttributeChangedSignal(BagConfig.ROOM_ATTRIBUTE):Connect(function()
+	if selecting then
+		drawMassBar()
+	end
 end)
 massCancel.Activated:Connect(function()
 	leaveSelect()

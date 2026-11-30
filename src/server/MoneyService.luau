@@ -7,6 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BagConfig = require(ReplicatedStorage.Shared.BagConfig)
 local BigMoney = require(ReplicatedStorage.Shared.BigMoney)
 local GachaService = require(script.Parent.GachaService)
 
@@ -18,6 +19,8 @@ local MAX_MONEY = 1e30 -- same cap as PlayerData MAX_MONEY (owner 2026-10-27)
 local MAX_AWARD = MAX_MONEY -- was 1e9, which silently refused Track 9-10 payouts
 
 local lastCollect = setmetatable({}, { __mode = "k" }) -- player -> { [pad] = time }
+local watched = setmetatable({}, { __mode = "k" }) -- Money NumberValue -> true once its Changed publishes the room
+local publishRoom -- below: the MoneyRoom attribute
 
 function MoneyService.Setup(player)
 	local stats = player:FindFirstChild("leaderstats")
@@ -32,6 +35,13 @@ function MoneyService.Setup(player)
 		money.Name = "Money"
 		money.Value = 0
 		money.Parent = stats
+	end
+	if not watched[money] then
+		-- a direct write (a rebirth, an admin reset) moves the room too; UpgradeService may have made the value
+		watched[money] = true
+		money.Changed:Connect(function()
+			publishRoom(player)
+		end)
 	end
 	return money
 end
@@ -72,11 +82,31 @@ local function moneyState(player)
 	return entry, money
 end
 
+local ROOM_SHOWN_BELOW = BigMoney.from(2 ^ 53) -- no sale total comes near this; above it no attribute is sent
+
+-- The room left under the cap, for the Backpack's sale preview (owner 2026-11-30, design doc 4.41 "count only what's
+-- paid"): the player attribute BagConfig.ROOM_ATTRIBUTE while it is under 2^53, nil otherwise (nothing replicates in
+-- normal play). Display only: Award decides what a sale pays.
+function publishRoom(player)
+	local room
+	if BigMoney.LIVE then
+		local left = BigMoney.sub(CAP, (moneyState(player)).Big)
+		room = BigMoney.lt(left, ROOM_SHOWN_BELOW) and math.max(0, BigMoney.toNumber(left)) or nil
+	else
+		local left = MAX_MONEY - MoneyService.Setup(player).Value
+		room = left < 2 ^ 53 and math.max(0, left) or nil
+	end
+	if player:GetAttribute(BagConfig.ROOM_ATTRIBUTE) ~= room then
+		player:SetAttribute(BagConfig.ROOM_ATTRIBUTE, room)
+	end
+end
+
 local function setMoney(player, value)
 	local _, money = moneyState(player)
 	value = BigMoney.clamp(value, 0, CAP)
 	money.Value = BigMoney.toNumber(value)
 	exactMoney[player] = { Big = value, Shown = money.Value }
+	publishRoom(player) -- after the store: the exact balance can move while the shown double stays
 	return money.Value
 end
 
@@ -171,6 +201,7 @@ function MoneyService.ApplySave(player, data, moneyAsSaved)
 	local gemsExact = savedExact(data.GemsExact, shownGems)
 	gemsExact = gemsExact or BigMoney.from(wholeShown(shownGems))
 	exactGems[player] = { Big = gemsExact, Shown = shownGems }
+	publishRoom(player)
 end
 
 -- The next storable balance above `value` (a double's step there: 1 below 2^53, 2 up to 2^54, 16,384 at 1e20).

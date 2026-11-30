@@ -444,3 +444,5 @@ A Roblox receipt names only the product, so to make a late receipt reach the rig
   actually paid, not its price. At the 1e30 cap an auto-sold roll's `SoldFor` is $0 (or the room left), a Relic sale
   returns what was paid, and MONEY EARNED adds only what was paid; with exact Money off, past 2^53 MONEY EARNED adds the
   rounded rise. Below the cap nothing changes. Built and tested on the branch; please approve or reject.
+- Answered 2026-11-30 (owner): "Count only what's paid". Roll results, MONEY EARNED and the Backpack sale dialog and
+  mass-sell bar show the real payout, $0 at the cap. Recorded in design doc 4.41.
