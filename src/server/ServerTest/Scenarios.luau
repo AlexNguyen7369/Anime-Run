@@ -10999,7 +10999,7 @@ function Scenarios.roll_anim()
 		end
 		check(checks, "roll_anim_remotes_exist", #remotesBad, table.concat(remotesBad, ","), #remotesBad == 0)
 
-		-- GachaService.Roll returns (id, isNew, turboMulti, emphasized); an emphasized roll calls
+		-- GachaService.Roll returns (id, isNew, turboMulti, emphasized, soldFor, luck, sold); an emphasized roll calls
 		-- GachaService.Announce(player, id, rolls) (which fires Remotes.RollAnnounce:FireAllClients). Fake players can
 		-- not receive remotes, so the announcement is observed by swapping GachaService.Announce for a spy.
 		local announceOk = type(originalAnnounce) == "function"
@@ -11014,8 +11014,15 @@ function Scenarios.roll_anim()
 		local packed = table.pack(pcall(GachaService.Roll, r1, secret))
 		local okR1 = packed[1] == true
 		-- Owner, 2026-10-13 (docs/ROLL_ANIMATION_SPEC.md `RollResult` bullet): a 6th value, luck, was added (was 5).
-		local sixOk = okR1 and packed.n == 7 and type(packed[7]) == "number" and packed[7] == GachaService.Luck(r1)
-		check(checks, "service_roll_returns_six_values", okR1 and packed.n - 1 or -1, 6, sixOk)
+		-- Owner, 2026-11-30, "count only what's paid" (docs/BAG_AND_AUTOSELL_SPEC.md: "its eighth value `sold` ... mark
+		-- an auto-sold roll even when it paid $0"): Roll's 7th value `sold` is that remote value, true only when auto
+		-- sell took the roll. r1 has auto sell off (Setup alone, no save), so it is false here.
+		local sevenOk = okR1
+			and packed.n == 8
+			and type(packed[7]) == "number"
+			and packed[7] == GachaService.Luck(r1)
+			and packed[8] == false
+		check(checks, "service_roll_returns_seven_values", okR1 and packed.n - 1 or -1, 7, sevenOk)
 		local first = okR1 and packed[2] == rarestId and packed[3] == true and packed[4] == 1 and packed[5] == true
 		check(checks, "service_roll_new_secret_emphasized", first and 1 or 0, 1, first)
 		local ann1 = #calls == 1
@@ -11060,19 +11067,37 @@ function Scenarios.roll_anim()
 		check(checks, "service_roll_new_but_common_not_emphasized", hatch and 1 or 0, 1, hatch)
 		check(checks, "announce_not_on_common_new_roll", #calls - before, 0, #calls == before)
 
+		-- Roll's 7th value is true when auto sell takes the roll (docs/BAG_AND_AUTOSELL_SPEC.md, owner 2026-11-30):
+		-- auto sell on at N = 1 sells the catch-all, which adds no copy.
+		local r4 = newTestPlayer(cleanup, "ServerTestRollAnimP4")
+		local Money = serverModule("MoneyService")
+		if Money and type(Money.Setup) == "function" then
+			Money.Setup(r4)
+		end
+		GachaService.Setup(r4)
+		local sellSet = GachaService.SetAutoSell(r4, true, 1)
+		local soldPacked = table.pack(pcall(GachaService.Roll, r4, seqRoller({ 0.99 })))
+		local soldOk = sellSet == true
+			and soldPacked[1] == true
+			and soldPacked.n == 8
+			and soldPacked[2] == catchAllId
+			and soldPacked[3] == false
+			and soldPacked[8] == true
+		check(checks, "service_roll_seventh_true_when_auto_sold", soldOk and 1 or 0, 1, soldOk)
+
 		-- Seeded rolls: the flag always equals IsEmphasized(id, owned before the roll); one announce per flag
 		if type(GachaConfig.IsEmphasized) == "function" then
 			local r3 = newTestPlayer(cleanup, "ServerTestRollAnimP3")
 			GachaService.Setup(r3)
 			before = #calls
-			-- The first draw hits the rarest, so the run always holds an emphasized roll: 4.40 makes them too rare to
-			-- count on from a seed.
+			-- The first roll hits the rarest, so the run always holds an emphasized roll: 4.40 makes them too rare to
+			-- count on from a seed. Every draw of that roll is 0, not only its first: GachaConfig.Hits draws a chance
+			-- finer than DRAW_STEP in several stages (rules audit CORE-07), and each stage must hit.
 			local seeded = Random.new(ROLL_ANIM_SERVICE_SEED)
-			local firstDraw = true
+			local firstRoll = true
 			local rng = {
 				NextNumber = function(_self)
-					if firstDraw then
-						firstDraw = false
+					if firstRoll then
 						return 0
 					end
 					return seeded:NextNumber()
@@ -11085,6 +11110,7 @@ function Scenarios.roll_anim()
 					table.insert(ownedBefore, v.Name)
 				end
 				local okS, id, _, _, e = pcall(GachaService.Roll, r3, rng)
+				firstRoll = false
 				if not okS then
 					rollErr += 1
 				else
