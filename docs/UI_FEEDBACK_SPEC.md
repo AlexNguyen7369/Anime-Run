@@ -17,7 +17,8 @@ lives in `docs/UI_AUDIT.md` (SFX audit) and in the `UiFeedback` table, which mus
 - `Client/UiFeedback`: one table, cue name to motion and sound. Call sites use `UiFeedback.Play(cue, gui)`. A moment never
   plays a sound or an impact preset any other way.
 - One `Sound` per cue, under `SoundService` in SoundGroup `UiSfx`. Volume is set once at creation; the SOUND toggle silences the
-  `UiSfx` group (Volume 0, restored on unmute) and never writes `Sound.Volume` (`Client/SoundMute`, lead 2026-11-30). Pitch may change per play.
+  `UiSfx` group (Volume 0, restored on unmute) and never writes `Sound.Volume` (`Client/SoundMute`, lead 2026-11-30). Pitch may change per play. World Sounds carry `SoundService.WorldSfx` or
+  another group so the mute reaches them (BIOME_ENVIRONMENT_SPEC section 6, lead 2026-11-30).
 - Each cue plays at most once per 0.05 s (proposed). No hover sound.
 - Reduced motion: motion lands at once, sound still plays. SOUND off: every cue is silent.
 

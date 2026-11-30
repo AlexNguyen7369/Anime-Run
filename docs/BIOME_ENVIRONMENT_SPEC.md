@@ -541,6 +541,19 @@ Atmosphere = {
   top of each Sound's group chain goes to Volume 0, ungrouped Sounds join `SoundService.SoundMute`; no whole-game or
   whole-Workspace `DescendantAdded` hook, lead 2026-11-30 under the performance budgets, design doc 7). The Ambience
   A/B groups keep their crossfade; their parent `Ambience` is the one silenced. No new mute is needed.
+- World sound group (lead 2026-11-30): the server makes `SoundService.WorldSfx` (a `SoundGroup`, Volume 1, replicated;
+  `Shared/SoundGroups.World`). `SoundGroups.Adopt(root)` gives `WorldSfx` to every Sound in `root` that has no
+  `SoundGroup` (a grouped Sound keeps its own). The server calls it once on `Workspace` at start
+  (`ImpactSounds.server`) and on every model it loads or clones before parenting it: `CharacterModelService` (baked
+  copy and `LoadAsset`), `PlazaDressing`, `PortalPieceLoader` and `BiomeAssets.Fetch` (baked copy).
+- Content rule (lead 2026-11-30): every Sound we put in Workspace carries a `SoundGroup` (`WorldSfx`, `Ambience`, or
+  another group under `SoundService`), set before it is parented. The SOUND toggle's mute depends on it: a grouped Sound
+  is silenced through its group wherever it is or streams in, with no Workspace hook. A new loader of models that may
+  hold Sounds calls `SoundGroups.Adopt` on them.
+- Mute limit (lead 2026-11-30, implementation limit; owner may revisit): every Sound our content makes carries a
+  SoundGroup; an ungrouped Sound made at runtime in Workspace outside a character, or a SoundGroup made outside
+  SoundService/PlayerGui while muted, is not silenced. Design doc 4.33 ("the SOUND toggle silences every cue") holds,
+  since every cue we ship is grouped; the content rule above is guarded by the sound-group checks.
 - A missing id gives silence for that layer, never an error.
 
 ## 7. Per-biome art direction (all 10)

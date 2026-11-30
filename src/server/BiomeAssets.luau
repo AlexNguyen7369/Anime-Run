@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local BiomeEnvironment = require(ReplicatedStorage:WaitForChild("Shared").BiomeEnvironment)
+local SoundGroups = require(ReplicatedStorage.Shared.SoundGroups)
 local Themes = require(ReplicatedStorage.Shared.BiomeThemes)
 local WorldConfig = require(ReplicatedStorage.Shared.WorldConfig)
 
@@ -34,7 +35,13 @@ BiomeAssets.Fetch = function(row)
 	local baked = ServerStorage:FindFirstChild("BakedModels")
 	local copy = baked and baked:FindFirstChild(string.match(row.Id, "%d+"))
 	if copy then
-		return copy:Clone()
+		copy = copy:Clone()
+		-- A baked model may hold a Sound: give it WorldSfx so the SOUND toggle silences it (BIOME_ENVIRONMENT_SPEC 6).
+		-- One engine-side search; Adopt's Lua walk runs only when a Sound is there. A CreateMeshPartAsync MeshPart has none.
+		if copy:IsA("Sound") or copy:FindFirstChildWhichIsA("Sound", true) then
+			SoundGroups.Adopt(copy)
+		end
+		return copy
 	end
 	return AssetService:CreateMeshPartAsync(Content.fromUri(row.Id), {
 		CollisionFidelity = Enum.CollisionFidelity.Box,
