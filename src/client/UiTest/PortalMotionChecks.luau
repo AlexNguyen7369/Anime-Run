@@ -21,6 +21,11 @@
 --   PortalMotion.Emission(sheet, emitterIndex, t, opts) -> 0..1
 --                              the emitter's rate multiplier: its "gate" as in tools/blender/portals/stage.py (1 without a
 --                              gate); 0 whenever opts.reduceEffects (the Effects setting, REDUCED EFFECTS).
+--                              Also 0 whenever opts.gateClosed (World 1's gate closed for this player, owner 2026-11-30).
+--   PortalMotion.Palette(sheet, world) -> { ["#RRGGBB"] = "#RRGGBB" } or nil
+--                              the colours a world gate shows in place of its sheet's (owner 2026-11-30): nil in World 1;
+--                              in World 2 (the gate back to World 1) each material's colour -> its return-gate blue, from
+--                              the sheet's palettes.return_gate. Hex upper case with "#".
 --
 -- Run(api, check): api = { PortalMotion, Sheets, Fixture (optional: tools/lune/portal_motion_fixture.json decoded),
 -- Json (optional: { [name] = the JSON sheet decoded) }; check(name, value, limit, pass).
@@ -41,6 +46,29 @@ Checks.REDUCED_TOP_SPEED = 2.1 -- studs/s: "no piece faster than about 2 studs/s
 Checks.POS_TOL = 0.01 -- studs, against motion.py
 Checks.ANGLE_TOL = 0.5 -- degrees, against motion.py
 Checks.LOOK_TOL = 0.01 -- scale (relative past 1), glow, alpha
+-- World gates (owner 2026-11-30, design doc 4.48 "World gates' particles and shards")
+Checks.WORLD_GATE_SHARD_SCALE = 0.25 -- fixed: "75% downsize"
+Checks.WORLD_GATE_SHARDS = { "^Leaf%d+$", "^Slab%d+$", "^Crystal%d+$" }
+Checks.WORLD_GATE_SHARD_COUNT = 21 -- 7 leaves, 6 slabs, 8 crystals: the count stays
+Checks.WORLD_GATE_SHARD_MAX = 2.5 -- studs: the largest part (a slab's lit heart, 9.4 long) at 0.25 is 2.35
+Checks.WORLD_GATE_BOB_MAX = 0.25 -- studs: the bob cut with the size (proposed: 0.7 -> 0.175, 0.9 -> 0.225)
+Checks.WORLD_GATE_EMITTER_SIZE = { RiftMotes = 0.21, CrownGlint = 0.18 } -- about 0.5 of 0.42 / 0.36 (proposed)
+Checks.BLUE_HUE = { 180, 215 } -- degrees: the return gate's blue (the World 1 swirl #46D2FF is 195)
+Checks.VIOLET_HUE = { 240, 320 } -- degrees: the purple a return gate must not show
+-- Not resized (owner 2026-11-30 named the world gates only): Race Start's and the Boss Gate's emitter sizes as built
+Checks.OTHER_EMITTER_SIZE = {
+	PadSparks = 0.3,
+	Embers = 0.38,
+	BrazierL = 0.3,
+	BrazierR = 0.3,
+	SealBurst = 0.5,
+	ThornEmbers1 = 0.34,
+	ThornEmbers4 = 0.34,
+	ThornEmbers7 = 0.34,
+	ThornEmbers10 = 0.34,
+	HornWispL = 0.55,
+	HornWispR = 0.55,
+}
 local SEAM_TIMES = { 0, 1.37, 2.91 }
 local LONG_OPEN = -100 -- the open event began long ago: the open loop
 local VISIBLE = 1e-3 -- a piece scaled under this is not there
@@ -52,6 +80,38 @@ local function angleDeg(a, b)
 	return math.deg(math.atan2(s, r00 + r11 + r22 - 1))
 end
 Checks.AngleDeg = angleDeg
+
+-- Hue (degrees) and saturation of "#RRGGBB"
+local function hueOf(hex)
+	local r = tonumber(string.sub(hex, 2, 3), 16) / 255
+	local g = tonumber(string.sub(hex, 4, 5), 16) / 255
+	local b = tonumber(string.sub(hex, 6, 7), 16) / 255
+	local hi, lo = math.max(r, g, b), math.min(r, g, b)
+	local d = hi - lo
+	if d < 1e-6 then
+		return 0, 0
+	end
+	local h
+	if hi == r then
+		h = ((g - b) / d) % 6
+	elseif hi == g then
+		h = (b - r) / d + 2
+	else
+		h = (r - g) / d + 4
+	end
+	return h * 60, d / hi
+end
+Checks.HueOf = hueOf
+
+local function isShard(name)
+	for _, pat in Checks.WORLD_GATE_SHARDS do
+		if string.match(name, pat) then
+			return true
+		end
+	end
+	return false
+end
+Checks.IsWorldGateShard = isShard
 
 local function key(v) -- a stable text of a JSON value (sorted keys): two pieces with the same mesh are twins
 	if type(v) ~= "table" then
@@ -348,7 +408,9 @@ function Checks.Run(api, check)
 					local t = s * 0.4
 					local a, sa, glow, alpha = pose(slow, i, t, m.opts)
 					local b, sb = pose(slow, i, t + 0.004, m.opts)
-					if sa.X > 0.33 and sb.X > 0.33 then
+					-- pieces under a third of their rest size are left out (a small shard's rest is its own scale)
+					local rest = (p.scale and p.scale >= 0.1) and p.scale or 1
+					if sa.X > 0.33 * rest and sb.X > 0.33 * rest then
 						top = math.max(top, (b.Position - a.Position).Magnitude / 0.004)
 					end
 					if
@@ -520,6 +582,115 @@ function Checks.Run(api, check)
 			end
 		end
 		check("change_doors_swing", list(doors), "none", #doors == 0)
+	end
+
+	-- 9. World gates (owner 2026-11-30): small shards in both worlds (0.25, "75% downsize"), each about its own place;
+	-- smaller particles; World 1's gate closed for the player: no particle, the shards still move; World 2's gate blue
+	do
+		local wp = Sheets[Checks.PICKS.WorldPortal]
+		local bad, n = {}, 0
+		for i, p in wp.pieces do
+			if not isShard(p.name) then
+				continue
+			end
+			n += 1
+			local drawn = table.clone(p)
+			drawn.scale = nil
+			local probe = { pieces = { drawn } }
+			setmetatable(probe, { __index = wp })
+			for _, t in { 0.37, 2.113 } do
+				local cf, sc = pose(wp, i, t)
+				local cf1, sc1 = pose(probe, 1, t)
+				if p.scale ~= Checks.WORLD_GATE_SHARD_SCALE then
+					table.insert(bad, ("%s scale %s"):format(p.name, tostring(p.scale)))
+					break
+				elseif math.abs(sc.X - sc1.X * Checks.WORLD_GATE_SHARD_SCALE) > 1e-6 then
+					table.insert(bad, ("%s size %.3f of drawn %.3f"):format(p.name, sc.X, sc1.X))
+					break
+				elseif (cf.Position - cf1.Position).Magnitude > Checks.POS_TOL then
+					table.insert(bad, p.name .. " left its orbit")
+					break
+				end
+			end
+		end
+		check("world_gate_shard_scale", list(bad), "none", #bad == 0)
+		check("world_gate_shard_count", n, Checks.WORLD_GATE_SHARD_COUNT, n == Checks.WORLD_GATE_SHARD_COUNT)
+		local bobs = {}
+		for _, p in wp.pieces do
+			if isShard(p.name) and p.bob and p.bob.amp > Checks.WORLD_GATE_BOB_MAX then
+				table.insert(bobs, ("%s %.3f"):format(p.name, p.bob.amp))
+			end
+		end
+		check("world_gate_shard_bob_small", list(bobs), "none", #bobs == 0)
+		local sizes = {}
+		for _, em in wp.emitters or {} do
+			local want = Checks.WORLD_GATE_EMITTER_SIZE[(string.gsub(em.name, "%d+$", ""))]
+			if not want or math.abs(em.size - want) > 1e-9 then
+				table.insert(sizes, ("%s %s"):format(em.name, tostring(em.size)))
+			end
+		end
+		check("world_gate_emitter_size", list(sizes), "none", #sizes == 0)
+		local others = {}
+		for _, name in { Checks.PICKS.RaceStart, Checks.PICKS.BossGate, Checks.PICKS.BossGateClosed } do
+			for _, p in Sheets[name].pieces do
+				if p.scale ~= nil and p.scale ~= 0.0001 then
+					table.insert(others, ("%s %s scale %s"):format(name, p.name, tostring(p.scale)))
+				end
+			end
+			for _, em in Sheets[name].emitters or {} do
+				if Checks.OTHER_EMITTER_SIZE[em.name] ~= em.size then
+					table.insert(others, ("%s %s size %s"):format(name, em.name, tostring(em.size)))
+				end
+			end
+		end
+		check("other_landmarks_not_resized", list(others), "none", #others == 0)
+
+		-- Closed for this player: every emitter off, the motion unchanged
+		local closed = { gateClosed = true }
+		local on, offOpen = {}, 0
+		for e, em in wp.emitters or {} do
+			for _, t in { 0.37, 2.113 } do
+				if PM.Emission(wp, e, t, closed) ~= 0 then
+					table.insert(on, ("%s t=%.2f"):format(em.name, t))
+				end
+				offOpen += PM.Emission(wp, e, t) > 0 and 0 or 1
+			end
+		end
+		check("closed_world_gate_emitters_off", list(on), "none", #on == 0)
+		check("open_world_gate_emitters_on", offOpen, 0, offOpen == 0)
+		local still, moving = {}, 0
+		for i, p in wp.pieces do
+			local a = pose(wp, i, 0.37, closed)
+			local b = pose(wp, i, 0.37)
+			local c = pose(wp, i, 2.113, closed)
+			if (a.Position - b.Position).Magnitude > Checks.POS_TOL or angleDeg(a, b) > Checks.ANGLE_TOL then
+				table.insert(still, p.name)
+			end
+			if (a.Position - c.Position).Magnitude > 0.05 or angleDeg(a, c) > 1 then
+				moving += 1
+			end
+		end
+		check("closed_world_gate_same_motion", list(still), "none", #still == 0)
+		check("closed_world_gate_shards_move", moving, ">= half of " .. #wp.pieces, moving * 2 >= #wp.pieces)
+
+		-- World 2's gate back to World 1: blue, not purple; World 1's keeps its own colours
+		local okApi = type(PM.Palette) == "function"
+		check("palette_api", okApi and "present" or "missing", "present", okApi)
+		if okApi then
+			check("world1_gate_own_colours", PM.Palette(wp, 1) == nil, true, PM.Palette(wp, 1) == nil)
+			local map, notBlue = PM.Palette(wp, 2), {}
+			for name, mat in wp.materials or {} do
+				local to = map and map[string.upper(mat.colour)]
+				local h, sat = 0, 0
+				if to then
+					h, sat = hueOf(to)
+				end
+				if not to or sat < 0.05 or h < Checks.BLUE_HUE[1] or h > Checks.BLUE_HUE[2] then
+					table.insert(notBlue, ("%s %s -> %s"):format(name, mat.colour, tostring(to)))
+				end
+			end
+			check("return_gate_blue", list(notBlue), "none", #notBlue == 0)
+		end
 	end
 end
 

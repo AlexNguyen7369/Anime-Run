@@ -18,6 +18,11 @@
 --   Start: no 14-bar scanning ring (PlazaAccents ScanRing) and gyro's three rings present; Boss Gate (World 2): closed is bare
 --   (nothing visible but SeamGlow, no emitter on), then the change (the open attribute and rebirth set here, locally): the
 --   thorns push out growing, one ring of light at the break and gone after, the two door leaves swing.
+--   World gates (owner 2026-11-30): the World Portal's shards small (0.25: no part longer than about 2.5 studs) and its
+--   particles about half size, in both worlds; World 2's gate back to World 1: its emitters blue, no purple piece; World 1's
+--   gate to World 2: closed for this player (its Portal's Locked attribute, or the opening rule unmet: BestTrack and
+--   RebirthLevel, set here locally) every emitter of it off while the shards still move, and on within a few frames once
+--   it opens (live, not the 1 s place poll).
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,9 +32,12 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GateConfig = require(Shared:WaitForChild("BossGateConfig"))
 local SidekickConfig = require(Shared:WaitForChild("SidekickConfig"))
+local WorldConfig = require(Shared:WaitForChild("WorldConfig"))
 local Checks = require(script.Parent:WaitForChild("PortalMotionChecks"))
 
 local SETTLE = 0.3 -- s: the view has seen a setting change
+local LIVE = 0.15 -- s: a gate that opens turns its emitters on within this (the view poses 30 times a second)
+local CULL_DISTANCE = 300 -- studs: the view's distance (Client/PortalMotionView)
 local MOVE_WINDOW = 0.5 -- s between two looks at the pieces
 local LANDS = { "WorldPortal", "RaceStart", "BossGate" }
 
@@ -223,6 +231,138 @@ function Module.Build(h)
 		end)
 		player:SetAttribute("ReduceEffects", savedReduce)
 		check("reduce_effects_completed", done and "ok" or tostring(err), "ok", done)
+
+		-- World gates (owner 2026-11-30): small shards and particles; World 2's gate blue; World 1's closed gate no particle
+		local worldGate = area:FindFirstChild("WorldGate")
+		local portal = worldGate and worldGate:FindFirstChild("Portal")
+		local wpModel = models.WorldPortal
+		if wpModel and portal then
+			local shards, big = {}, {}
+			for _, c in wpModel:GetChildren() do
+				if Checks.IsWorldGateShard(c.Name) and (c:IsA("BasePart") or c:IsA("Model")) then
+					table.insert(shards, c)
+					for _, part in c:IsA("BasePart") and { c } or c:GetDescendants() do
+						if part:IsA("BasePart") and part.Transparency < 0.99 then
+							local s = part.Size
+							local long = math.max(s.X, s.Y, s.Z)
+							if long > Checks.WORLD_GATE_SHARD_MAX then
+								table.insert(big, ("%s %.2f"):format(c.Name, long))
+							end
+						end
+					end
+				end
+			end
+			check(
+				"world_gate_shards_small",
+				#big == 0 and "none" or table.concat(big, "; ", 1, math.min(#big, 6)),
+				"<= " .. Checks.WORLD_GATE_SHARD_MAX .. " studs",
+				#shards > 0 and #big == 0
+			)
+			local wpEmitters, sizeBad = {}, {}
+			for _, e in emitters(wpModel) do
+				if e:IsA("ParticleEmitter") then
+					table.insert(wpEmitters, e)
+					local wantSize = Checks.WORLD_GATE_EMITTER_SIZE[(string.gsub(e.Name, "%d+$", ""))]
+					local top = 0
+					for _, k in e.Size.Keypoints do
+						top = math.max(top, k.Value)
+					end
+					if not wantSize or top > wantSize + 1e-3 then
+						table.insert(sizeBad, ("%s %.2f"):format(e.Name, top))
+					end
+				end
+			end
+			check(
+				"world_gate_emitter_size",
+				#sizeBad == 0 and "none" or table.concat(sizeBad, "; "),
+				"about half",
+				#wpEmitters > 0 and #sizeBad == 0
+			)
+			local target = portal:GetAttribute("TargetWorld")
+			if target == 1 then
+				local purple = {}
+				for _, e in wpEmitters do
+					local hue, sat = Checks.HueOf("#" .. e.Color.Keypoints[1].Value:ToHex())
+					if sat < 0.05 or hue < Checks.BLUE_HUE[1] or hue > Checks.BLUE_HUE[2] then
+						table.insert(purple, e.Name)
+					end
+				end
+				for _, c in shards do
+					for _, part in c:IsA("BasePart") and { c } or c:GetDescendants() do
+						if part:IsA("BasePart") then
+							local hue, sat = Checks.HueOf("#" .. part.Color:ToHex())
+							if sat > 0.15 and hue >= Checks.VIOLET_HUE[1] and hue <= Checks.VIOLET_HUE[2] then
+								table.insert(purple, c.Name .. "/" .. part.Name)
+							end
+						end
+					end
+				end
+				check(
+					"return_gate_blue",
+					#purple == 0 and "none" or table.concat(purple, "; ", 1, math.min(#purple, 6)),
+					"none",
+					#purple == 0
+				)
+			else
+				check("return_gate_blue", "World 1: the gate to World 2 keeps its violet", "skipped", true)
+			end
+			local camera = workspace.CurrentCamera
+			local far = not camera or (camera.CFrame.Position - pivot(portal).Position).Magnitude > CULL_DISTANCE
+			if target ~= 2 then
+				check("world_gate_closed_scene", "World 2: its gate back is never closed", "skipped", true)
+			elseif far or GuiService.ReducedMotionEnabled then
+				check(
+					"world_gate_closed_scene",
+					"camera far or Reduced Motion on: offline checks only",
+					"skipped",
+					true
+				)
+			else
+				local saved = {
+					Locked = portal:GetAttribute("Locked"),
+					BestTrack = player:GetAttribute("BestTrack"),
+					RebirthLevel = player:GetAttribute("RebirthLevel"),
+					ReduceEffects = player:GetAttribute("ReduceEffects"),
+				}
+				local function lit()
+					local n = 0
+					for _, e in wpEmitters do
+						n += e.Enabled and 1 or 0
+					end
+					return n
+				end
+				local ok, closeErr = pcall(function()
+					player:SetAttribute("ReduceEffects", nil)
+					player:SetAttribute("BestTrack", WorldConfig.GATE_TRACK)
+					player:SetAttribute("RebirthLevel", WorldConfig.GATE_REBIRTH)
+					portal:SetAttribute("Locked", true)
+					task.wait(SETTLE)
+					check("world_gate_locked_emitters_off", lit(), 0, lit() == 0)
+					local shardsMoving = moved(shards, MOVE_WINDOW)
+					check(
+						"world_gate_locked_shards_move",
+						shardsMoving,
+						">= half of " .. #shards,
+						shardsMoving * 2 >= #shards
+					)
+					portal:SetAttribute("Locked", false)
+					task.wait(LIVE)
+					check("world_gate_open_emitters_on_live", lit(), "> 0 within " .. LIVE .. " s", lit() > 0)
+					player:SetAttribute("RebirthLevel", WorldConfig.GATE_REBIRTH - 1)
+					task.wait(LIVE)
+					check("world_gate_rule_unmet_emitters_off", lit(), 0, lit() == 0)
+					player:SetAttribute("RebirthLevel", WorldConfig.GATE_REBIRTH)
+					player:SetAttribute("BestTrack", WorldConfig.GATE_TRACK - 1)
+					task.wait(LIVE)
+					check("world_gate_track_unmet_emitters_off", lit(), 0, lit() == 0)
+				end)
+				portal:SetAttribute("Locked", saved.Locked)
+				player:SetAttribute("BestTrack", saved.BestTrack)
+				player:SetAttribute("RebirthLevel", saved.RebirthLevel)
+				player:SetAttribute("ReduceEffects", saved.ReduceEffects)
+				check("world_gate_closed_completed", ok and "ok" or tostring(closeErr), "ok", ok)
+			end
+		end
 
 		-- Reduced Motion (Roblox's setting, read only here): slow drift and no emitter
 		if GuiService.ReducedMotionEnabled then

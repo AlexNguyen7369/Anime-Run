@@ -30,6 +30,26 @@ rate and size taken from the sheets is the artist's number and **proposed** (tun
   flame, ember or emitter; the `near` state is ignored. The Boss Gate still changes state, as a plain short move.
 - **REDUCED EFFECTS** ("follow the toggle"): the game's Effects setting (`ReduceEffects`) turns every portal emitter off;
   the moving pieces stay.
+- **World gates' particles and shards** (owner 2026-11-30, design doc 4.48; quotes there; replaces the first reading's x0.75):
+  - **Closed gate, no particles** (owner 2026-11-30): World 1's gate to World 2 is closed for a player while the gate is
+    locked (its `Portal` part's `Locked` attribute, the flag its locked tint is built from) or while that player has not
+    met the opening rule (design doc 4.47: World 1 Track `WorldConfig.GATE_TRACK` beaten and rebirth >=
+    `GATE_REBIRTH`, read from the player's `BestTrack` and `RebirthLevel`). While closed, every emitter of that gate is
+    off (`Enabled` false: no new particles, those out fade; nothing is destroyed); when it opens for the player they turn on
+    at once (attribute signals, not the 1 s place poll). The shards keep the full loop and the locked tint (owner
+    2026-11-30, "Full motion, locked tint"). Off when any of closed, REDUCED EFFECTS or Reduced Motion says off. The
+    client cannot tell an admin, so an admin who does not meet the rule sees the gate's particles off.
+  - **Return gate blue** (owner 2026-11-30): World 2's gate back to World 1 shows its emitters and its violet shard
+    colours in the World 1 return gate's palette from the drafts (`world_portal.py` `FX_CYAN` and the cyan crystal, the
+    sheet's `palettes.return_gate`; **proposed**): cv1 #9B6BF2 -> #4FB4EE, cv2 #7444D8 -> #2A86D6, cv3 #C4A2FF ->
+    #A6E2FF, fxv1 #C98BFF -> #7FE4FF, fxv2 #9646FF -> #22A8EE, fxw #F0DCFF -> #EAFBFF (the particles).
+  - **Small shards** (owner 2026-11-30, "75% downsize"; fixed): in both worlds the World Portal's 21 shards (7 `Leaf`,
+    6 `Slab`, 8 `Crystal`) are 0.25 of their old size (the sheet's piece `scale`), each about its own place: orbits,
+    radii, periods and counts stay. Their bob is cut to 0.25 as well (Slab 0.7 -> 0.175 studs, Crystal 0.9 -> 0.225;
+    **proposed**), so they drift like little particles. The doorway outlines are not shards and keep their size.
+  - **Smaller particles** (owner 2026-11-30, "Downsize HEAVILY"; about 0.5 **proposed**): the World Portal's emitters at
+    0.5 of their old particle size (`RiftMotes` 0.42 -> 0.21, `CrownGlint` 0.36 -> 0.18 studs).
+  - The Boss Gate and Race Start are not resized (owner 2026-11-30 named the world gates only).
 
 ## Budget (counts from the sheets)
 
@@ -47,7 +67,8 @@ look, which is not used.
 ## World Portal: `tidal3` "Tidal Crown"
 - Pieces (**proposed** values): 7 violet crystal leaves (`Leaf`) on an arch of radius 16.4 round the rift, each with one lit
   ridge; a ring of 6 crystal slabs (`Slab`, radius 22.5, one turn in 30 s) and a ring of 8 upright crystals (`Crystal`,
-  radius 21.0, one turn in 20 s the other way, each spinning once in 5 s), tilted so they cross over the roof; 2 inner
+  radius 21.0, one turn in 20 s the other way, each spinning once in 5 s), tilted so they cross over the roof; all 21 at
+  0.25 of the drawn size (owner 2026-11-30, "75% downsize"; the largest, a slab's lit heart, 2.35 studs long); 2 inner
   doorway outlines (`RippleIn`) and one thrown-out outline (`RippleOut`). No stone and no ember: those are the Boss Gate's.
 - Motion: loop 5 s. A tide every 5 s draws everything in (leaves 8% inward with a 12% shrink and an iris turn of up to 50
   degrees), the ridges flare, then it lets go past rest and settles. A wave runs round the arch every 2.5 s (each leaf turns
@@ -55,10 +76,12 @@ look, which is not used.
   outline comes closer than 0.22 studs to the rift's outline over the whole loop, `near` included.
 - States: `near` (a player within 34 studs of the doorway, eased over 0.9 s): the leaves swing open along the arch and every
   ring widens. Locked (owner 2026-11-30, "Full motion, locked tint"; replaces the drafted `dormant`, the Reduced sheet with
-  no emitters): a locked portal plays the full `tidal3` loop and its emitters, with the gate's existing locked look on top
+  no emitters): a locked portal plays the full `tidal3` loop (its emitters off: "Closed gate, no particles", owner 2026-11-30), with the gate's existing locked look on top
   (dimmer rift, lock sign), so World 1 still sees moving shards; the sheet's `dormant` state is not used. Reduced Motion and
   REDUCED EFFECTS apply as for an open portal.
-- Emitters: `RiftMotes` (6 a second, 2.5 s life) and 4 `CrownGlint` trails on crystals (4 a second, 1.25 s).
+- Emitters: `RiftMotes` (6 a second, 2.5 s life, size 0.21) and 4 `CrownGlint` trails on crystals (4 a second, 1.25 s,
+  size 0.18); sizes **proposed** (owner 2026-11-30, about half). All off while World 1's gate is closed for the player;
+  blue on World 2's return gate (rules above).
 - Swept space: x -22.9 to 22.6, y -21.7 to 21.7, z 5.0 to 34.6.
 - Reduced: periods 4 times longer, no tide, wave or wobble, the 3 outlines hidden, no emitters: 21 pieces, 1.9 studs/s.
 
