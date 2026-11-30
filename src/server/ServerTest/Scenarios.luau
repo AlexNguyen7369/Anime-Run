@@ -8630,8 +8630,8 @@ function Scenarios.spawn_area()
 	end
 
 	-- The exclusive pedestal is client display (Client/PlazaSkyLoop) placed from Shared/PlazaAssets Exclusive, on L5 slot 1
-	-- facing the spawn (WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29; was the terrace's middle step); no Legends remain (design doc
-	-- 4.43; 4.24, owner 2026-11-10)
+	-- (WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29; was the terrace's middle step), facing the path (owner 2026-11-30 "Face the
+	-- path"; was facing the spawn); no Legends remain (design doc 4.43; 4.24, owner 2026-11-10)
 	local PlazaAssets = sharedModule("PlazaAssets")
 	local CharacterCatalog = sharedModule("CharacterCatalog")
 	local legends = PlazaAssets and PlazaAssets.Legends or {}

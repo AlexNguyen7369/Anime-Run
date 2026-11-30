@@ -4,6 +4,9 @@
 -- passes when it reports fail = 0, at least one check (a run with zero checks is a fail, T-09) and pass >= its floor.
 -- Every other registered target is in EXCLUDED with the reason it is not green offline; nothing is silently left out
 -- (tools/lune/registration_check asserts every scenario is in Scenarios.luau or here).
+-- 2026-11-30 (fa-cleanup): server_scenarios sets ServerTestRunning as the Studio harness does, so an event started without a
+-- boss is Big Raga, not a random pick: relics (World 1) and boss_mage_event (both worlds) are green and pinned here, and
+-- relics in World 2 no longer goes red on the draws that picked another boss.
 -- Also: stylua --check src, selene src (0 errors; warnings no more than SELENE_WARNINGS_MAX, today's count),
 -- tools/lune/reexport_compare_test and tools/summon/check_hybrid.luau, each exit 0.
 -- A red here is a finding to report, never a floor to lower.
@@ -27,6 +30,7 @@ local GREEN = {
 		{ "Scenarios.boss_king_event", 101 },
 		{ "Scenarios.boss_mage_anim", 408 },
 		{ "Scenarios.boss_mage_arena", 87 },
+		{ "Scenarios.boss_mage_event", 301 }, -- new 2026-11-30 (ServerTestRunning set offline)
 		{ "Scenarios.catalog", 21 },
 		{ "Scenarios.chain", 14 },
 		{ "Scenarios.character_models", 36 },
@@ -45,6 +49,7 @@ local GREEN = {
 		{ "Scenarios.plaza_build", 189 },
 		{ "Scenarios.plaza_pieces", 324 },
 		{ "Scenarios.rebirth", 60 },
+		{ "Scenarios.relics", 722 }, -- new 2026-11-30 (ServerTestRunning set offline)
 		{ "Scenarios.roll_anim", 77 },
 		{ "Scenarios.sidekick_attacks", 619 },
 		{ "Scenarios.sidekick_follow", 97 },
@@ -81,6 +86,7 @@ local GREEN = {
 		{ "Scenarios.boss_king_event", 101 },
 		{ "Scenarios.boss_mage_anim", 408 },
 		{ "Scenarios.boss_mage_arena", 87 },
+		{ "Scenarios.boss_mage_event", 301 }, -- new 2026-11-30 (ServerTestRunning set offline)
 		{ "Scenarios.catalog", 21 },
 		{ "Scenarios.chain", 14 },
 		{ "Scenarios.character_models", 36 },
@@ -143,7 +149,6 @@ local EXCLUDED = {
 		["Scenarios.boss_arena"] = "WorldRoot:Raycast missing in the mock (BossArenaTests:236) (red 153/1)",
 		["Scenarios.boss_event"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.boss_king_arena"] = "arena_ids_listed: red in Studio too on main (handoff 2026-11-27), a known open item (red 95/1)",
-		["Scenarios.boss_mage_event"] = "NOT VERIFIED as a mock limit: pick_default_in_tests_is_raga / next_boss_default_raga red offline (red 290/1)",
 		["Scenarios.boss_models_placed"] = "ServerStorage.BakedModels is not in the repo (Studio places only) (red 5/9)",
 		["Scenarios.boss_paid"] = "Remotes BossBuy / GemPackBuy / BossUseCredit missing: ShopService is not started by the runner (red 176/3)",
 		["Scenarios.duel"] = "Remotes.Duel missing and no live three-track route offline (red 12/3)",
@@ -157,7 +162,6 @@ local EXCLUDED = {
 		["Scenarios.powerups"] = "no live route offline (no built track) (red 1/1)",
 		["Scenarios.race_progress_map"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.race"] = "NOT RUN: TrackBuilder:609 nil X (no built track offline) (NOTRUN)",
-		["Scenarios.relics"] = "World 1: the boss run's defeat is never reached offline (RelicTests:1285 nil); green in World 2 (red 690/3)",
 		["Scenarios.road_surface_clear"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.runner_effects"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.runner"] = "no live route offline (no built track) (red 25/1)",
@@ -189,7 +193,6 @@ local EXCLUDED = {
 		["Scenarios.boss_arena"] = "WorldRoot:Raycast missing in the mock (BossArenaTests:236) (red 153/1)",
 		["Scenarios.boss_event"] = "times out (> 180 s) offline (TIMEOUT)",
 		["Scenarios.boss_king_arena"] = "arena_ids_listed: red in Studio too on main (handoff 2026-11-27), a known open item (red 95/1)",
-		["Scenarios.boss_mage_event"] = "NOT VERIFIED as a mock limit: pick_default_in_tests_is_raga / next_boss_default_raga red offline (red 289/2)",
 		["Scenarios.boss_models_placed"] = "ServerStorage.BakedModels is not in the repo (Studio places only) (red 5/9)",
 		["Scenarios.boss_paid"] = "Remotes BossBuy / GemPackBuy / BossUseCredit missing: ShopService is not started by the runner (red 176/3)",
 		["Scenarios.duel"] = "Remotes.Duel missing and no live three-track route offline (red 12/3)",
