@@ -125,8 +125,15 @@ local function arcOf(path)
 	return arc
 end
 
--- The route a client interpolates along (contract RunRoute): a Folder in ReplicatedStorage.RunRoutes holding one
--- Vector3Value per waypoint, named "1".."n" (attribute Count = n), built once per route before any run names it.
+-- Waypoints per packed StringValue of a route folder (audit PERF-10, owner 2026-11-30: at most 1 + waypoints / 256
+-- replicated instances per route).
+local ROUTE_PACK = 256
+
+-- The route a client interpolates along (contract RunRoute): a Folder in ReplicatedStorage.RunRoutes, attributes
+-- Count = n waypoints and Chunks = k, holding k StringValues named "1".."k". Chunk j holds waypoints
+-- (j-1)*ROUTE_PACK+1 .. j*ROUTE_PACK as "x,y,z;" text, each component "%.9g": 9 significant digits round-trip a
+-- Vector3's float32 components exactly, so the client draws the very points the server runs. Built once per route,
+-- whole before it is parented, before any run names it; Client/RunnerVisual.RouteOf decodes it.
 -- shortcut: folders are never removed (one per route built; tests build a handful), add cleanup if routes churn.
 local function routeName(path)
 	local name = routeNames[path]
@@ -141,14 +148,23 @@ local function routeName(path)
 	end
 	routeCount += 1
 	name = "Route" .. routeCount
+	local wps = path.WorldWaypoints
+	local n = #wps
+	local chunks = math.ceil(n / ROUTE_PACK)
 	local folder = Instance.new("Folder")
 	folder.Name = name
-	folder:SetAttribute("Count", #path.WorldWaypoints)
+	folder:SetAttribute("Count", n)
+	folder:SetAttribute("Chunks", chunks)
 	folder:SetAttribute("Closed", path.Closed == true or nil) -- a lap route: RunnerView lets its distance keep growing
-	for i, p in path.WorldWaypoints do
-		local v = Instance.new("Vector3Value")
-		v.Name = tostring(i)
-		v.Value = p
+	for j = 1, chunks do
+		local parts = table.create(ROUTE_PACK)
+		for i = (j - 1) * ROUTE_PACK + 1, math.min(j * ROUTE_PACK, n) do
+			local p = wps[i]
+			table.insert(parts, string.format("%.9g,%.9g,%.9g;", p.X, p.Y, p.Z))
+		end
+		local v = Instance.new("StringValue")
+		v.Name = tostring(j)
+		v.Value = table.concat(parts)
 		v.Parent = folder
 	end
 	folder.Parent = root
