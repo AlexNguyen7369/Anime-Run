@@ -18,18 +18,18 @@ run pays, turbo luck and the enlarged roll view. Section numbers match the citat
 - Layout is DD 4.43 "Spawn showpiece" (line 616): "A 3-step stone terrace of radius 26, 20 and 14 (each step 0.8 tall,
   top at y 3.4) carries the SpawnLocation and the walk spawn on its top step ... Sizes are **proposed**; the
   arrangement is fixed." Code: `SpawnArea.TERRACE = { 26, 20, 14 }`, `TERRACE_STEP = 0.8`, `SPAWN_TOP` = 1 + 3 x 0.8
-  = 3.4 (`src/shared/SpawnArea.luau:84-86`); the one `SpawnLocation`, neutral, no force field, on the terrace top
-  (`:1191-1200`). Plaza positions and the wider floor (DD 4.43 line 632, `FLOOR_REACH`, `src/shared/SpawnArea.luau:36`) are
+  = 3.4 (`src/shared/SpawnArea.luau:85-87`); the one `SpawnLocation`, neutral, no force field, on the terrace top
+  (`:1193-1200`). Plaza positions and the wider floor (DD 4.43 line 632, `FLOOR_REACH`, `src/shared/SpawnArea.luau:37`) are
   ruled in DD 4.43 and `docs/WORLD_REDESIGN_SPEC.md` 4 and 4.2 (fuller layout, owner 2026-11-25), as changed by DD 4.43
   "Hub layout H1" (owner 2026-11-30; WORLD_REDESIGN_SPEC 4.4): the World Portal on the right of the spawn facing at
   (-70.51, 2.70), Market, Shop and Index in one cluster behind the spawn, no potion merchant, and a blue outline track
   round the square floor (`SpawnArea.OutlineTrack`) with 3 client-only runners in place of the sky loop.
 - Walk spawn: the terrace top at the plaza centre, root 3 studs above the top (`WALK_ROOT_HEIGHT`), facing the start
-  gate (`src/shared/SpawnArea.luau:53`, `:155-159`; `src/server/RunnerService.luau:173-178`).
+  gate (`src/shared/SpawnArea.luau:54`, `:156-160`; `src/server/RunnerService.luau:173-178`).
 - Spawn scatter (DD 4.43 line 633, numbers **proposed**): "a player stands at the walk spawn when it is free and
   otherwise at a free spot of two rings round it on the spawn disc ... Players without a client (tests) stand at the
   walk spawn." Code: spacing 3.5 studs; rings of radius 4 (6 spots) and 8 (12 spots); the search starts at a random
-  turn; with no free spot the spot farthest from every avatar (`src/shared/SpawnArea.luau:187-234`;
+  turn; with no free spot the spot farthest from every avatar (`src/shared/SpawnArea.luau:188-224`;
   `src/server/RunnerService.luau:180-198`).
 - After a teleport to the walk spawn the server puts a real player's avatar back for 2 s whenever it is more than
   8 studs away horizontally, or more than 1.5 studs below the spot (a first join's avatar can land inside the terrace;
@@ -55,7 +55,7 @@ run pays, turbo luck and the enlarged roll view. Section numbers match the citat
 | Limit | Value | Ref |
 |---|---|---|
 | Auto toggle requests from one player | 1 per 1 s (`TOGGLE_COOLDOWN`; DD 4.40 "No spin during the 1 s press lock") | `src/server/RunnerService.luau:31`, `:582-593` |
-| StartPad after any start or stop | 2 s (`START_COOLDOWN`, **proposed**) | `src/shared/SpawnArea.luau:52`; `src/server/RunnerService.luau:544` |
+| StartPad after any start or stop | 2 s (`START_COOLDOWN`, **proposed**) | `src/shared/SpawnArea.luau:53`; `src/server/RunnerService.luau:544` |
 | Auto restart after an exhausted run | 3 s (`RESTART_DELAY`, **proposed**, DD 4.3 line 91 and change log line 1318) | `src/server/RunnerService.luau:32`, `:455-464` |
 
 - No start while dead, before the save has loaded, while `Travelling` (World travel), or (pad and remote) during a boss

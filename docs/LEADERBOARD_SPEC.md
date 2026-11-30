@@ -26,7 +26,7 @@ permanent.
 ## 1. Status
 
 Leaderboards are **retired**: removed from the plaza (DD 4.16, owner 2026-11-01). No board sign is built
-(`src/shared/SpawnArea.luau:1362`). Only the Best Roll pedestal (3a) stays. `LeaderboardService` starts with the
+(`src/shared/SpawnArea.luau:1365`). Only the Best Roll pedestal (3a) stays. `LeaderboardService` starts with the
 `RarestCharacter` board alone, to feed the pedestal (`src/server/Main.server.luau:388-394`).
 
 ## 2. Boards (dormant)
@@ -71,7 +71,7 @@ No leaderboard signs or banners on the plaza (DD 4.16).
 
 The pedestal stays and shows the best roll (DD 4.16, line 244).
 
-- Built by `Shared/SpawnArea` as `Workspace.SpawnArea.BestRoll` (`src/shared/SpawnArea.luau:1364-1425`): a round
+- Built by `Shared/SpawnArea` as `Workspace.SpawnArea.BestRoll` (`src/shared/SpawnArea.luau:1365-1429`): a round
   three-layer stone platform with a gold stripe (`Pedestal`, `Stripe`, `Top`), a `CharacterMount` attachment on top,
   and a `Stats` billboard with `Title` "BEST ROLL EVER", `Odds`, `Character` and `Player`.
 - Placed at its ring slot, world (83.9, 3.1) (`src/shared/LeaderboardConfig.luau:25-35`; DD 4.43, line 616). Under DD 4.43
@@ -94,7 +94,7 @@ The pedestal stays and shows the best roll (DD 4.16, line 244).
 | `SPIN` | 45 degrees/s | `src/shared/LeaderboardConfig.luau:33` | **proposed** |
 | `TEXT_DISTANCE` | 150 studs | `src/shared/LeaderboardConfig.luau:34` | **proposed** |
 | Bob | lift 1, amplitude 0.4 studs (x `MODEL_SCALE`); wing flap 25 degrees | `src/client/BestRollView.client.luau:15-17` | **proposed** |
-| Billboard | 36 x 11 studs, 26 studs up | `src/shared/SpawnArea.luau:1420` | **proposed** |
+| Billboard | 36 x 11 studs, 26 studs up | `src/shared/SpawnArea.luau:1424` | **proposed** |
 
 ## 4. Tests
 

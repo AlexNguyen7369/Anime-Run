@@ -52,7 +52,7 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 ## 3. Tracks panel (UI)
 
 - Opened by the sensei's ProximityPrompt `OpenCheckpoints` ("Tracks", "Track overview", 10 studs,
-  `src/shared/SpawnArea.luau:1469-1476`, `src/shared/CheckpointConfig.luau:12`); the prompt toggles the panel
+  `src/shared/SpawnArea.luau:1473-1480`, `src/shared/CheckpointConfig.luau:12`); the prompt toggles the panel
   (`src/client/CheckpointUi.client.luau:378-383`). The sensei stands at world (-80.0, 57.9) (DD 4.43 line 616;
   `src/shared/CheckpointConfig.luau:9-11`).
 - The panel uses `PanelFrame.Attach` with theme "Checkpoints" and title "Tracks" (owner 2026-10-20,
