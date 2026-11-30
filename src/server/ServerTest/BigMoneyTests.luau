@@ -532,6 +532,58 @@ function Tests.bigmoney_service()
 				)
 			end
 
+			-- What a sale would pay, for the Backpack's sale dialog and mass-sell bar (owner 2026-11-30, "count only what's
+			-- paid"): the server publishes MoneyRoom, the room left under the cap, only while it is under 2^53 (nil
+			-- otherwise: no sale comes near it, and normal play replicates nothing new); the client shows
+			-- BagConfig.Payout(total, room).
+			do
+				local Bag = require(ReplicatedStorage.Shared.BagConfig)
+				local q = folderPlayer(cleanup, "Room")
+				local qm = Money.Setup(q)
+				qm.Value = 1000
+				Money.Award(q, 1)
+				flag(
+					"room_nil_far_below_cap",
+					q:GetAttribute("MoneyRoom") == nil,
+					tostring(q:GetAttribute("MoneyRoom"))
+				)
+				qm.Value = 1e30
+				flag("room_zero_at_cap", q:GetAttribute("MoneyRoom") == 0, tostring(q:GetAttribute("MoneyRoom")), 0)
+				Money.Adjust(q, -1) -- the shown double stays 1e30; the exact store moves
+				flag(
+					"room_follows_exact_store",
+					q:GetAttribute("MoneyRoom") == 1,
+					tostring(q:GetAttribute("MoneyRoom")),
+					1
+				)
+				Money.Award(q, 2, true)
+				flag(
+					"room_after_sale_at_cap",
+					q:GetAttribute("MoneyRoom") == 0,
+					tostring(q:GetAttribute("MoneyRoom")),
+					0
+				)
+				Money.Spend(q, 5)
+				flag("room_after_spend", q:GetAttribute("MoneyRoom") == 5, tostring(q:GetAttribute("MoneyRoom")), 5)
+				qm.Value = 0 -- a direct write (a rebirth)
+				flag(
+					"room_after_direct_write",
+					q:GetAttribute("MoneyRoom") == nil,
+					tostring(q:GetAttribute("MoneyRoom"))
+				)
+				local payout = Bag.Payout
+				flag(
+					"payout_preview",
+					type(payout) == "function"
+						and payout(10, nil) == 10
+						and payout(10, 3) == 3
+						and payout(10, 0) == 0
+						and payout(10, -4) == 0
+						and payout(10, "x") == 10,
+					type(payout)
+				)
+			end
+
 			-- Admin adjust: signed, held at 0
 			money.Value = TWO53
 			Money.Adjust(p, 3)
@@ -774,6 +826,10 @@ function Tests.bigmoney_service()
 			money.Value = 500
 			local _, paidSmall = Money.Award(p, 7, true)
 			flag("off_sale_small_exact", money.Value == 507 and paidSmall == 7, money.Value, 507)
+			money.Value = 1e30
+			flag("off_room_zero_at_cap", p:GetAttribute("MoneyRoom") == 0, tostring(p:GetAttribute("MoneyRoom")), 0)
+			money.Value = 5
+			flag("off_room_nil_below", p:GetAttribute("MoneyRoom") == nil, tostring(p:GetAttribute("MoneyRoom")))
 		end)
 	end, debug.traceback)
 	for _, inst in cleanup do
