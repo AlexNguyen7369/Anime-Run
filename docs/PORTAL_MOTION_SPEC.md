@@ -112,6 +112,11 @@ Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2
   the thorns are blown out past their open rest and ring down to it over about 1.5 s. Nothing appears from nowhere.
 - Uploads (owner 2026-11-29): the open mesh again in parts: body, `LeafL`, `LeafR`, `FireSheet`, so the doors swing and the
   fire grows.
+  In game the parts replace the open mesh, never both: once all four are uploaded and loaded, the server stands the body
+  (with the open gate's tag) in place of `BossGateOpen` and sets `ReplicatedStorage.BossGateSplit`; only then does the client
+  build the leaves and the fire, and only as their uploaded meshes. Until then `BossGateOpen` stands whole and no leaf or
+  fire is drawn over it (no stand-in box for a piece cut from a gate mesh). The other moving pieces keep a stand-in part
+  while their mesh has not loaded, as every plaza piece does.
 - Open (**proposed** values): the 12 stone thorns with an ember vein point outward in a tilted sunburst round the horns, one
   turn in 8 s; the 8 small stones low, wide and quick (one turn in 5.3 s); 9 flame tongues in front of the fire on three beats
   (1, 1.33 and 2 s); embers rising; ember trails behind 4 thorns. At rest the thorns reach about 28 studs from the gate's

@@ -7,7 +7,10 @@
 --     is one moving piece, named as its sheet's piece. The Boss Gate's door leaves and fire (pieces cut from its open mesh,
 --     counted apart from the budget) sit in its Folder "GateParts"; the emitters' anchors in each landmark's "Emitters".
 --   - A piece whose mesh key has an uploaded mesh (Server/PortalPieceLoader, ReplicatedStorage.PortalPieces) is MeshParts;
---     otherwise stand-in Parts sized from the exporter's boxes (Client/PortalPieceKeys) or the sheet.
+--     otherwise stand-in Parts sized from the exporter's boxes (Client/PortalPieceKeys) or the sheet. The Boss Gate's leaves
+--     and fire (cut from its open mesh) are built only as their meshes and only once Server/PlazaDressing stood the body in
+--     place of the whole open mesh (ReplicatedStorage BossGateSplit, PortalMotion.BuildsPiece): until then BossGateOpen
+--     stands whole and no leaf or fire is drawn over it.
 --   - Places: Race Start at the torii (Shared/PlazaAssets HeroTorii), the World Portal and the Boss Gate where SpawnArea's
 --     WorldGate and BossGate stand now, facing the spawn (they move with SpawnArea).
 --   - Poses 30 times a second (proposed), only within 300 studs of the camera (proposed, BiomeAmbience's distance).
@@ -382,10 +385,15 @@ local function build(land)
 	local gateParts, anchors = Instance.new("Folder"), Instance.new("Folder")
 	gateParts.Name, anchors.Name = "GateParts", "Emitters"
 	local state = { Land = land, Model = model, Pieces = {}, Emitters = {}, Near = 0, Closed = false }
+	local templates = ReplicatedStorage:FindFirstChild("PortalPieces")
+	local split = ReplicatedStorage:GetAttribute(GateConfig.SPLIT_ATTRIBUTE) == true
 	for _, u in usedPieces(row) do
 		local key = Keys.Sheets[u.SheetName] and Keys.Sheets[u.SheetName][u.Piece.name]
-		local parent = u.Piece.from_mesh and gateParts or model
-		table.insert(state.Pieces, buildPiece(parent, u.Sheet, u.Piece, key, land))
+		local hasMesh = key ~= nil and templates ~= nil and templates:FindFirstChild(key) ~= nil
+		if PortalMotion.BuildsPiece(u.Piece, hasMesh, split) then
+			local parent = u.Piece.from_mesh and gateParts or model
+			table.insert(state.Pieces, buildPiece(parent, u.Sheet, u.Piece, key, land))
+		end
 	end
 	for _, u in usedEmitters(row) do
 		table.insert(state.Emitters, buildEmitter(anchors, u.Sheet, u.Emitter, land))
@@ -490,8 +498,21 @@ local function refreshAnchors()
 	end
 end
 
+local function rebuildLand(land)
+	local state = landmarks[land]
+	if state then
+		state.Model:Destroy()
+		local fresh = build(land)
+		fresh.Frame, fresh.Closed, fresh.Near = state.Frame, state.Closed, state.Near
+		landmarks[land] = fresh
+	end
+end
+ReplicatedStorage:GetAttributeChangedSignal(GateConfig.SPLIT_ATTRIBUTE):Connect(function()
+	rebuildLand("BossGate")
+end)
+
 local function rebuild(key)
-	for land, state in landmarks do
+	for land in landmarks do
 		local uses = false
 		for sheetName, map in Keys.Sheets do
 			local row = PortalMotion.LANDMARKS[land]
@@ -502,10 +523,7 @@ local function rebuild(key)
 			end
 		end
 		if uses then
-			state.Model:Destroy()
-			local fresh = build(land)
-			fresh.Frame, fresh.Closed, fresh.Near = state.Frame, state.Closed, state.Near
-			landmarks[land] = fresh
+			rebuildLand(land)
 		end
 	end
 end
