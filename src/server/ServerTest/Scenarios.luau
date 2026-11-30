@@ -12441,6 +12441,7 @@ do
 	Scenarios.duel_target_free_while_picking = security.duel_target_free_while_picking
 	Scenarios.duel_countdown_forfeit_no_win = security.duel_countdown_forfeit_no_win -- S-09, design doc 4.48
 	Scenarios.duel_pick_cancel = security.duel_pick_cancel -- U05 (server side), design doc 4.48
+	Scenarios.duel_held_target_and_target_left = security.duel_held_target_and_target_left -- design doc 4.48 (owner 2026-11-30)
 	Scenarios.harness_scripts_guard_studio = security.harness_scripts_guard_studio
 	Scenarios.boss_dodge_huge_index_refused = security.boss_dodge_huge_index_refused
 	Scenarios.auto_toggle_burst_limited = security.auto_toggle_burst_limited

@@ -1145,6 +1145,25 @@ function Tests.make()
 			spareUntil(run, fall + CYCLE + 1.5)
 			local ms2 = minionAttribute("BossMinionStart")
 			flag("osu_second_golem_up", type(ms2) == "number" and ms2 ~= ms, ms2, ms)
+			-- S-05 (docs/BOSS_EVENT_SPEC.md "Dodge bar", Trust, owner 2026-11-30, approved as recommended): "the server judges a
+			-- Dodge press, and each rhythm circle click, by its own arrival time, not by a client stamp ... a late press is a miss."
+			-- The replayed stamps prove nothing now; what is refused is a click arriving off every beat of the new golem's attack
+			-- (farther than Tolerance plus the largest allowance, 0.25 s, plus 0.03 s slack): 0.15 s before the hit, after the last
+			-- beat's widest window and before the move lands.
+			local M2 = (ms2 or 0) + golemTau(1)
+			local rows2 = Osu.Circles(p:GetAttribute("UserId"), ms2 or 0, 1)
+			local arrive = M2 - 0.15
+			local offBy = math.huge
+			for c = 1, 3 do
+				offBy = math.min(offBy, math.abs(arrive - (M2 - rows2[c].Lead)))
+			end
+			flag(
+				"osu_replay_arrival_off_every_beat",
+				offBy > Osu.Tolerance + 0.28 and arrive < M2,
+				offBy,
+				Osu.Tolerance + 0.28
+			)
+			to(arrive - T0)
 			replayed = 0
 			for c = 1, 3 do
 				replayed += S.Osu(p, 1, c, old[c]) == true and 1 or 0

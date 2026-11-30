@@ -1420,9 +1420,10 @@ function Tests.make(deps)
 				near("bonus_preset_stamina", p:GetAttribute("BossTeamStamina1"), want)
 				local bare = seconds(preset[1], gacha.StaminaMulti(p))
 				flag("bonus_preset_stamina_raised", want > bare, want, "> " .. bare)
-				local cruise = gacha.CruiseFor(p, preset[1], 1, preset)
+				-- W2-01 (design doc 4.47 "Boss events in World 2", owner 2026-11-30): the event uses the full cruise, no x0.1 carry
+				local cruise = gacha.CruiseFor(p, preset[1], 1, preset, nil, true)
 				near("bonus_preset_cruise", p:GetAttribute("BossTeamCruise1"), cruise)
-				local plain = gacha.CruiseFor(p, preset[1], 1)
+				local plain = gacha.CruiseFor(p, preset[1], 1, nil, nil, true)
 				flag("bonus_preset_cruise_raised", cruise > plain, cruise, "> " .. plain)
 				eq("bonus_preset_keeps_main_team", p:GetAttribute("Team"), table.concat(mixed, ","))
 				S.Leave(p, "Left")
@@ -1436,9 +1437,9 @@ function Tests.make(deps)
 				near("bonus_mixed_stamina", p:GetAttribute("BossTeamStamina1"), want)
 				local boosted = seconds(mixed[1], gacha.StaminaMulti(p))
 				flag("bonus_mixed_stamina_not_raised", want < boosted, want, "< " .. boosted)
-				cruise = gacha.CruiseFor(p, mixed[1], 1, mixed)
+				cruise = gacha.CruiseFor(p, mixed[1], 1, mixed, nil, true) -- full cruise (W2-01)
 				near("bonus_mixed_cruise", p:GetAttribute("BossTeamCruise1"), cruise)
-				local mainCruise = gacha.CruiseFor(p, mixed[1], 1)
+				local mainCruise = gacha.CruiseFor(p, mixed[1], 1, nil, nil, true)
 				flag("bonus_mixed_cruise_not_raised", cruise < mainCruise, cruise, "< " .. mainCruise)
 				S.Leave(p, "Left")
 			end)
@@ -3175,20 +3176,28 @@ function Tests.make(deps)
 				eq("hit_events_waiting_no_entry", #entriesTo(team), before)
 				run.Waiting = false
 
-				-- A character with no Sidekick cannot hit (design doc 4.36: the Sidekick deals the damage).
-				before = #entriesTo(team)
+				-- A character with no Sidekick cannot hit (design doc 4.36: the Sidekick deals the damage). Its Sidekick comes off in
+				-- preparation: once the team locks, equips are refused (design doc 4.37 "Gear in an event", S-03, owner 2026-11-30).
+				begin()
+				local bare = fighter()
+				wear(bare, chars[2], "side_chain")
+				S.Join(bare)
+				eq("hit_events_bare_team_set", S.SetTeam(bare, { chars[1], chars[2] }), true)
+				eq("hit_events_bare_prep_unequip", sidekick.Equip(bare, chars[2], nil), true)
+				walk(FIGHT)
+				local bareRun = log.Runs[bare]
+				bareRun.Line, bareRun.Slot = { 2 }, 2
+				before = #entriesTo(bare)
 				local hp = S.State().Hp
-				local damage = S.DamageOf(team)
-				sidekick.Equip(team, chars[2], nil)
-				run.Line, run.Slot = { 2 }, 2
-				eq("hit_events_no_sidekick_refused", S.RecordHit(team), 0)
+				local damage = S.DamageOf(bare)
+				eq("hit_events_no_sidekick_refused", S.RecordHit(bare), 0)
 				walk(clock - T0 + EVERY * 2)
-				eq("hit_events_no_sidekick_no_entry", #entriesTo(team), before)
+				eq("hit_events_no_sidekick_no_entry", #entriesTo(bare), before)
 				eq("hit_events_no_sidekick_no_hp_lost", S.State().Hp, hp)
-				eq("hit_events_no_sidekick_no_damage", S.DamageOf(team), damage)
-				run.Line, run.Slot = { 1 }, 1
+				eq("hit_events_no_sidekick_no_damage", S.DamageOf(bare), damage)
+				bareRun.Line, bareRun.Slot = { 1 }, 1
 				walk(clock - T0 + EVERY * 2)
-				flag("hit_events_worn_slot_hits_again", #entriesTo(team) > before, #entriesTo(team), before + 1)
+				flag("hit_events_worn_slot_hits_again", #entriesTo(bare) > before, #entriesTo(bare), before + 1)
 
 				-- Characters act individually (owner 2026-11-06): each slot of the line on its own timer, 0.5 s apart in a team of 3.
 				begin()
@@ -3981,19 +3990,24 @@ function Tests.make(deps)
 					end
 					eq("individual_entry_fields_" .. slot, keys, 5)
 				end
-				-- No Sidekick: nothing from that slot, and the sum leaves it out.
+				-- The scream refuses every slot.
+				kill(p)
+				eq("individual_scream_slot_1_is_0", S.RecordHit(p, 1), 0)
+				eq("individual_scream_slot_2_is_0", S.RecordHit(p, 2), 0)
+
+				-- No Sidekick: nothing from that slot, and the sum leaves it out. The Sidekick comes off in preparation: once the team
+				-- locks, equips are refused (design doc 4.37 "Gear in an event", S-03, owner 2026-11-30).
+				p, ids = fresh(3)
+				eq("individual_bare_prep_unequip", sidekick.Equip(p, ids[3], nil), true)
+				to(FIGHT)
+				run = log.Runs[p]
 				run.Line, run.Slot = { 1, 2, 3 }, 1
-				sidekick.Equip(p, ids[3], nil)
 				eq("individual_no_sidekick_is_0", S.RecordHit(p, 3), 0)
 				near("individual_no_sidekick_not_summed", S.TeamDamage(p), hitOf(p, 1) + hitOf(p, 2))
 				local quiet = clock - T0
 				walk(quiet + EVERY * 2)
 				eq("individual_no_sidekick_no_timer_hits", countSince(p, 3, quiet), 0)
 				flag("individual_others_keep_hitting", countSince(p, 1, quiet) > 0 and countSince(p, 2, quiet) > 0)
-				-- The scream refuses every slot.
-				kill(p)
-				eq("individual_scream_slot_1_is_0", S.RecordHit(p, 1), 0)
-				eq("individual_scream_slot_2_is_0", S.RecordHit(p, 2), 0)
 
 				-- Timers: 3 characters 0.5 s apart, each on its own beat, never two on a frame.
 				p = fresh(3)

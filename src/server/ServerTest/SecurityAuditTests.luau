@@ -671,6 +671,45 @@ function Tests.make(helpers)
 		return r
 	end
 
+	-- Owner rulings 2026-11-30 (design doc 4.48 "Duels and weather"): "A pick whose target is already held by another duel
+	-- cancels the request with \"Busy\"" and "A target who leaves while being picked cancels the request quietly: the picker
+	-- closes, with no message". Server side only: what DuelUi shows on that close is the client's (see the handoff note).
+	function out.duel_held_target_and_target_left()
+		local r, flag = H.report("duel_held_target_and_target_left")
+		withDuel(flag, "duel_held", function(fx)
+			local Duel = fx.Duel
+			-- (a) A and C both ask B; A picks first and holds B; C's pick then ends C's request with "Busy"
+			local a, b, c = fx.onFoot("A"), fx.onFoot("B"), fx.onFoot("C")
+			local asked = Duel.Request(a, b) == true and Duel.Request(c, b) == true
+			flag("duel_held_fixture_two_requests", asked)
+			flag("duel_held_fixture_a_picks", Duel.Pick(a, 1) == true and Duel.StateOf(b) == "Invited")
+			local from = #fx.sent
+			local picked, why = Duel.Pick(c, 1)
+			flag("duel_held_pick_refused_busy", picked == false and why == "Busy", tostring(why), "Busy")
+			flag("duel_held_pick_cancels_request", Duel.StateOf(c) == "None", Duel.StateOf(c), "None")
+			local told = messagesTo(fx.sent, from, c, "Cancelled")
+			local reason = told[1] and told[1].Reason
+			flag("duel_held_picker_told_busy", #told == 1 and reason == "Busy", tostring(reason), "Busy")
+			flag("duel_held_target_not_told", #messagesTo(fx.sent, from, b, "Cancelled") == 0)
+			flag("duel_held_first_invite_kept", Duel.StateOf(a) == "Invited" and Duel.StateOf(b) == "Invited")
+			flag("duel_held_no_second_invite", #messagesTo(fx.sent, from, b, "Invite") == 0)
+			-- (b) The target D leaves while E picks: E's request ends; D (gone) is never told
+			local d, e = fx.onFoot("D"), fx.onFoot("E")
+			flag("duel_left_fixture_requested", Duel.Request(e, d) == true and Duel.StateOf(e) == "Picking")
+			from = #fx.sent
+			Duel.PlayerLeft(d)
+			flag("duel_left_request_ends", Duel.StateOf(e) == "None", Duel.StateOf(e), "None")
+			flag("duel_left_leaver_not_told", #messagesTo(fx.sent, from, d, "Cancelled") == 0)
+			flag(
+				"duel_left_no_invite",
+				#messagesTo(fx.sent, from, e, "Invite") + #messagesTo(fx.sent, from, d, "Invite") == 0
+			)
+			flag("duel_left_pick_after_refused", Duel.Pick(e, 1) == false)
+			r.metrics.duel_left_picker_messages = #messagesTo(fx.sent, from, e, "Cancelled")
+		end)
+		return r
+	end
+
 	-- S-09 (low). Rule: design doc 4.48 (S-09, owner 2026-11-30, approved as recommended): "A forfeit before the release
 	-- (leaving, Stop or Auto off before or during the countdown) ends the duel with no win for anyone; a forfeit after the release
 	-- still gives the other player the win".
