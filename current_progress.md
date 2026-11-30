@@ -437,6 +437,8 @@
 434. 2026-11-30 — Alex Nguyen — Implemented the fa-econ code for the 2026-11-30 rulings (no-store kick with SetStore(false)/SetKick seams, read-only notice, Day 7 wraps to Day 1, paid-luck gift refusal for restricted buyer or recipient with the Shop Gift gated, undecided World 2 arrivals frozen with progress remotes refused while Travelling, enemy speed capped at 799 after weather, one shared OddsFormat, copies badge x(Copies + 1)); offline reds green in both worlds, rules audit PASS.
 435. 2026-11-30 — Alex Nguyen — Added the ReadOnlyNotice ScreenGui to UiSpec (TransientGuis and UiSpec.ReadOnlyNotice, DisplayOrder 63) and made ui_data_read_only_notice_shown check its gui, order, exact text and that it takes no click.
 436. 2026-11-30 — Alex Nguyen — Recorded and built the owner's pity-odds ruling ("Both show pity odds"): shared SidekickConfig.ShownOdds feeds the summon page, Details and the Featured Banner while a pity tier is due; red tests first (sidekick_pity_odds 139/0 both worlds now), Studio UI checks added, rules audit PASS.
+437. 2026-11-30 — Alex Nguyen — Wrote the 24 cited-but-missing specs and GIFT_SPEC from the code for owner review (CORE-05, ECON-13), design doc rules in the body and code differences listed under Open, rules audit PASS.
+438. 2026-11-30 — Alex Nguyen — Listed the 32 owner questions found while writing the specs from code in docs/OWNER_QUESTIONS.md ("2026-11-30 fa-specs"), each with its spec, code ref and a recommended answer where one is obvious.
 
 ## What's next
 **Studio run of the integrated full-audit branch (feature/alex/full-audit), then the owner's answer on the boss rejoin rule.**

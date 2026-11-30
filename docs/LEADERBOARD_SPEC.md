@@ -1,0 +1,109 @@
+# Leaderboards and the Best Roll pedestal
+
+Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
+(`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+
+Cited by: `src/server/LeaderboardService.luau`, `src/shared/LeaderboardConfig.luau`,
+`src/client/BestRollView.client.luau`, `src/shared/SpawnArea.luau`, `src/client/UiTest/UiSpec.luau`,
+`src/server/ServerTest/Scenarios.luau`.
+
+Design doc rules:
+
+- DD 4.16, lines 242-245 (owner 2026-11-01): "All leaderboards are removed from the plaza for now. Board data stores
+  are left untouched." "The Best Roll pedestal stays and keeps showing the server's best roll." "Speed Doubler game
+  passes are removed for now".
+- DD 4.13, line 192 (owner 2026-11-01): removed "the Speed leaderboard".
+- DD 4.43, line 616 (owner 2026-11-11): the Best Roll building stands on the showpiece ring at (83.9, 3.1), front
+  facing the spawn.
+- DD 7, line 1065 (owner 2026-11-30, approved as recommended): `docs/LEADERBOARD_SPEC.md` is written from the code for
+  review.
+- DD 4.24, line 353: a fresh-save Studio session (`TestSaveKey`) "skips leaderboards".
+
+IVS name carried over: the store `LB_RarestCar_v1` keeps its IVS "Car" name (car -> character); a store name is
+permanent.
+
+## 1. Status
+
+Leaderboards are **retired**: removed from the plaza (DD 4.16, owner 2026-11-01). No board sign is built
+(`src/shared/SpawnArea.luau:1167`). Only the Best Roll pedestal (3a) stays. `LeaderboardService` starts with the
+`RarestCharacter` board alone, to feed the pedestal (`src/server/Main.server.luau:381-387`).
+
+## 2. Boards (dormant)
+
+`src/shared/LeaderboardConfig.luau:10-17`. The data and code stay; nothing shows them.
+
+| Board | Title | Store | Score | Written today |
+|---|---|---|---|---|
+| `MoneyEarned` | MONEY EARNED | `LB_MoneyEarned_v1` | `MoneyEarned` attribute | no |
+| `Rolls` | MOST ROLLS | `LB_Rolls_v1` | `Rolls` attribute | no |
+| `RarestCharacter` | RAREST CHARACTER | `LB_RarestCar_v1` | the highest `Chance` among owned characters | yes |
+
+- The Speed board (`LB_Speed_v3`) was removed with the Speed stat; its store is untouched
+  (`src/shared/LeaderboardConfig.luau:12-13`).
+- Scores are whole numbers from 0 to 9e18 (OrderedDataStore int64) (`src/server/LeaderboardService.luau:79-103`).
+- Writes (`src/server/LeaderboardService.luau:106-131`): when a player leaves and every `WRITE_INTERVAL` for everyone
+  in the server; only scores above 0; never from a save that did not load, a test save or a harness session.
+- Reads (`src/server/LeaderboardService.luau:222-243`): every `REFRESH`, the top `TOP_N` of each active board, names
+  looked up once per user (fallback "Player <id>"). Every DataStore call is in `pcall`; a failure keeps the last good
+  rows; with no store the labels say `NO_DATA`. The loops pause while server tests run
+  (`src/server/LeaderboardService.luau:267-293`).
+- Dormant sign code: `render` writes rows into `SpawnArea/Leaderboards/Board_<Id>`, which no longer exists, so it does
+  nothing (`src/server/LeaderboardService.luau:171-190`). `SIGN_SIZE`, `SIGN_X` and `SIGN_Z` are no longer read
+  (`src/shared/LeaderboardConfig.luau:19-23`).
+
+| Number | Value | Where | Status |
+|---|---|---|---|
+| `TOP_N` | 10 rows | `src/shared/LeaderboardConfig.luau:5` | **proposed** |
+| `REFRESH` | 60 s between reads | `src/shared/LeaderboardConfig.luau:6` | **proposed** |
+| `WRITE_INTERVAL` | 300 s between writes | `src/shared/LeaderboardConfig.luau:7` | **proposed** |
+| `NO_DATA` | "No data yet" | `src/shared/LeaderboardConfig.luau:8` | **proposed** |
+| Score cap | 9e18 | `src/server/LeaderboardService.luau:85` | **proposed** |
+
+## 3. Plaza
+
+No leaderboard signs or banners on the plaza (DD 4.16).
+
+### 3a. Best Roll Ever pedestal
+
+The pedestal stays and shows the best roll (DD 4.16, line 244).
+
+- Built by `Shared/SpawnArea` as `Workspace.SpawnArea.BestRoll` (`src/shared/SpawnArea.luau:1169-1230`): a round
+  three-layer stone platform with a gold stripe (`Pedestal`, `Stripe`, `Top`), a `CharacterMount` attachment on top,
+  and a `Stats` billboard with `Title` "BEST ROLL EVER", `Odds`, `Character` and `Player`.
+- Placed at the ring slot opposite the Shop, world (83.9, 3.1) (`src/shared/LeaderboardConfig.luau:25-35`; DD 4.43,
+  line 616).
+- Filled by `LeaderboardService` from row 1 of the `RarestCharacter` board (`src/server/LeaderboardService.luau:192-219`):
+  `Odds` = "1 in <Chance>" (`HudFormat.Odds`), `Character` = the catalog character with that `Chance`, `Player` =
+  "by <name>"; `NO_DATA` with no row. The character's runner rig stands on the mount at `MODEL_SCALE`, its name label
+  removed; it is rebuilt only when the character changes.
+- `Client/BestRollView` turns the rig at `SPIN` degrees per second, bobs it when the rig has `Hover`, and flaps parts
+  named `Wing_L` / `Wing_R`; display only, nothing replicates per frame (`src/client/BestRollView.client.luau:1-67`).
+- Contract: `src/client/UiTest/UiSpec.luau:1450-1458` (`BestRollStats`).
+
+| Number | Value | Where | Status |
+|---|---|---|---|
+| Position (world) | (83.9, 3.1) | `src/shared/LeaderboardConfig.luau:28` | fixed (DD 4.43:616, the arrangement); size **proposed** |
+| `RADIUS` | 9 studs | `src/shared/LeaderboardConfig.luau:30` | **proposed** |
+| `HEIGHT` | 2 studs | `src/shared/LeaderboardConfig.luau:31` | **proposed** |
+| `MODEL_SCALE` | 3.5 | `src/shared/LeaderboardConfig.luau:32` | **proposed** |
+| `SPIN` | 45 degrees/s | `src/shared/LeaderboardConfig.luau:33` | **proposed** |
+| `TEXT_DISTANCE` | 150 studs | `src/shared/LeaderboardConfig.luau:34` | **proposed** |
+| Bob | lift 1, amplitude 0.4 studs (x `MODEL_SCALE`); wing flap 25 degrees | `src/client/BestRollView.client.luau:15-17` | **proposed** |
+| Billboard | 36 x 11 studs, 26 studs up | `src/shared/SpawnArea.luau:1225` | **proposed** |
+
+## 4. Tests
+
+The leaderboard scenario is retired with the boards (`src/server/ServerTest/Scenarios.luau:12316`). The pedestal's
+labels are checked by `BestRollStats` (`src/client/UiTest/UiSpec.luau:1450-1458`). Harness sessions never reach the
+boards (`src/server/ServerTest/HarnessSave.luau:3`, `src/server/LeaderboardService.luau:107-109`).
+
+## Open
+
+- Question, DD 4.16:244 "keeps showing the server's best roll". The pedestal shows row 1 of the global
+  `LB_RarestCar_v1` store: the rarest character any player ever owned in any server, not this server's best
+  (`src/server/LeaderboardService.luau:202-206`). It counts owned characters, so a character got without a roll (a
+  grant or admin command) counts too (`src/server/LeaderboardService.luau:89-97`). Owner to confirm the reading.
+- Question, DD 4.16:243 "Board data stores are left untouched". The `RarestCharacter` store is still written to feed
+  the pedestal (`src/server/LeaderboardService.luau:264-266`, `:281-293`; `src/server/Main.server.luau:385`). The
+  `MoneyEarned`, `Rolls` and Speed stores are not written. Owner to confirm that writing the one store the pedestal
+  needs is allowed.
