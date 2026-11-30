@@ -337,7 +337,9 @@ UiScenarios.Needs = {
 	ui_sidekicks = { "hud_unlock", "sidekick_states" },
 	ui_entry_points = { "hud_unlock" },
 	ui_backpack_characters = { "hud_unlock" },
-	ui_team = { "hud_unlock" },
+	-- auto_roll_on: a fresh save is still in the roll tutorial (AutoRoll off, 0 rolls), which hides the Team button
+	-- (BossEventUi tutorialActive); the wrapper below waits for the first roll. RestoreSetups puts AutoRoll back.
+	ui_team = { "hud_unlock", "auto_roll_on" },
 	ui_panels = { "hud_unlock" },
 	ui_relics = { "relic_states" },
 	ui_boss_guide = { "quiet", "hud_unlock" }, -- he talks from rebirth 1; auto-rolls and runs move what grants_nothing watches
@@ -9090,6 +9092,36 @@ K.team = require(script.Parent.UiTeam).Build({
 })
 for name, fn in K.team.Scenarios do
 	S[name] = fn
+end
+-- ui_team judges a save past the roll tutorial whatever ran before it: AutoRoll on (Needs), at least one roll landed and
+-- the AutoRollTutorial spotlight gone (BossEventUi tutorialActive), else the scenario reports the missing state.
+K.teamScenario = S.ui_team
+S.ui_team = function(res)
+	local deadline = os.clock() + UiSpec.Accessibility.RollWait
+	local function past()
+		local tutorial = playerGui:FindFirstChild("AutoRollTutorial")
+		return attr("NeedsStarter") ~= true
+			and attr("AutoRoll") == true
+			and (attr("Rolls") or 0) > 0
+			and not (tutorial and tutorial.Enabled)
+	end
+	while not past() and os.clock() < deadline do
+		task.wait(0.1)
+	end
+	if not past() then
+		stateMissing(
+			res,
+			"team_save_past_roll_tutorial",
+			"auto_roll_on",
+			("NeedsStarter %s, AutoRoll %s, Rolls %s"):format(
+				tostring(attr("NeedsStarter")),
+				tostring(attr("AutoRoll")),
+				tostring(attr("Rolls"))
+			)
+		)
+		return
+	end
+	K.teamScenario(res)
 end
 for cond, fn in K.team.After do
 	access.After[cond] = fn
