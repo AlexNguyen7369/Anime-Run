@@ -129,7 +129,8 @@ function RelicService.Unequip(player, characterId)
 end
 
 -- A hand sale for Money (design doc 4.38). Never a worn entry, never an id this version does not know (it may be worth something
--- after a rollback). The Money comes first: a refused payment keeps the Relic. Returns true, the Money paid.
+-- after a rollback). The Money comes first: a refused payment keeps the Relic. Returns true, the Money paid (at the cap
+-- what fit, possibly $0).
 function RelicService.Sell(player, entry)
 	local current = ensure(player)
 	local index = nil
@@ -151,12 +152,13 @@ function RelicService.Sell(player, entry)
 			return false, "Take it off first"
 		end
 	end
-	if MoneyService.Award(player, price, true) == nil then -- exact, as GachaService.SellSpares (ECON-08)
+	local shown, paid = MoneyService.Award(player, price, true) -- exact, as GachaService.SellSpares (ECON-08)
+	if shown == nil then
 		return false, "Try again"
 	end
 	table.remove(current.Relics, index)
 	publish(player)
-	return true, price
+	return true, paid -- the price, or at the cap what fit (owner 2026-11-30)
 end
 
 -- 1 + the worn Relic's bonus in `stat`; 1 with none or an id this version does not know.

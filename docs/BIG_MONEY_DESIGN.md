@@ -172,7 +172,10 @@ save or value changes. A sale never pays $0 below the cap. At the cap a spare-co
 through and pays whatever fits under the cap, possibly $0, so a full bag can always be emptied; auto sell at the cap sells
 the roll for $0 and the balance stays at the cap (owner 2026-11-30; replaces the lead's "refused, keeps its copies" of
 the same day). With LIVE off, a sale below the cap whose price cannot be added exactly is refused and keeps its copies;
-at the cap it pays what fits, as with LIVE on.
+at the cap it pays what fits, as with LIVE on. Every payout reports and counts what was paid, not its price (lead 2026-11-30, under 4.41's "the server
+decides every number"): an auto-sold roll's `SoldFor` is the money paid ($0 or the room left at the cap), with its own
+`Sold` flag so the client still treats it as sold; a Relic sale returns what was paid; `MoneyEarned` adds only what was
+paid.
 
 Proposed rule text (for the owner): "Money and Gems are exact whole numbers up to the 1e30 cap. The save keeps
 `MoneyExact` and `GemsExact` (decimal text) beside `Money` and `Gems` (their nearest doubles), additive, no VERSION bump;

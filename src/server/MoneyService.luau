@@ -173,7 +173,8 @@ function MoneyService.ApplySave(player, data, moneyAsSaved)
 	exactGems[player] = { Big = gemsExact, Shown = shownGems }
 end
 
--- Returns the new balance, or nil if the amount is not a sane number of at least $1 (or the player is travelling).
+-- Returns the new balance and what was paid (the amount, or less at the cap: the room left, possibly $0), or nil if the
+-- amount is not a sane number of at least $1 (or the player is travelling). MoneyEarned counts only what was paid.
 -- `exact`: with BigMoney.LIVE off, refuse (nil, nothing paid) a change below the cap that would not move the balance by
 -- exactly the amount (ECON-08: a sale is refused rather than take the copy for a rounded payment); at the cap it pays
 -- the room left, possibly $0, as every award does (owner 2026-11-30). With LIVE on every sale pays exactly up to the cap.
@@ -188,19 +189,22 @@ function MoneyService.Award(player, amount, exact)
 	if BigMoney.LIVE then
 		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md): every whole dollar lands, a sale included. At the cap a sale
 		-- pays the room left (possibly $0) and goes through, so a full bag can always be emptied (owner 2026-11-30).
-		local shown = setMoney(player, BigMoney.add((moneyState(player)).Big, amount))
-		player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + amount, MAX_MONEY))
-		return shown
+		local before = (moneyState(player)).Big
+		local shown = setMoney(player, BigMoney.add(before, amount))
+		local paid = BigMoney.toNumber(BigMoney.sub(exactMoney[player].Big, before))
+		player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + paid, MAX_MONEY))
+		return shown, paid
 	end
 	local money = MoneyService.Setup(player)
 	-- A sale below the cap that would round is refused (its copies stay); at the cap it pays the room left (owner 2026-11-30).
 	if exact and money.Value + amount < MAX_MONEY and not MoneyService.Exact(money.Value, amount) then
 		return nil
 	end
+	local paid = money.Value + amount > MAX_MONEY and math.max(0, MAX_MONEY - money.Value) or amount
 	money.Value = math.min(money.Value + amount, MAX_MONEY)
-	-- Lifetime Money earned (leaderboard, docs/SAVE_SPEC.md): every award counts, spending never lowers it.
-	player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + amount, MAX_MONEY))
-	return money.Value
+	-- Lifetime Money earned (leaderboard, docs/SAVE_SPEC.md): every award counts what it paid, spending never lowers it.
+	player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + paid, MAX_MONEY))
+	return money.Value, paid
 end
 
 -- Adds Gems (design doc 4.35) to the player attribute Gems. Returns the new balance, or nil if the amount is not positive.

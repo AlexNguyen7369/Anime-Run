@@ -408,8 +408,9 @@ local function rollOnce(player, roller, bagLimited)
 	local soldFor = 0
 	local isNew = false
 	if sell then
-		soldFor = BagConfig.SELL_PRICE[spec.Rarity]
-		require(script.Parent.MoneyService).Award(player, soldFor)
+		-- what was paid: the price, or at the cap the room left, possibly $0 (owner 2026-11-30, design doc 4.41)
+		local _, paid = require(script.Parent.MoneyService).Award(player, BagConfig.SELL_PRICE[spec.Rarity])
+		soldFor = paid or 0
 	else
 		isNew = GachaService.Grant(player, id)
 		GachaService.FillTeam(player, id)
@@ -428,6 +429,7 @@ local function rollOnce(player, roller, bagLimited)
 		Turbo = turboMulti,
 		Emphasized = emphasized,
 		SoldFor = soldFor,
+		Sold = sell == true, -- auto sold, even for $0 at the cap (SoldFor is what was paid)
 		Luck = luck,
 		Chance = spec and spec.Chance or 0,
 	}
@@ -443,19 +445,21 @@ local function playRoll(player, roll)
 			roll.Emphasized,
 			roll.SoldFor,
 			roll.Luck,
-			GachaService.RollInterval(player)
+			GachaService.RollInterval(player),
+			roll.Sold
 		)
 	end
 end
 
--- The fifth return value is what auto sell paid for this roll (0 when it was kept).
+-- The fifth return value is what auto sell paid for this roll (0 when it was kept; at the cap $0 or the room left), the
+-- seventh whether auto sell took it.
 function GachaService.Roll(player, roller)
 	local roll = rollOnce(player, roller)
 	if not roll then
 		return nil -- refused (Server/WorldTravel's freeze)
 	end
 	playRoll(player, roll)
-	return roll.Id, roll.IsNew, roll.Turbo, roll.Emphasized, roll.SoldFor, roll.Luck
+	return roll.Id, roll.IsNew, roll.Turbo, roll.Emphasized, roll.SoldFor, roll.Luck, roll.Sold
 end
 
 -- One auto-roll tick: 1 roll plus Extra Roll passes, stopping if the bag fills. The rarest plays the animation; the
@@ -485,7 +489,7 @@ function GachaService.RollTick(player, roller)
 		local others = {}
 		for _, roll in rolls do
 			if roll ~= best then
-				table.insert(others, { Id = roll.Id, IsNew = roll.IsNew, SoldFor = roll.SoldFor })
+				table.insert(others, { Id = roll.Id, IsNew = roll.IsNew, SoldFor = roll.SoldFor, Sold = roll.Sold })
 			end
 		end
 		extraRollsRemote:FireClient(player, others)
