@@ -1,7 +1,7 @@
 # Plaza portal motion: exported meshes (stream bg-portals, 2026-11-29)
 
-Status: meshes and textures exported and checked in Blender. **Nothing is uploaded** and no game file is changed. The
-owner's word (2026-11-29, "Yes, upload when green"): each set uploads after its Studio check with stand-in parts is green.
+Status: **uploaded 2026-11-30** (section "Uploads"), after the Studio check with stand-in parts was green, on the owner's
+word (2026-11-29, "Yes, upload when green"): 27 Models and 3 Images, all moderation Approved, IP review signed.
 Rules: `docs/PORTAL_MOTION_SPEC.md` (owner 2026-11-29). Sheets: `tools/blender/portals/motion/`.
 
 ## Moving pieces (each unique mesh once)
@@ -78,9 +78,9 @@ Writes `build/portals/pieces/` (4 set files, 27 GLBs), `build/portals/textures/`
 (`build/` is not in git). `upload_portals.py` is dry unless `--upload`: meshes go through `upload_pieces.py`'s code with
 the ledger `tools/blender/portals/portal_pieces.json` and the table `src/shared/PortalPieceAssets.luau` (`--registry`
 writes it with `Asset = 0`, the stand-in); textures through `upload_track_fx.py`'s code with the ledger
-`tools/blender/portals/portal_textures.json`. None of the three files exists yet.
+`tools/blender/portals/portal_textures.json`. `--self-test` checks the table without the network.
 
-Dry run, 2026-11-29 (nothing sent, nothing written): 27 Models and 3 Decals.
+Dry run, 2026-11-29 (nothing sent, nothing written): 27 Models and 3 Decals (uploaded 2026-11-30 as Images instead, below).
 
 ```
 UPLOAD BossGateFireSheet 58824 bytes 966 tris 792ee7d378b28cbf
@@ -115,6 +115,56 @@ DRY PortalFx_Glint       Decal     1574 bytes  would upload
 DRY PortalFx_Shard       Decal     1552 bytes  would upload
 DRY: nothing uploaded (pass --upload)
 ```
+
+## Uploads (2026-11-30)
+
+Uploaded under the owner's account (userId 232682736) through the Roblox Studio MCP's `open_cloud_invoke` (World 2 window), from
+the Mac copy `~/AnimeRun-uploads/portals/` (all 93 files md5-equal to `build/portals/`; the build's hashes equal
+`portal_pieces_export.json`'s, and the dry run above is unchanged: the 0.25 shard size is the sheet's `scale`, not the mesh).
+Meshes as Model (display name `AnimeRun_Plaza_<key>`, as `upload_pieces.py` names them), textures as Image (the id is the image
+id). Every operation was polled to done; every asset's moderation is Approved. A Studio check loaded each Model through
+InsertService (unparented, then destroyed): every part of its row is there and each size equals the export's within 0.05
+studs. `Server/PortalPieceLoader` loads the Model ids, so no MeshId is recorded. IP review (BIOME_ENVIRONMENT_SPEC 4.1 step 3)
+by the rules auditor from the re-import renders and the textures: all 30 pass, signed `2026-11-30 rules-auditor`.
+
+Ids: ledgers `tools/blender/portals/portal_pieces.json` (Asset, Hash, Op, Moderation, Reviewed) and
+`tools/blender/portals/portal_textures.json`; `--registry` wrote `src/shared/PortalPieceAssets.luau` (no `Asset = 0` left).
+Each emitter shows its texture: `tools/lune/portal_motion_sheets.luau` writes the sheet-to-texture map (`Emitters`) and
+the signed ids (`Textures`) into `Client/PortalPieceKeys`, and `Client/PortalMotionView` sets each ParticleEmitter's Texture
+(`PortalMotion.EmitterTexture`), tinted by the sheet's colour as before.
+
+| Key | Type | Asset | Moderation |
+|---|---|---|---|
+| `BossGateFlame01` | Model | 135982334165466 | Approved |
+| `BossGateFlame02` | Model | 127258792675103 | Approved |
+| `BossGateFlame03` | Model | 100797468288718 | Approved |
+| `BossGateFlame04` | Model | 73013461042091 | Approved |
+| `BossGateFlame05` | Model | 70581509669626 | Approved |
+| `BossGateFlame06` | Model | 118302225844381 | Approved |
+| `BossGateFlame07` | Model | 79229623404990 | Approved |
+| `BossGateFlame08` | Model | 89378270672390 | Approved |
+| `BossGateFlame09` | Model | 132622197308220 | Approved |
+| `BossGateFireSheet` | Model | 110106493578602 | Approved |
+| `BossGateLeafL` | Model | 73640605918035 | Approved |
+| `BossGateLeafR` | Model | 92950016848350 | Approved |
+| `BossGateOpenBody` | Model | 104022425363055 | Approved |
+| `BossGateSeamGlow` | Model | 84648415824374 | Approved |
+| `BossGateShockRing` | Model | 78614160180187 | Approved |
+| `BossGateShrapnel` | Model | 73560238057307 | Approved |
+| `BossGateThorn` | Model | 77399897166200 | Approved |
+| `RaceStartDart` | Model | 112412572364098 | Approved |
+| `RaceStartGoRing` | Model | 118026352865522 | Approved |
+| `RaceStartInner` | Model | 83123565752883 | Approved |
+| `RaceStartMiddle` | Model | 83877179861983 | Approved |
+| `RaceStartOuter` | Model | 119896029774908 | Approved |
+| `WorldPortalCrystal` | Model | 107832278122378 | Approved |
+| `WorldPortalLeaf` | Model | 92536803933543 | Approved |
+| `WorldPortalRippleIn` | Model | 101246574347821 | Approved |
+| `WorldPortalRippleOut` | Model | 117581608358016 | Approved |
+| `WorldPortalSlab` | Model | 135000235288416 | Approved |
+| `PortalFx_Ember` | Image | 118687416624170 | Approved |
+| `PortalFx_Glint` | Image | 128674011280607 | Approved |
+| `PortalFx_Shard` | Image | 84712384897180 | Approved |
 
 ## Checks
 

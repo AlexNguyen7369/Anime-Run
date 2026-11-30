@@ -505,4 +505,27 @@ function PortalMotion.Palette(sheet, world)
 	return map
 end
 
+-- Whether the client builds a sheet piece (design doc 4.48, PORTAL_MOTION_SPEC "Uploads"): a piece of its own always, as its
+-- uploaded mesh or a stand-in until that loads; a piece cut from a gate mesh (`from_mesh`: the Boss Gate's leaves and fire) only
+-- as its uploaded mesh and only once the server stood the body in place of the whole open mesh (splitPlaced), so a leaf or the
+-- fire never draws twice over BossGateOpen.
+function PortalMotion.BuildsPiece(piece, hasMesh, splitPlaced)
+	if not piece.from_mesh then
+		return true
+	end
+	return hasMesh == true and splitPlaced == true
+end
+
+-- The uploaded texture of a sheet's emitter (docs/PORTAL_EXPORT.md "Emitter textures"): "rbxassetid://<id>" from
+-- Client/PortalPieceKeys (Emitters: sheet -> emitter -> texture key; Textures: key -> image id, 0 until reviewed), or nil.
+function PortalMotion.EmitterTexture(keys, sheetName, emitterName)
+	local map = keys and keys.Emitters and keys.Emitters[sheetName]
+	local texKey = map and map[emitterName]
+	local id = texKey and keys.Textures and keys.Textures[texKey]
+	if type(id) ~= "number" or id == 0 then
+		return nil
+	end
+	return "rbxassetid://" .. string.format("%d", id)
+end
+
 return PortalMotion

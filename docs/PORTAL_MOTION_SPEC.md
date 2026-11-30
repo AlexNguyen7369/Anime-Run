@@ -13,6 +13,9 @@ rate and size taken from the sheets is the artist's number and **proposed** (tun
   `python3 tools/blender/portals/check_sheets.py` (counts, loop seam 0.0000, swept space, top speed). The renders are keyed
   from the same sheets.
 - Sheet frame: portal-local studs, x right, y back (front -y), z up; Roblox = (x, z, -y).
+- Emitter textures: each emitter shows the texture its sheet names, drawn and uploaded as `PortalFx_Glint` (motes, glints,
+  pad sparks), `PortalFx_Ember` (embers, braziers) and `PortalFx_Shard` (`SealBurst`), white and tinted by the sheet's
+  colour (`docs/PORTAL_EXPORT.md` "Emitter textures", ids signed 2026-11-30).
 
 ## Rules (owner 2026-11-29)
 - **Closed-form motion, no physics**: each moving piece's place, turn, size, glow and alpha is a formula of the clock, of
@@ -112,6 +115,11 @@ Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2
   the thorns are blown out past their open rest and ring down to it over about 1.5 s. Nothing appears from nowhere.
 - Uploads (owner 2026-11-29): the open mesh again in parts: body, `LeafL`, `LeafR`, `FireSheet`, so the doors swing and the
   fire grows.
+  In game the parts replace the open mesh, never both: once all four are uploaded and loaded, the server stands the body
+  (with the open gate's tag) in place of `BossGateOpen` and sets `ReplicatedStorage.BossGateSplit`; only then does the client
+  build the leaves and the fire, and only as their uploaded meshes. Until then `BossGateOpen` stands whole and no leaf or
+  fire is drawn over it (no stand-in box for a piece cut from a gate mesh). The other moving pieces keep a stand-in part
+  while their mesh has not loaded, as every plaza piece does.
 - Open (**proposed** values): the 12 stone thorns with an ember vein point outward in a tilted sunburst round the horns, one
   turn in 8 s; the 8 small stones low, wide and quick (one turn in 5.3 s); 9 flame tongues in front of the fire on three beats
   (1, 1.33 and 2 s); embers rising; ember trails behind 4 thorns. At rest the thorns reach about 28 studs from the gate's

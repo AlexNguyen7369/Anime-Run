@@ -9,6 +9,13 @@ local WorldConfig = require(script.Parent.WorldConfig)
 local PlazaPieces = {}
 
 PlazaPieces.Assets = require(script.Parent.PlazaPieceAssets)
+-- The plaza portal pieces (design doc 4.48; written by tools/blender/portals/upload_portals.py), empty until that table exists
+local portalModule = script.Parent:FindFirstChild("PortalPieceAssets")
+PlazaPieces.PortalAssets = portalModule and require(portalModule) or {}
+-- The Boss Gate's open mesh in parts (owner 2026-11-29, "Swinging doors"; PORTAL_MOTION_SPEC "Uploads"): the static body stands
+-- here in BossGateOpen's place; the two leaves and the fire move on the client (Client/PortalMotionView)
+PlazaPieces.GATE_BODY = "BossGateOpenBody"
+PlazaPieces.GATE_MOVING = { "BossGateLeafL", "BossGateLeafR", "BossGateFireSheet" }
 local TODAYS_MODEL_SIZE = 7 -- studs, the turning Mythic's largest extent in today's altar
 -- The merchants' switch: on (owner 2026-11-25: "merchants can be added already to merge"). Cast, poses and rulings: owner 2026-11-25
 -- (Frierin may load in World 1, Kakashe is the smaller one). Off, the Sensei dummy stays and no merchant stands.
@@ -70,6 +77,17 @@ function PlazaPieces.Ready(key)
 	return row ~= nil and row.Asset ~= 0
 end
 
+-- True when every part of the Boss Gate's open mesh is uploaded (the body and the parts that move).
+function PlazaPieces.SplitReady()
+	for _, key in { PlazaPieces.GATE_BODY, table.unpack(PlazaPieces.GATE_MOVING) } do
+		local row = PlazaPieces.PortalAssets[key]
+		if not (row and row.Asset ~= 0) then
+			return false
+		end
+	end
+	return true
+end
+
 function PlazaPieces.GateKey(locked)
 	return locked and "WorldGateLocked" or "WorldGateOpen"
 end
@@ -124,7 +142,8 @@ function PlazaPieces.Loaded(needs, loaded)
 end
 
 -- What Server/PlazaDressing stands: Assets (key -> row to load), Placed ({ Key, Pos, Face, Tag?, Needs? }: placed when every key of
--- Needs loaded), Signs, and Replaces (SpawnArea path -> the keys that must have loaded before that stand-in is hidden).
+-- Needs loaded), Signs, Replaces (SpawnArea path -> the keys that must have loaded before that stand-in is hidden) and GateSplit
+-- (the keys that must all load for the Boss Gate's body to stand in place of BossGateOpen; nil while BossGateOpen stands whole).
 function PlazaPieces.Plan(layout, gateLocked)
 	local assets, placed, signs = table.clone(layout.Assets), {}, {}
 	local replaces = {}
@@ -146,8 +165,8 @@ function PlazaPieces.Plan(layout, gateLocked)
 			table.insert(placed, row)
 		end
 	end
-	local function stand(key, tag, needs)
-		local row = PlazaPieces.Assets[key]
+	local function stand(key, tag, needs, row)
+		row = row or PlazaPieces.Assets[key]
 		assets[key] = row
 		table.insert(placed, { Key = key, Pos = row.Pos, Face = row.Face, Tag = tag, Needs = needs })
 	end
@@ -164,10 +183,24 @@ function PlazaPieces.Plan(layout, gateLocked)
 		replaces.SidekickAltar = needs
 	end
 	local closed, open = BossGateConfig.MESH.Closed, BossGateConfig.MESH.Open
+	local gateSplit = nil
 	if BossGateConfig.LIVE and PlazaPieces.Ready(closed) and PlazaPieces.Ready(open) then
 		local needs = { closed, open }
-		stand(closed, BossGateConfig.CLOSED_TAG, needs)
-		stand(open, BossGateConfig.OPEN_TAG, needs)
+		if PlazaPieces.SplitReady() then
+			-- the body in place of the whole open mesh, never both; it stands only once every part loaded, so the leaves and the
+			-- fire the client moves are loaded here too (not placed)
+			local body = PlazaPieces.GATE_BODY
+			needs = { closed, body, table.unpack(PlazaPieces.GATE_MOVING) }
+			stand(closed, BossGateConfig.CLOSED_TAG, needs)
+			stand(body, BossGateConfig.OPEN_TAG, needs, PlazaPieces.PortalAssets[body])
+			for _, key in PlazaPieces.GATE_MOVING do
+				assets[key] = PlazaPieces.PortalAssets[key]
+			end
+			gateSplit = needs
+		else
+			stand(closed, BossGateConfig.CLOSED_TAG, needs)
+			stand(open, BossGateConfig.OPEN_TAG, needs)
+		end
 		replaces.BossGate = needs
 	end
 	-- Spawn layout L5 (WORLD_REDESIGN_SPEC 4.3): the terrace deck over SpawnArea.Deck's collision, and a sealed lotus bud on every
@@ -200,7 +233,7 @@ function PlazaPieces.Plan(layout, gateLocked)
 		end
 		table.insert(signs, sign)
 	end
-	return { Assets = assets, Placed = placed, Signs = signs, Replaces = replaces }
+	return { Assets = assets, Placed = placed, Signs = signs, Replaces = replaces, GateSplit = gateSplit }
 end
 
 return PlazaPieces

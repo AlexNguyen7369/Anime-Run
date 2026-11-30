@@ -26,9 +26,21 @@
 --                              the colours a world gate shows in place of its sheet's (owner 2026-11-30): nil in World 1;
 --                              in World 2 (the gate back to World 1) each material's colour -> its return-gate blue, from
 --                              the sheet's palettes.return_gate. Hex upper case with "#".
+--   PortalMotion.BuildsPiece(piece, hasMesh, splitPlaced) -> boolean
+--                              whether the client builds a sheet piece: a piece of its own always (its uploaded mesh, or
+--                              a stand-in when that has not loaded); a piece cut from a gate mesh (`from_mesh`: the Boss
+--                              Gate's leaves and fire) only as its uploaded mesh and only once the server stood the body in
+--                              place of BossGateOpen (splitPlaced), so a leaf or the fire never draws twice, as a box or a
+--                              mesh, over the whole open mesh (design doc 4.48, PORTAL_MOTION_SPEC "Uploads").
+--   PortalMotion.EmitterTexture(keys, sheetName, emitterName) -> "rbxassetid://<id>" or nil
+--                              the uploaded texture of a sheet's emitter (docs/PORTAL_EXPORT.md "Emitter textures": the sheet
+--                              names it, the exporter maps it to PortalFx_Glint, _Ember or _Shard), from Client/PortalPieceKeys
+--                              (Emitters: sheet -> emitter -> texture key; Textures: texture key -> uploaded image id, 0 until
+--                              reviewed). nil when the texture has no id.
 --
--- Run(api, check): api = { PortalMotion, Sheets, Fixture (optional: tools/lune/portal_motion_fixture.json decoded),
--- Json (optional: { [name] = the JSON sheet decoded) }; check(name, value, limit, pass).
+-- Run(api, check): api = { PortalMotion, Sheets, Keys (Client/PortalPieceKeys), Fixture (optional:
+-- tools/lune/portal_motion_fixture.json decoded), Json (optional: { [name] = the JSON sheet decoded) }, TextureLedger
+-- (optional: tools/blender/portals/portal_textures.json decoded) }; check(name, value, limit, pass).
 local Checks = {}
 
 Checks.PICKS = {
@@ -53,6 +65,24 @@ Checks.WORLD_GATE_SHARD_COUNT = 21 -- 7 leaves, 6 slabs, 8 crystals: the count s
 Checks.WORLD_GATE_SHARD_MAX = 2.5 -- studs: the largest part (a slab's lit heart, 9.4 long) at 0.25 is 2.35
 Checks.WORLD_GATE_BOB_MAX = 0.25 -- studs: the bob cut with the size (proposed: 0.7 -> 0.175, 0.9 -> 0.225)
 Checks.WORLD_GATE_EMITTER_SIZE = { RiftMotes = 0.21, CrownGlint = 0.18 } -- about 0.5 of 0.42 / 0.36 (proposed)
+-- Each portal emitter's texture (docs/PORTAL_EXPORT.md "Emitter textures"): name pattern -> uploaded texture key
+Checks.EMITTER_TEXTURES = {
+	{ "^RiftMotes$", "PortalFx_Glint" },
+	{ "^CrownGlint%d+$", "PortalFx_Glint" },
+	{ "^PadSparks$", "PortalFx_Glint" },
+	{ "^Embers$", "PortalFx_Ember" },
+	{ "^Brazier[LR]$", "PortalFx_Ember" },
+	{ "^ThornEmbers%d+$", "PortalFx_Ember" },
+	{ "^SealBurst$", "PortalFx_Shard" },
+}
+function Checks.TextureKeyOf(emitterName)
+	for _, row in Checks.EMITTER_TEXTURES do
+		if string.match(emitterName, row[1]) then
+			return row[2]
+		end
+	end
+	return nil
+end
 Checks.BLUE_HUE = { 180, 215 } -- degrees: the return gate's blue (the World 1 swirl #46D2FF is 195)
 Checks.VIOLET_HUE = { 240, 320 } -- degrees: the purple a return gate must not show
 -- Not resized (owner 2026-11-30 named the world gates only): Race Start's and the Boss Gate's emitter sizes as built
@@ -691,6 +721,72 @@ function Checks.Run(api, check)
 			end
 			check("return_gate_blue", list(notBlue), "none", #notBlue == 0)
 		end
+	end
+
+	-- 10. The Boss Gate's open mesh in parts (owner 2026-11-29, "Swinging doors"; design doc 4.48): the leaves and the fire are
+	-- built only from their uploaded meshes once the body has replaced BossGateOpen; a piece of its own keeps its stand-in
+	do
+		local builds = PM.BuildsPiece
+		local fails = {}
+		if type(builds) ~= "function" then
+			table.insert(fails, "PortalMotion.BuildsPiece missing")
+		else
+			local cut, own = { name = "LeafL", from_mesh = "BossGateOpen" }, { name = "Thorn01" }
+			for _, case in
+				{
+					{ own, false, false, true, "own piece, no mesh: stand-in" },
+					{ own, true, false, true, "own piece, mesh" },
+					{ cut, false, false, false, "gate part, no mesh, whole open mesh" },
+					{ cut, false, true, false, "gate part, no mesh: never a stand-in" },
+					{ cut, true, false, false, "gate part, mesh, whole open mesh still standing" },
+					{ cut, true, true, true, "gate part, mesh, body in place" },
+				}
+			do
+				if builds(case[1], case[2], case[3]) ~= case[4] then
+					table.insert(fails, case[5])
+				end
+			end
+		end
+		check("gate_parts_replace_open_mesh", list(fails), "none", #fails == 0)
+	end
+
+	-- 11. Emitter textures (docs/PORTAL_EXPORT.md "Emitter textures", uploaded 2026-11-30): every emitter a landmark uses has
+	-- its uploaded texture: the one its sheet names, by id (offline: the id in the ledger)
+	do
+		local keys, ledger, wrong = api.Keys, api.TextureLedger, {}
+		if type(PM.EmitterTexture) ~= "function" or type(keys) ~= "table" then
+			table.insert(wrong, "PortalMotion.EmitterTexture or Client/PortalPieceKeys missing")
+		else
+			for land, row in PM.LANDMARKS do
+				local skip = {}
+				for _, n in row.Skip or {} do
+					skip[n] = true
+				end
+				for _, sheetName in { row.Sheet, row.Closed } do
+					for _, em in Sheets[sheetName] and Sheets[sheetName].emitters or {} do
+						if skip[em.name] then
+							continue
+						end
+						local texKey = Checks.TextureKeyOf(em.name)
+						local got = PM.EmitterTexture(keys, sheetName, em.name)
+						local id = got and tonumber(string.match(got, "^rbxassetid://(%d+)$"))
+						local mapped = keys.Emitters and keys.Emitters[sheetName] and keys.Emitters[sheetName][em.name]
+						local want = ledger and texKey and ledger[texKey] and tonumber(ledger[texKey].Image)
+						if not texKey or mapped ~= texKey then
+							table.insert(
+								wrong,
+								("%s/%s maps to %s, not %s"):format(land, em.name, tostring(mapped), tostring(texKey))
+							)
+						elseif not id or id == 0 then
+							table.insert(wrong, ("%s/%s no texture id (%s)"):format(land, em.name, tostring(got)))
+						elseif ledger and id ~= want then
+							table.insert(wrong, ("%s/%s id %d, ledger %s"):format(land, em.name, id, tostring(want)))
+						end
+					end
+				end
+			end
+		end
+		check("emitter_textures_uploaded", list(wrong), "none", #wrong == 0)
 	end
 end
 
