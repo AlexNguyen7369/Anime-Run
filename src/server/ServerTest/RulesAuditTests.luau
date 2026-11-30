@@ -210,16 +210,93 @@ function Tests.make(_deps)
 			)
 		end)
 
-		-- CORE-07: every listed chance can be drawn: 1 / Chance at luck 1 is no finer than the random number's step.
+		-- CORE-07: every listed chance can be drawn at its exact odds (design doc 4.2 min(1, luck / Chance)); the six finer than
+		-- 2^-53 through the staged draw, every other one as before. Fixed Chance values are never changed for this.
 		section("odds_reachable", function()
-			local count = 0
+			local GachaConfig = require(Shared.GachaConfig)
+			flag("draw_hits_exists", type(GachaConfig.Hits) == "function" and type(GachaConfig.Roll) == "function")
+			if type(GachaConfig.Hits) ~= "function" then
+				return
+			end
+			-- A stand-in for Random: hands out `values` in order, then 0.5. Draws counts the calls.
+			local function scripted(values)
+				local rng = { Draws = 0 }
+				function rng:NextNumber()
+					self.Draws += 1
+					local v = values[self.Draws]
+					return v == nil and 0.5 or v
+				end
+				return rng
+			end
+			local function hits(p, values)
+				local rng = scripted(values)
+				return GachaConfig.Hits(rng, p) == true, rng.Draws
+			end
+			-- The largest value `draw` (1-based) may take and still hit, every other draw 0: bisected over [0, 1].
+			local function threshold(p, draw, draws)
+				local lo, hi = 0, 1
+				for _ = 1, 200 do
+					local mid = (lo + hi) / 2
+					if mid == lo or mid == hi then
+						break
+					end
+					local values = table.create(draws, 0)
+					values[draw] = mid
+					if hits(p, values) then
+						lo = mid
+					else
+						hi = mid
+					end
+				end
+				return hi -- the first value that misses: P(draw < hi) = hi
+			end
+			local count, tiny = 0, 0
 			for _, spec in Catalog.Everything() do
-				if spec.Rollable and type(spec.Chance) == "number" then
+				if spec.Rollable and type(spec.Chance) == "number" and spec.Chance > 1 then
 					count += 1
-					flag("chance_above_rng_step_" .. spec.Id, 1 / spec.Chance >= 2 ^ -53, spec.Chance, 2 ^ 53)
+					local p = 1 / spec.Chance
+					local allZero, draws = hits(p, table.create(64, 0))
+					local isTiny = p < 2 ^ -53
+					tiny += isTiny and 1 or 0
+					if p < GachaConfig.DRAW_STEP then
+						-- The draw's exact probability, from its stages: each stage's pass share times the last one's.
+						local exact = 1
+						for d = 1, draws do
+							exact *= threshold(p, d, draws)
+						end
+						local label = isTiny and "draw_exact_odds_" or "draw_odds_unchanged_"
+						flag(
+							label .. spec.Id,
+							allZero and math.abs(exact - p) <= p * 1e-9,
+							("%.17g"):format(exact),
+							("%.17g"):format(p)
+						)
+					else
+						-- One draw, as before: hits just below p, misses at p.
+						local below = hits(p, { p * (1 - 2 ^ -52), 0, 0, 0 })
+						local at = hits(p, { p, 0, 0, 0 })
+						flag("draw_odds_unchanged_" .. spec.Id, allZero and below and not at and draws == 1, draws, 1)
+					end
+					if isTiny then
+						flag("draw_reaches_tiny_chance_" .. spec.Id, allZero, draws, "hit")
+						-- Through the real roll, rarest first: one sure miss for every rarer check, then all zeros.
+						local world = spec.World or 1
+						local values = {}
+						for _, other in Catalog.Rollable(world) do
+							if other.Id == spec.Id then
+								break
+							end
+							table.insert(values, 0.9999999)
+						end
+						for _ = 1, draws do
+							table.insert(values, 0)
+						end
+						local rolled = GachaConfig.Roll(scripted(values), 1, world)
+						flag("roll_can_return_" .. spec.Id, rolled == spec.Id, tostring(rolled), spec.Id)
+					end
 				end
 			end
-			flag("listed_odds_are_reachable_found", count > 0, count, 1)
+			flag("listed_odds_are_reachable_found", count > 0 and tiny == 6, tiny, 6)
 		end)
 
 		-- CORE-08: an award adds exactly what it says, past 2^53 too (none lost, none made).
