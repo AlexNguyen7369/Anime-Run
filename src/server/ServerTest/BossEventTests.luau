@@ -2583,6 +2583,79 @@ function Tests.make(deps)
 				flag("emptied_fight_rejoin_hp_valid", S.State().Hp > 0 and S.State().Hp <= HP, S.State().Hp, HP)
 			end)
 
+			-- S-10 with BOSS-01 (merge of fa-duelboss, 2026-11-30): a leave before 3:00 gives back the leaver's own damage
+			-- (BOSS_EVENT_SPEC 1:00-3:00 row); a rejoin of the same player undoes exactly that leave, never below 1, so a leave
+			-- and rejoin never heals the boss (rules audit BOSS-01); and the rejoiner's earlier damage still counts as their own,
+			-- so a later leave never gives it back.
+			serviceSection("leave_rejoin_combined", function()
+				begin()
+				local a, b, c = fighter(), fighter(), fighter()
+				S.Join(a)
+				S.Join(b)
+				S.Join(c)
+				to(FIGHT)
+				for _ = 1, 10000 do
+					if S.StageDamageOf(b, 1) >= 1.2 * HP or not S.IsIn(b) then
+						break
+					end
+					S.RecordHit(b)
+				end
+				S.RecordHit(a)
+				local dealtB, dealtA = S.StageDamageOf(b, 1), S.StageDamageOf(a, 1)
+				flag("test_rejoiner_dealt_over_share", dealtB >= 1.2 * HP and S.IsIn(b), dealtB, 1.2 * HP)
+				flag("test_a_hit", dealtA > 0, dealtA)
+				local hpBefore = S.State().Hp
+				near("test_hp_is_max_minus_damage", hpBefore, 3 * HP - dealtA - dealtB)
+				S.Leave(b, "Left")
+				eq("combined_leave_max", S.State().MaxHp, 2 * HP)
+				near("combined_leave_gives_back_own_damage", S.State().Hp, 2 * HP - dealtA)
+				S.RecordHit(a)
+				local between = S.StageDamageOf(a, 1) - dealtA
+				flag("test_a_hit_between", between > 0, between)
+				eq("combined_rejoin_allowed", S.Join(b), true)
+				eq("combined_rejoin_max", S.State().MaxHp, 3 * HP)
+				near("combined_rejoin_undoes_leave", S.State().Hp, hpBefore - between)
+				eq("combined_rejoin_reward_damage_fresh", S.StageDamageOf(b, 1), 0)
+				S.Leave(c, "Left")
+				eq("combined_later_leave_max", S.State().MaxHp, 2 * HP)
+				near("combined_later_leave_keeps_rejoiner_damage", S.State().Hp, 2 * HP - dealtA - between - dealtB)
+
+				-- A leave that raised HP, then damage below what it gave back: the rejoin's undo stops at 1, never a defeat.
+				begin()
+				a, b = fighter(), fighter()
+				S.Join(a)
+				S.Join(b)
+				to(FIGHT)
+				for _ = 1, 10000 do
+					if S.StageDamageOf(b, 1) >= 1.2 * HP or not S.IsIn(b) then
+						break
+					end
+					S.RecordHit(b)
+				end
+				dealtB = S.StageDamageOf(b, 1)
+				flag("test_raise_dealt_over_share", dealtB >= 1.2 * HP and S.IsIn(b), dealtB, 1.2 * HP)
+				local raisedFrom = S.State().Hp
+				S.Leave(b, "Left")
+				local raised = S.State().Hp
+				flag("test_leave_raised_hp", raised > raisedFrom, raised, raisedFrom)
+				for _ = 1, 10000 do
+					if S.State().Hp <= (raised - raisedFrom) / 2 or not S.IsIn(a) then
+						break
+					end
+					S.RecordHit(a)
+				end
+				flag(
+					"test_low_after_raise",
+					S.State().Hp <= (raised - raisedFrom) / 2 and S.State().Hp > 0,
+					S.State().Hp
+				)
+				S.Join(b)
+				eq("combined_rejoin_floor_of_1", S.State().Hp, 1)
+				eq("combined_rejoin_floor_max", S.State().MaxHp, 2 * HP)
+				to(FIGHT + 1)
+				eq("combined_rejoin_never_defeats", phase(), "Fight")
+			end)
+
 			serviceSection("rewards_list", function()
 				begin()
 				local big, exact, under, none = fighter(), newPlayer(), newPlayer(), newPlayer()
