@@ -347,17 +347,6 @@ end
 
 -- motion.py pose() of sheet.pieces[i] at clock t; opts { states, eventAt } (no eventAt.open: the gate has not opened).
 function PortalMotion.Pose(sheet, i, t, opts)
-	-- Whether the client builds a sheet piece (design doc 4.48, PORTAL_MOTION_SPEC "Uploads"): a piece of its own always, as its
-	-- uploaded mesh or a stand-in until that loads; a piece cut from a gate mesh (`from_mesh`: the Boss Gate's leaves and fire) only
-	-- as its uploaded mesh and only once the server stood the body in place of the whole open mesh (splitPlaced), so a leaf or the
-	-- fire never draws twice over BossGateOpen.
-	function PortalMotion.BuildsPiece(piece, hasMesh, splitPlaced)
-		if not piece.from_mesh then
-			return true
-		end
-		return hasMesh == true and splitPlaced == true
-	end
-
 	return PortalMotion.PoseWith(sheet.pieces[i], t, PortalMotion.Env(sheet, t, opts))
 end
 

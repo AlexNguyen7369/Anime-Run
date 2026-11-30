@@ -80,7 +80,7 @@ the ledger `tools/blender/portals/portal_pieces.json` and the table `src/shared/
 writes it with `Asset = 0`, the stand-in); textures through `upload_track_fx.py`'s code with the ledger
 `tools/blender/portals/portal_textures.json`. `--self-test` checks the table without the network.
 
-Dry run, 2026-11-29 (nothing sent, nothing written): 27 Models and 3 Decals.
+Dry run, 2026-11-29 (nothing sent, nothing written): 27 Models and 3 Decals (uploaded 2026-11-30 as Images instead, below).
 
 ```
 UPLOAD BossGateFireSheet 58824 bytes 966 tris 792ee7d378b28cbf
