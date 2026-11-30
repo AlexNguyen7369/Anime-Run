@@ -6,6 +6,7 @@
 -- Parts, nested full-height layers per panel (EdgeHaze.Layers): Beams do not draw past about 500 studs. Client only: nothing
 -- replicates.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 if not game:IsLoaded() then
@@ -48,9 +49,15 @@ holder.Parent = Workspace
 local GROUND = -1 -- the ground (TerrainShape.GROUND_TOP)
 local THICK = 0.2
 local OVERLAP = 0.5 -- studs added to a panel's length, so bends leave no slit
-local LAYERS = EdgeHaze.Layers()
+local player = Players.LocalPlayer
 
-local function build(zone)
+-- REDUCED EFFECTS (player attribute ReduceEffects, as Client/BiomeEnvironment reads it) draws the 3-layer band
+-- (EdgeHaze.Layers(true), PERF-07); the normal look keeps every layer
+local function reduced()
+	return player:GetAttribute("ReduceEffects") == true
+end
+
+local function build(zone, layers)
 	local parts = {}
 	-- the Atmosphere's Decay: where the track's own sky shows, Kit sets it to the drawn sky about 2 degrees up, so the
 	-- band meets the horizon in its colour (elsewhere it is Kit's lifted mid colour)
@@ -61,7 +68,7 @@ local function build(zone)
 		local d = panel.B - panel.A
 		local along = Vector3.new(d.X, 0, d.Y).Unit
 		local normal = Vector3.new(along.Z, 0, -along.X)
-		for k, layer in LAYERS do
+		for k, layer in layers do
 			local h = layer[1] - EdgeHaze.BASE
 			local p = Instance.new("Part")
 			p.Name = "Fog" .. i
@@ -85,26 +92,22 @@ local function build(zone)
 	return parts
 end
 
-local shown, parts = nil, {}
+local shown, shownReduced, parts = nil, nil, {}
+-- the zone's band, rebuilt when the zone or REDUCED EFFECTS changes; the new band is built before the old one goes, so
+-- switching the setting leaves no gap
 local function show(zone)
-	if zone == shown then
+	local isReduced = reduced()
+	if zone == shown and isReduced == shownReduced then
 		return
 	end
-	shown = zone
-	for _, p in parts do
-		p:Destroy()
-	end
+	shown, shownReduced = zone, isReduced
+	local old = parts
 	parts = {}
-	if type(zone) ~= "number" or zone <= 0 or not polys[zone] then
-		return
+	if type(zone) == "number" and zone > 0 and polys[zone] then
+		parts = build(zone, EdgeHaze.Layers(isReduced))
 	end
-	local made = build(zone)
-	if shown == zone then
-		parts = made
-	else
-		for _, p in made do
-			p:Destroy()
-		end
+	for _, p in old do
+		p:Destroy()
 	end
 end
 
