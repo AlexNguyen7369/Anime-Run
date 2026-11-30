@@ -422,8 +422,12 @@
 419. 2026-11-30 — Alex Nguyen — Uploaded the rest of the Mage arena C (143 meshes, 19 images) and all of the Raga arena B (109 meshes, 3 images), all Approved, resolved MeshIds, had rules-auditor sign every row except the Mage banner and motif images (owner question), and wrote both late tables.
 420. 2026-11-30 — Alex Nguyen — Fixed the Elf Mage arena glow so pieces placed after mesh loads light up, added the owner-approved banner and motif textures, and passed the goal-level Studio check in both worlds with real meshes for the Golden King A3, L5 spawn, Elf Mage C, Big Raga B arenas and the portal gates.
 421. 2026-11-30 — Alex Nguyen — Uploaded the 27 portal piece meshes and 3 particle textures, made the Boss Gate's uploaded parts replace its open mesh, set the portal emitters to the uploaded textures, recorded Face the path in the design doc, and passed the Studio real-piece check in both worlds after the PR #35 review.
+422. 2026-11-30 — Alex Nguyen — Built hub layout H1 in both worlds (owner 2026-11-30): World Portal moved to the right of the spawn facing, Shop and Index grouped beside the Market, the potion merchant removed, and a blue outline track with 3 runners round the square floor replacing the sky loop and its posts, rules first, red tests first, offline green, rules audit PASS.
+423. 2026-11-30 — Alex Nguyen — Brought the plaza generator sources to hub layout H1 so they reproduce PlazaAssets and PlazaPieceAssets byte for byte (placements and removed rows only, ids kept) and closed the hand-edit exception in WORLD_REDESIGN_SPEC 4.4, rules audit PASS.
+424. 2026-11-30 — Alex Nguyen — Fixed the hub layout H1 Studio findings: World Portal moved to (-70.51, 2.70) and its tidal3 slab ring to radius 20.3 so the shards stay over the floor, the gate label hung in front of the roof to clear RACE START in the join view, and the on-foot plaza checks made reachable, rules and red tests first, offline green, rules audit PASS.
+425. 2026-11-30 — Alex Nguyen — Made the PR #36 review notes: cleaned the World gate and World Portal notes in WORLD_REDESIGN_SPEC, marked the Potions and sky loop lines of the design doc replaced by H1, added the hub layout handoff entry, and spaced the plaza runners by the number that loaded, rules audit PASS.
 
 ## What's next
-**Get a new fresh reviewer's APPROVE on PR #35 (feature/alex/blender-redo into main) and merge it.**
+**Owner to merge PR #36 (feature/alex/hub-layout into main) and answer the hub layout H1 readings in docs/OWNER_QUESTIONS.md "2026-11-30 hub layout H1".**
 
-**Why this is next:** every blender-redo deliverable is built, uploaded and green in Studio, and main only takes it through a reviewed PR.
+**Why this is next:** the PR has a fresh reviewer agent's APPROVE and its notes are fixed; only the owner merges to main, and the readings (floor outline, pedestal row, cluster, Gojio's tag, the moved portal) stay as built until the owner rules.

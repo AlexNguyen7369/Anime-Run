@@ -1,8 +1,9 @@
 --!nonstrict
 -- The spawn hub: an anime town plaza (docs/WORLD_REDESIGN_SPEC.md section 4). A stone-paved square with the game's
 -- only SpawnLocation at its centre, a torii StartGate over the StartPad (walking through it starts the run,
--- Server/RunnerService), the spawn terrace with the six service buildings (Shop, Potions, Market, Index, Best Roll, the
--- Sidekick summon altar) on a ring round it, every front facing the spawn (design doc 4.43, WORLD_REDESIGN_SPEC 4), and the
+-- Server/RunnerService), the spawn terrace with the five service buildings (Shop, Market, Index, Best Roll, the Sidekick
+-- summon altar) round it, the Shop, Market and Index in one cluster (hub layout H1, WORLD_REDESIGN_SPEC 4.4), every front
+-- facing the spawn (design doc 4.43, WORLD_REDESIGN_SPEC 4), the outline track along the floor's edges, and the
 -- Checkpoints sensei beside the gate. Players join and respawn here on foot, and Stop sends them back
 -- here. Each stall here is the plain stand-in for its mesh (Server/PlazaDressing): the prompt and collision stay on it,
 -- the Market included.
@@ -18,6 +19,7 @@ local BossGateConfig = require(script.Parent.BossGateConfig)
 local LeaderboardConfig = require(script.Parent.LeaderboardConfig)
 local CheckpointConfig = require(script.Parent.CheckpointConfig)
 local PlazaHeader = require(script.Parent.PlazaHeader)
+local PlazaLook = require(script.Parent.PlazaLook)
 local PlazaMerchants = require(script.Parent.PlazaMerchants)
 local PlazaPieces = require(script.Parent.PlazaPieces)
 local UiTheme = require(script.Parent.UiTheme)
@@ -68,13 +70,14 @@ local ROOF_TILE = Color3.fromRGB(58, 62, 72)
 local PAPER = Color3.fromRGB(246, 236, 210)
 local LANTERN_GLOW = Color3.fromRGB(255, 196, 120)
 
--- Spawn showpiece (owner 2026-11-11, design doc 4.43, WORLD_REDESIGN_SPEC 4): the six service buildings stand on a ring of
+-- Spawn showpiece (owner 2026-11-11, design doc 4.43, WORLD_REDESIGN_SPEC 4): the service buildings stand on a ring of
 -- radius 84 round the spawn, every front facing it (CENTRE). Hub-local (x, z) = world + (118, -80); mesh origins from
--- tools/blender/plaza/build_plaza.py (ring_spot).
-local SHOP_POS = Vector2.new(34.058, -83.109) -- world (-83.9, -3.1)
-local POTIONS_POS = Vector2.new(60.842, -141.555) -- world (-57.2, -61.6)
+-- tools/blender/plaza/build_plaza.py (ring_spot). Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1",
+-- WORLD_REDESIGN_SPEC 4.4; spots proposed): the Shop and the Index close in beside the Market, one cluster facing the spawn;
+-- the Potions stall is removed (potions stay in the Market and the Shop panel).
+local SHOP_POS = Vector2.new(90.82, -159.481) -- world (-27.18, -79.481); was (34.058, -83.109)
 local MARKET_POS = Vector2.new(121.109, -163.942) -- world (3.1, -83.9)
-local INDEX_POS = Vector2.new(194.7, -114.2) -- world (76.7, -34.2), the fuller layout (WORLD_REDESIGN_SPEC 4.2)
+local INDEX_POS = Vector2.new(153.661, -156.055) -- world (35.661, -76.055); was (194.7, -114.2)
 local ALTAR_POS = Vector2.new(175.158, -18.445) -- world (57.2, 61.6)
 -- The terrace under the spawn (4.43): step radii bottom up, each TERRACE_STEP tall; the SpawnLocation and the walk spawn
 -- sit on the top step. Server/PlazaDressing lays the Showpiece mesh (spawn disc, moat, lanterns) over these plain steps.
@@ -83,7 +86,7 @@ SpawnArea.TERRACE_STEP = 0.8
 SpawnArea.SPAWN_TOP = SpawnArea.TOP_Y + #SpawnArea.TERRACE * SpawnArea.TERRACE_STEP
 
 -- The Sidekick summon altar (design doc 4.36, docs/SIDEKICK_SPEC.md "Summon altar"): sizes proposed placeholders.
-local ALTAR_TIERS = { 30, 23, 16 } -- octagon widths across the flats, bottom to top (about 32; 30 clears the sky-loop leg)
+local ALTAR_TIERS = { 30, 23, 16 } -- octagon widths across the flats, bottom to top (about 32)
 local ALTAR_TIER_HEIGHT = 1.2 -- per tier; a runner walks up them
 local ALTAR_PILLAR_RADIUS = 7 -- pillars on the top tier's diagonals, outside the ring and clear of the stairs
 local ALTAR_PILLAR_HEIGHT = 10
@@ -158,8 +161,9 @@ end
 -- The join camera (WORLD_REDESIGN_SPEC 7 "Sight line" and "Reveal", 4.3 "Join view"; numbers proposed, the draft's join_eye in
 -- tools/blender/plaza/draft_spawn_layouts.py, Roblox's default third person): JOIN_CAMERA.Back studs behind the walk spawn along
 -- the path and Up over its root, looking through the head (Head over the terrace top), so Race Start is ahead and the World
--- Portal ahead on the left. Client/JoinCamera sets it once per join, in both worlds (CAMERA_SPEC "Join").
-SpawnArea.JOIN_CAMERA = { Back = 12.5, Up = 5, Head = 4.5 }
+-- Portal ahead on the right (hub layout H1). Client/JoinCamera sets it once per join, in both worlds (CAMERA_SPEC "Join";
+-- Head 5.5 since hub layout H1, owner 2026-11-30, was 4.5).
+SpawnArea.JOIN_CAMERA = { Back = 12.5, Up = 5, Head = 5.5 }
 
 function SpawnArea.JoinCamera(startCFrame)
 	local c, p, j = SpawnArea.CENTRE, SpawnArea.PAD_CENTRE, SpawnArea.JOIN_CAMERA
@@ -427,13 +431,6 @@ local PIECE_STAND_INS = {
 		{ "BackWall", Vector3.new(12, 11, 1.4), Vector3.new(0, 5.5, 4.4), STONE },
 		{ "SideWall", Vector3.new(2, 8, 5), Vector3.new(-8, 4, 1.4), STONE },
 		{ "SideWall", Vector3.new(2, 8, 5), Vector3.new(8, 4, 1.4), STONE },
-	},
-	POTIONSStall = {
-		{ "Counter", Vector3.new(9, 3.8, 2.6), Vector3.new(0, 1.9, -3), WOOD },
-		{ "Deck", Vector3.new(14, 0.7, 10), Vector3.new(0, 0.35, 0), STONE },
-		{ "BackWall", Vector3.new(8, 8.4, 1), Vector3.new(0, 4.2, 4.6), STONE },
-		{ "Urn", Vector3.new(4, 5, 3.6), Vector3.new(-10.5, 2.5, -2.4), STONE },
-		{ "Urn", Vector3.new(4, 5, 3.6), Vector3.new(10.5, 2.5, -2.4), STONE },
 	},
 	MarketStall = {
 		{ "Counter", Vector3.new(12.6, 3.9, 2.6), Vector3.new(0, 1.95, -4), WOOD },
@@ -711,19 +708,40 @@ local function teamAltar(startCFrame)
 	return m
 end
 
--- The world gate (design doc 4.47, docs/WORLD2_SPEC.md "Gate"): an original rift ring 27 degrees left of the spawn's view of Race
--- Start (spawn layout L5, WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29: plaza (-40, 110); was hub-local (194, -176)), clear of the
--- ring of stalls, facing the spawn; the same spot in both worlds. In World 1 it leads to World 2 and is locked (chains, a padlock plate, a
+-- The world gate (design doc 4.47, docs/WORLD2_SPEC.md "Gate"): an original rift ring about 41 degrees right of the spawn's view of
+-- Race Start (hub layout H1, WORLD_REDESIGN_SPEC 4.4, owner 2026-11-30: plaza (-70.51, 2.70), proposed, moved after the Studio
+-- check so its shards stay over the floor; first H1 build (-71.4, 18.6); was L5's (-40, 110) on the left, before that hub-local
+-- (194, -176)), clear of the deck and the path, facing the spawn (front (0.9993, -0.0383)); the same spot in both worlds. In World 1 it leads to World 2 and is locked (chains, a padlock plate, a
 -- solid barrier, "COMING SOON") until WorldConfig.GATE_OPEN; admins use /world2. In World 2 it is open and leads back to
 -- World 1: its Portal part (tag WorldGate, attribute TargetWorld) sends a runner on touch (Server/WorldTravel). Sizes and
 -- colours proposed.
-SpawnArea.WORLD_GATE_POS = Vector2.new(78, 30) -- hub-local (x, z)
+SpawnArea.WORLD_GATE_POS = Vector2.new(47.49, -77.30) -- hub-local (x, z)
 SpawnArea.WORLD_GATE_TAG = "WorldGate"
 local RING_RADIUS = 11
 local RING_SEGMENTS = 16
+-- The gate label (WORLD_REDESIGN_SPEC 4.4 "Gate label", proposed 2026-11-30): it hangs 15 studs up and 16 studs toward the
+-- spawn from the Portal's centre, in front of the roof so the roof never hides it, sized in studs (16 x 5)
+local GATE_LABEL_UP, GATE_LABEL_OUT = 15, 16
+local GATE_LABEL_SIZE = UDim2.fromScale(16, 5) -- UDim2.new(16, 0, 5, 0): 16 x 5 studs on a BillboardGui
+
+-- The label on an Attachment on `portal`. `f` is the gate's frame (-Z toward the spawn); the spot is taken in it so a turned
+-- Portal (the ring's cylinder) hangs it the same way.
+local function gateLabel(portal, f, target, locked)
+	local spot = portal.CFrame.Position + f:VectorToWorldSpace(Vector3.new(0, GATE_LABEL_UP, -GATE_LABEL_OUT))
+	local at = Instance.new("Attachment")
+	at.Name = "LabelAnchor"
+	at.CFrame = CFrame.new(portal.CFrame:PointToObjectSpace(spot))
+	at.Parent = portal
+	local gui = billboard(at, "Label", {
+		{ "Title", target == 2 and "WORLD 2" or "WORLD 1", Color3.fromRGB(235, 220, 255) },
+		{ "State", locked and "COMING SOON" or "ENTER", Color3.fromRGB(255, 214, 90) },
+	}, GATE_LABEL_SIZE, 0, LABEL_DISTANCE)
+	gui.Adornee = at
+	return gui
+end
 
 -- The uploaded gatehouse's stand-in (Shared/PlazaPieces, draft_gate.py B): dais, two jamb walls and a lintel round a doorway 17.2 wide
--- and 24.2 high, its touch part filling the doorway from a runner's feet, the label over the roof (36.5).
+-- and 24.2 high, its touch part filling the doorway from a runner's feet, the label in front of the roof (gateLabel).
 local function pieceGate(m, f, target, locked, swirl)
 	SpawnArea.Octagon(m, "Dais", 30, 1.2, f * CFrame.new(0, 0.6, 0), STONE, Enum.Material.Slate)
 	for _, side in { -1, 1 } do
@@ -753,10 +771,7 @@ local function pieceGate(m, f, target, locked, swirl)
 	light.Range = 24
 	light.Shadows = false
 	light.Parent = portal
-	billboard(portal, "Label", {
-		{ "Title", target == 2 and "WORLD 2" or "WORLD 1", Color3.fromRGB(235, 220, 255) },
-		{ "State", locked and "COMING SOON" or "ENTER", Color3.fromRGB(255, 214, 90) },
-	}, UDim2.fromOffset(220, 70), 27, LABEL_DISTANCE)
+	gateLabel(portal, f, target, locked)
 	m.PrimaryPart = portal
 	return m
 end
@@ -865,10 +880,7 @@ local function worldGate(startCFrame)
 	light.Range = 24
 	light.Shadows = false
 	light.Parent = portal
-	billboard(portal, "Label", {
-		{ "Title", target == 2 and "WORLD 2" or "WORLD 1", Color3.fromRGB(235, 220, 255) },
-		{ "State", locked and "COMING SOON" or "ENTER", Color3.fromRGB(255, 214, 90) },
-	}, UDim2.fromOffset(220, 70), RING_RADIUS + 6, LABEL_DISTANCE)
+	gateLabel(portal, f, target, locked)
 	m.PrimaryPart = portal
 	return m
 end
@@ -1075,6 +1087,63 @@ local function pedestalSlots(startCFrame)
 	return m
 end
 
+-- The outline track (hub layout H1, owner 2026-11-30, design doc 4.43 "Hub layout H1" 5, WORLD_REDESIGN_SPEC 4.4; numbers
+-- proposed): it replaces the sky loop. A thin neon strip laid on the paving Inset studs inside the floor's edges (FLOOR_REACH),
+-- round the Great Sakura's pit, Width across and Thickness tall with its top Top over the floor; scenery only (no collision,
+-- touch, query or shadow). Client/PlazaSkyLoop laps its runners along the same corners.
+SpawnArea.OUTLINE_TRACK = { Inset = 5, Width = 1.2, Top = 0.12, Thickness = 0.1 }
+SpawnArea.OUTLINE_TRACK_SPEED = 80 -- studs/s, each runner (proposed)
+SpawnArea.OUTLINE_TRACK_RUNNERS = 3 -- evenly spaced round the lap (design doc 4.24 "2-3")
+
+-- The track's centre line: the closed list of world (x, z) corners (the first not repeated), in lap order.
+function SpawnArea.OutlineTrack()
+	local r, pit, inset = SpawnArea.FLOOR_REACH, SpawnArea.SAKURA_PIT, SpawnArea.OUTLINE_TRACK.Inset
+	local west, east = r.West + inset, r.East - inset
+	local south, north = r.South + inset, r.North - inset
+	local pitFoot = SpawnArea.FLOOR_SIZE.Y / 2 - inset -- the pit opens past the approved Floor's north edge
+	local pitWest, pitEast = pit[1] - inset, pit[2] + inset
+	return {
+		Vector2.new(west, south),
+		Vector2.new(east, south),
+		Vector2.new(east, north),
+		Vector2.new(pitEast, north),
+		Vector2.new(pitEast, pitFoot),
+		Vector2.new(pitWest, pitFoot),
+		Vector2.new(pitWest, north),
+		Vector2.new(west, north),
+	}
+end
+
+local function outlineTrack(startCFrame)
+	local m = Instance.new("Model")
+	m.Name = "OutlineTrack"
+	local t, c = SpawnArea.OUTLINE_TRACK, SpawnArea.CENTRE
+	local glowRow = PlazaLook.Glow and PlazaLook.Glow.Glow_neonb
+	local colour = Color3.fromHex(glowRow or "#39C8FF") -- World 1: the sky loop's blue; World 2: the plaza cyan
+	local y = SpawnArea.TOP_Y + t.Top - t.Thickness / 2
+	local corners = SpawnArea.OutlineTrack()
+	local frame = base(startCFrame)
+	for i, a in corners do
+		local b = corners[i % #corners + 1]
+		local mid = (a + b) / 2 + c
+		local dir = (b - a).Unit
+		local at = Vector3.new(mid.X, y, mid.Y)
+		-- 0.6 past each corner (half the width), so the corners close
+		local strip = block(
+			m,
+			"Strip" .. i,
+			Vector3.new(t.Width, t.Thickness, (b - a).Magnitude + t.Width),
+			frame * CFrame.lookAt(at, at + Vector3.new(dir.X, 0, dir.Y)),
+			colour,
+			Enum.Material.Neon,
+			false
+		)
+		strip.CastShadow = false
+		strip.Transparency = 0.15
+	end
+	return m
+end
+
 function SpawnArea.Build(startCFrame)
 	local model = Instance.new("Model")
 	model.Name = "SpawnArea"
@@ -1160,6 +1229,7 @@ function SpawnArea.Build(startCFrame)
 	worldGate(startCFrame).Parent = model
 	deck(startCFrame).Parent = model
 	pedestalSlots(startCFrame).Parent = model
+	outlineTrack(startCFrame).Parent = model
 
 	-- The ring (same panels and remotes as before): each stand-in's origin is its mesh's origin (Shared/PlazaAssets).
 	-- The Sidekicks stall became the summon altar (design doc 4.36).
@@ -1179,18 +1249,6 @@ function SpawnArea.Build(startCFrame)
 		"OpenShop",
 		"Open Shop",
 		"SHOPStall"
-	)
-	stall(
-		model,
-		startCFrame,
-		"PotionsStall",
-		POTIONS_POS.X,
-		POTIONS_POS.Y,
-		Color3.fromRGB(120, 60, 160),
-		"POTIONS",
-		"OpenPotions",
-		"Potions",
-		"POTIONSStall"
 	)
 	-- The Market, sized to its MarketStall mesh (same origin; the deck front is 5.5 ahead). Deck, counter, front posts and
 	-- the closed rear collide; the curtains are cloth and the roof is out of reach.

@@ -6,7 +6,6 @@ local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 
 local PANEL = {
 	OpenShop = "Shop",
-	OpenPotions = "Shop", -- the Potions section lives in the Shop panel
 	OpenIndex = "Index",
 	OpenSidekicks = "Sidekicks",
 	OpenTeam = "Team", -- the Team altar (design doc 4.45)

@@ -306,6 +306,11 @@ def tidal3():
 			p["scale"] = SHARD_SCALE
 			if "bob" in p:
 				p["bob"]["amp"] = round(p["bob"]["amp"] * SHARD_SCALE, 6)
+	# The slab ring drawn in to SLAB_RADIUS so the World Portal's shards stay over the plaza floor at its hub spot
+	# (WORLD_REDESIGN_SPEC 4.4 "Shards inside the floor", PORTAL_MOTION_SPEC "tidal3", 2026-11-30, proposed; was 22.5)
+	for p in out["pieces"]:
+		if p["name"].startswith("Slab"):
+			p["radius"] = SLAB_RADIUS
 	for e in out["emitters"]:
 		e["size"] = round(e["size"] * PARTICLE_SCALE, 6)
 	out["palettes"] = {"return_gate": RETURN_GATE}
@@ -314,6 +319,7 @@ def tidal3():
 
 SHARD_SCALE = 0.25  # owner 2026-11-30, "75% downsize" (fixed)
 PARTICLE_SCALE = 0.5  # owner 2026-11-30, about half (proposed)
+SLAB_RADIUS = 20.3  # tidal3's slab ring, studs (proposed, 2026-11-30; was rings()' 22.5)
 # The World 1 return gate's colours (static(cyan=True): the cyan crystal and FX_CYAN), by material (proposed)
 RETURN_GATE = {"cv1": "#4FB4EE", "cv2": "#2A86D6", "cv3": "#A6E2FF", **{n: c for n, (c, _) in FX_CYAN.items()}}
 

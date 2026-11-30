@@ -69,7 +69,7 @@ look, which is not used.
 
 ## World Portal: `tidal3` "Tidal Crown"
 - Pieces (**proposed** values): 7 violet crystal leaves (`Leaf`) on an arch of radius 16.4 round the rift, each with one lit
-  ridge; a ring of 6 crystal slabs (`Slab`, radius 22.5, one turn in 30 s) and a ring of 8 upright crystals (`Crystal`,
+  ridge; a ring of 6 crystal slabs (`Slab`, radius 20.3, was 22.5 until 2026-11-30, so the ring stays over the plaza floor, `docs/WORLD_REDESIGN_SPEC.md` 4.4; one turn in 30 s) and a ring of 8 upright crystals (`Crystal`,
   radius 21.0, one turn in 20 s the other way, each spinning once in 5 s), tilted so they cross over the roof; all 21 at
   0.25 of the drawn size (owner 2026-11-30, "75% downsize"; the largest, a slab's lit heart, 2.35 studs long); 2 inner
   doorway outlines (`RippleIn`) and one thrown-out outline (`RippleOut`). No stone and no ember: those are the Boss Gate's.
@@ -123,8 +123,8 @@ Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2
 - Open (**proposed** values): the 12 stone thorns with an ember vein point outward in a tilted sunburst round the horns, one
   turn in 8 s; the 8 small stones low, wide and quick (one turn in 5.3 s); 9 flame tongues in front of the fire on three beats
   (1, 1.33 and 2 s); embers rising; ember trails behind 4 thorns. At rest the thorns reach about 28 studs from the gate's
-  centre, about 33 at the burst's peak; the sky loop passes about 31 studs from the centre, 30 up (computed, not checked in
-  Studio). Swept space: x -27.1 to 27.1, y -26.8 to 26.8, z 0 to 39.
+  centre, about 33 at the burst's peak; the sky loop passed about 31 studs from the centre, 30 up (computed, not checked in
+  Studio; the sky loop is removed 2026-11-30, `docs/WORLD_REDESIGN_SPEC.md` 4.4). Swept space: x -27.1 to 27.1, y -26.8 to 26.8, z 0 to 39.
 - Emitters, open only: `Embers` (12 a second), `BrazierL`, `BrazierR` (4 each), 4 `ThornEmbers` (5 each), and `SealBurst`
   (26, at the break).
 - Reduced: closed and open keep their rest shapes and drift (the open rings 16 times slower, 2.0 studs/s at most); no charge,

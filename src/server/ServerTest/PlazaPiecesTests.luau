@@ -21,12 +21,12 @@ local KEYS = {
 	"AltarTwinRoofLocked",
 	"AltarTwinRoofUnlocked",
 	"SHOPStall",
-	"POTIONSStall",
 	"MarketStall",
 	"IndexBoard",
 	"SenseiDais",
-	"SkyLoop",
 }
+-- Rows hub layout H1 removes (owner 2026-11-30, design doc 4.43 "Hub layout H1" 4 and 5): the potion stall and the sky loop
+local GONE = { "POTIONSStall", "SkyLoop" }
 
 -- The merchants' poses: where a limb's end stands in the approved draft (tools/blender/plaza/draft_merchants.py turn() on (0, 0, -1), in the built
 -- rig's studs from its feet), as (-x, z, y): right, up, back of the rig
@@ -34,10 +34,6 @@ local LIMB_ENDS = {
 	ShopStall = {
 		RightArm = Vector3.new(1.895, 2.889, -1.588),
 		LeftArm = Vector3.new(-1.602, 2.852, -1.625),
-	},
-	PotionsStall = {
-		RightArm = Vector3.new(1.439, 2.883, -1.658),
-		LeftArm = Vector3.new(-1.439, 2.883, -1.658),
 	},
 	Marketplace = {
 		RightArm = Vector3.new(1.718, 2.892, -1.635),
@@ -137,6 +133,9 @@ function Tests.plaza_pieces()
 			local row = Pieces.Assets[key]
 			flag("row_" .. key, row ~= nil and type(row.Asset) == "number" and next(row.Parts) ~= nil)
 		end
+		for _, key in GONE do
+			flag("no_row_" .. key, Pieces.Assets[key] == nil and Layout.Assets[key] == nil)
+		end
 		-- owner 2026-11-25: 17.5 on the lotus, 25 on the roof stage, Kakashe the smaller one; today's altar keeps 7
 		for world, size in { 17.5, 25 } do
 			WorldConfig.Id = world
@@ -171,9 +170,14 @@ function Tests.plaza_pieces()
 			flag("locked_look_not_near_black_w" .. world, dark >= 1.5, dark, 1.5)
 		end
 		WorldConfig.Id = oldWorld
-		local posts = Pieces.Assets.SkyLoop.Posts -- measured on the mesh (build_loop.py), written with the table
-		local degrees = posts and table.concat(posts, " ") or "missing"
-		flag("sky_loop_posts", degrees == "19 75 200 250 322", degrees, "19 75 200 250 322")
+		-- sky_loop_posts retired 2026-11-30: hub layout H1 removes the sky loop and its posts (design doc 4.43 "Hub layout H1" 5)
+		local loop = Pieces.Assets.SkyLoop
+		flag(
+			"sky_loop_gone",
+			loop == nil and Layout.LoopRadius == nil and Layout.LoopHeight == nil,
+			loop and "SkyLoop row" or tostring(Layout.LoopRadius),
+			"nil"
+		)
 		-- the uploads carry Blender's number on repeated names (seen in Studio 2026-11-25: "Body.001", "Glow_g_cyan.003")
 		flag(
 			"part_name_number",
@@ -324,9 +328,14 @@ function Tests.plaza_pieces()
 					local n, row = count(plan.Placed, "BossGate" .. state)
 					flag(key .. "boss_" .. state, n == 1 and row.Tag == tag, n, 1)
 				end
-				for _, name in { "SHOPStall", "POTIONSStall", "MarketStall", "IndexBoard", "SenseiDais", "SkyLoop" } do
+				for _, name in { "SHOPStall", "MarketStall", "IndexBoard", "SenseiDais" } do
 					local n = count(plan.Placed, name)
 					flag(key .. "once_" .. name, n == 1 and plan.Assets[name] == Pieces.Assets[name], n, 1)
+				end
+				-- hub layout H1: the potion stall and the sky loop stand nowhere
+				for _, name in GONE do
+					local n = count(plan.Placed, name)
+					flag(key .. "no_" .. name, n == 0 and plan.Assets[name] == nil, n, 0)
 				end
 				flag(
 					key .. "no_old_market_sign",
@@ -336,7 +345,13 @@ function Tests.plaza_pieces()
 					key .. "other_meshes_stay",
 					count(plan.Placed, "HeroTorii") == 1 and count(plan.Placed, "Lantern") == 4
 				)
-				flag(key .. "signs_stay_five", #plan.Signs == #Layout.Signs)
+				-- four since hub layout H1 removed the POTIONS sign (was signs_stay_five)
+				local potions = 0
+				for _, sign in plan.Signs do
+					potions += sign.Text == "POTIONS" and 1 or 0
+				end
+				flag(key .. "signs_stay_four", #plan.Signs == #Layout.Signs and #plan.Signs == 4, #plan.Signs, 4)
+				flag(key .. "no_potions_sign", potions == 0, potions, 0)
 				-- Spawn layout L5 (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal slots", design doc 4.43 "Balcony prow" 3): all
 				-- four slots are built as sealed lotus buds, slot 1 too while the Saitamo pedestal is hidden. Contract (proposed): one
 				-- placed row whose Key holds "Bud" on each slot, standing on the slot's floor (y 3.4) or over it.
@@ -398,9 +413,7 @@ function Tests.plaza_pieces()
 			end
 			flag(w .. "on_altar_tiers_collide", tiers >= 3 and widest >= (world == 1 and 36.7 or 60), widest)
 			flag(w .. "on_gate_not_the_ring", find(on.WorldGate, "Part", "Ring") == nil)
-			for name, old in
-				{ ShopStall = "Curtain", PotionsStall = "Curtain", Marketplace = "Curtain", IndexBoard = "Post" }
-			do
+			for name, old in { ShopStall = "Curtain", Marketplace = "Curtain", IndexBoard = "Post" } do
 				local model = on:FindFirstChild(name)
 				flag(
 					w .. "on_new_stand_in_" .. name,
@@ -410,7 +423,6 @@ function Tests.plaza_pieces()
 			for stall, prompt in
 				{
 					ShopStall = "OpenShop",
-					PotionsStall = "OpenPotions",
 					Marketplace = "OpenMarket",
 					IndexBoard = "OpenIndex",
 				}
@@ -419,6 +431,9 @@ function Tests.plaza_pieces()
 				flag(w .. "on_prompt_" .. stall, find(model, "ProximityPrompt", prompt) ~= nil)
 				flag(w .. "on_marker_" .. stall, find(model, "Attachment", "MerchantSpot") ~= nil)
 			end
+			-- hub layout H1 (owner 2026-11-30): no potion stall, prompt or keeper in either world
+			flag(w .. "on_no_PotionsStall", on:FindFirstChild("PotionsStall") == nil)
+			flag(w .. "on_no_prompt_OpenPotions", find(on, "ProximityPrompt", "OpenPotions") == nil)
 			local pad = false
 			for _, d in on.Marketplace:GetDescendants() do
 				pad = pad or CollectionService:HasTag(d, "MarketPad")
@@ -459,7 +474,8 @@ function Tests.plaza_pieces()
 						end
 					end
 				end
-				flag(w .. "merchants_on_five", n == 5, n, 5)
+				-- four since hub layout H1 removed the Potions keeper (was merchants_on_five)
+				flag(w .. "merchants_on_four", n == 4, n, 4)
 				flag(w .. "merchants_static", loose == 0, loose, 0)
 				-- posed as the draft, standing at the marker, at the row's scale
 				for name, row in H.module(Shared, "PlazaMerchants") do
@@ -503,7 +519,6 @@ function Tests.plaza_pieces()
 				local hub = Vector3.new(118, 0, -80) -- SpawnArea.CENTRE: area (built at the origin) = world + this
 				local SIGN_OF = {
 					ShopStall = "SHOP",
-					PotionsStall = "POTIONS",
 					Marketplace = "MARKET",
 					IndexBoard = "RUNNER INDEX",
 				}
@@ -612,7 +627,7 @@ function Tests.plaza_pieces()
 					-- merchant's hair, so the hair never covers it. Hair tops: studs over the feet at Scale 1, measured from the built
 					-- meshes (draft_merchants.py load(), 2026-11-26).
 					local READABLE_PX = 16
-					local HAIR = { sea_navigator = 6.236, leaf_medic = 6.484, ds_flame = 6.96, fr_mage = 6.239 }
+					local HAIR = { sea_navigator = 6.236, ds_flame = 6.96, fr_mage = 6.239 }
 					local h1 = label.Size.Y.Scale
 					local fromSpawn = (centre - (spawnPart.CFrame.Position + Vector3.new(0, 4.4, 0))).Magnitude
 					local px = h1 / (2 * fromSpawn * math.tan(math.rad(35))) * 1080

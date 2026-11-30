@@ -119,7 +119,29 @@ function Module.Build(h)
 			return ok and mod or nil
 		end
 		local PM, Sheets, Keys = try("PortalMotion"), try("PortalMotionSheets"), try("PortalPieceKeys")
-		Checks.Run({ PortalMotion = PM, Sheets = Sheets, Keys = Keys }, check)
+		-- world_portal_shards_inside_floor on the built hub: the WorldGate's PrimaryPart (where PortalMotionView poses the
+		-- World Portal), facing the Spawn, over the approved Floor part's box (WORLD_REDESIGN_SPEC 4.4)
+		local gateSpot = nil
+		do
+			local hub = workspace:FindFirstChild("SpawnArea")
+			local gateModel = hub and hub:FindFirstChild("WorldGate")
+			local root = gateModel and gateModel:IsA("Model") and gateModel.PrimaryPart
+			local spawn = hub and hub:FindFirstChild("Spawn")
+			local floor = hub and hub:FindFirstChild("Floor")
+			if root and spawn and spawn:IsA("BasePart") and floor and floor:IsA("BasePart") then
+				local fx = math.abs(floor.CFrame.RightVector.X) * floor.Size.X
+					+ math.abs(floor.CFrame.LookVector.X) * floor.Size.Z
+				local fz = math.abs(floor.CFrame.RightVector.Z) * floor.Size.X
+					+ math.abs(floor.CFrame.LookVector.Z) * floor.Size.Z
+				local c = floor.Position
+				gateSpot = {
+					At = Vector2.new(root.Position.X, root.Position.Z),
+					Toward = Vector2.new(spawn.Position.X, spawn.Position.Z),
+					Floor = { MinX = c.X - fx / 2, MaxX = c.X + fx / 2, MinZ = c.Z - fz / 2, MaxZ = c.Z + fz / 2 },
+				}
+			end
+		end
+		Checks.Run({ PortalMotion = PM, Sheets = Sheets, Keys = Keys, Gate = gateSpot }, check)
 
 		-- Race Start: the old scanning ring is gone (design doc 4.48, replacing 4.24's cyber-accent ring)
 		local scan = {}
@@ -180,6 +202,19 @@ function Module.Build(h)
 			"none",
 			#missing == 0
 		)
+		-- Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): the World Portal's motion follows the built gate wherever it
+		-- stands (its swept space reaches about 22.8 across and 21.6 deep, PORTAL_MOTION_SPEC): every piece within 32 studs of
+		-- the gate's PrimaryPart on the floor plane
+		local builtGate = area:FindFirstChild("WorldGate")
+		local gateRoot = builtGate and builtGate.PrimaryPart
+		if gateRoot and models.WorldPortal then
+			local far = 0
+			for _, p in pieces(models.WorldPortal) do
+				local at = p:IsA("Model") and p:GetPivot().Position or p.Position
+				far = math.max(far, Vector2.new(at.X - gateRoot.Position.X, at.Z - gateRoot.Position.Z).Magnitude)
+			end
+			check("world_portal_motion_at_gate", far, 32, far <= 32)
+		end
 		check("scene_moving_pieces", #all, Checks.MAX_PIECES, #all > 0 and #all <= Checks.MAX_PIECES)
 		check("scene_emitters", #allEmitters, Checks.MAX_EMITTERS, #allEmitters <= Checks.MAX_EMITTERS)
 		-- every portal emitter shows its uploaded texture (docs/PORTAL_EXPORT.md "Emitter textures", uploaded 2026-11-30)
@@ -192,8 +227,7 @@ function Module.Build(h)
 						and type(PM.EmitterTexture) == "function"
 						and (
 							PM.EmitterTexture(Keys, row.Sheet, e.Name)
-							or row.Closed
-								and PM.EmitterTexture(Keys, row.Closed, e.Name)
+							or row.Closed and PM.EmitterTexture(Keys, row.Closed, e.Name)
 						)
 					if not wantTex or e.Texture ~= wantTex then
 						table.insert(untextured, ("%s/%s %q"):format(land, e.Name, e.Texture))

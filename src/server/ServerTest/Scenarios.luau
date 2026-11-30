@@ -7796,8 +7796,8 @@ local SPAWN_FACING = 0.9 -- walk spawn look . direction to the pad centre (flat)
 local SPAWN_L5_TRACK_GAP = 2 -- studs: L5's moved pieces from any track part (WORLD_REDESIGN_SPEC 4 "Plaza size", 4.3)
 local SPAWN_STAND_MIN, SPAWN_STAND_MAX = 1.5, 5 -- root height above the floor top while standing
 -- Anime town plaza (docs/WORLD_REDESIGN_SPEC.md section 4, owner 2026-10-28). Names are the test contract:
---   SpawnArea.StartGate (Model, the torii) over SpawnArea.StartPad; stalls SpawnArea.ShopStall / Marketplace /
---   PotionsStall, SpawnArea.IndexBoard, the sensei
+--   SpawnArea.StartGate (Model, the torii) over SpawnArea.StartPad; stalls SpawnArea.ShopStall / Marketplace
+--   (no PotionsStall since hub layout H1, owner 2026-11-30), SpawnArea.IndexBoard, the sensei
 --   SpawnArea.CheckpointNpc, the summon altar SpawnArea.SidekickAltar (no SpawnArea.SidekickStall since 2026-11-10).
 --   Each opens its panel through the ProximityPrompt named in `Prompt` (nil = none needed).
 --   No SpawnArea.RebirthShrine since 2026-11-04 (design doc 4.24 "Clear plaza"): Rebirth opens from its HUD tile.
@@ -7819,7 +7819,6 @@ local SPAWN_PLAZA = {
 	FEATURES = {
 		{ Name = "ShopStall", Prompt = "OpenShop" },
 		{ Name = "Marketplace", Prompt = "OpenMarket" }, -- the Market stall keeps MarketService's prompt
-		{ Name = "PotionsStall", Prompt = "OpenPotions" },
 		{ Name = "IndexBoard", Prompt = "OpenIndex" },
 		{ Name = "CheckpointNpc", Prompt = "OpenCheckpoints" }, -- the sensei (same CheckpointService rules)
 		-- the summon altar replaces SidekickStall and keeps its prompt (design doc 4.36, SIDEKICK_SPEC "Summon altar")
@@ -7837,17 +7836,19 @@ local SPAWN_PLAZA = {
 	-- the Index, the Team altar and the boss gate stand as the fuller layout (owner 2026-11-25, WORLD_REDESIGN_SPEC 4.2);
 	-- every front faces the spawn (Front = false: the Best Roll pedestal is round)
 	RING = {
-		{ Name = "ShopStall", At = Vector2.new(-83.9, -3.1), Front = true },
-		{ Name = "PotionsStall", At = Vector2.new(-57.2, -61.6), Front = true },
+		-- hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): Shop, Market and Index in one cluster round the Market; the
+		-- Potions stall is removed. Was Shop (-83.9, -3.1), Potions (-57.2, -61.6), Index (76.7, -34.2).
+		{ Name = "ShopStall", At = Vector2.new(-27.2, -79.5), Front = true },
 		{ Name = "Marketplace", At = Vector2.new(3.1, -83.9), Front = true },
-		{ Name = "IndexBoard", At = Vector2.new(76.7, -34.2), Front = true },
+		{ Name = "IndexBoard", At = Vector2.new(35.7, -76.1), Front = true },
 		{ Name = "BestRoll", At = Vector2.new(83.9, 3.1), Front = false },
 		{ Name = "SidekickAltar", At = Vector2.new(57.2, 61.6), Front = true },
 		{ Name = "TeamAltar", At = Vector2.new(-35.0, 76.4), Front = true }, -- was the slot before the gate axis (4.45)
 		{ Name = "BossGate", At = Vector2.new(2.5, 94.8), Front = true }, -- spot S4
-		-- the World Portal at L5's spot, facing the spawn as before (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "World Portal";
-		-- design doc 4.43 "Balcony prow" 1, 4.47); was hub-local (194, -176), 4.2 and WORLD2_SPEC "Gate"
-		{ Name = "WorldGate", At = Vector2.new(-40.0, 110.0), Front = true },
+		-- the World Portal on the player's right, facing the spawn (owner 2026-11-30, hub layout H1, WORLD_REDESIGN_SPEC 4.4;
+		-- design doc 4.43 "Hub layout H1" 1, 4.47); was L5's (-40, 110) (4.3), before that hub-local (194, -176)
+		-- moved after the lead's Studio check (4.4 table, 2026-11-30): (-70.51, 2.70), front (0.9993, -0.0383); was (-71.4, 18.6)
+		{ Name = "WorldGate", At = Vector2.new(-70.51, 2.70), Front = true },
 	},
 	-- the Saitamo pedestal at L5 slot 1, on the deck's right-hand bastion (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal
 	-- slots" row 1; design doc 4.43 "Balcony prow" 3). Was (-16.5, 4.4) on the middle step (4.2's statue, section 4 Saitamo spot).
@@ -8257,6 +8258,12 @@ function Scenarios.spawn_area()
 	-- Clear plaza (design doc 4.24, owner 2026-11-04): no shrine
 	local noShrine = area:FindFirstChild("RebirthShrine") == nil
 	check(checks, "plaza_no_rebirth_shrine", noShrine and 1 or 0, 1, noShrine)
+	-- Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1" 4): no potion merchant, its stall or its prompt
+	local potions = area:FindFirstChild("PotionsStall") ~= nil
+	for _, d in area:GetDescendants() do
+		potions = potions or (d:IsA("ProximityPrompt") and d.Name == "OpenPotions")
+	end
+	check(checks, "plaza_no_potions_stall", potions and 1 or 0, 0, not potions)
 	-- plaza_service_row_straight (one row south to north at x = -72, the sensei at its end) retired 2026-11-10: design
 	-- doc 4.24 "Two wings" replaced Clear plaza's service row and put the sensei beside the gate.
 
@@ -8490,9 +8497,10 @@ function Scenarios.spawn_area()
 	check(checks, "spawn_area_no_track_overlap", overlaps, 0, #trackParts > 0 and overlaps == 0)
 	-- Spawn layout L5 (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3): the moved pieces, the World Portal and the terrace deck
 	-- (SpawnArea.Deck, proposed), keep at least 2 studs from every track part, as the floor's edges do (section 4 "Plaza size":
-	-- every gap at least 2.00; 4.3 keeps "the floor edges and every piece at least 2 studs inside them")
+	-- every gap at least 2.00; 4.3 keeps "the floor edges and every piece at least 2 studs inside them"). Hub layout H1 (owner
+	-- 2026-11-30, WORLD_REDESIGN_SPEC 4.4) adds the outline track along the floor's edges.
 	local movedParts = {}
-	for _, name in { "WorldGate", "Deck" } do
+	for _, name in { "WorldGate", "Deck", "OutlineTrack" } do
 		local root = area:FindFirstChild(name)
 		check(checks, "spawn_l5_" .. name .. "_present", root and 1 or 0, 1, root ~= nil)
 		for _, d in root and root:GetDescendants() or {} do
