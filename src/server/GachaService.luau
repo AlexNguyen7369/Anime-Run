@@ -833,7 +833,8 @@ end
 -- times the speed multi (Speed points + upgrade tree Speed tiers + rebirth level, active Speed potion, preset team bonus, that slot's
 -- damped aura and trail, that character's Sidekick and Relic), capped at MAX_CRUISE. The character's SpeedMulti never enters it. An id the player does
 -- not own runs as the starter. `stars` (optional) replaces the character's Awakening stars (GachaService.AwakenPreview).
-function GachaService.CruiseFor(player, id, slot, team, stars)
+-- `noCarry` (boss events): a World 1 character's full cruise in World 2, without the x CARRY_CRUISE (design doc 4.47, W2-01).
+function GachaService.CruiseFor(player, id, slot, team, stars, noCarry)
 	slot = slot or 1
 	local spec = type(id) == "string" and owns(player, id) and CharacterCatalog.Get(id) or CharacterCatalog.Get(STARTER)
 	local multi = RaceConfig.SpeedMulti(
@@ -848,7 +849,7 @@ function GachaService.CruiseFor(player, id, slot, team, stars)
 	local gear = require(script.Parent.SidekickService).CruiseMulti(player, spec.Id)
 		* require(script.Parent.RelicService).Multi(player, spec.Id, "Speed")
 		* AwakeningConfig.CruiseMulti(stars or GachaService.Stars(player, spec.Id)) -- World 2 stars (1 in World 1)
-	return RaceConfig.Cruise(spec, multi * gear)
+	return RaceConfig.Cruise(spec, multi * gear, noCarry and 1 or nil)
 end
 
 -- Cruise of the equipped character (EquippedCharacter: RaceService sets it to the active Team slot's character).
