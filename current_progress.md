@@ -418,8 +418,9 @@
 415. 2026-11-30 — Alex Nguyen — Pointed the L5 stair and path checks at the exported TerraceDeck and L5 MainPath piece rows, same facts and tolerances; plaza_build and plaza_pieces green in both worlds.
 416. 2026-11-30 — Alex Nguyen — Wrote red tests for the Studio join bugs: join spots and SpawnLocation top clear of plaza geometry, the real avatar standing within 5 s (spawn_area, Studio), and a SpawnArea.JoinCamera contract looking at Race Start with it in frame in both worlds.
 417. 2026-11-30 — Alex Nguyen — Uploaded the L5 pieces MainPath, PedestalBud and TerraceDeck under the owner's login, recorded Model and MeshId ids in plaza_pieces.json (IP review signed by rules-auditor) and set their ids in PlazaPieceAssets.luau.
+418. 2026-11-30 — Alex Nguyen — Uploaded 71 of the Elf Mage arena C's 143 meshes, recorded Model and MeshId ids in mage_c_assets.json (IP review signed by rules-auditor), wrote them into BossMageArenaAssets.luau, fixed the %g id format in both upload scripts and set the Raga exporter's Phase 2 ambient to #303188.
 
 ## What's next
-**Studio check of the A3 arena with the real meshes and textures in the World 2 window: import turn, scale, flat sheets, tiling, the winged-sun banner emblem and the mound centre figure.**
+**Upload the remaining 72 Mage arena C meshes and all 109 Big Raga arena B meshes (blocked: the upload call needs the owner's permission rule for open_cloud_invoke), then sign, register and commit them.**
 
-**Why this is next:** every A3 mesh and image id is now live in the late table, so the arena draws real assets, and the owner's visual review is what marks it done.
+**Why this is next:** both arenas draw stand-in boxes for every mesh without an id, and the Studio look at either arena waits on the full set.
