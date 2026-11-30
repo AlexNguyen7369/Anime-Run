@@ -72,6 +72,9 @@ local FORTIFIED_NOTICE = "The Golden King has fortified his defenses"
 local KING_CHEST = "relic_chest_king"
 local SHOW_WAIT = 2
 local BUILD_WAIT = 8
+-- His arena's ready signal: Client/BossKingArenaView sets KingArena's attribute Built once every piece is placed and the mesh
+-- loads have finished or timed out (its LOAD_TIMEOUT, 10 s), so a cold session waits on the loads: that timeout plus a margin.
+local KING_BUILT_WAIT = 15
 -- His arena's budget, A3 (owner 2026-11-29, fixed; design doc 4.37 "The Golden King's arena, A3", BOSS_EVENT_SPEC "The Golden
 -- King's arena, A3" Budget and Test lines; replaces the 1,250-part cap of the 2026-11-12 primitive build for his arena only): at
 -- most 300 placed pieces (every BasePart under KingArena, MeshParts and stand-ins alike, repeats included) and at most 160,000 mesh
@@ -640,7 +643,8 @@ function Module.Build(h)
 	-- His own arena in game (design doc 4.37 "The Golden King's own arena", "Rework approvals"; BOSS_EVENT_SPEC "The Golden
 	-- King's arena"; task a8-arena). Contract (implementer: report a change, do not loosen): workspace.BossArenaPreview holds a
 	-- Folder or Model KingArena (his arena, every part of it under it) with the mound under a child named KingMound, and Model
-	-- GoldenKing. Checks: the arena's BaseParts (MeshParts and stand-ins included) <= 300 and its mesh triangles <= 160,000 (A3
+	-- GoldenKing; KingArena's attribute Built turns true once the build is done (pieces placed, mesh loads finished or timed
+	-- out). Checks: the arena's BaseParts (MeshParts and stand-ins included) <= 300 and its mesh triangles <= 160,000 (A3
 	-- budget, owner 2026-11-29, replaces the 1,250 cap; triangles from the late table's recorded counts); A3 (owner 2026-11-29):
 	-- ReplicatedStorage.LateData.BossKingArena has arrived with his event, Meshes = { [key] = { Asset (number, 0 = not uploaded),
 	-- Triangles, Size, Center?, Placed = { CFrame from Arena.Center }, Mound? } }, and the arena places each row once per Placed
@@ -679,7 +683,11 @@ function Module.Build(h)
 			if not (arena and Arena) then
 				return
 			end
-			task.wait(1) -- the build may place its pieces over a few frames
+			-- Scan once the view says it is built (every piece placed, the mesh loads finished or timed out), not after a fixed wait.
+			local built = waitFor(function()
+				return arena:GetAttribute("Built") == true
+			end, KING_BUILT_WAIT)
+			check(res, "king_arena_built_in_time", built == true, true)
 			local scan = scanKingArena(arena, Arena)
 			local mound, moundTop = scan.Mound, scan.MoundTop
 			check(res, "king_mound_present", mound ~= nil, true)
@@ -892,7 +900,12 @@ function Module.Build(h)
 				local found = inArena("KingArena")
 				return found ~= before and found or nil
 			end, BUILD_WAIT)
-			task.wait(1) -- the build may place its pieces over a few frames
+			-- a fresh Built: the new folder starts false (found ~= before), and only its own build sets it true
+			local built = arena
+				and waitFor(function()
+					return arena.Parent ~= nil and arena:GetAttribute("Built") == true
+				end, KING_BUILT_WAIT)
+			check(res, "king_rebuild_built_in_time", built == true, true)
 			return arena
 		end
 		local ok, err = xpcall(function()

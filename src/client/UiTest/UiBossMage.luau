@@ -4,6 +4,8 @@
 -- UiBossEvent, plus boss_ui_boss:<id> (ReplicatedStorage BossEventBoss) and boss_ui_osu_spy (a logging Remotes.BossOsu).
 --
 -- Contract these checks assume beyond the brief (boss-mage-code-plan.md section 4; implementer: report a change, do not loosen):
+--   Client/BossMageArenaView: the Folder MageArena has attribute Built, false when made, true once every piece is placed and the mesh
+--     loads have finished or timed out, false once it leaves Workspace; the arena scans wait for it.
 --   Shared/BossCatalog, Shared/BossMageArt (StaffIcon, OsuCircle, OsuRing, OsuHit, OsuMiss, StatusCrushed, Portrait), Shared/BossOsu,
 --     BossDodge.Moment(index, boss).
 --   Client/BossEventUi reads BossCatalog.Current() at use time: Warning text, BossBar/Title, Invite texts, TeamHud/RagaPortrait (the
@@ -88,6 +90,10 @@ local RING_BEAT_SLACK = 0.15
 local STAMP_SLACK = 0.1 -- s between the press and the spied stamp
 local SHOW_WAIT = 2
 local BUILD_WAIT = 8
+-- An arena's ready signal: its view (Client/Boss*ArenaView) sets the arena folder's attribute Built once every piece is placed and
+-- the mesh loads have finished or timed out (its LOAD_TIMEOUT, 10 s), so a cold session waits on the loads: that timeout plus a
+-- margin. A rebuilt arena is a new folder, made with Built false, so waiting on the new folder's Built is a fresh signal.
+local MAGE_BUILT_WAIT = 15
 -- Her colosseum C's budget (owner 2026-11-30, fixed; design doc 4.37 "Her colosseum, C"; BOSS_EVENT_SPEC "Colosseum C" Budget and
 -- Test lines: the owner-approved change of PRIMITIVE_MAX, 1,150 primitive parts of the primitive build, to this budget, landing with
 -- the mesh build): at most 220 placed mesh pieces, 90,000 mesh triangles (from the late table's recorded counts: Luau has no
@@ -2137,7 +2143,11 @@ function Module.Build(h)
 			if not (arena and Arena and data) then
 				return
 			end
-			task.wait(1) -- the build may place its pieces over a few frames
+			-- Scan once the view says it is built (every piece placed, the mesh loads finished or timed out), not after a fixed wait.
+			local built = mageWaitFor(function()
+				return arena:GetAttribute("Built") == true
+			end, MAGE_BUILT_WAIT)
+			check(res, "mage_arena_built_in_time", built == true, true)
 			local scan, mesh = checkMageArena(res, "mage_arena", arena, Arena, data)
 			-- Every uploaded row stands as a mesh: with any upload, MeshParts are in the arena.
 			h.check(
@@ -2172,7 +2182,12 @@ function Module.Build(h)
 				local found = inPreview("MageArena")
 				return found ~= before and found or nil
 			end)
-			task.wait(1)
+			-- a fresh Built: the new folder starts false (found ~= before), and only its own build sets it true
+			local built = arena
+				and mageWaitFor(function()
+					return arena.Parent ~= nil and arena:GetAttribute("Built") == true
+				end, MAGE_BUILT_WAIT)
+			check(res, "mage_rebuild_built_in_time", built == true, true)
 			return arena
 		end
 		local ok, err = xpcall(function()
@@ -2295,7 +2310,10 @@ function Module.Build(h)
 			if not (arena and data) then
 				return
 			end
-			task.wait(1)
+			local built = mageWaitFor(function()
+				return arena:GetAttribute("Built") == true
+			end, MAGE_BUILT_WAIT)
+			check(res, "mage_glow_built_in_time", built == true, true)
 			-- What should carry the tag, from the table.
 			local rows = type(data.Meshes) == "table" and data.Meshes or {}
 			local wantPieces, wantPools, wantLights = 0, 0, 0
@@ -2413,7 +2431,10 @@ function Module.Build(h)
 			if not (arena and data) then
 				return
 			end
-			task.wait(1)
+			local built = mageWaitFor(function()
+				return arena:GetAttribute("Built") == true
+			end, MAGE_BUILT_WAIT)
+			check(res, "lights_built_in_time", built == true, true)
 			-- The Arena rows by name, and their Light instances under BossArenaPreview (outside BossEffects).
 			local restOf, want = {}, 0
 			for _, row in type(data.Lights) == "table" and data.Lights or {} do

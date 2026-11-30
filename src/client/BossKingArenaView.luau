@@ -9,7 +9,9 @@
 -- Collision, touch and query are off on every piece; the one solid part is the floor collider (Colliders, proposed). CastShadow
 -- per row. The ground out to the horizon (Primitives) is one Part drawn wider than a part may be by a SpecialMesh (a ring of
 -- 2,048-stud tiles would be over the 300-piece budget). Every BasePart of the arena is under the Folder "KingArena" (300 pieces at
--- most, owner 2026-11-29), the mound's rows under its child "KingMound". 60 pieces a frame.
+-- most, owner 2026-11-29), the mound's rows under its child "KingMound". 60 pieces a frame. Its attribute "Built" is true once
+-- every piece is placed and the mesh loads have finished or timed out (the ready signal the UI test waits on), false before and
+-- once the arena is removed.
 -- Not pieces (BOSS_EVENT_SPEC "counted apart"), under the Folder "KingArenaFx" beside it: the point lights (at most 12, always on:
 -- the arena's light), the flames, lamp glows and gold glints (particles), and his halo "KingHalo" (a camera-facing card 14 studs
 -- behind his centre, 72 over the deck; strength 0.8 idle, 0.16 in Gates of Babylon and Enuma Elish, proposed). Flames, glows,
@@ -234,6 +236,12 @@ function BossKingArenaView.Build(mine, kit, Arena)
 	local pace = kit.pace
 	local root = Instance.new("Folder")
 	root.Name = "KingArena"
+	root:SetAttribute("Built", false)
+	root.AncestryChanged:Connect(function()
+		if not root:IsDescendantOf(Workspace) then
+			root:SetAttribute("Built", false) -- removed (or torn down with its preview): no longer the standing arena
+		end
+	end)
 	root.Parent = mine
 	local mound = Instance.new("Folder")
 	mound.Name = "KingMound"
@@ -340,6 +348,10 @@ function BossKingArenaView.Build(mine, kit, Arena)
 		end
 	end
 	root:SetAttribute("PartCount", placed) -- placed mesh pieces (stand-ins included), for the Studio verify
+	if not pace(mine) then
+		return false
+	end
+	root:SetAttribute("Built", true) -- every piece placed, every mesh load finished or timed out
 	return true
 end
 

@@ -3,6 +3,8 @@
 -- ui-test-writer. ui_boss_vfx drives the published attributes through UiTestSetup boss_ui_*, as ui_boss does.
 --
 -- Contract these checks assume beyond the brief (implementer: report a change, do not loosen):
+--   Client/BossRagaArenaView: the Folder RagaArena has attribute Built, false when made, true once every piece is placed and the mesh
+--     loads have finished or timed out, false once it leaves Workspace; the arena scans wait for it.
 --   workspace.BossArenaPreview holds, at any depth, a Model BigRaga with parts Wheel, LeftFoot and RightFoot, built with the
 --   arena, and no BossStandIn or WheelStandIn. Before the spawn every BigRaga part has Transparency 1.
 --   workspace.BossArenaPreview holds, at any depth, a Folder BossEffects; every effect lives in it.
@@ -39,6 +41,10 @@ local Cfg = require(Shared:WaitForChild("BossEventConfig"))
 
 local FORCE = "BossVfxForce"
 local BUILD_WAIT = 8 -- s: the arena builds over frames, and the state replicates
+-- An arena's ready signal: its view (Client/Boss*ArenaView) sets the arena folder's attribute Built once every piece is placed and
+-- the mesh loads have finished or timed out (its LOAD_TIMEOUT, 10 s), so a cold session waits on the loads: that timeout plus a
+-- margin. A rebuilt arena is a new folder, made with Built false, so waiting on the new folder's Built is a fresh signal.
+local RAGA_BUILT_WAIT = 15
 local SETTLE_WAIT = 2 -- s
 local EVENTS = { "Impact", "Roar", "WheelClick" }
 local HEIGHT_SLACK = 8 -- studs, the brief's +-8
@@ -506,7 +512,11 @@ function Module.Build(h)
 				h.checkList(res, "raga_no_primitive_rail_over_1_5", oldRail())
 				return
 			end
-			task.wait(1) -- the build may place its pieces over a few frames
+			-- Scan once the view says it is built (every piece placed, the mesh loads finished or timed out), not after a fixed wait.
+			local built = waitFor(function()
+				return folder:GetAttribute("Built") == true
+			end, RAGA_BUILT_WAIT)
+			h.check(res, "raga_arena_built_in_time", built == true, true, built == true)
 			checkRagaScan(res, "raga_arena", scanRagaArena(folder, data), false)
 		end, debug.traceback)
 		h.check(res, "raga_arena_checks_completed", ok and "yes" or tostring(err), "yes", ok)
@@ -547,7 +557,12 @@ function Module.Build(h)
 					local f = inArena("RagaArena")
 					return f ~= before and f or nil
 				end, BUILD_WAIT)
-				task.wait(1)
+				-- a fresh Built: the new folder starts false (found ~= before), and only its own build sets it true
+				local built = found
+					and waitFor(function()
+						return found.Parent ~= nil and found:GetAttribute("Built") == true
+					end, RAGA_BUILT_WAIT)
+				h.check(res, "raga_rebuild_built_in_time", built == true, true, built == true)
 				return found
 			end
 			local folder = rebuilt(first)
