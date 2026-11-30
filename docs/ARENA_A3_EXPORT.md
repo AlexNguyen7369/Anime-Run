@@ -29,7 +29,8 @@ python3 tools/blender/arena/gen_king_arena_late.py                              
   meshes (`--images` also the images), an id enters the table only once its ledger row is `Reviewed`, `Asset = 0` is a
   stand-in. 2026-11-30: the 106 meshes were uploaded from Studio (`open_cloud_invoke` under the owner's login, not this
   script's `--upload`), resolved to MeshIds and signed `2026-11-30 rules-auditor`; `--registry` wrote the table. The 12
-  images are not uploaded yet (their rows stay `Asset = 0`, so the textured meshes show untextured).
+  images were uploaded the same day as assetType Image (Image_<key> rows; `Asset` is the image id the client sets as
+  `TextureContent`), signed `2026-11-30 rules-auditor`.
 
 - `gen_king_arena_late.py` writes `src/late/BossKingArena/init.luau` (tracked, generated, `--check` compares) from the table:
   `Meshes[key] = { Asset = 0, Triangles, Size, StandIn, CastShadow, Texture?, Tint?, DoubleSided?, Mound?, Placed = { CFrame } }`
