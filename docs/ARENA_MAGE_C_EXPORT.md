@@ -49,7 +49,7 @@ python3 tools/blender/arena/gen_mage_arena_late.py                              
 | | Export | Limit |
 | --- | --- | --- |
 | Mesh triangles, placed | 84,594 | 90,000 |
-| Placed mesh pieces | 183 | 220 |
+| Placed mesh pieces | 188 | 220 |
 | Unique meshes (uploads) | 143 | |
 | Largest mesh | `DomeRibs_Palette_01`, 3,200 | 20,000 |
 | Palette colours | 23 | 64 |
@@ -67,7 +67,7 @@ groups are cut in sectors (below), so the export has more unique meshes and the 
 Read from `BossArenaConfig` (the export asserts the draft uses the same). A placed box passes when it is a sheet no higher than
 0.3 over the deck, wholly above the dome's spring (83), or wholly inside 70 or outside 126 (nearest and farthest distance from
 the arena's axis to the turned box; `Radii` on each row). A group that fails is split into the deck sheet, what is above the
-spring and the rest, and the rest swept into ring sectors in frames turned to each sector. Result: **0 of 183 boxes cross**
+spring and the rest, and the rest swept into ring sectors in frames turned to each sector. Result: **0 of 188 boxes cross**
 (asserted by the export and again by the upload script).
 
 - Stands (stands, aisles, balustrade, lantern clusters, drums): 28 sectors (palette, stand ring image, stone).
@@ -76,7 +76,11 @@ spring and the rest, and the rest swept into ring sectors in frames turned to ea
 - Wall: the small stone, frieze and motif repeats of every panel and landmark (r 150 and more) joined across modules into 17
   sectors (was 72 placements; this brought the count from 245 to 183).
 - Glow: each glow colour joined arena-wide into sectors (23 Neon pieces).
-- A level sheet's box is 0.05 thick in the table; the band check allows that 0.025 (the dome's step ring lies exactly at 83).
+- A level sheet's box is 0.05 thick in the table; the band check allows that 0.025 on the deck only. At the spring no box may
+  dip under 83 (0.001 for rounding, as BossMageTests `c_spring_clear` and UiBossMage judge it): the dome's step ring, a level
+  sheet lying exactly at 83 (the tread under the upper step, r 142.5 to 150, seen from below), is drawn from 82.975, so it is
+  cut into 6 ring sectors of one mesh (`DomeSteps_Palette_01`, 32 triangles each, nearest 126.87), clear by their radii; it
+  was one 300 by 300 box over the centre (2026-11-30, the Studio run of `ui_boss_mage_arena`; pieces 183 to 188).
 
 ## Glow (strike dim and REDUCED EFFECTS)
 

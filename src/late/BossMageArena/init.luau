@@ -12,10 +12,10 @@
 -- Pools: the baked light pools (cards: X along Size[1], Y the card's normal, Z along Size[2]), counted apart with Flames and
 -- Motes. Lights: every real light, Role Arena (tagged) or Boss (hers). Light Range / Brightness, Glow.StrikeDim and the
 -- effects' sizes are proposed.
--- Pieces 183 of 220, triangles 84594 of 90000, unique meshes 143, lights 12 of 12, glow pieces 34, pools 61.
+-- Pieces 188 of 220, triangles 84594 of 90000, unique meshes 143, lights 12 of 12, glow pieces 34, pools 61.
 local Data = {
 	ImportTurn = true,
-	Budget = { Pieces = 183, PiecesMax = 220, Triangles = 84594, TrianglesMax = 90000, Lights = 12, LightsMax = 12 },
+	Budget = { Pieces = 188, PiecesMax = 220, Triangles = 84594, TrianglesMax = 90000, Lights = 12, LightsMax = 12 },
 	LaneBand = { InnerRadius = 70, OuterRadius = 126, Slack = 0.3, Ceiling = 83 },
 	Glow = { Tag = "MageArenaGlow", StrikeDim = 0.2, Pieces = 34, Pools = 61 },
 	Images = {
@@ -200,15 +200,20 @@ local Data = {
 		},
 		DomeSteps_Palette_01 = {
 			Asset = 0,
-			Triangles = 192,
-			Size = Vector3.new(300, 0.05, 300),
+			Triangles = 32,
+			Size = Vector3.new(23.127, 0.05, 150),
 			StandIn = Color3.fromRGB(46, 44, 53),
 			CastShadow = false,
 			Placed = {
-				CFrame.new(0, 83, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+				CFrame.new(52.9773, 83, -127.8985, 0.3827, 0, 0.9239, 0, 1, 0, -0.9239, 0, 0.3827),
+				CFrame.new(-84.2747, 83, -109.829, -0.6088, 0, 0.7934, 0, 1, 0, -0.7934, 0, -0.6088),
+				CFrame.new(-137.2521, 83, 18.0696, -0.9914, 0, -0.1305, 0, 1, 0, 0.1305, 0, -0.9914),
+				CFrame.new(-52.9773, 83, 127.8986, -0.3827, 0, -0.9239, 0, 1, 0, 0.9239, 0, -0.3827),
+				CFrame.new(84.2747, 83, 109.829, 0.6088, 0, -0.7934, 0, 1, 0, 0.7934, 0, 0.6088),
+				CFrame.new(137.2521, 83, -18.0696, 0.9914, 0, 0.1305, 0, 1, 0, -0.1305, 0, 0.9914),
 			},
 		},
-		DomeSteps_Palette_02 = {
+		DomeSteps_Palette_07 = {
 			Asset = 0,
 			Triangles = 170,
 			Size = Vector3.new(34.333, 13, 170.883),
@@ -219,7 +224,7 @@ local Data = {
 				CFrame.new(-122.7495, 76.5, 76.3305, -0.8492, 0, -0.5281, 0, 1, 0, 0.5281, 0, -0.8492),
 			},
 		},
-		DomeSteps_Palette_03 = {
+		DomeSteps_Palette_08 = {
 			Asset = 0,
 			Triangles = 170,
 			Size = Vector3.new(34.333, 13, 170.883),
@@ -230,7 +235,7 @@ local Data = {
 				CFrame.new(14.1681, 76.5, 143.8508, 0.098, 0, -0.9952, 0, 1, 0, 0.9952, 0, 0.098),
 			},
 		},
-		DomeSteps_Palette_04 = {
+		DomeSteps_Palette_09 = {
 			Asset = 0,
 			Triangles = 170,
 			Size = Vector3.new(34.333, 13, 170.883),
@@ -241,7 +246,7 @@ local Data = {
 				CFrame.new(135.2822, 76.5, 50.9166, 0.9359, 0, -0.3523, 0, 1, 0, 0.3523, 0, 0.9359),
 			},
 		},
-		DomeSteps_Palette_05 = {
+		DomeSteps_Palette_10 = {
 			Asset = 0,
 			Triangles = 170,
 			Size = Vector3.new(34.333, 13, 170.883),
@@ -252,7 +257,7 @@ local Data = {
 				CFrame.new(105.4995, 76.5, -98.8111, 0.7299, 0, 0.6836, 0, 1, 0, -0.6836, 0, 0.7299),
 			},
 		},
-		DomeSteps_Palette_06 = {
+		DomeSteps_Palette_11 = {
 			Asset = 0,
 			Triangles = 170,
 			Size = Vector3.new(34.333, 13, 170.883),
@@ -263,7 +268,7 @@ local Data = {
 				CFrame.new(-41.9597, 76.5, -138.3227, -0.2903, 0, 0.9569, 0, 1, 0, -0.9569, 0, -0.2903),
 			},
 		},
-		DomeSteps_Palette_07 = {
+		DomeSteps_Palette_12 = {
 			Asset = 0,
 			Triangles = 110,
 			Size = Vector3.new(21.327, 13, 113.988),
