@@ -1013,6 +1013,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-11-30: hub layout H1 (4.43): the plaza generator sources now produce the H1 tables byte for byte, so the hand-edit exception of WORLD_REDESIGN_SPEC 4.4 is closed (no rule change).
 - 2026-11-30: owner, on the hub (4.43 "Hub layout H1", 4.24, 4.47; the World Portal's motion of 4.48 follows the gate): the world gate on the right, the Boss Gate and Summon altar on the left; Market, Shop and Index grouped; the potion merchant removed (potions stay in the Market); the circular sky loop and its posts replaced by a blue outline track round the square floor with the small runners on it. Positions **proposed**; readings recorded in `docs/OWNER_QUESTIONS.md`.
 - 2026-11-30: owner, on the L5 pedestal slots (4.43 "Balcony prow" 3, WORLD_REDESIGN_SPEC 4.3): "Face the path". So every slot, and the Saitamo statue on slot 1 when it returns, faces the walkway as drafted, not the spawn (owner 2026-11-30). Recorded here on 2026-11-30 from WORLD_REDESIGN_SPEC 4.3, where it was written first.
 - 2026-11-30: owner, answering OWNER_QUESTIONS "Elf Mage arena lights under REDUCED EFFECTS": with REDUCED EFFECTS on, the Elf Mage arena's real lights (8 torches and the pool spot, the 9 Light instances) are also off; with it off they behave as before, including dimming with her strike (4.37 "Her colosseum, C", BOSS_EVENT_SPEC "Colosseum C").

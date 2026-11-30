@@ -283,11 +283,9 @@ of 4.2 and 4.3, and the sky loop of section 7.
 - **Limits the tests hold** (**proposed**): World Portal footprint at least 3 studs from the deck and its bastions and 5
   from the path; the outline strip at least 0.5 studs from any ground piece (a part whose bottom is under 6 studs over the floor top) and 4
   from the floor edge; each runner within 1 stud of the lane, at y 8 or lower, and moving; the strip's Transparency 0.15.
-- **Generated tables edited by hand** (exception, 2026-11-30): `Shared/PlazaAssets` and `Shared/PlazaPieceAssets` carry the
-  H1 placements (moved rows; the POTIONSStall and SkyLoop rows removed) by hand. The generator sources
-  (`tools/blender/plaza/build_plaza.py`, `plaza_assets.json`, `plaza_pieces.json`, `plaza_l5_layout.json`,
-  `upload_plaza.py`, `piece_export.py`) still hold the old layout and must be brought to 4.4 before the next export, or it
-  would undo H1 (`gate_mesh_at_stand_in_*` and `stall_mesh_*` would catch it).
+- **Generated tables**: `Shared/PlazaAssets` and `Shared/PlazaPieceAssets` carry the H1 placements, and the generator
+  sources (`tools/blender/plaza/build_plaza.py`, `export_plaza_l5.py`, `plaza_l5_layout.json`, `upload_plaza.py`,
+  `upload_pieces.py`) produce them byte for byte (the hand-edit exception of 2026-11-30 is closed).
 - **Not measured yet** (Studio): whether the World Portal's `tidal3` shards (swept space `docs/PORTAL_MOTION_SPEC.md`)
   reach over the nearest pedestal bastion.
 
