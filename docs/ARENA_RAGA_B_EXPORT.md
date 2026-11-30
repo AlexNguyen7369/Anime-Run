@@ -34,7 +34,7 @@ python3 tools/blender/arena/gen_raga_arena_late.py                              
 - Lighting: Phase 1 is `Shared/BiomeEnvironment`'s arena profile for him, with the descriptor's values (ClockTime 17.7, **proposed**:
   the Golden King's Studio-tuned low sun, since Roblox's sun is not the draft's 9.5 degrees by date). Phase 2: `Client/BossVfx`'s
   `BossPhase2Tone` takes `Phase2.Grade` (#CBCEFF, brightness -0.08; the scream keeps -0.22), and `Client/BiomeEnvironment` the
-  ambient (#313188), air (#959EE7) and sun (#CBCEFF, half brightness) while `BossEventStage` is 2. Leaving the arena zone restores
+  ambient (#303188), air (#959EE7) and sun (#CBCEFF, half brightness) while `BossEventStage` is 2. Leaving the arena zone restores
   the plaza's profile as before. Not built: the rise beam (his rise effects stay `BossVfx`'s), the seal's Phase 2 glow x 4, the sky
   image, `DoubleSided` (an import setting).
 
@@ -140,7 +140,7 @@ and its report 106: that count takes one large flame for several.
 | --- | --- | --- |
 | Sky | drawn gradient by elevation: -90 #E8A078, -4 #F2B07C, 0 #FFC878, 5 #F58A62, 14 #B8588A, 30 #6A4490, 55 #33286A, 90 #1A1844; warm band toward the sun, cirrus, stars above 22 degrees | the same sky times (0.13, 0.22, 0.9) |
 | Sun | azimuth 118, elevation 9.5, direction [-0.463, 0.165, -0.8708], #FFBF86, strength 4.2 | strength x 0.5, #CBCEFF |
-| Ambient | #9484CC x 0.74, 35% sky; proposed `Ambient` #6E6297 | proposed #313188 |
+| Ambient | #9484CC x 0.74, 35% sky; proposed `Ambient` #6E6297 | proposed #303188 |
 | Fog | air #FFCBBC, density 4e-05; clouds fade to #F5A070 from 1,400 to 9,000 studs | air #959EE7 |
 | Colour correction | exposure -0.1, bloom 0.35 over 1.2; proposed contrast 0.1, saturation 0.05 | proposed tint #CBCEFF, brightness -0.08 (the spec's), saturation -0.1 |
 | Boss | | 1.25 x, wheel glow 1.4, seal glow x 4 |

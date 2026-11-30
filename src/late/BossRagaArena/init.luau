@@ -2441,7 +2441,7 @@ local Data = {
 		-- BossPhase2Tone takes Grade (the scream's dimmer brightness apart); Client/BiomeEnvironment the ambient, air and sun.
 		Phase2 = {
 			Grade = { TintColor = Color3.fromHex("CBCEFF"), Brightness = -0.08, Contrast = 0.1, Saturation = -0.1 },
-			Ambient = Color3.fromHex("313188"),
+			Ambient = Color3.fromHex("303188"),
 			AirColor = Color3.fromHex("959EE7"),
 			SunColor = Color3.fromHex("CBCEFF"),
 			SunBrightnessScale = 0.5,
