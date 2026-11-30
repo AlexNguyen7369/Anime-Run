@@ -4673,6 +4673,110 @@ function Scenarios.data()
 		end
 	end
 
+	-- Full-audit rulings 2026-11-30 (docs/audit/2026-11-29/rulings-2026-11-30.md): D-09, D-10, CORE-11.
+	local okAudit, errAudit = pcall(function()
+		local function flag(name, ok, value, limit)
+			check(
+				checks,
+				name,
+				tonumber(value) or (ok == true and 1 or 0), -- check rounds the value: numbers only
+				limit == nil and 1 or limit,
+				ok == true
+			)
+		end
+		-- D-09 (docs/GAME_DESIGN_REQUIREMENTS.md 7 "Read-only session", owner 2026-11-30, approved as recommended): "when
+		-- the save was written by a newer VERSION than this server's, the player plays read-only as before and sees a
+		-- notice at once that stays until they leave" (wording **proposed**). The player-facing signal is DataReadOnly,
+		-- set by the load itself (before DataLoaded), so the client's notice (ui_data_read_only_notice_shown) shows at once.
+		local sRo = makeStore({ ["Player_9840"] = { Money = 5, Version = DATA_VERSION + 1 } })
+		PlayerData.SetStore(sRo)
+		local pRo = newPlayer("ServerTestDataReadOnlyNotice")
+		local seenWithLoaded = nil
+		pRo:GetAttributeChangedSignal("DataLoaded"):Connect(function()
+			if seenWithLoaded == nil then
+				seenWithLoaded = pRo:GetAttribute("DataReadOnly") == true
+			end
+		end)
+		local loadedRo = PlayerData.Load(pRo, 9840)
+		flag(
+			"read_only_load_tells_the_player",
+			loadedRo == true and pRo:GetAttribute("DataReadOnly") == true and val(pRo, "Money") == 5
+		)
+		flag("read_only_flag_set_before_loaded", seenWithLoaded ~= false)
+		PlayerData.Save(pRo, 9840)
+		flag("read_only_notice_stays_after_save", pRo:GetAttribute("DataReadOnly") == true)
+
+		-- D-10 (docs/GAME_DESIGN_REQUIREMENTS.md 7 "No save store", owner 2026-11-30, approved as recommended): "when the
+		-- save store cannot be opened at all, the player is kicked with the same message as a failed load
+		-- (`PlayerData.FAIL_KICK`); nobody plays a session that cannot be saved."
+		-- Test seams this asks of PlayerData: SetStore(false) = no store can be opened (getStore() answers nil, as when
+		-- GetDataStore throws); SetKick(fn) = fn(player, message) replaces the kick of every load failure, Studio
+		-- included (nil puts the real kick back, which still skips Studio and non-Player instances).
+		local seams = type(PlayerData.SetKick) == "function"
+		flag("no_store_kick_seam_exists", seams)
+		if seams then
+			local kicks = {}
+			PlayerData.SetKick(function(player, message)
+				table.insert(kicks, { player, message })
+			end)
+			local okNo, errNo = pcall(function()
+				PlayerData.SetStore(false)
+				local pNo = newPlayer("ServerTestDataNoStore")
+				local loadedNo = PlayerData.Load(pNo, 9841)
+				flag("no_store_load_fails", loadedNo == false and pNo:GetAttribute("DataFailed") == true)
+				flag("no_store_not_loaded", pNo:GetAttribute("DataLoaded") ~= true)
+				local kickedNo = #kicks == 1 and kicks[1][1] == pNo and kicks[1][2] == PlayerData.FAIL_KICK
+				flag("no_store_kicks_like_a_failed_load", kickedNo, #kicks, 1)
+				-- the failed load (a store that errors every attempt) gives that same kick
+				local errStore = makeStore({})
+				function errStore:UpdateAsync()
+					error("DataStore unavailable")
+				end
+				PlayerData.SetStore(errStore)
+				local wait = PlayerData.LOAD_RETRY_WAIT
+				PlayerData.LOAD_RETRY_WAIT = 0
+				local pErr = newPlayer("ServerTestDataFailKick")
+				local okErr = pcall(PlayerData.Load, pErr, 9842)
+				PlayerData.LOAD_RETRY_WAIT = wait
+				local second = kicks[2]
+				flag(
+					"failed_load_kicks_with_fail_kick",
+					okErr and #kicks == 2 and second[1] == pErr and second[2] == PlayerData.FAIL_KICK,
+					#kicks,
+					2
+				)
+			end)
+			PlayerData.SetKick(nil)
+			if not okNo then
+				check(checks, "no_store_no_error", 0, tostring(errNo), false)
+			end
+		else
+			check(checks, "no_store_kicks_like_a_failed_load", 0, "no PlayerData.SetKick seam", false)
+		end
+
+		-- CORE-11 (docs/GAME_DESIGN_REQUIREMENTS.md 7 "Save", owner 2026-11-30, approved as recommended): "Save
+		-- (`PlayerData` VERSION 19; the shipped list is the rule) ... `Cars` (sorted owned character ids; the IVS key name
+		-- stays) ... `Speed` is no longer written". Flipped from the audit's save_matches_design_doc_7 (Characters,
+		-- VERSION 1).
+		local sDoc = makeStore({})
+		PlayerData.SetStore(sDoc)
+		local pDoc = newPlayer("ServerTestDataSaveFields")
+		PlayerData.Load(pDoc, 9843)
+		PlayerData.Save(pDoc, 9843)
+		local snapshot = sDoc.data["Player_9843"] or {}
+		flag("save_is_version_19", snapshot.Version == 19, snapshot.Version, 19)
+		flag("save_has_cars_key", type(snapshot.Cars) == "table" and snapshot.Characters == nil)
+		local sorted = type(snapshot.Cars) == "table"
+		for i = 2, sorted and #snapshot.Cars or 0 do
+			sorted = sorted and tostring(snapshot.Cars[i - 1]) < tostring(snapshot.Cars[i])
+		end
+		flag("save_cars_sorted", sorted)
+		flag("save_writes_no_speed", snapshot.Speed == nil)
+	end)
+	if not okAudit then
+		check(checks, "data_audit_rulings_no_error", 0, tostring(errAudit), false)
+	end
+
 	-- VERSION 19 (Dojos removed, design doc 4.43, owner 2026-11-11): a record below 19 with a numeric WorkshopLevel
 	-- gets the prices of levels 2 .. that level back once (PAYOUT.WORKSHOP, literal Cost(500, L - 1)); the next save
 	-- is VERSION 19 and drops WorkshopLevel, WorkshopStat and Showcase.
@@ -12335,6 +12439,7 @@ Scenarios.gifting = require(script.Parent.GiftTests).gifting
 Scenarios.gift_mailbox = require(script.Parent.GiftTests).gift_mailbox
 Scenarios.slot_items = require(script.Parent.SlotItemTests).slot_items -- design doc 4.13 per-slot aura / trail (u4)
 Scenarios.gems = require(script.Parent.GemTests).gems -- design doc 4.35, docs/SIDEKICK_SPEC.md "Gems"
+Scenarios.npc_weather_cap = require(script.Parent.GemTests).npc_weather_cap -- design doc 4.48 "Night Race cap" (CORE-02, ECON-02)
 Scenarios.sidekicks = require(script.Parent.SidekickTests).sidekicks -- design doc 4.36, docs/SIDEKICK_SPEC.md
 Scenarios.sidekick_rotation = require(script.Parent.SidekickRotationTests).sidekick_rotation -- design doc 4.36 rotation
 Scenarios.sidekick_follow = require(script.Parent.SidekickFollowTests).sidekick_follow -- design doc 4.36, SIDEKICK_SPEC "Display"

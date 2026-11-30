@@ -63,6 +63,7 @@ return {
 		"gift_mailbox",
 		"slot_items",
 		"gems",
+		"npc_weather_cap", -- full-audit CORE-02 / ECON-02: an enemy after weather is capped at MAX_CRUISE - 1
 		"sidekicks",
 		"sidekick_rotation",
 		"world2_cast",

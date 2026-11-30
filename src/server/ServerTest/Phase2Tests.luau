@@ -1226,6 +1226,37 @@ function Tests.daily_login()
 			local twice = service.Claim(p)
 			flag("daily_claim_" .. day .. "_once_per_day", twice == false and p.leaderstats.Money.Value == 1234)
 		end
+		-- ECON-01 / Day 7 (docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily rewards", owner 2026-11-30, approved as
+		-- recommended): "After Day 7 the streak starts again at Day 1 the next day, so an unbroken streak cycles Days 1
+		-- to 7". Day 7 claimed yesterday: today's claim is Day 1 with Day 1's reward, and no guaranteed character.
+		local first = config.Rewards[1]
+		local wrap = fake("DailyWrap", data, gacha)
+		table.insert(players, wrap)
+		wrap:SetAttribute("DataLoaded", true)
+		wrap:SetAttribute("DailyLast", math.floor(os.time() / 86400) - 1)
+		wrap:SetAttribute("DailyStreak", DAYS)
+		local potionsBefore = first.Boost and boosts.Count(wrap, first.Boost) or 0
+		local charactersBefore = gacha.UniqueCount(wrap)
+		local claimed, info = service.Claim(wrap)
+		flag(
+			"daily_claim_after_day7_restarts",
+			claimed == true and type(info) == "table" and info.Day == 1 and info.Rare == nil,
+			type(info) == "table" and tonumber(info.Day) or -1,
+			1
+		)
+		flag(
+			"daily_claim_after_day7_streak_is_1",
+			wrap:GetAttribute("DailyStreak") == 1,
+			wrap:GetAttribute("DailyStreak"),
+			1
+		)
+		flag(
+			"daily_claim_after_day7_pays_day_1",
+			(first.Boost == nil or boosts.Count(wrap, first.Boost) == potionsBefore + (first.BoostCount or 1))
+				and gacha.UniqueCount(wrap) == charactersBefore + (first.GuaranteedRare and 1 or 0),
+			gacha.UniqueCount(wrap) - charactersBefore,
+			first.GuaranteedRare and 1 or 0
+		)
 	end)
 	service.REMOTE_COOLDOWN = oldCooldown
 	for _, p in players do

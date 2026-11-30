@@ -580,6 +580,12 @@ function Audit.Build(h)
 		local fresh = badge()
 		h.check(res, "copies_change_changes_badge", first .. " -> " .. fresh, "different", fresh ~= first)
 		h.check(res, "open_grid_badge_follows_copies", live, fresh, live == fresh)
+		-- U15 (docs/GAME_DESIGN_REQUIREMENTS.md 4.22, owner 2026-11-30, approved as recommended): "The badge counts total
+		-- owned (spares + 1, so 2 owned reads "x2") and redraws as copies land". Copies is the spares (Server/GachaService:
+		-- "Copies counts the duplicates after the first"), so the badge reads "x" .. Copies + 1.
+		local wantFirst, wantLive = "x" .. HudFormat.Short(base + 1), "x" .. HudFormat.Short(base + 2)
+		h.check(res, "copies_badge_counts_total_owned", first, wantFirst, first == wantFirst)
+		h.check(res, "copies_badge_live_counts_total_owned", live, wantLive, live == wantLive)
 		entry:SetAttribute("Copies", original)
 		restorePanels()
 		local rf = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
@@ -684,6 +690,155 @@ function Audit.Build(h)
 		)
 	end
 
+	---------------------------------------------------------------------------------------------------------------
+	-- Full-audit rulings 2026-11-30 (docs/audit/2026-11-29/rulings-2026-11-30.md), red first: D-09, ECON-01 / Day 7,
+	-- ECON-06. Each sets LocalPlayer attributes locally (never replicated) and puts them back.
+
+	-- ECON-01 / Day 7 (docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily rewards", owner 2026-11-30, approved as
+	-- recommended): "After Day 7 the streak starts again at Day 1 the next day". Day 7 claimed yesterday: the popup
+	-- offers Day 1 (Server/DailyLoginService pays Day 1) and no day of the new cycle is sealed yet.
+	function scenarios.ui_daily_after_day7_shows_day_1(res)
+		h.waitGuis()
+		local restorePanels = h.setPanels({})
+		local restoreAttrs = setAttrs({ DailyStreak = 7, DailyLast = today() - 1 })
+		switch.Action("Daily")
+		h.frames(3)
+		local claim = h.find(DAILY.Content .. "/Claim")
+		local text = claim and claim.Text or "missing"
+		h.check(res, "daily_after_day7_claim_text", text, "CLAIM DAY 1", text == "CLAIM DAY 1")
+		local sealed = {}
+		local cards = h.find(DAILY.Content .. "/RewardCards")
+		for day = 1, 7 do
+			local card = cards and cards:FindFirstChild("Day" .. day)
+			if card and card:FindFirstChild("Seal") then
+				table.insert(sealed, "Day" .. day)
+			end
+		end
+		h.check(res, "daily_after_day7_cards_present", cards ~= nil, true, cards ~= nil)
+		h.checkList(res, "daily_after_day7_no_sealed_card", sealed)
+		closeDaily()
+		restoreAttrs()
+		restorePanels()
+	end
+
+	-- D-09 (docs/GAME_DESIGN_REQUIREMENTS.md 7 "Read-only session", owner 2026-11-30, approved as recommended): a
+	-- read-only session (DataReadOnly, set by Server/PlayerData) "sees a notice at once that stays until they leave:
+	-- "This server runs an older version. Your progress here will not be saved. Rejoin to play on the latest
+	-- version." (wording **proposed**)". Judged on every visible text in PlayerGui, at once and 3 s later.
+	local READ_ONLY_NOTICE = {
+		"This server runs an older version.",
+		"Your progress here will not be saved.",
+		"Rejoin to play on the latest version.",
+	}
+	local function shownNotice()
+		local texts = {}
+		for _, d in playerGui:GetDescendants() do
+			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and h.visible(d) then
+				table.insert(texts, d.Text)
+			end
+		end
+		local all = table.concat(texts, " ")
+		local missing = {}
+		for _, sentence in READ_ONLY_NOTICE do
+			if not string.find(all, sentence, 1, true) then
+				table.insert(missing, sentence)
+			end
+		end
+		return missing
+	end
+	function scenarios.ui_data_read_only_notice_shown(res)
+		h.waitGuis()
+		local restorePanels = h.setPanels({})
+		local restoreAttrs = setAttrs({ DataReadOnly = true })
+		local atOnce = nil
+		waitUntil(function()
+			atOnce = shownNotice()
+			return #atOnce == 0
+		end, 1)
+		h.checkList(res, "read_only_notice_shown_at_once", atOnce)
+		task.wait(3)
+		h.checkList(res, "read_only_notice_stays", shownNotice())
+		-- it stays over an open panel too (the whole session)
+		h.setPanels({ "ShopUi/Backdrop" })
+		h.frames(3)
+		h.checkList(res, "read_only_notice_stays_over_panel", shownNotice())
+		restoreAttrs()
+		restorePanels()
+	end
+
+	-- ECON-06 (docs/MONETIZATION_SPEC.md "Restricted players", owner 2026-11-30, approved as recommended): "for a
+	-- paid-luck product (`MonetizationConfig.PaidLuck`) a restricted buyer's Gift button shows the same message and
+	-- never prompts". The same message is the Buy button's (UiSpec.Shop.Restricted). The Money pack (not paid luck)
+	-- keeps its Gift. The restriction lands after the Shop is built, as PassService's late answer does.
+	-- Studio only, and the recipient half is server-side (GiftTests): one test client has no second player to pick.
+	function scenarios.ui_shop_gift_restricted_paid_luck(res)
+		h.waitGuis()
+		local MonetizationConfig = require(Shared:WaitForChild("MonetizationConfig"))
+		local SH = Spec.Shop
+		local restoreAttrs = setAttrs({ PaidRandomRestricted = false })
+		local restorePanels = h.setPanels({ "ShopUi/Backdrop" })
+		h.frames(3)
+		player:SetAttribute("PaidRandomRestricted", true)
+		h.frames(3)
+		local items = h.find(SH.Items)
+		local function giftOf(id)
+			local box = items and items:FindFirstChild(id, true)
+			return box, box and box:FindFirstChild("Gift", true)
+		end
+		local function boxText(box)
+			local texts = {}
+			for _, d in box and box:GetDescendants() or {} do
+				if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and h.visible(d) then
+					table.insert(texts, d.Name .. "=" .. d.Text)
+				end
+			end
+			return table.concat(texts, " | ")
+		end
+		local bad = {}
+		for _, product in MonetizationConfig.Products do
+			if MonetizationConfig.PaidLuck[product.Id] and (product.GiftProductId or 0) > 0 then
+				local box, gift = giftOf(product.Id)
+				if not gift then
+					table.insert(bad, product.Id .. ": no Gift button")
+				else
+					local reason = box:FindFirstChild("GiftReason", true)
+					local says = string.find(gift.Text, SH.Restricted, 1, true) ~= nil
+						or (reason and h.visible(reason) and string.find(reason.Text, SH.Restricted, 1, true) ~= nil)
+					if not says then
+						table.insert(
+							bad,
+							product.Id .. ": Gift shows no '" .. SH.Restricted .. "' (" .. boxText(box) .. ")"
+						)
+					end
+					if gift.Active then
+						table.insert(bad, product.Id .. ": Gift still Active (would open the picker)")
+					end
+				end
+			end
+		end
+		h.checkList(res, "shop_gift_restricted_paid_luck_blocked", bad)
+		local _, moneyGift = giftOf("potion_money_pack")
+		h.check(
+			res,
+			"shop_gift_money_pack_still_open",
+			moneyGift and tostring(moneyGift.Active) or "missing",
+			"true",
+			moneyGift ~= nil and moneyGift.Active == true
+		)
+		player:SetAttribute("PaidRandomRestricted", false)
+		h.frames(3)
+		local _, luckGift = giftOf("potion_luck_pack")
+		h.check(
+			res,
+			"shop_gift_unrestricted_paid_luck_open",
+			luckGift and tostring(luckGift.Active) or "missing",
+			"true",
+			luckGift ~= nil and luckGift.Active == true
+		)
+		restoreAttrs()
+		restorePanels()
+	end
+
 	return {
 		Scenarios = scenarios,
 		After = after,
@@ -701,6 +856,9 @@ function Audit.Build(h)
 			"ui_backpack_copies_badge",
 			"reduced_tutorial_ring_still",
 			"ui_duel_toast_text_fits",
+			"ui_daily_after_day7_shows_day_1",
+			"ui_data_read_only_notice_shown",
+			"ui_shop_gift_restricted_paid_luck",
 		},
 		-- Run alone with UiTestScenario: ui_roll_emphasized would judge this emphasized roll in a full run
 		Alone = { "ui_emphasized_roll_never_over_panel" },

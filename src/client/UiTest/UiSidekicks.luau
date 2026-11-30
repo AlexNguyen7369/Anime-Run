@@ -981,6 +981,49 @@ function Module.Build(h)
 	-- dialog lists every outcome with its percent, and no summon can be pressed through it.
 	function after.sidekicks_details_open(res)
 		checkDialogOdds(res, "", nil)
+		-- U23 (docs/GAME_DESIGN_REQUIREMENTS.md 6 "Odds format", owner 2026-11-30, approved as recommended): "the odds of
+		-- an outcome are written as a percentage wherever they are listed (Details, the summon page's rates, the Featured
+		-- Banner), through one shared formatter at Details' precision, so one outcome reads the same text on every
+		-- surface". The page's Canvas/Rates/<Rarity>/Value against Details' row of that rarity, and the page's FeatRate
+		-- ("<Rarity>, <percent>") against Details' unit row of the featured Sidekick (by its FeatName).
+		do
+			local overlay, canvas = h.find(PANELS), h.find(CANVAS)
+			local panel = overlay and overlay:FindFirstChild("ShowChances")
+			local details = {}
+			for _, row in panelRows(panel) do
+				details[row.name] = row.value
+			end
+			local differ = {}
+			local rates = canvas and canvas:FindFirstChild("Rates")
+			for _, row in rates and rates:GetChildren() or {} do
+				local value = row:FindFirstChild("Value")
+				if row:IsA("Frame") and value and row.Visible and value.Text ~= "" then
+					if details[row.Name] ~= value.Text then
+						table.insert(
+							differ,
+							("%s: page %s, Details %s"):format(row.Name, value.Text, tostring(details[row.Name]))
+						)
+					end
+				end
+			end
+			check(res, "sidekick_odds_one_format_rates", #differ == 0 and "same" or table.concat(differ, "; "), "same")
+			local featName = canvas and canvas:FindFirstChild("FeatName")
+			local featRate = canvas and canvas:FindFirstChild("FeatRate")
+			local pagePercent = featRate and string.match(featRate.Text, ",%s*(.-)$")
+			local unitPercent = nil
+			for _, row in panelRows(panel, true) do
+				if featName and row.name == featName.Text then
+					unitPercent = row.value
+				end
+			end
+			local same = pagePercent ~= nil and pagePercent == unitPercent
+			check(
+				res,
+				"sidekick_odds_one_format_featured",
+				same and "same" or ("page %s, Details %s"):format(tostring(pagePercent), tostring(unitPercent)),
+				"same"
+			)
+		end
 		local overlay, once = h.find(PANELS), h.find(CANVAS .. "/Once")
 		local r = once and h.rect(once)
 		local top = r and h.topAt(r.x + r.w / 2, r.y + r.h / 2)
