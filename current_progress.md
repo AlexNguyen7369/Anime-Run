@@ -408,8 +408,9 @@
 405. 2026-11-29 — Alex Nguyen — Fixed fifteen UI findings from the full game audit (Daily claim day, Quests redraw, HUD under Upgrades, rebirth and settings footers, gamepad Back on popups, full-screen dims at the notch, toast and label fit, Reduced Motion pulses), red UI tests first, rules audit PASS, Studio green.
 406. 2026-11-29 — Alex Nguyen — Fixed the saved-data findings of the full game audit (shutdown and leave-save order, unknown ids kept, stale-session saves refused via SessionSeq, leave-save retries, lock backoff) and the gift routing bug, red tests first, rules recorded by the owner, Studio green.
 407. 2026-11-30 — Alex Nguyen — Fixed the lifecycle and concurrency findings of the full game audit (failed late tracks retried then ended with Auto off, isolated boot steps and boss ticks, loops that survive errors, StartPad waits for the save, slot 1 restored after a run, departed players released), red tests first, rules audit PASS, Studio green.
+408. 2026-11-30 — Alex Nguyen — Turned exact big Money and Gems on (BigMoney.LIVE true) on the owner's approval of docs/BIG_MONEY_DESIGN.md: rule recorded in design doc 4.41 and section 7 (MoneyExact / GemsExact, no VERSION bump), old-save, round-trip and older-build tests added, rules_audit_arith 126/0 in both worlds offline.
 
 ## What's next
-**Land the remaining full-audit fixes (saved data, gift routing, UI, lifecycle, then rules edge cases and performance) on feature/alex/full-audit, each red-first with a rules audit and a Studio run.**
+**Run the Studio pass for exact big Money with LIVE on in both worlds (bigmoney_service, bigmoney_live, data, gems, bag) against a real DataStore save and load, then merge fa-bigmoney into feature/alex/full-audit.**
 
-**Why this is next:** the audit PR into main waits on every fix branch, the owner's rulings in docs/OWNER_QUESTIONS.md, and a full harness run.
+**Why this is next:** rollout step 3 of docs/BIG_MONEY_DESIGN.md gates the release, and only Studio proves the real DataStore round trip of MoneyExact / GemsExact; the audit PR into main waits on it.
