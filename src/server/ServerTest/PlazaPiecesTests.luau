@@ -66,6 +66,10 @@ local L5_POS_TOL = 2.5
 local L5_SLOT_FACE = (Vector2.new(0.6805, 0.7328) - Vector2.new(-84, 78).Unit * 0.55).Unit
 local L5_FACE_MIN = 0.98
 
+-- The Boss Gate's open mesh in parts (owner 2026-11-29 "Swinging doors", design doc 4.48): the static body stands in BossGateOpen's
+-- place, the leaves and the fire move on the client (Client/PortalMotionView)
+local SPLIT = { "BossGateOpenBody", "BossGateLeafL", "BossGateLeafR", "BossGateFireSheet" }
+
 local function find(root, class, name)
 	for _, d in root and root:GetDescendants() or {} do
 		if d:IsA(class) and (name == nil or d.Name == name) then
@@ -105,9 +109,25 @@ function Tests.plaza_pieces()
 			row.Asset = n
 		end
 	end
+	-- The Boss Gate's open mesh in parts (design doc 4.48, PORTAL_MOTION_SPEC "Uploads"): Shared/PortalPieceAssets
+	local portal = Pieces.PortalAssets or {}
+	local portalIds = {}
+	for key, row in portal do
+		portalIds[key] = row.Asset
+	end
+	local function fillSplit(n)
+		for _, key in SPLIT do
+			if portal[key] then
+				portal[key].Asset = n
+			end
+		end
+	end
 	local function restore()
 		for key, row in Pieces.Assets do
 			row.Asset = ids[key]
+		end
+		for key, row in portal do
+			row.Asset = portalIds[key]
 		end
 		WorldConfig.Id, WorldConfig.GATE_OPEN, Boss.LIVE = oldWorld, oldOpen, oldLive
 		Pieces.MERCHANTS_LIVE = oldMerchants
@@ -236,6 +256,52 @@ function Tests.plaza_pieces()
 			)
 			flag(w .. "on_boss_gate_off_not_loaded", silent.Assets.BossGateOpen == nil)
 			Boss.LIVE = true
+
+			-- The open mesh in parts: once all four parts are uploaded, the body stands with the open tag in place of BossGateOpen
+			-- (never both), and the gate's stand-in waits for every part; one part missing keeps BossGateOpen whole
+			flag(
+				w .. "split_rows",
+				Pieces.PortalAssets ~= nil and portal.BossGateOpenBody ~= nil and portal.BossGateLeafL ~= nil
+			)
+			fillSplit(1)
+			local split = Pieces.Plan(Layout, false)
+			local nBody, body = count(split.Placed, "BossGateOpenBody")
+			flag(w .. "split_body_open_tag", nBody == 1 and body.Tag == Boss.OPEN_TAG, nBody, 1)
+			flag(
+				w .. "split_no_whole_open_mesh",
+				count(split.Placed, "BossGateOpen") == 0 and split.Assets.BossGateOpen == nil
+			)
+			local nClosed = count(split.Placed, "BossGateClosed")
+			flag(w .. "split_closed_stays", nClosed == 1, nClosed, 1)
+			local moving = 0
+			for _, key in { "BossGateLeafL", "BossGateLeafR", "BossGateFireSheet" } do
+				moving += count(split.Placed, key)
+			end
+			flag(w .. "split_moving_parts_not_placed", moving == 0, moving, 0)
+			local gateNeeds = {}
+			for _, key in split.Replaces.BossGate or {} do
+				gateNeeds[key] = true
+			end
+			local all = gateNeeds.BossGateClosed == true
+			for _, key in SPLIT do
+				all = all and gateNeeds[key] == true and split.Assets[key] ~= nil
+			end
+			flag(w .. "split_waits_for_every_part", all)
+			flag(w .. "split_named", split.GateSplit ~= nil and Pieces.Loaded(split.GateSplit, gateNeeds))
+			local noFire = table.clone(gateNeeds)
+			noFire.BossGateFireSheet = nil
+			flag(w .. "split_part_missing_not_loaded", Pieces.Loaded(body and body.Needs, noFire) == false)
+			if portal.BossGateLeafR then
+				portal.BossGateLeafR.Asset = 0
+			end
+			local partial = Pieces.Plan(Layout, false)
+			flag(
+				w .. "split_partial_keeps_whole_mesh",
+				count(partial.Placed, "BossGateOpen") == 1
+					and count(partial.Placed, "BossGateOpenBody") == 0
+					and partial.GateSplit == nil
+			)
+			fillSplit(0)
 
 			for _, locked in { true, false } do
 				local plan = Pieces.Plan(Layout, locked)

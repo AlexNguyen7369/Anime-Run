@@ -26,6 +26,12 @@
 --                              the colours a world gate shows in place of its sheet's (owner 2026-11-30): nil in World 1;
 --                              in World 2 (the gate back to World 1) each material's colour -> its return-gate blue, from
 --                              the sheet's palettes.return_gate. Hex upper case with "#".
+--   PortalMotion.BuildsPiece(piece, hasMesh, splitPlaced) -> boolean
+--                              whether the client builds a sheet piece: a piece of its own always (its uploaded mesh, or
+--                              a stand-in when that has not loaded); a piece cut from a gate mesh (`from_mesh`: the Boss
+--                              Gate's leaves and fire) only as its uploaded mesh and only once the server stood the body in
+--                              place of BossGateOpen (splitPlaced), so a leaf or the fire never draws twice, as a box or a
+--                              mesh, over the whole open mesh (design doc 4.48, PORTAL_MOTION_SPEC "Uploads").
 --
 -- Run(api, check): api = { PortalMotion, Sheets, Fixture (optional: tools/lune/portal_motion_fixture.json decoded),
 -- Json (optional: { [name] = the JSON sheet decoded) }; check(name, value, limit, pass).
@@ -691,6 +697,33 @@ function Checks.Run(api, check)
 			end
 			check("return_gate_blue", list(notBlue), "none", #notBlue == 0)
 		end
+	end
+
+	-- 10. The Boss Gate's open mesh in parts (owner 2026-11-29, "Swinging doors"; design doc 4.48): the leaves and the fire are
+	-- built only from their uploaded meshes once the body has replaced BossGateOpen; a piece of its own keeps its stand-in
+	do
+		local builds = PM.BuildsPiece
+		local fails = {}
+		if type(builds) ~= "function" then
+			table.insert(fails, "PortalMotion.BuildsPiece missing")
+		else
+			local cut, own = { name = "LeafL", from_mesh = "BossGateOpen" }, { name = "Thorn01" }
+			for _, case in
+				{
+					{ own, false, false, true, "own piece, no mesh: stand-in" },
+					{ own, true, false, true, "own piece, mesh" },
+					{ cut, false, false, false, "gate part, no mesh, whole open mesh" },
+					{ cut, false, true, false, "gate part, no mesh: never a stand-in" },
+					{ cut, true, false, false, "gate part, mesh, whole open mesh still standing" },
+					{ cut, true, true, true, "gate part, mesh, body in place" },
+				}
+			do
+				if builds(case[1], case[2], case[3]) ~= case[4] then
+					table.insert(fails, case[5])
+				end
+			end
+		end
+		check("gate_parts_replace_open_mesh", list(fails), "none", #fails == 0)
 	end
 end
 
