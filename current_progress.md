@@ -408,8 +408,9 @@
 405. 2026-11-29 — Alex Nguyen — Fixed fifteen UI findings from the full game audit (Daily claim day, Quests redraw, HUD under Upgrades, rebirth and settings footers, gamepad Back on popups, full-screen dims at the notch, toast and label fit, Reduced Motion pulses), red UI tests first, rules audit PASS, Studio green.
 406. 2026-11-29 — Alex Nguyen — Fixed the saved-data findings of the full game audit (shutdown and leave-save order, unknown ids kept, stale-session saves refused via SessionSeq, leave-save retries, lock backoff) and the gift routing bug, red tests first, rules recorded by the owner, Studio green.
 407. 2026-11-30 — Alex Nguyen — Fixed the lifecycle and concurrency findings of the full game audit (failed late tracks retried then ended with Auto off, isolated boot steps and boss ticks, loops that survive errors, StartPad waits for the save, slot 1 restored after a run, departed players released), red tests first, rules audit PASS, Studio green.
+408. 2026-11-30 — Alex Nguyen — Recorded the owner's "approve everything else" ruling for 56 open full-audit items as rules in the design doc and specs (new 4.48 Duels and weather), answered each in OWNER_QUESTIONS and listed them with code tasks and test changes in docs/audit/2026-11-29/rulings-2026-11-30.md.
 
 ## What's next
-**Land the remaining full-audit fixes (saved data, gift routing, UI, lifecycle, then rules edge cases and performance) on feature/alex/full-audit, each red-first with a rules audit and a Studio run.**
+**Implement the code tasks from docs/audit/2026-11-29/rulings-2026-11-30.md (D-09, D-10, S-03, S-05, S-08, S-09, S-10, U05, U23, ECON-01, ECON-06, W2-01, W2-02, the Night Race cap and the PERF budgets) red test first, flip the tests whose expectation changed, and write the missing specs from the code for owner review.**
 
-**Why this is next:** the audit PR into main waits on every fix branch, the owner's rulings in docs/OWNER_QUESTIONS.md, and a full harness run.
+**Why this is next:** the rules are now fixed, and the audit PR into main waits on code that matches them, a rules audit and a full harness run.
