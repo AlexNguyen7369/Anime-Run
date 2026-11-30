@@ -78,6 +78,14 @@ local function golemName(k)
 end
 local MODEL_HEIGHT_UNITS = 6.2582 -- keys.json scale.model_height_units
 local SCAN = 40 -- moments looked at
+-- Her colosseum C (owner 2026-11-30, fixed; design doc 4.37 "Her colosseum, C"; BOSS_EVENT_SPEC "Colosseum C" Budget): placed mesh
+-- pieces, mesh triangles (the late table's recorded counts) and real lights. Replaces the primitive cap for her arena.
+local C_PIECES_MAX, C_TRIANGLES_MAX, C_LIGHTS_MAX = 220, 90000, 12
+-- Her lanes and her space by placed box (c_meshes): a deck sheet may stand C_SLACK over the deck (a level sheet's box is 0.05 thick
+-- in the export, C_SHEET its half); above C_CEILING (the dome's spring, BossColosseum DOME_BASE) is the dome she is lowered through.
+local C_SLACK, C_SHEET, C_CEILING = 0.3, 0.025, 83
+local C_EDGE = 0.01 -- studs: a box touching the band's edge (the table's CFrames carry 4 decimals) is not inside it
+local C_GLOW_TAG = "MageArenaGlow" -- owner 2026-11-30 glow rulings; the tag name is the export's (docs/ARENA_MAGE_C_EXPORT.md)
 -- djb2 { length, hash } of the real source names (section 5 safeguard): kept as hashes so no real name sits in the game's files.
 local REAL_NAMES = {
 	{ 7, 1090972917 },
@@ -1493,6 +1501,227 @@ function Tests.make()
 			end
 			flag("waypoint_counts_match_raga", same, counts[1], ragaCount)
 			flag("route_not_raga", not rawequal(M.LaneRoute(1), Arena.LaneRoute(1)))
+		end)
+
+		-- Colosseum C (owner 2026-11-30; design doc 4.37 "Her colosseum, C", 7 "Join size"; BOSS_EVENT_SPEC "Colosseum C";
+		-- docs/ARENA_MAGE_C_EXPORT.md). Contract (implementer: report a change, do not loosen): ServerStorage.LateData.BossMageArena
+		-- is her per-boss late table (src/late/BossMageArena/init.luau, generated from tools/blender/arena/mage_c_layout.json;
+		-- uploaded ids come from its child module BossMageArenaAssets, never from src/shared) and BossCatalog.Get("boss_mage").Arena
+		-- names it, so BossEventService delivers it with her event and removes it after. Shape as the Golden King's A3:
+		--   Meshes = { [key] = { Asset = <integer, 0 = not uploaded>, Triangles = <integer > 0, as exported>, Size = <Vector3, the
+		--     mesh's box>, Center = <Vector3 or nil, the box centre in the piece's frame>, Placed = { <CFrame from Arena.Center on the
+		--     deck>, ... }, Glow = <true when its pieces carry the MageArenaGlow tag (a Neon mesh or a glowing image)> } };
+		--   Images = { [name] = { Asset, ... } or "rbxassetid://<id>" }; Glow = { Tag = "MageArenaGlow", StrikeDim = <0..1,
+		--     proposed>, ... }; Pools = { { CFrame, Size, Color, Strength, ... }, ... } (baked light pools, counted apart);
+		--   Lights = { { Name, Role = "Arena" | "Boss", ... }, ... } (every real light of her arena, hers included).
+		-- Budget (owner 2026-11-30, fixed): sum of #Placed <= 220, sum of Triangles x #Placed <= 90,000 (from the recorded counts:
+		-- Luau has no triangle count on a MeshPart), #Lights <= 12. Geometry by each placement's box: nothing between C_SLACK and
+		-- C_CEILING over the deck reaches into r < InnerRadius + Width (BossArenaConfig colosseum): over the lane band (r 70 to
+		-- 126) that keeps her lanes clear; inside 70 it keeps her space clear (the 16 magic circles on a sphere of about 45 round
+		-- her chest and their beams to the floor, UiBossMage ui_boss_mage_vfx; "no rubble inside the ring, centre floor flat",
+		-- proposed in the spec). C_CEILING is the dome's spring (BossColosseum DOME_BASE, the export's LaneBand.Ceiling).
+		section("c_meshes", function()
+			local data = H.lateData("BossMageArena")
+			flag("c_late_table_loads", type(data) == "table")
+			local row = Catalog and Catalog.Get(MAGE)
+			eq("c_catalog_arena_named", row and row.Arena, "BossMageArena")
+			local rows = type(data) == "table" and type(data.Meshes) == "table" and data.Meshes or {}
+			local count, pieces, triangles, glowRows, glowPieces = 0, 0, 0, 0, 0
+			local bad, onLanes, inHerSpace = {}, {}, {}
+			local inner, outer = M.InnerRadius, M.InnerRadius + M.Width
+			for key, mesh in rows do
+				count += 1
+				local placed = type(mesh) == "table" and mesh.Placed
+				local valid = type(mesh) == "table"
+					and type(mesh.Asset) == "number"
+					and mesh.Asset >= 0
+					and mesh.Asset % 1 == 0
+					and type(mesh.Triangles) == "number"
+					and mesh.Triangles > 0
+					and mesh.Triangles % 1 == 0
+					and typeof(mesh.Size) == "Vector3"
+					and mesh.Size.X > 0
+					and mesh.Size.Y > 0
+					and mesh.Size.Z > 0
+					and (mesh.Center == nil or typeof(mesh.Center) == "Vector3")
+					and (mesh.Glow == nil or type(mesh.Glow) == "boolean")
+					and type(placed) == "table"
+					and #placed > 0
+				for _, cf in type(placed) == "table" and placed or {} do
+					valid = valid and typeof(cf) == "CFrame"
+				end
+				if not valid then
+					table.insert(bad, tostring(key))
+					continue
+				end
+				pieces += #placed
+				triangles += mesh.Triangles * #placed
+				if mesh.Glow == true then
+					glowRows += 1
+					glowPieces += #placed
+				end
+				local half = mesh.Size / 2
+				for i, place in placed do
+					local box = place * CFrame.new(mesh.Center or Vector3.zero)
+					local rMin, rMax, top, bottom = math.huge, 0, -math.huge, math.huge
+					for _, sx in { -1, 1 } do
+						for _, sy in { -1, 1 } do
+							for _, sz in { -1, 1 } do
+								local c = box:PointToWorldSpace(half * Vector3.new(sx, sy, sz))
+								local rr = Vector2.new(c.X, c.Z).Magnitude
+								rMin, rMax = math.min(rMin, rr), math.max(rMax, rr)
+								top, bottom = math.max(top, c.Y), math.min(bottom, c.Y)
+							end
+						end
+					end
+					-- A box can span the axis or the band with every corner outside it. Upright (turned about Y only): its nearest
+					-- distance to the axis, exactly (the export's Radii). Tilted: its centre's reach, the conservative bound.
+					if box.UpVector.Y > 0.9999 then
+						local o = box:PointToObjectSpace(Vector3.new(0, box.Position.Y, 0))
+						local dx, dz = math.max(0, math.abs(o.X) - half.X), math.max(0, math.abs(o.Z) - half.Z)
+						rMin = math.min(rMin, math.sqrt(dx * dx + dz * dz))
+					else
+						local centre = Vector2.new(box.Position.X, box.Position.Z).Magnitude
+						rMin = math.min(rMin, math.max(0, centre - Vector2.new(mesh.Size.X, mesh.Size.Z).Magnitude / 2))
+					end
+					local tag = ("%s#%d"):format(key, i)
+					local inHeight = top > C_SLACK + C_SHEET + 1e-3 and bottom < C_CEILING - C_SHEET - 1e-3
+					if inHeight and rMax > inner + C_EDGE and rMin < outer - C_EDGE then
+						table.insert(onLanes, tag)
+					elseif inHeight and rMin < inner then
+						table.insert(inHerSpace, tag)
+					end
+				end
+			end
+			r.metrics.c_mesh_rows = count
+			r.metrics.c_pieces = pieces
+			r.metrics.c_triangles = triangles
+			r.metrics.c_glow_pieces = glowPieces
+			flag("c_mesh_rows_listed", count > 0, count)
+			eq("c_mesh_rows_valid", table.concat(bad, ","), "")
+			flag("c_pieces_at_most_220", pieces > 0 and pieces <= C_PIECES_MAX, pieces, C_PIECES_MAX)
+			flag(
+				"c_triangles_at_most_90000",
+				triangles > 0 and triangles <= C_TRIANGLES_MAX,
+				triangles,
+				C_TRIANGLES_MAX
+			)
+			eq("c_lanes_clear", table.concat(onLanes, ","), "")
+			eq("c_her_space_clear", table.concat(inHerSpace, ","), "")
+			-- Lights (owner 2026-11-30, fixed): at most 12 real lights, the torches, the pool spot and hers among them.
+			local lights = type(data) == "table" and data.Lights
+			local lightCount, arenaLights = 0, 0
+			for _, light in type(lights) == "table" and lights or {} do
+				lightCount += 1
+				arenaLights += type(light) == "table" and light.Role == "Arena" and 1 or 0
+			end
+			r.metrics.c_lights = lightCount
+			flag("c_lights_listed", type(lights) == "table" and lightCount > 0, lightCount)
+			flag("c_lights_at_most_12", lightCount > 0 and lightCount <= C_LIGHTS_MAX, lightCount, C_LIGHTS_MAX)
+			flag("c_arena_lights_have_role", arenaLights > 0, arenaLights)
+			-- Glow (owner 2026-11-30: dims with her strike dim, follows REDUCED EFFECTS): the tag, glowing rows and baked pools.
+			local glow = type(data) == "table" and data.Glow
+			eq("c_glow_tag", type(glow) == "table" and glow.Tag, C_GLOW_TAG)
+			flag("c_glow_rows", glowRows > 0, glowRows)
+			local strikeDim = type(glow) == "table" and glow.StrikeDim
+			flag(
+				"c_glow_strike_dim_fraction", -- the fraction is proposed (0.2 in the export); dimmed means under 1
+				type(strikeDim) == "number" and strikeDim >= 0 and strikeDim < 1,
+				strikeDim
+			)
+			local pools, badPools = type(data) == "table" and data.Pools, {}
+			local poolCount = 0
+			for i, pool in type(pools) == "table" and pools or {} do
+				poolCount += 1
+				if
+					not (type(pool) == "table" and typeof(pool.CFrame) == "CFrame" and type(pool.Strength) == "number")
+				then
+					table.insert(badPools, tostring(i))
+				end
+			end
+			r.metrics.c_pools = poolCount
+			flag("c_pools_listed", poolCount > 0, poolCount)
+			eq("c_pools_valid", table.concat(badPools, ","), "")
+			local images = type(data) == "table" and data.Images
+			flag("c_images_table", type(images) == "table")
+		end)
+
+		-- Design doc 7 "Join size" (owner 2026-11-30: her arena C is her per-boss data): never at join, delivered with her event,
+		-- removed after it; uploaded ids only in her late table (its child BossMageArenaAssets), in no Shared module or join instance.
+		section("c_late_data", function()
+			local folder = game:GetService("ServerStorage"):FindFirstChild("LateData")
+			local module = folder and folder:FindFirstChild("BossMageArena")
+			flag("c_late_module_in_ServerStorage", module ~= nil and module:IsA("ModuleScript"))
+			flag("c_assets_module_not_in_shared", Shared:FindFirstChild("BossMageArenaAssets", true) == nil)
+			local data = H.lateData("BossMageArena")
+			local ids, uploaded = {}, 0
+			for _, text in stringsIn(type(data) == "table" and data.Images or {}, {}) do
+				for id in string.gmatch(text, "%d%d%d%d%d%d+") do
+					ids[id] = true
+				end
+			end
+			for _, bucket in
+				{ type(data) == "table" and data.Meshes or {}, type(data) == "table" and data.Images or {} }
+			do
+				for _, row in type(bucket) == "table" and bucket or {} do
+					if type(row) == "table" and type(row.Asset) == "number" and row.Asset > 0 then
+						ids[string.format("%d", row.Asset)] = true
+						uploaded += 1
+					end
+				end
+			end
+			r.metrics.c_uploaded_ids = uploaded
+			-- An uploaded id enters through the child module (the upload script's --registry), so a re-export keeps it.
+			local child = module and module:FindFirstChild("BossMageArenaAssets")
+			flag(
+				"c_assets_child_when_uploaded",
+				uploaded == 0 or (child ~= nil and child:IsA("ModuleScript")),
+				uploaded
+			)
+			local inShared = {}
+			for _, shared in Shared:GetChildren() do
+				local name = shared.Name
+				local named = string.find(name, "Boss", 1, true)
+					or string.find(name, "Mage", 1, true)
+					or string.find(name, "Arena", 1, true)
+					or string.find(name, "Biome", 1, true)
+					or string.find(name, "Art", 1, true)
+				if shared:IsA("ModuleScript") and named then
+					for _, text in stringsIn(H.module(Shared, name) or {}, {}) do
+						for id in ids do
+							if string.find(text, id, 1, true) then
+								table.insert(inShared, name .. ":" .. id)
+							end
+						end
+					end
+				end
+			end
+			eq("c_ids_not_in_shared", table.concat(inShared, ","), "")
+			local S = H.module(Server, "BossEventService")
+			flag("c_service_exists", S ~= nil)
+			if not (S and module) then
+				flag("c_delivered_for_event", false, "no BossMageArena late table")
+				return
+			end
+			local function delivered()
+				local late = ReplicatedStorage:FindFirstChild("LateData")
+				return late ~= nil and late:FindFirstChild("BossMageArena") ~= nil
+			end
+			local ok, err = pcall(function()
+				S.SetClock(function()
+					return T0
+				end)
+				S.Reset(T0)
+				S.Start("Admin", MAGE)
+				flag("c_delivered_for_event", delivered())
+				S.End("Admin")
+				flag("c_removed_after_event", not delivered())
+			end)
+			flag("c_delivery_ran", ok, ok and 1 or tostring(err))
+			pcall(function()
+				S.SetClock(nil)
+				S.Reset(workspace:GetServerTimeNow())
+			end)
 		end)
 
 		return r
