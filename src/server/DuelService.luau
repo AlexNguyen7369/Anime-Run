@@ -324,9 +324,10 @@ end
 -- A player left: a pending request is cancelled, a countdown or race is forfeited. `travelling` (Server/WorldTravel's
 -- Depart): the player may stay if the trip fails, so the request cooldown is kept.
 function DuelService.PlayerLeft(player, travelling)
-	-- Requests still picking with this player as their (not yet held) target end too
+	-- Requests still picking with this player as their (not yet held) target end too, quietly: Reason "TargetLeft", so the
+	-- requester's picker closes with no toast (owner 2026-11-30, ruling b)
 	for _, picking in pickingFor(player) do
-		cancel(picking, "Left")
+		cancel(picking, "TargetLeft")
 	end
 	local duel = duelOf[player]
 	if duel then

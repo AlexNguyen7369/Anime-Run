@@ -291,6 +291,9 @@ local cancelText = {
 	NotLoaded = "PLAYER NOT READY",
 }
 
+-- Cancel reasons that close the duel panels with no toast (mirrors UiSpec.Duel.QuietReasons)
+local QUIET_REASONS = { TargetLeft = true }
+
 local function showToast(text, cue)
 	closePanels()
 	messageToken += 1
@@ -375,6 +378,11 @@ duelRemote.OnClientEvent:Connect(function(message)
 		showCountdown(message)
 	elseif message.Type == "Result" then
 		showToast(resultText[message.Result] or "DRAW", resultCue[message.Result] or "ToastHigh")
+	elseif message.Type == "Cancelled" and QUIET_REASONS[message.Reason] then
+		-- The target left while being picked (owner 2026-11-30, ruling b): the panels close quietly, no toast, and the U05
+		-- close hook sends no "Cancel"
+		pickShown = false
+		closePanels()
 	elseif message.Type == "Cancelled" then
 		showToast(cancelText[message.Reason] or "DUEL CANCELLED", "ToastLow")
 	end
