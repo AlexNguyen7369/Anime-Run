@@ -515,6 +515,7 @@ UiSpec.Rebirth = {
 		"Please wait",
 		"Data not loaded",
 		"Stats not ready",
+		"Travelling", -- W2-02: a travelling player (Server/WorldTravel's freeze); shown as is
 	},
 	-- TextColor3 / BackgroundColor3 families (0..1 channels): gold = the 4.42 heading colour (AnimeSkin Section role,
 	-- UI audit G11, c56aaf3; were red, yellow, purple); green = the 4.42 met bar fill; ink and vermilion = the 4.46
@@ -2941,6 +2942,27 @@ table.insert(UiSpec.Clicks, {
 	Prepare = rebirthPrepare(true),
 	NeedSetup = { "rebirth_eligible", "spy", "progression_spy" },
 	Expect = { Remote = { Name = "Rebirth", Arg = "none" }, After = { "rebirth_not_optimistic" } },
+})
+-- W2-02 (fa-econ2; WORLD2_SPEC "Undecided arrival"): a travelling player's rebirth is refused with "Travelling"
+-- (RebirthService.Rebirth). The intercepted Rebirth answers that (ServerSetup rebirth_reply_travelling) and the button's
+-- label must show it as readable text that UiSpec.Rebirth.ButtonReplies allows.
+table.insert(UiSpec.ServerSetup, {
+	Id = "rebirth_reply_travelling",
+	What = 'The intercepted Rebirth RemoteFunction answers false, "Travelling" (RebirthService.Rebirth\'s reply to a '
+		.. "travelling player) instead of the made-up reply. Gone on restore (with the spy folder).",
+	When = "after 'rebirth_eligible', 'spy' and 'progression_spy', before the rebirth_travelling_reply_readable click; "
+		.. "restore after",
+})
+table.insert(UiSpec.Clicks, {
+	Id = "rebirth_travelling_reply_readable",
+	Gui = "RacerRebirth",
+	Path = "Panel/Face/RebirthButton/Face",
+	Prepare = rebirthPrepare(true),
+	NeedSetup = { "rebirth_eligible", "spy", "progression_spy", "rebirth_reply_travelling" },
+	Expect = {
+		Remote = { Name = "Rebirth", Arg = "none" },
+		After = { "rebirth_not_optimistic", "rebirth_travelling_reply_shown" },
+	},
 })
 
 ---------------------------------------------------------------------------------------------------------------

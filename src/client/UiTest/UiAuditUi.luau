@@ -13,6 +13,7 @@
 --   ui_quests_open_view_follows_progress   U09  an open Quests view redraws when quest progress changes
 --   full_bleed_guis_cover_screen           U10  the full-bleed guis use ScreenInsets None (edge to edge)
 --   ui_roll_options_gamepad_focus          U11  Back closes the Auto Sell popup before Settings; gamepad selection
+--   ui_roll_odds_one_format                U23  the roll odds Details writes each row through OddsFormat.Significant
 --   ui_bonus_and_loading_do_not_overlap    U12  the checkpoint bonus pill and "Loading next track" use separate rows
 --   ui_backpack_copies_badge               U15  an open Characters grid redraws a card when its Copies change
 --   reduced_tutorial_ring_still            U20  REDUCED EFFECTS turned on after a spotlight exists stops its ring pulse
@@ -263,6 +264,72 @@ function Audit.Build(h)
 		h.check(res, tag .. "_back_keeps_panel", switch.IsOpen(panelName), true, switch.IsOpen(panelName))
 		close()
 		restore()
+	end
+
+	-- U23 leftover (fa-econ2; design doc 6 "Odds format": one shared formatter at Details' precision; MONETIZATION_SPEC
+	-- character Details): the roll odds Details (Client/RollOptions, also opened by the luck Shop cards) writes every row's
+	-- Percent as Shared/OddsFormat.Significant(row.Percent) for GachaConfig.OddsPercents at the shown luck (the server's
+	-- GetRollLuck answer; the Turbo tab multiplies it by the turbo multi), so one outcome reads the same text everywhere.
+	function scenarios.ui_roll_odds_one_format(res)
+		h.waitGuis()
+		local RollOptions = require(script.Parent.Parent:WaitForChild("RollOptions"))
+		local OddsFormat = require(Shared:WaitForChild("OddsFormat"))
+		local GachaConfig = require(Shared:WaitForChild("GachaConfig"))
+		local significant = OddsFormat.Significant
+		h.check(res, "roll_odds_significant_exists", type(significant), "function", type(significant) == "function")
+		local gui = playerGui:WaitForChild("RollOptions", 5)
+		local details = gui and gui:FindFirstChild("Details")
+		local list = details and details:FindFirstChild("List")
+		h.check(res, "roll_odds_details_present", list ~= nil, true, list ~= nil)
+		if not list or type(significant) ~= "function" then
+			return
+		end
+		RollOptions.OpenDetails()
+		waitUntil(function()
+			return details.Visible and list:FindFirstChildWhichIsA("Frame") ~= nil
+		end, 5)
+		task.wait(0.3) -- GetRollLuck answers nil inside its cooldown; RollOptions asked just now
+		local okLuck, luck, turbo = pcall(function()
+			return ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("GetRollLuck"):InvokeServer()
+		end)
+		luck = okLuck and type(luck) == "number" and luck or 1
+		turbo = okLuck and type(turbo) == "number" and turbo or 1
+		local shown = {}
+		for _, line in list:GetChildren() do
+			local percent = line:IsA("Frame") and line:FindFirstChild("Percent")
+			if percent and percent:IsA("TextLabel") then
+				shown[line.Name] = percent.Text
+			end
+		end
+		-- the Normal or the Turbo tab may be the one shown: every row must match one of the two lists
+		local best = nil
+		for _, at in { luck, luck * turbo } do
+			local differ, rows = {}, 0
+			for _, row in GachaConfig.OddsPercents(at) do
+				rows += 1
+				local want = significant(row.Percent)
+				if shown[row.Spec.Id] ~= want then
+					table.insert(differ, ("%s %s want %s"):format(row.Spec.Id, tostring(shown[row.Spec.Id]), want))
+				end
+			end
+			if not best or #differ < #best then
+				best = differ
+			end
+			if rows == 0 then
+				best = { "no OddsPercents rows" }
+			end
+		end
+		h.check(
+			res,
+			"roll_odds_rows_through_significant",
+			#best == 0 and "same" or table.concat(best, "; ", 1, math.min(#best, 5)),
+			"same",
+			#best == 0
+		)
+		RollOptions.Shut(details)
+		waitUntil(function()
+			return not details.Visible
+		end, 2)
 	end
 
 	function scenarios.ui_item_menu_gamepad_focus(res)
@@ -982,6 +1049,7 @@ function Audit.Build(h)
 			"ui_rebirth_footer_follows_level",
 			"ui_item_menu_gamepad_focus",
 			"ui_roll_options_gamepad_focus",
+			"ui_roll_odds_one_format",
 			"ui_duel_invite_not_shown_after_expiry",
 			"ui_daily_auto_open_waits_for_panel",
 			"ui_quests_open_view_follows_progress",

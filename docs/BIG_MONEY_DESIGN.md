@@ -97,9 +97,10 @@ two keys are additive.
 
 The exact store remembers the double it last wrote. Any other code that writes the leaderstat or the attribute (a value
 that differs from that double) is taken as the new exact balance. So a direct set stays correct:
-- `RebirthService.luau:82` `money.Value = 0`, `AdminService.luau:280` `/gems` set, `:567-568` the reset, `UpgradeService.luau:57` creation at 0.
-- `RebirthService.luau:78` `CanRebirth(level, money.Value)` compares the shown double with the requirement: off by at
-  most one step past 2^53, and the rebirth then sets 0. Exact compare is phase 2 (D7).
+- `RebirthService.luau:101` `money.Value = 0`, `AdminService.luau:280` `/gems` set, `:567-568` the reset, `UpgradeService.luau:57` creation at 0.
+- Rebirth (D7, done in phase 2, commit b6ccdac5): with LIVE on, `RebirthService` compares the exact balance
+  (`MoneyService.Balance`) with the exact requirement, so a balance $1 short is refused; with LIVE off it still
+  compares the shown double (`CanRebirth(level, money.Value)`).
 - `SidekickService.luau:185` pre-check `(Gems) < cost`: only a fast refusal; `SpendGems` decides exactly.
 - `UpgradeService.luau:92` `state().Money` (CanBuy, the buyable badge) reads the double: the badge only; `Buy` decides.
 - `LeaderboardService.luau` `MoneyEarned` board: unchanged, log-scaled above 9e18 (owner-approved, 4.41).
@@ -195,7 +196,7 @@ the nearest double. A multiplier on a balance is read to 6 decimals and the prod
 | D4 | Rounding for a multiplier that is not whole | **6 decimals half up, then toward zero** (whole dollars, never a paid fraction) |
 | D5 | Payout formula `floor(cash x multi)` | **Keep the double formula**: its relative error is 1e-16 and the result converts exactly; only the balance must be exact |
 | D6 | Make `MoneyEarned` exact too | **No**: the board is log-scaled above 9e18; nothing a player sees changes |
-| D7 | Exact rebirth requirement compare | **Phase 2** (rebirth sets 0 anyway; at most one double step) |
+| D7 | Exact rebirth requirement compare | **Phase 2**, done 2026-11-30 (commit b6ccdac5): exact compare while LIVE |
 | D8 | Audit checks read the exact balance when LIVE (amounts unchanged) | **Yes**: as written they test the double, which cannot hold 2^53 + 1 |
 | D9 | Turn LIVE on | after D1-D8 and a Studio pass |
 | D10 | 4.41 "pays the nearest storable amount" sale rule | **Keep** as the rule for LIVE off; with LIVE on every sale pays exactly, so it no longer applies. At the cap a sale pays what fits either way (owner 2026-11-30) |

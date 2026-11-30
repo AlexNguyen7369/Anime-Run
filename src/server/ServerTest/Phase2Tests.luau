@@ -1070,6 +1070,102 @@ function Tests.rebirth()
 		flag("rebirth_money_1e10_requirement", config.Requirements(5).Money == 1e10, config.Requirements(5).Money, 1e10)
 		flag("rebirth_money_1e10_accepted", highOk == true and highNext == 6, highNext, 6)
 		flag("rebirth_money_1e10_zeroes_money", high.leaderstats.Money.Value == 0, high.leaderstats.Money.Value, 0)
+
+		-- docs/BIG_MONEY_DESIGN.md D7 (phase 2, fa-econ2): with exact Money LIVE (Shared/BigMoney.LIVE) the requirement is
+		-- compared with the exact balance (MoneyService.Balance), so a player short by even $1 is refused with today's
+		-- reply "Reach <MoneyText>" and keeps the level and the balance; exactly the requirement passes and Money goes to
+		-- 0. Level 15's requirement (1e11 x 4^9 = 2.62144e16) is past 2^53, where a double steps by 4; level 14's
+		-- (6.5536e15) is below it and shows no change. With LIVE off, today's double compare stays.
+		local BigMoney = module(Shared, "BigMoney")
+		local moneyService = module(Server, "MoneyService")
+		local HudFormat = module(Shared, "HudFormat")
+		local function withLive(live, body)
+			local old = BigMoney.LIVE
+			BigMoney.LIVE = live
+			local okBody, errBody = pcall(body)
+			BigMoney.LIVE = old
+			if not okBody then
+				error(errBody, 0)
+			end
+		end
+		-- a player at `level` whose exact balance is the requirement + delta
+		local function exactReady(name, level, delta)
+			local q = ready(name, 0)
+			q:SetAttribute("RebirthLevel", level)
+			moneyService.Balance(q) -- adopts the 0 written above
+			moneyService.Adjust(q, config.Requirements(level).Money)
+			if delta ~= 0 then
+				moneyService.Adjust(q, delta)
+			end
+			return q
+		end
+		withLive(true, function()
+			for _, case in { { 15, "past_2_53", true }, { 14, "below_2_53", false } } do
+				local level, tag, past = case[1], case[2], case[3]
+				local required = config.Requirements(level).Money
+				flag(
+					"rebirth_exact_" .. tag .. "_requirement_" .. (past and "is" or "is_not") .. "_past_2_53",
+					(required > 2 ^ 53) == past,
+					required,
+					2 ^ 53
+				)
+				local want = BigMoney.sub(required, 1)
+				local short = exactReady("Exact" .. tag .. "Short", level, -1)
+				local balanceBefore = BigMoney.toString(moneyService.Balance(short))
+				local shortOk, shortMsg = service.Rebirth(short)
+				local reply = "Reach " .. HudFormat.MoneyText(required)
+				flag(
+					"rebirth_exact_" .. tag .. "_short_by_1_refused",
+					shortOk == false and shortMsg == reply,
+					("ok=%s msg=%s balance=%s"):format(tostring(shortOk), tostring(shortMsg), balanceBefore),
+					("ok=false msg=%s balance=%s"):format(reply, BigMoney.toString(want))
+				)
+				flag(
+					"rebirth_exact_" .. tag .. "_short_by_1_keeps_level_and_balance",
+					short:GetAttribute("RebirthLevel") == level and BigMoney.eq(moneyService.Balance(short), want),
+					("level=%s balance=%s"):format(
+						tostring(short:GetAttribute("RebirthLevel")),
+						BigMoney.toString(moneyService.Balance(short))
+					),
+					("level=%d balance=%s"):format(level, BigMoney.toString(want))
+				)
+				local exact = exactReady("Exact" .. tag .. "At", level, 0)
+				local atOk, atNext = service.Rebirth(exact)
+				flag(
+					"rebirth_exact_" .. tag .. "_at_requirement_accepted",
+					atOk == true
+						and atNext == level + 1
+						and exact:GetAttribute("RebirthLevel") == level + 1
+						and exact.leaderstats.Money.Value == 0
+						and BigMoney.isZero(moneyService.Balance(exact)),
+					("ok=%s level=%s money=%s"):format(
+						tostring(atOk),
+						tostring(exact:GetAttribute("RebirthLevel")),
+						tostring(exact.leaderstats.Money.Value)
+					),
+					("ok=true level=%d money=0"):format(level + 1)
+				)
+			end
+		end)
+		-- LIVE off: the shown double is the balance, as today (at the requirement passes, one double step under is refused)
+		withLive(false, function()
+			local required = config.Requirements(15).Money
+			local at = ready("DoubleAt", required)
+			at:SetAttribute("RebirthLevel", 15)
+			local atOk = service.Rebirth(at)
+			local under = ready("DoubleUnder", required - 4) -- one double step under 2.62144e16
+			under:SetAttribute("RebirthLevel", 15)
+			local underOk = service.Rebirth(under)
+			flag(
+				"rebirth_live_off_compares_shown_double",
+				atOk == true
+					and at:GetAttribute("RebirthLevel") == 16
+					and underOk == false
+					and untouched(under, required - 4, 15),
+				("at=%s under=%s"):format(tostring(atOk), tostring(underOk)),
+				"at=true under=false"
+			)
+		end)
 		-- rebirth 20 is the last: refused with "Max rebirth" at any level, Money untouched
 		local maxed = ready("Max", 1e30)
 		maxed:SetAttribute("RebirthLevel", 20)

@@ -5,7 +5,8 @@
 -- Every other registered target is in EXCLUDED with the reason it is not green offline; nothing is silently left out
 -- (tools/lune/registration_check asserts every scenario is in Scenarios.luau or here).
 -- Also: stylua --check src, selene src (0 errors; warnings no more than SELENE_WARNINGS_MAX, today's count),
--- tools/lune/reexport_compare_test and tools/summon/check_hybrid.luau, each exit 0.
+-- tools/lune/reexport_compare_test, tools/lune/reply_format_check (fa-econ2) and tools/summon/check_hybrid.luau,
+-- each exit 0.
 -- A red here is a finding to report, never a floor to lower.
 --   lune run tools/lune/offline_suite [1|2]        (from the repo root; SUITE_JOBS=<n> parallel runs, default 4)
 local process = require("@lune/process")
@@ -320,6 +321,7 @@ if not only then
 		return nil
 	end)
 	tool("reexport_compare_test", "lune", { "run", "tools/lune/reexport_compare_test" })
+	tool("reply_format_check", "lune", { "run", "tools/lune/reply_format_check" }) -- fa-econ2: U23 leftover, W2-02
 	tool("check_hybrid", "lune", { "run", "tools/summon/check_hybrid.luau", process.cwd })
 end
 

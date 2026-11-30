@@ -232,6 +232,52 @@ function Tests.odds()
 	end
 	flag("odds_bad_luck_is_1", GachaConfig.Odds(0)[1].Chance == GachaConfig.Odds(1)[1].Chance)
 
+	-- U23 leftover (fa-econ2; design doc 6 "Odds format": one shared formatter at Details' precision; MONETIZATION_SPEC
+	-- character Details): the character roll Details' percent text moves into Shared/OddsFormat as Significant, with
+	-- exactly the text Client/RollOptions writes today (3 significant digits in plain decimals, however small; 0 or less
+	-- reads "0%"). Never through OddsFormat.Percent / Text: 4 decimals would show the rarest characters as "0.00%".
+	local OddsFormat = require(Shared.OddsFormat)
+	local significant = OddsFormat.Significant
+	flag("odds_significant_api_exists", type(significant) == "function", type(significant), "function")
+	if type(significant) == "function" then
+		local wrong = {}
+		for _, case in
+			{
+				{ 0, "0%" },
+				{ -1, "0%" },
+				{ 100, "100%" },
+				{ 99.9, "99.9%" },
+				{ 33.3, "33.3%" },
+				{ 12.5, "12.5%" },
+				{ 1, "1.00%" },
+				{ 0.5, "0.500%" },
+				{ 0.0123, "0.0123%" },
+				{ 0.001, "0.00100%" },
+				{ 9.99e-5, "0.0000999%" },
+				{ 3.01e-8, "0.0000000301%" },
+				{ 6.7e-17, "0.0000000000000000670%" },
+				{ 1e-19, "0.000000000000000000100%" },
+			}
+		do
+			local ok, got = pcall(significant, case[1])
+			if not ok or got ~= case[2] then
+				table.insert(wrong, ("%s -> %s (want %s)"):format(tostring(case[1]), tostring(got), case[2]))
+			end
+		end
+		flag("odds_significant_matches_roll_details_text", #wrong == 0, table.concat(wrong, "; "), "")
+		-- every listed outcome reads a non-zero percent, the rarest too, at luck 1 and at the largest luck tested above
+		local zero = {}
+		for _, luck in { 1, 1e20 } do
+			for _, row in GachaConfig.OddsPercents(luck) do
+				local ok, text = pcall(significant, row.Percent)
+				if row.Percent > 0 and (not ok or not string.match(tostring(text), "[1-9]")) then
+					table.insert(zero, row.Spec.Id .. "@" .. luck .. "=" .. tostring(text))
+				end
+			end
+		end
+		flag("odds_significant_rarest_not_zero", #zero == 0, table.concat(zero, ", "), "")
+	end
+
 	-- The list must match what a roll really does: a seeded simulation, 5 sigma on every outcome.
 	for _, luck in { 10, 1e6 } do
 		local N = 1000000

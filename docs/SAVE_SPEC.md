@@ -205,7 +205,7 @@ layout is unchanged) and the team." DD 7 (DD:1054-1055): World 2's own keys unde
   (`src/server/MoneyService.luau:235`, `:249`). It is saved; no live board reads it (DD 4.16 removed the leaderboards; board
   data stores are left untouched, `docs/LEADERBOARD_SPEC.md`).
 - Gems: `MoneyService.AddGems` / `SpendGems` (`src/server/MoneyService.luau:254-289`).
-- Rebirth resets Money (DD 3, DD:46; DD 4.14, DD:215; `src/server/RebirthService.luau:85`). The rebirth level,
+- Rebirth resets Money (DD 3, DD:46; DD 4.14, DD:215; `src/server/RebirthService.luau:101`). The rebirth level,
   characters, upgrades, `MoneyEarned` and `DuelWins` survive (`Phase2Tests.luau:1045-1046`).
 - `DuelWins`: +1 for a duel winner (`src/server/DuelService.luau:139`; rules in `docs/DUEL_SPEC.md`).
 

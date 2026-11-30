@@ -8,6 +8,7 @@ local player = Players.LocalPlayer
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local BagConfig = require(shared:WaitForChild("BagConfig"))
 local GachaConfig = require(shared:WaitForChild("GachaConfig"))
+local OddsFormat = require(shared:WaitForChild("OddsFormat"))
 local UiTheme = require(shared:WaitForChild("UiTheme"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -261,15 +262,6 @@ dg.OnLayout(function(g)
 	end
 end)
 
--- 3 significant digits in plain decimals, however small: 0.0000000301
-local function percentText(percent)
-	if percent <= 0 then
-		return "0%"
-	end
-	local decimals = math.max(0, 2 - math.floor(math.log10(percent)))
-	return string.format("%." .. decimals .. "f%%", percent)
-end
-
 local shownLuck, shownTurbo, showTurbo = nil, 1, false
 
 local function paintOdds()
@@ -290,7 +282,11 @@ local function paintOdds()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 		})
-		label("Percent", line, { Text = percentText(row.Percent), TextXAlignment = Enum.TextXAlignment.Right })
+		label(
+			"Percent",
+			line,
+			{ Text = OddsFormat.Significant(row.Percent), TextXAlignment = Enum.TextXAlignment.Right }
+		)
 		layRow(dg, line)
 	end
 end

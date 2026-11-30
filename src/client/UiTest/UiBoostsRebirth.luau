@@ -373,6 +373,34 @@ function Extras.Build(h)
 		rebirthTruth(res, (rebirthNodes()), true)
 	end
 
+	-- W2-02 (fa-econ2; WORLD2_SPEC "Undecided arrival"): after the click whose intercepted Rebirth answered false,
+	-- "Travelling" (ServerSetup rebirth_reply_travelling, RebirthService.Rebirth's reply to a travelling player), the
+	-- button's label shows readable text for it (it names the travel) that UiSpec.Rebirth.ButtonReplies allows.
+	function after.rebirth_travelling_reply_shown(res)
+		local button = h.find(RB.Button)
+		local label = button and button:FindFirstChild(RB.ButtonLabel, true)
+		local function text()
+			return label and label:IsA("TextLabel") and label.Text or "missing"
+		end
+		local deadline = os.clock() + 2 -- the reply shows for 2.5 s after the answer
+		while not has(string.lower(text()), "travel") and os.clock() < deadline do
+			task.wait(0.05)
+		end
+		local shown = text()
+		local need = RebirthConfig.Requirements(attr("RebirthLevel") or 0).Money
+		local allowed = false
+		for _, reply in RB.ButtonReplies do
+			allowed = allowed or shown == reply:format(HudFormat.MoneyText(need))
+		end
+		h.check(
+			res,
+			"rebirth_travelling_reply_readable",
+			shown,
+			"a ButtonReplies text naming the travel",
+			has(string.lower(shown), "travel") and allowed
+		)
+	end
+
 	-- Bag / Daily Rewards ---------------------------------------------------------------------------------------
 
 	-- The DailyRewardButton's text against the server's DailyLast. Returns shown, wanted, ok.

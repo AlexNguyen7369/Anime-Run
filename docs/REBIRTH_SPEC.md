@@ -68,21 +68,22 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
 
 ## Rules (server)
 
-`Remotes.Rebirth` (RemoteFunction, no argument; `src/server/RebirthService.luau:95-107`). The server decides everything.
+`Remotes.Rebirth` (RemoteFunction, no argument; `src/server/RebirthService.luau:111-123`). The server decides everything.
 
-1. **Need.** Money >= `Requirements(level).Money` and level < 20 (`src/shared/RebirthConfig.luau:64-69`). The check
-   reads the leaderstat (the nearest double of the balance), not the exact balance, even with exact Money on
-   (`src/server/RebirthService.luau:81`; `docs/BIG_MONEY_DESIGN.md` section 4 and decision D7: an exact compare is
-   "Phase 2"). See Open.
+1. **Need.** Money >= `Requirements(level).Money` and level < 20 (`src/shared/RebirthConfig.luau:64-69`). With exact
+   Money on (`BigMoney.LIVE`) the server compares the exact balance (`MoneyService.Balance`) with the exact requirement,
+   so a balance even $1 short is refused; with it off, the leaderstat double is compared
+   (`src/server/RebirthService.luau:59-72`, `:97`; `docs/BIG_MONEY_DESIGN.md` decision D7, commit b6ccdac5). The client
+   lights the button from the shown double (`RebirthConfig.CanRebirth`); the server decides.
 2. **Effect.** Money is set to 0, `RebirthLevel` goes up by 1, free stat points and the luck attribute are refreshed
-   (`src/server/RebirthService.luau:84-92`). Reply `true, newLevel`. With exact Money on (DD 4.41 "Exact big Money
+   (`src/server/RebirthService.luau:100-108`). Reply `true, newLevel`. With exact Money on (DD 4.41 "Exact big Money
    and Gems", owner 2026-11-30) the write of 0 also resets the exact balance (`MoneyExact`) and the `MoneyRoom`
    attribute: MoneyService takes a leaderstat value it did not write as the new exact balance
    (`src/server/MoneyService.luau:39-44`, `:75-81`; commit 0d39cb1b, live since 5501ff57).
 3. **Kept.** Characters, `Copies`, the Team, upgrade tiles, `BestTrack`, `TurboCount`, `MoneyEarned`, `DuelWins`,
-   Gems, stat allocations, Sidekicks and Relics. Only Money and the level change (`src/server/RebirthService.luau:84-91`;
+   Gems, stat allocations, Sidekicks and Relics. Only Money and the level change (`src/server/RebirthService.luau:100-107`;
    pinned `Phase2Tests.luau:1026-1046`). Per-world keys are untouched (DD 4.47).
-4. **Replies.** A refusal changes nothing and returns `false, message`. In order (`src/server/RebirthService.luau:58-83`):
+4. **Replies.** A refusal changes nothing and returns `false, message`. In order (`src/server/RebirthService.luau:74-99`):
 
 | Message | When | Status |
 |---|---|---|
@@ -144,13 +145,11 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
   2026-11-20 entry, line 1322), while DD 4.14 (line 219) says "the luck totals table is unchanged". The code keeps the rev. 4 table. No
   ruling id.
 - No DD rule for refusing a rebirth while Auto race is on ("Stop Auto before rebirthing",
-  `src/server/RebirthService.luau:70-72`), or for refusing it when the save failed to load (`:64-66`; other services
+  `src/server/RebirthService.luau:86-88`), or for refusing it when the save failed to load (`:80-82`; other services
   let a failed-load session play unsaved). Both are shipped behaviour, **proposed**. No ruling id.
-- New since the spec was written: the "Travelling" refusal (`src/server/RebirthService.luau:67-69`, commit c4bc1f5c,
-  W2-02) is not in UiSpec's allowed button replies (`src/client/UiTest/UiSpec.luau:512-518`), so a rebirth pressed
-  during the freeze shows a label the UI check does not list. Display and test list only; no DD rule broken. No ruling
-  id.
-- Rebirth compares the leaderstat (the nearest double) with the requirement, not the exact balance
-  (`src/server/RebirthService.luau:81`). From rebirth 16 on the requirement passes 2^53, so a balance up to half a
-  double step short (2 to 512 dollars) can pass. `docs/BIG_MONEY_DESIGN.md` decision D7 recommends the exact compare
-  for "Phase 2"; the DD (4.14 "needs Money >= ...", 4.41 "exact whole numbers") has no ruling on it. No ruling id.
+- Fixed (commit b6ccdac5): "Travelling" (W2-02) is in UiSpec's allowed button replies
+  (`src/client/UiTest/UiSpec.luau:518`); `tools/lune/reply_format_check` checks every RebirthService reply is listed
+  (`rebirth_replies_in_button_replies`), and the Studio check `rebirth_travelling_reply_readable` reads the label.
+- Fixed (commit b6ccdac5): with exact Money LIVE the rebirth compares the exact balance with the exact requirement
+  (`src/server/RebirthService.luau:59-72`; `docs/BIG_MONEY_DESIGN.md` D7), so from rebirth 16 a balance $1 short is
+  refused; check `rebirth_exact_past_2_53_short_by_1_refused` (`src/server/ServerTest/Phase2Tests.luau`).

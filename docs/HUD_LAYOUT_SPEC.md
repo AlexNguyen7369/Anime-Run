@@ -291,9 +291,15 @@ presets, each landing at once while reduced (`UiMotion.luau:23-24`):
   the Featured Banner write odds through the one formatter `Shared/OddsFormat` at Details' precision
   (`src/client/SummonScroll.luau:59-60`, `src/client/SummonPanels.luau:128`, `:374`, `:486`); tests
   `sidekick_odds_one_format_rates`, `sidekick_odds_one_format_featured` (`src/client/UiTest/UiSidekicks.luau:1275`,
-  `:1288`). Still open, question only: the character roll's Details (`Client/RollOptions`) keeps its own percent text,
-  3 significant digits however small (`src/client/RollOptions.luau:264-271`), not `OddsFormat`. The ruling named only
-  the summon surfaces; does DD 6 "wherever they are listed (Details, ...)" cover it?
+  `:1288`). Done pending owner (commit b6ccdac5): the character roll's Details (`Client/RollOptions`) now
+  writes every outcome through `OddsFormat.Significant` (`src/shared/OddsFormat.luau:69-78`, `src/client/RollOptions.luau:288`):
+  its own Details precision, 3 significant digits however small, so no rollable character reads "0.00%" (today's text,
+  **proposed** precision). Checks `odds_significant_*` (MonetizationTests), `reply_format_check`, Studio
+  `ui_roll_odds_one_format`. Owner question (`docs/OWNER_QUESTIONS.md` "2026-11-30 fa-econ2"): `OddsFormat` now has two
+  precisions (4 decimals for Sidekicks, 3 significant digits for characters); does that meet DD 6 "one shared
+  formatter at Details' precision"? Also: `GachaConfig.OddsPercents` gives row 1 the remainder and `Significant`
+  rounds it again, so the shown character list may not sum to exactly 100% (DD 6 "a list is rounded so it sums to
+  exactly 100%"); not checked by a run.
 - Counter count-down: DD 4.20 line 272 "HUD counters (Money, Gems) count up / down over ~0.3 s". Code counts up only
   and snaps down at once (`src/shared/HudFormat.luau:116-118`). No ruling.
 - Dim for every panel: DD 4.42 line 596 "now shows for every panel and popup without exception". Code turns the
