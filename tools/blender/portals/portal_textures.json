@@ -1,0 +1,29 @@
+{
+ "PortalFx_Ember": {
+  "Hash": "eb42e9005213e20f9e1152910534c7f65ef6000cf333adbe6a53a47fcbb1aa28",
+  "Image": "118687416624170",
+  "Kind": "Image",
+  "Moderation": "Approved",
+  "Op": "operations/f8850408-cdd7-4675-9030-95e7c74f8187",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "PortalFx_Glint": {
+  "Hash": "1c01b320aab775bd16587cf89e7692f11e5f6a8db78def08281a9ada130d06e2",
+  "Image": "128674011280607",
+  "Kind": "Image",
+  "Moderation": "Approved",
+  "Op": "operations/60565fc9-af0a-4b1a-80bd-f8bc48af5b72",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ },
+ "PortalFx_Shard": {
+  "Hash": "5697dc0b1ef5c56d429ee184403868cfa7f59229c41280dcd32d6ffeb808bf8f",
+  "Image": "84712384897180",
+  "Kind": "Image",
+  "Moderation": "Approved",
+  "Op": "operations/312f79e9-b8c4-4bca-9fe8-c301f123c2d9",
+  "Reviewed": "2026-11-30 rules-auditor",
+  "Uploaded": "2026-11-30"
+ }
+}

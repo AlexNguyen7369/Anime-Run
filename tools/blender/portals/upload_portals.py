@@ -7,12 +7,14 @@ Meshes go through tools/blender/plaza/upload_pieces.py's own code (hash ledger, 
 the ledger is not sent again, an id enters the table only once its row is Reviewed), with this ledger and table:
   ledger  tools/blender/portals/portal_pieces.json
   table   src/shared/PortalPieceAssets.luau (Asset 0: not uploaded, the game stands a stand-in part there)
-Textures go through tools/blender/world2/upload_track_fx.py's code (Decal, resolved to its image id, moderation read),
-with the ledger tools/blender/portals/portal_textures.json.
+Textures go through tools/blender/world2/upload_track_fx.py's code as Image assets (the id is the image id; moderation
+read), with the ledger tools/blender/portals/portal_textures.json. Uploaded 2026-11-30 (27 Models, 3 Images, all Approved,
+signed "2026-11-30 rules-auditor"; docs/PORTAL_EXPORT.md "Uploads").
 
   python3 tools/blender/portals/upload_portals.py [key ...] [--dry]   lists what would go up; nothing is sent or written
   python3 tools/blender/portals/upload_portals.py --registry          writes the table from the ledger, no upload
   python3 tools/blender/portals/upload_portals.py [key ...] --upload  uploads (ROBLOX_OPEN_CLOUD_KEY, ROBLOX_CREATOR_ID)
+  python3 tools/blender/portals/upload_portals.py --self-test         upload_pieces' self-test and this table's checks, no network
 """
 import json
 import os
@@ -34,6 +36,20 @@ HEADER = [
 ]
 
 
+def self_test(portal_table):
+	pieces.self_test()
+	piece = {"Hash": "h", "Parts": {"Glow": {"Size": [1, 2, 3], "Center": [0, 1, 0], "Tris": 1}}, "Pos": [0, 0, 0], "Face": [0, 1]}
+	text = portal_table({"A": piece}, {"A": {"Hash": "h", "Asset": "135982334165466", "Reviewed": "x"}})
+	assert text.startswith("--!nonstrict\n" + HEADER[0]), "the portal header replaces the plaza one"
+	assert "Asset = 135982334165466," in text, "a 15-digit id is written whole, never as %g"
+	assert "Asset = 0," in portal_table({"A": piece}, {"A": {"Hash": "h", "Asset": "7"}}), "an unreviewed id is never used"
+	assert TEXTURE_KIND == "Image", "the textures went up as Image assets"
+	print("portal self-test ok")
+
+
+TEXTURE_KIND = "Image"  # uploaded as Image assets (2026-11-30); the id is the image id, no Decal to resolve
+
+
 def main():
 	argv = sys.argv[1:]
 	real, registry = "--upload" in argv, "--registry" in argv
@@ -48,6 +64,8 @@ def main():
 		return "\n".join(lines[:1] + HEADER + lines[3:])
 
 	pieces.table = portal_table
+	if "--self-test" in argv:
+		return self_test(portal_table)
 	sys.argv = [sys.argv[0]] + keys + ([] if real else ["--registry"] if registry else ["--dry"])
 	pieces.main()
 	if registry and not real:
@@ -55,7 +73,7 @@ def main():
 	names = sorted(f[:-4] for f in os.listdir(TEXTURES) if f.startswith("PortalFx_") and f.endswith(".png")) if os.path.isdir(TEXTURES) else []
 	if not names:
 		raise SystemExit("no textures in %s: run portal_textures.py" % TEXTURES)
-	fx.ASSETS = tuple((n, "Decal", n + ".png", "image/png") for n in names if not keys or n in keys)
+	fx.ASSETS = tuple((n, TEXTURE_KIND, n + ".png", "image/png") for n in names if not keys or n in keys)
 
 	def upload(key, kind, path, ctype):
 		req = {"assetType": kind, "displayName": key, "description": "Anime Run plaza portal effect", "creationContext": {"creator": {"userId": os.environ["ROBLOX_CREATOR_ID"]}}}
