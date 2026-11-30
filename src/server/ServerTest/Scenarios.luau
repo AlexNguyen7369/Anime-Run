@@ -5726,7 +5726,15 @@ function Scenarios.gacha()
 	-- min(1, luck / Chance) (docs/CHARACTER_GACHA_SPEC.md:34), Chance being the literal 1-in-N of the spec's tables
 	-- (CatalogTests.CAST / World2CastTests.SPEC, themselves the doc's numbers). A draw just under 1/N must give that
 	-- character, a draw just over must not; every earlier (rarer) check is fed a sure miss.
-	for _, world in { 1, 2 } do
+	-- Rules audit CORE-07 (GachaConfig.Hits): a chance finer than GachaConfig.DRAW_STEP (2^-20) is drawn in stages, each
+	-- stage a draw that must land under the step, then the rest of the chance (1/N divided by step per stage, exact: the
+	-- step is a power of 2) as the last draw, so the product is exactly 1/N. Such a character's stages are fed draws just
+	-- under the step and its last draw is the one put just under or just over the rest of the literal 1/N. A stage draw
+	-- just over the step must miss too. A sure miss is still one draw per rarer check (it fails the first stage).
+	local drawStep = GachaConfig.DRAW_STEP
+	local stepOk = type(drawStep) == "number" and drawStep > 0 and drawStep < 1 and (math.frexp(drawStep)) == 0.5
+	check(checks, "roll_draw_step_power_of_2", stepOk and 1 or 0, tostring(drawStep), stepOk)
+	for _, world in (stepOk and { 1, 2 } or {}) do
 		local ordered = {}
 		for _, c in casts[world] do
 			if not c.Event and c.Chance ~= 1 then
@@ -5737,24 +5745,36 @@ function Scenarios.gacha()
 			return a.Chance > b.Chance
 		end)
 		local wrong = {}
+		local step = drawStep
 		for k, c in ordered do
-			for _, case in { { 1 - 1e-6, true }, { 1 + 1e-6, false } } do
+			-- the stages GachaConfig.Hits takes for the literal 1/N, and the rest of the chance its last draw is checked on
+			local stages, rest = 0, 1 / c.Chance
+			while rest < step and rest > 0 do
+				stages += 1
+				rest /= step
+			end
+			local cases = { { "under", 1 - 1e-6, 1 - 1e-6, true }, { "over", 1 - 1e-6, 1 + 1e-6, false } }
+			if stages > 0 then
+				table.insert(cases, { "stage_over", 1 + 1e-6, 1 - 1e-6, false })
+			end
+			for _, case in cases do
 				local draws = 0
 				local rng = {}
 				function rng.NextNumber()
 					draws += 1
-					return draws == k and case[1] / c.Chance or 1 - 1e-12
+					local own = draws - k -- 0 .. stages - 1: this character's stage draws; stages: its last draw
+					if own < 0 or own > stages or (case[2] > 1 and own > 0) then
+						return 1 - 1e-12 -- a sure miss: every rarer check, and anything after this character's miss
+					elseif own < stages then
+						return case[2] * step
+					end
+					return case[3] * rest
 				end
 				local rolled, id = pcall(GachaConfig.Roll, rng, 1, world)
-				if not rolled or (id == c.Id) ~= case[2] or (case[2] and draws ~= k) then
+				if not rolled or (id == c.Id) ~= case[4] or (case[4] and draws ~= k + stages) then
 					table.insert(
 						wrong,
-						("%s %s: got %s after %d draws"):format(
-							c.Id,
-							case[2] and "under" or "over",
-							tostring(id),
-							draws
-						)
+						("%s %s: got %s after %d draws (%d stages)"):format(c.Id, case[1], tostring(id), draws, stages)
 					)
 				end
 			end

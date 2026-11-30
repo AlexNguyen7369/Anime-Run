@@ -705,9 +705,10 @@ function Tests.relics()
 				local count = #bag(p)
 				local price = BagConfig.SELL_PRICE[row.Rarity]
 				flag("sell_price_exists_" .. row.Rarity, type(price) == "number" and price > 0, price, "> 0")
-				-- audit 2026-11-29 T-03: the spec's literal Relic sale price (docs/RELIC_SPEC.md:60 "Common 5, Rare 25, Epic 100,
-				-- Legendary 500, Mythic 2,500, Secret 10,000 (**proposed**)")
-				local SELL = { Common = 5, Rare = 25, Epic = 100, Legendary = 500, Mythic = 2500, Secret = 10000 }
+				-- audit 2026-11-29 T-03: the spec's literal Relic sale price (docs/RELIC_SPEC.md "Selling": "Common 2, Rare 25,
+				-- Epic 100, Legendary 500, Mythic 2,500, Secret 10,000 (**proposed**)"; Common 2 is the owner's ECON-09 / SIDE-03
+				-- ruling of 2026-11-30, was 5)
+				local SELL = { Common = 2, Rare = 25, Epic = 100, Legendary = 500, Mythic = 2500, Secret = 10000 }
 				flag("sell_price_literal_" .. row.Rarity, price == SELL[row.Rarity], price, SELL[row.Rarity] or -1)
 				local done, got = S.Sell(p, entry)
 				paid += price

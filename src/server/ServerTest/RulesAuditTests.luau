@@ -358,7 +358,13 @@ function Tests.make(_deps)
 			flag("money_exact_past_2_53", paid == price, paid, price)
 		end)
 
-		-- ECON-08: a sale at a huge balance pays, or refuses and keeps the copies; never takes them for nothing.
+		-- ECON-08, design doc 4.41 "Huge balances" (owner 2026-11-30): a spare-copy sale never pays $0 below the cap and
+		-- always goes through (the copy is taken, nothing is lost). Both Money modes are checked, each forced inside a
+		-- scoped block that puts Shared/BigMoney.LIVE back even if a check errors (every service reads the module field at
+		-- call time, so the toggle takes effect):
+		--   LIVE on: below the cap the exact price; at the cap what fits under it (the room left, possibly $0).
+		--   LIVE off (the rollback): below the cap the nearest storable amount to the price, at least one storable step,
+		--   never $0; at the cap what fits, possibly $0.
 		section("bag_sale_huge", function()
 			local Bag = require(Shared.BagConfig)
 			local common = nil
@@ -372,22 +378,96 @@ function Tests.make(_deps)
 			if not common then
 				return
 			end
-			local p = folderPlayer(cleanup, "BagHuge")
-			Gacha.Setup(p)
-			local money = Money.Setup(p)
-			Gacha.Grant(p, common.Id)
-			p.GachaData[common.Id]:SetAttribute("Copies", 1)
-			p:SetAttribute("DataLoaded", true)
-			local start = 2 ^ 60
-			money.Value = start
-			local ok = Gacha.SellSpares(p, common.Id, 1)
-			local paid = minus(moneyNow(Money, p), start)
-			flag(
-				"bag_sale_at_huge_money_pays_or_refuses",
-				(ok == true and paid == Bag.SELL_PRICE.Common) or (ok ~= true and Gacha.Copies(p, common.Id) == 1),
-				("sold=%s paid=%s copies=%s"):format(tostring(ok), tostring(paid), Gacha.Copies(p, common.Id)),
-				Bag.SELL_PRICE.Common
-			)
+			local price = Bag.SELL_PRICE.Common
+			local CAP = 1e30 -- the double the game has always capped at (design doc 4.41)
+
+			-- One player with 1 spare Common; `setBalance(p, money)` sets the balance; returns what the sale did.
+			local function sellAt(name, setBalance)
+				local p = folderPlayer(cleanup, "BagHuge" .. name)
+				Gacha.Setup(p)
+				local money = Money.Setup(p)
+				Gacha.Grant(p, common.Id)
+				p.GachaData[common.Id]:SetAttribute("Copies", 1)
+				p:SetAttribute("DataLoaded", true)
+				setBalance(p, money)
+				local start = moneyNow(Money, p)
+				local ok = Gacha.SellSpares(p, common.Id, 1)
+				local after = moneyNow(Money, p)
+				return ok, minus(after, start), Gacha.Copies(p, common.Id), minus(after, CAP), money
+			end
+			local function withLive(live, body)
+				local saved = BigMoney.LIVE
+				BigMoney.LIVE = live
+				local ok, err = xpcall(body, debug.traceback)
+				BigMoney.LIVE = saved
+				flag(
+					"bag_sale_live_restored_" .. tostring(live),
+					BigMoney.LIVE == saved,
+					tostring(BigMoney.LIVE),
+					saved
+				)
+				if not ok then
+					error(err, 0)
+				end
+			end
+
+			withLive(true, function()
+				local ok, paid, copies, over = sellAt("LiveOn", function(_, money)
+					money.Value = 2 ^ 60
+				end)
+				flag("bag_sale_at_huge_money_live_goes_through", ok == true, tostring(ok), "true")
+				flag("bag_sale_at_huge_money_live_takes_copy", copies == 0, copies, 0)
+				flag("bag_sale_at_huge_money_live_pays_exact", paid == price, paid, price)
+
+				-- $1 under the cap: what fits is $1 (the Common price is more than that)
+				ok, paid, copies, over = sellAt("LiveNearCap", function(p, money)
+					money.Value = CAP
+					Money.Adjust(p, -1)
+				end)
+				local fits = math.min(price, 1)
+				flag("bag_sale_near_cap_live_goes_through", ok == true, tostring(ok), "true")
+				flag("bag_sale_near_cap_live_takes_copy", copies == 0, copies, 0)
+				flag("bag_sale_near_cap_live_pays_what_fits", paid == fits, paid, fits)
+				flag("bag_sale_near_cap_live_ends_at_cap", over == 0, over, 0)
+
+				ok, paid, copies, over = sellAt("LiveCap", function(_, money)
+					money.Value = CAP
+				end)
+				flag("bag_sale_at_cap_live_goes_through", ok == true, tostring(ok), "true")
+				flag("bag_sale_at_cap_live_takes_copy", copies == 0, copies, 0)
+				flag("bag_sale_at_cap_live_pays_zero", paid == 0, paid, 0)
+				flag("bag_sale_at_cap_live_stays_at_cap", over == 0, over, 0)
+			end)
+
+			withLive(false, function()
+				local start = 2 ^ 60
+				local ok, paid, copies, _, money = sellAt("LiveOff", function(_, m)
+					m.Value = start
+				end)
+				-- One storable step at `start`: 2^(exponent - 53) with math.frexp's exponent.
+				local _, exponent = math.frexp(start)
+				local step = 2 ^ (exponent - 53)
+				local want = math.max(step, math.floor(price / step + 0.5) * step)
+				local rise = money.Value - start
+				flag("bag_sale_at_huge_money_goes_through", ok == true, tostring(ok), "true")
+				flag("bag_sale_at_huge_money_takes_copy", copies == 0, copies, 0)
+				flag("bag_sale_at_huge_money_loses_nothing", money.Value >= start, rise, 0)
+				flag(
+					"bag_sale_at_huge_money_pays_nearest_storable",
+					rise == want and rise > 0 and paid == rise,
+					rise,
+					want
+				)
+
+				local over
+				ok, paid, copies, over = sellAt("OffCap", function(_, m)
+					m.Value = CAP
+				end)
+				flag("bag_sale_at_cap_goes_through", ok == true, tostring(ok), "true")
+				flag("bag_sale_at_cap_takes_copy", copies == 0, copies, 0)
+				flag("bag_sale_at_cap_pays_zero", paid == 0, paid, 0)
+				flag("bag_sale_at_cap_stays_at_cap", over == 0, over, 0)
+			end)
 		end)
 
 		-- ECON-11: a WinPad touch pays nothing outside a won race (the race already pays at its finish).
