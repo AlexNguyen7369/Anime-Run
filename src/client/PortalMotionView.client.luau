@@ -13,8 +13,8 @@
 --   - Poses 30 times a second (proposed), only within 300 studs of the camera (proposed, BiomeAmbience's distance).
 --   - Roblox Reduced Motion: each sheet's Reduced sheet (owner 2026-11-29, "Slow drift"). REDUCED EFFECTS (ReduceEffects):
 --     every portal emitter off, the pieces still move (owner 2026-11-29, "follow the toggle").
---   - World Portal: `near` while this player stands within the sheet's distance of the doorway (eased); locked, it plays
---     its Reduced sheet with `dormant` (the sheet's note).
+--   - World Portal: `near` while this player stands within the sheet's distance of the doorway (eased); locked, the same
+--     full loop and emitters under the gate's own locked look (owner 2026-11-30, "Full motion, locked tint").
 --   - Boss Gate: closed (Shared/BossGateConfig.IsOpen false) plays gyre2, bare; when it opens for this player the change
 --     plays gyre3 from that moment (charge-in, burst, the leaves swing); open already when first seen, the open loop.
 local GuiService = game:GetService("GuiService")
@@ -474,9 +474,8 @@ local function play(state)
 		return slow and PortalMotion.Reduced(sheet) or sheet, { eventAt = openAt and { open = openAt } or nil }
 	end
 	local sheet = Sheets[row.Sheet]
-	if state.Land == "WorldPortal" and state.Locked then
-		return PortalMotion.Reduced(sheet), { states = { dormant = 1 } }
-	end
+	-- A locked World Portal plays the same full loop (owner 2026-11-30, "Full motion, locked tint"): the gate's own locked
+	-- look is the tint; the sheet's `dormant` state is not used
 	if slow then
 		return PortalMotion.Reduced(sheet), {}
 	end

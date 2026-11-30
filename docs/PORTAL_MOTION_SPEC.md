@@ -54,7 +54,10 @@ look, which is not used.
   6 degrees to and fro and slides along the row); the bright outline is thrown out over the stone frame on the wave. No leaf
   outline comes closer than 0.22 studs to the rift's outline over the whole loop, `near` included.
 - States: `near` (a player within 34 studs of the doorway, eased over 0.9 s): the leaves swing open along the arch and every
-  ring widens. `dormant` (the gate is locked): leaves turned shut over the bars, glow low, no ripples, the Reduced sheet.
+  ring widens. Locked (owner 2026-11-30, "Full motion, locked tint"; replaces the drafted `dormant`, the Reduced sheet with
+  no emitters): a locked portal plays the full `tidal3` loop and its emitters, with the gate's existing locked look on top
+  (dimmer rift, lock sign), so World 1 still sees moving shards; the sheet's `dormant` state is not used. Reduced Motion and
+  REDUCED EFFECTS apply as for an open portal.
 - Emitters: `RiftMotes` (6 a second, 2.5 s life) and 4 `CrownGlint` trails on crystals (4 a second, 1.25 s).
 - Swept space: x -22.9 to 22.6, y -21.7 to 21.7, z 5.0 to 34.6.
 - Reduced: periods 4 times longer, no tide, wave or wobble, the 3 outlines hidden, no emitters: 21 pieces, 1.9 studs/s.

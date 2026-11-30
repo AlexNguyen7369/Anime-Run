@@ -925,6 +925,9 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   Boss Gate still changes state, as a plain short move with no charge, burst or ring.
 - **REDUCED EFFECTS** (owner 2026-11-29, "follow the toggle"): the game's Effects setting (`ReduceEffects`) turns every portal
   emitter off; the moving pieces stay.
+- **Locked World Portal** (owner 2026-11-30, "Full motion, locked tint"): a locked portal plays the full `tidal3` loop and its
+  emitters, with the gate's existing locked look on top (dimmer rift, lock sign), so World 1 still sees moving shards. It
+  replaces the drafted "dormant" (the Reduced sheet, no emitters). Reduced Motion and REDUCED EFFECTS apply as above.
 
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
