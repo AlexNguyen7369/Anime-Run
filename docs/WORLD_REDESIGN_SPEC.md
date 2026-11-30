@@ -252,7 +252,7 @@ of 4.2 and 4.3, and the sky loop of section 7.
 
 | Piece | World (x, z) | Hub-local | Side | Note |
 |---|---|---|---|---|
-| World Portal (`SpawnArea.WORLD_GATE_POS`) | (-71.4, 18.6) | (46.6, -61.4) | 28 R, 74 out | front faces the spawn (0.9677, -0.2521); was (-40, 110), 27 L |
+| World Portal (`SpawnArea.WORLD_GATE_POS`) | (-70.51, 2.70) | (47.49, -77.30) | 41 R, 71 out | front faces the spawn (0.9993, -0.0383); was (-40, 110), 27 L; first H1 build (-71.4, 18.6) moved after the Studio check (shards over the floor edge) |
 | Boss Gate S4 (World 2) | (2.5, 94.8) | (120.5, 14.8) | 49 L | unchanged |
 | Summon altar | (57.2, 61.6) | (175.2, -18.4) | 90 L | unchanged |
 | Team altar, Best Roll, Sensei, Great Sakura | as 4.2 / 4.3 | | | unchanged |
@@ -286,8 +286,16 @@ of 4.2 and 4.3, and the sky loop of section 7.
 - **Generated tables**: `Shared/PlazaAssets` and `Shared/PlazaPieceAssets` carry the H1 placements, and the generator
   sources (`tools/blender/plaza/build_plaza.py`, `export_plaza_l5.py`, `plaza_l5_layout.json`, `upload_plaza.py`,
   `upload_pieces.py`) produce them byte for byte (the hand-edit exception of 2026-11-30 is closed).
-- **Not measured yet** (Studio): whether the World Portal's `tidal3` shards (swept space `docs/PORTAL_MOTION_SPEC.md`)
-  reach over the nearest pedestal bastion.
+- **Shards inside the floor** (**proposed**): the World Portal's `tidal3` pieces, posed from the sheet with no player near
+  and with a player near, keep their rotated boxes at least 1 stud inside every floor edge (`world_portal_shards_inside_floor`,
+  `Client/PortalMotionChecks`, run offline and in game). The shards may pass over pedestal bastion 4 (about 20 studs up).
+- **Gate label** (**proposed**): the World Portal's label ("WORLD 2 / COMING SOON" in World 1, "WORLD 1 / ENTER" in World 2)
+  hangs 15 studs up and 16 studs toward the spawn from the Portal's centre, sized 16 x 5 studs, so the roof never hides it
+  and it clears the RACE START header in the join view by at least 8 px at 400, 720 and 1080 px tall
+  (`join_labels_clear`). Text and colours stay.
+- **Owner question**: in World 2 the Boss Gate guide Gojio's name tag is cut off at the left edge of the join view; no small
+  tweak brings it in without losing the World Portal from the frame, and the Boss Gate stays (`docs/OWNER_QUESTIONS.md`
+  "2026-11-30 hub layout H1").
 
 ## 5. Player plots: removed (owner 2026-11-11, design doc 4.43)
 

@@ -69,7 +69,7 @@ look, which is not used.
 
 ## World Portal: `tidal3` "Tidal Crown"
 - Pieces (**proposed** values): 7 violet crystal leaves (`Leaf`) on an arch of radius 16.4 round the rift, each with one lit
-  ridge; a ring of 6 crystal slabs (`Slab`, radius 22.5, one turn in 30 s) and a ring of 8 upright crystals (`Crystal`,
+  ridge; a ring of 6 crystal slabs (`Slab`, radius 20.5, was 22.5 until 2026-11-30, so the ring stays over the plaza floor, `docs/WORLD_REDESIGN_SPEC.md` 4.4; one turn in 30 s) and a ring of 8 upright crystals (`Crystal`,
   radius 21.0, one turn in 20 s the other way, each spinning once in 5 s), tilted so they cross over the roof; all 21 at
   0.25 of the drawn size (owner 2026-11-30, "75% downsize"; the largest, a slab's lit heart, 2.35 studs long); 2 inner
   doorway outlines (`RippleIn`) and one thrown-out outline (`RippleOut`). No stone and no ember: those are the Boss Gate's.
