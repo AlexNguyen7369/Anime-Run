@@ -265,7 +265,8 @@ end
 --     SkyTint = { r, g, b } } } (Roblox values of the export's descriptor; all proposed).
 --   Budget (owner 2026-11-30, fixed): placed pieces (sum of #Placed, clouds included, as the export counts 176) <= 200; mesh
 --     triangles of the non-cloud rows (Triangles x #Placed) <= 100,000; cloud puffs (sum of Puffs x #Placed, plus #FarPuffs) <= 580;
---     point lights <= 12. PROPOSED, not ruled (the owner has not ruled on clouds): cloud-row triangles <= 60,000.
+--     point lights <= 12. Cloud-row triangles <= 60,000, their own cap outside the 100,000 (owner 2026-11-30, BOSS_EVENT_SPEC "Big
+--     Raga arena B, follow-ups": "everything asked is approved"; was proposed by the export).
 --   Lane band (owner 2026-11-30 "pylons": nothing crosses the lanes): r InnerRadius to InnerRadius + Width (550 to 630) from
 --     BossArenaConfig. No placed box with any part between BAND_SLACK and BAND_CEILING over the deck reaches into it, judged
 --     exactly (the box's footprint polygon: its nearest point to the axis and its farthest corner, as the export measures). A
@@ -282,7 +283,7 @@ end
 -- On demand: ReplicatedStorage attributes ServerTestOnly = "boss_raga_arena_b", then ServerTestRun = true.
 local RAGA = "boss_raga"
 local B_PIECES_MAX, B_TRIANGLES_MAX, B_PUFFS_MAX, B_LIGHTS_MAX = 200, 100000, 580, 12 -- owner 2026-11-30, fixed
-local B_CLOUD_TRIANGLES_MAX_PROPOSED = 60000 -- proposed by the export, not ruled
+local B_CLOUD_TRIANGLES_MAX = 60000 -- owner 2026-11-30 (BOSS_EVENT_SPEC "Big Raga arena B, follow-ups"); was the export's proposal
 local BAND_SLACK, BAND_CEILING, EDGE_EPS = 0.3, 60, 0.05
 local RAIL_MIN, RAIL_MAX = 1.15, 1.5
 local T0 = 4000000
@@ -487,10 +488,10 @@ function Tests.boss_raga_arena_b()
 		flag("b_pieces_at_most_200", pieces > 0 and pieces <= B_PIECES_MAX, pieces, B_PIECES_MAX)
 		flag("b_triangles_at_most_100000", triangles > 0 and triangles <= B_TRIANGLES_MAX, triangles, B_TRIANGLES_MAX)
 		flag(
-			"b_cloud_triangles_at_most_60000_proposed",
-			cloudTriangles <= B_CLOUD_TRIANGLES_MAX_PROPOSED,
+			"b_cloud_triangles_at_most_60000",
+			cloudTriangles <= B_CLOUD_TRIANGLES_MAX,
 			cloudTriangles,
-			B_CLOUD_TRIANGLES_MAX_PROPOSED
+			B_CLOUD_TRIANGLES_MAX
 		)
 		local far = type(data) == "table" and type(data.FarPuffs) == "table" and #data.FarPuffs or 0
 		r.metrics.b_far_puffs = far

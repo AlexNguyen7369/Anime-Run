@@ -597,6 +597,9 @@ end
 for _, name in { "GachaService", "SidekickService" } do
 	requireMock(server:FindFirstChild(name)).Start() -- what Server/Main starts: the remotes
 end
+-- As ServerTest/Harness.server sets it for its whole run in Studio: live code that branches on a test run (BossEventService
+-- Hooks.PickBoss keeps an event started without a boss on the default, Big Raga) sees the same as there, not a random pick.
+ReplicatedStorage:SetAttribute("ServerTestRunning", true)
 for i = 2, #process.args do
 	local moduleName, name, maker = string.match(process.args[i], "^(%w+)%.([%w_]+)(:?m?a?k?e?)$")
 	local ok, report = pcall(function()

@@ -2474,7 +2474,7 @@ function Tests.make(deps)
 				flag("reading_leave_never_defeats", phase() == "Fight" and S.State().Hp > 0, S.State().Hp)
 			end)
 
-			-- BOSS_EVENT_SPEC 1:00-3:00: a leaver before 3:00 removes 4,000 from both, never below 1 current HP.
+			-- BOSS_EVENT_SPEC 1:00-3:00: a leaver before teleporting closes (3:00) removes 7,500 from both (proposed), never below 1 current HP.
 			-- S-10. Rule: docs/BOSS_EVENT_SPEC.md timeline row 1:00-3:00 (S-10, owner 2026-11-30, approved as recommended): "A leaver
 			-- before teleporting closes removes 7,500 from both (proposed) and takes back the damage they dealt: current HP becomes the
 			-- remaining players' max HP minus the remaining players' own damage, never below 1".

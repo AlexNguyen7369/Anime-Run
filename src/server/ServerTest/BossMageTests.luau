@@ -791,6 +791,43 @@ function Tests.make()
 			near("golem_hit_not_in_stage_damage", S.StageDamageOf(p, 1), stageDamage)
 		end)
 
+		-- S-10 (BOSS_EVENT_SPEC 1:00-3:00 row, owner 2026-11-30; fix b466bd2a): a leave before 3:00 sets her HP to the remaining
+		-- players' max HP minus the remaining players' own damage to her (StageDamage[1]). Hits on the Stone Golem are not her
+		-- HP, so they never count in that sum: here both the leaver and the stayer hit her and then the golem.
+		golemSection("golem_leave_boss_damage_only", function()
+			local stayer, leaver = fighter(), fighter()
+			begin(MAGE)
+			S.Join(stayer)
+			S.Join(leaver)
+			to(FIGHT)
+			local herStayer, herLeaver = S.RecordHit(stayer), S.RecordHit(leaver)
+			flag("test_golem_leave_her_hits", herStayer > 0 and herLeaver > 0, herStayer, herLeaver)
+			-- Every move of hers before the slot passes in the wait; the golem rises with both still in.
+			for _, p in { stayer, leaver } do
+				log.Runs[p].Waiting = true
+			end
+			to(FIGHT + SLOT + 0.05)
+			for _, p in { stayer, leaver } do
+				log.Runs[p].Waiting = false
+			end
+			local ms = minionAttribute("BossMinionStart") or T0 + FIGHT + SLOT
+			flag(
+				"test_golem_leave_golem_up",
+				minionAttribute("BossMinionHp") == 2 * GOLEM_HP,
+				minionAttribute("BossMinionHp")
+			)
+			to(ms - T0 + 1) -- before its first attack
+			local golemStayer, golemLeaver = S.RecordHit(stayer), S.RecordHit(leaver)
+			flag("test_golem_leave_golem_hits", golemStayer > 0 and golemLeaver > 0, golemStayer, golemLeaver)
+			local own = S.StageDamageOf(stayer, 1)
+			near("test_golem_leave_stage_damage_is_her_hits", own, herStayer)
+			flag("test_golem_leave_damage_has_golem", S.DamageOf(stayer) > own, S.DamageOf(stayer), own)
+			flag("test_golem_leave_before_close", ms - T0 + 1 < Cfg.JoinSeconds, ms - T0 + 1, Cfg.JoinSeconds)
+			S.Leave(leaver, "Left")
+			eq("golem_leave_max", S.State().MaxHp, Cfg.HpPerPlayer)
+			near("golem_leave_hp_boss_damage_only", S.State().Hp, Cfg.HpPerPlayer - own)
+		end)
+
 		golemSection("golem_pauses_her", function()
 			local p, run, ms = golemFresh()
 			table.clear(log.MoveChat)
