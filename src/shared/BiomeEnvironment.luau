@@ -143,27 +143,31 @@ local PLAZA_SKY = {
 		Dn = "rbxassetid://137365666705594",
 	},
 }
--- The boss arena (docs/BOSS_EVENT_SPEC.md "Arena"): Track 8's clear noon and cloud wisps with no terrain clouds or haze.
--- Values are placeholders.
+-- Big Raga's sky arena (docs/BOSS_EVENT_SPEC.md "Arena", "Sky arena B"): the sunset profile, Phase 1 (owner 2026-11-30, "sunset
+-- profile yes"; replaces Track 8's clear noon). The Lighting and Atmosphere values are the descriptor's Phase1 in his late table
+-- (src/late/BossRagaArena, from tools/blender/arena/raga_b_layout.json): a profile is read at join, before that table arrives, so they
+-- are written here too and BossArenaTests boss_raga_arena_b compares them. All proposed. Phase 2's no-red grade: Client/BossVfx and
+-- Client/BiomeEnvironment, from the table.
 local ARENA = Kit.Atmosphere({
 	Lighting = {
-		ClockTime = 12,
-		Brightness = 2.5,
-		Ambient = Kit.hex("5A6878"),
-		OutdoorAmbient = Kit.hex("A8BCD0"),
-		ExposureCompensation = 0,
+		ClockTime = 17.7, -- a low sun, 0 to 20 degrees up (the draft's is 9.5)
+		Brightness = 2.2,
+		Ambient = Kit.hex("6E6297"),
+		OutdoorAmbient = Kit.hex("6E6297"),
+		ColorShift_Top = Kit.hex("FFBF86"), -- the draft's sun colour
+		ExposureCompensation = -0.1,
 	},
 	Atmosphere = {
-		Density = 0.06, -- thin: Big Raga stands about 900 studs from the lanes and more haze drains his colour
+		Density = 0.25,
 		Offset = 0.1,
-		Color = Kit.hex("EAF6FF"),
-		Decay = Kit.hex("BFE4FA"),
-		Glare = 0,
-		Haze = 0,
+		Color = Kit.hex("FFCBBC"), -- warm air
+		Decay = Kit.hex("F5A070"),
+		Glare = 0.3,
+		Haze = 1.2,
 	},
-	Grade = { TintColor = Kit.hex("F6FBFF"), Saturation = 0.1, Contrast = 0.05, Brightness = 0 },
-	Bloom = { Intensity = 0.3, Threshold = 1.8 },
-	SunRays = { Intensity = 0.05 },
+	Grade = { TintColor = Kit.hex("FFFFFF"), Saturation = 0.05, Contrast = 0.1, Brightness = 0 },
+	Bloom = { Intensity = 0.35, Threshold = 1.2 },
+	SunRays = { Intensity = 0.08 },
 	Sky = { SunAngularSize = 21, MoonAngularSize = 0, StarCount = 0, CelestialBodiesShown = true },
 	Clouds = { Cover = 0 },
 	Particles = {

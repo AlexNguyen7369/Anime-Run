@@ -37,6 +37,9 @@ local ROWS = {
 		TargetPart = "UpperTorso",
 		Camera = { Yaw = 75, Pitch = 26, Zoom = 40 },
 		WaitCamera = nil, -- BossEventConfig's own
+		-- His sky arena B's late data (design doc 4.37 "Big Raga's sky arena, B", 7 "Join size"; owner 2026-11-30): delivered and
+		-- removed with his poses
+		Arena = "BossRagaArena",
 	},
 	boss_mage = {
 		Id = "boss_mage",

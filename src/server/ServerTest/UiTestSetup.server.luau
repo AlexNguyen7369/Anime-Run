@@ -2030,6 +2030,8 @@ setupRequest.OnServerInvoke = function(player, request)
 			-- Her colosseum C's table (owner 2026-11-30, UiBossMage ui_boss_mage_arena): apart, so a missing table (before the
 			-- mesh build) fails only her arena checks, not every boss_ui_ fixture (Deliver errors on a missing name).
 			pcall(require(lateData).Deliver, "BossMageArena")
+			-- Big Raga's arena B (owner 2026-11-30): apart, since Deliver errors on a name ServerStorage.LateData does not hold yet.
+			pcall(require(lateData).Deliver, "BossRagaArena")
 		end
 		local tutorialStep, tutorialArg = string.match(request, "^sidekick_tutorial:(%a+):(%w+)$")
 		if tutorialStep then
