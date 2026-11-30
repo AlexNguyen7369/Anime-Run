@@ -1,16 +1,14 @@
-## RESUME HERE (2026-11-30, lead): goals full-audit and blender-redo
-full-audit (feature/alex/full-audit; reports docs/audit/2026-11-29/; owner items docs/OWNER_QUESTIONS.md):
-- LANDED: security (df722000), UI (646556d4), saved data + gift routing (3dc8def9), save tests skip in Studio (8ab24cf8). Owner rulings recorded: SessionSeq option a, gift routing accepted, failed late track retries once then ends held runs and switches Auto off (90198974).
-- fa-life 468b3f73: lifecycle + concurrency fixes, rules audit PASS (owner ruled the one question); Studio job 7 running in the World 1 window. If green: merge into full-audit, push, progress entry.
-- NOT STARTED: fa-rules fixer (red tests 3c3a83a5: money/gem precision, tiny odds, bag sale at huge money, winpad seam, boss rejoin HP, policy read), fa-perf fixer (red tests 468df7cc; budgets still owner-pending, pure-algorithm fixes like PERF-01 route lookup need no budget), fa-tests landing (45db423a, audit PASS; needs a full Studio run since it changes the harness: zero-check scenarios fail), TestConfig names for security/rules/perf tests.
-- Known reds held for the owner: ui_emphasized_roll_never_over_panel (A3), S-03 boss_gear_locked_in_event, S-08 duel_target_free_while_picking, rules kind-a literals, Relic Common price.
-- Goal end: full harness both worlds, PR into main with a fresh reviewer.
-blender-redo (feature/alex/blender-redo):
-- Owner picks recorded in the rules (f30eba23): portals tidal3, gyro, gyre3 / closed gyre2; arena A3 (160,000 tris / 300 pieces); spawn L5 (4 hidden lotus-bud slots, Saitamo hidden); Reduced Motion slow drift; swinging Boss Gate doors; emitters follow REDUCED EFFECTS. Uploads approved: "Yes, upload when green" (after each Studio check with stand-ins).
-- br-game streams in ../AnimeRun-orch/bg-arena (red tests 099adf9e; Fable export running), bg-spawn and bg-portals (Opus test writers and a Fable exporter running). Next: Opus implementers per stream, Studio with stand-ins, then uploads, then Studio again.
-- Elf Mage and Big Raga arenas: drafts merged (b849fff2), blind reviews SHOW (mage C then A then B; raga B then A); approval pages being built.
-- Approval page for the first three tracks: https://claude.ai/artifact/CaPY2cgKpvXSxBTGN5P5ss (answered).
-Other: Rojo 34881 serves /home/dev/Anime-Run (Studio runners switch it between detached commits; end on a1e72285). Owner rule: Fable only for Blender model work, Opus for every other agent.
+## RESUME HERE (2026-11-30 late, lead): owner away, pre-approved ("preapprove, will be back, work end to end")
+BLOCKED: the Mac tunnel is down (new ssh to `mac` times out; Studio and blender-mac MCPs disconnected). Owner must restart the tunnel / `cloudflared access login devbox.avlis.dev`, run /mcp, and add ~/AnimeRun-uploads in Studio (Assistant Settings > MCP Permissions > approved upload directories). Then rsync upload sets to Mac ~/AnimeRun-uploads/<set>/ and run uploads through Studio's login (owner-approved).
+Folders: devbox layout is now ~/AnimeRun/{repo,orch,agents} (old paths are links; keep them). Model rule: Opus only, never resume a Fable agent.
+full-audit (feature/alex/full-audit, last b30fb63e): landed security, UI, saved data + gifts, lifecycle. Ready but waiting on Studio: fa-rules 81c0cf68 (audit PASS; needs Studio boss_event and gems), fa-tests 45db423a (needs a full Studio run), fa-perf a08f2525+e918591a (PERF-01 fixed; other perf fixes wait on owner budgets). fa-bigmoney: exact Money/Gems design + prototype behind BigMoney.LIVE=false (agent running; bring the design to the owner before any save change). 5 exact-money reds in rules_audit_arith wait on it.
+blender-redo (feature/alex/blender-redo, last be7c855b): rules recorded for A3, L5, portals, Elf Mage C, Big Raga B (+ cloud cap 60k, BandEdge geometry check, slot facing, join camera on join only, locked portal full motion).
+- bg-arena 137f9e6c: A3 Studio green with stand-ins; upload blocked (needs Mac upload dir). Ledger/review/registry steps per tools/blender/arena/upload_king_arena_a3.py.
+- bg-spawn 21076da7: L5 Studio green with stand-ins (join fixes verified); upload blocked.
+- bg-portals 298c669b: audit PASS; Studio run pending.
+- bg-mage 3b9df70c: Elf Mage C built with stand-ins, audit PASS except lights under REDUCED EFFECTS (owner question; lights stay on; `glow_arena_lights_tagged` red by design); Studio pending.
+- bg-raga: export 0c3cb856, red tests a717a132, builder running.
+Owner questions open: docs/OWNER_QUESTIONS.md (performance budgets, Elf Mage lights, many earlier audit items).
 
 ## RESUME HERE (2026-11-27 morning, VM): PR #33 open and approved by a fresh reviewer, waiting for the owner
 - PR #33 (feature/alex/world2-place cf46ddc5 -> main): World 2 round 2 (wide layout, re-fit, rendering fixes, team of 3, boss gate + Gojio, spawn floor, arenas, skies, effects LIVE off). Fresh review APPROVE; notes fixed. Owner said they approve in the morning: do NOT merge without them. World 1 Studio pass (spawn_area, world_layout, plaza_build, ui_team) still owed before merge; World 1 Studio was never open this round.
