@@ -102,7 +102,8 @@ local function folderFor()
 	return folder
 end
 
--- The props of the track's Environment folder with each one's key and box (main part: mesh, MeshBounds, or the model)
+-- The props of the track's Environment folder with each one's key and box (main part: mesh, MeshBounds, or the model).
+-- A one-part prop is the bare part (BiomeDressing, audit PERF-04): it is listed once it has streamed in.
 local function propsOf(model)
 	local env = model:FindFirstChild("Environment")
 	local list = {}
@@ -110,10 +111,10 @@ local function propsOf(model)
 		return list
 	end
 	for _, m in env:GetChildren() do
-		if m:IsA("Model") and string.match(m.Name, "^Placed_") then
+		if (m:IsA("Model") or m:IsA("BasePart")) and string.match(m.Name, "^Placed_") then
 			local key = Plan.PropName(m)
 			if key then
-				local main = m:FindFirstChild(key) or m:FindFirstChild("MeshBounds")
+				local main = if m:IsA("BasePart") then m else m:FindFirstChild(key) or m:FindFirstChild("MeshBounds")
 				local cf, size
 				if main and main:IsA("BasePart") then
 					cf, size = main.CFrame, main.Size
@@ -269,7 +270,9 @@ local function refreshMotion(props, camera)
 			-- pivot at the base centre of the prop's box
 			local base = p.CFrame * CFrame.new(0, -p.Size.Y / 2, 0)
 			local parts, rel = {}, {}
-			for _, d in model:GetDescendants() do
+			local all = model:GetDescendants()
+			table.insert(all, model) -- a bare-part prop moves itself
+			for _, d in all do
 				if d:IsA("BasePart") then
 					parts[d] = d.CFrame
 					rel[d] = base:ToObjectSpace(d.CFrame)

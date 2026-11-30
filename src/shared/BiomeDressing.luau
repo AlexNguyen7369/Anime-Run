@@ -881,6 +881,62 @@ local function placed(folder, biome, theme, origin, count, budget, onGround)
 	return count
 end
 
+-- A prop Model holding one BasePart and nothing else, not a hero (Atomic, SLIM), not BasePivot-posed (Client/BiomeAmbience)
+-- and not a BiomeMesh box (Client/BiomeMeshes adds its mesh inside): the bare part is the prop (audit PERF-04). Every
+-- default Model replicates at join and stays; a part streams like the wrapper's part did.
+local function lone(m)
+	if
+		not m:IsA("Model")
+		or m:GetAttribute("Hero")
+		or m:GetAttribute("BasePivot")
+		or m.ModelStreamingMode ~= Enum.ModelStreamingMode.Default
+		or CollectionService:HasTag(m, "BiomeMesh")
+	then
+		return nil
+	end
+	local kids = m:GetChildren()
+	local part = #kids == 1 and kids[1]
+	if not (part and part:IsA("BasePart")) or part:GetAttribute("PartName") ~= nil then
+		return nil
+	end
+	-- the part's own attributes (a mesh's) stay; a wrapper attribute may not overwrite a different one
+	for k, v in m:GetAttributes() do
+		local own = part:GetAttribute(k)
+		if own ~= nil and own ~= v then
+			return nil
+		end
+	end
+	return part
+end
+
+-- After a build: each lone part takes its wrapper's place (name, attributes added to its own; PartName keeps its own name, Client/TrackFx
+-- reads the prop key from it), in the same child order, so Prune and SnapToTerrain visit the props as before. Groups
+-- (the fight scene) are unwrapped inside too.
+local function unwrap(folder)
+	local changed = false
+	for _, child in folder:GetChildren() do
+		local part = lone(child)
+		if part then
+			part:SetAttribute("PartName", part.Name)
+			for k, v in child:GetAttributes() do
+				part:SetAttribute(k, v)
+			end
+			part.Name = child.Name
+			part.Parent = folder
+			child:Destroy()
+			changed = true
+		else
+			if child:IsA("Model") then
+				unwrap(child)
+			end
+			if changed then -- keep the order: everything after the first unwrapped prop moves to the end in turn
+				child.Parent = nil
+				child.Parent = folder
+			end
+		end
+	end
+end
+
 function BiomeDressing.Build(model, layout, spec, origin)
 	local biome = spec.Biome
 	local theme = type(biome) == "string" and Themes[biome]
@@ -1097,6 +1153,7 @@ function BiomeDressing.Build(model, layout, spec, origin)
 	if theme.Scatter then
 		count = scatter(folder, layout, origin, theme, biome, ground, edge, count, onGround, budget, spot)
 	end
+	unwrap(folder)
 end
 
 -- World axis-aligned box of an oriented box: the broad phase only.
@@ -1532,6 +1589,27 @@ function fightScene(folder, model, layout, origin, theme, biome, spec, tunnel)
 	return parts, box
 end
 
+-- A prop is a Model or (unwrapped, PERF-04) a bare BasePart: its box, pivot and move
+local function isProp(inst)
+	return inst:IsA("Model") or inst:IsA("BasePart")
+end
+local function boxOf(prop)
+	if prop:IsA("BasePart") then
+		return prop.CFrame, prop.Size
+	end
+	return prop:GetBoundingBox()
+end
+local function pivotOf(prop)
+	return if prop:IsA("BasePart") then prop.CFrame else prop:GetPivot()
+end
+local function moveTo(prop, cf)
+	if prop:IsA("BasePart") then
+		prop.CFrame = cf -- a placed part's PivotOffset is identity: the same as PivotTo
+	else
+		prop:PivotTo(cf)
+	end
+end
+
 -- Drops every Environment prop of every track onto the terrain (placeholder rule): its base goes to the lowest
 -- TerrainShape height of 5 samples (centre and 4 footprint corners), but never more than SNAP_SINK below the height at
 -- its centre, so a prop on a slope is not buried in the hill (its downhill side may float a little instead).
@@ -1570,8 +1648,8 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 		local folder = not isTarget[model] and model:FindFirstChild("Environment")
 		for _, prop in folder and folder:GetChildren() or {} do
 			pace(0)
-			if prop:IsA("Model") and not prop:GetAttribute("Tunnel") then
-				local cf, size = prop:GetBoundingBox()
+			if isProp(prop) and not prop:GetAttribute("Tunnel") then
+				local cf, size = boxOf(prop)
 				local half = Vector2.new(size.X / 2, size.Z / 2)
 				if prop:GetAttribute("Pinned") then
 					table.insert(pinned, { CFrame = cf, Half = half + Vector2.one * BiomeDressing.CLEARANCE })
@@ -1585,9 +1663,9 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 		local folder = model:FindFirstChild("Environment")
 		for _, prop in folder and folder:GetChildren() or {} do
 			pace(0)
-			if prop:IsA("Model") and prop:GetAttribute("Pinned") and not prop:GetAttribute("Tunnel") then
-				local cf, size = prop:GetBoundingBox()
-				local pivot = prop:GetPivot()
+			if isProp(prop) and prop:GetAttribute("Pinned") and not prop:GetAttribute("Tunnel") then
+				local cf, size = boxOf(prop)
+				local pivot = pivotOf(prop)
 				-- spec 3.2: a footprint that reaches a corridor is pushed outward, away from its road, until it is clear
 				if TerrainShape.CorridorLow(cf, size) then
 					local n = model:GetAttribute("Number")
@@ -1607,9 +1685,9 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 					end
 				end
 				local y = TerrainShape.Height(cf.Position.X, cf.Position.Z)
-				prop:PivotTo(pivot + Vector3.new(0, y - GROUND_Y, 0))
+				moveTo(prop, pivot + Vector3.new(0, y - GROUND_Y, 0))
 				if touches(prop) then -- raised into a road's clearance: keep it and its pad at the base
-					prop:PivotTo(pivot)
+					moveTo(prop, pivot)
 					y = GROUND_Y
 					warn(
 						string.format("[BiomeDressing] pinned hero %s would touch a road: left at its base", prop.Name)
@@ -1625,7 +1703,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 					)
 				end
 				if prop:GetAttribute("BasePivot") then
-					prop:SetAttribute("BasePivot", prop:GetPivot())
+					prop:SetAttribute("BasePivot", pivotOf(prop))
 				end
 				local grow = Vector2.one * BiomeDressing.CLEARANCE
 				table.insert(pinned, { CFrame = cf, Half = Vector2.new(size.X / 2, size.Z / 2) + grow })
@@ -1709,11 +1787,11 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 					for _, other in folder:GetChildren() do
 						pace(0)
 						if
-							other:IsA("Model")
+							isProp(other)
 							and not string.match(other.Name, "^Patch_")
 							and not other:GetAttribute("Tunnel")
 						then
-							local ocf, osize = other:GetBoundingBox()
+							local ocf, osize = boxOf(other)
 							boxes[other] = { CFrame = ocf, Half = Vector2.new(osize.X / 2, osize.Z / 2) }
 						end
 					end
@@ -1735,12 +1813,12 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 				pace(padPass and 0 or 1) -- a prop counts once over the two passes
 				-- pinned heroes are already on their pads (above); tunnel props stay on the tunnel floor (spec 3.5)
 				if
-					prop:IsA("Model")
+					isProp(prop)
 					and not prop:GetAttribute("Pinned")
 					and not prop:GetAttribute("Tunnel")
 					and (prop:GetAttribute("Pad") == true) == padPass
 				then
-					local cf, size = prop:GetBoundingBox()
+					local cf, size = boxOf(prop)
 					n = trackN or (TerrainShape.Owner(cf.Position.X, cf.Position.Z, nil))
 					local x, z = cf.Position.X, cf.Position.Z
 					local function dist(px, pz)
@@ -1777,10 +1855,10 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 					if dy then
 						local lift = 0
 						if push ~= Vector3.zero or (math.abs(centre - GROUND_Y) > 0.05 and math.abs(dy) > 0.05) then
-							local pivot = prop:GetPivot()
-							prop:PivotTo(pivot + push + Vector3.new(0, dy, 0))
+							local pivot = pivotOf(prop)
+							moveTo(prop, pivot + push + Vector3.new(0, dy, 0))
 							if touches(prop) then
-								prop:PivotTo(pivot)
+								moveTo(prop, pivot)
 								push = Vector3.zero
 							else
 								lift = dy
@@ -1794,7 +1872,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 					else
 						-- slide toward the road
 						local reach = Vector2.new(size.X, size.Z).Magnitude / 2
-						local pivot, done = prop:GetPivot(), false
+						local pivot, done = pivotOf(prop), false
 						if g.Magnitude > 1e-3 and g.Magnitude < math.huge then
 							local dir = g.Unit
 							for step = SNAP_SLIDE_STEP, SNAP_SLIDE_MAX, SNAP_SLIDE_STEP do
@@ -1808,9 +1886,9 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 									and not onProp(prop, cf + shift, size)
 								then
 									local lift = math.abs(scentre - GROUND_Y) > 0.05 and sdy or 0
-									prop:PivotTo(pivot + shift + Vector3.new(0, lift, 0))
+									moveTo(prop, pivot + shift + Vector3.new(0, lift, 0))
 									if touches(prop) then
-										prop:PivotTo(pivot)
+										moveTo(prop, pivot)
 									else
 										if boxes[prop] then
 											boxes[prop].CFrame = cf + shift
@@ -1846,7 +1924,7 @@ function BiomeDressing.SnapToTerrain(trackModels, targets, shared)
 						end
 					end
 					if prop.Parent and prop:GetAttribute("BasePivot") then
-						prop:SetAttribute("BasePivot", prop:GetPivot())
+						prop:SetAttribute("BasePivot", pivotOf(prop))
 					end
 				end
 			end
