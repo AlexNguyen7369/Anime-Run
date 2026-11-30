@@ -13,6 +13,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BoostConfig = require(Shared:WaitForChild("BoostConfig"))
+local MarketConfig = require(Shared:WaitForChild("MarketConfig"))
+local TrackRegistry = require(Shared:WaitForChild("TrackRegistry"))
 local RebirthConfig = require(Shared:WaitForChild("RebirthConfig"))
 local PayoutCurve = require(Shared:WaitForChild("PayoutCurve"))
 local WorldConfig = require(Shared:WaitForChild("WorldConfig"))
@@ -53,17 +56,61 @@ PlayerData.LOAD_RETRIES = 3 -- attempts in total
 PlayerData.LOAD_RETRY_WAIT = 2 -- seconds between attempts (a store error waits attempt x this)
 PlayerData.LOCK_WAIT = PlayerData.LOCK_TIMEOUT -- seconds a load keeps retrying a lock another server holds
 PlayerData.FAIL_KICK = "Your data could not load. Please rejoin."
+-- Saved-data audit 2026-11-29 D-08: a held lock is asked again LOCK_STEADY_TRIES times LOAD_RETRY_WAIT apart (the other
+-- server is usually saving the player out right now), then the wait doubles up to LOCK_MAX_WAIT; the last wait is cut
+-- to what is left of LOCK_WAIT.
+PlayerData.LOCK_STEADY_TRIES = 3
+PlayerData.LOCK_MAX_WAIT = 30
+-- D-06: a release save (leave, shutdown) hit by a store error is tried again RELEASE_RETRIES times, waiting 1, 2, 4 s
+-- (7 s in all, inside BindToClose's 30 s).
+PlayerData.RELEASE_RETRIES = 3
+PlayerData.RELEASE_RETRY_WAIT = 1
 
 local store = nil
 local clock = os.time
-local saving = setmetatable({}, { __mode = "k" })
+-- Save queue by save key (not Player instance), so a rejoin of the same user waits for the old instance's leave save
+-- (D-04). saving[key]: a save of that key is in flight. pending[key]: saves of that key waiting or in flight.
+local saving = {}
+local pending = {}
 local giftReceipts = setmetatable({}, { __mode = "k" })
+-- D-03: every load that takes the lock gets the next session number (Lock.Seq; each save also keeps it in the record's
+-- SessionSeq, so it outlives a released lock). A save from a session older than the stored one is refused unless this
+-- server started that newer session itself, so a stale server never overwrites a newer session on another server,
+-- even one that already released the lock. Load writes nothing but the lock, as before.
+local sessions = setmetatable({}, { __mode = "k" }) -- [player] = the session number of its load
+local issued = {} -- [server session id][save key] = the highest session number this server's loads took
+
+local function cleanSeq(value)
+	return type(value) == "number" and value == value and value < 2 ^ 52 and math.max(0, math.floor(value)) or 0
+end
+
+local function storedSeq(record)
+	if type(record) ~= "table" then
+		return 0
+	end
+	return math.max(cleanSeq(record.SessionSeq), type(record.Lock) == "table" and cleanSeq(record.Lock.Seq) or 0)
+end
+
+-- True when the stored record belongs to a newer session than `mySeq` that another server started.
+local function newerSession(record, key, mySeq)
+	if type(mySeq) ~= "number" then
+		return false
+	end
+	local seq = storedSeq(record)
+	local mine = issued[PlayerData.SessionId()]
+	return seq > mySeq and seq > (mine and mine[key] or 0)
+end
+-- D-07: players whose release save has run; a later normal save for one who left never takes the lock back.
+local released = setmetatable({}, { __mode = "k" })
 
 function PlayerData.SetClock(fn)
 	clock = fn or os.time
 end
 
 local leaveHooks = {}
+-- LC-03: the load guard holds only players still here (Leaving drops them); releasing is weak, one release save each.
+local loading = {}
+local releasing = setmetatable({}, { __mode = "k" })
 
 local defaultSession = nil
 local sessionId = nil
@@ -124,7 +171,7 @@ function PlayerData.IsolateForTests()
 		store = isolated
 		PlayerData.Isolated = true
 	end
-	while next(saving) do
+	while next(pending) do
 		task.wait()
 	end
 	return true
@@ -190,6 +237,13 @@ function PlayerData.Load(player, userId)
 		return false
 	end
 
+	-- D-04: a save of this key still queued or in flight (the same user's previous Player instance leaving this
+	-- server) lands first, so the load reads it and the lock it takes is not released under the new session.
+	local saveKey = PlayerData.KeyFor(userId)
+	while pending[saveKey] do
+		task.wait()
+	end
+
 	local function apply(data)
 		money.Value = cleanInt(cleanInt(data.Money, 0, MAX_MONEY, 0) + workshopRefund(data), 0, MAX_MONEY, 0)
 		player:SetAttribute("Gems", cleanInt(data.Gems, 0, MAX_MONEY, 0))
@@ -225,6 +279,7 @@ function PlayerData.Load(player, userId)
 	local updated = nil
 	local started = os.clock()
 	local errors = 0
+	local lockTries = 0
 	while true do
 		local refused = false
 		local ok, result = pcall(function()
@@ -235,7 +290,7 @@ function PlayerData.Load(player, userId)
 					return nil
 				end
 				local record = type(current) == "table" and table.clone(current) or {}
-				record.Lock = { Id = PlayerData.SessionId(), At = at }
+				record.Lock = { Id = PlayerData.SessionId(), At = at, Seq = storedSeq(current) + 1 }
 				return record
 			end)
 		end)
@@ -248,10 +303,17 @@ function PlayerData.Load(player, userId)
 		end
 		local wait
 		if ok and refused then
-			if os.clock() - started + PlayerData.LOAD_RETRY_WAIT > PlayerData.LOCK_WAIT then
+			local left = PlayerData.LOCK_WAIT - (os.clock() - started)
+			if left < PlayerData.LOAD_RETRY_WAIT then
 				break
 			end
-			wait = PlayerData.LOAD_RETRY_WAIT
+			lockTries += 1
+			local steps = math.max(0, lockTries - PlayerData.LOCK_STEADY_TRIES)
+			wait = math.min(
+				PlayerData.LOAD_RETRY_WAIT * 2 ^ steps,
+				math.max(PlayerData.LOCK_MAX_WAIT, PlayerData.LOAD_RETRY_WAIT),
+				left
+			)
 		else
 			errors += 1 -- store error: never guess a save, ask again
 			if errors >= PlayerData.LOAD_RETRIES then
@@ -261,8 +323,8 @@ function PlayerData.Load(player, userId)
 		end
 		task.wait(wait)
 	end
-	if updated and not player.Parent then
-		-- Left while the load was in flight: hand the lock back now instead of holding it for LOCK_TIMEOUT.
+	-- Hands this session's lock back now instead of holding it for LOCK_TIMEOUT.
+	local function handBack()
 		pcall(function()
 			dataStore:UpdateAsync(PlayerData.KeyFor(userId), function(current)
 				if type(current) ~= "table" or type(current.Lock) ~= "table" then
@@ -276,9 +338,12 @@ function PlayerData.Load(player, userId)
 				return record
 			end)
 		end)
+	end
+	if updated and not player.Parent then
+		handBack() -- left while the load was in flight
 		return false
 	end
-	if not updated then
+	local function failed()
 		player:SetAttribute("DataFailed", true)
 		-- Studio without API access plays on unsaved; a live player is told and sent back to rejoin.
 		if player.Parent and player:IsA("Player") and not RunService:IsStudio() then
@@ -286,15 +351,32 @@ function PlayerData.Load(player, userId)
 		end
 		return false
 	end
+	if not updated then
+		return failed()
+	end
 	if (tonumber(updated.Version) or 0) > VERSION then
 		-- Written by a newer server: play it, never write it (Save keeps only the lock up to date).
 		player:SetAttribute("DataReadOnly", true)
 		warn("PlayerData: save version " .. tostring(updated.Version) .. " is newer than " .. VERSION .. ", read-only")
 	end
-	apply(WorldSave.View(updated, WorldConfig.Id)) -- World 2 reads its own track progress (design doc 4.47)
+	-- LC-04: a service whose Apply errors fails the load cleanly: DataFailed, never DataLoaded, the lock handed back
+	local okApply, applyErr = pcall(apply, WorldSave.View(updated, WorldConfig.Id)) -- World 2 reads its own track progress (4.47)
+	if not okApply then
+		warn("PlayerData: the load could not be applied: " .. tostring(applyErr))
+		handBack()
+		return failed()
+	end
 	-- Read-only mirror of World 1's BestTrack (top level of the save) for the World 2 gate rule (Server/WorldTravel
 	-- .CanEnter, design doc 4.47); never saved.
 	player:SetAttribute("World1BestTrack", math.max(0, math.floor(tonumber(updated.BestTrack) or 0)))
+	local seq = type(updated.Lock) == "table" and updated.Lock.Seq or nil
+	sessions[player] = seq
+	if type(seq) == "number" then
+		local mine = issued[PlayerData.SessionId()] or {}
+		issued[PlayerData.SessionId()] = mine
+		mine[saveKey] = math.max(mine[saveKey] or 0, seq)
+	end
+	released[player] = nil
 	player:SetAttribute("DataFailed", nil)
 	player:SetAttribute("DataLoaded", true)
 	-- The mailbox was persisted even if the recipient was offline. Claim through the same
@@ -356,6 +438,77 @@ local function pruneGifts(record, at)
 				receipts[purchaseId] = nil
 			end
 		end
+	end
+end
+
+-- D-02: ids this build does not know (added by a newer build, or retired) in the potion bag, the Market lists and the
+-- race bests are carried over from the stored record, so a save never deletes them. `view`: the stored record as this
+-- world reads it (WorldSave.View). The payload's own tables are replaced, never changed in place.
+local knownTracks = {}
+for _, track in TrackRegistry.Chain() do
+	knownTracks[tostring(track.Number)] = true
+end
+
+local function carryUnknown(payload, view)
+	if type(view) ~= "table" then
+		return
+	end
+	for _, field in { "Boosts", "ActiveBoosts" } do
+		local stored = view[field]
+		if type(stored) == "table" and type(payload[field]) == "table" then
+			local out = nil
+			for id, value in stored do
+				if
+					type(id) == "string"
+					and #id <= 100
+					and BoostConfig.Get(id) == nil
+					and payload[field][id] == nil
+					and type(value) == "number"
+					and value == value
+					and value >= 0
+					and value < math.huge
+				then
+					out = out or table.clone(payload[field])
+					out[id] = value
+				end
+			end
+			payload[field] = out or payload[field]
+		end
+	end
+	for _, kind in MarketConfig.SLOT_KINDS do
+		local field = "Owned" .. kind .. "s"
+		local stored = view[field]
+		if type(stored) == "table" and type(payload[field]) == "table" then
+			local out = nil
+			for _, id in ipairs(stored) do
+				if type(id) == "string" and #id <= 100 and MarketConfig.Get(kind, id) == nil then
+					out = out or table.clone(payload[field])
+					table.insert(out, id)
+				end
+			end
+			payload[field] = out or payload[field]
+		end
+	end
+	local times = view.RaceBestTimes
+	if type(times) == "table" and type(payload.RaceBestTimes) == "table" then
+		local out = nil
+		for track, seconds in times do
+			-- a track number of another build with a real time; junk keys and values still go
+			if
+				type(track) == "string"
+				and string.match(track, "^%d+$")
+				and #track <= 6
+				and not knownTracks[track]
+				and payload.RaceBestTimes[track] == nil
+				and type(seconds) == "number"
+				and seconds > 0
+				and seconds < math.huge
+			then
+				out = out or table.clone(payload.RaceBestTimes)
+				out[track] = seconds
+			end
+		end
+		payload.RaceBestTimes = out or payload.RaceBestTimes
 	end
 end
 
@@ -437,14 +590,16 @@ local function save(player, userId, release, frozen)
 	}
 	local refused, readOnly = false, false
 	local known = giftReceipts[player] or {}
+	local mySeq = sessions[player]
+	local saveKey = PlayerData.KeyFor(userId)
 	local ok, result = pcall(function()
-		return dataStore:UpdateAsync(PlayerData.KeyFor(userId), function(current)
+		return dataStore:UpdateAsync(saveKey, function(current)
 			local at = clock()
-			refused = lockedElsewhere(current, at)
+			refused = lockedElsewhere(current, at) or newerSession(current, saveKey, mySeq) -- D-03
 			if refused then
 				return nil -- this server lost the session: never overwrite the other server's save
 			end
-			local lock = if release then nil else { Id = PlayerData.SessionId(), At = at }
+			local lock = if release then nil else { Id = PlayerData.SessionId(), At = at, Seq = mySeq }
 			current = type(current) == "table" and current or {}
 			if (tonumber(current.Version) or 0) > VERSION then
 				readOnly = true -- a newer server wrote it: keep every field, only the lock moves
@@ -454,8 +609,10 @@ local function save(player, userId, release, frozen)
 			end
 			-- Start from the stored record so keys this version does not know are kept, then overlay ours.
 			local merged = table.clone(current)
+			local ours = table.clone(payload)
+			carryUnknown(ours, WorldSave.View(current, WorldConfig.Id))
 			local worldPayload =
-				WorldSave.Fold(payload, current, WorldConfig.Id, player:GetAttribute("SendingBack") == true) -- design doc 4.47
+				WorldSave.Fold(ours, current, WorldConfig.Id, player:GetAttribute("SendingBack") == true) -- design doc 4.47
 			for key, value in GiftMailbox.Merge(table.clone(worldPayload), current, known) do
 				merged[key] = value
 			end
@@ -464,6 +621,9 @@ local function save(player, userId, release, frozen)
 			end
 			pruneGifts(merged, at)
 			merged.Lock = lock
+			if type(mySeq) == "number" then
+				merged.SessionSeq = math.max(storedSeq(current), mySeq)
+			end
 			return merged
 		end)
 	end)
@@ -474,33 +634,72 @@ local function save(player, userId, release, frozen)
 	end
 	if ok and not refused and type(result) == "table" then
 		-- Preserve any legitimate potion changes made while UpdateAsync yielded.
-		for id, count in result.Boosts do
-			local delta = count - (boosts.Boosts[id] or 0)
-			local item = require(Shared.BoostConfig).Get(id)
-			if item and item.Id == id and delta > 0 then
-				BoostService.Add(player, id, delta)
+		for id, count in type(result.Boosts) == "table" and result.Boosts or {} do
+			local item = BoostConfig.Get(id)
+			if item and item.Id == id and type(count) == "number" then
+				local delta = count - (boosts.Boosts[id] or 0)
+				if delta > 0 then
+					BoostService.Add(player, id, delta)
+				end
 			end
 		end
 		giftReceipts[player] = result.GiftReceipts
 		return true
+	end
+	if not ok then
+		return false, false, tostring(result) -- a store error (throttle, outage): the caller may try again
 	end
 	return false
 end
 
 -- `present`: only if the player is still in the server once the queue reaches this save (Server/WorldTravel's lock
 -- retake: a player who left meanwhile was given the leave save, and a retake now would hold the lock for nobody).
-function PlayerData.Save(player, userId, release, frozen, present)
-	while saving[player] do
+-- A release save hit by a store error is tried again (D-06), and every store error is logged.
+-- A normal save for a player whose release save ran and who has left writes nothing (D-07: no lock for nobody).
+local function queued(key)
+	pending[key] = (pending[key] or 0) + 1
+	while saving[key] do
 		task.wait()
 	end
-	if present and not player.Parent then
+	saving[key] = true
+end
+
+local function unqueue(key)
+	saving[key] = nil
+	pending[key] = pending[key] > 1 and pending[key] - 1 or nil
+end
+
+function PlayerData.Save(player, userId, release, frozen, present)
+	userId = userId or player.UserId
+	local key = PlayerData.KeyFor(userId)
+	queued(key)
+	if (present or not release and released[player]) and not player.Parent then
+		unqueue(key)
 		return false, false
 	end
-	saving[player] = true
-	local ok, result, readOnly = pcall(save, player, userId, release, frozen)
-	saving[player] = nil
+	local attempt = 0
+	local ok, result, readOnly, storeError
+	while true do
+		ok, result, readOnly, storeError = pcall(save, player, userId, release, frozen)
+		if not ok then
+			warn("PlayerData save failed: " .. tostring(result))
+			break
+		end
+		if not storeError then
+			break
+		end
+		warn(("PlayerData save of %s failed (attempt %d): %s"):format(key, attempt + 1, storeError))
+		if not release or attempt >= PlayerData.RELEASE_RETRIES then
+			break
+		end
+		task.wait(PlayerData.RELEASE_RETRY_WAIT * 2 ^ attempt)
+		attempt += 1
+	end
+	if ok and result == true then
+		released[player] = release and true or nil
+	end
+	unqueue(key)
 	if not ok then
-		warn("PlayerData save failed: " .. tostring(result))
 		return false
 	end
 	return result, readOnly == true
@@ -518,10 +717,8 @@ function PlayerData.ResetToNew(player, userId)
 		return false
 	end
 	userId = userId or player.UserId
-	while saving[player] do
-		task.wait()
-	end
-	saving[player] = true
+	local key = PlayerData.KeyFor(userId)
+	queued(key)
 	local refused = false
 	local ok, result = pcall(function()
 		return dataStore:UpdateAsync(PlayerData.KeyFor(userId), function(current)
@@ -530,14 +727,20 @@ function PlayerData.ResetToNew(player, userId)
 				return nil
 			end
 			local record = type(current) == "table" and current or {}
-			return { GiftMailbox = record.GiftMailbox, GiftReceipts = record.GiftReceipts }
+			-- the session number stays (D-03): a stale server's save is still refused after the reset
+			local seq = storedSeq(record)
+			return {
+				GiftMailbox = record.GiftMailbox,
+				GiftReceipts = record.GiftReceipts,
+				SessionSeq = seq > 0 and seq or nil,
+			}
 		end)
 	end)
 	local reset = ok and not refused and type(result) == "table"
 	if reset then
 		player:SetAttribute("DataLoaded", nil) -- blocks every later save, the leave save included
 	end
-	saving[player] = nil
+	unqueue(key)
 	return reset
 end
 
@@ -556,46 +759,71 @@ function PlayerData.WaitLoaded(player, timeout)
 	return false
 end
 
--- Runs `fn(player)` when a player leaves, just before their stats are saved.
+-- Runs `fn(player)` when a player leaves (or the server shuts down), just before their stats are saved. What a hook
+-- changes before its first yield is in the save; the save does not wait for a hook that yields (D-01, D-11).
 function PlayerData.OnLeaving(fn)
 	table.insert(leaveHooks, fn)
 end
 
+-- PlayerAdded's body: the load guard (a player who joined between the connect and the GetPlayers loop loads once),
+-- then the load in its own thread. userId: for fake players (tests).
+function PlayerData.Joining(player, userId)
+	if loading[player] then
+		return
+	end
+	loading[player] = true
+	task.spawn(PlayerData.Load, player, userId)
+end
+
+-- How many players the load guard holds (LC-03: only players still in the server).
+function PlayerData.Tracked()
+	local count = 0
+	for _ in loading do
+		count += 1
+	end
+	return count
+end
+
+-- One release save per player: a shutdown's BindToClose and the PlayerRemoving it causes would otherwise both write.
+-- The leave hooks run here, on a leave and on a shutdown (D-11), each in its own thread: what a hook changes before
+-- it yields is in the save, and a hook that yields (LeaderboardService's SetAsync) never holds the save back, so
+-- the save is queued (counted in `pending`) before anything can yield (D-01). The load guard lets go of the player (LC-03).
+function PlayerData.Leaving(player, userId)
+	if releasing[player] then
+		return
+	end
+	releasing[player] = true
+	loading[player] = nil
+	for _, hook in leaveHooks do
+		task.spawn(function()
+			local ok, err = pcall(hook, player) -- e.g. RunnerService stops the run
+			if not ok then
+				warn("PlayerData leave hook failed: " .. tostring(err))
+			end
+		end)
+	end
+	PlayerData.Save(player, userId, true)
+end
+
 function PlayerData.Start()
-	local loading = {}
-	local function onPlayer(player)
-		if loading[player] then
-			return -- joined between the PlayerAdded connect and the GetPlayers loop
-		end
-		loading[player] = true
-		task.spawn(PlayerData.Load, player)
-	end
-	Players.PlayerAdded:Connect(onPlayer)
-	for _, player in Players:GetPlayers() do
-		onPlayer(player)
-	end
-	-- One release save per player: a shutdown's BindToClose and the PlayerRemoving it causes would otherwise both write.
-	local releasing = setmetatable({}, { __mode = "k" })
-	local function release(player)
-		if releasing[player] then
-			return
-		end
-		releasing[player] = true
-		PlayerData.Save(player, nil, true)
-	end
-	Players.PlayerRemoving:Connect(function(player)
-		for _, hook in leaveHooks do
-			pcall(hook, player) -- e.g. RunnerService stops the run
-		end
-		release(player)
+	Players.PlayerAdded:Connect(function(player)
+		PlayerData.Joining(player)
 	end)
+	for _, player in Players:GetPlayers() do
+		PlayerData.Joining(player)
+	end
+	local function release(player)
+		PlayerData.Leaving(player)
+	end
+	Players.PlayerRemoving:Connect(release)
 	game:BindToClose(function()
 		for _, player in Players:GetPlayers() do
 			task.spawn(release, player)
 		end
-		-- Players kicked by the shutdown save from PlayerRemoving: wait for those too, inside Roblox's 30 s limit
-		local deadline = os.clock() + 25
-		while next(saving) and os.clock() < deadline do
+		-- Every save queued or in flight (the players above, players who left just before, their retries), inside
+		-- Roblox's 30 s limit.
+		local deadline = os.clock() + 27
+		while next(pending) and os.clock() < deadline do
 			task.wait(0.1)
 		end
 	end)

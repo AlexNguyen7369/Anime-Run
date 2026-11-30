@@ -8521,6 +8521,7 @@ function Scenarios.spawn_area()
 	local okSetup = pcall(function()
 		Money.Setup(player)
 		PlayerData.Setup(player)
+		player:SetAttribute("DataLoaded", true) -- as a loaded real player: the StartPad refuses a save still loading (C-03)
 	end)
 	check(checks, "spawn_fake_player_setup", okSetup and 1 or 0, 1, okSetup)
 
@@ -12381,6 +12382,12 @@ Scenarios.track_fx = require(script.Parent.TrackFxTests).track_fx
 Scenarios.harness_save = require(script.Parent.HarnessSaveTests).harness_save -- design doc 4.24 "Harness saves"
 -- docs/OWNER_QUESTIONS.md "2026-11-24 w2-cast in game" item 1 (proposed): another world's models load on demand (Server/CharacterModelService)
 Scenarios.character_models = require(script.Parent.CharacterModelTests).character_models
+-- Saved-data audit 2026-11-29 (D-01 to D-08, D-11): session-locked saves through UpdateAsync (design doc section 3).
+-- save_close and save_records drive lune mock seams: offline only, the Studio harness reports them as SKIP
+-- (TestConfig.OfflineOnly).
+Scenarios.save_close = require(script.Parent.SaveCloseTests).save_close
+Scenarios.save_records = require(script.Parent.SaveCloseTests).save_records
+Scenarios.gift_stale_pending = require(script.Parent.GiftTests).gift_stale_pending
 -- docs/WORLDS_SPEC.md section 1: on-demand cruise speed probe for RaceConfig.MAX_CRUISE (TestConfig.OnDemand)
 Scenarios.speed_probe = require(script.Parent.SpeedProbeTests).speed_probe
 -- docs/PANEL_ART_GIFTING_SPEC.md: cosmetic effects on the runner, no mass/controls change, equip preserved
@@ -12388,6 +12395,26 @@ Scenarios.runner_effects = require(script.Parent.RunnerEffectTests).make({
 	newFakeCharacter = newFakeCharacter,
 	clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
 })
+-- Lifecycle and concurrency audits 2026-11-29 (LC-03..LC-10, C-03, C-04, C-08, C-09), red first: failures stay isolated, nobody
+-- is left frozen or invisible, per-player state is released. No new local here.
+do
+	local lifecycle = require(script.Parent.LifecycleAuditTests).make({
+		newFakeCharacter = newFakeCharacter,
+		clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
+	})
+	Scenarios.player_tables_released_on_leave = lifecycle.player_tables_released_on_leave -- LC-03
+	Scenarios.runner_state_stays_forgotten = lifecycle.runner_state_stays_forgotten -- C-08
+	Scenarios.load_apply_error_fails_cleanly = lifecycle.load_apply_error_fails_cleanly -- LC-04
+	Scenarios.late_track_error_releases_hold = lifecycle.late_track_error_releases_hold -- LC-05
+	Scenarios.boot_isolates_failed_step = lifecycle.boot_isolates_failed_step -- LC-06
+	Scenarios.boss_tick_isolates_member_error = lifecycle.boss_tick_isolates_member_error -- LC-07
+	Scenarios.auto_roll_survives_roll_error = lifecycle.auto_roll_survives_roll_error -- LC-08
+	Scenarios.shop_state_kept_until_leave_save = lifecycle.shop_state_kept_until_leave_save -- LC-09 / C-10
+	Scenarios.failed_start_puts_avatar_back = lifecycle.failed_start_puts_avatar_back -- LC-10
+	Scenarios.pad_start_waits_for_load = lifecycle.pad_start_waits_for_load -- C-03
+	Scenarios.run_end_restores_slot1 = lifecycle.run_end_restores_slot1 -- C-04
+	Scenarios.showdown_survives_previous_run = lifecycle.showdown_survives_previous_run -- C-09
+end
 -- Audit fixes 2026-11-20 (commit c80e4de, design doc 4.2 and 4.3): kept rolls fill empty Team slots; Auto restarts after
 -- an exhausted run. No new local here.
 do
@@ -12397,6 +12424,24 @@ do
 	})
 	Scenarios.team_fill = auditFix.team_fill
 	Scenarios.auto_restart = auditFix.auto_restart
+end
+-- Security audit 2026-11-29 (full-audit fa-sec), S-01 to S-15 less S-05, S-09, S-10, S-14: the server refuses what an
+-- exploiter's client sends. Red first. No new local here.
+do
+	local security = require(script.Parent.SecurityAuditTests).make({
+		newFakeCharacter = newFakeCharacter,
+		clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
+	})
+	Scenarios.passes_finished_signal_needs_ownership = security.passes_finished_signal_needs_ownership
+	Scenarios.equip_mid_run_keeps_slot_cruise = security.equip_mid_run_keeps_slot_cruise
+	Scenarios.boss_gear_locked_in_event = security.boss_gear_locked_in_event
+	Scenarios.gift_forged_cancel_keeps_route = security.gift_forged_cancel_keeps_route
+	Scenarios.gift_pending_prepare_no_write = security.gift_pending_prepare_no_write
+	Scenarios.bag_sell_many_refuses_dictionary = security.bag_sell_many_refuses_dictionary
+	Scenarios.duel_target_free_while_picking = security.duel_target_free_while_picking
+	Scenarios.harness_scripts_guard_studio = security.harness_scripts_guard_studio
+	Scenarios.boss_dodge_huge_index_refused = security.boss_dodge_huge_index_refused
+	Scenarios.auto_toggle_burst_limited = security.auto_toggle_burst_limited
 end
 -- docs/WORLD_REDESIGN_SPEC.md sections 1, 2 and 7: the placeholder anime runner and the car scrap list
 Scenarios.runner = require(script.Parent.RunnerTests).runner

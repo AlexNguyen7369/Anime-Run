@@ -859,7 +859,7 @@ local function refreshToast()
 		and player:GetAttribute("BossEvent") ~= true
 	local hud = playerGui:FindFirstChild("RacerHud")
 	if hud and not isEnlarged() then
-		hud.Enabled = true
+		hud.Enabled = not PanelSwitch.IsOpen("Upgrades") -- the full-screen tree hides the HUD (RacerUiController)
 		if not playing then
 			showcase.Enabled = false
 		end
@@ -1036,7 +1036,7 @@ local function closeEnlarged()
 	blur.Enabled = false
 	local hud = playerGui:FindFirstChild("RacerHud")
 	if hud then
-		hud.Enabled = true
+		hud.Enabled = not PanelSwitch.IsOpen("Upgrades")
 	end
 	-- The reverse: shrink back towards the compact card's place, then hide
 	local to = Vector2.new(card.AbsolutePosition.X + card.AbsoluteSize.X / 2, A.COMPACT_TOP + toast.AbsoluteSize.Y / 2)

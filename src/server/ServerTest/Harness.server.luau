@@ -8,6 +8,12 @@
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+-- Design doc 4.24: a dev tool, Studio only, no effect on a live server (audit S-12: never rely on Main destroying it first)
+if not RunService:IsStudio() then
+	return
+end
 
 local TestConfig = require(script.Parent.TestConfig)
 -- Design doc 7 "Join size": what a joining client gets, read at load, before any boss event can publish (LateDataTests).
@@ -32,8 +38,6 @@ local WARMUP_MIN_SECONDS = 3
 local WARMUP_STABLE_FRAMES = 90
 local WARMUP_MAX_DT = 0.03
 local WARMUP_CAP_SECONDS = 20
-
-local RunService = game:GetService("RunService")
 
 local function warmUp()
 	local start = os.clock()
@@ -117,6 +121,18 @@ local function runAll()
 			-- World 2's own briefs (WORLD2_SPEC "World 2 track layout"), run as track:<Name> like World 1's
 			trackTests = trackTests:FindFirstChild("World2")
 		end
+	end
+	-- Offline-only scenarios (TestConfig.OfflineOnly) need the lune mock's seams: in Studio they are always a SKIP.
+	if TestConfig.OfflineOnly then
+		local kept = {}
+		for _, name in names do
+			if TestConfig.OfflineOnly[name] then
+				table.insert(skipped, { name, TestConfig.OfflineOnly[name] })
+			else
+				table.insert(kept, name)
+			end
+		end
+		names = kept
 	end
 	for _, skip in skipped do
 		print("[SERVERTEST] SKIP " .. skip[1] .. " reason=" .. skip[2])

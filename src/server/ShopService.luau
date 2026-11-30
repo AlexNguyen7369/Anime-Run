@@ -22,10 +22,12 @@ local PAID_COOLDOWN = 0.25 -- s between presses of the paid remotes
 local COMING_SOON = "Coming soon"
 local RESTRICTED = "Not available on your account"
 
-local state = {} -- [player] = { Receipts = { id, ... }, Codes = { [CODE] = true } }
+-- [player] = { Receipts = { id, ... }, Codes = { [CODE] = true } }. Weak keys (lifecycle audit LC-09 / C-10): a player's
+-- state goes when nothing holds the Player any more, so never before the leave save, which holds it until it has written.
+local state = setmetatable({}, { __mode = "k" })
 local processing = {} -- [purchaseId] = true while a receipt is being granted
 local unsaved = {} -- [purchaseId] = true: granted and recorded in this session, but no save has confirmed it yet
-local lastRedeem = {}
+local lastRedeem = setmetatable({}, { __mode = "k" })
 local saveFn = nil
 local playerSource, promptFn, policyFn = nil, nil, nil
 local creditsInFlight = setmetatable({}, { __mode = "k" }) -- [player] = boss receipts whose save has not finished
@@ -396,15 +398,13 @@ function ShopService.Start()
 	end
 	MarketplaceService.ProcessReceipt = ShopService.ProcessReceipt
 	require(script.Parent.GiftService).Start(remotes)
-	Players.PlayerRemoving:Connect(function(player)
-		lastRedeem[player] = nil
-		-- shortcut: the leave save reads this state, so drop it later instead of racing PlayerData's handler.
-		task.delay(60, function()
-			if not player.Parent then
-				state[player] = nil
-			end
-		end)
-	end)
+	Players.PlayerRemoving:Connect(ShopService.Forget)
+end
+
+-- What a leave does to the player's shop state: the redeem cooldown goes now. Receipts and codes stay for the leave save,
+-- however late it snapshots them (it reads them through Snapshot); the weak `state` table lets them go with the Player.
+function ShopService.Forget(player)
+	lastRedeem[player] = nil
 end
 
 return ShopService

@@ -88,7 +88,28 @@ local function recordOf(current)
 			end
 		end
 	end
+	-- Timed-out pending gifts replaced by a newer one (D-05): kept so a late receipt still routes to its own recipient.
+	record.Open = type(record.Open) == "table" and table.clone(record.Open) or {}
+	for index = #record.Open, 1, -1 do
+		local open = record.Open[index]
+		if
+			type(open) ~= "table" or (type(open.At) == "number" and now - open.At > GiftService.RECEIPT_DAYS * 86400)
+		then
+			table.remove(record.Open, index)
+		end
+	end
 	return record
+end
+-- A receipt with an unseen PurchaseId binds to the first unresolved gift of its product (current pending, then replaced).
+local function candidates(record)
+	local list = {}
+	if type(record.Pending) == "table" then
+		table.insert(list, record.Pending)
+	end
+	for _, open in record.Open do
+		table.insert(list, open)
+	end
+	return list
 end
 local function key(userId)
 	return "Buyer_" .. tostring(userId)
@@ -131,23 +152,48 @@ function GiftService.Prepare(player, id, recipientId)
 		Grants = table.clone(product.Grants),
 		At = os.time(),
 	}
+	local blocked = false
 	local ok, result = pcall(function()
 		return routes():UpdateAsync(key(buyerId), function(current)
+			blocked = false
 			local record = recordOf(current)
 			local old = record.Pending
-			-- An unpaid pending gift (buyer left, prompt lost) stops blocking after PENDING_TIMEOUT. Only a new gift
-			-- replaces it, so a late receipt for it still routes until then.
+			-- An unpaid pending gift (buyer left, prompt lost) stops blocking after PENDING_TIMEOUT, or at once when its
+			-- prompt closed unpaid (Released). Only a new gift replaces it, so a late receipt for it still routes until then.
 			local stale = type(old) == "table"
 				and not old.PurchaseId
-				and not (type(old.At) == "number" and os.time() - old.At < GiftService.PENDING_TIMEOUT)
+				and (
+					old.Released == true
+					or not (type(old.At) == "number" and os.time() - old.At < GiftService.PENDING_TIMEOUT)
+				)
 			if old and not stale then
-				return record
+				blocked = true
+				return nil -- nothing changes, so nothing is written
+			end
+			-- A receipt names only its product, so two unresolved gifts of one product must share a recipient.
+			for _, open in candidates(record) do
+				local released = open == old and old.Released == true
+				if
+					not released
+					and not open.PurchaseId
+					and open.ProductId == pending.ProductId
+					and open.RecipientId ~= pending.RecipientId
+				then
+					blocked = true
+					return nil
+				end
+			end
+			if type(old) == "table" and old.Released ~= true then
+				table.insert(record.Open, old) -- timed out, maybe paid: its late receipt still routes to its recipient
 			end
 			record.Pending = pending
 			return record
 		end)
 	end)
 	busy[buyerId] = nil
+	if ok and blocked then
+		return false, "Finish your pending gift first"
+	end
 	if not ok or not result then
 		return false, "Could not save gift; try again"
 	end
@@ -172,6 +218,37 @@ function GiftService.Cancel(buyerId, productId)
 	return ok
 end
 
+-- The PromptProductPurchaseFinished handler's body. That signal can be relayed by a client with any UserId, so it never
+-- removes a route: a "not purchased" only marks the buyer's own unpaid pending gift as replaceable by the buyer's next
+-- Prepare. A receipt that still arrives for it routes as before. No pending, or already marked, writes nothing.
+function GiftService.PromptFinished(userId, productId, purchased)
+	if purchased ~= false or not validId(userId) or not GiftService.Product(productId) then
+		return false
+	end
+	if not players():GetPlayerByUserId(userId) then
+		return false -- only a buyer in this server prompted here
+	end
+	local ok = pcall(function()
+		routes():UpdateAsync(key(userId), function(current)
+			local record = recordOf(current)
+			local pending = record.Pending
+			if
+				type(pending) ~= "table"
+				or pending.ProductId ~= productId
+				or pending.PurchaseId
+				or pending.Released == true
+			then
+				return nil
+			end
+			local released = table.clone(pending)
+			released.Released = true
+			record.Pending = released
+			return record
+		end)
+	end)
+	return ok
+end
+
 function GiftService.ProcessReceipt(info)
 	if not GiftService.Product(info.ProductId) then
 		return nil -- ordinary receipt: ShopService handles it
@@ -187,20 +264,24 @@ function GiftService.ProcessReceipt(info)
 			if record.Receipts[info.PurchaseId] then
 				return record
 			end
-			local pending = record.Pending
-			if
-				not pending
-				or pending.ProductId ~= info.ProductId
-				or (pending.PurchaseId and pending.PurchaseId ~= info.PurchaseId)
-			then
-				return nil
+			for _, pending in candidates(record) do
+				if
+					pending.ProductId == info.ProductId
+					and (not pending.PurchaseId or pending.PurchaseId == info.PurchaseId)
+				then
+					local route = table.clone(pending)
+					route.PurchaseId = info.PurchaseId
+					route.At = os.time()
+					if pending == record.Pending then
+						record.Pending = route
+					else
+						record.Open[table.find(record.Open, pending)] = route
+					end
+					record.Receipts[info.PurchaseId] = route
+					return record
+				end
 			end
-			local route = table.clone(pending)
-			route.PurchaseId = info.PurchaseId
-			route.At = os.time()
-			record.Pending = route
-			record.Receipts[info.PurchaseId] = route
-			return record
+			return nil
 		end)
 	end)
 	local route = ok and routeRecord and routeRecord.Receipts[info.PurchaseId]
@@ -222,6 +303,11 @@ function GiftService.ProcessReceipt(info)
 			local record = recordOf(current)
 			if record.Pending and record.Pending.Token == route.Token then
 				record.Pending = nil
+			end
+			for index = #record.Open, 1, -1 do
+				if record.Open[index].Token == route.Token then
+					table.remove(record.Open, index)
+				end
 			end
 			return record
 		end)
@@ -256,11 +342,7 @@ function GiftService.Start(remotes)
 		end
 		return true, "Complete the Roblox purchase to send your gift"
 	end
-	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, purchased)
-		if not purchased and GiftService.Product(productId) then
-			GiftService.Cancel(userId, productId)
-		end
-	end)
+	MarketplaceService.PromptProductPurchaseFinished:Connect(GiftService.PromptFinished)
 	Players.PlayerRemoving:Connect(function(player)
 		lastRequest[player.UserId] = nil
 	end)
