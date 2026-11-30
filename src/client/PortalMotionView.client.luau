@@ -13,6 +13,8 @@
 --     stands whole and no leaf or fire is drawn over it.
 --   - Places: Race Start at the torii (Shared/PlazaAssets HeroTorii), the World Portal and the Boss Gate where SpawnArea's
 --     WorldGate and BossGate stand now, facing the spawn (they move with SpawnArea).
+--   - Each ParticleEmitter shows its uploaded texture (PortalFx_Glint, _Ember, _Shard; PortalMotion.EmitterTexture), tinted by
+--     the sheet's colour (World 2's return gate blue).
 --   - Poses 30 times a second (proposed), only within 300 studs of the camera (proposed, BiomeAmbience's distance).
 --   - Roblox Reduced Motion: each sheet's Reduced sheet (owner 2026-11-29, "Slow drift"). REDUCED EFFECTS (ReduceEffects):
 --     every portal emitter off, the pieces still move (owner 2026-11-29, "follow the toggle").
@@ -313,7 +315,7 @@ local function nearestFace(dir)
 	return dir.Z >= 0 and Enum.NormalId.Back or Enum.NormalId.Front
 end
 
-local function buildEmitter(parent, sheet, em, land)
+local function buildEmitter(parent, sheet, sheetName, em, land)
 	local box = em.box and sheetVec(em.box) or Vector3.new(0.2, 0.2, 0.2)
 	local anchor = newPart(
 		parent,
@@ -339,6 +341,11 @@ local function buildEmitter(parent, sheet, em, land)
 	})
 	e.Color = ColorSequence.new(hexOr(mat and tintHex(land, mat.colour), WHITE))
 	e.LightEmission = 1
+	-- its uploaded texture (docs/PORTAL_EXPORT.md "Emitter textures"), tinted by Color above; Roblox's default until it has one
+	local texture = PortalMotion.EmitterTexture(Keys, sheetName, em.name)
+	if texture then
+		e.Texture = texture
+	end
 	e.Parent = anchor
 	return { Name = em.name, At = em.at, Rate = em.rate, Accel = em.accel, Anchor = anchor, Emitter = e }
 end
@@ -371,7 +378,7 @@ local function usedEmitters(row)
 		for _, em in sheet and sheet.emitters or {} do
 			if not skip[em.name] and not seen[em.name] then
 				seen[em.name] = true
-				table.insert(out, { Sheet = sheet, Emitter = em })
+				table.insert(out, { Sheet = sheet, SheetName = sheetName, Emitter = em })
 			end
 		end
 	end
@@ -396,7 +403,7 @@ local function build(land)
 		end
 	end
 	for _, u in usedEmitters(row) do
-		table.insert(state.Emitters, buildEmitter(anchors, u.Sheet, u.Emitter, land))
+		table.insert(state.Emitters, buildEmitter(anchors, u.Sheet, u.SheetName, u.Emitter, land))
 	end
 	if #gateParts:GetChildren() > 0 then
 		gateParts.Parent = model

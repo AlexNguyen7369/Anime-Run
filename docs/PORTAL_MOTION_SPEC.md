@@ -13,6 +13,9 @@ rate and size taken from the sheets is the artist's number and **proposed** (tun
   `python3 tools/blender/portals/check_sheets.py` (counts, loop seam 0.0000, swept space, top speed). The renders are keyed
   from the same sheets.
 - Sheet frame: portal-local studs, x right, y back (front -y), z up; Roblox = (x, z, -y).
+- Emitter textures: each emitter shows the texture its sheet names, drawn and uploaded as `PortalFx_Glint` (motes, glints,
+  pad sparks), `PortalFx_Ember` (embers, braziers) and `PortalFx_Shard` (`SealBurst`), white and tinted by the sheet's
+  colour (`docs/PORTAL_EXPORT.md` "Emitter textures", ids signed 2026-11-30).
 
 ## Rules (owner 2026-11-29)
 - **Closed-form motion, no physics**: each moving piece's place, turn, size, glow and alpha is a formula of the clock, of

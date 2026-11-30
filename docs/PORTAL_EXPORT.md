@@ -129,7 +129,9 @@ by the rules auditor from the re-import renders and the textures: all 30 pass, s
 
 Ids: ledgers `tools/blender/portals/portal_pieces.json` (Asset, Hash, Op, Moderation, Reviewed) and
 `tools/blender/portals/portal_textures.json`; `--registry` wrote `src/shared/PortalPieceAssets.luau` (no `Asset = 0` left).
-The texture ids are recorded only: the game's emitters do not set a Texture yet.
+Each emitter shows its texture: `tools/lune/portal_motion_sheets.luau` writes the sheet-to-texture map (`Emitters`) and
+the signed ids (`Textures`) into `Client/PortalPieceKeys`, and `Client/PortalMotionView` sets each ParticleEmitter's Texture
+(`PortalMotion.EmitterTexture`), tinted by the sheet's colour as before.
 
 | Key | Type | Asset | Moderation |
 |---|---|---|---|

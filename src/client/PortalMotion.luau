@@ -516,4 +516,16 @@ function PortalMotion.BuildsPiece(piece, hasMesh, splitPlaced)
 	return hasMesh == true and splitPlaced == true
 end
 
+-- The uploaded texture of a sheet's emitter (docs/PORTAL_EXPORT.md "Emitter textures"): "rbxassetid://<id>" from
+-- Client/PortalPieceKeys (Emitters: sheet -> emitter -> texture key; Textures: key -> image id, 0 until reviewed), or nil.
+function PortalMotion.EmitterTexture(keys, sheetName, emitterName)
+	local map = keys and keys.Emitters and keys.Emitters[sheetName]
+	local texKey = map and map[emitterName]
+	local id = texKey and keys.Textures and keys.Textures[texKey]
+	if type(id) ~= "number" or id == 0 then
+		return nil
+	end
+	return "rbxassetid://" .. string.format("%d", id)
+end
+
 return PortalMotion
