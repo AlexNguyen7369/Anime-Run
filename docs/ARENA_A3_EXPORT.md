@@ -22,11 +22,14 @@ python3 tools/blender/arena/gen_king_arena_late.py                              
   and the same table as `tools/blender/arena/king_a3_layout.json` (tracked; the proposal for the game's table). Two runs give
   the same file.
 - `upload_king_arena_a3.py` follows `tools/blender/plaza/upload_pieces.py`: ledger `tools/blender/arena/king_a3_assets.json`
-  (does not exist yet), `--registry` writes `src/late/BossKingArena/BossKingArenaAssets.luau` without uploading (a child of his late table, so
+  (106 mesh rows since 2026-11-30: `Asset` is the MeshPart's MeshId, which `Client/BossKingArenaView` loads with
+  `CreateMeshPartAsync`; `Model` the uploaded Model id; `Uploaded`; `Reviewed`), `--registry` writes `src/late/BossKingArena/BossKingArenaAssets.luau` without uploading (a child of his late table, so
   the ids stay late data: design doc 7 "Join size"; it was `src/shared/` until 2026-11-30, where the late_data test's
   `arena_ids_not_in_shared` would fail), `--upload` sends the
   meshes (`--images` also the images), an id enters the table only once its ledger row is `Reviewed`, `Asset = 0` is a
-  stand-in. Only `--dry` and `--self-test` have been run.
+  stand-in. 2026-11-30: the 106 meshes were uploaded from Studio (`open_cloud_invoke` under the owner's login, not this
+  script's `--upload`), resolved to MeshIds and signed `2026-11-30 rules-auditor`; `--registry` wrote the table. The 12
+  images are not uploaded yet (their rows stay `Asset = 0`, so the textured meshes show untextured).
 
 - `gen_king_arena_late.py` writes `src/late/BossKingArena/init.luau` (tracked, generated, `--check` compares) from the table:
   `Meshes[key] = { Asset = 0, Triangles, Size, StandIn, CastShadow, Texture?, Tint?, DoubleSided?, Mound?, Placed = { CFrame } }`
