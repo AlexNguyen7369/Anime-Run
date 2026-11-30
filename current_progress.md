@@ -439,8 +439,9 @@
 436. 2026-11-30 — Alex Nguyen — Recorded and built the owner's pity-odds ruling ("Both show pity odds"): shared SidekickConfig.ShownOdds feeds the summon page, Details and the Featured Banner while a pity tier is due; red tests first (sidekick_pity_odds 139/0 both worlds now), Studio UI checks added, rules audit PASS.
 437. 2026-11-30 — Alex Nguyen — Wrote the 24 cited-but-missing specs and GIFT_SPEC from the code for owner review (CORE-05, ECON-13), design doc rules in the body and code differences listed under Open, rules audit PASS.
 438. 2026-11-30 — Alex Nguyen — Listed the 32 owner questions found while writing the specs from code in docs/OWNER_QUESTIONS.md ("2026-11-30 fa-specs"), each with its spec, code ref and a recommended answer where one is obvious.
+439. 2026-11-30 — Alex Nguyen — Integrated fa-econ (8434d221) and fa-specs (599c463b) into feature/alex/full-audit: change log, UI audit list and OWNER_QUESTIONS kept both sides, Night Race cap and duel/weather citations moved to 4.49, spec design doc line citations remapped to this branch (ten fixed after the rules audit, 6b14514d); offline targets green in both worlds except relics 709/3 as at bb8bf9a6.
 
 ## What's next
-**Studio run of the integrated full-audit branch (feature/alex/full-audit), then the owner's answer on the boss rejoin rule.**
+**Studio run of the integrated full-audit branch (feature/alex/full-audit), including the fa-econ Studio-only UI checks (ui_daily_after_day7_shows_day_1, ui_data_read_only_notice_shown, ui_shop_gift_restricted_paid_luck, ui_backpack_copies_badge, the sidekick pity odds UI), then the owner's answers on the boss rejoin rule and the fa-specs questions.**
 
-**Why this is next:** every merged branch is green offline, but exact Money LIVE, the portal pieces and the duel and boss fixes have not run together in Studio; the boss rejoin behaviour stays as built until the owner rules (OWNER_QUESTIONS 2026-11-30), and fa-econ and fa-specs land on top of this branch.
+**Why this is next:** every merged branch is green offline, but exact Money LIVE, the portal pieces, the duel and boss fixes and the fa-econ rulings have not run together in Studio, and the audit PR into main waits on that run; the boss rejoin behaviour and the 32 fa-specs questions stay as built until the owner rules (docs/OWNER_QUESTIONS.md).

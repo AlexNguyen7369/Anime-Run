@@ -1,3 +1,9 @@
+## RESUME HERE (2026-11-30 later, full-audit integration): fa-econ and fa-specs merged, not pushed
+- feature/alex/full-audit: 8434d221 merges fa-econ (f10b52f9), 599c463b merges fa-specs (aaebd32a), 6b14514d fixes ten spec line citations from the rules audit (audit otherwise PASS). Not pushed.
+- Offline, both worlds: daily_login 62/0, gifting 49/0, world2_sendback 30/0, data 170/0, npc_weather_cap 59/0, sidekick_pity_odds 139/0, sidekick_pity 203/0, sidekicks 361/0, gacha 414/0 (W1) 402/0 (W2), rules_audit_arith 146/0, bigmoney_service 80/0, world2_cast 128/0, bag 113/0, relics 709/3 (same three reds as bb8bf9a6), security duel/boss 6 targets green, plaza_build 245/0, plaza_pieces 385/0, portal_motion 53/0. selene 0 errors / 20 warnings (unchanged); registration_check 46 fails, the same as bb8bf9a6.
+- Open from the audit (non-blocking): some new specs' "Open" items describe code gaps fa-econ fixed (GIFT_SPEC 156-160, GAMEPASS_SHOP_SPEC 89/96-99, HUD_LAYOUT_SPEC 281-284, SAVE_SPEC 287-291, WEATHER_EVENTS_SPEC 155-157, NPC_RACER_SPEC 57-58/154-157, WORLDS_SPEC 147-150); mark them fixed by 8434d221.
+- Next: Studio run of the branch (fa-econ UI checks are Studio-only), then owner answers (boss rejoin, fa-specs questions).
+
 ## RESUME HERE (2026-11-30 late, lead): owner away, pre-approved ("preapprove, will be back, work end to end")
 BLOCKED: the Mac tunnel is down (new ssh to `mac` times out; Studio and blender-mac MCPs disconnected). Owner must restart the tunnel / `cloudflared access login devbox.avlis.dev`, run /mcp, and add ~/AnimeRun-uploads in Studio (Assistant Settings > MCP Permissions > approved upload directories). Then rsync upload sets to Mac ~/AnimeRun-uploads/<set>/ and run uploads through Studio's login (owner-approved).
 Folders: devbox layout is now ~/AnimeRun/{repo,orch,agents} (old paths are links; keep them). Model rule: Opus only, never resume a Fable agent.
