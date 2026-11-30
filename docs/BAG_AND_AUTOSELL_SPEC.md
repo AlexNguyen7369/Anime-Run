@@ -22,14 +22,14 @@ Relies on `docs/GAME_DESIGN_REQUIREMENTS.md` 3 and 4.36. Numbers are placeholder
 - Saved `AutoSell` (boolean) and `AutoSellChance` (whole number). Missing = off. No `Version` change: both fields are additive.
 - A brand new save (the record has no `Version`, `Rolls` or `Cars`: never written) starts with `AutoSell` on and `AutoSellChance` 1 (`BagConfig.NEW_SAVE_CHANCE`), which sells Commons (owner 2026-11-20, design doc 4.41). A written save keeps its own values; missing is still off. No new key.
 - `Remotes.SetAutoSell(on, n)`: `n` is a whole number from 1 to 1e18, rate limited, anything else changes nothing. Attributes `AutoSell`, `AutoSellChance`.
-- A roll is sold when `AutoSell` is on and its `Chance` is at most `n`, a new discovery too (owner 2026-11-06). It adds no copy and pays `BagConfig.SELL_PRICE[Rarity]`. A sold new character stays undiscovered, with no Discoveries progress.
+- A roll is sold when `AutoSell` is on and its `Chance` is at most `n`, a new discovery too (owner 2026-11-06). It adds no copy and pays `BagConfig.SELL_PRICE[Rarity]`; at the 1e30 cap it pays what fits, possibly $0, and the balance stays at the cap (design doc 4.41, owner 2026-11-30). A sold new character stays undiscovered, with no Discoveries progress.
 - Copies already held never change. Characters with no `Chance` are never sold.
 - A sold roll still counts for Rolls, Turbo and quests, and still plays.
-- The roll remote's fifth value (old `scrapMoney`) carries the sale money; the client shows "+$X".
+- The roll remote's fifth value (old `scrapMoney`) carries the money actually paid (the price, or what fit at the cap); its eighth value `sold` and the `ExtraRolls` rows' `Sold` field mark an auto-sold roll even when it paid $0 (**proposed**, lead 2026-11-30). The client treats a sold roll as sold by `sold`, not by the amount.
 
 ## Sell spares
 
-- `Remotes.SellSpares(id, count)` (RemoteFunction): lowers that character's `Copies` by `count`, a whole number from 1 to `Copies` (nil = all), pays `count x price`, returns ok, message. Rate limited. It works whatever the auto sell setting is.
+- `Remotes.SellSpares(id, count)` (RemoteFunction): lowers that character's `Copies` by `count`, a whole number from 1 to `Copies` (nil = all), pays `count x price` (past 2^53 with exact Money off: the nearest storable amount, never $0; at the 1e30 cap: what fits, possibly $0, the copies still go; design doc 4.41, owner 2026-11-30), returns ok, message. `SellSparesMany` and a Relic sale follow the same cap rule. Rate limited. It works whatever the auto sell setting is.
 - `Remotes.SellSparesMany(ids)` (RemoteFunction): the same for all spares of each listed character, in one payment. The list has at most one row per catalog character; a repeat counts once; a character with no spares is passed over; nothing to sell is refused. Rate limited.
 - Team characters can be sold down to 1 copy: the last copy is what they use, so the Team cannot lose a member.
 - A sale always goes through a confirmation dialog: the Sell button picks how many, Mass sell shows the total.

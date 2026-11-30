@@ -438,3 +438,9 @@ The fix for stale-server overwrites (D-03) adds a top-level saved field `Session
 ## 2026-11-29 full-audit: gift routing fix needs your pick (orch/full-audit/fa-gift fe05fe8c; ties to S-14 above)
 A Roblox receipt names only the product, so to make a late receipt reach the right person (D-05) the fix keeps unresolved gifts in an `Open` list and refuses a NEW gift of the same product to a DIFFERENT recipient with the existing message "Finish your pending gift first". Same product to the same recipient still works. Downside: if the old prompt is lost and never reports closing, that buyer cannot gift that product to someone else until the entry expires (RECEIPT_DAYS, 90 days). Accept this ("one unresolved gift per product per buyer"), shorten the expiry, or choose another design? Branch held until you rule.
   Answered 2026-11-29: accept, recorded in design doc line 193.
+
+## 2026-11-30 full-audit: exact big Money, what a sale reports (orch/full-audit/fa-bigmoney)
+- Proposed by the lead (design doc 4.41, BIG_MONEY_DESIGN "Where it stands"): every payout reports and counts what was
+  actually paid, not its price. At the 1e30 cap an auto-sold roll's `SoldFor` is $0 (or the room left), a Relic sale
+  returns what was paid, and MONEY EARNED adds only what was paid; with exact Money off, past 2^53 MONEY EARNED adds the
+  rounded rise. Below the cap nothing changes. Built and tested on the branch; please approve or reject.

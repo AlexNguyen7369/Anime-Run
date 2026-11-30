@@ -173,11 +173,20 @@ function MoneyService.ApplySave(player, data, moneyAsSaved)
 	exactGems[player] = { Big = gemsExact, Shown = shownGems }
 end
 
+-- The next storable balance above `value` (a double's step there: 1 below 2^53, 2 up to 2^54, 16,384 at 1e20).
+local function nextStorable(value)
+	if value < 2 ^ 53 then
+		return value + 1
+	end
+	local _, e = math.frexp(value)
+	return value + 2 ^ (e - 53)
+end
+
 -- Returns the new balance and what was paid (the amount, or less at the cap: the room left, possibly $0), or nil if the
 -- amount is not a sane number of at least $1 (or the player is travelling). MoneyEarned counts only what was paid.
--- `exact`: with BigMoney.LIVE off, refuse (nil, nothing paid) a change below the cap that would not move the balance by
--- exactly the amount (ECON-08: a sale is refused rather than take the copy for a rounded payment); at the cap it pays
--- the room left, possibly $0, as every award does (owner 2026-11-30). With LIVE on every sale pays exactly up to the cap.
+-- `exact`: a sale (something is taken in return). With LIVE on it pays exactly; with LIVE off, past 2^53, it pays the
+-- nearest storable amount and never $0 below the cap (rules audit ECON-08). At the cap either way it pays what fits,
+-- possibly $0, so the bag can always be emptied (design doc 4.41, owner 2026-11-30).
 function MoneyService.Award(player, amount, exact)
 	if frozen(player) or type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount > MAX_AWARD then
 		return nil
@@ -196,12 +205,15 @@ function MoneyService.Award(player, amount, exact)
 		return shown, paid
 	end
 	local money = MoneyService.Setup(player)
-	-- A sale below the cap that would round is refused (its copies stay); at the cap it pays the room left (owner 2026-11-30).
-	if exact and money.Value + amount < MAX_MONEY and not MoneyService.Exact(money.Value, amount) then
-		return nil
+	-- LIVE off, a sale past 2^53: the nearest storable amount, never $0 below the cap (a sum that rounds back adds one
+	-- storable step); at the cap what fits, possibly $0 (design doc 4.41, owner 2026-11-30).
+	local before = money.Value
+	local balance = before + amount
+	if exact and balance == before then
+		balance = nextStorable(before)
 	end
-	local paid = money.Value + amount > MAX_MONEY and math.max(0, MAX_MONEY - money.Value) or amount
-	money.Value = math.min(money.Value + amount, MAX_MONEY)
+	money.Value = math.min(balance, MAX_MONEY)
+	local paid = math.max(0, money.Value - before)
 	-- Lifetime Money earned (leaderboard, docs/SAVE_SPEC.md): every award counts what it paid, spending never lowers it.
 	player:SetAttribute("MoneyEarned", math.min((player:GetAttribute("MoneyEarned") or 0) + paid, MAX_MONEY))
 	return money.Value, paid
