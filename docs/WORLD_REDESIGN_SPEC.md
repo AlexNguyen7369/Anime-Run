@@ -106,7 +106,7 @@ Nothing car-shaped stays in the game:
   - Terrace (`Showpiece` mesh over `SpawnArea`'s Terrace1-3 cylinder stand-ins, which keep the collision): 3 steps of radius 26 / 20 / 14, each 0.8 tall, top at y 3.4 (`SpawnArea.SPAWN_TOP`); the SpawnLocation and the walk spawn on the top step; a spawn disc of radius 9.5 with a neon rim; a petal moat from radius 10 to 13.4 with 8 bloom jets and 8 small lanterns baked into the mesh. The spawn mosaic is retired. The path's stones start 27 studs out (replaced 2026-11-29 by the owner's L5 deck, 4.3: they start at 56).
   - Saitamo exclusive pedestal on the middle step at (11.6, 12.5), rig feet at y 5.2, facing the spawn (-0.68, -0.73) (moved 2026-11-25 to (-16.5, 4.4), 4.2; moved 2026-11-29 by the owner's L5 to slot 1 of the deck, 4.3, and still hidden).
   - Ring of radius 84 (`build_plaza.py` `ring_spot`): one slot every 45 degrees from the gate's angle, the slot on the gate axis empty and the one before it the Team altar (owner 2026-11-17, design doc 4.45: (-3.1, 83.9), a stacked octagonal shrine of 3 tiers with cyan edge light, prompt "Team", sizes **proposed**). Shop (-83.9, -3.1), Potions (-57.2, -61.6), Market (3.1, -83.9), Index (61.6, -57.2), Best Roll (83.9, 3.1), Sidekick summon altar (57.2, 61.6). The draft had the ring at 88, where the Shop and Best Roll backs touched the floor edge (x +-94).
-  - Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei (-80.0, 57.9) facing the path, Great Sakura (80, 118), sky loop (radius 62: the ring stands outside it, the terrace inside), the 188 x 220 `Floor` part (the floor grows round it, "Plaza size" below).
+  - Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei (-80.0, 57.9) facing the path, Great Sakura (80, 118), sky loop (radius 62: the ring stands outside it, the terrace inside), the 188 x 220 `Floor` part (the floor grows round it, "Plaza size" below). (The sky loop is replaced 2026-11-30 by the outline track, 4.4.)
   - Floating headers move with their buildings (Client/PlazaWayfinding). Positions are copied in `SpawnArea`, `LeaderboardConfig.BEST_ROLL`, `PlazaWayfinding`, the `spawn_area` scenario and `PlazaAssets` (generated).
 - **Index board** (scroll wall) and the checkpoint NPC as a **sensei**
   (same `CheckpointService` rules).
@@ -136,7 +136,7 @@ positions are **proposed**; warm gold, amber and paper, one pink accent, matchin
 The same in both worlds unless a line says otherwise (owner: "consistent with world"); replaces "services unchanged" in
 WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels stay; positions stay except those the fuller layout below replaces; every size **proposed**.
 - **Proposed**: a piece with any of its parts missing after loading counts as not loaded, so its stand-in stays (the sky loop has none and is absent).
-- World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged (position replaced 2026-11-29 by the owner's L5, 4.3: plaza (-40, 110), hub-local (78, 30); lock rule and destination unchanged). Proposed: the label moves up,
+- World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged (position replaced 2026-11-29 by the owner's L5, 4.3: plaza (-40, 110), hub-local (78, 30); lock rule and destination unchanged). Proposed: the label moves up, (Position replaced 2026-11-30 by hub layout H1, 4.4: plaza (-71.4, 18.6), on the right.)
   a non-disc touch part, a locked and an open mesh.
 - Boss gate (new): gate draft A (stone ring). Owner 2026-11-25: stands next to the Summon altar (read of "spawn altar";
   spot S4 (2.5, 94.8) facing the spawn, full size, owner 2026-11-25 "approved all", orchestrator's reading), does the same as clicking the Bosses button (opens the Bosses
@@ -160,7 +160,7 @@ WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels s
   pictures with no contrast limit (owner 2026-11-25, question 31: "keep colours, drop the limit"; measured worst 1.51 on the lotus and
   1.03 on the roof stage, `tools/blender/plaza/locked_backdrop.py`, for reference only). **Proposed**: it is opaque, and today's
   altar keeps (24, 22, 30) at 25% clear.
-- Markets: draft B (rift shrine) for Shop, Potions, Market, Index and Sensei in both worlds. The cyber accents stay on them (owner 2026-11-25).
+- Markets: draft B (rift shrine) for Shop, Potions, Market, Index and Sensei in both worlds. The cyber accents stay on them (owner 2026-11-25). (Potions removed 2026-11-30, 4.4.)
 - Merchants (owner 2026-11-25, "approved merchant casts"): existing roster models, the same in both worlds: Shop
   `sea_navigator` (Nammi), Potions `leaf_medic` (Sakara), Market `ds_flame` (Rengoko), Index `fr_mage` (Frierin), Sensei
   `leaf_copycat` (Kakashe), display names the tweaked ones (design doc 5). Static. Owner 2026-11-25: Kakashe is the
@@ -208,10 +208,10 @@ Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s 
 | Best Roll | (83.9, 3.1) | (201.9, -76.9) | 84 | 135 L |
 | Index | (76.7, -34.2) | (194.7, -114.2) | 84 | 161 L |
 | Market | (3.1, -83.9) | (121.1, -163.9) | 84 | 135 R |
-| Potions | (-57.2, -61.6) | (60.8, -141.6) | 84 | 90 R |
+| Potions | (-57.2, -61.6) | (60.8, -141.6) | 84 | 90 R (removed 2026-11-30, 4.4) |
 | Shop | (-83.9, -3.1) | (34.1, -83.1) | 84 | 45 R |
 
-- World Portal (owner 2026-11-29): gate draft B at plaza (-40, 110), hub-local (78, 30), facing the spawn as before; look,
+- World Portal (owner 2026-11-29): gate draft B at plaza (-40, 110), hub-local (78, 30), facing the spawn as before; look, (Position replaced 2026-11-30 by 4.4: plaza (-71.4, 18.6), hub-local (46.6, -61.4), on the right.)
   label, lock rule, destination and touch box unchanged. It replaces the "Position ... unchanged" of 4.2, WORLD2_SPEC "Gate"
   hub-local (194, -176) and `SpawnArea.WORLD_GATE_POS` (`src/shared/SpawnArea.luau`). In World 2 it is the return gate at the
   same spot.
@@ -244,6 +244,43 @@ Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s 
   7 "Sight line"); "Unchanged: gate pad (-84, 78), torii and its 4 lanterns, Sensei, Great Sakura, sky loop, the `Floor`
   part" (section 4); the floor edges and every piece at least 2 studs inside them; the ring of 84 and its buildings.
 
+### 4.4 Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1")
+Both worlds' hubs. Left and right are the player's at the spawn (0, 0) facing Race Start: facing (-0.7328, 0.6805), right
+(-0.6805, -0.7328) (world x, z; world = hub-local - `SpawnArea.CENTRE` (118, -80)). Positions **proposed**; the
+arrangement is fixed (owner 2026-11-30). This replaces the World Portal's place of 4.3, the Shop, Potions and Index slots
+of 4.2 and 4.3, and the sky loop of section 7.
+
+| Piece | World (x, z) | Hub-local | Side | Note |
+|---|---|---|---|---|
+| World Portal (`SpawnArea.WORLD_GATE_POS`) | (-71.4, 18.6) | (46.6, -61.4) | 28 R, 74 out | front faces the spawn (0.9677, -0.2521); was (-40, 110), 27 L |
+| Boss Gate S4 (World 2) | (2.5, 94.8) | (120.5, 14.8) | 49 L | unchanged |
+| Summon altar | (57.2, 61.6) | (175.2, -18.4) | 90 L | unchanged |
+| Team altar, Best Roll, Sensei, Great Sakura | as 4.2 / 4.3 | | | unchanged |
+| Shop | (-27.18, -79.481) | (90.82, -159.481) | 114 R | was (-83.9, -3.1); faces the spawn |
+| Market | (3.109, -83.942) | (121.109, -163.942) | 135 R | unchanged (cluster anchor) |
+| Index board | (35.661, -76.055) | (153.661, -156.055) | 158 R | was (76.7, -34.2); faces the spawn |
+| Potions stall | removed | | | stall, `leaf_medic` keeper, sign, header, accents and prompt |
+
+- **Merchant cluster** (**proposed**): Shop, Market and Index on the ring of 84 behind the spawn, about 6 studs between
+  footprints, every footprint corner within 48 studs of the Market (the cluster radius). Each stall's stand-in, keeper,
+  prompt, sign, header and accents move and turn with it; the keepers' names keep `merchant_name_readable_*`.
+- **Outline track** (replaces the sky loop, its ribbon mesh and its posts; **proposed** values): a thin neon strip on the
+  paved floor along its outline, inset 5 studs from `FLOOR_REACH` and round the Great Sakura's tree pit (`SAKURA_PIT`):
+  corners (-89, -114), (126.6, -114), (126.6, 127), (97, 127), (97, 105), (63, 105), (63, 127), (-89, 127), closed
+  (lap about 957 studs). Width 1.2, 0.1 thick, top 0.12 over the floor top, colour #39C8FF in World 1 and the World 2
+  plaza cyan (design doc 4.47); no collision, touch, query or shadow. Built by `SpawnArea` as Model `OutlineTrack` from
+  one corner list (`SpawnArea.OutlineTrack()`), which the client also follows.
+- **Runners**: 3 client-only rigs (design doc 4.24 "2-3"), evenly spaced along the lap, on the floor at hip height, 80
+  studs/s (**proposed**), turning at the corners; hidden while the camera is over 450 studs from the plaza; trails off
+  with Reduced Motion. They are not players or NPC rivals and touch nothing.
+- **Clear**: nothing of the new layout stands on the spawn terrace, the deck, the path or the gate pad; the strip lies
+  flat and passes under the torii and past the World Portal's foot without blocking a walk.
+- **Join view**: Race Start, the RACE START sign and the World Portal stay in the join frame (`l5_join_*`).
+  `SpawnArea.JOIN_CAMERA.Head` 4.5 -> 5.5 (**proposed**, `docs/CAMERA_SPEC.md` "Join") keeps the portal's roof inside the
+  frame. The pedestal bastions on the right hide about a fifth of the portal's lower-left from the join eye (owner
+  question, `docs/OWNER_QUESTIONS.md` "2026-11-30 hub layout H1").
+- Uploaded plaza and portal meshes keep their ids; only their placements move.
+
 ## 5. Player plots: removed (owner 2026-11-11, design doc 4.43)
 
 - Removed: the 7 plots, the Dojo squad (Showcase), the workshop stat boost and levels, the WORKSHOP panel and the remotes `WorkshopOpen`, `WorkshopUpgrade`, `SetWorkshopStat` and `SetShowcase`.
@@ -267,9 +304,9 @@ before any Studio work. All values below are **proposed**. Mesh and tri counts: 
 - **Rebirth** (owner 2026-11-04): the shrine is removed; Rebirth opens from its HUD tile.
 - **Best Roll**: pedestal of radius 9 on the showpiece ring at (83.9, 3.1) (section 4, design doc 4.43; was the summon wing, before that (-8.5, -75)).
 - **Spawn**: the 3-step terrace (section 4 Spawn showpiece): the `Showpiece` mesh over `SpawnArea`'s Terrace steps, with the spawn disc, its neon rim and the petal moat on top. The stone mosaic is retired (design doc 4.43). The terrace gains the L5 deck toward Race Start (owner 2026-11-29, 4.3).
-- **Sky loop legs**: the leg in front of the MARKET sign moves to about 200 degrees (owner 2026-11-04).
+- **Sky loop legs**: the leg in front of the MARKET sign moves to about 200 degrees (owner 2026-11-04). (Removed 2026-11-30 with the sky loop, 4.4.)
 - **Exclusive pedestal** (owner 2026-11-10; replaces the 2 Legends, design doc 4.24 and 4.35; its place is L5 slot 1 since owner 2026-11-29, 4.3): one pedestal about 9 studs tall on the terrace's middle step at (11.6, 12.5), facing the spawn (design doc 4.43; was the summon wing's gate end), glow ring in the Mythic colour. Client-only (`Client/PlazaSkyLoop`, `PlazaAssets.Exclusive`): Saitamo's model, a `Shared/PlazaHeader` header SAITAMO over a MYTHIC label, and a prompt that opens the 999 Robux pass and names 350 studs/s; the prompt is off once owned. No Legends remain. **Hidden for now** (owner 2026-11-29): `PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false` keeps the stand and statue out of the spawn; the pass and code stay.
-- **Sky loop**: a raised ribbon above the plaza at radius about 62, height about 30, carrying the client-only runners.
+- **Sky loop**: a raised ribbon above the plaza at radius about 62, height about 30, carrying the client-only runners. (Removed 2026-11-30, owner: replaced by the outline track, 4.4.)
 - **Wayfinding**: RACE START banner on the torii under its tie beam; large flat MARKET sign on the Market, facing +x (owner 2026-11-04; no arch). Client/PlazaWayfinding draws the floating labels (Race Start from `PlazaAssets.Landmarks`)
   as client-only attachments, so streaming never hides them.
 - **Service headers** (owner 2026-11-04): `Shared/PlazaHeader` builds every floating header, plain GUI Instances with no image asset. Emblems and colours (proposed): RACE START green star, MARKET purple gem, SHOP blue gem, POTIONS magenta gem, INDEX gold star, SENSEI orange star. Client/PlazaWayfinding draws Race Start, Market, Shop, Potions and Index; Market, Shop, Potions and Index share one size, show out to about 150 studs and hide within about 10. SpawnArea builds Sensei on the server.

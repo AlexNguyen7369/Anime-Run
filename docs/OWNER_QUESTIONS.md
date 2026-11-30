@@ -402,3 +402,12 @@ Owner's line 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3;
   as they are; (b) redraw the ornament further from the reference, re-upload both.
   Answered, owner 2026-11-30: "Use them as they are" (a). Both signed `2026-11-30 owner`, ids in the table, no re-upload;
   recorded in design doc 4.37 (her colosseum C).
+
+## 2026-11-30 hub layout H1: readings taken under the owner's pre-approval (design doc 4.43 "Hub layout H1")
+Taken as recommended so the work could go on while the owner slept; each can be changed.
+- "The outline of the spawn location (which is just a square)": read as the paved plaza floor's outline (the visible square the player spawns on), inset 5 studs and round the Great Sakura's tree pit. The SpawnLocation itself is a 12-stud square hidden under the round spawn disc, too small for a loop. On the west side the strip runs about 6 studs from Track 1's road and passes under the Race Start torii. Recommended: keep the floor outline.
+- The pedestal row on the deck's right now stands between the spawn and the World Portal, and its buds hide about a fifth of the portal's lower-left from the join camera. L5 said "the left side stays open to the gates". Recommended: keep the row where the owner fixed it (2026-11-29). Alternative: mirror the bastions to the left.
+- "Group makret, shop, index, etc": Best Roll and the Sensei stay where they are (the Sensei is the checkpoint NPC by Race Start). Recommended: keep. Alternative: move Best Roll into the cluster.
+- The cluster is behind the spawn (Market anchor, unchanged), so no stall is in the join view. Recommended: keep (paths stay clear and the right side has no room left).
+- Design doc 4.24 drafts plaza changes in Blender for the owner first. This change only moves and removes approved, uploaded pieces and adds a flat strip, so the owner's message is taken as the approval; the lead's Studio screenshots stand in for the draft. Recommended: accept.
+
