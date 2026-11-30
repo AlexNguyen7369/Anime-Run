@@ -123,7 +123,7 @@ local LAYOUT = {
 -- t studs along the path from the spawn toward Race Start, s studs to the player's right (Roblox: right of (x, z) is (-z, x)).
 -- Contract names the build does not have yet (**proposed**): SpawnArea.Deck, a Model of the deck's collision stand-ins
 -- (deck, balustrade, stairs) with four parts named Bastion at the slots; a dressing row whose Key holds "Bud" on each slot
--- (PlazaPiecesTests checks the plan); the Showpiece and MainPath meshes in Shared/PlazaAssets re-made for the deck.
+-- (PlazaPiecesTests checks the plan); the TerraceDeck and L5 MainPath rows of Shared/PlazaPieceAssets (docs/PLAZA_L5_EXPORT.md).
 local L5 = {
 	-- 4.3 landmark table, plaza (x, z): every spot but the World Portal's is section 4 / 4.2's
 	Landmarks = {
@@ -557,32 +557,30 @@ local function run(scenario, pending)
 		end
 		flag("l5_saitamo_no_stand_planned", pedestalRows == 0, pedestalRows, 0)
 
-		-- The new Showpiece mesh carries the deck to the stairs' foot, and the path's stones start at 56 (was 27; 4.3 "Terrace
-		-- deck", replacing section 4 "The path's stones start 27 studs out"). Read from the meshes' boxes in Shared/PlazaAssets:
-		-- the farthest box corner along the path, and the MainPath box's corner nearest the spawn (a strip PathHalf wide each side
-		-- of the axis puts that corner 2 * |ax| * |az| * PathHalf short of where the stones start).
+		-- The deck's mesh carries the deck to the stairs' foot, and the path's stones start at 56 (was 27; 4.3 "Terrace deck",
+		-- replacing section 4 "The path's stones start 27 studs out"). The L5 export (docs/PLAZA_L5_EXPORT.md) puts the deck in
+		-- its own TerraceDeck piece over the unchanged Showpiece steps, and L5's MainPath in Shared/PlazaPieceAssets (same key as
+		-- today's path, which it replaces once uploaded): read from those rows' boxes (Pos, Face, Parts; front +Z as
+		-- PlazaDressing places them): the farthest box corner along the path, and the MainPath box's corner nearest the spawn (a
+		-- strip PathHalf wide each side of the axis puts that corner 2 * |ax| * |az| * PathHalf short of where the stones start).
 		local function placedBoxes(key)
 			local out = {}
-			for _, row in PlazaAssets.Placed do
-				local asset = PlazaAssets.Assets[row.Key]
-				if row.Key == key and asset then
-					for _, p in asset.Parts do
-						local cf, size = assetBox(row.Pos, row.Face, p)
-						local probe = Instance.new("Part")
-						probe.Size, probe.CFrame = size, cf
-						for _, c in partCorners(probe) do
-							table.insert(out, Vector2.new(c.X, c.Z) + HUB)
-						end
-					end
+			local row = pieceRows[key]
+			for _, p in row and row.Pos and row.Face and row.Parts or {} do
+				local cf, size = assetBox(row.Pos, row.Face, p)
+				local probe = Instance.new("Part")
+				probe.Size, probe.CFrame = size, cf
+				for _, c in partCorners(probe) do
+					table.insert(out, Vector2.new(c.X, c.Z) + HUB)
 				end
 			end
 			return out
 		end
 		local deckFar = -math.huge
-		for _, c in placedBoxes("Showpiece") do
+		for _, c in placedBoxes("TerraceDeck") do
 			deckFar = math.max(deckFar, (along(c)))
 		end
-		flag("l5_showpiece_reaches_stairs", deckFar >= L5.StairsTo - L5.GeomTol, deckFar, L5.StairsTo)
+		flag("l5_deck_mesh_reaches_stairs", deckFar >= L5.StairsTo - L5.GeomTol, deckFar, L5.StairsTo)
 		local near = math.huge
 		for _, c in placedBoxes("MainPath") do
 			near = math.min(near, (along(c)))
