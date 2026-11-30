@@ -1,15 +1,16 @@
-## RESUME HERE (2026-11-29 evening, lead): goals blender-redo and full-audit running
-- blender-redo (feature/alex/blender-redo): spawn layouts done (29eeed52, L5/L2 recommended); arena passes 1-3 done (df0f59e4, show A3, B3 night); portal motion pass 1 merged (5b5db34b), pass 2 running with the Fable agent in ../AnimeRun-orch/br-portals after a blind review (ITERATE). Then one owner approval page for all three.
-- full-audit (feature/alex/full-audit; reports in docs/audit/2026-11-29/; owner items in docs/OWNER_QUESTIONS.md, ~45 items). Task branches in ../AnimeRun-orch/fa-*:
-  - fa-sec a4b7fd57: security fixes, rules audit PASS (owner items only); Studio run pending (job 4 of the Studio runner).
-  - fa-ui 17c49912: UI fixes, rules audit PASS after U04 revert, Studio green except ui_duel 29/30 (checking against main); repaired UI tests on fa-ui-tests 8c981587; check branch uifix-check 6a4ecad2.
-  - fa-data: saved-data fixer running (red tests 345fa7f2). D-05 (GiftService) after it.
-  - fa-life 1cddff22 (+fa-sec merged): lifecycle fixer running; LC-03/LC-04 (PlayerData) wait for fa-data.
-  - fa-rules 3c3a83a5: red tests for arithmetic and names; fixer not started (MoneyService, GachaService, BagService, BossEventService overlap).
-  - fa-tests, fa-perf: test writers still running.
-- Main checkout /home/dev/Anime-Run is what Rojo 34881 serves; the Studio runner switches it between detached commits; it must end on a1e72285. Branch orch/full-audit/redcheck is a throwaway red-check merge.
-- TestConfig.luau still needs every new scenario name (one test-writer job at the end, to avoid conflicts).
-- Owner rule 2026-11-29: Fable only for Blender model work, Opus for every other agent (memory model-per-task).
+## RESUME HERE (2026-11-30, lead): goals full-audit and blender-redo
+full-audit (feature/alex/full-audit; reports docs/audit/2026-11-29/; owner items docs/OWNER_QUESTIONS.md):
+- LANDED: security (df722000), UI (646556d4), saved data + gift routing (3dc8def9), save tests skip in Studio (8ab24cf8). Owner rulings recorded: SessionSeq option a, gift routing accepted, failed late track retries once then ends held runs and switches Auto off (90198974).
+- fa-life 468b3f73: lifecycle + concurrency fixes, rules audit PASS (owner ruled the one question); Studio job 7 running in the World 1 window. If green: merge into full-audit, push, progress entry.
+- NOT STARTED: fa-rules fixer (red tests 3c3a83a5: money/gem precision, tiny odds, bag sale at huge money, winpad seam, boss rejoin HP, policy read), fa-perf fixer (red tests 468df7cc; budgets still owner-pending, pure-algorithm fixes like PERF-01 route lookup need no budget), fa-tests landing (45db423a, audit PASS; needs a full Studio run since it changes the harness: zero-check scenarios fail), TestConfig names for security/rules/perf tests.
+- Known reds held for the owner: ui_emphasized_roll_never_over_panel (A3), S-03 boss_gear_locked_in_event, S-08 duel_target_free_while_picking, rules kind-a literals, Relic Common price.
+- Goal end: full harness both worlds, PR into main with a fresh reviewer.
+blender-redo (feature/alex/blender-redo):
+- Owner picks recorded in the rules (f30eba23): portals tidal3, gyro, gyre3 / closed gyre2; arena A3 (160,000 tris / 300 pieces); spawn L5 (4 hidden lotus-bud slots, Saitamo hidden); Reduced Motion slow drift; swinging Boss Gate doors; emitters follow REDUCED EFFECTS. Uploads approved: "Yes, upload when green" (after each Studio check with stand-ins).
+- br-game streams in ../AnimeRun-orch/bg-arena (red tests 099adf9e; Fable export running), bg-spawn and bg-portals (Opus test writers and a Fable exporter running). Next: Opus implementers per stream, Studio with stand-ins, then uploads, then Studio again.
+- Elf Mage and Big Raga arenas: drafts merged (b849fff2), blind reviews SHOW (mage C then A then B; raga B then A); approval pages being built.
+- Approval page for the first three tracks: https://claude.ai/artifact/CaPY2cgKpvXSxBTGN5P5ss (answered).
+Other: Rojo 34881 serves /home/dev/Anime-Run (Studio runners switch it between detached commits; end on a1e72285). Owner rule: Fable only for Blender model work, Opus for every other agent.
 
 ## RESUME HERE (2026-11-27 morning, VM): PR #33 open and approved by a fresh reviewer, waiting for the owner
 - PR #33 (feature/alex/world2-place cf46ddc5 -> main): World 2 round 2 (wide layout, re-fit, rendering fixes, team of 3, boss gate + Gojio, spawn floor, arenas, skies, effects LIVE off). Fresh review APPROVE; notes fixed. Owner said they approve in the morning: do NOT merge without them. World 1 Studio pass (spawn_area, world_layout, plaza_build, ui_team) still owed before merge; World 1 Studio was never open this round.
