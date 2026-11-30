@@ -241,6 +241,8 @@ UiScenarios.Names = {
 	"ui_world2_welcome",
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
 	"ui_boss_guide", -- Gojio's conversation at the boss gate (UiBossGuide; docs/BOSS_GUIDE_SPEC.md)
+	-- Plaza portal motion: World Portal, Race Start and Boss Gate (UiPortalMotion; design doc 4.48, docs/PORTAL_MOTION_SPEC.md)
+	"ui_portal_motion",
 	"ui_hud_look_by_world", -- both worlds: 4.40 HUD, no option A dressing; panels keep the handscroll (design doc 4.46 "HUD look")
 	-- Load guards and cooldowns on the data remotes (bb96973, D7 and D8). Fixture data_loading, restored at once
 	"ui_remote_guards",
@@ -9172,6 +9174,10 @@ end
 
 K.bossGate = require(script.Parent.UiBossGate).Build({ check = check })
 for name, fn in K.bossGate.Scenarios do
+	S[name] = fn
+end
+K.portalMotion = require(script.Parent.UiPortalMotion).Build({ check = check })
+for name, fn in K.portalMotion.Scenarios do
 	S[name] = fn
 end
 K.bossGuide = require(script.Parent.UiBossGuide).Build({ check = check })

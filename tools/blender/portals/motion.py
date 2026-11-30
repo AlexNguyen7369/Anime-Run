@@ -373,20 +373,22 @@ def reduced(sheet):
 
 def extent(sheet, states=None, event_at=None, step=0.1):
 	"""Where the pieces go over one loop: ((min x, y, z), (max x, y, z)) of their centres, and the fastest centre speed in
-	studs per second (pieces scaled under a third, as a stream's are at its two ends, are left out of the speed). For
-	checking a footprint and a budget without Blender."""
+	studs per second (pieces scaled under a third of their rest size, as a stream's are at its two ends, are left out of
+	the speed; a piece's rest size is its own "scale" when that is 0.1 or more, as the World Portal's small shards, else 1).
+	For checking a footprint and a budget without Blender."""
 	lo, hi, fast = [1e9] * 3, [-1e9] * 3, 0.0
 	n = round(sheet["loop"] / step)
 	dt = 0.004
 	for p in sheet["pieces"]:
+		rest = p.get("scale", 1.0) if p.get("scale", 1.0) >= 0.1 else 1.0
 		for i in range(n + 1):
 			t = i * step
 			pos, _, sc, _, _ = pose(p, t, env(sheet, t, states, event_at))
-			if sc[0] > 0.05:
+			if sc[0] > 0.05 * rest:
 				lo = [min(a, b) for a, b in zip(lo, pos)]
 				hi = [max(a, b) for a, b in zip(hi, pos)]
-			if sc[0] > 0.33:
+			if sc[0] > 0.33 * rest:
 				nxt = pose(p, t + dt, env(sheet, t + dt, states, event_at))
-				if nxt[2][0] > 0.33:
+				if nxt[2][0] > 0.33 * rest:
 					fast = max(fast, math.dist(pos, nxt[0]) / dt)
 	return tuple(round(x, 1) for x in lo), tuple(round(x, 1) for x in hi), round(fast, 1)
