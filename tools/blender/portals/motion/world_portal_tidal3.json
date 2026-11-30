@@ -1,0 +1,2328 @@
+{
+	"portal": "world_portal",
+	"rendition": "tidal3",
+	"title": "Tidal Crown, pass 3",
+	"loop": 5.0,
+	"fields": {
+		"rip": {
+			"shape": "saw",
+			"period": 2.5
+		},
+		"riph": {
+			"shape": "hump",
+			"period": 2.5
+		},
+		"rip2": {
+			"shape": "saw",
+			"period": 2.5,
+			"phase": 0.5
+		},
+		"riph2": {
+			"shape": "hump",
+			"period": 2.5,
+			"phase": 0.5
+		},
+		"wave": {
+			"shape": "ramp",
+			"period": 5.0,
+			"a": 0.66,
+			"b": 0.9
+		},
+		"wavew": {
+			"shape": "window",
+			"period": 5.0,
+			"a": 0.66,
+			"b": 0.93,
+			"e": 0.07
+		},
+		"tide": {
+			"shape": "inhale",
+			"period": 5.0,
+			"rise": 0.42,
+			"full": 0.56,
+			"release": 0.66,
+			"damp": 3.0,
+			"freq": 2.0
+		}
+	},
+	"states": {
+		"near": {
+			"kind": "reaction",
+			"seconds": 0.9,
+			"ease": "smooth",
+			"distance": 34,
+			"note": "1 while a player stands within distance studs of the doorway, eased over seconds; the petals swing open and every ring widens"
+		},
+		"dormant": {
+			"kind": "mode",
+			"note": "1 while the gate is locked: the petals turned shut, every glow low, no ripples; the client plays the Reduced sheet"
+		}
+	},
+	"pieces": [
+		{
+			"name": "Leaf01",
+			"mesh": {
+				"kind": "leaf",
+				"size": [
+					5.8,
+					1.6,
+					8.0
+				],
+				"seed": 0,
+				"mats": [
+					"cv1",
+					"cv2"
+				],
+				"add": [
+					{
+						"kind": "leaf",
+						"size": [
+							4.4,
+							2.2,
+							6.1
+						],
+						"mats": [
+							"fxv1"
+						],
+						"at": [
+							0,
+							0,
+							0.1
+						]
+					}
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-7.8,
+				13.0
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 16.4,
+			"phase": -0.06666666666666667,
+			"swing": {
+				"amp": 0.012,
+				"period": 2.5,
+				"phase": 0.25
+			},
+			"breathe": {
+				"amp": 0.04,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 6,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "centre",
+			"glow": 1.0,
+			"tilt_gains": [
+				{
+					"by": "tide",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 50
+				},
+				{
+					"by": "dormant",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 52
+				},
+				{
+					"by": "near",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": -62
+				}
+			],
+			"gains": {
+				"tide": {
+					"radius": -0.08,
+					"scale": -0.12,
+					"glow": 0.9
+				},
+				"dormant": {
+					"glow": -0.9
+				},
+				"near": {
+					"radius": 0.18,
+					"glow": 0.5
+				}
+			},
+			"scale": 0.25,
+			"tris": 40,
+			"parts": 2
+		},
+		{
+			"name": "Leaf02",
+			"mesh": {
+				"kind": "leaf",
+				"size": [
+					5.8,
+					1.6,
+					8.0
+				],
+				"seed": 1,
+				"mats": [
+					"cv1",
+					"cv2"
+				],
+				"add": [
+					{
+						"kind": "leaf",
+						"size": [
+							4.4,
+							2.2,
+							6.1
+						],
+						"mats": [
+							"fxv1"
+						],
+						"at": [
+							0,
+							0,
+							0.1
+						]
+					}
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-7.8,
+				13.0
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 16.4,
+			"phase": 0.03888888888888889,
+			"swing": {
+				"amp": 0.012,
+				"period": 2.5,
+				"phase": 0.39285714285714285
+			},
+			"breathe": {
+				"amp": 0.04,
+				"period": 2.5,
+				"phase": 0.14285714285714285
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 6,
+				"period": 2.5,
+				"phase": 0.14285714285714285
+			},
+			"face": "centre",
+			"glow": 1.0,
+			"tilt_gains": [
+				{
+					"by": "tide",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 50
+				},
+				{
+					"by": "dormant",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 52
+				},
+				{
+					"by": "near",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": -62
+				}
+			],
+			"gains": {
+				"tide": {
+					"radius": -0.08,
+					"scale": -0.12,
+					"glow": 0.9
+				},
+				"dormant": {
+					"glow": -0.9
+				},
+				"near": {
+					"radius": 0.18,
+					"glow": 0.5
+				}
+			},
+			"scale": 0.25,
+			"tris": 40,
+			"parts": 2
+		},
+		{
+			"name": "Leaf03",
+			"mesh": {
+				"kind": "leaf",
+				"size": [
+					5.8,
+					1.6,
+					8.0
+				],
+				"seed": 2,
+				"mats": [
+					"cv1",
+					"cv2"
+				],
+				"add": [
+					{
+						"kind": "leaf",
+						"size": [
+							4.4,
+							2.2,
+							6.1
+						],
+						"mats": [
+							"fxv1"
+						],
+						"at": [
+							0,
+							0,
+							0.1
+						]
+					}
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-7.8,
+				13.0
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 16.4,
+			"phase": 0.14444444444444443,
+			"swing": {
+				"amp": 0.012,
+				"period": 2.5,
+				"phase": 0.5357142857142857
+			},
+			"breathe": {
+				"amp": 0.04,
+				"period": 2.5,
+				"phase": 0.2857142857142857
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 6,
+				"period": 2.5,
+				"phase": 0.2857142857142857
+			},
+			"face": "centre",
+			"glow": 1.0,
+			"tilt_gains": [
+				{
+					"by": "tide",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 50
+				},
+				{
+					"by": "dormant",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 52
+				},
+				{
+					"by": "near",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": -62
+				}
+			],
+			"gains": {
+				"tide": {
+					"radius": -0.08,
+					"scale": -0.12,
+					"glow": 0.9
+				},
+				"dormant": {
+					"glow": -0.9
+				},
+				"near": {
+					"radius": 0.18,
+					"glow": 0.5
+				}
+			},
+			"scale": 0.25,
+			"tris": 40,
+			"parts": 2
+		},
+		{
+			"name": "Leaf04",
+			"mesh": {
+				"kind": "leaf",
+				"size": [
+					5.8,
+					1.6,
+					8.0
+				],
+				"seed": 3,
+				"mats": [
+					"cv1",
+					"cv2"
+				],
+				"add": [
+					{
+						"kind": "leaf",
+						"size": [
+							4.4,
+							2.2,
+							6.1
+						],
+						"mats": [
+							"fxv1"
+						],
+						"at": [
+							0,
+							0,
+							0.1
+						]
+					}
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-7.8,
+				13.0
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 16.4,
+			"phase": 0.25,
+			"swing": {
+				"amp": 0.012,
+				"period": 2.5,
+				"phase": 0.6785714285714286
+			},
+			"breathe": {
+				"amp": 0.04,
+				"period": 2.5,
+				"phase": 0.42857142857142855
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 6,
+				"period": 2.5,
+				"phase": 0.42857142857142855
+			},
+			"face": "centre",
+			"glow": 1.0,
+			"tilt_gains": [
+				{
+					"by": "tide",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 50
+				},
+				{
+					"by": "dormant",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 52
+				},
+				{
+					"by": "near",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": -62
+				}
+			],
+			"gains": {
+				"tide": {
+					"radius": -0.08,
+					"scale": -0.12,
+					"glow": 0.9
+				},
+				"dormant": {
+					"glow": -0.9
+				},
+				"near": {
+					"radius": 0.18,
+					"glow": 0.5
+				}
+			},
+			"scale": 0.25,
+			"tris": 40,
+			"parts": 2
+		},
+		{
+			"name": "Leaf05",
+			"mesh": {
+				"kind": "leaf",
+				"size": [
+					5.8,
+					1.6,
+					8.0
+				],
+				"seed": 4,
+				"mats": [
+					"cv1",
+					"cv2"
+				],
+				"add": [
+					{
+						"kind": "leaf",
+						"size": [
+							4.4,
+							2.2,
+							6.1
+						],
+						"mats": [
+							"fxv1"
+						],
+						"at": [
+							0,
+							0,
+							0.1
+						]
+					}
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-7.8,
+				13.0
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 16.4,
+			"phase": 0.35555555555555557,
+			"swing": {
+				"amp": 0.012,
+				"period": 2.5,
+				"phase": 0.8214285714285714
+			},
+			"breathe": {
+				"amp": 0.04,
+				"period": 2.5,
+				"phase": 0.5714285714285714
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 6,
+				"period": 2.5,
+				"phase": 0.5714285714285714
+			},
+			"face": "centre",
+			"glow": 1.0,
+			"tilt_gains": [
+				{
+					"by": "tide",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 50
+				},
+				{
+					"by": "dormant",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 52
+				},
+				{
+					"by": "near",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": -62
+				}
+			],
+			"gains": {
+				"tide": {
+					"radius": -0.08,
+					"scale": -0.12,
+					"glow": 0.9
+				},
+				"dormant": {
+					"glow": -0.9
+				},
+				"near": {
+					"radius": 0.18,
+					"glow": 0.5
+				}
+			},
+			"scale": 0.25,
+			"tris": 40,
+			"parts": 2
+		},
+		{
+			"name": "Leaf06",
+			"mesh": {
+				"kind": "leaf",
+				"size": [
+					5.8,
+					1.6,
+					8.0
+				],
+				"seed": 5,
+				"mats": [
+					"cv1",
+					"cv2"
+				],
+				"add": [
+					{
+						"kind": "leaf",
+						"size": [
+							4.4,
+							2.2,
+							6.1
+						],
+						"mats": [
+							"fxv1"
+						],
+						"at": [
+							0,
+							0,
+							0.1
+						]
+					}
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-7.8,
+				13.0
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 16.4,
+			"phase": 0.46111111111111114,
+			"swing": {
+				"amp": 0.012,
+				"period": 2.5,
+				"phase": 0.9642857142857143
+			},
+			"breathe": {
+				"amp": 0.04,
+				"period": 2.5,
+				"phase": 0.7142857142857143
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 6,
+				"period": 2.5,
+				"phase": 0.7142857142857143
+			},
+			"face": "centre",
+			"glow": 1.0,
+			"tilt_gains": [
+				{
+					"by": "tide",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 50
+				},
+				{
+					"by": "dormant",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 52
+				},
+				{
+					"by": "near",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": -62
+				}
+			],
+			"gains": {
+				"tide": {
+					"radius": -0.08,
+					"scale": -0.12,
+					"glow": 0.9
+				},
+				"dormant": {
+					"glow": -0.9
+				},
+				"near": {
+					"radius": 0.18,
+					"glow": 0.5
+				}
+			},
+			"scale": 0.25,
+			"tris": 40,
+			"parts": 2
+		},
+		{
+			"name": "Leaf07",
+			"mesh": {
+				"kind": "leaf",
+				"size": [
+					5.8,
+					1.6,
+					8.0
+				],
+				"seed": 6,
+				"mats": [
+					"cv1",
+					"cv2"
+				],
+				"add": [
+					{
+						"kind": "leaf",
+						"size": [
+							4.4,
+							2.2,
+							6.1
+						],
+						"mats": [
+							"fxv1"
+						],
+						"at": [
+							0,
+							0,
+							0.1
+						]
+					}
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				-7.8,
+				13.0
+			],
+			"axis": [
+				0,
+				-1,
+				0
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 16.4,
+			"phase": 0.5666666666666667,
+			"swing": {
+				"amp": 0.012,
+				"period": 2.5,
+				"phase": 1.1071428571428572
+			},
+			"breathe": {
+				"amp": 0.04,
+				"period": 2.5,
+				"phase": 0.8571428571428571
+			},
+			"wobble": {
+				"axis": [
+					0,
+					1,
+					0
+				],
+				"amp": 6,
+				"period": 2.5,
+				"phase": 0.8571428571428571
+			},
+			"face": "centre",
+			"glow": 1.0,
+			"tilt_gains": [
+				{
+					"by": "tide",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 50
+				},
+				{
+					"by": "dormant",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": 52
+				},
+				{
+					"by": "near",
+					"axis": [
+						0,
+						1,
+						0
+					],
+					"deg": -62
+				}
+			],
+			"gains": {
+				"tide": {
+					"radius": -0.08,
+					"scale": -0.12,
+					"glow": 0.9
+				},
+				"dormant": {
+					"glow": -0.9
+				},
+				"near": {
+					"radius": 0.18,
+					"glow": 0.5
+				}
+			},
+			"scale": 0.25,
+			"tris": 40,
+			"parts": 2
+		},
+		{
+			"name": "Slab01",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					3.8,
+					3.2,
+					7.6
+				],
+				"seed": 3,
+				"mats": [
+					"cv2",
+					"cv1",
+					"cv3"
+				],
+				"args": {
+					"n": 6
+				},
+				"add": [
+					{
+						"kind": "shard",
+						"size": [
+							1.5,
+							1.5,
+							9.4
+						],
+						"seed": 3,
+						"mats": [
+							"fxv1",
+							"fxv2",
+							"fxw"
+						]
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				26.0
+			],
+			"axis": [
+				0.22,
+				-0.16,
+				0.96
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 22.5,
+			"period": 30.0,
+			"phase": 0.08333333333333333,
+			"bob": {
+				"amp": 0.175,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				20
+			],
+			"wobble": {
+				"axis": [
+					1,
+					0,
+					0
+				],
+				"amp": 7,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.13,
+					"glow": 0.9,
+					"angle": 0.012
+				},
+				"near": {
+					"radius": 0.1
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 44
+		},
+		{
+			"name": "Slab02",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					3.8,
+					3.2,
+					7.6
+				],
+				"seed": 3,
+				"mats": [
+					"cv2",
+					"cv1",
+					"cv3"
+				],
+				"args": {
+					"n": 6
+				},
+				"add": [
+					{
+						"kind": "shard",
+						"size": [
+							1.5,
+							1.5,
+							9.4
+						],
+						"seed": 3,
+						"mats": [
+							"fxv1",
+							"fxv2",
+							"fxw"
+						]
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				26.0
+			],
+			"axis": [
+				0.22,
+				-0.16,
+				0.96
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 22.5,
+			"period": 30.0,
+			"phase": 0.25,
+			"bob": {
+				"amp": 0.175,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				20
+			],
+			"wobble": {
+				"axis": [
+					1,
+					0,
+					0
+				],
+				"amp": 7,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.13,
+					"glow": 0.9,
+					"angle": 0.012
+				},
+				"near": {
+					"radius": 0.1
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 44
+		},
+		{
+			"name": "Slab03",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					3.8,
+					3.2,
+					7.6
+				],
+				"seed": 3,
+				"mats": [
+					"cv2",
+					"cv1",
+					"cv3"
+				],
+				"args": {
+					"n": 6
+				},
+				"add": [
+					{
+						"kind": "shard",
+						"size": [
+							1.5,
+							1.5,
+							9.4
+						],
+						"seed": 3,
+						"mats": [
+							"fxv1",
+							"fxv2",
+							"fxw"
+						]
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				26.0
+			],
+			"axis": [
+				0.22,
+				-0.16,
+				0.96
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 22.5,
+			"period": 30.0,
+			"phase": 0.4166666666666667,
+			"bob": {
+				"amp": 0.175,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				20
+			],
+			"wobble": {
+				"axis": [
+					1,
+					0,
+					0
+				],
+				"amp": 7,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.13,
+					"glow": 0.9,
+					"angle": 0.012
+				},
+				"near": {
+					"radius": 0.1
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 44
+		},
+		{
+			"name": "Slab04",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					3.8,
+					3.2,
+					7.6
+				],
+				"seed": 3,
+				"mats": [
+					"cv2",
+					"cv1",
+					"cv3"
+				],
+				"args": {
+					"n": 6
+				},
+				"add": [
+					{
+						"kind": "shard",
+						"size": [
+							1.5,
+							1.5,
+							9.4
+						],
+						"seed": 3,
+						"mats": [
+							"fxv1",
+							"fxv2",
+							"fxw"
+						]
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				26.0
+			],
+			"axis": [
+				0.22,
+				-0.16,
+				0.96
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 22.5,
+			"period": 30.0,
+			"phase": 0.5833333333333334,
+			"bob": {
+				"amp": 0.175,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				20
+			],
+			"wobble": {
+				"axis": [
+					1,
+					0,
+					0
+				],
+				"amp": 7,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.13,
+					"glow": 0.9,
+					"angle": 0.012
+				},
+				"near": {
+					"radius": 0.1
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 44
+		},
+		{
+			"name": "Slab05",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					3.8,
+					3.2,
+					7.6
+				],
+				"seed": 3,
+				"mats": [
+					"cv2",
+					"cv1",
+					"cv3"
+				],
+				"args": {
+					"n": 6
+				},
+				"add": [
+					{
+						"kind": "shard",
+						"size": [
+							1.5,
+							1.5,
+							9.4
+						],
+						"seed": 3,
+						"mats": [
+							"fxv1",
+							"fxv2",
+							"fxw"
+						]
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				26.0
+			],
+			"axis": [
+				0.22,
+				-0.16,
+				0.96
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 22.5,
+			"period": 30.0,
+			"phase": 0.75,
+			"bob": {
+				"amp": 0.175,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				20
+			],
+			"wobble": {
+				"axis": [
+					1,
+					0,
+					0
+				],
+				"amp": 7,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.13,
+					"glow": 0.9,
+					"angle": 0.012
+				},
+				"near": {
+					"radius": 0.1
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 44
+		},
+		{
+			"name": "Slab06",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					3.8,
+					3.2,
+					7.6
+				],
+				"seed": 3,
+				"mats": [
+					"cv2",
+					"cv1",
+					"cv3"
+				],
+				"args": {
+					"n": 6
+				},
+				"add": [
+					{
+						"kind": "shard",
+						"size": [
+							1.5,
+							1.5,
+							9.4
+						],
+						"seed": 3,
+						"mats": [
+							"fxv1",
+							"fxv2",
+							"fxw"
+						]
+					}
+				]
+			},
+			"parts": 2,
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				26.0
+			],
+			"axis": [
+				0.22,
+				-0.16,
+				0.96
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 22.5,
+			"period": 30.0,
+			"phase": 0.9166666666666666,
+			"bob": {
+				"amp": 0.175,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"face": "path",
+			"tilt": [
+				0,
+				0,
+				20
+			],
+			"wobble": {
+				"axis": [
+					1,
+					0,
+					0
+				],
+				"amp": 7,
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.13,
+					"glow": 0.9,
+					"angle": 0.012
+				},
+				"near": {
+					"radius": 0.1
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 44
+		},
+		{
+			"name": "Crystal01",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					2.1,
+					2.1,
+					7.6
+				],
+				"seed": 5,
+				"mats": [
+					"fxv1",
+					"fxv2",
+					"fxw"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				29.5
+			],
+			"axis": [
+				-0.26,
+				-0.22,
+				0.94
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 21.0,
+			"ecc": 0.06,
+			"period": -20.0,
+			"phase": 0.0,
+			"bob": {
+				"amp": 0.225,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "axis",
+			"tilt": [
+				9,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.15,
+					"glow": 0.8,
+					"axial": -1.2
+				},
+				"near": {
+					"radius": 0.08
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Crystal02",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					2.1,
+					2.1,
+					7.6
+				],
+				"seed": 5,
+				"mats": [
+					"fxv1",
+					"fxv2",
+					"fxw"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				29.5
+			],
+			"axis": [
+				-0.26,
+				-0.22,
+				0.94
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 21.0,
+			"ecc": 0.06,
+			"period": -20.0,
+			"phase": 0.125,
+			"bob": {
+				"amp": 0.225,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "axis",
+			"tilt": [
+				9,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.15,
+					"glow": 0.8,
+					"axial": -1.2
+				},
+				"near": {
+					"radius": 0.08
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Crystal03",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					2.1,
+					2.1,
+					7.6
+				],
+				"seed": 5,
+				"mats": [
+					"fxv1",
+					"fxv2",
+					"fxw"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				29.5
+			],
+			"axis": [
+				-0.26,
+				-0.22,
+				0.94
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 21.0,
+			"ecc": 0.06,
+			"period": -20.0,
+			"phase": 0.25,
+			"bob": {
+				"amp": 0.225,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "axis",
+			"tilt": [
+				9,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.15,
+					"glow": 0.8,
+					"axial": -1.2
+				},
+				"near": {
+					"radius": 0.08
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Crystal04",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					2.1,
+					2.1,
+					7.6
+				],
+				"seed": 5,
+				"mats": [
+					"fxv1",
+					"fxv2",
+					"fxw"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				29.5
+			],
+			"axis": [
+				-0.26,
+				-0.22,
+				0.94
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 21.0,
+			"ecc": 0.06,
+			"period": -20.0,
+			"phase": 0.375,
+			"bob": {
+				"amp": 0.225,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "axis",
+			"tilt": [
+				9,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.15,
+					"glow": 0.8,
+					"axial": -1.2
+				},
+				"near": {
+					"radius": 0.08
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Crystal05",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					2.1,
+					2.1,
+					7.6
+				],
+				"seed": 5,
+				"mats": [
+					"fxv1",
+					"fxv2",
+					"fxw"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				29.5
+			],
+			"axis": [
+				-0.26,
+				-0.22,
+				0.94
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 21.0,
+			"ecc": 0.06,
+			"period": -20.0,
+			"phase": 0.5,
+			"bob": {
+				"amp": 0.225,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "axis",
+			"tilt": [
+				9,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.15,
+					"glow": 0.8,
+					"axial": -1.2
+				},
+				"near": {
+					"radius": 0.08
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Crystal06",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					2.1,
+					2.1,
+					7.6
+				],
+				"seed": 5,
+				"mats": [
+					"fxv1",
+					"fxv2",
+					"fxw"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				29.5
+			],
+			"axis": [
+				-0.26,
+				-0.22,
+				0.94
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 21.0,
+			"ecc": 0.06,
+			"period": -20.0,
+			"phase": 0.625,
+			"bob": {
+				"amp": 0.225,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "axis",
+			"tilt": [
+				9,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.15,
+					"glow": 0.8,
+					"axial": -1.2
+				},
+				"near": {
+					"radius": 0.08
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Crystal07",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					2.1,
+					2.1,
+					7.6
+				],
+				"seed": 5,
+				"mats": [
+					"fxv1",
+					"fxv2",
+					"fxw"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				29.5
+			],
+			"axis": [
+				-0.26,
+				-0.22,
+				0.94
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 21.0,
+			"ecc": 0.06,
+			"period": -20.0,
+			"phase": 0.75,
+			"bob": {
+				"amp": 0.225,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "axis",
+			"tilt": [
+				9,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.15,
+					"glow": 0.8,
+					"axial": -1.2
+				},
+				"near": {
+					"radius": 0.08
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "Crystal08",
+			"mesh": {
+				"kind": "shard",
+				"size": [
+					2.1,
+					2.1,
+					7.6
+				],
+				"seed": 5,
+				"mats": [
+					"fxv1",
+					"fxv2",
+					"fxw"
+				]
+			},
+			"path": "orbit",
+			"centre": [
+				0,
+				0,
+				29.5
+			],
+			"axis": [
+				-0.26,
+				-0.22,
+				0.94
+			],
+			"ref": [
+				1,
+				0,
+				0
+			],
+			"radius": 21.0,
+			"ecc": 0.06,
+			"period": -20.0,
+			"phase": 0.875,
+			"bob": {
+				"amp": 0.225,
+				"period": 2.5,
+				"phase": 0.0
+			},
+			"face": "axis",
+			"tilt": [
+				9,
+				0,
+				0
+			],
+			"spin": {
+				"axis": [
+					0,
+					0,
+					1
+				],
+				"period": 5.0,
+				"phase": 0.0
+			},
+			"gains": {
+				"tide": {
+					"radius": -0.15,
+					"glow": 0.8,
+					"axial": -1.2
+				},
+				"near": {
+					"radius": 0.08
+				},
+				"dormant": {
+					"radius": -0.05,
+					"glow": -0.8
+				}
+			},
+			"scale": 0.25,
+			"tris": 20,
+			"parts": 1
+		},
+		{
+			"name": "RippleIn1",
+			"mesh": {
+				"kind": "band",
+				"size": [
+					1.0,
+					0.07,
+					0
+				],
+				"mats": [
+					"fxv1"
+				],
+				"args": {
+					"outline": "arch",
+					"n": 22
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				-0.4,
+				12.6
+			],
+			"alpha": 0.0,
+			"glow": 1.2,
+			"gains": {
+				"rip": {
+					"scale": -0.8
+				},
+				"riph": {
+					"alpha": 0.75
+				},
+				"dormant": {
+					"alpha": -1
+				}
+			},
+			"tris": 88,
+			"parts": 1
+		},
+		{
+			"name": "RippleIn2",
+			"mesh": {
+				"kind": "band",
+				"size": [
+					1.0,
+					0.07,
+					0
+				],
+				"mats": [
+					"fxv1"
+				],
+				"args": {
+					"outline": "arch",
+					"n": 22
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				-0.45,
+				12.6
+			],
+			"alpha": 0.0,
+			"glow": 1.2,
+			"gains": {
+				"rip2": {
+					"scale": -0.8
+				},
+				"riph2": {
+					"alpha": 0.75
+				},
+				"dormant": {
+					"alpha": -1
+				}
+			},
+			"tris": 88,
+			"parts": 1
+		},
+		{
+			"name": "RippleOut",
+			"mesh": {
+				"kind": "band",
+				"size": [
+					1.0,
+					0.1,
+					0
+				],
+				"mats": [
+					"fxw"
+				],
+				"args": {
+					"outline": "arch",
+					"n": 22
+				}
+			},
+			"path": "fixed",
+			"centre": [
+				0,
+				-2.75,
+				12.6
+			],
+			"scale": 0.45,
+			"alpha": 0.0,
+			"glow": 1.6,
+			"gains": {
+				"wave": {
+					"scale": 2.1
+				},
+				"wavew": {
+					"alpha": 0.9
+				},
+				"dormant": {
+					"alpha": -1
+				}
+			},
+			"tris": 88,
+			"parts": 1
+		}
+	],
+	"emitters": [
+		{
+			"name": "RiftMotes",
+			"at": [
+				0,
+				-1.4,
+				12.6
+			],
+			"box": [
+				14,
+				0.5,
+				19
+			],
+			"dir": [
+				0,
+				-1,
+				0
+			],
+			"spread": 35,
+			"speed": 2.4,
+			"lifetime": 2.5,
+			"rate": 6,
+			"size": 0.21,
+			"mat": "fxw",
+			"texture": "soft four-point glint, white to violet",
+			"reduced": "off",
+			"particles": 15
+		},
+		{
+			"name": "CrownGlint1",
+			"at": "Crystal01",
+			"dir": [
+				0,
+				0,
+				-1
+			],
+			"spread": 50,
+			"speed": 1.2,
+			"lifetime": 1.25,
+			"rate": 4,
+			"size": 0.18,
+			"mat": "fxw",
+			"texture": "soft four-point glint",
+			"reduced": "off",
+			"particles": 5
+		},
+		{
+			"name": "CrownGlint3",
+			"at": "Crystal03",
+			"dir": [
+				0,
+				0,
+				-1
+			],
+			"spread": 50,
+			"speed": 1.2,
+			"lifetime": 1.25,
+			"rate": 4,
+			"size": 0.18,
+			"mat": "fxw",
+			"texture": "soft four-point glint",
+			"reduced": "off",
+			"particles": 5
+		},
+		{
+			"name": "CrownGlint5",
+			"at": "Crystal05",
+			"dir": [
+				0,
+				0,
+				-1
+			],
+			"spread": 50,
+			"speed": 1.2,
+			"lifetime": 1.25,
+			"rate": 4,
+			"size": 0.18,
+			"mat": "fxw",
+			"texture": "soft four-point glint",
+			"reduced": "off",
+			"particles": 5
+		},
+		{
+			"name": "CrownGlint7",
+			"at": "Crystal07",
+			"dir": [
+				0,
+				0,
+				-1
+			],
+			"spread": 50,
+			"speed": 1.2,
+			"lifetime": 1.25,
+			"rate": 4,
+			"size": 0.18,
+			"mat": "fxw",
+			"texture": "soft four-point glint",
+			"reduced": "off",
+			"particles": 5
+		}
+	],
+	"beams": [],
+	"reduced": {
+		"slow": 4.0,
+		"hide": [
+			"RippleIn1",
+			"RippleIn2",
+			"RippleOut"
+		]
+	},
+	"palettes": {
+		"return_gate": {
+			"cv1": "#4FB4EE",
+			"cv2": "#2A86D6",
+			"cv3": "#A6E2FF",
+			"fxv1": "#7FE4FF",
+			"fxv2": "#22A8EE",
+			"fxw": "#EAFBFF"
+		}
+	},
+	"counts": {
+		"pieces": 24,
+		"mesh_parts": 37,
+		"triangles": 968,
+		"pieces_from_existing_meshes": 0,
+		"emitters": 5,
+		"particles": 35,
+		"beams": 0
+	},
+	"materials": {
+		"cv1": {
+			"colour": "#9B6BF2",
+			"neon": false
+		},
+		"cv2": {
+			"colour": "#7444D8",
+			"neon": false
+		},
+		"cv3": {
+			"colour": "#C4A2FF",
+			"neon": false
+		},
+		"fxv1": {
+			"colour": "#C98BFF",
+			"neon": true
+		},
+		"fxv2": {
+			"colour": "#9646FF",
+			"neon": true
+		},
+		"fxw": {
+			"colour": "#F0DCFF",
+			"neon": true
+		}
+	},
+	"frame": "portal-local studs: x right, y back (front -y), z up. Roblox = (x, z, -y). Mesh long axis = local +z.",
+	"formulas": "tools/blender/portals/motion.py: field(), curve(), pose(), particle()"
+}

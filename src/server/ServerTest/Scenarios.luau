@@ -7793,6 +7793,7 @@ local SPAWN_OVERLAP_TOL = 0.05 -- studs of footprint overlap ignored (edges that
 local SPAWN_MIDDLE = 8 -- studs (horizontal) the SpawnLocation may be from the area centre
 local SPAWN_AT_SPAWN = 4 -- studs (horizontal) the avatar may be from WalkSpawnCFrame
 local SPAWN_FACING = 0.9 -- walk spawn look . direction to the pad centre (flat)
+local SPAWN_L5_TRACK_GAP = 2 -- studs: L5's moved pieces from any track part (WORLD_REDESIGN_SPEC 4 "Plaza size", 4.3)
 local SPAWN_STAND_MIN, SPAWN_STAND_MAX = 1.5, 5 -- root height above the floor top while standing
 -- Anime town plaza (docs/WORLD_REDESIGN_SPEC.md section 4, owner 2026-10-28). Names are the test contract:
 --   SpawnArea.StartGate (Model, the torii) over SpawnArea.StartPad; stalls SpawnArea.ShopStall / Marketplace /
@@ -7844,8 +7845,14 @@ local SPAWN_PLAZA = {
 		{ Name = "SidekickAltar", At = Vector2.new(57.2, 61.6), Front = true },
 		{ Name = "TeamAltar", At = Vector2.new(-35.0, 76.4), Front = true }, -- was the slot before the gate axis (4.45)
 		{ Name = "BossGate", At = Vector2.new(2.5, 94.8), Front = true }, -- spot S4
+		-- the World Portal at L5's spot, facing the spawn as before (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "World Portal";
+		-- design doc 4.43 "Balcony prow" 1, 4.47); was hub-local (194, -176), 4.2 and WORLD2_SPEC "Gate"
+		{ Name = "WorldGate", At = Vector2.new(-40.0, 110.0), Front = true },
 	},
-	EXCLUSIVE_XZ = Vector2.new(-16.5, 4.4), -- the Saitamo pedestal, on the terrace's middle step (fuller layout)
+	-- the Saitamo pedestal at L5 slot 1, on the deck's right-hand bastion (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal
+	-- slots" row 1; design doc 4.43 "Balcony prow" 3). Was (-16.5, 4.4) on the middle step (4.2's statue, section 4 Saitamo spot).
+	EXCLUSIVE_XZ = Vector2.new(-23.7, 0.9),
+	SLOT_FLOOR = 3.4, -- 4.3 "Pedestal slots": the slots' floor y (was the middle step's top, 2.6)
 	TERRACE = { 26, 20, 14 }, -- step radii bottom up
 	TERRACE_STEP = 0.8, -- studs tall
 	SENSEI_XZ = Vector2.new(-80.0, 57.9),
@@ -8323,8 +8330,9 @@ function Scenarios.spawn_area()
 		check(checks, "spawn_terrace_" .. i .. "_centred", dStep, SPAWN_GEOM_TOL, okStep and dStep <= SPAWN_GEOM_TOL)
 	end
 
-	-- The exclusive pedestal is client display (Client/PlazaSkyLoop) placed from Shared/PlazaAssets Exclusive, on the
-	-- terrace's middle step facing the spawn; no Legends remain (design doc 4.43; 4.24, owner 2026-11-10)
+	-- The exclusive pedestal is client display (Client/PlazaSkyLoop) placed from Shared/PlazaAssets Exclusive, on L5 slot 1
+	-- facing the spawn (WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29; was the terrace's middle step); no Legends remain (design doc
+	-- 4.43; 4.24, owner 2026-11-10)
 	local PlazaAssets = sharedModule("PlazaAssets")
 	local CharacterCatalog = sharedModule("CharacterCatalog")
 	local legends = PlazaAssets and PlazaAssets.Legends or {}
@@ -8335,9 +8343,13 @@ function Scenarios.spawn_area()
 	local exclusiveAt = typeof(exclusive.Pos) == "Vector3" and Vector2.new(exclusive.Pos.X, exclusive.Pos.Z) or nil
 	placed("exclusive", exclusiveAt, W.EXCLUSIVE_XZ)
 	local front = typeof(exclusive.Face) == "Vector3" and Vector2.new(exclusive.Face.X, exclusive.Face.Z)
-	faces("exclusive", front and front.Magnitude > 1e-3 and front.Unit or nil, (W.SPAWN_XZ - W.EXCLUSIVE_XZ).Unit)
+	-- Facing: replaced 2026-11-30 (owner "Face the path", WORLD_REDESIGN_SPEC 4.3 "Pedestal slots" Facing; was "facing the
+	-- spawn"): the statue on slot 1 turns toward the walkway as drafted (draft_spawn_layouts.py ped_face "path"). FACE_TOL kept.
+	local slotFace = (Vector2.new(axis.Y, -axis.X) - axis * 0.55).Unit -- across to the path, 0.55 back toward the spawn
+	local exDeg = front and front.Magnitude > 1e-3 and degBetween(front.Unit, slotFace) or -1
+	check(checks, "plaza_exclusive_faces_path", exDeg, W.FACE_TOL, exDeg >= 0 and exDeg <= W.FACE_TOL)
 	local exclusiveY = typeof(exclusive.Pos) == "Vector3" and exclusive.Pos.Y or -1
-	local wantExclusiveY = SPAWN_TOP_Y + 2 * W.TERRACE_STEP + 2.6 -- the middle step's top plus the pedestal's height
+	local wantExclusiveY = W.SLOT_FLOOR + 2.6 -- the slot's floor (4.3, was the middle step's top) plus the pedestal's height
 	check(
 		checks,
 		"plaza_exclusive_on_terrace",
@@ -8476,6 +8488,33 @@ function Scenarios.spawn_area()
 	end
 	metrics.closest_track_gap = worst == math.huge and -1 or round(worst)
 	check(checks, "spawn_area_no_track_overlap", overlaps, 0, #trackParts > 0 and overlaps == 0)
+	-- Spawn layout L5 (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3): the moved pieces, the World Portal and the terrace deck
+	-- (SpawnArea.Deck, proposed), keep at least 2 studs from every track part, as the floor's edges do (section 4 "Plaza size":
+	-- every gap at least 2.00; 4.3 keeps "the floor edges and every piece at least 2 studs inside them")
+	local movedParts = {}
+	for _, name in { "WorldGate", "Deck" } do
+		local root = area:FindFirstChild(name)
+		check(checks, "spawn_l5_" .. name .. "_present", root and 1 or 0, 1, root ~= nil)
+		for _, d in root and root:GetDescendants() or {} do
+			if d:IsA("BasePart") then
+				table.insert(movedParts, d)
+			end
+		end
+	end
+	local _, movedGap = require(script.Parent.TrackChainTests).footprintOverlaps(
+		movedParts,
+		trackParts,
+		spawnPartPoly,
+		spawnPolySeparation,
+		SPAWN_OVERLAP_TOL
+	)
+	check(
+		checks,
+		"spawn_l5_moved_pieces_track_gap",
+		movedGap == math.huge and -1 or round(movedGap),
+		SPAWN_L5_TRACK_GAP,
+		#movedParts > 0 and #trackParts > 0 and movedGap >= SPAWN_L5_TRACK_GAP
+	)
 	-- spawn_bounds_no_track_overlap retired 2026-10-30: it tested the IVS constant rects (spec section 3, coordinates
 	-- chosen by the world build); spawn_area_no_track_overlap above tests the live plaza parts.
 
@@ -8837,6 +8876,56 @@ function Scenarios.spawn_area()
 
 	-- Isolation: every fake avatar here is created up to ~30 studs from the walk spawn and then sent to it, so the
 	-- real Studio player is kept off that whole patch (radius 40)
+	-- The real avatar at join (Studio 2026-11-30, World 1 first join on c14bf83a: inside Terrace1 at y ~1, stuck in GettingUp;
+	-- the fake characters above never meet the engine's own spawn). Section 4: a player joins on foot at the walk spawn on the
+	-- terrace's top step. Each real player on foot within SPAWN_JOIN_NEAR of the spawn ends standing within SPAWN_JOIN_SETTLE
+	-- seconds: feet on the terrace top (root at SPAWN_TERRACE_TOP + WALK_ROOT_HEIGHT within the standing band), no colliding
+	-- plaza part in the box round its root, and its Humanoid not GettingUp, FallingDown, Ragdoll or Physics. Studio only (a
+	-- server with a player); no player, no check.
+	local SPAWN_JOIN_NEAR, SPAWN_JOIN_SETTLE = 30, 5
+	local BAD_STATES = {
+		[Enum.HumanoidStateType.GettingUp] = true,
+		[Enum.HumanoidStateType.FallingDown] = true,
+		[Enum.HumanoidStateType.Ragdoll] = true,
+		[Enum.HumanoidStateType.Physics] = true,
+	}
+	for _, p in game:GetService("Players"):GetPlayers() do
+		local character = p.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local hum = character and character:FindFirstChildOfClass("Humanoid")
+		if
+			not (root and hum)
+			or p:GetAttribute("AutoRacing") == true
+			or hdist(root.Position, walkCF.Position) > SPAWN_JOIN_NEAR
+		then
+			continue
+		end
+		local params = OverlapParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { area }
+		local t0, why = os.clock(), "never sampled"
+		local standing = false
+		while os.clock() - t0 <= SPAWN_JOIN_SETTLE do
+			local h = root.Position.Y - SPAWN_TERRACE_TOP
+			local inside = {}
+			for _, hit in Workspace:GetPartBoundsInBox(root.CFrame, Vector3.new(2, 2, 1), params) do
+				if hit.CanCollide then
+					table.insert(inside, hit.Name)
+				end
+			end
+			local state = hum:GetState()
+			standing = h >= SPAWN_STAND_MIN and h <= SPAWN_STAND_MAX and #inside == 0 and not BAD_STATES[state]
+			if standing then
+				break
+			end
+			why = ("root %.2f over the terrace top, %s, inside %s"):format(h, state.Name, table.concat(inside, " "))
+			RunService.Heartbeat:Wait()
+		end
+		check(checks, "join_real_avatar_standing_" .. p.Name, standing and 1 or 0, 1, standing)
+		if not standing then
+			metrics["join_real_avatar_" .. p.Name] = why
+		end
+	end
 	local releaseSpawn = clearSpawnOfRealPlayers(walkCF.Position, 40)
 	local ok, err = pcall(body)
 	check(checks, "spawn_area_no_error", ok and 1 or 0, 1, ok)
@@ -12341,6 +12430,8 @@ Scenarios.sidekick_pity = require(script.Parent.SidekickPityTests).sidekick_pity
 Scenarios.sidekick_tutorial = require(script.Parent.SidekickTutorialTests).sidekick_tutorial -- design doc 4.36 free summon
 Scenarios.relics = require(script.Parent.RelicTests).relics -- design doc 4.38, docs/RELIC_SPEC.md
 Scenarios.boss_arena = require(script.Parent.BossArenaTests).boss_arena -- design doc 4.37, docs/BOSS_EVENT_SPEC.md "Arena"
+-- design doc 4.37 "Big Raga's sky arena, B", BOSS_EVENT_SPEC "Sky arena B" (owner 2026-11-30): his arena as late meshes
+Scenarios.boss_raga_arena_b = require(script.Parent.BossArenaTests).boss_raga_arena_b
 -- design doc 4.37, docs/BOSS_EVENT_SPEC.md: the event server (b5)
 Scenarios.boss_paid = require(script.Parent.BossPaidTests).boss_paid -- docs/BOSS_EVENT_SPEC.md "Paid spawn" (b9)
 Scenarios.boss_event = require(script.Parent.BossEventTests).make({ newFakeCharacter = newFakeCharacter }).boss_event

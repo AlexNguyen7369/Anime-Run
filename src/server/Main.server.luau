@@ -156,6 +156,7 @@ do -- cyber accents on top of the plaza (4.24 "Dojo with cyber accents"); a fail
 		warn("[PlazaAccents] skipped: " .. tostring(err))
 	end
 end
+task.spawn(require(script.Parent.PortalPieceLoader).Start) -- the portal pieces' meshes for the clients (design doc 4.48)
 -- scenery keeps clear of every road and the plaza
 BiomeDressing.Prune(trackModels, { spawnArea })
 -- Terrain shape (docs/BIOME_ENVIRONMENT_SPEC.md 3.1): flat at the plaza, checkpoints, WinPads and the VFX floor

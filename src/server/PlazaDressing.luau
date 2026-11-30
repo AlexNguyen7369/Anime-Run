@@ -89,7 +89,8 @@ local function loadAsset(key, row)
 		end
 	end
 	asset:Destroy()
-	if row == PlazaPieces.Assets[key] and not PlazaPieces.Complete(row, parts) then
+	local own = row == PlazaPieces.Assets[key] or row == PlazaPieces.PortalAssets[key]
+	if own and not PlazaPieces.Complete(row, parts) then
 		warn("[PlazaDressing] " .. key .. " misses a part, keeping the stand-in")
 	elseif next(parts) then
 		templates[key] = parts
@@ -231,6 +232,10 @@ function PlazaDressing.Start(spawnArea)
 					end
 					hide(standIn)
 				end
+			end
+			-- the Boss Gate's body stands in place of its whole open mesh: the clients may build the leaves and the fire
+			if plan.GateSplit and PlazaPieces.Loaded(plan.GateSplit, templates) then
+				ReplicatedStorage:SetAttribute(BossGateConfig.SPLIT_ATTRIBUTE, true)
 			end
 			require(script.Parent.PlazaMerchantRigs).Stand(spawnArea)
 		end)

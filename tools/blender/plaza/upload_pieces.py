@@ -44,8 +44,11 @@ def table(pieces, ledger):
 		"-- game keeps today's plaza there (Shared/PlazaPieces). Part Center / Size are studs in the piece's frame, Pos and Face its place.",
 		"return {",
 	]
+	moves = up.l5_moves()  # spawn layout L5 (WORLD_REDESIGN_SPEC 4.3): the World Portal's new place, same meshes
 	for key in sorted(pieces):
 		a = pieces[key]
+		if key in moves:
+			a = dict(a, Pos=moves[key][0], Face=moves[key][1])
 		row = ledger.get(key, {})
 		out.append("\t%s = {" % key)
 		out.append("\t\tAsset = %s," % (row["Asset"] if row.get("Hash") == a["Hash"] and row.get("Reviewed") else 0))

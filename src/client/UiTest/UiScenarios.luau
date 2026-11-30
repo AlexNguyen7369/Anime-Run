@@ -192,6 +192,9 @@ UiScenarios.Names = {
 	"ui_boss_dodge",
 	-- The live boss and its effects (UiBossVfx; docs/BOSS_EVENT_SPEC.md "Boss and attacks")
 	"ui_boss_vfx",
+	"ui_boss_raga_arena", -- his arena B as late meshes (owner 2026-11-30)
+	"ui_boss_raga_arena_standins", -- arena B with no upload: stand-ins
+	"ui_boss_raga_lighting", -- arena B: Phase 1 sunset, Phase 2 no-red grade
 	-- The paid spawn's buttons and Details (UiBossPaid; docs/BOSS_EVENT_SPEC.md "Paid spawn")
 	"ui_boss_paid",
 	-- Phase 2's presentation and the rewards popup (UiBossPhase2; docs/BOSS_EVENT_SPEC.md "Phase 2", "Rewards")
@@ -203,6 +206,10 @@ UiScenarios.Names = {
 	"ui_boss_osu",
 	"ui_boss_mage_rewards",
 	"ui_boss_mage_vfx",
+	"ui_boss_mage_arena", -- her colosseum C from late meshes (owner 2026-11-30)
+	"ui_boss_mage_arena_standins", -- C with no upload: stand-ins (owner 2026-11-30)
+	"ui_boss_mage_arena_glow", -- C's glow: strike dim and REDUCED EFFECTS (owner 2026-11-30)
+	"ui_boss_mage_arena_lights_reduced", -- C's real lights off under REDUCED EFFECTS, back live (owner 2026-11-30)
 	"ui_boss_mage_rig", -- the jointed rig playing lightning (task a4-mage)
 	-- The Stone Golem's bar and the Bosses cards (UiBossMage; BOSS_EVENT_SPEC "The Elf Mage", "Bosses cards")
 	"ui_boss_golem",
@@ -213,6 +220,8 @@ UiScenarios.Names = {
 	"ui_boss_king_dodge",
 	"ui_boss_fortified",
 	"ui_boss_king_arena", -- his own arena (task a8-arena)
+	"ui_boss_king_arena_standins", -- A3 with no upload: stand-ins (owner 2026-11-29)
+	"ui_boss_king_halo", -- A3 halo off under REDUCED EFFECTS (owner 2026-11-29)
 	"ui_boss_king_rewards",
 	"ui_boss_king_vfx",
 	-- The arena-wide impact layer and the runners' lighter auras in the event (UiBossImpact; BOSS_EVENT_SPEC "Animation rework")
@@ -232,6 +241,8 @@ UiScenarios.Names = {
 	"ui_world2_welcome",
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
 	"ui_boss_guide", -- Gojio's conversation at the boss gate (UiBossGuide; docs/BOSS_GUIDE_SPEC.md)
+	-- Plaza portal motion: World Portal, Race Start and Boss Gate (UiPortalMotion; design doc 4.48, docs/PORTAL_MOTION_SPEC.md)
+	"ui_portal_motion",
 	"ui_hud_look_by_world", -- both worlds: 4.40 HUD, no option A dressing; panels keep the handscroll (design doc 4.46 "HUD look")
 	-- Load guards and cooldowns on the data remotes (bb96973, D7 and D8). Fixture data_loading, restored at once
 	"ui_remote_guards",
@@ -9035,6 +9046,7 @@ for cond, fn in K.boss.After do
 end
 K.bossVfx = require(script.Parent.UiBossVfx).Build({
 	check = check,
+	checkList = checkList,
 	requestSetup = UiScenarios.RequestSetup,
 	player = player,
 })
@@ -9162,6 +9174,10 @@ end
 
 K.bossGate = require(script.Parent.UiBossGate).Build({ check = check })
 for name, fn in K.bossGate.Scenarios do
+	S[name] = fn
+end
+K.portalMotion = require(script.Parent.UiPortalMotion).Build({ check = check })
+for name, fn in K.portalMotion.Scenarios do
 	S[name] = fn
 end
 K.bossGuide = require(script.Parent.UiBossGuide).Build({ check = check })

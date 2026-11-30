@@ -37,6 +37,9 @@ local ROWS = {
 		TargetPart = "UpperTorso",
 		Camera = { Yaw = 75, Pitch = 26, Zoom = 40 },
 		WaitCamera = nil, -- BossEventConfig's own
+		-- His sky arena B's late data (design doc 4.37 "Big Raga's sky arena, B", 7 "Join size"; owner 2026-11-30): delivered and
+		-- removed with his poses
+		Arena = "BossRagaArena",
 	},
 	boss_mage = {
 		Id = "boss_mage",
@@ -76,6 +79,9 @@ local ROWS = {
 		-- proposed: inside the wall, under its 70 studs. Down 22 (was 32, Studio verify 2026-11-11): at 32 her top sat behind the HP
 		-- bar from every lane; at 22 her top is >= 20 px under it and the runner above the Team row at 1271 x 601.
 		WaitCamera = { Out = 28, Up = 40, Down = 22 },
+		-- Her colosseum C's late data (owner 2026-11-30, design doc 4.37 "Her colosseum, C", 7 "Join size"): delivered and removed
+		-- with her poses
+		Arena = "BossMageArena",
 	},
 	-- The Golden King (design doc 4.37 "Third boss", BOSS_EVENT_SPEC "The Golden King"). Costs owner 2026-11-11; texts proposed
 	-- except the two move chat lines and "Enuma Elish tore through you". Cost is a percent of a full bar, as the mage's.

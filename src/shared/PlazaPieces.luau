@@ -9,12 +9,30 @@ local WorldConfig = require(script.Parent.WorldConfig)
 local PlazaPieces = {}
 
 PlazaPieces.Assets = require(script.Parent.PlazaPieceAssets)
+-- The plaza portal pieces (design doc 4.48; written by tools/blender/portals/upload_portals.py), empty until that table exists
+local portalModule = script.Parent:FindFirstChild("PortalPieceAssets")
+PlazaPieces.PortalAssets = portalModule and require(portalModule) or {}
+-- The Boss Gate's open mesh in parts (owner 2026-11-29, "Swinging doors"; PORTAL_MOTION_SPEC "Uploads"): the static body stands
+-- here in BossGateOpen's place; the two leaves and the fire move on the client (Client/PortalMotionView)
+PlazaPieces.GATE_BODY = "BossGateOpenBody"
+PlazaPieces.GATE_MOVING = { "BossGateLeafL", "BossGateLeafR", "BossGateFireSheet" }
 local TODAYS_MODEL_SIZE = 7 -- studs, the turning Mythic's largest extent in today's altar
 -- The merchants' switch: on (owner 2026-11-25: "merchants can be added already to merge"). Cast, poses and rulings: owner 2026-11-25
 -- (Frierin may load in World 1, Kakashe is the smaller one). Off, the Sensei dummy stays and no merchant stands.
 PlazaPieces.MERCHANTS_LIVE = true
 -- The Saitamo exclusive pedestal (stand and statue): hidden from the spawn for now, code and game pass kept (owner 2026-11-29).
 PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false
+-- Spawn layout L5's pedestal slots (WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29; tools/blender/plaza/plaza_l5_layout.json): plaza
+-- position (floor y 3.4) of each slot in fill order, on the deck's right-hand bastions. Slot 1 is the Saitamo pedestal's place
+-- (PlazaAssets LegendPedestal and Exclusive). Every slot faces the walkway as drafted (owner 2026-11-30 "Face the path"): toward
+-- the path, 0.55 back toward the spawn.
+PlazaPieces.L5_SLOTS = {
+	Vector3.new(-23.737, 3.4, 0.89),
+	Vector3.new(-31.065, 3.4, 7.694),
+	Vector3.new(-38.393, 3.4, 14.499),
+	Vector3.new(-45.721, 3.4, 21.303),
+}
+PlazaPieces.L5_SLOT_FACE = Vector3.new(0.9494, 0, 0.3142)
 PlazaPieces.ALTAR_TAGS = { Locked = "PlazaAltarLocked", Unlocked = "PlazaAltarUnlocked" } -- Shared/PlazaPieceLook, per player
 
 -- The locked Mythic's silhouette. Today's altar: placeholder. Per new altar (below): the colours are the owner's (2026-11-25); opaque is
@@ -43,8 +61,9 @@ local ALTARS = {
 	},
 }
 
--- Meshes of today's that a piece of the same key stands in for; the Market's sign board is in its new mesh
-local SAME_KEY = { "SHOPStall", "POTIONSStall", "MarketStall", "IndexBoard", "SkyLoop" }
+-- Meshes of today's that a piece of the same key stands in for; the Market's sign board is in its new mesh. MainPath: L5's path,
+-- its stones from 56 studs (WORLD_REDESIGN_SPEC 4.3)
+local SAME_KEY = { "SHOPStall", "POTIONSStall", "MarketStall", "IndexBoard", "SkyLoop", "MainPath" }
 -- Flat signs on the new boards: piece -> { sign text, studs ahead of the piece's origin, height over the floor }
 local SIGNS = {
 	SHOPStall = { "SHOP", 5.93, 11.2 },
@@ -56,6 +75,17 @@ local SIGNS = {
 function PlazaPieces.Ready(key)
 	local row = PlazaPieces.Assets[key]
 	return row ~= nil and row.Asset ~= 0
+end
+
+-- True when every part of the Boss Gate's open mesh is uploaded (the body and the parts that move).
+function PlazaPieces.SplitReady()
+	for _, key in { PlazaPieces.GATE_BODY, table.unpack(PlazaPieces.GATE_MOVING) } do
+		local row = PlazaPieces.PortalAssets[key]
+		if not (row and row.Asset ~= 0) then
+			return false
+		end
+	end
+	return true
 end
 
 function PlazaPieces.GateKey(locked)
@@ -112,7 +142,8 @@ function PlazaPieces.Loaded(needs, loaded)
 end
 
 -- What Server/PlazaDressing stands: Assets (key -> row to load), Placed ({ Key, Pos, Face, Tag?, Needs? }: placed when every key of
--- Needs loaded), Signs, and Replaces (SpawnArea path -> the keys that must have loaded before that stand-in is hidden).
+-- Needs loaded), Signs, Replaces (SpawnArea path -> the keys that must have loaded before that stand-in is hidden) and GateSplit
+-- (the keys that must all load for the Boss Gate's body to stand in place of BossGateOpen; nil while BossGateOpen stands whole).
 function PlazaPieces.Plan(layout, gateLocked)
 	local assets, placed, signs = table.clone(layout.Assets), {}, {}
 	local replaces = {}
@@ -134,8 +165,8 @@ function PlazaPieces.Plan(layout, gateLocked)
 			table.insert(placed, row)
 		end
 	end
-	local function stand(key, tag, needs)
-		local row = PlazaPieces.Assets[key]
+	local function stand(key, tag, needs, row)
+		row = row or PlazaPieces.Assets[key]
 		assets[key] = row
 		table.insert(placed, { Key = key, Pos = row.Pos, Face = row.Face, Tag = tag, Needs = needs })
 	end
@@ -152,11 +183,40 @@ function PlazaPieces.Plan(layout, gateLocked)
 		replaces.SidekickAltar = needs
 	end
 	local closed, open = BossGateConfig.MESH.Closed, BossGateConfig.MESH.Open
+	local gateSplit = nil
 	if BossGateConfig.LIVE and PlazaPieces.Ready(closed) and PlazaPieces.Ready(open) then
 		local needs = { closed, open }
-		stand(closed, BossGateConfig.CLOSED_TAG, needs)
-		stand(open, BossGateConfig.OPEN_TAG, needs)
+		if PlazaPieces.SplitReady() then
+			-- the body in place of the whole open mesh, never both; it stands only once every part loaded, so the leaves and the
+			-- fire the client moves are loaded here too (not placed)
+			local body = PlazaPieces.GATE_BODY
+			needs = { closed, body, table.unpack(PlazaPieces.GATE_MOVING) }
+			stand(closed, BossGateConfig.CLOSED_TAG, needs)
+			stand(body, BossGateConfig.OPEN_TAG, needs, PlazaPieces.PortalAssets[body])
+			for _, key in PlazaPieces.GATE_MOVING do
+				assets[key] = PlazaPieces.PortalAssets[key]
+			end
+			gateSplit = needs
+		else
+			stand(closed, BossGateConfig.CLOSED_TAG, needs)
+			stand(open, BossGateConfig.OPEN_TAG, needs)
+		end
 		replaces.BossGate = needs
+	end
+	-- Spawn layout L5 (WORLD_REDESIGN_SPEC 4.3): the terrace deck over SpawnArea.Deck's collision, and a sealed lotus bud on every
+	-- slot with no statue (slot 1 too while the Saitamo pedestal is hidden)
+	if PlazaPieces.Ready("TerraceDeck") then
+		stand("TerraceDeck")
+		replaces.Deck = { "TerraceDeck" }
+	end
+	if PlazaPieces.Ready("PedestalBud") then
+		assets.PedestalBud = PlazaPieces.Assets.PedestalBud
+		for i, pos in PlazaPieces.L5_SLOTS do
+			if i > 1 or not PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE then
+				table.insert(placed, { Key = "PedestalBud", Pos = pos, Face = PlazaPieces.L5_SLOT_FACE })
+			end
+		end
+		replaces.PedestalSlots = { "PedestalBud" }
 	end
 	if PlazaPieces.Ready("SenseiDais") then
 		stand("SenseiDais")
@@ -173,7 +233,7 @@ function PlazaPieces.Plan(layout, gateLocked)
 		end
 		table.insert(signs, sign)
 	end
-	return { Assets = assets, Placed = placed, Signs = signs, Replaces = replaces }
+	return { Assets = assets, Placed = placed, Signs = signs, Replaces = replaces, GateSplit = gateSplit }
 end
 
 return PlazaPieces

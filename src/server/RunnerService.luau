@@ -33,6 +33,10 @@ RunnerService.RUNNER_TAG = "RunnerRig" -- every player's server runner (Client/R
 local HIDDEN_GROUP = "HiddenAvatar" -- the hidden avatar while it rides: collides with nothing
 local PLACE_HOLD = 2 -- seconds the server keeps putting a real player's avatar back at the walk spawn after a teleport
 local PLACE_SLACK = 8 -- studs (horizontal) the avatar may be from the walk spawn before it is put back
+-- studs the avatar's root may be under the walk spawn's before it is put back: a first join's avatar loads before the plaza
+-- exists, on the engine's fallback spot at the origin (the plaza centre), and its client sends that spot back inside the new
+-- terrace (Studio 2026-11-30: y ~1 in Terrace1, GettingUp). Horizontally it is within PLACE_SLACK, so only height tells.
+local PLACE_SINK = 1.5
 
 -- One assembly: only the Torso stays anchored and the other parts are welded to it, so each RaceService move replicates
 -- one CFrame instead of one per part. The pose is unchanged; Client/RunnerView anchors its drawn copy again.
@@ -212,7 +216,7 @@ local function placeAtWalkSpawn(player, character, gen, target)
 			local root = character:FindFirstChild("HumanoidRootPart")
 			if root then
 				local off = root.Position - target.Position
-				if Vector2.new(off.X, off.Z).Magnitude > PLACE_SLACK then
+				if Vector2.new(off.X, off.Z).Magnitude > PLACE_SLACK or off.Y < -PLACE_SINK then
 					character:PivotTo(target)
 					root.AssemblyLinearVelocity = Vector3.zero
 				end

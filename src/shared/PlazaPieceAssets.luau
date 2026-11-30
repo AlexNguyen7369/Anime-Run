@@ -136,6 +136,15 @@ return {
 			},
 		},
 	},
+	MainPath = {
+		Asset = 136082168151991,
+		Hash = "e7c6fa71a757e1a2",
+		Pos = Vector3.new(0.000, 1.080, -0.000),
+		Face = Vector3.new(0.0000, 0, 1.0000),
+		Parts = {
+			Body = { Size = Vector3.new(47.339, 0.050, 45.412), Center = Vector3.new(-59.953, 0.000, 55.671) },
+		},
+	},
 	MarketStall = {
 		Asset = 129542940134303,
 		Hash = "a7050ed71d413496",
@@ -191,6 +200,20 @@ return {
 				Size = Vector3.new(19.004, 6.950, 9.150),
 				Center = Vector3.new(-3.190, 4.625, -0.175),
 				Glow = "#FF4FB8",
+			},
+		},
+	},
+	PedestalBud = {
+		Asset = 89337225304922,
+		Hash = "faf5daf26364e251",
+		Pos = Vector3.new(-23.737, 3.400, 0.890),
+		Face = Vector3.new(0.9494, 0, 0.3142),
+		Parts = {
+			Body = { Size = Vector3.new(7.600, 7.027, 7.600), Center = Vector3.new(0.000, 3.514, -0.000) },
+			Glow_lampw = {
+				Size = Vector3.new(7.000, 0.300, 7.000),
+				Center = Vector3.new(0.000, 1.950, -0.000),
+				Glow = "#FFF0D0",
 			},
 		},
 	},
@@ -257,11 +280,30 @@ return {
 			},
 		},
 	},
+	TerraceDeck = {
+		Asset = 93150299863440,
+		Hash = "a27222dd12c50aad",
+		Pos = Vector3.new(0.000, 0.000, -0.000),
+		Face = Vector3.new(-0.7328, 0, 0.6805),
+		Parts = {
+			Body = { Size = Vector3.new(34.700, 6.360, 43.539), Center = Vector3.new(-2.550, 3.180, 35.270) },
+			Glow_lamp = {
+				Size = Vector3.new(28.480, 0.960, 9.109),
+				Center = Vector3.new(0.000, 4.840, 52.000),
+				Glow = "#FFB765",
+			},
+			Glow_neonb = {
+				Size = Vector3.new(22.500, 0.120, 34.500),
+				Center = Vector3.new(0.000, 4.400, 30.750),
+				Glow = "#39C8FF",
+			},
+		},
+	},
 	WorldGateLocked = {
 		Asset = 91447572769944,
 		Hash = "ef4e146f35366463",
-		Pos = Vector3.new(76.000, 1.000, -96.000),
-		Face = Vector3.new(-0.6207, 0, 0.7840),
+		Pos = Vector3.new(-40.000, 1.000, 110.000),
+		Face = Vector3.new(0.3417, 0, -0.9398),
 		Parts = {
 			Body = { Size = Vector3.new(35.544, 36.500, 29.600), Center = Vector3.new(0.000, 18.250, -0.000) },
 			Glow_g1 = {
@@ -299,8 +341,8 @@ return {
 	WorldGateOpen = {
 		Asset = 80093484789171,
 		Hash = "76c8f25b433c9163",
-		Pos = Vector3.new(76.000, 1.000, -96.000),
-		Face = Vector3.new(-0.6207, 0, 0.7840),
+		Pos = Vector3.new(-40.000, 1.000, 110.000),
+		Face = Vector3.new(0.3417, 0, -0.9398),
 		Parts = {
 			Body = { Size = Vector3.new(35.544, 36.500, 29.600), Center = Vector3.new(0.000, 18.250, -0.000) },
 			Glow_g1 = {
