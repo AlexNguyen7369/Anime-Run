@@ -7793,6 +7793,7 @@ local SPAWN_OVERLAP_TOL = 0.05 -- studs of footprint overlap ignored (edges that
 local SPAWN_MIDDLE = 8 -- studs (horizontal) the SpawnLocation may be from the area centre
 local SPAWN_AT_SPAWN = 4 -- studs (horizontal) the avatar may be from WalkSpawnCFrame
 local SPAWN_FACING = 0.9 -- walk spawn look . direction to the pad centre (flat)
+local SPAWN_L5_TRACK_GAP = 2 -- studs: L5's moved pieces from any track part (WORLD_REDESIGN_SPEC 4 "Plaza size", 4.3)
 local SPAWN_STAND_MIN, SPAWN_STAND_MAX = 1.5, 5 -- root height above the floor top while standing
 -- Anime town plaza (docs/WORLD_REDESIGN_SPEC.md section 4, owner 2026-10-28). Names are the test contract:
 --   SpawnArea.StartGate (Model, the torii) over SpawnArea.StartPad; stalls SpawnArea.ShopStall / Marketplace /
@@ -7844,8 +7845,14 @@ local SPAWN_PLAZA = {
 		{ Name = "SidekickAltar", At = Vector2.new(57.2, 61.6), Front = true },
 		{ Name = "TeamAltar", At = Vector2.new(-35.0, 76.4), Front = true }, -- was the slot before the gate axis (4.45)
 		{ Name = "BossGate", At = Vector2.new(2.5, 94.8), Front = true }, -- spot S4
+		-- the World Portal at L5's spot, facing the spawn as before (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "World Portal";
+		-- design doc 4.43 "Balcony prow" 1, 4.47); was hub-local (194, -176), 4.2 and WORLD2_SPEC "Gate"
+		{ Name = "WorldGate", At = Vector2.new(-40.0, 110.0), Front = true },
 	},
-	EXCLUSIVE_XZ = Vector2.new(-16.5, 4.4), -- the Saitamo pedestal, on the terrace's middle step (fuller layout)
+	-- the Saitamo pedestal at L5 slot 1, on the deck's right-hand bastion (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal
+	-- slots" row 1; design doc 4.43 "Balcony prow" 3). Was (-16.5, 4.4) on the middle step (4.2's statue, section 4 Saitamo spot).
+	EXCLUSIVE_XZ = Vector2.new(-23.7, 0.9),
+	SLOT_FLOOR = 3.4, -- 4.3 "Pedestal slots": the slots' floor y (was the middle step's top, 2.6)
 	TERRACE = { 26, 20, 14 }, -- step radii bottom up
 	TERRACE_STEP = 0.8, -- studs tall
 	SENSEI_XZ = Vector2.new(-80.0, 57.9),
@@ -8323,8 +8330,9 @@ function Scenarios.spawn_area()
 		check(checks, "spawn_terrace_" .. i .. "_centred", dStep, SPAWN_GEOM_TOL, okStep and dStep <= SPAWN_GEOM_TOL)
 	end
 
-	-- The exclusive pedestal is client display (Client/PlazaSkyLoop) placed from Shared/PlazaAssets Exclusive, on the
-	-- terrace's middle step facing the spawn; no Legends remain (design doc 4.43; 4.24, owner 2026-11-10)
+	-- The exclusive pedestal is client display (Client/PlazaSkyLoop) placed from Shared/PlazaAssets Exclusive, on L5 slot 1
+	-- facing the spawn (WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29; was the terrace's middle step); no Legends remain (design doc
+	-- 4.43; 4.24, owner 2026-11-10)
 	local PlazaAssets = sharedModule("PlazaAssets")
 	local CharacterCatalog = sharedModule("CharacterCatalog")
 	local legends = PlazaAssets and PlazaAssets.Legends or {}
@@ -8337,7 +8345,7 @@ function Scenarios.spawn_area()
 	local front = typeof(exclusive.Face) == "Vector3" and Vector2.new(exclusive.Face.X, exclusive.Face.Z)
 	faces("exclusive", front and front.Magnitude > 1e-3 and front.Unit or nil, (W.SPAWN_XZ - W.EXCLUSIVE_XZ).Unit)
 	local exclusiveY = typeof(exclusive.Pos) == "Vector3" and exclusive.Pos.Y or -1
-	local wantExclusiveY = SPAWN_TOP_Y + 2 * W.TERRACE_STEP + 2.6 -- the middle step's top plus the pedestal's height
+	local wantExclusiveY = W.SLOT_FLOOR + 2.6 -- the slot's floor (4.3, was the middle step's top) plus the pedestal's height
 	check(
 		checks,
 		"plaza_exclusive_on_terrace",
@@ -8476,6 +8484,33 @@ function Scenarios.spawn_area()
 	end
 	metrics.closest_track_gap = worst == math.huge and -1 or round(worst)
 	check(checks, "spawn_area_no_track_overlap", overlaps, 0, #trackParts > 0 and overlaps == 0)
+	-- Spawn layout L5 (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3): the moved pieces, the World Portal and the terrace deck
+	-- (SpawnArea.Deck, proposed), keep at least 2 studs from every track part, as the floor's edges do (section 4 "Plaza size":
+	-- every gap at least 2.00; 4.3 keeps "the floor edges and every piece at least 2 studs inside them")
+	local movedParts = {}
+	for _, name in { "WorldGate", "Deck" } do
+		local root = area:FindFirstChild(name)
+		check(checks, "spawn_l5_" .. name .. "_present", root and 1 or 0, 1, root ~= nil)
+		for _, d in root and root:GetDescendants() or {} do
+			if d:IsA("BasePart") then
+				table.insert(movedParts, d)
+			end
+		end
+	end
+	local _, movedGap = require(script.Parent.TrackChainTests).footprintOverlaps(
+		movedParts,
+		trackParts,
+		spawnPartPoly,
+		spawnPolySeparation,
+		SPAWN_OVERLAP_TOL
+	)
+	check(
+		checks,
+		"spawn_l5_moved_pieces_track_gap",
+		movedGap == math.huge and -1 or round(movedGap),
+		SPAWN_L5_TRACK_GAP,
+		#movedParts > 0 and #trackParts > 0 and movedGap >= SPAWN_L5_TRACK_GAP
+	)
 	-- spawn_bounds_no_track_overlap retired 2026-10-30: it tested the IVS constant rects (spec section 3, coordinates
 	-- chosen by the world build); spawn_area_no_track_overlap above tests the live plaza parts.
 

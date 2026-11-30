@@ -30,7 +30,10 @@ local HUB = Vector2.new(118, -80) -- SpawnArea.CENTRE: the spawn, hub-local
 
 -- Draft B (draft_gate.py: --stats, AR, SPRING, DAIS): studs over the floor, gate-local
 local GATE = {
-	At = Vector2.new(194, -176), -- hub-local, unchanged
+	-- hub-local. Was (194, -176) ("Position ... unchanged", 4.2); replaced by the owner's L5 (2026-11-29, WORLD_REDESIGN_SPEC
+	-- 4.3 "World Portal": plaza (-40, 110), hub-local (78, 30); design doc 4.43 "Balcony prow" 1, 4.47; WORLD2_SPEC "Gate"),
+	-- the same spot in both worlds (World 2's return gate)
+	At = Vector2.new(78, 30),
 	DoorWidth = 17.2, -- 2 * AR
 	DoorMinWidth = 15, -- no gap wide enough to run past the touch part
 	DoorTop = 24.2, -- SPRING + AR
@@ -105,11 +108,71 @@ local STALLS = {
 local LAYOUT = {
 	PosTol = 2.5,
 	BossGate = Vector2.new(2.5, 94.8) + HUB,
-	Statue = Vector2.new(-16.5, 4.4), -- world
+	-- world. Was (-16.5, 4.4) (4.2's statue); replaced by the owner's L5 slot 1 (2026-11-29, WORLD_REDESIGN_SPEC 4.3
+	-- "Pedestal slots" row 1 (-23.7, 0.9); design doc 4.24 "Exclusive pedestal", 4.43 "Balcony prow" 3). Still faces the
+	-- spawn (section 4 and design doc 4.43 "Spawn showpiece": only the pedestal's place is replaced).
+	Statue = Vector2.new(-23.7, 0.9),
 	Posts = { 19, 75, 200, 250, 322 }, -- degrees in the world (x, z) plane from +x
 	Floor = Vector2.new(94, 110), -- half of SpawnArea.FLOOR_SIZE
 	FloorMargin = 1, -- studs (proposed)
 	GuideApart = 4, -- studs between the gate's and the guide's prompt parts, so both can be reached (proposed)
+}
+
+-- Spawn layout L5 "Balcony prow" (owner 2026-11-29, design doc 4.43 "Balcony prow"; WORLD_REDESIGN_SPEC 4.3, the same in both
+-- worlds; sizes proposed, the arrangement fixed). Plaza (x, z) with the spawn at (0, 0); hub-local = plaza + HUB. The path frame:
+-- t studs along the path from the spawn toward Race Start, s studs to the player's right (Roblox: right of (x, z) is (-z, x)).
+-- Contract names the build does not have yet (**proposed**): SpawnArea.Deck, a Model of the deck's collision stand-ins
+-- (deck, balustrade, stairs) with four parts named Bastion at the slots; a dressing row whose Key holds "Bud" on each slot
+-- (PlazaPiecesTests checks the plan); the Showpiece and MainPath meshes in Shared/PlazaAssets re-made for the deck.
+local L5 = {
+	-- 4.3 landmark table, plaza (x, z): every spot but the World Portal's is section 4 / 4.2's
+	Landmarks = {
+		{ "Spawn", Vector2.new(0, 0) },
+		{ "RaceStart", Vector2.new(-84.0, 78.0) },
+		{ "WorldGate", Vector2.new(-40.0, 110.0) },
+		{ "BossGate", Vector2.new(2.5, 94.8) },
+		{ "TeamAltar", Vector2.new(-35.0, 76.4) },
+		{ "CheckpointNpc", Vector2.new(-80.0, 57.9) },
+		{ "SidekickAltar", Vector2.new(57.2, 61.6) },
+		{ "GreatSakura", Vector2.new(80.0, 118.0) },
+		{ "BestRoll", Vector2.new(83.9, 3.1) },
+		{ "IndexBoard", Vector2.new(76.7, -34.2) },
+		{ "Marketplace", Vector2.new(3.1, -83.9) },
+		{ "PotionsStall", Vector2.new(-57.2, -61.6) },
+		{ "ShopStall", Vector2.new(-83.9, -3.1) },
+	},
+	-- 4.3 "Pedestal slots", plaza (x, z), in fill order; slot 1 is the Saitamo pedestal's place
+	Slots = { Vector2.new(-23.7, 0.9), Vector2.new(-31.1, 7.7), Vector2.new(-38.4, 14.5), Vector2.new(-45.7, 21.3) },
+	SlotSide = 16, -- "16 R" beside the path (the table's last column; the bastions' centres stand 15.5 out)
+	SlotFloor = 3.4, -- the slots' floor y (SpawnArea.SPAWN_TOP)
+	PlinthHeight = 2.6, -- the Saitamo pedestal's plinth (PlazaAssets LegendPedestal Body), so the rig's feet stand at 6.0
+	Bastion = 8.4, -- studs square (proposed)
+	-- 4.3 "Terrace deck" (proposed sizes): 24 wide at y 3.4 from 13.5 to 48 along the path, a balustrade, four broad steps down
+	-- to the path at 56
+	DeckFrom = 13.5,
+	DeckTo = 48,
+	DeckHalf = 12,
+	StairsTo = 56,
+	StairSteps = 4,
+	RailOver = 1, -- the balustrade stands at least this far over the deck top (test reading of "a balustrade")
+	PathHalf = 6 + 1.2, -- the path is 12 wide (section 7) with a 1.2 slab each side (draft_spawn_layouts.py paving)
+	GeomTol = 0.5, -- as spawn_area SPAWN_GEOM_TOL
+	TopTol = 0.1, -- as spawn_area SPAWN_TOP_TOL
+	EdgeMin = 2, -- "the floor edges and every piece at least 2 studs inside them" (4.3, kept)
+	Pit = { 68, 92, 110 }, -- x0, x1, z0 of the Great Sakura's open ground (section 4 "Plaza size")
+	-- The join camera (draft_spawn_layouts.py join_eye, Roblox's default third person): 12.5 studs behind the avatar along the path
+	-- and 5 over its root (root = terrace top + 3), looking through the head (terrace top + 4.5); 70 degrees vertical, a 16:9 frame
+	JoinBack = 12.5,
+	JoinUp = 5,
+	Head = 4.5,
+	Fov = 70,
+	Aspect = 16 / 9,
+	CoverSkip = 3, -- studs: a hit within this of the target is the target's own (draft visibility())
+	-- Targets (draft targets()): centre (plaza x, z), width across the view, bottom and top over the floor
+	RaceStartSign = { Vector2.new(-84, 78), 19.5, 18.6, 24.6 },
+	RaceStartTorii = { Vector2.new(-84, 78), 31.0, 0, 39.6 },
+	WorldPortal = { Vector2.new(-40, 110), 35.5, 0, 36.5 }, -- design doc 4.43 "Balcony prow" 1: "whole in the join view"
+	Grid = 11,
 }
 
 local CAST = { -- owner 2026-11-25, "approved merchant casts"; names are the tweaked ones (design doc 5)
@@ -142,6 +205,48 @@ local function bounds(asset)
 		hi = Vector3.new(math.max(hi.X, b.X), math.max(hi.Y, b.Y), math.max(hi.Z, b.Z))
 	end
 	return hi.X >= lo.X and hi - lo or nil, lo.Y
+end
+
+-- True if the segment a-b passes through the box (cf, size).
+local function segmentHitsBox(a, b, cf, size)
+	local la, lb = cf:PointToObjectSpace(a), cf:PointToObjectSpace(b)
+	local t0, t1 = 0, 1
+	for _, axis in { "X", "Y", "Z" } do
+		local h, d = size[axis] / 2, lb[axis] - la[axis]
+		if math.abs(d) < 1e-9 then
+			if math.abs(la[axis]) > h then
+				return false
+			end
+		else
+			local u, v = (-h - la[axis]) / d, (h - la[axis]) / d
+			t0, t1 = math.max(t0, math.min(u, v)), math.min(t1, math.max(u, v))
+			if t0 > t1 then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- The 8 world corners of a part's box.
+local function partCorners(part)
+	local cf, s, out = part.CFrame, part.Size / 2, {}
+	for _, x in { -1, 1 } do
+		for _, y in { -1, 1 } do
+			for _, z in { -1, 1 } do
+				table.insert(out, cf:PointToWorldSpace(Vector3.new(x * s.X, y * s.Y, z * s.Z)))
+			end
+		end
+	end
+	return out
+end
+
+-- The world box of an asset's part stood at Pos facing Face (an asset's front is its +Z, as boss_gate_mesh_*).
+local function assetBox(pos, face, p)
+	local f = Vector3.new(face.X, 0, face.Z).Unit
+	local right = Vector3.new(f.Z, 0, -f.X)
+	local centre = pos + right * p.Center.X + Vector3.yAxis * p.Center.Y + f * p.Center.Z
+	return CFrame.fromMatrix(centre, right, Vector3.yAxis, f), p.Size
 end
 
 -- What waits (owner 2026-11-25: guards always on in plaza_build, these on demand in plaza_build_pending). 0 checks (the merchants landed
@@ -276,6 +381,362 @@ local function run(scenario, pending)
 		flag("floor_growth_same_paving", sameLook)
 		local floorReach = ("%.1f %.1f %.1f %.1f"):format(lo.X, hi.X, lo.Y, hi.Y)
 		flag("floor_reach", floorReach == "-94.0 131.6 -119.0 132.0", floorReach, "-94.0 131.6 -119.0 132.0")
+
+		-- Spawn layout L5 "Balcony prow" (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3, design doc 4.43), both worlds
+		local axis = (SpawnArea.PAD_CENTRE - HUB).Unit
+		local right = Vector2.new(-axis.Y, axis.X)
+		local function along(p) -- hub-local (x, z) -> (t along the path, s to its right)
+			local d = p - HUB
+			return d:Dot(axis), d:Dot(right)
+		end
+		-- Landmarks the build places exactly (the ring's buildings: stall_* above and spawn_area's showpiece spots)
+		local exactly = {}
+		local spawnPart, padPart = area:FindFirstChild("Spawn"), area:FindFirstChild("StartPad")
+		exactly.Spawn = spawnPart and flat(spawnPart.CFrame.Position)
+		exactly.RaceStart = padPart and flat(padPart.CFrame.Position)
+		local worldGate = area:FindFirstChild("WorldGate")
+		local portalPart = worldGate and worldGate:FindFirstChild("Portal")
+		exactly.WorldGate = portalPart and flat(portalPart.CFrame.Position)
+		for _, row in PlazaAssets.Placed do
+			if row.Key == "GreatSakura" then
+				exactly.GreatSakura = flat(row.Pos) + HUB
+			end
+		end
+		for _, row in L5.Landmarks do
+			local got, want = exactly[row[1]], row[2] + HUB
+			if got then
+				local off = (got - want).Magnitude
+				flag("l5_landmark_" .. row[1], off <= LAYOUT.PosTol, off, LAYOUT.PosTol)
+			end
+		end
+		-- the World Portal faces the spawn from its new spot (4.3: "facing the spawn as before")
+		local gateLook = portalPart and flat(portalPart.CFrame.LookVector) or Vector2.zero
+		local gateToSpawn = exactly.WorldGate and gateLook:Dot((HUB - exactly.WorldGate).Unit) or -1
+		flag("l5_world_gate_faces_spawn", gateToSpawn >= 0.98, gateToSpawn, 0.98)
+
+		-- The spawn and every scatter spot face Race Start (section 4 "Spawn scatter", section 7 "Sight line"; kept by L5).
+		-- spawn_area judges the same on the live server; here on the fresh build (0.9 as SPAWN_FACING).
+		local walk = SpawnArea.WalkCFrame(CFrame.new())
+		local toPad = (SpawnArea.PAD_CENTRE - flat(walk.Position)).Unit
+		local worstFace = flat(walk.LookVector).Unit:Dot(toPad)
+		local taken = {}
+		for i = 1, 20 do
+			local cf = SpawnArea.ScatterCFrame(walk, taken, (i * 0.618) % 1)
+			table.insert(taken, cf.Position)
+			worstFace =
+				math.min(worstFace, flat(cf.LookVector).Unit:Dot((SpawnArea.PAD_CENTRE - flat(cf.Position)).Unit))
+		end
+		flag("l5_spawn_and_scatter_face_race_start", worstFace >= 0.9, worstFace, 0.9)
+
+		-- The terrace deck (4.3 "Terrace deck"): collision stand-ins in SpawnArea.Deck. The three steps stay (spawn_area
+		-- spawn_terrace_*). Sampled in the path frame: the highest top of a colliding Deck part over each point.
+		local deck = area:FindFirstChild("Deck")
+		flag("l5_deck_model", deck ~= nil, deck and 1 or "no SpawnArea.Deck", 1)
+		local deckParts = {}
+		for _, d in deck and deck:GetDescendants() or {} do
+			if d:IsA("BasePart") and d.CanCollide ~= false then
+				table.insert(deckParts, d)
+			end
+		end
+		local function topAt(t, s)
+			local p = HUB + axis * t + right * s
+			local best = nil
+			for _, part in deckParts do
+				local l = part.CFrame:PointToObjectSpace(Vector3.new(p.X, part.CFrame.Position.Y, p.Y))
+				if math.abs(l.X) <= part.Size.X / 2 and math.abs(l.Z) <= part.Size.Z / 2 then
+					local top = -math.huge
+					for _, c in partCorners(part) do
+						top = math.max(top, c.Y)
+					end
+					best = math.max(best or -math.huge, top)
+				end
+			end
+			return best
+		end
+		local spawnTop = SpawnArea.SPAWN_TOP
+		local worstDeck, deckMiss = 0, nil
+		for t = L5.DeckFrom + L5.GeomTol, L5.DeckTo - L5.GeomTol, (L5.DeckTo - L5.DeckFrom - 2 * L5.GeomTol) / 6 do
+			for _, s in { -1, -0.5, 0, 0.5 } do -- the walkway: left balustrade to the middle of the right half
+				local top = topAt(t, s * (L5.DeckHalf - 1.5))
+				local off = top and math.abs(top - spawnTop) or math.huge
+				if off > worstDeck then
+					worstDeck, deckMiss = off, ("t %.1f s %.1f"):format(t, s * (L5.DeckHalf - 1.5))
+				end
+			end
+		end
+		flag(
+			"l5_deck_at_spawn_height",
+			#deckParts > 0 and worstDeck <= L5.TopTol,
+			worstDeck == math.huge and ("nothing at " .. tostring(deckMiss)) or worstDeck,
+			L5.TopTol
+		)
+		-- a balustrade on both long sides, over the deck top
+		local railLow = math.huge
+		for _, s in { -1, 1 } do
+			for _, t in { L5.DeckFrom + 6, (L5.DeckFrom + L5.DeckTo) / 2, L5.DeckTo - 6 } do
+				railLow = math.min(railLow, (topAt(t, s * (L5.DeckHalf - 0.4)) or -math.huge) - spawnTop)
+			end
+		end
+		flag("l5_deck_balustrade", railLow >= L5.RailOver, railLow == -math.huge and "none" or railLow, L5.RailOver)
+		-- the left side is open past the deck's width (4.3: "the left side stays open to the gates")
+		local leftOpen = true
+		for _, t in { L5.DeckFrom + 2, 30, L5.DeckTo - 2 } do
+			leftOpen = leftOpen and topAt(t, -(L5.DeckHalf + L5.GeomTol + 0.1)) == nil
+		end
+		flag("l5_deck_left_open", #deckParts > 0 and leftOpen)
+		-- four broad steps down to the path, ending at 56 studs: lower each step, over the floor, nothing past the foot
+		local stepTops, descending = {}, true
+		local stairRun = (L5.StairsTo - L5.DeckTo) / L5.StairSteps
+		for i = 1, L5.StairSteps do
+			local top = topAt(L5.DeckTo + (i - 0.5) * stairRun, 0)
+			stepTops[i] = top and ("%.2f"):format(top) or "none"
+			descending = descending
+				and top ~= nil
+				and top > FLOOR + 0.05
+				and top < spawnTop - 0.05
+				and (i == 1 or top < tonumber(stepTops[i - 1]) - 0.05)
+		end
+		flag("l5_deck_stairs_down", descending, table.concat(stepTops, " "), "4 tops falling from 3.4 to 1")
+		local foot = topAt(L5.StairsTo - L5.GeomTol, 0) ~= nil and topAt(L5.StairsTo + L5.GeomTol, 0) == nil
+		flag("l5_deck_stairs_end_at_56", foot, foot and 1 or "no foot at 56", 1)
+		-- the four bastions, one under each slot, 8.4 square, their top the slot's floor (y 3.4)
+		local bastions = {}
+		for _, d in deck and deck:GetDescendants() or {} do
+			if d:IsA("BasePart") and d.Name == "Bastion" then
+				table.insert(bastions, d)
+			end
+		end
+		flag("l5_bastions_four", #bastions == 4, #bastions, 4)
+		for i, slot in L5.Slots do
+			local want, near = slot + HUB, nil
+			for _, b in bastions do
+				if
+					not near
+					or (flat(b.CFrame.Position) - want).Magnitude < (flat(near.CFrame.Position) - want).Magnitude
+				then
+					near = b
+				end
+			end
+			local off = near and (flat(near.CFrame.Position) - want).Magnitude or -1
+			flag("l5_slot" .. i .. "_bastion_at_spot", near ~= nil and off <= LAYOUT.PosTol, off, LAYOUT.PosTol)
+			local top = near and near.CFrame.Position.Y + near.Size.Y / 2 or -1
+			flag(
+				"l5_slot" .. i .. "_floor_y",
+				near ~= nil and math.abs(top - L5.SlotFloor) <= L5.TopTol,
+				top,
+				L5.SlotFloor
+			)
+			local sq = near and math.max(math.abs(near.Size.X - L5.Bastion), math.abs(near.Size.Z - L5.Bastion)) or -1
+			flag("l5_slot" .. i .. "_bastion_size", near ~= nil and sq <= L5.GeomTol, sq, L5.GeomTol)
+			-- on the player's right of the path, 16 out, off the walking line
+			local t, s = along(want)
+			flag("l5_slot" .. i .. "_right_of_path", s > 0 and math.abs(s - L5.SlotSide) <= 1, s, L5.SlotSide)
+			flag("l5_slot" .. i .. "_beside_deck", t > L5.DeckFrom and t <= L5.DeckTo + L5.GeomTol, t, L5.DeckTo)
+		end
+		-- slot 1 is the Saitamo pedestal's place: the statue's data stands there, on the plinth over the slot floor
+		local ex = PlazaAssets.Exclusive
+		local exAt = flat(ex.Pos)
+		local exOff = (exAt - L5.Slots[1]).Magnitude
+		flag("l5_slot1_is_saitamo_spot", exOff <= LAYOUT.PosTol, exOff, LAYOUT.PosTol)
+		local feet = L5.SlotFloor + L5.PlinthHeight
+		flag("l5_slot1_saitamo_feet", math.abs(ex.Pos.Y - feet) <= L5.TopTol, ex.Pos.Y, feet)
+		-- the Saitamo pedestal stays hidden (owner 2026-11-29 "stays hidden"): the switch is off and nothing of it is planned
+		flag(
+			"l5_saitamo_hidden",
+			Pieces.EXCLUSIVE_PEDESTAL_LIVE == false,
+			tostring(Pieces.EXCLUSIVE_PEDESTAL_LIVE),
+			"false"
+		)
+		local shippedPlan = Pieces.Plan(PlazaAssets, not WorldConfig.GATE_OPEN and world == 1)
+		local pedestalRows = 0
+		for _, row in shippedPlan.Placed do
+			pedestalRows += row.Key == "LegendPedestal" and 1 or 0
+		end
+		flag("l5_saitamo_no_stand_planned", pedestalRows == 0, pedestalRows, 0)
+
+		-- The new Showpiece mesh carries the deck to the stairs' foot, and the path's stones start at 56 (was 27; 4.3 "Terrace
+		-- deck", replacing section 4 "The path's stones start 27 studs out"). Read from the meshes' boxes in Shared/PlazaAssets:
+		-- the farthest box corner along the path, and the MainPath box's corner nearest the spawn (a strip PathHalf wide each side
+		-- of the axis puts that corner 2 * |ax| * |az| * PathHalf short of where the stones start).
+		local function placedBoxes(key)
+			local out = {}
+			for _, row in PlazaAssets.Placed do
+				local asset = PlazaAssets.Assets[row.Key]
+				if row.Key == key and asset then
+					for _, p in asset.Parts do
+						local cf, size = assetBox(row.Pos, row.Face, p)
+						local probe = Instance.new("Part")
+						probe.Size, probe.CFrame = size, cf
+						for _, c in partCorners(probe) do
+							table.insert(out, Vector2.new(c.X, c.Z) + HUB)
+						end
+					end
+				end
+			end
+			return out
+		end
+		local deckFar = -math.huge
+		for _, c in placedBoxes("Showpiece") do
+			deckFar = math.max(deckFar, (along(c)))
+		end
+		flag("l5_showpiece_reaches_stairs", deckFar >= L5.StairsTo - L5.GeomTol, deckFar, L5.StairsTo)
+		local near = math.huge
+		for _, c in placedBoxes("MainPath") do
+			near = math.min(near, (along(c)))
+		end
+		local short = 2 * math.abs(axis.X) * math.abs(axis.Y) * L5.PathHalf
+		local pathStart = near + short
+		flag("l5_path_starts_at_56", math.abs(pathStart - L5.StairsTo) <= 1, pathStart, L5.StairsTo)
+
+		-- Floor edges (kept): every part of the moved pieces (the World Portal as shipped and as uploaded, the deck) and the
+		-- uploaded gate meshes stand at least 2 studs inside the floor's edges and off the Great Sakura's open ground.
+		local edges = SpawnArea.FLOOR_REACH
+		local function edgeGap(p) -- hub-local
+			local q = p - HUB
+			local g = math.min(q.X - edges.West, edges.East - q.X, q.Y - edges.South, edges.North - q.Y)
+			if q.X > L5.Pit[1] and q.X < L5.Pit[2] and q.Y > L5.Pit[3] then
+				g = math.min(g, -1)
+			end
+			return g
+		end
+		local function partsGap(root)
+			local g = math.huge
+			for _, d in root and root:GetDescendants() or {} do
+				if d:IsA("BasePart") then
+					for _, c in partCorners(d) do
+						g = math.min(g, edgeGap(Vector2.new(c.X, c.Z)))
+					end
+				end
+			end
+			return g
+		end
+		local pieceGate = uploaded(function()
+			return SpawnArea.WorldGate(CFrame.new())
+		end)
+		for name, root in { WorldGate = worldGate, WorldGatePiece = pieceGate, Deck = deck } do
+			local g = partsGap(root)
+			flag(
+				"l5_" .. name .. "_inside_floor",
+				g >= L5.EdgeMin and g < math.huge,
+				g == math.huge and "missing" or g,
+				L5.EdgeMin
+			)
+		end
+		for _, key in { "WorldGateLocked", "WorldGateOpen" } do
+			local asset, g = pieceRows[key], math.huge
+			local face = exactly.WorldGate and (HUB - exactly.WorldGate).Unit
+			for _, p in face and asset and asset.Parts or {} do
+				local pos = Vector3.new(exactly.WorldGate.X, FLOOR, exactly.WorldGate.Y)
+				local cf, size = assetBox(pos, Vector3.new(face.X, 0, face.Y), p)
+				local probe = Instance.new("Part")
+				probe.Size, probe.CFrame = size, cf
+				for _, c in partCorners(probe) do
+					g = math.min(g, edgeGap(Vector2.new(c.X, c.Z)))
+				end
+			end
+			flag(
+				"l5_" .. key .. "_mesh_inside_floor",
+				g >= L5.EdgeMin and g < math.huge,
+				g == math.huge and "missing" or g,
+				L5.EdgeMin
+			)
+		end
+
+		-- Join view (4.3 "Join view", design doc 4.43 "Balcony prow" 1): from the default join camera, Race Start (torii and sign)
+		-- and the World Portal are whole in the 16:9 frame, and no part or mesh covers the RACE START sign. Cover: every visible
+		-- part of the plaza as shipped (the boss gate by its switch) but the torii and the pad, and the box of every mesh the
+		-- shipped dressing plan stands but the torii's own and the sky loop's (its box is the whole loop; the draft's renders judge
+		-- its arches). Not covered: the merchants' rigs, the floating headers, the client's statue (hidden, owner 2026-11-29).
+		local axis3 = Vector3.new(axis.X, 0, axis.Y)
+		local spawn3 = Vector3.new(HUB.X, 0, HUB.Y)
+		local eye = spawn3 - axis3 * L5.JoinBack + Vector3.new(0, spawnTop + 3 + L5.JoinUp, 0)
+		local camera = CFrame.lookAt(eye, spawn3 + Vector3.new(0, spawnTop + L5.Head, 0))
+		local tanV = math.tan(math.rad(L5.Fov / 2))
+		local tanH = tanV * L5.Aspect
+		local function inFrame(p)
+			local l = camera:PointToObjectSpace(p)
+			local depth = -l.Z
+			return depth > 0 and math.abs(l.X / depth) <= tanH and math.abs(l.Y / depth) <= tanV
+		end
+		local function grid(target)
+			local c, w, y0, y1 = target[1] + HUB, target[2], target[3], target[4]
+			local d = (c - Vector2.new(eye.X, eye.Z)).Unit
+			local across = Vector2.new(d.Y, -d.X)
+			local pts = {}
+			for i = 0, L5.Grid - 1 do
+				for j = 0, L5.Grid - 1 do
+					local u, v = (i + 0.5) / L5.Grid - 0.5, (j + 0.5) / L5.Grid
+					local at = c + across * u * w
+					table.insert(pts, Vector3.new(at.X, FLOOR + y0 + (y1 - y0) * v, at.Y))
+				end
+			end
+			return pts
+		end
+		-- each target where the build stands it (the pad, the portal), at the draft's size
+		local padAt, portalAt = exactly.RaceStart or HUB, exactly.WorldGate or HUB
+		local function targetAt(target, spot)
+			return { spot - HUB, target[2], target[3], target[4] }
+		end
+		local targets = {
+			RaceStartTorii = targetAt(L5.RaceStartTorii, padAt),
+			RaceStartSign = targetAt(L5.RaceStartSign, padAt),
+			WorldPortal = targetAt(L5.WorldPortal, portalAt),
+		}
+		for name, target in targets do
+			local framed, pts = 0, grid(target)
+			for _, p in pts do
+				framed += inFrame(p) and 1 or 0
+			end
+			flag("l5_join_" .. name .. "_in_frame", framed == #pts, ("%d of %d"):format(framed, #pts), #pts)
+		end
+		Switch.LIVE = gateWas
+		local view = SpawnArea.Build(CFrame.new())
+		Switch.LIVE = true
+		local covers = {}
+		for _, d in view:GetDescendants() do
+			local own = d:IsDescendantOf(view:FindFirstChild("StartGate")) or d.Name == "StartPad"
+			if d:IsA("BasePart") and not own and (d.Transparency or 0) < 1 then
+				table.insert(covers, { d.Name, d.CFrame, d.Size })
+			end
+		end
+		for _, row in shippedPlan.Placed do
+			local asset = shippedPlan.Assets[row.Key]
+			if asset and row.Key ~= "HeroTorii" and row.Key ~= "SkyLoop" then
+				for _, p in asset.Parts do
+					local cf, size = assetBox(row.Pos + Vector3.new(HUB.X, 0, HUB.Y), row.Face, p)
+					table.insert(covers, { row.Key, cf, size })
+				end
+			end
+		end
+		local seenPts, cover = 0, {}
+		local signPts = grid(targets.RaceStartSign)
+		for _, p in signPts do
+			local dir = p - eye
+			local stop = eye + dir.Unit * (dir.Magnitude - L5.CoverSkip)
+			local hit = nil
+			for _, c in covers do
+				if segmentHitsBox(eye, stop, c[2], c[3]) then
+					hit = c[1]
+					break
+				end
+			end
+			if hit then
+				cover[hit] = (cover[hit] or 0) + 1
+			else
+				seenPts += 1
+			end
+		end
+		local coverText = {}
+		for k, n in cover do
+			table.insert(coverText, k .. " " .. n)
+		end
+		table.sort(coverText)
+		flag(
+			"l5_join_race_start_sign_not_covered",
+			seenPts == #signPts,
+			seenPts == #signPts and #signPts or table.concat(coverText, ", "),
+			#signPts
+		)
 
 		-- The fuller layout's statue and posts
 		local exclusive = PlazaAssets.Exclusive

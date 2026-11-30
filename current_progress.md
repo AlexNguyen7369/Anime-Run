@@ -408,8 +408,9 @@
 405. 2026-11-29 — Alex Nguyen — Drafted the current spawn plaza and 5 alternative layouts in Blender (all facing Race Start, with Saitamo and future pass pedestal slots), with plans, join views and a scored comparison in docs/SPAWN_LAYOUT_DRAFT.md.
 406. 2026-11-29 — Alex Nguyen — Remodelled the Golden King's arena in Blender over three passes (renditions A, B, C, then A2/B2 and A3/B3 from an independent review); A3 is the pick to show, at 158,760 triangles and 269 pieces.
 407. 2026-11-29 — Alex Nguyen — Wrote the owner's Blender picks into the rules (Golden King arena A3 with a 160,000-triangle / 300-piece budget, spawn layout L5 with four hidden pedestal slots, portal motion tidal3 / gyro / gyre3 with a bare closed gate and swinging doors, a plaza effect budget, Reduced Motion slow drift), rules audit PASS.
+408. 2026-11-30 — Alex Nguyen — Wrote red tests for spawn layout L5 (World Portal at hub-local (78, 30), terrace deck and stairs, four bastion slots with lotus buds, Saitamo at slot 1 and hidden, join view, floor-edge and track gaps) in plaza_build, plaza_pieces and spawn_area.
 
 ## What's next
-**Build the approved drafts in game: export and upload the A3 arena meshes as per-boss late data, move the plaza to layout L5, and replay the portal motion sheets in a client script, each red-test first with a Studio check.**
+**Build plaza layout L5 in game (SpawnArea.WORLD_GATE_POS to (78, 30), SpawnArea.Deck with its bastions, the new Showpiece and MainPath meshes, the lotus bud rows, PlazaAssets.Exclusive at slot 1) until the new plaza_build, plaza_pieces and spawn_area checks are green offline and in Studio in both worlds.**
 
-**Why this is next:** the rules are now written, and the uploads need the owner's word before any asset goes to Roblox.
+**Why this is next:** the L5 red tests are committed on orch/blender-redo/bg-spawn and define the contract the build must meet; the arena and portal-motion streams build alongside it.
