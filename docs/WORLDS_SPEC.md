@@ -1,0 +1,160 @@
+# Worlds: cruise cap, places and the speed across worlds
+
+Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
+(`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+
+Cited by: `src/server/ServerTest/TestConfig.luau:135`, `src/server/ServerTest/SpeedProbeTests.luau:2`,
+`src/server/ServerTest/SpeedProbeTests.luau:25`, `src/server/ServerTest/Scenarios.luau:3004`,
+`src/server/ServerTest/Scenarios.luau:12391`.
+
+Related specs (this file does not repeat them): `docs/WORLD_REDESIGN_SPEC.md` (World 1 layout, DD 4.10),
+`docs/WORLD2_SPEC.md` (World 2: place, save, travel, gate, tracks, cast; DD 4.47). Where this spec and WORLD2_SPEC
+cover the same point, WORLD2_SPEC holds the detail and this spec only points to it.
+
+The file name comes from the IVS fork (Idle Vehicle Simulator). IVS "car" = Anime Run "character"; its "cruise speed"
+is a character's run speed in studs/s.
+
+## 1. Cruise cap and the speed probe
+
+### Rule
+- DD 4.13 line 179: "Speed multi = everything that scales that fixed cruise, multiplied together, capped by
+  `MAX_CRUISE` (800 studs/s)". Fixed (no marker in the DD).
+- DD 4.5 line 110: "the result counts inside `MAX_CRUISE` (800), the only cruise cap: there is no damping step
+  (`CruiseStatMulti` is retired) and no `MAX_CRUISE_TOTAL_MULTI` (CORE-09) (owner 2026-11-30, approved as
+  recommended)."
+- DD 4.13 line 196: "Kami cruises at 800 studs/s, equal to `MAX_CRUISE`."
+- DD 4.13 line 178: later enemies "scale up from there, staying below `MAX_CRUISE`". With weather, DD 4.48 lines
+  924-925: "after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1` (799 studs/s, **proposed**)"
+  (CORE-02). Enemy detail: `docs/NPC_RACER_SPEC.md`, `docs/NPC_RIVAL_SPEC.md`.
+- The one timed exception is the Speed power-up (DD 4.44, `docs/POWERUP_SPEC.md`). It is outside this spec.
+
+### Code today
+| Item | Value | Where |
+|---|---|---|
+| `RaceConfig.MAX_CRUISE` | 800 studs/s | `src/shared/RaceConfig.luau:10` |
+| Cruise formula | `min(base x category x multi, MAX_CRUISE) x carry` | `src/shared/RaceConfig.luau:66-67` |
+| Admin spec cruise | `AdminCruise` wins, uncapped (Kami's is 800) | `src/shared/RaceConfig.luau:56-59` |
+
+- An unknown rarity runs as Common, an unknown category as Balanced; a bad multi (<= 0, NaN, infinite, not a
+  number) counts as 1 (`src/shared/RaceConfig.luau:28-30`, `:60-65`).
+- Test: `cruise_cap_is_800` and `cruise_never_above_cap` (`src/server/ServerTest/Scenarios.luau:3004-3027`) check the
+  value, that no multi up to 1e300 passes 800, and that the cap is reached.
+
+### Speed probe (how 800 was measured)
+The code records the owner's 2026-10-27 method (`src/server/ServerTest/SpeedProbeTests.luau:2-5`, `:10` comment on
+`RaceConfig.luau:10`): the probe finds the highest speed that runs every track clean, minus 10 %, kept within
+700 .. 800. The DD fixes 800; the probe is a measurement only and does not change the cap by itself.
+
+- On demand only, not in the full suite: `TestConfig.OnDemand` (`src/server/ServerTest/TestConfig.luau:134-135`). Run
+  with `ServerTestOnly = "speed_probe"` and `ServerTestRun = true` (`TestConfig.luau:132-133`).
+- Steps: 600, 700, 800, 900, 1000, 1250, 1500, 2000, 3000 studs/s (`SpeedProbeTests.luau:25`; the steps above 1000
+  added by the owner 2026-10-28, `:15-17`).
+- Per step the whole track chain (`TrackRegistry.Chain`) is auto-raced with `RaceConfig.Cruise` stubbed to the step
+  speed, then restored (`SpeedProbeTests.luau:8-10`).
+- Green step: 0 flips, up-vector Y >= `PhysicsTargets.lap.MinUpYStrict` (0.9, `src/shared/PhysicsTargets.luau:11`)
+  and path deviation <= `race.MaxPathDeviation` (5 studs, `PhysicsTargets.luau:14`) on every track
+  (`SpeedProbeTests.luau:12-13`).
+- Reported: `highest_green` and `highest_green_contiguous` (every lower step green too; the one to use for the cap)
+  (`SpeedProbeTests.luau:209-210`, `:241-245`).
+- Only `speed_probe_ran`, `speed_probe_cruise_restored` and `speed_probe_600_green` can fail
+  (`SpeedProbeTests.luau:266-268`); 700 and up are data.
+- Probe knobs, all **proposed**: `MUST_BE_GREEN` 600, `SAMPLE_AFTER_STUDS` 30, `MIN_TRACK_SAMPLES` 5, `RESYNC` 30
+  studs, `STALL_SECONDS` 8, `TIMEOUT_MARGIN` 30 s (`SpeedProbeTests.luau:26-32`).
+
+## 2. Worlds and places
+
+- DD 4.47 line 830: "World 2 is a **separate place** in the same universe, built from the same source tree
+  (`world2.project.json` adds `ReplicatedStorage.WorldId = 2`; `Shared/WorldConfig`)."
+- `src/shared/WorldConfig.luau`:
+
+| Field | Value | Line |
+|---|---|---|
+| `COUNT` | 2 | 9 |
+| `PLACES[1]` | 102957063656302 | 13 |
+| `PLACES[2]` | 79352569024576 | 14 |
+| `PROGRESS_KEYS` | `BestTrack`, `Checkpoint`, `RaceBestTimes`, `Team`, `Equipped` | 19 |
+| `GATE_OPEN` | false | 23 |
+| `GATE_TRACK` | 10 | 26 |
+| `GATE_REBIRTH` | 5 | 27 |
+
+- `WorldConfig.Id` reads `ReplicatedStorage.WorldId` (an IntValue, clamped to 1..COUNT); no value means World 1
+  (`WorldConfig.luau:36-37`). `world2.project.json:19-24` sets it to 2; `default.project.json` has none.
+- A pure client waits for `game.Loaded` before reading it (`WorldConfig.luau:31-35`; docs/BUGS.md
+  w2-worldid-race).
+- `WorldConfig.SaveKey(id)`: nil for World 1 (top level of the save), `"W2"` for World 2 (`WorldConfig.luau:40-42`).
+- `TrackRegistry` loads `Shared/Tracks/World2` in World 2 (`src/shared/TrackRegistry.luau:7-8`).
+- Place ids, the gate, travel, the save layout and the World 2 tracks: `docs/WORLD2_SPEC.md` "Place", "Save",
+  "Travel and gate", "Tracks".
+
+## 3. World 1 layout (DD 4.10)
+
+DD 4.10 line 160: "Anime town plaza hub at the centre, the track chain spiralling out from the hub's start gate through
+the 10 biomes." Detail: `docs/WORLD_REDESIGN_SPEC.md` section 3 "World layout". World 2's wider layout:
+`docs/WORLD2_SPEC.md` "World 2 track layout". Nothing more here.
+
+## 4. Speed across worlds
+
+- DD 4.47 lines 849-851: "Speed: one rarity cruise table serves both worlds (`RaceConfig.RARITY_BASE`) with a
+  per-world carry factor: World 1 characters run at x0.1 in World 2 (`CARRY_CRUISE`, **proposed**); the studs/s band
+  stays World 1's (48-800). World 2 adds the Eternal rarity (cruise 780, fixed ...) (W2-06, W2-07)".
+- DD 4.47 line 900: "A World 1 character (Saitamo included) runs at x0.1 of its final cruise in World 2. The starter
+  and the starter picks run the same in both worlds ... World 2 characters run in World 1 at full cruise."
+
+| Item | Value | Status | Where |
+|---|---|---|---|
+| `RARITY_BASE` (one table) | Common 24 ... Secret 700 | DD 4.13 "proposed" | `src/shared/RaceConfig.luau:13-22` |
+| `RARITY_BASE.Eternal` | 780 | fixed (DD 4.47 lines 851, 897; W2-07) | `RaceConfig.luau:21` |
+| `CARRY_CRUISE` | 0.1 | **proposed** (DD 4.47 line 850) | `RaceConfig.luau:23` |
+
+- The carry applies after the cap: `min(base x category x multi, 800) x 0.1` when the place is World 2 and the spec's
+  `World` is 1 (`RaceConfig.luau:66-67`). Catalog specs default to `World = 1`
+  (`src/shared/CharacterCatalog.luau:94`); the starters have no `World` and so run the same in both
+  (`CharacterCatalog.luau:70-71`).
+- The other Eternal numbers are fixed too (DD 4.47 line 897: "cruise 780, stamina 32 s, roll hold 5 s, sells for
+  25,000 (fixed ...)"): `src/shared/StaminaConfig.luau:17`, `src/shared/RollAnimConfig.luau:25`,
+  `src/shared/BagConfig.luau:19`.
+- Boss events: DD 4.47 lines 882-884: "Unchanged includes damage and lap speed: inside a boss event a World 1 character
+  uses its full cruise, not the x0.1 carry (W2-01)". Detail: `docs/BOSS_EVENT_SPEC.md`. The code does not do this
+  yet (Open).
+- Awakening stars (World 2 only) join the speed multi before the cap: `docs/WORLD2_SPEC.md` "Awakening".
+
+## 5. Per-world progress
+
+DD 4.47 line 835: "Shared across worlds: Money, Gems, Rebirth, stat points, Index, Copies, Sidekicks, Relics, passes.
+Per world: `BestTrack`, `Checkpoint`, `RaceBestTimes` (World 2 saves them under `Worlds.W2` ...) and the team." The
+per-world keys are `WorldConfig.PROGRESS_KEYS` (section 2). Load, fold and migration rules: `docs/WORLD2_SPEC.md`
+"Save".
+
+## 6. Travel and gate
+
+DD 4.47 line 832: the gate "is **locked for everyone** for now ("COMING SOON"); admins travel with `/world2` and back
+with `/world1`." Opening rule (owner 2026-11-24): World 1 Track 10 beaten and rebirth >= 5, no Money cost
+(`WorldConfig.luau:23-27`, `src/server/WorldTravel.luau:89-103`). Travel, arrival check and the W2-02 rule (an
+undecided arrival is frozen and earns nothing): `docs/WORLD2_SPEC.md` "Travel and gate". Admin commands:
+`docs/ADMIN_COMMANDS_SPEC.md`.
+
+## 7. Tests
+
+- `cruise_cap_is_800`, `cruise_never_above_cap`: full suite (`Scenarios.luau:3004-3027`).
+- `speed_probe`: on demand (`Scenarios.luau:12391-12392`, `SpeedProbeTests.luau`).
+- World 2 speed, Eternal and carry: `world2_cast` (`src/server/ServerTest/World2CastTests.luau`).
+
+## Open
+- W2-01: DD 4.47 line 884 "inside a boss event a World 1 character uses its full cruise, not the x0.1 carry". Code:
+  boss damage and team cruise use `GachaService.CruiseFor` (`src/server/BossEventService.luau:441`, `:541-542`),
+  which calls `RaceConfig.Cruise` with the place's world (`src/server/GachaService.luau:851`), so the x0.1 carry
+  applies (`src/shared/RaceConfig.luau:66-67`). Fix approved; test `boss_hit_same_in_both_worlds`.
+- W2-02: `docs/WORLD2_SPEC.md` "Undecided arrival": the player is frozen (`Travelling` on) until the arrival check
+  decides. Code: an "unknown" admin check only schedules a recheck and does not freeze
+  (`src/server/WorldTravel.luau:321`, `:328-334`); `Arrive` polls every 0.5 s before deciding (`WorldTravel.luau:350-351`).
+  Fix approved; test `unknown_arrival_is_not_paid`.
+- W2-07: DD 4.47 line 897 fixes the Eternal numbers; the code comments still say "proposed"
+  (`src/shared/RaceConfig.luau:21`, `src/shared/StaminaConfig.luau:17`, `src/shared/RollAnimConfig.luau:25`,
+  `src/shared/BagConfig.luau:19`). Values match; comments only.
+- W2-06 (wording only, optional): DD 4.47 line 849 "one rarity cruise table serves both worlds"; the comment at
+  `src/shared/NpcConfig.luau:45` still says "the per-world cruise table".
+- CORE-02: DD 4.48 line 925 caps an enemy at 799 (**proposed**) after weather; `src/server/RaceService.luau:425`
+  multiplies by the weather NPC multiplier with no cap after it. Fix approved; test
+  `npc_speed_under_cap_in_every_weather`. Detail in `docs/NPC_RACER_SPEC.md`.
+- Question: the probe's "minus 10 %, kept within 700 .. 800" method (`SpeedProbeTests.luau:2-5`) is recorded only in
+  code comments, not in the DD. Should it be written into DD 4.13 as how `MAX_CRUISE` may change, or stay a dev note?

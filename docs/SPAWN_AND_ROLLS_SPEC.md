@@ -1,0 +1,128 @@
+# Spawn and Rolls
+
+Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
+(`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+
+Cited by: `src/server/RunnerService.luau:5`, `src/server/ServerTest/Scenarios.luau` (`:1753`, `:1862`, `:2403`,
+`:2582`, `:5778`, `:7762`, `:8662`, `:8865`, `:9837`), `src/client/UiTest/UiScenarios.luau:2170`.
+
+Carried over from IVS (car -> character: "the car" in old comments is the player's runner; IVS "seat" has no
+counterpart, the runner starts at once). It covers where a player stands on foot, how a run starts and stops, what a
+run pays, turbo luck and the enlarged roll view. Section numbers match the citations.
+
+## 1. Spawn area
+
+- Players join and respawn on foot in the spawn area, and Stop sends them back there (`src/server/RunnerService.luau:5-8`,
+  `:546-560`). DD 2 step 5: the exhausted team "returns to the spawn".
+- Layout is DD 4.43 "Spawn showpiece" (line 612): "A 3-step stone terrace of radius 26, 20 and 14 (each step 0.8 tall,
+  top at y 3.4) carries the SpawnLocation and the walk spawn on its top step ... Sizes are **proposed**; the
+  arrangement is fixed." Code: `SpawnArea.TERRACE = { 26, 20, 14 }`, `TERRACE_STEP = 0.8`, `SPAWN_TOP` = 1 + 3 x 0.8
+  = 3.4 (`src/shared/SpawnArea.luau:81-83`); the one `SpawnLocation`, neutral, no force field, on the terrace top
+  (`:986-995`). Plaza positions and the wider floor (DD 4.43 line 616, `FLOOR_REACH`, `src/shared/SpawnArea.luau:34`) are
+  ruled in DD 4.43 and `docs/WORLD_REDESIGN_SPEC.md` 4 and 4.2 (fuller layout, owner 2026-11-25).
+- Walk spawn: the terrace top at the plaza centre, root 3 studs above the top (`WALK_ROOT_HEIGHT`), facing the start
+  gate (`src/shared/SpawnArea.luau:51`, `:152-156`; `src/server/RunnerService.luau:169-174`).
+- Spawn scatter (DD 4.43 line 617, numbers **proposed**): "a player stands at the walk spawn when it is free and
+  otherwise at a free spot of two rings round it on the spawn disc ... Players without a client (tests) stand at the
+  walk spawn." Code: spacing 3.5 studs; rings of radius 4 (6 spots) and 8 (12 spots); the search starts at a random
+  turn; with no free spot the spot farthest from every avatar (`src/shared/SpawnArea.luau:158-205`;
+  `src/server/RunnerService.luau:176-194`).
+- After a teleport to the walk spawn the server puts a real player's avatar back for 2 s whenever it is more than
+  8 studs away, because the client can undo one teleport (`PLACE_HOLD`, `PLACE_SLACK`, `src/server/RunnerService.luau:36-37`,
+  `:196-199`) (**proposed**).
+- On foot the avatar walks at the player's walk speed (upgrade tree Walkspeed, base 16; `src/shared/UpgradeConfig.luau:19`).
+
+## 2. Start is an event
+
+- A run starts from the Auto toggle (`Remotes.SetAutoRace`; DD 4.40 "Auto state") or by walking onto the StartPad under
+  the torii (DD 2 step 3: "Start a run on the start pad"). Both go through `RunnerService.SetAutoRace`
+  (`src/server/RunnerService.luau:426-446`, `:528-544`).
+- The start is one step: the runner is built at Track 1's start line (or the checkpoint track, DD 4.15), the hidden
+  avatar is welded inside its Torso, and the run starts on the same frame. It never paths from the spawn area
+  (`:270-323`). The owner's IVS bug of 2026-10-01 ("Stop then Auto Race quickly made the car path from the spawn area")
+  is the reason for this rule (`src/server/ServerTest/Scenarios.luau:1862-1863`, `:2582-2588`).
+- Player attribute `RaceEvent`: `Racing` while a run is on, `Off` on foot, `Teleporting` only while a duel runner waits
+  at its start (`src/server/RunnerService.luau:257-264`, `:315-322`). `AutoRacing` is the state the Auto button shows.
+- The last request wins: a new start or stop bumps a generation counter, so an older pending start never runs
+  (`:256-264`, `:426-446`).
+- Limits:
+
+| Limit | Value | Ref |
+|---|---|---|
+| Auto toggle requests from one player | 1 per 1 s (`TOGGLE_COOLDOWN`; DD 4.40 "No spin during the 1 s press lock") | `src/server/RunnerService.luau:31`, `:578-589` |
+| StartPad after any start or stop | 2 s (`START_COOLDOWN`, **proposed**) | `src/shared/SpawnArea.luau:50`; `src/server/RunnerService.luau:540` |
+| Auto restart after an exhausted run | 3 s (`RESTART_DELAY`, **proposed**, DD 4.3 line 91 and change log line 1230) | `src/server/RunnerService.luau:32`, `:451-460` |
+
+- No start while dead, before the save has loaded, while `Travelling` (World travel), or (pad and remote) during a boss
+  event (`:435-436`, `:528-536`, `:578-581`).
+- A start that fails puts the avatar back on foot, visible, with `AutoRacing` off (lifecycle audit LC-10,
+  `:340-353`).
+
+## 3. Track payouts
+
+DD 2 step 4 (owner 2026-11-10, "replaces the run bank / UNBANKED"): "Each track won pays its pad value straight into
+Money as the team crosses that track's finish (checkpoint), with a short "Cashed out +$X" notice". DD 2 step 5 sets
+exhaustion, stop and loss.
+
+- NPC runs (every player run): a won track pays `floor(MoneyService.Quote(player, pad) x CheckpointConfig.Bonus)` at
+  its finish and sends `{ Kind = "CashOut", Amount, Track }` (`src/server/RaceService.luau:16-19`, `:358-369`,
+  `:484-497`). There is no bank, no `Unbanked` attribute and no cash-out at run end.
+- Exhausted team: the current track's pad value x covered share x `EXHAUSTION_SHARE` (1.0, **proposed**; the "placeholder" note is only a code comment) x the
+  checkpoint bonus (`src/server/RaceService.luau:664-681`; `src/shared/StaminaConfig.luau:21`).
+- Stop, death, leave: nothing more is paid (`src/server/RunnerService.luau:443-444`).
+- Loss: nothing for that track; earlier payouts stay (DD 2 step 5).
+- A run without NPC (tests only) pays each pad directly as the runner passes it (`payPads`,
+  `src/server/RaceService.luau:544-557`).
+- Admin `/tp` (`run:JumpToTrack`) pays nothing: pads before the target count as paid for this pass and the race in
+  progress is dropped with no result (`src/server/RaceService.luau:614-649`; owner 2026-11-10 per
+  `src/server/ServerTest/Scenarios.luau:9837`).
+
+## 4. Turbo luck
+
+DD 3 (line 42, the auto-roll row): "Auto-roll every 3 s (placeholder), turbo luck every 10th roll x30 (placeholder; x10
+until 2026-11-20), rarest-first roll check `min(1, luck / Chance)`".
+
+| Value | Code | Status |
+|---|---|---|
+| Roll interval 3 s | `GachaConfig.ROLL_INTERVAL` (`src/shared/GachaConfig.luau:9`) | **placeholder** (DD 3) |
+| Turbo every 10th roll | `GachaConfig.TURBO_EVERY`, `UpgradeConfig.BASE_TURBO.Every` (`src/shared/GachaConfig.luau:14`; `src/shared/UpgradeConfig.luau:20`) | **placeholder** (DD 3) |
+| Turbo luck x30 | `GachaConfig.TURBO_LUCK`, `UpgradeConfig.BASE_TURBO.Multi` (`src/shared/GachaConfig.luau:15`; `src/shared/UpgradeConfig.luau:20`) | **placeholder** (DD 3) |
+| Fastest interval 2 s; 1 s with 2x Auto-Roll | `UpgradeConfig.MIN_ROLL_INTERVAL` (`src/shared/UpgradeConfig.luau:17`); `src/server/GachaService.luau:1061-1066` | DD 4.39 line 552 |
+
+- The live count is the saved `TurboCount`: each roll advances it; the roll that reaches the tier's `Every` rolls at
+  luck x the tier's `Multi` and resets it (`src/server/UpgradeService.luau:156-170`). Upgrade tree Turbo tiers change
+  `Every` and `Multi` (`docs/UPGRADE_TREE_SPEC.md`). The bar shows `TurboCount` of `TurboEvery`.
+- A roll refused at a full bag leaves `Rolls` and `TurboCount` unmoved (DD 4.41; `src/server/GachaService.luau:385-405`).
+- Auto-roll loop: one tick per interval while `AutoRoll` is on, not during a starter pick, a boss event (DD 4.37 line
+  513) or a trip; the wait after a roll grows by the roll animation's extra pause (DD 4.31 line 410)
+  (`src/server/GachaService.luau:1068-1117`). A tick makes 1 roll plus one per Extra Roll pass (DD 4.39 line 553);
+  the rarest plays (`:463-496`).
+- A save with 0 rolls starts with `AutoRoll` off until the tutorial turns it on (DD 4.21 lines 286-289;
+  `src/server/GachaService.luau:644-656`).
+
+## 5. Roll showcase
+
+The enlarged roll view (`RollShowcase` ScreenGui, `src/client/RollToast/Ui/RollShowcase.luau`, driven by
+`src/client/RollToast/init.client.luau`). Look and timings: DD 4.31, DD 4.40 and `docs/ROLL_ANIMATION_SPEC.md` "Views";
+this section keeps only what the tests cite.
+
+- Clicking the compact roll at the top centre opens it; an emphasized roll (DD 4.40, `GachaConfig.IsEmphasized`) opens
+  it by itself and drops back to compact after the roll (`src/client/RollToast/init.client.luau:7-13`, `:851-870`).
+- Opening closes Index, Stats, Settings and Rebirth, shows the dim backdrop and blur and hides the racer HUD (and so the
+  race map) (`:994-1006`).
+- It holds the AUTO toggle (`Remotes.SetAutoRoll`, labels "AUTO: ON" / "AUTO: OFF"; it does not close the view) and
+  "Tap anywhere to close"; a click on the backdrop closes it (`src/client/UiTest/UiSpec.luau:329-342`, `:401`).
+- It draws above the HUD and duel UI and below the loser screen (`DisplayOrder` 14,
+  `src/client/RollToast/init.client.luau:65`).
+
+## Open
+
+- `src/server/GachaService.luau:376-377` says "x5 every 10th roll with no Turbo tier". DD 3: "turbo luck every 10th
+  roll x30 (placeholder; x10 until 2026-11-20)". The code value is x30 (`src/shared/UpgradeConfig.luau:20`); only the
+  comment is stale. No ruling id.
+- `src/server/RunnerService.luau:5-8` names the "Auto Race" button (`Client/AutoRaceButton`) and "Stop Auto". DD 4.31:
+  "Auto race is a toggle labelled "Auto"; the top-centre Auto Race button is gone". `src/client/AutoRaceButton.client.luau`
+  is dormant (`AutoRaceButton.meta.json` `Disabled: true`); comment and dead file only. No ruling id.
+- Two turbo sources: `GachaConfig.IsTurbo` / `TurboProgress` count by `Rolls` (`src/shared/GachaConfig.luau:104-111`),
+  while live rolls use `TurboCount` (`src/server/UpgradeService.luau:156-170`). Same result for a save that never changed
+  Turbo tier; owner or lead to confirm `TurboCount` is the rule.
