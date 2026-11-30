@@ -1,5 +1,6 @@
 {
   "name": "AnimeRun",
+  "globIgnorePaths": ["src/shared/BiomeThemes/World2/**"],
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
