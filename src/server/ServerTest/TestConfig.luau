@@ -83,6 +83,7 @@ return {
 		"character_models",
 		"sidekick_follow",
 		"sidekick_pity",
+		"sidekick_pity_odds", -- design doc 6 "Pity odds on every surface" (owner 2026-11-30): SidekickConfig.ShownOdds
 		"sidekick_tutorial",
 		"relics",
 		"boss_arena",

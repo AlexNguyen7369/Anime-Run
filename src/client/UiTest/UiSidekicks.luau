@@ -29,6 +29,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("SidekickConfig"))
 local Art = require(Shared:WaitForChild("SidekickArt"))
 local HudFormat = require(Shared:WaitForChild("HudFormat"))
+local OddsFormat = require(Shared:WaitForChild("OddsFormat"))
 local Monetization = require(Shared:WaitForChild("MonetizationConfig"))
 local Spec = require(script.Parent.UiSpec)
 local Client = script.Parent.Parent
@@ -662,6 +663,270 @@ function Module.Build(h)
 		end
 	end
 
+	-- Pity odds on every surface (docs/GAME_DESIGN_REQUIREMENTS.md 6, owner 2026-11-30, "Both show pity odds";
+	-- SIDEKICK_SPEC "Shown pity odds"): while a tier is due the summon page's rates, Details and the Featured Banner all read
+	-- the odds the next summon rolls at: SidekickConfig.ShownOdds over the live banner (the published Odds, the Secret
+	-- included), the function the server's pity roll matches (Server/ServerTest/SidekickPityTests sidekick_pity_odds), in
+	-- OddsFormat's shares. Returns { Ids = id -> text, Sums = rarity -> text, Tier = DueTier's } or nil, reason.
+	local function pityOddsTexts(view, mythic, legendary)
+		if not view then
+			return nil, "rotation not readable"
+		elseif type(Config.ShownOdds) ~= "function" then
+			return nil, "SidekickConfig.ShownOdds missing"
+		end
+		local rows, ids = {}, table.clone(view.Ids)
+		table.insert(ids, view.SecretId)
+		for _, id in ids do
+			local row = Config.Get(id)
+			if row then
+				local onBanner = table.clone(row)
+				onBanner.Odds = (view.Odds or {})[id] or 0
+				table.insert(rows, onBanner)
+			end
+		end
+		local ok, shown = pcall(Config.ShownOdds, rows, mythic, legendary)
+		if not (ok and type(shown) == "table") then
+			return nil, "SidekickConfig.ShownOdds failed: " .. tostring(shown)
+		end
+		local shares, sums = OddsFormat.Shares(shown), {}
+		local out = { Ids = {}, Sums = {}, Tier = Config.DueTier(mythic, legendary, rows) }
+		for _, row in rows do
+			out.Ids[row.Id] = OddsFormat.Text(shares[row.Id])
+			sums[row.Rarity] = (sums[row.Rarity] or 0) + (shares[row.Id] or 0)
+		end
+		for rarity, count in sums do
+			out.Sums[rarity] = OddsFormat.Text(count)
+		end
+		return out
+	end
+	local function pityCounts()
+		return h.player:GetAttribute("SidekickPity") or 0, h.player:GetAttribute("SidekickLegendaryPity") or 0
+	end
+	local function onBanner(view, rarity)
+		for _, id in view and view.Ids or {} do
+			if Config.Get(id).Rarity == rarity then
+				return true
+			end
+		end
+		return false
+	end
+	-- The banner id whose Sidekick is named `name`, or nil.
+	local function idNamed(want, name)
+		for id in want.Ids do
+			if Config.Get(id).Name == name then
+				return id
+			end
+		end
+		return nil
+	end
+	-- The page's shown rates: rarity -> Canvas/Rates/<rarity>/Value text, then FeatName and the percent in FeatRate.
+	local function pageRates(canvas)
+		local out = {}
+		local rates = canvas and canvas:FindFirstChild("Rates")
+		for _, row in rates and rates:GetChildren() or {} do
+			local value = row:FindFirstChild("Value")
+			if row:IsA("Frame") and value and row.Visible and value.Text ~= "" then
+				out[row.Name] = value.Text
+			end
+		end
+		local featName = canvas and canvas:FindFirstChild("FeatName")
+		local featRate = canvas and canvas:FindFirstChild("FeatRate")
+		return out, featName and featName.Text, featRate and string.match(featRate.Text, ",%s*(.-)$")
+	end
+	-- nil when the page reads `want` (pityOddsTexts): each rarity row its sum, and the featured Sidekick its own rate.
+	local function pageProblem(canvas, want)
+		local rates, featName, featPercent = pageRates(canvas)
+		for rarity, text in want.Sums do
+			if rates[rarity] ~= text then
+				return ("page %s %s, want %s"):format(rarity, tostring(rates[rarity]), text)
+			end
+		end
+		local featured = idNamed(want, featName)
+		if not featured then
+			return "page featured " .. tostring(featName) .. " is not on the banner"
+		elseif featPercent ~= want.Ids[featured] then
+			return ("page featured %s %s, want %s"):format(featured, tostring(featPercent), want.Ids[featured])
+		end
+		return nil
+	end
+	-- nil when Details reads `want`: every rarity total and every unit (by SidekickId), each listed.
+	local function detailsProblem(panel, want)
+		local totals, units = 0, 0
+		for _, row in panelRows(panel) do
+			totals += 1
+			if want.Sums[row.name] ~= row.value then
+				return ("Details %s %s, want %s"):format(row.name, row.value, tostring(want.Sums[row.name]))
+			end
+		end
+		for _, u in panelRows(panel, true) do
+			units += 1
+			if want.Ids[u.id] ~= u.value then
+				return ("Details %s %s, want %s"):format(tostring(u.id), u.value, tostring(want.Ids[u.id]))
+			end
+		end
+		local wantTotals, wantUnits = 0, 0
+		for _ in want.Sums do
+			wantTotals += 1
+		end
+		for _ in want.Ids do
+			wantUnits += 1
+		end
+		if totals ~= wantTotals or units ~= wantUnits then
+			return ("Details lists %d totals and %d units, want %d and %d"):format(totals, units, wantTotals, wantUnits)
+		end
+		return nil
+	end
+	-- nil when the page reads what Details reads for the same outcomes: each shown rarity row its Details total, and
+	-- FeatRate the Details unit of the featured Sidekick.
+	local function pageVsDetailsProblem(canvas, panel)
+		local rates, featName, featPercent = pageRates(canvas)
+		local totals, unitOf = {}, nil
+		for _, row in panelRows(panel) do
+			totals[row.name] = row.value
+		end
+		for rarity, text in rates do
+			if totals[rarity] ~= text then
+				return ("%s: page %s, Details %s"):format(rarity, text, tostring(totals[rarity]))
+			end
+		end
+		for _, u in panelRows(panel, true) do
+			if u.name == featName then
+				unitOf = u.value
+			end
+		end
+		if featPercent == nil or featPercent ~= unitOf then
+			return ("featured %s: page %s, Details %s"):format(
+				tostring(featName),
+				tostring(featPercent),
+				tostring(unitOf)
+			)
+		end
+		return nil
+	end
+	-- nil when the Featured Banner reads `want`: the banner's non-Common, non-Secret Sidekicks (up to five), each once at
+	-- its own ShownOdds text, so a unit reads what Details shows for it.
+	local function featuredProblem(panel, want)
+		local expected, listed = 0, {}
+		for id in want.Ids do
+			local rarity = Config.Get(id).Rarity
+			expected += (rarity ~= "Common" and rarity ~= "Secret") and 1 or 0
+		end
+		for _, row in panelRows(panel) do
+			local id = idNamed(want, row.name)
+			if not id then
+				return "Featured Banner " .. row.name .. " is not on the banner"
+			elseif listed[id] then
+				return "Featured Banner lists " .. id .. " twice"
+			elseif want.Ids[id] ~= row.value then
+				return ("Featured Banner %s %s, want %s"):format(id, row.value, want.Ids[id])
+			end
+			listed[id] = true
+		end
+		local count = 0
+		for _ in listed do
+			count += 1
+		end
+		if count ~= math.min(5, expected) then
+			return ("Featured Banner lists %d, want %d"):format(count, math.min(5, expected))
+		end
+		return nil
+	end
+	-- Asks the server for these counts (sidekick_ui_pity, through the service) and waits until they replicate. nil when held.
+	local function setPity(request, mythic, legendary)
+		request:InvokeServer(("sidekick_ui_pity:%d:%d"):format(mythic, legendary))
+		return waitFor(function()
+			local m, l = pityCounts()
+			return not (m == mythic and l == legendary) and ("counts %d:%d, want %d:%d"):format(m, l, mythic, legendary)
+				or nil
+		end)
+	end
+	-- Waits until the page reads ShownOdds at these counts over the live banner. nil when it does.
+	local function pageReads(canvas, mythic, legendary)
+		return waitFor(function()
+			local want, why = pityOddsTexts(public(), mythic, legendary)
+			return want and pageProblem(canvas, want) or why
+		end)
+	end
+	-- The page alone, in ui_sidekicks: each due tier through sidekick_ui_pity, then the counts it found put back.
+	local function checkPagePityOdds(res, canvas)
+		local request, view = ReplicatedStorage:FindFirstChild("UiTestSetupRequest"), public()
+		check(res, "sidekick_page_pity_odds_parts", request ~= nil and view ~= nil, true)
+		if not (request and view) then
+			return
+		end
+		local M, L = Config.PityCount, Config.LegendaryPityCount
+		local m0, l0 = pityCounts()
+		local cases = {
+			{ "legendary", 0, L - 1, "Legendary" },
+			{ "legendary_held_over", 0, L, "Legendary" },
+			{ "none", 0, 0, nil },
+		}
+		if onBanner(view, "Mythic") then
+			table.insert(cases, 2, { "mythic", M - 1, 0, "Mythic" })
+			table.insert(cases, 3, { "both", M - 1, L - 1, "Mythic" })
+		end
+		for _, case in cases do
+			local tag, mythic, legendary, tier = case[1], case[2], case[3], case[4]
+			local held = setPity(request, mythic, legendary)
+			check(res, "sidekick_page_pity_odds_counts_" .. tag, held or "held", "held")
+			local want = pityOddsTexts(public(), mythic, legendary)
+			check(res, "sidekick_page_pity_odds_tier_" .. tag, tostring(want and want.Tier), tostring(tier))
+			check(res, "sidekick_page_pity_odds_" .. tag, pageReads(canvas, mythic, legendary) or "right", "right")
+		end
+		-- Put back what the fixture had, and the page follows.
+		check(res, "sidekick_page_pity_odds_counts_restored", setPity(request, m0, l0) or "restored", "restored")
+		check(res, "sidekick_page_pity_odds_after_restore", pageReads(canvas, m0, l0) or "right", "right")
+	end
+	-- After a pity click: the counts go back to what its fixture found (UiTestPityBefore), and the page follows.
+	local function restorePity(res, tag, canvas)
+		local request = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
+		local m, l = string.match(tostring(h.player:GetAttribute("UiTestPityBefore")), "^(%d+):(%d+)$")
+		check(res, "sidekick_pity_odds_before_noted" .. tag, m ~= nil and request ~= nil, true)
+		if not (m and request) then
+			return
+		end
+		m, l = tonumber(m), tonumber(l)
+		check(res, "sidekick_pity_odds_counts_restored" .. tag, setPity(request, m, l) or "restored", "restored")
+		check(res, "sidekick_pity_odds_page_after_restore" .. tag, pageReads(canvas, m, l) or "right", "right")
+	end
+	-- After a press of Details (surface "details") or the Featured tile ("featured") on a due fixture.
+	local function checkPitySurfaces(res, surface, tier)
+		local tag = "_" .. surface .. "_" .. string.lower(tier) .. "_due"
+		local canvas, overlay, view = h.find(CANVAS), h.find(PANELS), public()
+		local panel = overlay and overlay:FindFirstChild(surface == "details" and "ShowChances" or "FeaturedBanner")
+		check(res, "sidekick_pity_odds_opened" .. tag, panel ~= nil and overlay ~= nil and h.visible(overlay), true)
+		check(res, "sidekick_pity_odds_rotation_readable" .. tag, view ~= nil, true)
+		if tier == "Mythic" and view and not onBanner(view, "Mythic") then
+			check(res, "sidekick_pity_odds_no_mythic_on_banner" .. tag, true, true) -- nothing to show due
+		elseif canvas and panel and view then
+			local mythic, legendary = pityCounts()
+			local want, why = pityOddsTexts(view, mythic, legendary)
+			check(res, "sidekick_pity_odds_fixture_tier" .. tag, want and tostring(want.Tier) or why, tier)
+			-- (b) the page and the opened surface each read the server's pity odds
+			check(res, "sidekick_pity_odds_page" .. tag, pageReads(canvas, mythic, legendary) or "right", "right")
+			local problem = want
+					and waitFor(function()
+						if surface == "details" then
+							return detailsProblem(panel, want)
+						end
+						return featuredProblem(panel, want)
+					end)
+				or why
+			check(res, "sidekick_pity_odds_" .. surface .. tag, problem or "right", "right")
+			if surface == "details" then
+				-- (a) the page's texts are Details' texts for the same outcomes
+				check(
+					res,
+					"sidekick_pity_odds_page_is_details" .. tag,
+					pageVsDetailsProblem(canvas, panel) or "same",
+					"same"
+				)
+			end
+		end
+		-- (c) the counts the fixture found come back
+		restorePity(res, tag, canvas)
+	end
+
 	-- Off until turned on (SIDEKICK_SPEC "Summon page"): the fixture is a fresh save, and a toggle reaches the server both ways.
 	-- The Auto-Sell dialog itself is judged after its real press (after.sidekicks_autosell_open).
 	local function checkAutoSell(res, canvas)
@@ -947,6 +1212,7 @@ function Module.Build(h)
 		checkMoreGems(res, canvas)
 		checkDesktopFit(res, canvas)
 		checkSlotChange(res, canvas)
+		checkPagePityOdds(res, canvas)
 		checkGuarantee(res, canvas)
 		checkBackClosesSummonPanel(res, canvas)
 		restore()
@@ -1086,6 +1352,30 @@ function Module.Build(h)
 	function after.sidekicks_details_guaranteed(res)
 		check(res, "sidekick_pity_due_fixture", h.player:GetAttribute("SidekickPity"), Config.PityCount - 1)
 		checkDialogOdds(res, "_due", "Mythic")
+	end
+	-- The same press with the Legendary due (fixture sidekick_legendary_due): Details reads the Legendary guaranteed.
+	function after.sidekicks_details_guaranteed_legendary(res)
+		check(
+			res,
+			"sidekick_legendary_due_fixture",
+			h.player:GetAttribute("SidekickLegendaryPity"),
+			Config.LegendaryPityCount - 1
+		)
+		check(res, "sidekick_legendary_due_fixture_mythic", h.player:GetAttribute("SidekickPity"), 0)
+		checkDialogOdds(res, "_due_legendary", "Legendary")
+	end
+	-- Pity odds on every surface (design doc 6, owner 2026-11-30): the page, Details and the Featured Banner on a due tier.
+	function after.sidekicks_pity_odds_details_mythic(res)
+		checkPitySurfaces(res, "details", "Mythic")
+	end
+	function after.sidekicks_pity_odds_details_legendary(res)
+		checkPitySurfaces(res, "details", "Legendary")
+	end
+	function after.sidekicks_pity_odds_featured_mythic(res)
+		checkPitySurfaces(res, "featured", "Mythic")
+	end
+	function after.sidekicks_pity_odds_featured_legendary(res)
+		checkPitySurfaces(res, "featured", "Legendary")
 	end
 
 	-- The reference-sheet panel open over the page (91113d3, Client/SummonPanels): Canvas/SummonPanels with one panel,

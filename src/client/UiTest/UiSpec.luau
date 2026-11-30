@@ -1614,7 +1614,13 @@ UiSpec.ServerSetup = {
 		Id = "sidekick_pity_due",
 		When = "before click sidekicks_details_guaranteed, after 'spy'",
 		What = "sidekick_states with SidekickPity at PityCount - 1 (the Mythic is due). 'restore' (or restore:sidekick_states) "
-			.. "puts it back.",
+			.. "puts it back. Player attribute UiTestPityBefore = '<mythic>:<legendary>' holds the counts it found.",
+	},
+	{
+		Id = "sidekick_legendary_due",
+		When = "before clicks sidekicks_details_legendary_due and sidekicks_featured_legendary_due, after 'spy'",
+		What = "sidekick_states with SidekickPity 0 and SidekickLegendaryPity at LegendaryPityCount - 1 (the Legendary is "
+			.. "due). UiTestPityBefore as sidekick_pity_due. 'restore' (or restore:sidekick_states) puts it back.",
 	},
 	{
 		Id = "sidekick_big_reveal",
@@ -4405,8 +4411,39 @@ table.insert(UiSpec.Clicks, {
 	Path = "Canvas/Chances",
 	Prepare = only(SIDEKICKS),
 	NeedSetup = { "spy", "sidekick_pity_due" },
-	Expect = { Panels = { [SIDEKICKS] = true }, Remote = false, After = { "sidekicks_details_guaranteed" } },
+	Expect = {
+		Panels = { [SIDEKICKS] = true },
+		Remote = false,
+		After = { "sidekicks_details_guaranteed", "sidekicks_pity_odds_details_mythic" },
+	},
 })
+-- Pity odds on every surface (design doc 6, owner 2026-11-30, "Both show pity odds"): with a tier due the summon page's
+-- rates, Details and the Featured Banner all read the odds the next summon rolls at (SidekickConfig.ShownOdds). Each After
+-- puts the pity counts back to what the fixture found.
+for id, click in
+	{
+		sidekicks_details_legendary_due = {
+			"Chances",
+			"sidekick_legendary_due",
+			{ "sidekicks_details_guaranteed_legendary", "sidekicks_pity_odds_details_legendary" },
+		},
+		sidekicks_featured_mythic_due = { "Banner1", "sidekick_pity_due", { "sidekicks_pity_odds_featured_mythic" } },
+		sidekicks_featured_legendary_due = {
+			"Banner1",
+			"sidekick_legendary_due",
+			{ "sidekicks_pity_odds_featured_legendary" },
+		},
+	}
+do
+	table.insert(UiSpec.Clicks, {
+		Id = id,
+		Gui = "RacerSidekicks",
+		Path = "Canvas/" .. click[1],
+		Prepare = only(SIDEKICKS),
+		NeedSetup = { "spy", click[2] },
+		Expect = { Panels = { [SIDEKICKS] = true }, Remote = false, After = click[3] },
+	})
+end
 table.insert(UiSpec.Clicks, {
 	Id = "sidekicks_autosell_open",
 	Gui = "RacerSidekicks",
