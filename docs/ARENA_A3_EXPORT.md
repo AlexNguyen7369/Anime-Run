@@ -15,15 +15,24 @@ blender -b --factory-startup -P tools/blender/arena/export_king_arena_a3.py     
 blender -b --factory-startup -P tools/blender/arena/export_king_arena_a3.py -- --check --holes   # re-import and render
 python3 tools/blender/arena/upload_king_arena_a3.py --self-test
 python3 tools/blender/arena/upload_king_arena_a3.py                                              # --dry is the default
+python3 tools/blender/arena/gen_king_arena_late.py                                               # the game's late table
 ```
 
 - Export writes `build/arena/king_a3/` (untracked): one `<mesh key>.glb` per unique mesh, `images/<key>.png`, `layout.json`,
   and the same table as `tools/blender/arena/king_a3_layout.json` (tracked; the proposal for the game's table). Two runs give
   the same file.
 - `upload_king_arena_a3.py` follows `tools/blender/plaza/upload_pieces.py`: ledger `tools/blender/arena/king_a3_assets.json`
-  (does not exist yet), `--registry` writes `src/shared/BossKingArenaAssets.luau` without uploading, `--upload` sends the
+  (does not exist yet), `--registry` writes `src/late/BossKingArena/BossKingArenaAssets.luau` without uploading (a child of his late table, so
+  the ids stay late data: design doc 7 "Join size"; it was `src/shared/` until 2026-11-30, where the late_data test's
+  `arena_ids_not_in_shared` would fail), `--upload` sends the
   meshes (`--images` also the images), an id enters the table only once its ledger row is `Reviewed`, `Asset = 0` is a
   stand-in. Only `--dry` and `--self-test` have been run.
+
+- `gen_king_arena_late.py` writes `src/late/BossKingArena/init.luau` (tracked, generated, `--check` compares) from the table:
+  `Meshes[key] = { Asset = 0, Triangles, Size, StandIn, CastShadow, Texture?, Tint?, DoubleSided?, Mound?, Placed = { CFrame } }`
+  (Placed is the box centre, so no `Center`), `Images`, `Primitives`, `Colliders`, `Lights`, `Effects`. It reads each `Asset` from
+  the `BossKingArenaAssets` child when that exists, so an upload needs no edit. `Client/BossKingArenaView` places it (stand-in
+  Parts while `Asset` is 0). No hashes in the table: its strings are scanned for 6-digit runs as asset ids.
 
 ## Counts
 
@@ -113,6 +122,12 @@ wound downward; level floor sheets are now turned face up on export.
 6. Gold's metal look, the gold self-glow (0.16 / 0.08 / 0.02) and the mottle need a decision: material settings per piece
    in the builder, or left flat.
 7. Light Range and Brightness, the floor collider and `CastShadow` choices are proposed.
+8. (2026-11-30, found by `BossKingTests` `a3_lanes_clear`) Eight mesh boxes cross the lane band (r 110 to 166) above 0.3 studs,
+   though no vertex does: `InnerCourt_Palette`, `_Coins`, `_Masonry` (geometry r 77 to 102.5, boxes about 183 wide round the
+   centre), `OuterCourt_Palette`, `_Coins`, `_Masonry` (geometry r 222 to 245, boxes about 470 wide) and `Backdrop_Palette3`,
+   `_Palette4`. The tests judge a piece by its box (a ring-shaped mesh fails; cut meshes over the stands in sectors), and a
+   stand-in Part of such a box would bury the lanes. The export must cut them per ruin group or sector, within the 14 spare
+   pieces (one image a piece: for example the courts' groups with palette only, the backdrop in more sectors).
 
 ## Dry-run upload list (2026-11-30)
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Uploads the Golden King's arena A3 meshes of build/arena/king_a3 (export_king_arena_a3.py) as Model assets under the owner's
 # account, on the pattern of tools/blender/plaza/upload_pieces.py: its own ledger (king_a3_assets.json) and a generated table,
-# src/shared/BossKingArenaAssets.luau (Asset 0: not uploaded, so the builder draws a stand-in box there).
+# src/late/BossKingArena/BossKingArenaAssets.luau, a child of his late table (design doc 7 "Join size": ids never in Shared),
+# which BossKingArena (gen_king_arena_late.py) reads ids from (Asset 0: not uploaded, so the builder draws a stand-in there).
 #   python3 tools/blender/arena/upload_king_arena_a3.py [key ...] [--dry | --registry | --upload [--images]]
 # Default is --dry: it lists what would be sent and writes nothing. --registry writes the table without uploading.
 # --upload sends the meshes; the 12 drawn images only with --images as well (assetType "Image": not tried yet from this repo).
@@ -22,7 +23,7 @@ import upload_plaza as up  # noqa: E402
 LAYOUT = os.path.join(HERE, "king_a3_layout.json")
 LEDGER = os.path.join(HERE, "king_a3_assets.json")
 FOLDER = os.path.join(up.REPO, "build", "arena", "king_a3")
-TABLE = os.path.join(up.REPO, "src", "shared", "BossKingArenaAssets.luau")
+TABLE = os.path.join(up.REPO, "src", "late", "BossKingArena", "BossKingArenaAssets.luau")  # a child of his late table: ids stay late data
 TRIS_MAX, PIECES_MAX, MESH_TRIS_MAX, LIGHTS_MAX = 160000, 300, 20000, 12
 
 
