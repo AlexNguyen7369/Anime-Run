@@ -6,9 +6,12 @@
 local CheckpointConfig = {}
 
 CheckpointConfig.PICK_COOLDOWN = 0.5 -- seconds between accepted SetCheckpoint calls per player
--- hub-local (x, z) = world + (118, -80): world (-80.0, 57.9), beside the gate (WORLD_REDESIGN_SPEC 4, proposed)
-CheckpointConfig.NPC_POS = Vector2.new(38.021, -22.109)
-CheckpointConfig.NPC_FACE = Vector2.new(106.066, 51.170) -- hub-local point the NPC faces: across the path, (0.68, 0.73)
+-- hub-local (x, z) = world + (118, -80): world (-85.7, 40.0), flanking the Race Start gate's right end (Sakura Dojo Hub draft 2,
+-- WRS 4.5, proposed); was (-80.0, 57.9)
+CheckpointConfig.NPC_POS = Vector2.new(32.3, -40)
+-- hub-local point the NPC faces: the nearest point of the red carpet's axis (the path to Race Start, world (-65.95, 61.24);
+-- lead's choice, WRS 4.5)
+CheckpointConfig.NPC_FACE = Vector2.new(52.05, -18.76)
 CheckpointConfig.PROMPT_DISTANCE = 10
 CheckpointConfig.TEXT_DISTANCE = 80
 CheckpointConfig.BONUS_PER_TRACK = 0.1 -- placeholder: +10% pad cash per track past the checkpoint in one run

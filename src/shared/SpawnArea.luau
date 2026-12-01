@@ -1,21 +1,19 @@
 --!nonstrict
--- The spawn hub: an anime town plaza (docs/WORLD_REDESIGN_SPEC.md section 4). A stone-paved square with the game's
--- only SpawnLocation at its centre, a torii StartGate over the StartPad (walking through it starts the run,
--- Server/RunnerService), the spawn terrace with the five service buildings (Shop, Market, Index, Best Roll, the Sidekick
--- summon altar) round it, the Shop, Market and Index in one cluster (hub layout H1, WORLD_REDESIGN_SPEC 4.4), every front
--- facing the spawn (design doc 4.43, WORLD_REDESIGN_SPEC 4), the outline track along the floor's edges, and the
--- Checkpoints sensei beside the gate. Players join and respawn here on foot, and Stop sends them back
--- here. Each stall here is the plain stand-in for its mesh (Server/PlazaDressing): the prompt and collision stay on it,
--- the Market included.
--- Everything is placed in the local space of Track 1's flattened Start part (SpawnArea.Base; forward -Z, right +X).
--- Track 1 starts west of the plaza (local x 0) heading -Z and Track 2 runs along local z 90, so the plaza stays east
--- of x 22 and south of z 68 (the wider floor reaches local z 52, FLOOR_REACH), clear of the Track 1 / Track 2 biome gates at (34, -204) and (79, 56), and the start
--- gate stands at its north-west corner, next to Track 1's start. The walk spawn stays within 150 studs of that
--- start and 75 from any road (auto_toggle / spawn_area).
+-- The spawn hub: the Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" items 1-11, docs/WORLD_REDESIGN_SPEC.md
+-- 4.5, docs/HUB_BUILD_CONTRACT.md). One paved plateau round the spawn (its rim Shared/HubLayout.RimAt), the game's only
+-- SpawnLocation on the spawn terrace, a red carpet to the pagoda Race Start gate before the StartPad (walking onto the pad
+-- starts the run, Server/RunnerService), the Boss Gate and the World Portal on their terraces, the leaderboards upper left,
+-- the Index, Market and Shop on the left, the gamepass pedestals, Quests board, Team and Items stalls on the right, the sunken
+-- Summon altar court behind the spawn, every front facing the spawn, the Sensei and the Best Roll pedestal flanking the gate,
+-- and the runner lane round the rim. Players join and respawn here on foot, and Stop sends them back here. Every piece here is
+-- the plain stand-in for its mesh (Server/PlazaDressing): the prompts and collision stay on them.
+-- Everything is placed in the local space of Track 1's flattened Start part (SpawnArea.Base; forward -Z, right +X); the spawn
+-- is hub-local CENTRE, and Shared/HubLayout's world (x, z) (spawn at (0, 0)) is hub-local minus CENTRE.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local BossGateConfig = require(script.Parent.BossGateConfig)
+local HubLayout = require(script.Parent.HubLayout)
 local LeaderboardConfig = require(script.Parent.LeaderboardConfig)
 local CheckpointConfig = require(script.Parent.CheckpointConfig)
 local PlazaHeader = require(script.Parent.PlazaHeader)
@@ -28,27 +26,12 @@ local WorldConfig = require(script.Parent.WorldConfig)
 
 local SpawnArea = {}
 
-SpawnArea.CENTRE = Vector2.new(118, -80) -- local (x, z) of the plaza centre (the Floor's centre and the Spawn)
-SpawnArea.FLOOR_SIZE = Vector2.new(188, 220) -- studs (x, z) (placeholder; the old Dojo ring is gone, design doc 4.43)
-SpawnArea.PAD_CENTRE = Vector2.new(34, -2) -- local (x, z) of the StartPad, under the torii
--- The wider floor (design doc 4.43 "Wider floor", WORLD_REDESIGN_SPEC 4 "Plaza size", lead's choice under owner 2026-11-26,
--- proposed): world (x, z) edges of the walkable floor. The west edge faces Track 1's first straight and stays; the approved
--- Floor stays FLOOR_SIZE on the spawn and growth parts join it. Nothing approved moves.
-SpawnArea.FLOOR_REACH = { West = -94, East = 131.6, North = 132, South = -119 }
-SpawnArea.SAKURA_PIT = { 68, 92 } -- world x of the open ground round the Great Sakura's trunk (80, 118), past the old north edge
-
--- World (x, z) boxes { Name, Min, Max } of the floor's growth parts round the approved Floor.
-function SpawnArea.FloorRects()
-	local r, half = SpawnArea.FLOOR_REACH, SpawnArea.FLOOR_SIZE / 2
-	local pit = SpawnArea.SAKURA_PIT
-	return {
-		{ Name = "FloorEast", Min = Vector2.new(half.X, -half.Y), Max = Vector2.new(r.East, half.Y) },
-		{ Name = "FloorSouth", Min = Vector2.new(r.West, r.South), Max = Vector2.new(r.East, -half.Y) },
-		{ Name = "FloorNorthWest", Min = Vector2.new(r.West, half.Y), Max = Vector2.new(pit[1], r.North) },
-		{ Name = "FloorNorthEast", Min = Vector2.new(pit[2], half.Y), Max = Vector2.new(r.East, r.North) },
-	}
-end
+SpawnArea.CENTRE = Vector2.new(118, -80) -- local (x, z) of the spawn (HubLayout's (0, 0))
+SpawnArea.PAD_CENTRE = Vector2.new(34, -2) -- local (x, z) of the StartPad, behind the Race Start gate
 SpawnArea.PAD_SIZE = 16
+-- A box symmetric about the spawn that stays on the plateau where the World Portal stands (its west edge is the plateau's MinX,
+-- x -92); tools/lune/portal_motion_test reads it for "Shards inside the floor" (WORLD_REDESIGN_SPEC 4.4, PORTAL_MOTION_SPEC)
+SpawnArea.FLOOR_SIZE = Vector2.new(184, 184)
 SpawnArea.TOP_Y = 1 -- floor top = road top
 SpawnArea.START_COOLDOWN = 2 -- seconds after a stop or a pad start before the pad can start that player again
 SpawnArea.WALK_ROOT_HEIGHT = 3 -- HumanoidRootPart height above the floor top when standing
@@ -58,8 +41,6 @@ local THICKNESS = 3 -- reaches the Baseplate top (y = -2) so the floor never sho
 local PAD_RAISE = 0.2
 local SPAWN_SIZE = 12
 local LABEL_DISTANCE = 150
-local GATE_POST_Z = 12 -- torii posts stand this far either side of the pad centre (proposed, design doc 4.24)
-local GATE_HEIGHT = 34 -- post height above the floor (proposed; was 17)
 
 -- Anime town palette (placeholders)
 local STONE = Color3.fromRGB(158, 152, 140)
@@ -70,18 +51,19 @@ local DARK_WOOD = Color3.fromRGB(82, 52, 36)
 local ROOF_TILE = Color3.fromRGB(58, 62, 72)
 local PAPER = Color3.fromRGB(246, 236, 210)
 local LANTERN_GLOW = Color3.fromRGB(255, 196, 120)
+local PAVING = Color3.fromRGB(205, 187, 158) -- warm paving (design doc 4.24, placeholder)
+local CARPET_RED = Color3.fromRGB(170, 34, 40)
+local SAKURA_PINK = Color3.fromRGB(255, 176, 206)
 
--- Spawn showpiece (owner 2026-11-11, design doc 4.43, WORLD_REDESIGN_SPEC 4): the service buildings stand on a ring of
--- radius 84 round the spawn, every front facing it (CENTRE). Hub-local (x, z) = world + (118, -80); mesh origins from
--- tools/blender/plaza/build_plaza.py (ring_spot). Hub layout H1 (owner 2026-11-30, design doc 4.43 "Hub layout H1",
--- WORLD_REDESIGN_SPEC 4.4; spots proposed): the Shop and the Index close in beside the Market, one cluster facing the spawn;
--- the Potions stall is removed (potions stay in the Market and the Shop panel).
-local SHOP_POS = Vector2.new(90.82, -159.481) -- world (-27.18, -79.481); was (34.058, -83.109)
-local MARKET_POS = Vector2.new(121.109, -163.942) -- world (3.1, -83.9)
-local INDEX_POS = Vector2.new(153.661, -156.055) -- world (35.661, -76.055); was (194.7, -114.2)
-local ALTAR_POS = Vector2.new(175.158, -18.445) -- world (57.2, 61.6)
+-- Hub-local (x, z) of a HubLayout position (world, the spawn at (0, 0))
+local function hubLocal(key)
+	return HubLayout.Positions[key] + SpawnArea.CENTRE
+end
+SpawnArea.HubLocal = hubLocal
+
 -- The terrace under the spawn (4.43): step radii bottom up, each TERRACE_STEP tall; the SpawnLocation and the walk spawn
--- sit on the top step. Server/PlazaDressing lays the Showpiece mesh (spawn disc, moat, lanterns) over these plain steps.
+-- sit on the top step. Server/PlazaDressing lays the Showpiece mesh (spawn disc, moat, lanterns) and the paved HubTerrace
+-- over these plain steps.
 SpawnArea.TERRACE = { 26, 20, 14 }
 SpawnArea.TERRACE_STEP = 0.8
 SpawnArea.SPAWN_TOP = SpawnArea.TOP_Y + #SpawnArea.TERRACE * SpawnArea.TERRACE_STEP
@@ -93,18 +75,12 @@ local ALTAR_PILLAR_RADIUS = 7 -- pillars on the top tier's diagonals, outside th
 local ALTAR_PILLAR_HEIGHT = 10
 local ALTAR_HALO_RADIUS = 5 -- the client shows the rotation's Mythic inside it (Client/SidekickAltarView)
 local ALTAR_HALO_HEIGHT = 7.5 -- halo centre above the top tier
-local ALTAR_PROMPT_DISTANCE = 16 -- from the top tier's centre: reaches the bottom step
+local ALTAR_PROMPT_DISTANCE = 16 -- from the prompt's part: reaches the court floor in front of the altar's dais
+local ALTAR_PROMPT_UP = 2 -- the prompt's part over the altar's base, so the sunken court reaches it (proposed)
 local ALTAR_STONE = Color3.fromRGB(176, 170, 160)
 local ALTAR_DARK = Color3.fromRGB(46, 42, 52)
 local ALTAR_GOLD = Color3.fromRGB(232, 178, 60)
 local ALTAR_NEON = Color3.fromRGB(46, 200, 208)
--- The Team altar (design doc 4.45, owner 2026-11-17): a small stacked octagonal shrine facing the spawn, at the fuller
--- layout's spot (WORLD_REDESIGN_SPEC 4.2, owner 2026-11-25). Sizes and colours proposed.
-local TEAM_ALTAR_POS = Vector2.new(83, -3.6) -- world (-35.0, 76.4)
-local TEAM_ALTAR_WIDTH = 12 -- one octagonal slab across the flats (owner 2026-11-17: one slab, sakura emblem)
-local TEAM_ALTAR_HEIGHT = 1.6
-local TEAM_ALTAR_PINK = Color3.fromRGB(255, 150, 190)
-local TEAM_ALTAR_PROMPT_DISTANCE = 12
 
 -- Track 1's start, flattened: yaw only, at ground level (the local space every plaza and plot position uses)
 local function base(startCFrame)
@@ -144,11 +120,18 @@ local function box(cf, size)
 	}
 end
 
--- World corners (Y = TOP_Y) of the plaza floor and of the start pad.
+-- World corners (Y = TOP_Y) of the plaza floor (the plateau's box round its rim) and of the start pad.
 function SpawnArea.Bounds(startCFrame)
 	local c, p = SpawnArea.CENTRE, SpawnArea.PAD_CENTRE
+	local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
+	for a = -180, 179, 3 do
+		local q = HubLayout.At(a, HubLayout.RimAt(a))
+		q = Vector2.new(math.max(q.X, HubLayout.Plateau.MinX), q.Y)
+		lo, hi = lo:Min(q), hi:Max(q)
+	end
+	local mid = (lo + hi) / 2 + c
 	return {
-		Area = box(base(startCFrame) * CFrame.new(c.X, 0, c.Y), SpawnArea.FLOOR_SIZE),
+		Area = box(base(startCFrame) * CFrame.new(mid.X, 0, mid.Y), hi - lo),
 		Pad = box(base(startCFrame) * CFrame.new(p.X, 0, p.Y), Vector2.one * SpawnArea.PAD_SIZE),
 	}
 end
@@ -164,7 +147,7 @@ end
 -- the path and Up over its root, looking through the head (Head over the terrace top), so Race Start is ahead and the World
 -- Portal ahead on the right (hub layout H1). Client/JoinCamera sets it once per join, in both worlds (CAMERA_SPEC "Join";
 -- Head 5.5 since hub layout H1, owner 2026-11-30, was 4.5).
-SpawnArea.JOIN_CAMERA = { Back = 12.5, Up = 5, Head = 5.5 }
+SpawnArea.JOIN_CAMERA = { Back = 12.5, Up = 5, Head = 7 } -- Head 7.0 since World Portal option A (owner 2026-12-01), was 5.5
 
 function SpawnArea.JoinCamera(startCFrame)
 	local c, p, j = SpawnArea.CENTRE, SpawnArea.PAD_CENTRE, SpawnArea.JOIN_CAMERA
@@ -449,6 +432,15 @@ local PIECE_STAND_INS = {
 	},
 }
 
+-- The model's frame: an invisible Root at `f` on the floor, its LookVector the front (every hub piece, the contract)
+local function root(m, f)
+	local r = block(m, "Root", Vector3.one, f * CFrame.new(0, 0.5, 0), STONE, nil, false)
+	r.Transparency = 1
+	r.CastShadow = false
+	m.PrimaryPart = r
+	return r
+end
+
 -- Builds piece `key`'s stand-in in `m` at the service's frame, with its prompt, or returns nil until the piece is uploaded.
 local function pieceStandIn(m, f, key, promptName, action, object, distance)
 	if not PlazaPieces.Ready(key) then
@@ -459,28 +451,29 @@ local function pieceStandIn(m, f, key, promptName, action, object, distance)
 		local part = block(m, row[1], row[2], f * CFrame.new(row[3]), row[4], Enum.Material.Slate)
 		first = first or part
 	end
-	m.PrimaryPart = addPrompt(first, promptName, action, object, distance)
+	addPrompt(first, promptName, action, object, distance)
+	root(m, f)
 	merchantSpot(m, first, f)
 	return first
 end
 
--- A wooden market stall on the ring, facing the spawn: counter (with the prompt), posts, a tiled roof, a cloth curtain
--- with its sign.
-local function stall(parent, startCFrame, name, x, z, cloth, title, promptName, action, piece)
+-- A wooden market stall facing the spawn: counter (with the prompt), posts, a tiled roof, a cloth curtain with its sign.
+-- `object` and `distance` default to the title and 10.
+local function stall(parent, startCFrame, name, x, z, cloth, title, promptName, action, piece, object, distance)
 	local m = Instance.new("Model")
 	m.Name = name
+	object, distance = object or title, distance or 10
 	local f = facing(startCFrame, x, z, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
-	if pieceStandIn(m, f, piece, promptName, action, title, 10) then
+	if pieceStandIn(m, f, piece, promptName, action, object, distance) then
 		m.Parent = parent
 		return m
 	end
 	local counter =
 		block(m, "Counter", Vector3.new(10, 3.6, 2), f * CFrame.new(0, 1.8, -2), WOOD, Enum.Material.WoodPlanks)
 	for _, px in { -4.8, 4.8 } do
-		for _, pz in { -3.4 } do
-			block(m, "Post", Vector3.new(0.8, 9, 0.8), f * CFrame.new(px, 4.5, pz), DARK_WOOD, Enum.Material.Wood)
-		end
+		block(m, "Post", Vector3.new(0.8, 9, 0.8), f * CFrame.new(px, 4.5, -3.4), DARK_WOOD, Enum.Material.Wood)
 	end
+	block(m, "BackWall", Vector3.new(12, 8, 0.8), f * CFrame.new(0, 4, 3), DARK_WOOD, Enum.Material.Wood)
 	block(
 		m,
 		"Roof",
@@ -500,35 +493,61 @@ local function stall(parent, startCFrame, name, x, z, cloth, title, promptName, 
 		false
 	)
 	UiTheme.Stroke(surfaceText(curtain, Enum.NormalId.Front, "Sign", title, Color3.new(1, 1, 1), 25), 2)
-	m.PrimaryPart = addPrompt(counter, promptName, action, title, 10)
+	addPrompt(counter, promptName, action, object, distance)
+	root(m, f)
 	merchantSpot(m, counter, f)
 	m.Parent = parent
 	return m
 end
 
--- The torii over the pad, turned to face the plaza centre (design doc 4.24): two vermilion posts either side of the pad, the
--- nuki tie beam, the kasagi top beam with its black cap and upturned tips, and a plaque with made-up text. Posts and
--- footings collide; the opening over the pad is free.
-local function torii(startCFrame)
-	local pc = SpawnArea.PAD_CENTRE
+-- The Race Start gate (design doc 4.43 "Sakura Dojo Hub" items 1 and 9, L3: a pagoda gate 46 wide and 38 tall just before the
+-- pad, replacing the torii; WRS 4.5): two pillars either side of the 40-stud opening, the lower roof 46 wide and the upper 32,
+-- a plaque. The pillars collide; the roofs and the opening are free. Its front faces the spawn. The mesh (HubPieceAssets
+-- RaceStartPagoda) replaces it later.
+SpawnArea.RACE_GATE = { Width = 46, Height = 38, Pillar = 3, Opening = 40, PostAhead = 4 }
+local function pagodaGate(startCFrame)
+	local g = SpawnArea.RACE_GATE
 	local gate = Instance.new("Model")
 	gate.Name = "StartGate"
-	local c = SpawnArea.CENTRE
-	local gf = base(startCFrame)
-		* CFrame.lookAt(Vector3.new(pc.X, SpawnArea.TOP_Y, pc.Y), Vector3.new(c.X, SpawnArea.TOP_Y, c.Y))
-	local h, w = GATE_HEIGHT, GATE_POST_Z
+	local at = hubLocal("RaceGate")
+	local gf = facing(startCFrame, at.X, at.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+	-- the pillars stand at the footprint's front (toward the spawn), so the runner lane passing behind the gate's right end
+	-- clears them (WRS 4.5 "Runner lane")
+	local post = (g.Opening + g.Pillar) / 2
 	for _, side in { -1, 1 } do
-		block(gate, "Post", Vector3.new(2.2, h, 2.2), gf * CFrame.new(side * w, h / 2, 0), VERMILION)
+		block(
+			gate,
+			"Post",
+			Vector3.new(g.Pillar, 22, g.Pillar),
+			gf * CFrame.new(side * post, 11, -g.PostAhead),
+			VERMILION
+		)
 	end
-	block(gate, "Nuki", Vector3.new(w * 2 + 4, 1.2, 1.4), gf * CFrame.new(0, h - 3.5, 0), VERMILION, nil, false)
-	local kasagi =
-		block(gate, "Kasagi", Vector3.new(w * 2 + 5, 1.4, 2.6), gf * CFrame.new(0, h + 0.7, 0), VERMILION, nil, false)
-	block(gate, "Cap", Vector3.new(w * 2 + 7, 1, 3), gf * CFrame.new(0, h + 1.9, 0), BLACK, nil, false)
-	local plaque = block(gate, "Plaque", Vector3.new(3, 2.6, 0.6), gf * CFrame.new(0, h - 1.2, 0), BLACK, nil, false)
+	block(gate, "Beam", Vector3.new(g.Width, 1.6, 2.4), gf * CFrame.new(0, 19, 0), VERMILION, nil, false)
+	block(
+		gate,
+		"Roof",
+		Vector3.new(g.Width, 1.4, 3),
+		gf * CFrame.new(0, 22.4, 0),
+		ROOF_TILE,
+		Enum.Material.Slate,
+		false
+	)
+	block(gate, "Tower", Vector3.new(24, 9, 2.4), gf * CFrame.new(0, 27.6, 0), VERMILION, nil, false)
+	block(
+		gate,
+		"UpperRoof",
+		Vector3.new(32, 1.4, 3),
+		gf * CFrame.new(0, g.Height - 0.7, 0),
+		ROOF_TILE,
+		Enum.Material.Slate,
+		false
+	)
+	local plaque = block(gate, "Plaque", Vector3.new(6, 3, 0.6), gf * CFrame.new(0, 16, -1.5), BLACK, nil, false)
 	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
 		surfaceText(plaque, face, "Plaque" .. face.Name, "RUN", Color3.fromRGB(255, 214, 90))
 	end
-	gate.PrimaryPart = kasagi
+	root(gate, gf)
 	return gate
 end
 
@@ -589,24 +608,34 @@ local function pieceAltar(m, f, piece)
 		at.WorldCFrame = cf
 	end
 	spot("ModelSpot", f * CFrame.new(0, piece.Stand + piece.ModelSize / 2, -piece.Ahead))
-	spot("LockSpot", f * CFrame.new(piece.Lock))
+	-- no LockSpot: the altar's locked look is scrapped (Sakura Dojo Hub item 5); a player below rebirth 2 is told so
+	-- (Server/HubPrompts)
 	glow(last, 20)
-	-- the prompt's own part, in front of the model's stand: within reach from the steps
-	m.PrimaryPart =
-		prompt(m, f * CFrame.new(0, piece.Stand, -4.9), "OpenSidekicks", "Summon", "SIDEKICKS", ALTAR_PROMPT_DISTANCE)
+	-- the prompt's own part, in front of the model's stand, low enough that the court floor in front of the tiers reaches it
+	m.PrimaryPart = prompt(
+		m,
+		f * CFrame.new(0, ALTAR_PROMPT_UP, -4.9),
+		"OpenSidekicks",
+		"Summon",
+		"SIDEKICKS",
+		ALTAR_PROMPT_DISTANCE
+	)
 	return m
 end
 
 local function altar(startCFrame)
 	local m = Instance.new("Model")
 	m.Name = "SidekickAltar"
-	local af = facing(startCFrame, ALTAR_POS.X, ALTAR_POS.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y, 0)
+	-- at the centre of the sunken court behind the spawn, on its floor (Sakura Dojo Hub item 5, altar README "on the court floor
+	-- 4 studs below the plaza")
+	local at = hubLocal("AltarCourt")
+	local af = facing(startCFrame, at.X, at.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y, 0)
+	local top = SpawnArea.TOP_Y - HubLayout.Court.Sunken
 	local piece = PlazaPieces.Altar()
 	if piece then
-		return pieceAltar(m, af * CFrame.new(0, SpawnArea.TOP_Y, 0), piece)
+		return pieceAltar(m, af * CFrame.new(0, top, 0), piece)
 	end
 	local h, side = ALTAR_TIER_HEIGHT, math.tan(math.pi / 8)
-	local top = SpawnArea.TOP_Y
 	local topPart
 	for i, width in ALTAR_TIERS do
 		local tierY = top + (i - 1) * h
@@ -696,20 +725,6 @@ local function altar(startCFrame)
 	return m
 end
 
--- The Team altar (design doc 4.45): dark wood and stone tiers, each topped by a thin cyan edge, a faint sakura glow
--- on the top; its prompt opens Team Setup (Client/PlazaPrompts).
-local function teamAltar(startCFrame)
-	local m = Instance.new("Model")
-	m.Name = "TeamAltar"
-	local af = facing(startCFrame, TEAM_ALTAR_POS.X, TEAM_ALTAR_POS.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y, 0)
-	local slab = SpawnArea.SakuraAltar(m, af * CFrame.new(0, SpawnArea.TOP_Y, 0), TEAM_ALTAR_WIDTH, TEAM_ALTAR_HEIGHT)
-	local light = Instance.new("PointLight")
-	light.Color, light.Brightness, light.Range, light.Shadows = TEAM_ALTAR_PINK, 0.8, 10, false
-	light.Parent = slab.Top[1]
-	m.PrimaryPart = addPrompt(slab.Slab[1], "OpenTeam", "Team", "TEAM SETUP", TEAM_ALTAR_PROMPT_DISTANCE)
-	return m
-end
-
 -- The world gate (design doc 4.47, docs/WORLD2_SPEC.md "Gate"): an original rift ring about 41 degrees right of the spawn's view of
 -- Race Start (hub layout H1, WORLD_REDESIGN_SPEC 4.4, owner 2026-11-30: plaza (-70.51, 2.70), proposed, moved after the Studio
 -- check so its shards stay over the floor; first H1 build (-71.4, 18.6); was L5's (-40, 110) on the left, before that hub-local
@@ -717,13 +732,18 @@ end
 -- solid barrier, "COMING SOON") until WorldConfig.GATE_OPEN; admins use /world2. In World 2 it is open and leads back to
 -- World 1: its Portal part (tag WorldGate, attribute TargetWorld) sends a runner on touch (Server/WorldTravel). Sizes and
 -- colours proposed.
-SpawnArea.WORLD_GATE_POS = Vector2.new(47.49, -77.30) -- hub-local (x, z)
+-- Sakura Dojo Hub (owner 2026-11-30 L6, option A 2026-12-01): on the ahead-right terrace's centre at +26 / 72, turned 10
+-- degrees left of facing the spawn, whole in the join view at JOIN_CAMERA Head 7 (Shared/HubLayout Positions.WorldPortal
+-- (-68.9, 20.91), Front); was hub-local (47.49, -77.30)
+SpawnArea.WORLD_GATE_POS = Vector2.new(49.1, -59.09) -- hub-local (x, z): HubLayout.Positions.WorldPortal + CENTRE
 SpawnArea.WORLD_GATE_TAG = "WorldGate"
 local RING_RADIUS = 11
 local RING_SEGMENTS = 16
--- The gate label (WORLD_REDESIGN_SPEC 4.4 "Gate label", proposed 2026-11-30): it hangs 15 studs up and 16 studs toward the
--- spawn from the Portal's centre, in front of the roof so the roof never hides it, sized in studs (16 x 5)
-local GATE_LABEL_UP, GATE_LABEL_OUT = 15, 16
+-- The gate label (WORLD_REDESIGN_SPEC 4.4 "Gate label", proposed 2026-11-30): it hangs 3 studs up and 16 studs toward the
+-- spawn from the Portal's centre, in front of the roof so the roof never hides it, sized in studs (16 x 5). Up was 15: on the
+-- Sakura Dojo Hub's terrace (6 higher, farther out) 3 keeps it clear of the RACE START header in the join view (lead's
+-- build, proposed).
+local GATE_LABEL_UP, GATE_LABEL_OUT = 3, 16
 local GATE_LABEL_SIZE = UDim2.fromScale(16, 5) -- UDim2.new(16, 0, 5, 0): 16 x 5 studs on a BillboardGui
 
 -- The label on an Attachment on `portal`. `f` is the gate's frame (-Z toward the spawn); the spot is taken in it so a turned
@@ -745,11 +765,12 @@ end
 -- The uploaded gatehouse's stand-in (Shared/PlazaPieces, draft_gate.py B): dais, two jamb walls and a lintel round a doorway 17.2 wide
 -- and 24.2 high, its touch part filling the doorway from a runner's feet, the label in front of the roof (gateLabel).
 local function pieceGate(m, f, target, locked, swirl)
-	SpawnArea.Octagon(m, "Dais", 30, 1.2, f * CFrame.new(0, 0.6, 0), STONE, Enum.Material.Slate)
+	-- no dais of its own: the terrace is its base (L6)
 	for _, side in { -1, 1 } do
 		block(m, "Jamb", Vector3.new(7.6, 26, 4), f * CFrame.new(side * 12.4, 13, 0), DARK_WOOD, Enum.Material.Wood)
 	end
-	block(m, "Lintel", Vector3.new(34, 4, 5), f * CFrame.new(0, 28, 0), ROOF_TILE, Enum.Material.Slate, false)
+	-- 3 deep (was 5): the terrace puts the gate 2 studs from x -92 (WRS 4.5)
+	block(m, "Lintel", Vector3.new(34, 4, 3), f * CFrame.new(0, 28, 0), ROOF_TILE, Enum.Material.Slate, false)
 	local portal =
 		block(m, "Portal", Vector3.new(16.6, 23, 1), f * CFrame.new(0, 12.7, 0), swirl, Enum.Material.Neon, false)
 	portal.Transparency = locked and 0 or 0.25
@@ -785,13 +806,15 @@ local function worldGate(startCFrame)
 	local m = Instance.new("Model")
 	m.Name = "WorldGate"
 	local pos = SpawnArea.WORLD_GATE_POS
-	local f = facing(startCFrame, pos.X, pos.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+	-- on the terrace's top (HubLayout.GateBase)
+	-- facing the spawn turned by its Yaw (option A: 10 to the left)
+	local front = HubLayout.Front("WorldPortal")
+	local f = facing(startCFrame, pos.X, pos.Y, pos.X + front.X, pos.Y + front.Y, HubLayout.GateBase.WorldPortal)
 	if PlazaPieces.GateReady(locked) then
 		return pieceGate(m, f, target, locked, swirl)
 	end
 	local centre = f * CFrame.new(0, RING_RADIUS + 3, 0)
-	-- Dais and two leaning obsidian monoliths
-	SpawnArea.Octagon(m, "Dais", 30, 1.2, f * CFrame.new(0, 0.6, 0), STONE, Enum.Material.Slate)
+	-- two leaning obsidian monoliths (the terrace is the dais)
 	for _, side in { -1, 1 } do
 		block(
 			m,
@@ -891,29 +914,16 @@ SpawnArea.WorldGate = worldGate
 -- The boss gate's plain stand-in (WORLD_REDESIGN_SPEC 4.2; place, prompt and mesh slots in Shared/BossGateConfig): a stepped
 -- dais, two spires and a stone ring round shut doors (closed) or a fire (open), in draft A's box. Built closed. Nobody walks
 -- through: its prompt opens the Bosses popup (Client/BossEventUi). Sizes and colours proposed.
-local BOSS_STONE, BOSS_RING = Color3.fromRGB(112, 96, 93), Color3.fromRGB(138, 58, 50)
+local BOSS_RING = Color3.fromRGB(138, 58, 50)
 local BOSS_DARK, BOSS_FIRE = Color3.fromRGB(46, 40, 41), Color3.fromRGB(255, 122, 30)
 local BOSS_CENTRE, BOSS_OPENING = 13.4, 8.8 -- the opening's centre height and radius (draft_boss_gate.py C, RI)
 
 local function bossGate(startCFrame)
 	local m = Instance.new("Model")
 	m.Name = "BossGate"
-	local c, pos, size = SpawnArea.CENTRE, BossGateConfig.POS, BossGateConfig.SIZE
-	local f = facing(startCFrame, pos.X + c.X, pos.Y + c.Y, c.X, c.Y)
-	-- Four steps a runner climbs, the widest the draft's whole base
-	local steps, rise = 4, 1.1
-	for i = 1, steps do
-		local depth = size.Z - (i - 1) * 4
-		local width = i == 1 and size.X or 34 - (i - 1) * 2
-		block(
-			m,
-			"Step",
-			Vector3.new(width, rise, depth),
-			f * CFrame.new(0, (i - 0.5) * rise, 0),
-			BOSS_STONE,
-			Enum.Material.Slate
-		)
-	end
+	local c, pos = SpawnArea.CENTRE, BossGateConfig.POS
+	-- on its terrace's platform (Sakura Dojo Hub item 8): the terrace is its base, so it has no steps of its own
+	local f = facing(startCFrame, pos.X + c.X, pos.Y + c.Y, c.X, c.Y, HubLayout.GateBase.BossGate)
 	for _, side in { -1, 1 } do
 		block(
 			m,
@@ -962,14 +972,11 @@ local function bossGate(startCFrame)
 	fire.CastShadow = false
 	CollectionService:AddTag(fire, BossGateConfig.OPEN_TAG)
 	-- The model's frame, at the spot's centre on the floor; the prompt stands in front of the gate
-	local root = block(m, "Root", Vector3.one, f * CFrame.new(0, 0.5, 0), BOSS_STONE, nil, false)
-	root.Transparency = 1
-	root.CastShadow = false
-	m.PrimaryPart = root
+	root(m, f)
 	local at = BossGateConfig.PROMPT_OFFSET
 	prompt(
 		m,
-		f * CFrame.new(at.X, 3 + (steps - 1) * rise, -at.Y),
+		f * CFrame.new(at.X, 3, -at.Y),
 		BossGateConfig.PROMPT,
 		"Bosses",
 		"BOSS GATE",
@@ -979,141 +986,410 @@ local function bossGate(startCFrame)
 end
 SpawnArea.BossGate = bossGate
 
--- Spawn layout L5's terrace deck (WORLD_REDESIGN_SPEC 4.3 "Terrace deck" and "Pedestal slots", owner 2026-11-29; sizes proposed,
--- tools/blender/plaza/plaza_l5_layout.json "Deck" and "Collision"): the collision stand-ins under the TerraceDeck mesh
--- (Shared/PlazaPieces, Server/PlazaDressing). Studs along the path from the spawn toward the StartPad: the deck at the spawn's
--- height from From to To, a balustrade on both long sides, Steps broad steps down to the path ending at StairFoot, and one
--- Bastion square under each pedestal slot on the right-hand side; the left side stays open to the gates.
-SpawnArea.DECK = {
-	From = 13.5,
-	To = 48,
-	Width = 24,
-	Steps = 4,
-	StairFoot = 56,
-	Rail = Vector2.new(1.2, 1.6), -- width, height over the deck
-	RailIn = 0.4, -- the rail's centre this far inside the deck's edge
-	Bastion = 8.4,
-	-- the lowest step's top over the floor's: the mesh lifts it 0.05 so it does not flicker (PLAZA_L5_EXPORT.md), the collision a
-	-- little more so it stays a step (proposed)
-	StepLift = 0.1,
-}
-local DECK_STONE = Color3.fromRGB(176, 168, 156)
-local BUD_WHITE = Color3.fromRGB(255, 240, 208) -- the mesh's sleeping glow (#FFF0D0)
-local BUD_PETAL = Color3.fromRGB(246, 214, 226)
-local PLINTH_SIZE = Vector3.new(7.6, 2.6, 7.6) -- the Saitamo pedestal's plinth (PlazaAssets LegendPedestal Body)
-local BUD_HEIGHT = 7.027 -- the PedestalBud mesh, plinth to bud tip
+-- A box part from (t0..t1 along `dir`, a0..a1 across) in world plan coordinates (the spawn at (0, 0)), top at `top`.
+local function planBox(parent, name, frame, dir, t0, t1, a0, a1, top, depth, colour, material)
+	local across = Vector2.new(-dir.Y, dir.X)
+	local mid = dir * ((t0 + t1) / 2) + across * ((a0 + a1) / 2) + SpawnArea.CENTRE
+	local at = Vector3.new(mid.X, top - depth / 2, mid.Y)
+	return block(
+		parent,
+		name,
+		Vector3.new(a1 - a0, depth, t1 - t0),
+		frame * CFrame.lookAt(at, at + Vector3.new(dir.X, 0, dir.Y)),
+		colour,
+		material
+	)
+end
 
-local function deck(startCFrame)
-	local d, c, top = SpawnArea.DECK, SpawnArea.CENTRE, SpawnArea.SPAWN_TOP
-	local axis = (SpawnArea.PAD_CENTRE - c).Unit
-	local right = Vector2.new(-axis.Y, axis.X) -- the player's right, facing the StartPad
-	local frame = base(startCFrame)
-	-- a box `width` across and `length` along the path from height y0 to y1, centred `t` along and `s` aside
-	local function piece(m, name, t, s, width, length, y0, y1)
-		local p = c + axis * t + right * s
-		local at = Vector3.new(p.X, (y0 + y1) / 2, p.Y)
-		return block(
+-- The plateau's collision stand-ins (WRS 4.5 Ground; Server/PlazaDressing lays the HubFloor mesh FLOOR_LIFT over them): one
+-- paved floor, top TOP_Y, out to the rim (Shared/HubLayout.RimAt) and no further west than Plateau.MinX, with the sunken court
+-- left open. Radial boxes SECTOR degrees wide whose outer corners stand on the rim; where one crosses the court it is cut in
+-- strips COURT_STRIP wide round a circle of COURT_CUT.
+SpawnArea.FLOOR = { Sector = 3, Inner = 8, CourtCut = 52, CourtStrip = 1, Lift = 0.05 }
+local function plateauFloor(model, frame)
+	local F = SpawnArea.FLOOR
+	local court = HubLayout.Positions.AltarCourt
+	local minX = HubLayout.Plateau.MinX + 0.05
+	local n = 0
+	local function part(dir, t0, t1, a0, a1)
+		if t1 - t0 < 0.05 or a1 - a0 < 0.05 then
+			return
+		end
+		n += 1
+		local p = planBox(
+			model,
+			"Floor" .. n,
+			frame,
+			dir,
+			t0,
+			t1,
+			a0,
+			a1,
+			SpawnArea.TOP_Y,
+			THICKNESS,
+			PAVING,
+			Enum.Material.Pavement
+		)
+		p.TopSurface = Enum.SurfaceType.Smooth
+	end
+	for a0 = -180, 180 - F.Sector, F.Sector do
+		local mid = a0 + F.Sector / 2
+		local rim = math.huge
+		for a = a0 - 0.5, a0 + F.Sector + 0.5, 0.5 do
+			rim = math.min(rim, HubLayout.RimAt(a))
+		end
+		local dir = HubLayout.At(mid, 1)
+		local across = Vector2.new(-dir.Y, dir.X)
+		local hw = rim * math.tan(math.rad(F.Sector / 2 + 0.1))
+		local t1 = math.sqrt(rim * rim - hw * hw)
+		-- no corner west of MinX
+		if dir.X < 0 then
+			for _, sgn in { -1, 1 } do
+				local ax = across.X * sgn * hw
+				t1 = math.min(t1, (minX - ax) / dir.X)
+			end
+		end
+		local ct, ca = court:Dot(dir), court:Dot(across)
+		local R = F.CourtCut
+		if math.abs(ca) > R + hw or ct + R < F.Inner or ct - R > t1 then
+			part(dir, F.Inner, t1, -hw, hw)
+		else
+			local strips = math.ceil(2 * hw / F.CourtStrip)
+			for k = 0, strips - 1 do
+				local u0 = -hw + 2 * hw * k / strips
+				local u1 = -hw + 2 * hw * (k + 1) / strips
+				local m = (ca >= u0 and ca <= u1) and 0 or math.min(math.abs(u0 - ca), math.abs(u1 - ca))
+				if m >= R then
+					part(dir, F.Inner, t1, u0, u1)
+				else
+					local half = math.sqrt(R * R - m * m)
+					part(dir, F.Inner, math.min(t1, ct - half), u0, u1)
+					part(dir, math.max(F.Inner, ct + half), t1, u0, u1)
+				end
+			end
+		end
+	end
+end
+
+-- The red carpet (item 1): from the spawn terrace to the Race Start gate's front, 14 wide, along the path. Scenery over the
+-- paving (no collision).
+local function carpet(startCFrame)
+	local m = Instance.new("Model")
+	m.Name = "Carpet"
+	local at, size = hubLocal("Carpet"), HubLayout.Sizes.Carpet
+	local f = facing(startCFrame, at.X, at.Y, SpawnArea.PAD_CENTRE.X, SpawnArea.PAD_CENTRE.Y)
+	local run = block(
+		m,
+		"CarpetRun",
+		Vector3.new(size.X, 0.06, size.Y),
+		f * CFrame.new(0, 0.04, 0),
+		CARPET_RED,
+		Enum.Material.Fabric,
+		false
+	)
+	run.CastShadow = false
+	for _, side in { -1, 1 } do
+		block(
 			m,
-			name,
-			Vector3.new(width, y1 - y0, length),
-			frame * CFrame.lookAt(at, at + Vector3.new(axis.X, 0, axis.Y)),
-			DECK_STONE,
+			"CarpetEdge",
+			Vector3.new(0.5, 0.08, size.Y),
+			f * CFrame.new(side * (size.X / 2 - 0.25), 0.05, 0),
+			ALTAR_GOLD,
+			Enum.Material.Fabric,
+			false
+		).CastShadow =
+			false
+	end
+	root(m, f)
+	return m
+end
+
+-- A sakura island (item 7): a round planter, a small tree (HubLayout.IslandTree tall; it stands in the join view's line to the
+-- World Portal). Canopy and planter are scenery; the trunk collides.
+local function island(startCFrame, name, key)
+	local m = Instance.new("Model")
+	m.Name = name
+	local at, r, tall = hubLocal(key), HubLayout.IslandRadius, HubLayout.IslandTree
+	local f = facing(startCFrame, at.X, at.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+	local planter = block(
+		m,
+		"Planter",
+		Vector3.new(0.8, r * 2, r * 2),
+		f * CFrame.new(0, 0.4, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		STONE,
+		Enum.Material.Slate,
+		false -- a low rim: scenery (the trunk collides), so the runner lane may pass close in front of the stairs
+	)
+	planter.Shape = Enum.PartType.Cylinder
+	local trunk = block(
+		m,
+		"Trunk",
+		Vector3.new(tall * 0.55, 1.4, 1.4),
+		f * CFrame.new(0, 0.8 + tall * 0.275, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		DARK_WOOD,
+		Enum.Material.Wood
+	)
+	trunk.Shape = Enum.PartType.Cylinder
+	local canopy = block(
+		m,
+		"Canopy",
+		Vector3.one * tall * 0.5,
+		f * CFrame.new(0, 0.8 + tall * 0.75, 0),
+		SAKURA_PINK,
+		Enum.Material.SmoothPlastic,
+		false
+	)
+	canopy.Shape = Enum.PartType.Ball
+	root(m, f)
+	return m
+end
+
+-- A raised terrace (L6: the Boss Gate's and the World Portal's): the platform HubLayout.TerraceTop(key) over the floor on its
+-- whole footprint HubLayout.Sizes[key], centred on its spot and facing HubLayout.Front(key), a flight of Stair parts out in front.
+local function terrace(startCFrame, name, key)
+	local T, size = HubLayout.Terrace, HubLayout.Sizes[key]
+	local m = Instance.new("Model")
+	m.Name = name
+	local at = hubLocal(key)
+	local front = HubLayout.Front(key) -- toward the spawn, turned by its Yaw
+	local f = facing(startCFrame, at.X, at.Y, at.X + front.X, at.Y + front.Y, 0)
+	local bottom = SpawnArea.TOP_Y - THICKNESS
+	local steps = HubLayout.TerraceSteps(key)
+	local top = SpawnArea.TOP_Y + HubLayout.TerraceTop(key)
+	block(
+		m,
+		"Platform",
+		Vector3.new(size.X, top - bottom, size.Y),
+		f * CFrame.new(0, (top + bottom) / 2, 0),
+		STONE,
+		Enum.Material.Slate
+	)
+	-- the stairs out in front, the top step against the platform
+	for i = 1, steps do
+		local stepTop = SpawnArea.TOP_Y + i * T.StepRise
+		local z = -size.Y / 2 - (steps - i + 0.5) * T.StepRun
+		block(
+			m,
+			"Stair",
+			Vector3.new(T.StairWidth[key], stepTop - bottom, T.StepRun),
+			f * CFrame.new(0, (stepTop + bottom) / 2, z),
+			STONE,
 			Enum.Material.Slate
 		)
 	end
-	local m = Instance.new("Model")
-	m.Name = "Deck"
-	m.PrimaryPart = piece(m, "Deck", (d.From + d.To) / 2, 0, d.Width, d.To - d.From, 0, top)
-	for _, side in { -1, 1 } do
-		piece(
-			m,
-			"Balustrade",
-			(d.From + d.To) / 2,
-			side * (d.Width / 2 - d.RailIn),
-			d.Rail.X,
-			d.To - d.From,
-			top,
-			top + d.Rail.Y
-		)
-	end
-	local run = (d.StairFoot - d.To) / d.Steps
-	for i = 1, d.Steps do
-		local stepTop = math.max(top - (top - SpawnArea.TOP_Y) * i / d.Steps, SpawnArea.TOP_Y + d.StepLift)
-		piece(m, "Step", d.To + (i - 0.5) * run, 0, d.Width, run, 0, stepTop)
-	end
-	for _, pos in PlazaPieces.L5_SLOTS do
-		local rel = Vector2.new(pos.X, pos.Z)
-		piece(m, "Bastion", rel:Dot(axis), rel:Dot(right), d.Bastion, d.Bastion, 0, pos.Y)
-	end
+	root(m, f * CFrame.new(0, SpawnArea.TOP_Y, 0))
 	return m
 end
 
--- The pedestal slots' stand-ins until the PedestalBud mesh loads (WORLD_REDESIGN_SPEC 4.3 "Pedestal slots"): a plinth and a
--- sealed bud on each slot, facing the path. Slot 1 holds the hidden Saitamo pedestal's place: it shows a bud too until
--- PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE, then the client's statue stands there (PlazaAssets Exclusive).
-local function pedestalSlots(startCFrame)
+-- The sunken Summon altar court behind the spawn (item 5, A1-A4, HubLayout.Court): a paved floor Floor across Sunken under the
+-- plaza, a retaining wall to the plaza's height out to the coping (Rim across), open on the spawn side where Stairs-wide
+-- stairs (steps under 1 stud) come down from the plateau. The altar stands at its centre on the floor.
+local COURT_STEPS = { 0.6, -0.2, -1.0, -1.8, -2.6 } -- stair tops from the plateau down (proposed)
+local COURT_STEP_RUN = 2
+local function altarCourt(startCFrame)
+	local C = HubLayout.Court
 	local m = Instance.new("Model")
-	m.Name = "PedestalSlots"
-	local c, face = SpawnArea.CENTRE, PlazaPieces.L5_SLOT_FACE
-	for i, pos in PlazaPieces.L5_SLOTS do
-		if i == 1 and PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE then
-			continue
+	m.Name = "AltarCourt"
+	local at = hubLocal("AltarCourt")
+	local f = facing(startCFrame, at.X, at.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y, 0)
+	local floorTop = SpawnArea.TOP_Y - C.Sunken
+	SpawnArea.Octagon(
+		m,
+		"CourtFloor",
+		C.Floor,
+		1,
+		f * CFrame.new(0, floorTop - 0.5, 0),
+		ALTAR_STONE,
+		Enum.Material.Slate
+	)
+	local inner, outer = C.Floor / 2, C.Rim / 2
+	local wallR = (inner + outer) / 2
+	local opening = math.asin((C.Stairs / 2 + 1) / wallR)
+	local segments = 36
+	for k = 0, segments - 1 do
+		local a = (k + 0.5) / segments * 2 * math.pi -- 0 is the front (-Z, toward the spawn)
+		local off = math.abs(((a + math.pi) % (2 * math.pi)) - math.pi)
+		if off > opening then
+			block(
+				m,
+				"CourtWall",
+				Vector3.new(2 * wallR * math.tan(math.pi / segments) + 0.2, SpawnArea.TOP_Y - floorTop, outer - inner),
+				f * CFrame.Angles(0, -a, 0) * CFrame.new(0, (SpawnArea.TOP_Y + floorTop) / 2, -wallR),
+				ALTAR_STONE,
+				Enum.Material.Slate
+			)
 		end
-		local x, z = pos.X + c.X, pos.Z + c.Y
-		local f = facing(startCFrame, x, z, x + face.X, z + face.Z, pos.Y)
-		local slot = Instance.new("Model")
-		slot.Name = "Slot" .. i
-		slot.PrimaryPart = block(
-			slot,
+	end
+	for i, stepTop in COURT_STEPS do
+		local z = -(outer - (i - 0.5) * COURT_STEP_RUN)
+		block(
+			m,
+			"Stair",
+			Vector3.new(C.Stairs, stepTop - (floorTop - 0.5), COURT_STEP_RUN),
+			f * CFrame.new(0, (stepTop + floorTop - 0.5) / 2, z),
+			ALTAR_STONE,
+			Enum.Material.Slate
+		)
+	end
+	root(m, f * CFrame.new(0, SpawnArea.TOP_Y, 0))
+	return m
+end
+
+-- The leaderboards upper left (item 2, B1-B5, LEADERBOARD_SPEC "Returning"): one Board_<Id> model per board, read left to
+-- right from the spawn in LeaderboardConfig order, each facing the spawn: a base, two posts, the Panel carrying the SurfaceGui
+-- "Board" (a title and Row1..Row10, each Rank, Name and Value; Server/LeaderboardService fills them), a roof. No header (B5).
+local function boardGui(panel, sign, title)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Board"
+	gui.Face = Enum.NormalId.Front
+	gui.Adornee = panel
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 0
+	gui.MaxDistance = LABEL_DISTANCE
+	gui.Parent = sign
+	local head = Instance.new("TextLabel")
+	head.Name = "Title"
+	head.BackgroundTransparency = 1
+	head.Size = UDim2.fromScale(1, 0.12)
+	head.Font = UiTheme.Font
+	head.TextScaled = true
+	head.Text = title
+	head.TextColor3 = Color3.fromRGB(255, 214, 90)
+	head.Parent = gui
+	local rows = LeaderboardConfig.TOP_N
+	for i = 1, rows do
+		local row = Instance.new("Frame")
+		row.Name = "Row" .. i
+		row.BackgroundTransparency = 1
+		row.Position = UDim2.fromScale(0.03, 0.13 + (i - 1) * 0.086)
+		row.Size = UDim2.fromScale(0.94, 0.084)
+		row.Parent = gui
+		for _, col in { { "Rank", 0, 0.12 }, { "Name", 0.13, 0.5 }, { "Value", 0.64, 0.36 } } do
+			local label = Instance.new("TextLabel")
+			label.Name = col[1]
+			label.BackgroundTransparency = 1
+			label.Position = UDim2.fromScale(col[2], 0)
+			label.Size = UDim2.fromScale(col[3], 1)
+			label.Font = UiTheme.Font
+			label.TextScaled = true
+			label.TextXAlignment = col[1] == "Value" and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+			label.Text = (col[1] == "Name" and i == 1) and LeaderboardConfig.NO_DATA or ""
+			label.TextColor3 = Color3.new(1, 1, 1)
+			label.Parent = row
+		end
+	end
+	return gui
+end
+
+local function leaderboards(startCFrame)
+	local B = LeaderboardConfig.BOARD
+	local folder = Instance.new("Model")
+	folder.Name = "Leaderboards"
+	local centre = HubLayout.Positions.Leaderboards
+	local view = centre.Unit
+	local viewRight = Vector2.new(-view.Y, view.X) -- the viewer's right, looking from the spawn
+	local here = hubLocal("Leaderboards")
+	root(folder, facing(startCFrame, here.X, here.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y))
+	local step = B.Spacing
+	for i, board in LeaderboardConfig.Boards do
+		local p = centre + viewRight * ((i - 2) * step) + SpawnArea.CENTRE
+		local f = facing(startCFrame, p.X, p.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+		local sign = Instance.new("Model")
+		sign.Name = "Board_" .. board.Id
+		block(sign, "Base", Vector3.new(B.Width - 2, 1, 3), f * CFrame.new(0, 0.5, 0), STONE, Enum.Material.Slate)
+		for _, side in { -1, 1 } do
+			block(
+				sign,
+				"Post",
+				Vector3.new(0.8, B.Height - 2, 0.8),
+				f * CFrame.new(side * (B.PanelSize.X / 2 + 1), (B.Height - 2) / 2, 0),
+				DARK_WOOD,
+				Enum.Material.Wood
+			)
+		end
+		local panel = block(
+			sign,
+			"Panel",
+			Vector3.new(B.PanelSize.X, B.PanelSize.Y, 0.4),
+			f * CFrame.new(0, 3 + B.PanelSize.Y / 2, 0),
+			BLACK,
+			Enum.Material.SmoothPlastic
+		)
+		block(
+			sign,
+			"Roof",
+			Vector3.new(B.Width, 1.4, 4),
+			f * CFrame.new(0, B.Height - 0.7, 0),
+			ROOF_TILE,
+			Enum.Material.Slate,
+			false
+		)
+		boardGui(panel, sign, board.Title)
+		sign.PrimaryPart = panel
+		sign.Parent = folder
+	end
+	return folder
+end
+
+-- The gamepass pedestals (item 3, B2, B5): 3 octagons on the right, facing the spawn, an aura ring each (purple, orange, blue:
+-- Move_Aura1..3, Client/HubPieceMotion turns the meshes'); no prompt, figure, bud or header. Pedestal 1 (the left one seen from
+-- the spawn) is the hidden Saitamo pedestal's place (PlazaAssets.Exclusive).
+local AURA_COLOURS = {
+	Purple = Color3.fromRGB(170, 90, 255),
+	Orange = Color3.fromRGB(255, 150, 40),
+	Blue = Color3.fromRGB(60, 170, 255),
+}
+local function gamepassPedestals(startCFrame)
+	local P = HubLayout.Pedestals
+	local row = Instance.new("Model")
+	row.Name = "GamepassPedestals"
+	local here = hubLocal("Pedestals")
+	root(row, facing(startCFrame, here.X, here.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y))
+	for i = 1, P.Count do
+		local p = HubLayout.PedestalAt(i) + SpawnArea.CENTRE
+		local f = facing(startCFrame, p.X, p.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+		local m = Instance.new("Model")
+		m.Name = "Pedestal" .. i
+		m:SetAttribute("Aura", P.Auras[i])
+		local bars = SpawnArea.Octagon(
+			m,
 			"Plinth",
-			PLINTH_SIZE,
-			f * CFrame.new(0, PLINTH_SIZE.Y / 2, 0),
-			DECK_STONE,
+			P.Across,
+			P.Height,
+			f * CFrame.new(0, P.Height / 2, 0),
+			STONE,
 			Enum.Material.Marble
 		)
-		block(slot, "Glow", Vector3.new(7, 0.3, 7), f * CFrame.new(0, 1.95, 0), BUD_WHITE, Enum.Material.Neon, false).CastShadow =
-			false
-		local budSize = (BUD_HEIGHT - PLINTH_SIZE.Y) * 0.8 -- a ball under the mesh's pointed tip
-		local bud = block(
-			slot,
-			"Bud",
-			Vector3.one * budSize,
-			f * CFrame.new(0, PLINTH_SIZE.Y + budSize / 2, 0),
-			BUD_PETAL,
-			Enum.Material.SmoothPlastic,
+		local ring = block(
+			m,
+			"Move_Aura" .. i,
+			Vector3.new(0.2, P.Across + 1, P.Across + 1),
+			f * CFrame.new(0, P.Height + 0.6, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			AURA_COLOURS[P.Auras[i]],
+			Enum.Material.Neon,
 			false
 		)
-		bud.Shape = Enum.PartType.Ball
-		slot.Parent = m
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Transparency = 0.4
+		ring.CastShadow = false
+		m.PrimaryPart = bars[1]
+		m.Parent = row
 	end
-	return m
+	return row
 end
 
--- The outline track (hub layout H1, owner 2026-11-30, design doc 4.43 "Hub layout H1" 5, WORLD_REDESIGN_SPEC 4.4; numbers
--- proposed): it replaces the sky loop. A thin neon strip laid on the paving Inset studs inside the floor's edges (FLOOR_REACH),
--- round the Great Sakura's pit, Width across and Thickness tall with its top Top over the floor; scenery only (no collision,
--- touch, query or shadow). Client/PlazaSkyLoop laps its runners along the same corners.
+-- The runner lane (item 10, WRS 4.5 "Runner lane"; replaces hub layout H1's outline track): a thin neon strip on the paving
+-- along Shared/HubLayout.LanePath() (round the rim, Lane.Inset inside it, BankInset on the bank, detouring round the World
+-- Portal terrace's front), Width across and Thickness tall with its top Top over the floor; scenery only (no collision,
+-- touch, query or shadow). Client/PlazaSkyLoop laps its runners along the same path.
 SpawnArea.OUTLINE_TRACK = { Inset = 5, Width = 1.2, Top = 0.12, Thickness = 0.1 }
 SpawnArea.OUTLINE_TRACK_SPEED = 80 -- studs/s, each runner (proposed)
 SpawnArea.OUTLINE_TRACK_RUNNERS = 3 -- evenly spaced round the lap (design doc 4.24 "2-3")
 
--- The track's centre line: the closed list of world (x, z) corners (the first not repeated), in lap order.
+-- The lane's centre line: the closed list of world (x, z) points (the first not repeated), in lap order.
 function SpawnArea.OutlineTrack()
-	local r, pit, inset = SpawnArea.FLOOR_REACH, SpawnArea.SAKURA_PIT, SpawnArea.OUTLINE_TRACK.Inset
-	local west, east = r.West + inset, r.East - inset
-	local south, north = r.South + inset, r.North - inset
-	local pitFoot = SpawnArea.FLOOR_SIZE.Y / 2 - inset -- the pit opens past the approved Floor's north edge
-	local pitWest, pitEast = pit[1] - inset, pit[2] + inset
-	return {
-		Vector2.new(west, south),
-		Vector2.new(east, south),
-		Vector2.new(east, north),
-		Vector2.new(pitEast, north),
-		Vector2.new(pitEast, pitFoot),
-		Vector2.new(pitWest, pitFoot),
-		Vector2.new(pitWest, north),
-		Vector2.new(west, north),
-	}
+	return HubLayout.LanePath()
 end
 
 local function outlineTrack(startCFrame)
@@ -1123,25 +1399,28 @@ local function outlineTrack(startCFrame)
 	local glowRow = PlazaLook.Glow and PlazaLook.Glow.Glow_neonb
 	local colour = Color3.fromHex(glowRow or "#39C8FF") -- World 1: the sky loop's blue; World 2: the plaza cyan
 	local y = SpawnArea.TOP_Y + t.Top - t.Thickness / 2
-	local corners = SpawnArea.OutlineTrack()
+	local pts = SpawnArea.OutlineTrack()
 	local frame = base(startCFrame)
-	for i, a in corners do
-		local b = corners[i % #corners + 1]
-		local mid = (a + b) / 2 + c
-		local dir = (b - a).Unit
-		local at = Vector3.new(mid.X, y, mid.Y)
-		-- 0.6 past each corner (half the width), so the corners close
-		local strip = block(
-			m,
-			"Strip" .. i,
-			Vector3.new(t.Width, t.Thickness, (b - a).Magnitude + t.Width),
-			frame * CFrame.lookAt(at, at + Vector3.new(dir.X, 0, dir.Y)),
-			colour,
-			Enum.Material.Neon,
-			false
-		)
-		strip.CastShadow = false
-		strip.Transparency = 0.15
+	for i, a in pts do
+		local b = pts[i % #pts + 1]
+		local len = (b - a).Magnitude
+		if len > 1e-3 then
+			local mid = (a + b) / 2 + c
+			local dir = (b - a).Unit
+			local at = Vector3.new(mid.X, y, mid.Y)
+			-- half the width past each end, so the joints close
+			local strip = block(
+				m,
+				"Strip" .. i,
+				Vector3.new(t.Width, t.Thickness, len + t.Width),
+				frame * CFrame.lookAt(at, at + Vector3.new(dir.X, 0, dir.Y)),
+				colour,
+				Enum.Material.Neon,
+				false
+			)
+			strip.CastShadow = false
+			strip.Transparency = 0.15
+		end
 	end
 	return m
 end
@@ -1153,31 +1432,11 @@ function SpawnArea.Build(startCFrame)
 	local c, pc = SpawnArea.CENTRE, SpawnArea.PAD_CENTRE
 	local frame = base(startCFrame)
 
-	-- Plaza floor: stone paving, centred on the plaza centre
-	local floor = block(
-		model,
-		"Floor",
-		Vector3.new(SpawnArea.FLOOR_SIZE.X, THICKNESS, SpawnArea.FLOOR_SIZE.Y),
-		frame * CFrame.new(c.X, top - THICKNESS / 2, c.Y),
-		Color3.fromRGB(205, 187, 158), -- warm paving (design doc 4.24, placeholder)
-		Enum.Material.Pavement
-	)
-	model.PrimaryPart = floor
-	-- The wider floor's growth parts: the same paving and top, world (x, z) boxes from the spawn (CENTRE)
-	for _, r in SpawnArea.FloorRects() do
-		local mid, size = (r.Min + r.Max) / 2 + c, r.Max - r.Min
-		local part = block(
-			model,
-			r.Name,
-			Vector3.new(size.X, THICKNESS, size.Y),
-			frame * CFrame.new(mid.X, top - THICKNESS / 2, mid.Y),
-			floor.Color,
-			floor.Material
-		)
-		part.TopSurface = floor.TopSurface
-	end
+	-- The plateau's paved floor (collision stand-ins), out to the rim, the court left open
+	plateauFloor(model, frame)
 
-	-- The terrace under the spawn (design doc 4.43): stone steps a runner walks up, the Showpiece mesh laid over them
+	-- The terrace under the spawn (design doc 4.43): stone steps a runner walks up, the paved terrace mesh laid over them
+	local firstStep
 	for i, radius in SpawnArea.TERRACE do
 		local step = block(
 			model,
@@ -1188,6 +1447,7 @@ function SpawnArea.Build(startCFrame)
 			Enum.Material.Slate
 		)
 		step.Shape = Enum.PartType.Cylinder
+		firstStep = firstStep or step
 	end
 
 	-- The one SpawnLocation, on the terrace top at the plaza centre
@@ -1207,8 +1467,9 @@ function SpawnArea.Build(startCFrame)
 		decal:Destroy()
 	end
 	spawn.Parent = model
+	model.PrimaryPart = firstStep
 
-	-- StartPad under the torii StartGate: walking through the gate is walking onto the pad
+	-- StartPad behind the Race Start gate: walking onto it starts the run
 	local pad = block(
 		model,
 		"StartPad",
@@ -1227,36 +1488,88 @@ function SpawnArea.Build(startCFrame)
 		60
 	)
 	glow(pad, 18)
-	torii(startCFrame).Parent = model
+	pagodaGate(startCFrame).Parent = model
+	carpet(startCFrame).Parent = model
+	island(startCFrame, "SakuraIslandL", "IslandLeft").Parent = model
+	island(startCFrame, "SakuraIslandR", "IslandRight").Parent = model
+	terrace(startCFrame, "PortalTerrace", "WorldPortalTerrace").Parent = model
 	worldGate(startCFrame).Parent = model
-	deck(startCFrame).Parent = model
-	pedestalSlots(startCFrame).Parent = model
-	outlineTrack(startCFrame).Parent = model
-
-	-- The ring (same panels and remotes as before): each stand-in's origin is its mesh's origin (Shared/PlazaAssets).
-	-- The Sidekicks stall became the summon altar (design doc 4.36).
-	altar(startCFrame).Parent = model
-	teamAltar(startCFrame).Parent = model
+	terrace(startCFrame, "BossTerrace", "BossTerrace").Parent = model
 	if BossGateConfig.LIVE then
 		bossGate(startCFrame).Parent = model
 	end
+	outlineTrack(startCFrame).Parent = model
+	leaderboards(startCFrame).Parent = model
+	gamepassPedestals(startCFrame).Parent = model
+
+	-- The sunken court behind the spawn with the Summon altar at its centre (design doc 4.36, item 5)
+	altarCourt(startCFrame).Parent = model
+	altar(startCFrame).Parent = model
+
+	-- The stalls (item 6): each stand-in's origin is its mesh's origin (Shared/PlazaAssets, PlazaPieceAssets)
+	local shopAt = hubLocal("Shop")
 	stall(
 		model,
 		startCFrame,
 		"ShopStall",
-		SHOP_POS.X,
-		SHOP_POS.Y,
+		shopAt.X,
+		shopAt.Y,
 		Color3.fromRGB(40, 90, 170),
 		"SHOP",
 		"OpenShop",
 		"Open Shop",
 		"SHOPStall"
 	)
+	local questsAt, teamAt, itemsAt = hubLocal("Quests"), hubLocal("Team"), hubLocal("Items")
+	local P = HubLayout.Prompts
+	stall(
+		model,
+		startCFrame,
+		"QuestsBoard",
+		questsAt.X,
+		questsAt.Y,
+		Color3.fromRGB(46, 120, 90),
+		"QUESTS",
+		"OpenQuests",
+		P.OpenQuests.Action,
+		nil,
+		P.OpenQuests.Object,
+		P.OpenQuests.Distance
+	)
+	stall(
+		model,
+		startCFrame,
+		"TeamAltar",
+		teamAt.X,
+		teamAt.Y,
+		Color3.fromRGB(236, 104, 156),
+		"TEAM",
+		"OpenTeam",
+		P.OpenTeam.Action,
+		nil,
+		P.OpenTeam.Object,
+		P.OpenTeam.Distance
+	)
+	stall(
+		model,
+		startCFrame,
+		"ItemsStall",
+		itemsAt.X,
+		itemsAt.Y,
+		Color3.fromRGB(150, 60, 170),
+		"ITEMS",
+		"OpenItems",
+		P.OpenItems.Action,
+		nil,
+		P.OpenItems.Object,
+		P.OpenItems.Distance
+	)
 	-- The Market, sized to its MarketStall mesh (same origin; the deck front is 5.5 ahead). Deck, counter, front posts and
 	-- the closed rear collide; the curtains are cloth and the roof is out of reach.
 	local marketplace = Instance.new("Model")
 	marketplace.Name = "Marketplace"
-	local mf = facing(startCFrame, MARKET_POS.X, MARKET_POS.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+	local marketAt = hubLocal("Market")
+	local mf = facing(startCFrame, marketAt.X, marketAt.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
 	local marketCounter = pieceStandIn(marketplace, mf, "MarketStall", "OpenMarket", "Browse Market", "Market", 8)
 	if not marketCounter then
 		block(
@@ -1322,7 +1635,8 @@ function SpawnArea.Build(startCFrame)
 			false
 		)
 		UiTheme.Stroke(surfaceText(marketCurtain, Enum.NormalId.Front, "Sign", "MARKET", Color3.new(1, 1, 1), 25), 2)
-		marketplace.PrimaryPart = addPrompt(marketCounter, "OpenMarket", "Browse Market", "Market", 8)
+		addPrompt(marketCounter, "OpenMarket", "Browse Market", "Market", 8)
+		root(marketplace, mf)
 		merchantSpot(marketplace, marketCounter, mf)
 	end
 	CollectionService:AddTag(marketCounter, "MarketPad") -- after the prompt: Server/MarketService reads it when tagged
@@ -1331,7 +1645,8 @@ function SpawnArea.Build(startCFrame)
 	-- Index board: a wooden frame holding a paper scroll
 	local index = Instance.new("Model")
 	index.Name = "IndexBoard"
-	local xf = facing(startCFrame, INDEX_POS.X, INDEX_POS.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+	local indexAt = hubLocal("Index")
+	local xf = facing(startCFrame, indexAt.X, indexAt.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
 	if not pieceStandIn(index, xf, "IndexBoard", "OpenIndex", "Open Index", "Runner Index", 12) then
 		for _, px in { -10.5, 10.5 } do
 			block(index, "Post", Vector3.new(1, 11, 1), xf * CFrame.new(px, 5.5, 0), DARK_WOOD, Enum.Material.Wood)
@@ -1357,12 +1672,11 @@ function SpawnArea.Build(startCFrame)
 			text.TextColor3 = i == 1 and Color3.fromRGB(150, 30, 30) or DARK_WOOD
 			text.Parent = sgui
 		end
-		index.PrimaryPart = addPrompt(scroll, "OpenIndex", "Open Index", "Runner Index", 12)
+		addPrompt(scroll, "OpenIndex", "Open Index", "Runner Index", 12)
+		root(index, xf)
 		merchantSpot(index, scroll, xf)
 	end
 	index.Parent = model
-
-	-- Leaderboard banners removed (design doc 4.16, owner 2026-11-01); their data stores are left untouched.
 
 	-- The Best Roll Ever pedestal (docs/LEADERBOARD_SPEC.md 3a). LeaderboardService fills the labels and puts a runner
 	-- on the CharacterMount; Client/BestRollView turns it.

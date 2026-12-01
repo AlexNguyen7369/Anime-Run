@@ -33,12 +33,12 @@ the binding case and the same plateau and ring are used in both worlds.
 | Race Start gate | ahead | (-73.3, 68.0) | +0 / 100 | 46 x 12 | 0 / 115, about 58 wide | pad (0.6) | -9.9 | 2.7 |
 | Start pad | ahead | (-84.0, 78.0) | +0 / 115 | 16 x 16 | (-84, 78) unchanged | race (0.6) | -8.5 | 0.7 |
 | Red carpet | ahead | (-44.3, 41.2) | -0 / 60 | 14 x 67 | 0 / 27 to 107, 14 wide | isl_l (3.0) | 19.3 | 22.4 |
-| Sakura island L | ahead-left | (-13.5, 38.4) | -28 / 41 | r 9 | -18 / 55, r 12 | carpet (3.0) | 95.4 | 73.5 |
-| Sakura island R | ahead-right | (-39.3, 10.6) | +28 / 41 | r 9 | +18 / 55, r 12 | carpet (3.0) | 35.9 | 47.7 |
+| Sakura island L | ahead-left | (-11.3, 36.4) | -30 / 38 | r 9 | -18 / 55, r 12 | carpet (3.0) | 98.7 | 75.7 |
+| Sakura island R | ahead-right | (-37.1, 8.5) | +30 / 38 | r 9 | +18 / 55, r 12 | carpet (3.0) | 37.9 | 49.9 |
 | Sensei | ahead-right | (-85.7, 40.0) | +18 / 95 | r 4 | (-80.0, 57.9) as today | race (2.7) | -6.5 | 5.8 |
 | Best Roll pedestal | ahead-left | (-42.0, 84.1) | -21 / 94 | r 9 | about -8 / 99 | race (2.7) | 40.5 | 45.2 |
 | Boss Gate terrace | ahead-left | (-13.9, 111.1) | -40 / 112 | 40 x 30 | -40 / 95, 40 x 30, top +8 | best (5.1) | 23.6 | 65.6 |
-| World Portal terrace | ahead-right | (-73.1, 11.4) | +34 / 74 | 38 x 30 | +40 / 75, 34 x 26, top +8 | sensei (3.0) | -7.6 | 5.1 |
+| World Portal terrace | ahead-right | (-68.9, 20.9) | +26 / 72 | 38 x 30 | +40 / 75, 34 x 26, top +8 | isl_r (4.0) | -7.6 | 5.1 |
 | Leaderboards | left | (35.0, 123.1) | -63 / 128 | 47 x 8 | -62 / 85, 3 boards 14 wide | boss (7.6) | 23.6 | 60.0 |
 | Gamepass pedestals | right | (-53.3, -38.9) | +79 / 66 | 29 x 11 | +62 / 75, 3 octagons 7 across, 4 apart | quests (2.5) | 19.7 | 29.7 |
 | Index | left | (54.3, 84.0) | -80 / 100 | 26 x 16 | -85 / 90, 22 wide | boards (16.9) | 61.1 | 90.6 |
@@ -56,11 +56,11 @@ near edge; negative = the lane runs under it (the gate, the pad and the Sensei's
 
 - **Race Start gate**: Moved 15 toward the spawn (t 100) and narrowed 58 -> 46 (approved as drafted, owner 2026-11-30). At the pad a piece may reach at most 9 studs right of the axis before Track 1's wall. The pad stays at (-84, 78) right behind the opening.
 - **Red carpet**: Ends at the gate's front (t 94) instead of 107, because the gate moved.
-- **Sakura island L**: -18 / 55, r 12 -> 36 ahead, 19 left (-28 / 41), r 9: at +-18 a radius-12 island overlaps the carpet and its lanterns; the L6 World Portal terrace takes the space at 50 ahead.
-- **Sakura island R**: +18 / 55, r 12 -> 36 ahead, 19 right (+28 / 41), r 9, 3.6 studs from the World Portal stairs (knock-on of L6); the left one mirrors it. Both trees are small (10 tall): the right one stands in the join view's line to the World Portal and at full size hid 25% of it.
+- **Sakura island L**: -18 / 55, r 12 -> 33 ahead, 19 left (-30 / 38), r 9: at +-18 a radius-12 island overlaps the carpet and its lanterns; the L6 World Portal terrace takes the space at 50 ahead.
+- **Sakura island R**: +18 / 55, r 12 -> 33 ahead, 19 right (+30 / 38), r 9, 4.0 studs from the World Portal stairs (knock-on of L6/L7); the left one mirrors it. Both trees are small (10 tall): the right one stands in the join view's line to the World Portal and at full size hid 25% of it.
 - **Sensei**: (-80.0, 57.9) -> 90 ahead, 29 right, flanking the gate's right end (approved).
 - **Best Roll pedestal**: About -8 / 99 -> 88 ahead, 33 left, flanking the gate's left end (approved).
-- **World Portal terrace**: +40 / 75, 34 x 26, +8 -> terrace +34 / 74, 38 x 30, top +6 (owner L6 2026-11-30), portal standing 12 behind the terrace centre at +34 / 86. The owner asked for the portal WHOLE in the join view: with the join camera's pitch its top edge leaves the frame unless the portal is about 84+ studs out at this angle, so the terrace could not move 10 toward the spawn (draft 2: +44 / 71); it moved 10 toward the Race Start axis instead, and its back is 5 studs from Track 1's wall. Shards stay over the 38-wide terrace (they reach 18.6 to each side).
+- **World Portal terrace**: +40 / 75, 34 x 26, +8 -> +26 / 72, 38 x 30, top +6 (L6), portal on the terrace centre, terrace and portal turned 10 degrees off facing the spawn (L7 search, 2026-12-01). The footprint is the real portal: the 35.5 x 36.5 x 29.6 body box (PlazaPieceAssets WorldGate) and the tidal3 slab, crystal and leaf rings (radius 20.3, 21 x 1.06, 16.4, piece size added, both handednesses): 3.5 studs from the roads of both worlds, 1+ inside the rim. Whole in the join view needs JOIN_CAMERA Head 7.0 (was 5.5, proposed): no spot on the right keeps road clearance, the plateau and the neighbours clear AND is whole at Head 5.5 (best: 99%, the top edge clips).
 - **Boss Gate terrace**: -40 / 95 -> -40 / 112: the bigger plateau lets it stand at the upper-left corner as in the reference; saddle behind it, peaks either side (approved).
 - **Leaderboards**: -62 / 85 -> -63 / 128: upper left, under the Boss Gate as in the reference.
 - **Gamepass pedestals**: +62 / 75 -> +79 / 66: at +62 / 75 the row overlaps the World Portal terrace; facing the spawn, no bud, no figure. The right side cannot grow.
@@ -114,33 +114,33 @@ inside the rim, 5 studs over the floor, carrying the railing (the terrain outsid
 | race | 2.6 | 2.6 |
 | lane | 3.3 | 3.3 |
 | ring trees | 3.3 | 39.1 |
-| world | 4.8 | 4.8 |
+| world | 3.5 | 3.5 |
+| decor: bush | 4.7 | 4.7 |
 | railing | 5.0 | 5.0 |
 | lanterns | 5.0 | 5.0 |
-| decor: bush | 5.4 | 5.4 |
 | sensei | 5.8 | 5.8 |
 | drones | 6.3 | 6.3 |
 | T_Outcrops | 6.6 | 57.7 |
 | waterfalls | 13.7 | 244.9 |
-| decor: rock | 16.2 | 35.5 |
+| decor: rock | 15.1 | 31.0 |
 | decor: torii | 19.3 | 72.3 |
 | Floor_Band_Carpet | 21.0 | 21.0 |
 | Floor_Band_Rim | 21.7 | 21.7 |
 | decor: banner | 21.8 | 21.8 |
 | H_Carpet | 22.4 | 22.4 |
-| decor: lily | 26.3 | 248.1 |
+| decor: lily | 26.4 | 248.2 |
 | court | 28.1 | 131.7 |
 | peds | 30.8 | 30.8 |
-| Floor_Band_Inner | 31.4 | 31.4 |
+| Floor_Band_Inner | 31.0 | 31.0 |
 | Floor_Band_Court | 32.9 | 131.8 |
-| decor: lantern | 36.6 | 36.6 |
+| decor: lantern | 36.7 | 36.7 |
 | quests | 37.3 | 37.3 |
 | shop | 40.3 | 215.9 |
-| decor: crystal | 44.2 | 80.2 |
+| decor: crystal | 44.2 | 80.1 |
 | best | 45.2 | 45.2 |
 | decor: planter_tree | 45.7 | 70.2 |
 | decor: planter | 46.3 | 69.8 |
-| isl | 47.7 | 47.7 |
+| isl | 49.9 | 49.9 |
 | team | 53.7 | 53.7 |
 | items | 55.3 | 85.4 |
 | decor: bed | 56.9 | 56.9 |
@@ -163,14 +163,14 @@ Local = the steepest single 2-stud cell (information only). Outside = faces whos
 
 | View | Runner at (x, z) | Terrain points in range / visible | Max window slope, outside | Max window, any face | Max local, outside | Inner-face points visible |
 |---|---|---|---|---|---|---|
-| track_1 | (-108.0, 44.7) | 1568 / 181 | 29.1 | 29.1 | 32.0 | 74 |
-| track_2 | (-108.0, -84.7) | 1568 / 233 | 29.1 | 29.1 | 32.0 | 69 |
-| track_3 | (-73.0, -180.6) | 1568 / 286 | 29.1 | 29.1 | 32.0 | 25 |
-| track_4 | (22.0, -190.0) | 1568 / 170 | 0.0 | 0.0 | 31.5 | 20 |
-| track_5 | (106.0, -190.0) | 1568 / 248 | 29.1 | 29.1 | 31.5 | 42 |
-| track_6 | (182.0, -166.8) | 1568 / 532 | 29.1 | 29.1 | 31.5 | 35 |
-| track_7 | (200.0, 10.9) | 1568 / 275 | 0.0 | 0.0 | 31.2 | 30 |
-| track_8 | (20.2, 206.2) | 1568 / 364 | 29.5 | 29.5 | 32.0 | 31 |
+| track_1 | (-108.0, 44.7) | 1568 / 183 | 29.1 | 29.1 | 32.0 | 78 |
+| track_2 | (-108.0, -84.7) | 1568 / 237 | 29.1 | 29.1 | 32.0 | 74 |
+| track_3 | (-73.0, -180.6) | 1568 / 282 | 0.0 | 0.0 | 32.0 | 25 |
+| track_4 | (22.0, -190.0) | 1568 / 173 | 0.0 | 0.0 | 31.5 | 24 |
+| track_5 | (106.0, -190.0) | 1568 / 248 | 29.1 | 29.1 | 31.5 | 44 |
+| track_6 | (182.0, -166.8) | 1568 / 530 | 29.1 | 29.1 | 31.5 | 42 |
+| track_7 | (200.0, 10.9) | 1568 / 271 | 0.0 | 0.0 | 31.2 | 32 |
+| track_8 | (20.2, 206.2) | 1568 / 363 | 29.5 | 29.5 | 32.0 | 31 |
 
 Whole ring (visible or not): max window slope on outside faces 30.0 degrees, max local outside 32.0 degrees.
 
@@ -181,9 +181,9 @@ at 1600 x 900 (negative = outside).
 
 | Target | World 1 grid | World 1 mesh (margin px) | World 2 grid | World 2 mesh (margin px) | Cover (World 1) |
 |---|---|---|---|---|---|
-| Race Start gate | 100% / 97% | 100.0% (137.7) | 100% / 97% | 100.0% (137.7) | {'P_lanterns': 4} |
-| Boss Gate | 100% / 99% | 100.0% (96.6) | 100% / 99% | 100.0% (96.6) | {'P_boss_terrace': 1} |
-| World Portal | 100% / 93% | 100.0% (65.0) | 100% / 93% | 100.0% (65.0) | {'P_isl_r_tree': 9} |
+| Race Start gate | 100% / 95% | 100.0% (226.4) | 100% / 95% | 100.0% (226.4) | {'P_lanterns': 4, 'P_world_terrace': 2} |
+| Boss Gate | 100% / 99% | 100.0% (134.7) | 100% / 99% | 100.0% (134.7) | {'P_boss_terrace': 1} |
+| World Portal | 100% / 91% | 100.0% (24.6) | 100% / 91% | 100.0% (24.6) | {'P_isl_r_tree': 11} |
 
 ## Arrival sweep
 
@@ -193,7 +193,7 @@ at 1600 x 900 (negative = outside).
 
 ## Counts
 
-- Sakura trees 29 + 8 in planters, sakura bushes 286, lanterns 68, flower beds 18, rocks 34,
+- Sakura trees 29 + 8 in planters, sakura bushes 290, lanterns 69, flower beds 16, rocks 34,
   banners 6, ridge torii 7, crystals 6, lily pads 12, outcrops 9; plus 4 drones.
   Bushes, beds, rocks, banners, torii, crystals, lily pads and the extra lanterns are linked copies of one mesh each.
 
@@ -211,6 +211,7 @@ at 1600 x 900 (negative = outside).
 - Ridge: with the approved 30-degree hillside and the bigger plateau the hills are as tall as the band to the road allows: -180: 8, -165: 8, -150: 8, -135: 9, -120: 9, -105: 11, -90: 11, -75: 12, -60: 12, -45: 12, -30: 17, -15: 14, +105: 7, +120: 13, +135: 9, +150: 9, +165: 9 studs over the floor (rim to road -180: 22, -165: 23, -150: 24, -135: 25, -120: 26, -105: 27, -90: 28, -75: 29, -60: 30, -45: 30, -30: 42, -15: 48, +105: 37, +120: 36, +135: 26, +150: 26, +165: 26).
 - Asymmetry: the plateau can only grow left and behind (Track 1 is 2 studs off the right edge, the pad fixes ahead), so the spawn sits right of the plateau's centre (left 213, right 124); the reference shows it central. The right side keeps draft 1's spacing.
 - Runner lane vs the L6 World Portal terrace: the lane (rim inset 10 on the bank) runs 7.6 studs inside the terrace's back corner. Behind the terrace there are only about 3 studs to the rim, so the lane must detour round the terrace's front and stairs (or the terrace must lose depth). Not drawn in this draft.
+- World Portal (L7, 2026-12-01): searched the whole right side (angles +4 to +140, 40 to 135 out, turned up to 20 degrees either way) with the real footprint (29.6-deep body, tidal3 rings) and the rules: 2 from every road, tidal3 1 inside the rim, portal on its terrace, pedestals, Quests, islands and Sensei clear. No spot is whole at today's JOIN_CAMERA Head 5.5. Options: (A) +26 / 72 turned -10 (drawn) with Head 7.0 (proposed value, CAMERA_SPEC 'Join'): whole, 25 px margin, Race Start 95% seen; at Head 5.5 the same spot is 95-99% in frame (top edge clips). (B) Keep Head 5.5 and accept 99% at +24 / 73 turned -20 (covers 8% of Race Start). (C) Swap sides with the Boss Gate (World Portal ahead-left at -40 / 106): whole at Head 5.5, but the arrangement is fixed by the design doc. (D) Whole at Head 5.5 only on the Race Start approach (+4 to +12, 76-88), on top of the carpet and the Sensei: not usable.
 - Runner lane: it follows the rim (inset 6, 10 on the bank), round the outer ring behind the stalls and the court; the reference's cyan ring runs round the inner plaza instead.
 - South side: Track 1's first corner passes 2 studs from the rim at the right-behind corner (bank there). Clearance: Items stall 55.3, Team 53.7, altar court 28.1 studs.
 - The floor now reaches well past today's FLOOR_REACH to the left and behind (FloorRects retired per 4.5): SpawnArea's floor, the outline lane, Terrain generation and the spawn tests take their numbers from this draft when it is built.

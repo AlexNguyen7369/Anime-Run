@@ -42,7 +42,7 @@ local function load(n)
 		return loaded[n._path]
 	end
 	local file = fs.isDir(n._path) and n._path .. "/init.luau" or n._path .. ".luau"
-	local env = { CFrame = R.CFrame, Vector3 = R.Vector3, script = n, typeof = typeof }
+	local env = { CFrame = R.CFrame, Vector3 = R.Vector3, Vector2 = R.Vector2, script = n, typeof = typeof }
 	env.require = function(m)
 		return load(m)
 	end
@@ -74,24 +74,35 @@ for _, name in Checks.SHEETS do
 end
 
 -- The World Portal's spot (world_portal_shards_inside_floor): Shared/SpawnArea's WORLD_GATE_POS (hub-local) less CENTRE (the
--- spawn, world (0, 0)), facing the spawn; the floor = the approved Floor, FLOOR_SIZE about the spawn (the growth parts of
--- FLOOR_REACH only widen it: its west edge is the same -94)
+-- spawn, world (0, 0)); its front Shared/HubLayout.Front("WorldPortal") (option A, owner 2026-12-01, design doc 4.43 item 9,
+-- WRS 4.5 "World Portal spot, option A": turned 10 degrees left of facing the spawn); the shards held at least 1 inside the
+-- plateau's rim (HubLayout.RimAt), as option A's draft measured. Was: facing the spawn, inside the square Floor's box.
 local function gateSpot()
 	local src = fs.readFile(ROOT .. "/src/shared/SpawnArea.luau")
 	local function vec(name)
 		local x, z = string.match(src, "SpawnArea%." .. name .. " = Vector2%.new%(([%-%d%.]+),%s*([%-%d%.]+)%)")
 		return x and R.Vector2.new(tonumber(x), tonumber(z)) or nil
 	end
-	local at, centre, size = vec("WORLD_GATE_POS"), vec("CENTRE"), vec("FLOOR_SIZE")
-	if not (at and centre and size) then
-		print("FAIL world_gate_spot: WORLD_GATE_POS, CENTRE or FLOOR_SIZE not found in src/shared/SpawnArea.luau")
+	local at, centre = vec("WORLD_GATE_POS"), vec("CENTRE")
+	local shared = node(ROOT .. "/src/shared", nil, "Shared")
+	local okLayout, Hub = pcall(load, shared:FindFirstChild("HubLayout") or shared)
+	Hub = okLayout and type(Hub) == "table" and type(Hub.RimAt) == "function" and type(Hub.Front) == "function" and Hub
+		or nil
+	if not (at and centre and Hub) then
+		print(
+			"FAIL world_gate_spot: WORLD_GATE_POS / CENTRE in src/shared/SpawnArea.luau or Shared/HubLayout (RimAt, Front) missing"
+		)
 		return nil
 	end
-	local half = size / 2
 	return {
 		At = at - centre,
-		Toward = R.Vector2.new(0, 0),
-		Floor = { MinX = -half.X, MaxX = half.X, MinZ = -half.Y, MaxZ = half.Y },
+		Face = Hub.Front("WorldPortal"),
+		MinX = Hub.Plateau.MinX, -- WRS 4.5 table: "kept inside x >= -92" (margin 0)
+		RimGap = function(x, z)
+			local p = R.Vector2.new(x, z)
+			local a = math.deg(math.atan2(p:Dot(Hub.RIGHT), p:Dot(Hub.FACING)))
+			return Hub.RimAt(a) - p.Magnitude
+		end,
 	}
 end
 

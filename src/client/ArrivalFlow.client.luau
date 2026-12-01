@@ -42,7 +42,8 @@ local TRAIL_Y = 0.22 -- above the floor top in SPAWN's height, over the path mes
 local TRAIL_DISC_SIZE = 6
 local TRAIL_COLOR = Color3.fromRGB(255, 60, 150)
 
--- Round the far side of the plaza, out past the gate, back through the torii opening and down the path to the spawn.
+-- Round the far side of the plaza, out past the gate, back through the Race Start gate's opening and down the red carpet to
+-- the spawn.
 local FINAL_POS = Vector3.new(8.8, 8.5, -8.2)
 local FINAL_FOCUS = Vector3.new(-84, 15, 78)
 local KEYS = {

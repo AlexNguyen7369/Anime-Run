@@ -14,12 +14,17 @@ local PlazaMerchantRigs = {}
 -- stands where the marker says. Height: the largest, in 0.05 studs, that keeps every view of the sign clear (PlazaPiecesTests merchant_name_clear_*); Forward:
 -- studs toward the stall's front, where it lets the name grow. Proposed values.
 PlazaMerchantRigs.NAMES = {
-	ShopStall = { Height = 1.7, Forward = 1.5 },
-	-- Its sign is 1.29 studs over Rengoko's hair: owner 2026-11-26 "Readable, rare overlap" (the same readable size as the others,
-	-- may touch the sign only from high side views near the stall). Lower, its bottom (studs over the feet at Scale 1) in front of
-	-- the top of the hair, 2.25 studs forward where the hair (at most 0.98 forward) stays behind it.
-	Marketplace = { Height = 1.75, Forward = 2.25, Bottom = 5.65 },
-	IndexBoard = { Height = 1.8, Forward = 0 },
+	-- Sakura Dojo Hub (owner 2026-11-30): the stalls stand 80 to 142 studs from the spawn, so each name is as tall as "Readable
+	-- from spawn" (16 px at 1080) asks there (was 1.7 / 1.75 / 1.8 on the H1 ring), and the Shop's, Market's and Index's hang over
+	-- their signs (Bottom, studs over the feet) so the larger name never covers them (proposed)
+	ShopStall = { Height = 3, Forward = 1.5, Bottom = 13.5 },
+	-- Its sign is 1.29 studs over Rengoko's hair (owner 2026-11-26 "Readable, rare overlap"); since the hub its name hangs over the
+	-- sign, 2.25 studs forward.
+	Marketplace = { Height = 3, Forward = 2.25, Bottom = 15.5 },
+	IndexBoard = { Height = 2.2, Forward = 0, Bottom = 11.6 },
+	ItemsStall = { Height = 2.5, Forward = 0 },
+	QuestsBoard = { Height = 1.8, Forward = 0 },
+	TeamAltar = { Height = 2.1, Forward = 0 },
 }
 PlazaMerchantRigs.NAME_CHAR_WIDTH = 0.62 -- a letter's width over the name's height (FredokaOne, TextScaled)
 PlazaMerchantRigs.NAME_OVER_HAIR = 0.15 -- studs from the hair's top to the name's bottom
@@ -32,6 +37,15 @@ PlazaMerchantRigs.HAIR_TOP = {
 	leaf_copycat = 7.34,
 }
 
+-- Service -> the hub stall mesh (Shared/HubPieceAssets) a keeper also stands in once uploaded (Sakura Dojo Hub, WRS 4.5 S1)
+local HUB_PIECE = {
+	ShopStall = "ShopStall",
+	Marketplace = "MarketStall",
+	IndexBoard = "IndexBoard",
+	ItemsStall = "ItemsStall",
+	QuestsBoard = "QuestsBoard",
+	TeamAltar = "TeamStall",
+}
 -- Service -> the piece its merchant stands in
 local PIECE = {
 	ShopStall = "SHOPStall",
@@ -76,7 +90,8 @@ function PlazaMerchantRigs.Stand(spawnArea)
 	for name, row in PlazaMerchants do
 		local service = spawnArea:FindFirstChild(name)
 		local spot = service and service:FindFirstChild("MerchantSpot", true)
-		if not spot or not PlazaPieces.Ready(PIECE[name]) or service:FindFirstChild("Merchant") then
+		local stall = PlazaPieces.Ready(PIECE[name]) or PlazaPieces.HubRow(HUB_PIECE[name]) ~= nil
+		if not spot or not stall or service:FindFirstChild("Merchant") then
 			continue
 		end
 		local rig = RunnerFactory.build(row.Id)

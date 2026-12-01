@@ -56,35 +56,35 @@
 			"key": "isl_l",
 			"label": "Sakura island L",
 			"side": "ahead-left",
-			"x": -13.5,
-			"z": 38.4,
-			"angle": -27.8,
-			"dist": 40.7,
+			"x": -11.3,
+			"z": 36.4,
+			"angle": -29.9,
+			"dist": 38.1,
 			"size": "r 9",
 			"spec": "-18 / 55, r 12",
 			"nearest": [
 				"carpet",
 				3.0
 			],
-			"lane_gap": 95.4,
-			"road_footprint": 73.5
+			"lane_gap": 98.7,
+			"road_footprint": 75.7
 		},
 		{
 			"key": "isl_r",
 			"label": "Sakura island R",
 			"side": "ahead-right",
-			"x": -39.3,
-			"z": 10.6,
-			"angle": 27.8,
-			"dist": 40.7,
+			"x": -37.1,
+			"z": 8.5,
+			"angle": 29.9,
+			"dist": 38.1,
 			"size": "r 9",
 			"spec": "+18 / 55, r 12",
 			"nearest": [
 				"carpet",
 				3.0
 			],
-			"lane_gap": 35.9,
-			"road_footprint": 47.7
+			"lane_gap": 37.9,
+			"road_footprint": 49.9
 		},
 		{
 			"key": "sensei",
@@ -141,15 +141,15 @@
 			"key": "world",
 			"label": "World Portal terrace",
 			"side": "ahead-right",
-			"x": -73.1,
-			"z": 11.4,
-			"angle": 34.0,
-			"dist": 74.0,
+			"x": -68.9,
+			"z": 20.9,
+			"angle": 26.0,
+			"dist": 72.0,
 			"size": "38 x 30",
 			"spec": "+40 / 75, 34 x 26, top +8",
 			"nearest": [
-				"sensei",
-				3.0
+				"isl_r",
+				4.0
 			],
 			"lane_gap": -7.6,
 			"road_footprint": 5.1
@@ -309,11 +309,11 @@
 		}
 	],
 	"counts": {
-		"lanterns": 68,
+		"lanterns": 69,
 		"trees": 29,
 		"outcrops": 9,
-		"bushes": 286,
-		"flower_beds": 18,
+		"bushes": 290,
+		"flower_beds": 16,
 		"rocks": 34,
 		"banners": 6,
 		"ridge_torii": 7,
@@ -341,8 +341,8 @@
 			"w2": 68.0
 		},
 		"Floor_Band_Inner": {
-			"w1": 31.4,
-			"w2": 31.4
+			"w1": 31.0,
+			"w2": 31.0
 		},
 		"Floor_Band_Court": {
 			"w1": 32.9,
@@ -369,8 +369,8 @@
 			"w2": 22.4
 		},
 		"isl": {
-			"w1": 47.7,
-			"w2": 47.7
+			"w1": 49.9,
+			"w2": 49.9
 		},
 		"race": {
 			"w1": 2.6,
@@ -397,8 +397,8 @@
 			"w2": 65.3
 		},
 		"world": {
-			"w1": 4.8,
-			"w2": 4.8
+			"w1": 3.5,
+			"w2": 3.5
 		},
 		"boards": {
 			"w1": 60.0,
@@ -465,8 +465,8 @@
 			"w2": 39.1
 		},
 		"decor: bush": {
-			"w1": 5.4,
-			"w2": 5.4
+			"w1": 4.7,
+			"w2": 4.7
 		},
 		"decor: bed": {
 			"w1": 56.9,
@@ -477,12 +477,12 @@
 			"w2": 21.8
 		},
 		"decor: lantern": {
-			"w1": 36.6,
-			"w2": 36.6
+			"w1": 36.7,
+			"w2": 36.7
 		},
 		"decor: crystal": {
 			"w1": 44.2,
-			"w2": 80.2
+			"w2": 80.1
 		},
 		"decor: planter": {
 			"w1": 46.3,
@@ -493,16 +493,16 @@
 			"w2": 70.2
 		},
 		"decor: rock": {
-			"w1": 16.2,
-			"w2": 35.5
+			"w1": 15.1,
+			"w2": 31.0
 		},
 		"decor: torii": {
 			"w1": 19.3,
 			"w2": 72.3
 		},
 		"decor: lily": {
-			"w1": 26.3,
-			"w2": 248.1
+			"w1": 26.4,
+			"w2": 248.2
 		},
 		"W2 rift and islands": {
 			"w1": -20.6,
@@ -688,12 +688,13 @@
 	"join_view": {
 		"Race Start gate": {
 			"in_frame_pct": 100,
-			"seen_pct": 97,
+			"seen_pct": 95,
 			"cover": {
-				"P_lanterns": 4
+				"P_lanterns": 4,
+				"P_world_terrace": 2
 			},
 			"mesh_vertices_in_frame_pct": 100.0,
-			"mesh_margin_px": 137.7
+			"mesh_margin_px": 226.4
 		},
 		"Boss Gate": {
 			"in_frame_pct": 100,
@@ -702,16 +703,16 @@
 				"P_boss_terrace": 1
 			},
 			"mesh_vertices_in_frame_pct": 100.0,
-			"mesh_margin_px": 96.6
+			"mesh_margin_px": 134.7
 		},
 		"World Portal": {
 			"in_frame_pct": 100,
-			"seen_pct": 93,
+			"seen_pct": 91,
 			"cover": {
-				"P_isl_r_tree": 9
+				"P_isl_r_tree": 11
 			},
 			"mesh_vertices_in_frame_pct": 100.0,
-			"mesh_margin_px": 65.0
+			"mesh_margin_px": 24.6
 		}
 	},
 	"w2_islands": [

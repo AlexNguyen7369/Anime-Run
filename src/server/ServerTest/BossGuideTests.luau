@@ -241,11 +241,14 @@ function Tests.boss_guide()
 	-- On in World 2 only, the gate's per-world table (owner 2026-11-26, "Approve 1-4", item 4; BOSS_GUIDE_SPEC)
 	local worldId = require(Shared.WorldConfig).Id
 	flag("live_in_world2_only", Config.LIVE == (worldId == 2), Config.LIVE and 1 or 0, worldId == 2 and 1 or 0)
-	local same = type(Config.LIVE_IN) == "table"
-	for _, id in { 1, 2 } do
-		same = same and Config.LIVE_IN[id] == Gate.LIVE_IN[id]
-	end
-	flag("live_in_matches_gate", same)
+	-- the gate is live in both worlds while Gojio stays World 2 only (design doc 4.43 "Sakura Dojo Hub" item 8; BOSS_GUIDE_SPEC
+	-- pointer: BossGuideConfig.LIVE_IN no longer matches the gate's). Was live_in_matches_gate.
+	local split = type(Config.LIVE_IN) == "table"
+		and Config.LIVE_IN[1] == false
+		and Config.LIVE_IN[2] == true
+		and Gate.LIVE_IN[1] == true
+		and Gate.LIVE_IN[2] == true
+	flag("live_in_guide_world2_gate_both", split)
 	flag("world1_off", type(Config.LIVE_IN) == "table" and Config.LIVE_IN[1] == false)
 	local want = inServer and isLive and isLive() and 1 or 0
 	flag("live_one_guide", count() == want, count(), want)

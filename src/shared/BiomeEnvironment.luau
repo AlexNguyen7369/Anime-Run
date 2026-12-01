@@ -3,11 +3,12 @@
 -- published polylines, the profile and audio of each zone, and ledger lookups. Client/BiomeEnvironment.client
 -- does the blending; server tests require this module too.
 --   ReplicatedStorage attributes (set by Main.server): BiomeZone_<n> = "x,z;x,z;..." (track n's centre line),
---   PlazaRadius (studs from the world origin; zone 0 inside).
+--   PlazaRadius (studs from the world origin; zone 0 only inside it, shaped by Shared/HubTerrain.InZone0).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Themes = require(script.Parent.BiomeThemes)
 local Kit = require(script.Parent.BiomeThemes:WaitForChild("Kit"))
+local HubTerrain = require(script.Parent.HubTerrain)
 local PlazaLook = require(script.Parent.PlazaLook)
 local TrackRegistry = require(script.Parent.TrackRegistry)
 local TrackSkyConfig = require(script.Parent.TrackSkyConfig)
@@ -62,11 +63,32 @@ function BiomeEnvironment.BiomeOf(n)
 	return biomeOf[n]
 end
 
--- Zone of world point p (Vector3): 0 inside PlazaRadius of the origin, else the track whose published centre line
--- has the nearest point (nil before the polylines are published)
+-- The nearest published centre-line segment to (x, z): its distance and its nearest point's distance from the origin
+local function nearestLine(x, z)
+	local best, br = math.huge, 0
+	for n in biomeOf do
+		local flat = poly(n)
+		for i = 3, flat and #flat or 0, 2 do
+			local ax, az, bx, bz = flat[i - 2], flat[i - 1], flat[i], flat[i + 1]
+			local dx, dz = bx - ax, bz - az
+			local len2 = dx * dx + dz * dz
+			local t = len2 > 0 and math.clamp(((x - ax) * dx + (z - az) * dz) / len2, 0, 1) or 0
+			local qx, qz = ax + dx * t, az + dz * t
+			local d = math.sqrt((x - qx) ^ 2 + (z - qz) ^ 2)
+			if d < best then
+				best, br = d, math.sqrt(qx * qx + qz * qz)
+			end
+		end
+	end
+	return best, br
+end
+
+-- Zone of world point p (Vector3): 0 on the hub's ground within PlazaRadius of the origin (Shared/HubTerrain.InZone0:
+-- the Sakura Dojo Hub's plateau, and past its rim the ground before the road; the road and the land beyond it are the
+-- track's), else the track whose published centre line has the nearest point (nil before the polylines are published)
 function BiomeEnvironment.ZoneAt(p)
 	local radius = ReplicatedStorage:GetAttribute("PlazaRadius") or 0
-	if p.X * p.X + p.Z * p.Z <= radius * radius then
+	if p.X * p.X + p.Z * p.Z <= radius * radius and HubTerrain.InZone0(p.X, p.Z, radius, nearestLine) then
 		return 0
 	end
 	local best, zone = math.huge, nil

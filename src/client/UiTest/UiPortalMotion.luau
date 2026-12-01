@@ -120,24 +120,28 @@ function Module.Build(h)
 		end
 		local PM, Sheets, Keys = try("PortalMotion"), try("PortalMotionSheets"), try("PortalPieceKeys")
 		-- world_portal_shards_inside_floor on the built hub: the WorldGate's PrimaryPart (where PortalMotionView poses the
-		-- World Portal), facing the Spawn, over the approved Floor part's box (WORLD_REDESIGN_SPEC 4.4)
+		-- World Portal), its front Shared/HubLayout.Front("WorldPortal") (option A, owner 2026-12-01, design doc 4.43 item 9: 10
+		-- degrees left of facing the spawn), the shards at least 1 inside the plateau's rim (HubLayout.RimAt, from the Spawn)
 		local gateSpot = nil
 		do
 			local hub = workspace:FindFirstChild("SpawnArea")
 			local gateModel = hub and hub:FindFirstChild("WorldGate")
 			local root = gateModel and gateModel:IsA("Model") and gateModel.PrimaryPart
 			local spawn = hub and hub:FindFirstChild("Spawn")
-			local floor = hub and hub:FindFirstChild("Floor")
-			if root and spawn and spawn:IsA("BasePart") and floor and floor:IsA("BasePart") then
-				local fx = math.abs(floor.CFrame.RightVector.X) * floor.Size.X
-					+ math.abs(floor.CFrame.LookVector.X) * floor.Size.Z
-				local fz = math.abs(floor.CFrame.RightVector.Z) * floor.Size.X
-					+ math.abs(floor.CFrame.LookVector.Z) * floor.Size.Z
-				local c = floor.Position
+			local okLayout, Hub = pcall(function()
+				return require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("HubLayout", 5))
+			end)
+			if root and spawn and spawn:IsA("BasePart") and okLayout and type(Hub) == "table" then
+				local origin = Vector2.new(spawn.Position.X, spawn.Position.Z)
 				gateSpot = {
 					At = Vector2.new(root.Position.X, root.Position.Z),
-					Toward = Vector2.new(spawn.Position.X, spawn.Position.Z),
-					Floor = { MinX = c.X - fx / 2, MaxX = c.X + fx / 2, MinZ = c.Z - fz / 2, MaxZ = c.Z + fz / 2 },
+					Face = Hub.Front("WorldPortal"),
+					MinX = origin.X + Hub.Plateau.MinX, -- WRS 4.5 table: "kept inside x >= -92" (margin 0)
+					RimGap = function(x, z)
+						local p = Vector2.new(x, z) - origin
+						local a = math.deg(math.atan2(p:Dot(Hub.RIGHT), p:Dot(Hub.FACING)))
+						return Hub.RimAt(a) - p.Magnitude
+					end,
 				}
 			end
 		end

@@ -150,6 +150,7 @@ return {
 		"hub_quests_prompt",
 		"hub_road_clearance",
 		"hub_rim_natural",
+		"hub_lights",
 		"altar_motion", -- the Summon altar's motion and the hub's stall motions (4.43 item 9; offline: tools/lune/altar_motion_test)
 	},
 	-- Not in the full suite (each takes minutes). Run on demand during play:

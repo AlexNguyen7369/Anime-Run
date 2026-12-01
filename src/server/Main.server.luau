@@ -21,7 +21,7 @@ do
 	local remotes = ReplicatedStorage:FindFirstChild("Remotes") or Instance.new("Folder")
 	remotes.Name = "Remotes"
 	remotes.Parent = ReplicatedStorage
-	for _, name in { "Duel", "BossHits", "AdminMessage", "BossEventChat", "MarketOpen" } do
+	for _, name in { "Duel", "BossHits", "AdminMessage", "BossEventChat", "MarketOpen", "HubPrompt" } do
 		if not remotes:FindFirstChild(name) then
 			local remote = Instance.new("RemoteEvent")
 			remote.Name = name
@@ -334,13 +334,59 @@ local bootReport = require(script.Parent.Boot).Run({
 			local template = authored and authored:IsA("BasePart") and authored or Instance.new("Part")
 			plate = Instance.new("Model")
 			plate.Name = "Baseplate"
+			-- a hole under the Sakura Dojo Hub's sunken altar court (its floor, y -3, is under the plate's top; the court's own
+			-- floor stand-in carries the collision there): the court's XZ box, each tile cut round it into up to four
+			-- rectangles, and one tile of the box's size under the court floor so nothing falls through there either
+			local hole = nil
+			local court = spawnArea and spawnArea:FindFirstChild("AltarCourt")
+			if court then
+				local cf, size = court:GetBoundingBox()
+				local half = ((cf.RightVector * size.X):Abs() + (cf.LookVector * size.Z):Abs()) / 2
+				hole = {
+					Min = Vector2.new(cf.Position.X - half.X, cf.Position.Z - half.Z),
+					Max = Vector2.new(cf.Position.X + half.X, cf.Position.Z + half.Z),
+				}
+			end
+			local function rects(t)
+				local a, b = t.Centre - t.Size / 2, t.Centre + t.Size / 2
+				if not hole or hole.Min.X >= b.X or hole.Max.X <= a.X or hole.Min.Y >= b.Y or hole.Max.Y <= a.Y then
+					return { { a, b } }
+				end
+				local hx0, hx1 = math.max(hole.Min.X, a.X), math.min(hole.Max.X, b.X)
+				local out = {}
+				for _, r in
+					{
+						{ a, Vector2.new(hx0, b.Y) },
+						{ Vector2.new(hx1, a.Y), b },
+						{ Vector2.new(hx0, a.Y), Vector2.new(hx1, math.max(hole.Min.Y, a.Y)) },
+						{ Vector2.new(hx0, math.min(hole.Max.Y, b.Y)), Vector2.new(hx1, b.Y) },
+					}
+				do
+					if r[2].X - r[1].X > 0.05 and r[2].Y - r[1].Y > 0.05 then
+						table.insert(out, r)
+					end
+				end
+				return out
+			end
 			for _, t in TrackBuilder.PlateTiles(lo, hi) do -- neighbours overlap slightly: no point falls between two tiles
-				local tile = template:Clone()
-				tile.Name = t.Name
-				tile.Anchored = true
-				tile.Size = Vector3.new(t.Size.X, template.Size.Y, t.Size.Y)
-				tile.CFrame = CFrame.new(t.Centre.X, template.Position.Y, t.Centre.Y)
-				tile.Parent = plate
+				for k, r in rects(t) do
+					local size, mid = r[2] - r[1], (r[1] + r[2]) / 2
+					local tile = template:Clone()
+					tile.Name = k == 1 and t.Name or t.Name .. "_" .. k
+					tile.Anchored = true
+					tile.Size = Vector3.new(size.X, template.Size.Y, size.Y)
+					tile.CFrame = CFrame.new(mid.X, template.Position.Y, mid.Y)
+					tile.Parent = plate
+				end
+			end
+			if hole then -- the hole keeps its safety net, under the court's floor (its bottom y -3.5)
+				local size, mid = hole.Max - hole.Min, (hole.Min + hole.Max) / 2
+				local under = template:Clone()
+				under.Name = "TileUnderCourt"
+				under.Anchored = true
+				under.Size = Vector3.new(size.X, template.Size.Y, size.Y)
+				under.CFrame = CFrame.new(mid.X, -4 - template.Size.Y / 2, mid.Y)
+				under.Parent = plate
 			end
 			if authored then
 				authored:Destroy()
@@ -393,6 +439,14 @@ local bootReport = require(script.Parent.Boot).Run({
 	},
 	{ Name = "ShopService", Required = true, Fn = ShopService.Start }, -- Robux potion receipts and redeem codes
 	{ Name = "AdminService", Required = false, Fn = AdminService.Start }, -- chat admin commands (docs/ADMIN_COMMANDS_SPEC.md)
+	{
+		Name = "HubPrompts",
+		Required = false,
+		Fn = function()
+			-- the hub's prompts, decided here (Sakura Dojo Hub items 5, 6, 8): Remotes.HubPrompt to the player who pressed
+			require(script.Parent.HubPrompts).Start()
+		end,
+	},
 	{
 		Name = "LeaderboardService",
 		Required = false,

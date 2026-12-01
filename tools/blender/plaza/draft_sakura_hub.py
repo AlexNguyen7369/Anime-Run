@@ -49,7 +49,7 @@ CLEAR = 2.0  # nothing of the hub within 2 studs of a road (design doc 4.43 item
 SLOPE_MAX, SLOPE_RISE = 35.0, 20.0  # WORLD_REDESIGN_SPEC 4.5: no visible face steeper than 35 deg over a 20-stud rise
 OUT_SLOPE = 30.0  # the outside faces are built at this angle (approved "natural 30-degree hillside", owner 2026-11-30)
 PAD = (-84.0, 78.0)
-JOIN_BACK, JOIN_UP, JOIN_HEAD = 12.5, 5.0, 5.5  # SpawnArea.JOIN_CAMERA
+JOIN_BACK, JOIN_UP, JOIN_HEAD = 12.5, 5.0, 7.0  # SpawnArea.JOIN_CAMERA; Head 5.5 -> 7.0 (proposed, CAMERA_SPEC "Join") so the World Portal is whole
 ROOT_H = 3.0  # SpawnArea.WALK_ROOT_HEIGHT: root over the floor; the race camera sits JOIN_UP over the runner's root
 LANE_OFFSET = 10.0  # TrackBuilder.LANE_OFFSET: the runner runs 10 right of the centre line
 
@@ -192,17 +192,22 @@ SENSEI_TO = (90.0, 29.0)  # (t ahead, o right)
 BEST_TO = (88.0, -33.0)
 STALL_W, STALL_D = 26, 16  # about 0.08 of the plateau's width each (owner's reference)
 TERRACE_TOP = {"boss": 8.0, "world": 6.0}  # the World Portal terrace lowered to 6 (owner 2026-11-30)
-WP_PORTAL_BACK = 12.0  # the portal stands this far behind the terrace centre (away from the spawn) so it is whole in the join view
+WP_PORTAL_BACK = 0.0  # the portal stands on the terrace centre (its 29.6-deep body fills the 30-deep terrace)
+WP_YAW = -10.0  # the World Portal and its terrace turn this many degrees off "facing the spawn" (L7 search)
+# The approved World Portal mesh (Shared/PlazaPieceAssets WorldGate Body) and its tidal3 motion rings
+# (tools/blender/portals/motion/world_portal_tidal3.json): portal-local x right, y back, z up from the gate base.
+WP_BODY = (35.544, 36.5, 29.6)
+WP_RINGS = (((0, 0, 26.0), (0.22, -0.16, 0.96), 20.3 + 1.4), ((0, 0, 29.5), (-0.26, -0.22, 0.94), 21.0 * 1.06 + 1.4), ((0, -7.8, 13.0), (0, -1, 0), 16.4 + 1.2))
 PIECES = [
 	P("race", "Race Start gate", "ahead", "0 / 115, about 58 wide", polar(0, 100), 46, 12, note="two-tier pagoda; gyro portal in the opening"),
 	P("pad", "Start pad", "ahead", "(-84, 78) unchanged", PAD, 16, 16, note="unchanged; its link to Track 1 is exempt from clearance"),
 	P("carpet", "Red carpet", "ahead", "0 / 27 to 107, 14 wide", polar(0, 60.5), 14, 67, note="27 to 94 (the gate's front)"),
-	P("isl_l", "Sakura island L", "ahead-left", "-18 / 55, r 12", tf(36, -19), 18, 18, "circle"),
-	P("isl_r", "Sakura island R", "ahead-right", "+18 / 55, r 12", tf(36, 19), 18, 18, "circle"),
+	P("isl_l", "Sakura island L", "ahead-left", "-18 / 55, r 12", tf(33, -19), 18, 18, "circle"),
+	P("isl_r", "Sakura island R", "ahead-right", "+18 / 55, r 12", tf(33, 19), 18, 18, "circle"),
 	P("sensei", "Sensei", "ahead-right", "(-80.0, 57.9) as today", tf(*SENSEI_TO), 9, 9, "circle"),
 	P("best", "Best Roll pedestal", "ahead-left", "about -8 / 99", tf(*BEST_TO), 18, 18, "circle"),
 	P("boss", "Boss Gate terrace", "ahead-left", "-40 / 95, 40 x 30, top +8", polar(-40, 112), 40, 30, note="stairs toward the spawn"),
-	P("world", "World Portal terrace", "ahead-right", "+40 / 75, 34 x 26, top +8", polar(34, 74), 38, 30, note="top +6, 38 x 30 (L6); portal 12 behind the terrace centre"),
+	P("world", "World Portal terrace", "ahead-right", "+40 / 75, 34 x 26, top +8", polar(26, 72), 38, 30, note="top +6, 38 x 30 (L6); portal on its centre, both turned -10"),
 	P("boards", "Leaderboards", "left", "-62 / 85, 3 boards 14 wide", polar(-63, 128), 47, 8),
 	P("peds", "Gamepass pedestals", "right", "+62 / 75, 3 octagons 7 across, 4 apart", polar(79, 66), 29, 11),
 	P("index", "Index", "left", "-85 / 90, 22 wide", polar(-80, 100), STALL_W, STALL_D),
@@ -214,16 +219,17 @@ PIECES = [
 	P("court", "Summon altar court", "behind", "180 / 120, about 90 across, sunken 4", polar(180, 128), 112, 112, "circle", "disc 104 + base ring 4; stairs 50 wide"),
 ]
 PIECE = {p["key"]: p for p in PIECES}
+PIECE["world"]["yaw"] = WP_YAW
 COURT_R = 52.0
 COURT_Y = TOP - 4.0
 ADJUST = {
 	"race": "Moved 15 toward the spawn (t 100) and narrowed 58 -> 46 (approved as drafted, owner 2026-11-30). At the pad a piece may reach at most 9 studs right of the axis before Track 1's wall. The pad stays at (-84, 78) right behind the opening.",
 	"carpet": "Ends at the gate's front (t 94) instead of 107, because the gate moved.",
-	"isl_l": "-18 / 55, r 12 -> 36 ahead, 19 left (-28 / 41), r 9: at +-18 a radius-12 island overlaps the carpet and its lanterns; the L6 World Portal terrace takes the space at 50 ahead.",
-	"isl_r": "+18 / 55, r 12 -> 36 ahead, 19 right (+28 / 41), r 9, 3.6 studs from the World Portal stairs (knock-on of L6); the left one mirrors it. Both trees are small (10 tall): the right one stands in the join view's line to the World Portal and at full size hid 25% of it.",
+	"isl_l": "-18 / 55, r 12 -> 33 ahead, 19 left (-30 / 38), r 9: at +-18 a radius-12 island overlaps the carpet and its lanterns; the L6 World Portal terrace takes the space at 50 ahead.",
+	"isl_r": "+18 / 55, r 12 -> 33 ahead, 19 right (+30 / 38), r 9, 4.0 studs from the World Portal stairs (knock-on of L6/L7); the left one mirrors it. Both trees are small (10 tall): the right one stands in the join view's line to the World Portal and at full size hid 25% of it.",
 	"sensei": "(-80.0, 57.9) -> 90 ahead, 29 right, flanking the gate's right end (approved).",
 	"best": "About -8 / 99 -> 88 ahead, 33 left, flanking the gate's left end (approved).",
-	"world": "+40 / 75, 34 x 26, +8 -> terrace +34 / 74, 38 x 30, top +6 (owner L6 2026-11-30), portal standing 12 behind the terrace centre at +34 / 86. The owner asked for the portal WHOLE in the join view: with the join camera's pitch its top edge leaves the frame unless the portal is about 84+ studs out at this angle, so the terrace could not move 10 toward the spawn (draft 2: +44 / 71); it moved 10 toward the Race Start axis instead, and its back is 5 studs from Track 1's wall. Shards stay over the 38-wide terrace (they reach 18.6 to each side).",
+	"world": "+40 / 75, 34 x 26, +8 -> +26 / 72, 38 x 30, top +6 (L6), portal on the terrace centre, terrace and portal turned 10 degrees off facing the spawn (L7 search, 2026-12-01). The footprint is the real portal: the 35.5 x 36.5 x 29.6 body box (PlazaPieceAssets WorldGate) and the tidal3 slab, crystal and leaf rings (radius 20.3, 21 x 1.06, 16.4, piece size added, both handednesses): 3.5 studs from the roads of both worlds, 1+ inside the rim. Whole in the join view needs JOIN_CAMERA Head 7.0 (was 5.5, proposed): no spot on the right keeps road clearance, the plateau and the neighbours clear AND is whole at Head 5.5 (best: 99%, the top edge clips).",
 	"boss": "-40 / 95 -> -40 / 112: the bigger plateau lets it stand at the upper-left corner as in the reference; saddle behind it, peaks either side (approved).",
 	"boards": "-62 / 85 -> -63 / 128: upper left, under the Boss Gate as in the reference.",
 	"peds": "+62 / 75 -> +79 / 66: at +62 / 75 the row overlaps the World Portal terrace; facing the spawn, no bud, no figure. The right side cannot grow.",
@@ -237,14 +243,43 @@ ADJUST = {
 }
 
 
+def front(p):
+	"""Unit (x, z) a piece's front points along: toward the spawn, turned by its "yaw" degrees (if any)."""
+	x, z = p["pos"]
+	n = math.hypot(x, z)
+	fs = (-x / n, -z / n)
+	a = math.radians(p.get("yaw", 0.0))
+	return (fs[0] * math.cos(a) - fs[1] * math.sin(a), fs[0] * math.sin(a) + fs[1] * math.cos(a))
+
+
+def wp_extent(p):
+	"""World (x, y, z) points of the World Portal's full extent: the body box corners and the tidal3 rings (sampled, both
+	handednesses, piece half-size and bob added), standing on the terrace top."""
+	pts = [(x, y, z) for x in (-WP_BODY[0] / 2, WP_BODY[0] / 2) for y in (-WP_BODY[2] / 2, WP_BODY[2] / 2) for z in (0, WP_BODY[1])]
+	for c, n, rr in WP_RINGS:
+		n = np.array(n, float) / np.linalg.norm(n)
+		a = np.cross(n, [0, 1, 0] if abs(n[1]) < 0.9 else [1, 0, 0])
+		a /= np.linalg.norm(a)
+		b = np.cross(n, a)
+		for k in range(72):
+			t = k / 72 * math.tau
+			q = np.array(c) + rr * (math.cos(t) * a + math.sin(t) * b)
+			if c[1] != -7.8 or q[2] > 5:  # the leaves only on their upper arch
+				pts.append(tuple(q))
+	pts += [(-x, y, z) for x, y, z in pts]
+	fr = front(p)
+	lat, back = (fr[1], -fr[0]), (-fr[0], -fr[1])
+	cx, cz = p["pos"]
+	return [(cx + lat[0] * x + back[0] * y, TOP + TERRACE_TOP["world"] + z, cz + lat[1] * x + back[1] * y) for x, y, z in pts]
+
+
 def piece_poly(p):
-	"""Footprint polygon (world x, z) of a piece facing the spawn."""
+	"""Footprint polygon (world x, z) of a piece facing the spawn (turned by its yaw)."""
 	x, z = p["pos"]
 	if p["shape"] == "circle":
 		r = p["w"] / 2
 		return [(x + r * math.cos(k / 24 * math.tau), z + r * math.sin(k / 24 * math.tau)) for k in range(24)]
-	n = math.hypot(x, z)
-	f = (-x / n, -z / n)  # front: toward the spawn
+	f = front(p)  # toward the spawn, turned by the piece's yaw
 	lat = (f[1], -f[0])
 	hw, hd = p["w"] / 2, p["d"] / 2
 	if p["key"] in ("boss", "world"):  # stairs in front
@@ -647,7 +682,7 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 		x, z = p["pos"]
 		w, d = p["w"], p["d"]
 		th = TERRACE_TOP[key]
-		tm = M("P_" + key + "_terrace", place(x, z, TOP, face_spawn(x, z)))
+		tm = M("P_" + key + "_terrace", place(x, z, TOP, front(p)))
 		tm.box((w, d, th), (0, 0, th / 2), "cliff2")
 		tm.box((w + 0.6, d + 0.6, 0.6), (0, 0, th), "stone3")
 		for k in range(int(th)):  # stairs toward the spawn: 1 up, 1 deep
@@ -657,7 +692,14 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 			bp.lantern_geo(tm, s * (w / 2 - 2), -d / 2 + 2, th + 0.6, 1.0)
 		tm.build(col)
 		gx_, gz_ = (x, z) if key == "boss" else polar(bearing(x, z)[0], bearing(x, z)[1] + WP_PORTAL_BACK)
-		gm = M("P_" + key + "_gate", place(gx_, gz_, TOP + th, face_spawn(x, z)))
+		gm = M("P_" + key + "_gate", place(gx_, gz_, TOP + th, front(p)))
+		if key == "world":  # the real portal's full extent (body box, tidal3 rings): hidden, counted by the clearance and framing checks
+			ext = wp_extent(p)
+			me_ = bpy.data.meshes.new("P_world_gate_extent")
+			me_.from_pydata([(px, -pz, py) for px, py, pz in ext], [], [])
+			ob_ = bpy.data.objects.new("P_world_gate_extent", me_)
+			ob_.hide_render = True
+			col.objects.link(ob_)
 		if portal == "boss":
 			for s in (-1, 1):
 				gm.box((4, 4, 26), (s * 13, 2, 13), "black")
@@ -1747,6 +1789,7 @@ def problems(rep):
 	wl = next(r for r in rep["pieces"] if r["key"] == "world")["lane_gap"]
 	if wl < 0:
 		q.append(f"Runner lane vs the L6 World Portal terrace: the lane (rim inset 10 on the bank) runs {-wl:.1f} studs inside the terrace's back corner. Behind the terrace there are only about 3 studs to the rim, so the lane must detour round the terrace's front and stairs (or the terrace must lose depth). Not drawn in this draft.")
+	q.append("World Portal (L7, 2026-12-01): searched the whole right side (angles +4 to +140, 40 to 135 out, turned up to 20 degrees either way) with the real footprint (29.6-deep body, tidal3 rings) and the rules: 2 from every road, tidal3 1 inside the rim, portal on its terrace, pedestals, Quests, islands and Sensei clear. No spot is whole at today's JOIN_CAMERA Head 5.5. Options: (A) +26 / 72 turned -10 (drawn) with Head 7.0 (proposed value, CAMERA_SPEC 'Join'): whole, 25 px margin, Race Start 95% seen; at Head 5.5 the same spot is 95-99% in frame (top edge clips). (B) Keep Head 5.5 and accept 99% at +24 / 73 turned -20 (covers 8% of Race Start). (C) Swap sides with the Boss Gate (World Portal ahead-left at -40 / 106): whole at Head 5.5, but the arrangement is fixed by the design doc. (D) Whole at Head 5.5 only on the Race Start approach (+4 to +12, 76-88), on top of the carpet and the Sensei: not usable.")
 	q.append("Runner lane: it follows the rim (inset 6, 10 on the bank), round the outer ring behind the stalls and the court; the reference's cyan ring runs round the inner plaza instead.")
 	q.append(f"South side: Track 1's first corner passes 2 studs from the rim at the right-behind corner (bank there). Clearance: Items stall {cl.get('items', {}).get('w1')}, Team {cl.get('team', {}).get('w1')}, altar court {cl.get('court', {}).get('w1')} studs.")
 	q.append("The floor now reaches well past today's FLOOR_REACH to the left and behind (FloorRects retired per 4.5): SpawnArea's floor, the outline lane, Terrain generation and the spawn tests take their numbers from this draft when it is built.")

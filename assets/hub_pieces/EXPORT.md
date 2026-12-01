@@ -1,7 +1,8 @@
 # Sakura Dojo Hub: export (2026-11-30)
 
-Status: **exported and checked in Blender. Nothing is uploaded** (Roblox Studio is disconnected; uploads come later through
-Studio). Rules: design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5 (owner approved every model 2026-11-30).
+Status: **exported, checked in Blender, uploaded 2026-11-30 and checked in Studio** (see "Uploads" below). IP review
+(BIOME_ENVIRONMENT_SPEC 4.1 step 3) and the ledger's `Reviewed` signatures are still owed; until then the registry writes
+`Asset = 0` and the game keeps its stand-ins. Rules: design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5 (owner approved every model 2026-11-30).
 The altar set is exported separately (`build/hub/pieces/altar_w1|w2`, its own manifest) and is not counted here.
 
 GLBs go to `build/hub/pieces/<set>_w<n>/` (not in git), **never** `build/plaza/pieces`: `upload_pieces.py` rewrites
@@ -65,7 +66,7 @@ or shared, tris, size, parts with corners, centre and Glow colour, moving parts 
 non-kit pieces, World 2 body colours). Each folder also holds piece_export's `hub_<set>.json` and, after `--check`, its
 `check/` renders.
 
-## How they will be uploaded (later, not done)
+## How they were uploaded (plan, done 2026-11-30: see "Uploads")
 
 As PORTAL_EXPORT.md "Uploads" did:
 1. Copy each folder to the Mac: `rsync -a build/hub/pieces/<set>_w<n>/ <mac>:~/AnimeRun-uploads/<set>/w<n>/` (GLBs and
@@ -111,3 +112,31 @@ As PORTAL_EXPORT.md "Uploads" did:
 4. **QuestsBoard roof**: 0.48% back-face pixels from above. Fix with reversed copies of those faces, or check in Studio.
 5. **Rim skirt**: the floor's edge faces down to the ground (360 tris) are left out. The plateau and terrain stand-ins
    draw that edge.
+
+## Uploads (2026-11-30)
+
+Uploaded under the owner's account (userId 232682736) through the Roblox Studio MCP's `open_cloud_invoke` (World 2 window,
+place 79352569024576), from the Mac copy `~/AnimeRun-uploads/hub/<set>_w<n>/` (GLBs and PNGs only; all 105 files md5-equal
+to `build/hub/pieces/`). Before the upload every file was re-checked against its manifest: the manifest `Hash` equals the
+exporter's own `hub_<set>.json` / `altar_w<n>_{court,split}.json` hash, and the GLB read back (`hub_export.glb_info`) has the
+manifest's part names, triangles and bytes.
+
+- 103 uploads: 99 Models + 4 Images. Models: the 56 hub GLBs less 2 (the three identical `Panel_*` GLBs went up once, as
+  `Panel_MoneyEarned`; `Panel_Rolls` and `Panel_RarestCharacter` are ledger rows with `SameAs` and the same id) = 54, plus
+  the altar sets: World 1 24 (`AltarGreatLotusBody`, 13 petals, 10 court meshes), World 2 21 (`AltarTwinRoofBody`, 11 pleats,
+  9 court meshes; every World 2 altar mesh has its own hash, so all are World 2's own). Images: `floor_tile_w1/w2`,
+  `floor_band_w1/w2`.
+- Display names `AnimeRun_Hub_<key>`, World 2's own GLBs `AnimeRun_Hub_<key>_W2`; meshes as Model, textures as Image (the id
+  is the image id).
+- Every operation polled to done; every asset's moderation is **Approved** (103 of 103; none rejected or pending).
+- Studio check (Edit datamodel of the World 2 window; nothing parented, place not saved): each of the 101 Model keys loaded
+  through `InsertService:LoadAsset`, every part of its manifest row present, every size within 0.05 studs of the export
+  (worst 0.049: the flat 0.05-thick rune decals, `CourtRune*`, import thinner; 0.001 on HubFloor and ItemsStall; 0.000 the
+  rest). Then destroyed.
+
+Ids: ledger `tools/blender/hub/hub_pieces.json` (per key: Asset, Hash, Kind, Moderation, Op, Reviewed (empty), Set, World,
+Uploaded; Images also Md5). `tools/blender/hub/write_hub_registry.py` writes `src/shared/HubPieceAssets.luau` from the ledger
+and the manifests (rows as `PlazaPieceAssets`; World 2 keys `<key>_W2`, written for World 2's own uploads and for shared
+meshes whose World 2 row differs in glow colours or textures, those carrying World 1's id). As `upload_pieces.py`, an id
+enters the table only once its ledger row is `Reviewed` and its hash matches: after the IP review signs the rows, run
+`python3 tools/blender/hub/write_hub_registry.py` again.

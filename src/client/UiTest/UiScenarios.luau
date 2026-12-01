@@ -7685,8 +7685,8 @@ local function billboardsAtHub(res)
 	-- Sakura Dojo Hub (owner 2026-11-30, item 10, WRS 4.5 "Runner lane") the lane follows the plateau's rim inside the railing
 	-- and detours round the World Portal terrace's front and stairs (lead's choice, WRS 4.5): its centre line is
 	-- Shared/HubLayout.LanePath() (world x, z, the spawn at (0, 0); docs/HUB_BUILD_CONTRACT.md), whose rim inset and detour
-	-- HubTests.hub_layout judges. Each runner within LANE_TOL of it: 1.5, the server's hub_lane_strips_on_path tolerance (a
-	-- polyline of a curved rim; was 1 on the old straight corner list).
+	-- HubTests.hub_layout judges (its inset ramps at the bank's edges: HubLayout.LaneInsetAt). Each runner within LANE_TOL of
+	-- it: 1, the server's hub_lane_* tolerance and the old corner-list check's.
 	do
 		local LANE_TOL = 1
 		local okLayout, HubLayout = pcall(function()

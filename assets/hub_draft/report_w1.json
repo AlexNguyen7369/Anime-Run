@@ -56,35 +56,35 @@
 			"key": "isl_l",
 			"label": "Sakura island L",
 			"side": "ahead-left",
-			"x": -13.5,
-			"z": 38.4,
-			"angle": -27.8,
-			"dist": 40.7,
+			"x": -11.3,
+			"z": 36.4,
+			"angle": -29.9,
+			"dist": 38.1,
 			"size": "r 9",
 			"spec": "-18 / 55, r 12",
 			"nearest": [
 				"carpet",
 				3.0
 			],
-			"lane_gap": 95.4,
-			"road_footprint": 73.5
+			"lane_gap": 98.7,
+			"road_footprint": 75.7
 		},
 		{
 			"key": "isl_r",
 			"label": "Sakura island R",
 			"side": "ahead-right",
-			"x": -39.3,
-			"z": 10.6,
-			"angle": 27.8,
-			"dist": 40.7,
+			"x": -37.1,
+			"z": 8.5,
+			"angle": 29.9,
+			"dist": 38.1,
 			"size": "r 9",
 			"spec": "+18 / 55, r 12",
 			"nearest": [
 				"carpet",
 				3.0
 			],
-			"lane_gap": 35.9,
-			"road_footprint": 47.7
+			"lane_gap": 37.9,
+			"road_footprint": 49.9
 		},
 		{
 			"key": "sensei",
@@ -141,15 +141,15 @@
 			"key": "world",
 			"label": "World Portal terrace",
 			"side": "ahead-right",
-			"x": -73.1,
-			"z": 11.4,
-			"angle": 34.0,
-			"dist": 74.0,
+			"x": -68.9,
+			"z": 20.9,
+			"angle": 26.0,
+			"dist": 72.0,
 			"size": "38 x 30",
 			"spec": "+40 / 75, 34 x 26, top +8",
 			"nearest": [
-				"sensei",
-				3.0
+				"isl_r",
+				4.0
 			],
 			"lane_gap": -7.6,
 			"road_footprint": 5.1
@@ -309,11 +309,11 @@
 		}
 	],
 	"counts": {
-		"lanterns": 68,
+		"lanterns": 69,
 		"trees": 29,
 		"outcrops": 9,
-		"bushes": 286,
-		"flower_beds": 18,
+		"bushes": 290,
+		"flower_beds": 16,
 		"rocks": 34,
 		"banners": 6,
 		"ridge_torii": 7,
@@ -341,8 +341,8 @@
 			"w2": 68.0
 		},
 		"Floor_Band_Inner": {
-			"w1": 31.4,
-			"w2": 31.4
+			"w1": 31.0,
+			"w2": 31.0
 		},
 		"Floor_Band_Court": {
 			"w1": 32.9,
@@ -369,8 +369,8 @@
 			"w2": 22.4
 		},
 		"isl": {
-			"w1": 47.7,
-			"w2": 47.7
+			"w1": 49.9,
+			"w2": 49.9
 		},
 		"race": {
 			"w1": 2.6,
@@ -397,8 +397,8 @@
 			"w2": 65.3
 		},
 		"world": {
-			"w1": 4.8,
-			"w2": 4.8
+			"w1": 3.5,
+			"w2": 3.5
 		},
 		"boards": {
 			"w1": 60.0,
@@ -465,8 +465,8 @@
 			"w2": 39.1
 		},
 		"decor: bush": {
-			"w1": 5.4,
-			"w2": 5.4
+			"w1": 4.7,
+			"w2": 4.7
 		},
 		"decor: bed": {
 			"w1": 56.9,
@@ -477,12 +477,12 @@
 			"w2": 21.8
 		},
 		"decor: lantern": {
-			"w1": 36.6,
-			"w2": 36.6
+			"w1": 36.7,
+			"w2": 36.7
 		},
 		"decor: crystal": {
 			"w1": 44.2,
-			"w2": 80.2
+			"w2": 80.1
 		},
 		"decor: planter": {
 			"w1": 46.3,
@@ -493,16 +493,16 @@
 			"w2": 70.2
 		},
 		"decor: rock": {
-			"w1": 16.2,
-			"w2": 35.5
+			"w1": 15.1,
+			"w2": 31.0
 		},
 		"decor: torii": {
 			"w1": 19.3,
 			"w2": 72.3
 		},
 		"decor: lily": {
-			"w1": 26.3,
-			"w2": 248.1
+			"w1": 26.4,
+			"w2": 248.2
 		}
 	},
 	"terrain": {
@@ -684,12 +684,13 @@
 	"join_view": {
 		"Race Start gate": {
 			"in_frame_pct": 100,
-			"seen_pct": 97,
+			"seen_pct": 95,
 			"cover": {
-				"P_lanterns": 4
+				"P_lanterns": 4,
+				"P_world_terrace": 2
 			},
 			"mesh_vertices_in_frame_pct": 100.0,
-			"mesh_margin_px": 137.7
+			"mesh_margin_px": 226.4
 		},
 		"Boss Gate": {
 			"in_frame_pct": 100,
@@ -698,16 +699,16 @@
 				"P_boss_terrace": 1
 			},
 			"mesh_vertices_in_frame_pct": 100.0,
-			"mesh_margin_px": 96.6
+			"mesh_margin_px": 134.7
 		},
 		"World Portal": {
 			"in_frame_pct": 100,
-			"seen_pct": 93,
+			"seen_pct": 91,
 			"cover": {
-				"P_isl_r_tree": 9
+				"P_isl_r_tree": 11
 			},
 			"mesh_vertices_in_frame_pct": 100.0,
-			"mesh_margin_px": 65.0
+			"mesh_margin_px": 24.6
 		}
 	},
 	"w2_islands": [],
@@ -727,8 +728,8 @@
 				"window_any": 29.1,
 				"local_out": 32.0,
 				"cells": 1568,
-				"visible": 181,
-				"inner_visible": 74,
+				"visible": 183,
+				"inner_visible": 78,
 				"window_at": [
 					-58,
 					150,
@@ -751,8 +752,8 @@
 				"window_any": 29.1,
 				"local_out": 32.0,
 				"cells": 1568,
-				"visible": 233,
-				"inner_visible": 69,
+				"visible": 237,
+				"inner_visible": 74,
 				"window_at": [
 					-70,
 					146,
@@ -771,17 +772,13 @@
 				-192.2
 			],
 			"slopes": {
-				"window_out": 29.1,
-				"window_any": 29.1,
+				"window_out": 0.0,
+				"window_any": 0.0,
 				"local_out": 32.0,
 				"cells": 1568,
-				"visible": 286,
+				"visible": 282,
 				"inner_visible": 25,
-				"window_at": [
-					-58,
-					150,
-					20
-				]
+				"window_at": null
 			}
 		},
 		{
@@ -799,8 +796,8 @@
 				"window_any": 0.0,
 				"local_out": 31.5,
 				"cells": 1568,
-				"visible": 170,
-				"inner_visible": 20,
+				"visible": 173,
+				"inner_visible": 24,
 				"window_at": null
 			}
 		},
@@ -820,7 +817,7 @@
 				"local_out": 31.5,
 				"cells": 1568,
 				"visible": 248,
-				"inner_visible": 42,
+				"inner_visible": 44,
 				"window_at": [
 					-70,
 					146,
@@ -843,8 +840,8 @@
 				"window_any": 29.1,
 				"local_out": 31.5,
 				"cells": 1568,
-				"visible": 532,
-				"inner_visible": 35,
+				"visible": 530,
+				"inner_visible": 42,
 				"window_at": [
 					-70,
 					146,
@@ -867,8 +864,8 @@
 				"window_any": 0.0,
 				"local_out": 31.2,
 				"cells": 1568,
-				"visible": 275,
-				"inner_visible": 30,
+				"visible": 271,
+				"inner_visible": 32,
 				"window_at": null
 			}
 		},
@@ -887,7 +884,7 @@
 				"window_any": 29.5,
 				"local_out": 32.0,
 				"cells": 1568,
-				"visible": 364,
+				"visible": 363,
 				"inner_visible": 31,
 				"window_at": [
 					-66,
@@ -946,6 +943,7 @@
 		"Ridge: with the approved 30-degree hillside and the bigger plateau the hills are as tall as the band to the road allows: -180: 8, -165: 8, -150: 8, -135: 9, -120: 9, -105: 11, -90: 11, -75: 12, -60: 12, -45: 12, -30: 17, -15: 14, +105: 7, +120: 13, +135: 9, +150: 9, +165: 9 studs over the floor (rim to road -180: 22, -165: 23, -150: 24, -135: 25, -120: 26, -105: 27, -90: 28, -75: 29, -60: 30, -45: 30, -30: 42, -15: 48, +105: 37, +120: 36, +135: 26, +150: 26, +165: 26).",
 		"Asymmetry: the plateau can only grow left and behind (Track 1 is 2 studs off the right edge, the pad fixes ahead), so the spawn sits right of the plateau's centre (left 213, right 124); the reference shows it central. The right side keeps draft 1's spacing.",
 		"Runner lane vs the L6 World Portal terrace: the lane (rim inset 10 on the bank) runs 7.6 studs inside the terrace's back corner. Behind the terrace there are only about 3 studs to the rim, so the lane must detour round the terrace's front and stairs (or the terrace must lose depth). Not drawn in this draft.",
+		"World Portal (L7, 2026-12-01): searched the whole right side (angles +4 to +140, 40 to 135 out, turned up to 20 degrees either way) with the real footprint (29.6-deep body, tidal3 rings) and the rules: 2 from every road, tidal3 1 inside the rim, portal on its terrace, pedestals, Quests, islands and Sensei clear. No spot is whole at today's JOIN_CAMERA Head 5.5. Options: (A) +26 / 72 turned -10 (drawn) with Head 7.0 (proposed value, CAMERA_SPEC 'Join'): whole, 25 px margin, Race Start 95% seen; at Head 5.5 the same spot is 95-99% in frame (top edge clips). (B) Keep Head 5.5 and accept 99% at +24 / 73 turned -20 (covers 8% of Race Start). (C) Swap sides with the Boss Gate (World Portal ahead-left at -40 / 106): whole at Head 5.5, but the arrangement is fixed by the design doc. (D) Whole at Head 5.5 only on the Race Start approach (+4 to +12, 76-88), on top of the carpet and the Sensei: not usable.",
 		"Runner lane: it follows the rim (inset 6, 10 on the bank), round the outer ring behind the stalls and the court; the reference's cyan ring runs round the inner plaza instead.",
 		"South side: Track 1's first corner passes 2 studs from the rim at the right-behind corner (bank there). Clearance: Items stall 55.3, Team 53.7, altar court 28.1 studs.",
 		"The floor now reaches well past today's FLOOR_REACH to the left and behind (FloorRects retired per 4.5): SpawnArea's floor, the outline lane, Terrain generation and the spawn tests take their numbers from this draft when it is built."

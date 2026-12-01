@@ -94,8 +94,17 @@ function Tests.plaza_pieces()
 	for key, row in Pieces.Assets do
 		ids[key] = row.Asset
 	end
+	-- the hub's stall meshes too (Shared/PlazaPieces.HubAssets): the Sakura Dojo Hub's keepers stand on them (PlazaPieces.HubRow)
+	local hubRows = Pieces.HubAssets or {}
+	local hubIds = {}
+	for key, row in hubRows do
+		hubIds[key] = row.Asset
+	end
 	local function fill(n)
 		for _, row in Pieces.Assets do
+			row.Asset = n
+		end
+		for _, row in hubRows do
 			row.Asset = n
 		end
 	end
@@ -118,6 +127,9 @@ function Tests.plaza_pieces()
 		end
 		for key, row in portal do
 			row.Asset = portalIds[key]
+		end
+		for key, row in hubRows do
+			row.Asset = hubIds[key]
 		end
 		WorldConfig.Id, WorldConfig.GATE_OPEN, Boss.LIVE = oldWorld, oldOpen, oldLive
 		Pieces.MERCHANTS_LIVE = oldMerchants
@@ -339,14 +351,15 @@ function Tests.plaza_pieces()
 					buds += string.find(row.Key, "Bud", 1, true) and 1 or 0
 				end
 				flag(key .. "no_buds", buds == 0, buds, 0)
-				-- a stand-in is hidden only when all its meshes loaded; a half-loaded pair stands nowhere
-				local half = { [mine .. "Unlocked"] = true, BossGateOpen = true }
+				-- a stand-in is hidden only when all its meshes loaded; a half-loaded pair stands nowhere: the Boss Gate's (its
+				-- closed mesh missing). The altar's entries (half_pair_*_Altar*, half_pair_keeps_altar) are retired: its locked
+				-- look is scrapped (design doc 4.43 "Sakura Dojo Hub" item 5, open look only), so it has no pair to load half of.
+				local half = { BossGateOpen = true }
 				for _, row in plan.Placed do
-					if row.Key == mine .. "Unlocked" or row.Key == "BossGateOpen" then
+					if row.Key == "BossGateOpen" then
 						flag(key .. "half_pair_not_placed_" .. row.Key, Pieces.Loaded(row.Needs, half) == false)
 					end
 				end
-				flag(key .. "half_pair_keeps_altar", Pieces.Loaded(plan.Replaces.SidekickAltar, half) == false)
 				flag(key .. "half_pair_keeps_boss_gate", Pieces.Loaded(plan.Replaces.BossGate, half) == false)
 				for name, needs in plan.Replaces do
 					flag(key .. "hides_by_mesh_" .. name, #needs > 0 and Pieces.Loaded(needs, {}) == false)
@@ -364,8 +377,9 @@ function Tests.plaza_pieces()
 			)
 			flag(w .. "on_no_lock_spot", find(onAltar, "Attachment", "LockSpot") == nil) -- item 5: no locked label
 			local spot = find(onAltar, "Attachment", "ModelSpot")
-			local stand = world == 1 and 10.3 or 8.55 -- what the draft's model stands on, studs over the floor
-			local want = 1 + stand + (world == 1 and 17.5 or 25) / 2
+			local stand = world == 1 and 10.3 or 8.55 -- what the draft's model stands on, studs over the altar's base
+			-- the base stands on the court floor, 4 under the plaza (y -3; WRS 4.5 "Summon altar court", the altar README); was y 1
+			local want = (1 - 4) + stand + (world == 1 and 17.5 or 25) / 2
 			flag(
 				w .. "on_model_stands",
 				spot ~= nil and math.abs(spot.WorldCFrame.Position.Y - want) < 0.05,
@@ -443,8 +457,9 @@ function Tests.plaza_pieces()
 						end
 					end
 				end
-				-- four since hub layout H1 removed the Potions keeper (was merchants_on_five)
-				flag(w .. "merchants_on_four", n == 4, n, 4)
+				-- seven: the Sakura Dojo Hub adds the Items, Quests and Team keepers (design doc 4.43 item 9 S1; contract "seven
+				-- rows"); was merchants_on_four (hub layout H1 removed the Potions keeper)
+				flag(w .. "merchants_on_seven", n == 7, n, 7)
 				flag(w .. "merchants_static", loose == 0, loose, 0)
 				-- posed as the draft, standing at the marker, at the row's scale
 				for name, row in H.module(Shared, "PlazaMerchants") do

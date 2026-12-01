@@ -585,7 +585,8 @@ function Tests.hub_layout()
 		-- Shared/HubLayout.LanePath() is the lane's closed centre line (world x, z); away from the terrace it is the rim less the
 		-- inset, along the detour it keeps Lane.TerraceGap off the terrace's footprint; the built strips lie on it.
 		local terrace = D.Pieces.WorldPortalTerrace
-		local tLook = (-terrace.At).Unit -- the terrace's front faces the spawn
+		-- the terrace's front faces the spawn, turned 10 degrees left (option A, owner 2026-12-01, WRS 4.5)
+		local tLook = D.Turned((-terrace.At).Unit, terrace.Turn)
 		local tAcross = Vector2.new(-tLook.Y, tLook.X)
 		local function terraceGap(p) -- plan distance from the terrace's footprint, 0 inside
 			local d = p - terrace.At
@@ -606,6 +607,21 @@ function Tests.hub_layout()
 			end
 			return best
 		end
+		local insetAt = type(L.LaneInsetAt) == "function" and L.LaneInsetAt or nil
+		flag("hub_lane_inset_function", insetAt ~= nil, insetAt and 1 or "no HubLayout.LaneInsetAt", 1)
+		local ramp = type(L.Lane) == "table" and L.Lane.BankRamp
+		flag("hub_lane_bank_ramp", type(ramp) == "number" and ramp > 0, text(ramp), "> 0 degrees")
+		-- the ramp is smooth (no step over a stud between angles 1 degree apart) and keeps 6 off the bank, 10 on it
+		if insetAt then
+			local worstStep = 0
+			for a = -180, 179 do
+				worstStep = math.max(worstStep, math.abs(insetAt(a + 1) - insetAt(a)))
+			end
+			local ends = math.abs(insetAt(-90) - D.Lane.Inset) < 0.01
+				and math.abs(insetAt(45) - D.Lane.BankInset) < 0.01
+			flag("hub_lane_inset_ramps", worstStep <= 1, worstStep, 1)
+			flag("hub_lane_inset_values", ends, ("%.2f %.2f"):format(insetAt(-90), insetAt(45)), "6 10")
+		end
 		local worstRimOff, worstRimAt, nearTerrace, detourGap = 0, nil, 0, math.huge
 		local bins = {}
 		for i, a in path or {} do
@@ -618,10 +634,10 @@ function Tests.hub_layout()
 				detourGap = math.min(detourGap, terraceGap(p))
 				if terraceGap(p) <= D.Lane.DetourReach then
 					nearTerrace += 1
-				else
+				elseif insetAt then
+					-- the inset ramps at the bank's edges (lead's choice, WRS 4.5 (proposed)): HubLayout.LaneInsetAt
 					local rim = rimFn and rimFn(ang) or D.RimAt(ang)
-					local onBank = ang >= D.Bank.From and ang <= D.Bank.To
-					local off = math.abs(p.Magnitude - (rim - (onBank and D.Lane.BankInset or D.Lane.Inset)))
+					local off = math.abs(p.Magnitude - (rim - insetAt(ang)))
 					if off > worstRimOff then
 						worstRimOff, worstRimAt = off, ("%.0f deg"):format(ang)
 					end
@@ -635,7 +651,7 @@ function Tests.hub_layout()
 		flag("hub_lane_round_the_whole_rim", covered == 24, covered, 24)
 		flag(
 			"hub_lane_inset",
-			path ~= nil and worstRimOff <= D.Lane.Tol,
+			path ~= nil and insetAt ~= nil and worstRimOff <= D.Lane.Tol,
 			path == nil and "no path" or ("%.1f at %s"):format(worstRimOff, tostring(worstRimAt)),
 			D.Lane.Tol
 		)
@@ -1832,6 +1848,118 @@ function Tests.hub_rim_natural()
 			end
 		end
 		flag("rim_no_part_wall_faces_road", walls == 0, walls == 0 and 0 or firstWall, 0)
+	end)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- hub_lights (WRS 4.5 "Budgets": the hub adds no more than 8 lights and stays inside the 24-within-256 budget; design doc
+-- section 7 / RENDERING_SPEC): every Light (PointLight, SpotLight, SurfaceLight) under SpawnArea, PlazaDressing,
+-- PlazaAccents and Track 1's model within 256 studs of the spawn, at most 24. Shadow-casting parts within 1,024 of the
+-- spawn (hub and accents, plus Track 1 on a live server): at most 3,500 (RENDERING_SPEC; reported in the metrics too).
+-- Offline the meshes are not loaded, so PlazaDressing's lights are counted from its rule (Server/PlazaDressing loadAsset):
+-- one PointLight per placed mesh with a Glow_lamp part while Shared/PlazaLook.LampLight is set (World 2), for every plan row
+-- within 256 (Pos) and every hub mesh row uploaded for this world (PlazaPieces.HubRow), each counted wherever it stands (an
+-- upper bound: the hub's stands are all within 256). On a live server the PlazaDressing folder's own lights are counted.
+------------------------------------------------------------------------------------------------------------------------
+function Tests.hub_lights()
+	return scenario("hub_lights", function(flag, cleanup, r)
+		local LIMIT, RADIUS, SHADOW_LIMIT, SHADOW_RADIUS = 24, 256, 3500, 1024
+		local live = workspace:FindFirstChild("SpawnArea")
+		local roots = {}
+		local origin -- the spawn, in the roots' own coordinates
+		if live then
+			local spawn = live:FindFirstChild("Spawn")
+			origin = spawn and flat(spawn.CFrame.Position) or Vector2.zero
+			table.insert(roots, { live, origin })
+		else
+			table.insert(roots, { build(), HUB })
+		end
+		local accents = workspace:FindFirstChild("PlazaAccents")
+		if not accents then
+			local ok, built = pcall(function()
+				return require(Server.PlazaAccents).Build()
+			end)
+			accents = ok and built or nil
+			if accents and accents.Parent == nil then
+				table.insert(cleanup, accents)
+			end
+		end
+		flag("lights_accents_built", accents ~= nil)
+		if accents then
+			table.insert(roots, { accents, live and origin or Vector2.zero })
+		end
+		local dressing = workspace:FindFirstChild("PlazaDressing")
+		if dressing then
+			table.insert(roots, { dressing, origin })
+		end
+		local track = workspace:FindFirstChild("Track")
+		local chain = require(Shared.TrackRegistry).Chain()
+		local track1 = track and chain[1] and track:FindFirstChild(chain[1].Name)
+		if track1 then
+			table.insert(roots, { track1, origin or Vector2.zero })
+		end
+		r.metrics.track1_counted = track1 ~= nil -- offline no track is built: Track 1's lights count only on a server
+
+		local lights, shadows, byRoot = 0, 0, {}
+		for _, pair in roots do
+			local root, at = pair[1], pair[2]
+			local n = 0
+			for _, d in root:GetDescendants() do
+				if d:IsA("PointLight") or d:IsA("SpotLight") or d:IsA("SurfaceLight") then
+					local holder = d.Parent
+					local pos = holder
+						and (
+							holder:IsA("BasePart") and holder.CFrame.Position
+							or holder:IsA("Attachment") and holder.WorldPosition
+						)
+					if pos and (flat(pos) - at).Magnitude <= RADIUS then
+						n += 1
+					end
+				elseif d:IsA("BasePart") and d.CastShadow ~= false and (d.Transparency or 0) < 1 then
+					if (flat(d.CFrame.Position) - at).Magnitude <= SHADOW_RADIUS then
+						shadows += 1
+					end
+				end
+			end
+			lights += n
+			byRoot[root.Name] = n
+		end
+		-- PlazaDressing's lamp lights, offline (its rule, above)
+		local estimated = 0
+		if not dressing then
+			local Look = H.module(Shared, "PlazaLook") or {}
+			if Look.LampLight then
+				local Pieces = require(Shared.PlazaPieces)
+				local Layout = require(Shared.PlazaAssets)
+				local plan = Pieces.Plan(Layout, require(Shared.WorldConfig).Id == 1)
+				for _, row in plan.Placed do
+					local asset = plan.Assets[row.Key]
+					if asset and asset.Parts and asset.Parts.Glow_lamp and typeof(row.Pos) == "Vector3" then
+						estimated += flat(row.Pos).Magnitude <= RADIUS and 1 or 0
+					end
+				end
+				local seen = {}
+				for key in Pieces.HubAssets or {} do
+					local base = string.gsub(key, "_W2$", "")
+					local row = not seen[base] and Pieces.HubRow(base)
+					seen[base] = true
+					if row and row.Parts and row.Parts.Glow_lamp then
+						estimated += 1
+					end
+				end
+			end
+			byRoot.PlazaDressingRule = estimated
+		end
+		lights += estimated
+		r.metrics.lights_by_root = byRoot
+		r.metrics.shadow_parts = shadows
+		local parts = {}
+		for name, n in byRoot do
+			table.insert(parts, ("%s %d"):format(name, n))
+		end
+		table.sort(parts)
+		flag("hub_lights_within_256", lights <= LIMIT, ("%d (%s)"):format(lights, table.concat(parts, ", ")), LIMIT)
+		flag("hub_shadow_parts_within_1024", shadows <= SHADOW_LIMIT, shadows, SHADOW_LIMIT)
 	end)
 end
 

@@ -2051,7 +2051,7 @@ end
 -- AntIsland's and not within the seam blend of it, against the value before the sea (SEA_OTHER_HASH).
 if process.env.WORLD == "2" then
 	local Themes = req(Shared.BiomeThemes)
-	local SEA_OTHER_HASH = 106734784 -- the red run's value (before the sea, 2026-11-26): the other zones' terrain must not move
+	local SEA_OTHER_HASH = 946074408 -- re-pinned 2026-12-01: the Sakura Dojo Hub's hill ring and shaped zone 0 (design doc 4.43 "Sakura Dojo Hub" item 9, src/shared/HubTerrain.luau) legitimately reshape zone 0 and Track 1's hub-side ground; was 106734784 (before the sea, 2026-11-26); taken with the sea unchanged (Track 7's sea code untouched in this change). The sea must still not move other zones' terrain
 	local seaN, ships, wet, dryCorr, wetCorr = nil, 0, 0, 0, 0
 	local MIN_DRAWN, dryShips = 1, {} -- studs of drawn water under each sampled point
 	local landProps, wetLand = 0, {}

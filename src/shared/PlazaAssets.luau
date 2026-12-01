@@ -3,34 +3,15 @@
 -- WORLD_REDESIGN_SPEC 4 and 7). Do not edit by hand. Part Center / Size are studs in the asset's local frame.
 -- Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): the SHOPStall and IndexBoard rows and their signs moved, and the
 -- POTIONSStall and SkyLoop rows, the POTIONS sign and LoopRadius / LoopHeight removed, in this table (no re-export; ids kept).
+-- Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5; Shared/HubLayout): the
+-- SHOPStall, MarketStall, IndexBoard and LegendPedestal rows, their signs, RACE START and the Exclusive spot moved; the
+-- GreatSakura, HeroTorii, its four Lanterns and the MainPath (replaced by the red carpet) removed, in this table (no re-export;
+-- ids kept).
 return {
 	Assets = {
-		GreatSakura = {
-			Asset = 84953642339595,
-			Parts = {
-				Body = { Size = Vector3.new(43.867, 49.887, 42.198), Center = Vector3.new(-0.109, 24.944, 0.432) },
-			},
-		},
-		HeroTorii = {
-			Asset = 139062237027846,
-			Parts = {
-				Body = { Size = Vector3.new(31.000, 39.600, 5.326), Center = Vector3.new(0.000, 19.800, -0.000) },
-			},
-		},
 		IndexBoard = {
 			Asset = 116202850831949,
 			Parts = { Body = { Size = Vector3.new(27.201, 16.250, 5.958), Center = Vector3.new(0.000, 8.125, -0.000) } },
-		},
-		Lantern = {
-			Asset = 102986489315321,
-			Parts = {
-				Body = { Size = Vector3.new(3.000, 6.700, 2.598), Center = Vector3.new(0.000, 3.350, -0.000) },
-				Glow_lamp = {
-					Size = Vector3.new(1.600, 1.200, 1.386),
-					Center = Vector3.new(0.000, 4.800, -0.000),
-					Glow = "#FFB765",
-				},
-			},
 		},
 		LegendPedestal = {
 			Asset = 111419054534379,
@@ -41,12 +22,6 @@ return {
 					Center = Vector3.new(0.000, 1.950, -0.000),
 					Glow = "#FF466E",
 				},
-			},
-		},
-		MainPath = {
-			Asset = 78230432716923,
-			Parts = {
-				Body = { Size = Vector3.new(68.590, 0.050, 65.145), Center = Vector3.new(-49.328, 0.000, 45.805) },
 			},
 		},
 		MarketSign = {
@@ -108,53 +83,49 @@ return {
 		},
 	},
 	Placed = {
-		{ Key = "MainPath", Pos = Vector3.new(0.000, 1.080, -0.000), Face = Vector3.new(0.0000, 0, 1.0000) },
 		{ Key = "Showpiece", Pos = Vector3.new(0.000, 0.000, -0.000), Face = Vector3.new(0.0000, 0, 1.0000) },
-		{ Key = "HeroTorii", Pos = Vector3.new(-84.000, 1.000, 78.000), Face = Vector3.new(0.7328, 0, -0.6805) },
-		{ Key = "MarketSign", Pos = Vector3.new(2.968, 1.000, -80.145), Face = Vector3.new(-0.0370, 0, 0.9993) },
-		{ Key = "Lantern", Pos = Vector3.new(-69.605, 1.000, 52.897), Face = Vector3.new(0.0000, 0, 1.0000) },
-		{ Key = "Lantern", Pos = Vector3.new(-57.901, 1.000, 65.501), Face = Vector3.new(0.0000, 0, 1.0000) },
-		{ Key = "Lantern", Pos = Vector3.new(-79.131, 1.000, 61.743), Face = Vector3.new(0.0000, 0, 1.0000) },
-		{ Key = "Lantern", Pos = Vector3.new(-67.427, 1.000, 74.347), Face = Vector3.new(0.0000, 0, 1.0000) },
-		{ Key = "GreatSakura", Pos = Vector3.new(80.000, -2.000, 118.000), Face = Vector3.new(0.0000, 0, 1.0000) },
-		{ Key = "SHOPStall", Pos = Vector3.new(-27.180, 1.000, -79.481), Face = Vector3.new(0.3236, 0, 0.9462) },
-		{ Key = "MarketStall", Pos = Vector3.new(3.109, 1.000, -83.942), Face = Vector3.new(-0.0370, 0, 0.9993) },
-		{ Key = "IndexBoard", Pos = Vector3.new(35.661, 1.000, -76.055), Face = Vector3.new(-0.4245, 0, 0.9054) },
-		{ Key = "LegendPedestal", Pos = Vector3.new(-23.737, 3.400, 0.890), Face = Vector3.new(0.9494, 0, 0.3142) },
+		{ Key = "MarketSign", Pos = Vector3.new(107.252, 1.000, 87.203), Face = Vector3.new(-0.7759, 0, -0.6309) },
+		{ Key = "SHOPStall", Pos = Vector3.new(133.300, 1.000, 48.800), Face = Vector3.new(-0.9391, 0, -0.3438) },
+		{ Key = "MarketStall", Pos = Vector3.new(110.200, 1.000, 89.600), Face = Vector3.new(-0.7759, 0, -0.6309) },
+		{ Key = "IndexBoard", Pos = Vector3.new(54.300, 1.000, 84.000), Face = Vector3.new(-0.5429, 0, -0.8398) },
+		-- gamepass pedestal 1 (the left one seen from the spawn; Shared/HubLayout.PedestalAt(1)), facing the spawn
+		{ Key = "LegendPedestal", Pos = Vector3.new(-59.785, 1.000, -30.015), Face = Vector3.new(0.8937, 0, 0.4487) },
 	},
-	Exclusive = { Id = "punch_hero", Pos = Vector3.new(-23.737, 6.000, 0.890), Face = Vector3.new(0.9494, 0, 0.3142) },
+	-- the Saitamo statue's feet on pedestal 1's top (2.5 tall, boards README), facing the spawn; hidden (EXCLUSIVE_PEDESTAL_LIVE)
+	Exclusive = { Id = "punch_hero", Pos = Vector3.new(-59.785, 3.500, -30.015), Face = Vector3.new(0.8937, 0, 0.4487) },
 	Signs = {
 		{
 			Text = "SHOP",
-			Pos = Vector3.new(-25.287, 12.200, -73.946),
-			Face = Vector3.new(0.3236, 0, 0.9462),
+			Pos = Vector3.new(127.731, 12.200, 46.761),
+			Face = Vector3.new(-0.9391, 0, -0.3438),
 			Size = 1.60,
 			Color = "#F6ECD2",
 		},
 		{
 			Text = "RUNNER INDEX",
-			Pos = Vector3.new(35.470, 11.600, -75.648),
-			Face = Vector3.new(-0.4245, 0, 0.9054),
+			Pos = Vector3.new(54.354, 11.600, 84.084),
+			Face = Vector3.new(-0.5429, 0, -0.8398),
 			Size = 0.85,
 			Color = "#A92617",
 		},
 		{
 			Text = "RACE START",
-			Pos = Vector3.new(-83.670, 22.600, 77.694),
-			Face = Vector3.new(0.7328, 0, -0.6805),
+			Pos = Vector3.new(-72.127, 22.600, 66.912),
+			Face = Vector3.new(0.7331, 0, -0.6801),
 			Size = 2.40,
 			Color = "#E8B23C",
 		},
 		{
 			Text = "MARKET",
-			Pos = Vector3.new(2.952, 12.700, -79.695),
-			Face = Vector3.new(-0.0370, 0, 0.9993),
+			Pos = Vector3.new(106.980, 12.700, 86.982),
+			Face = Vector3.new(-0.7759, 0, -0.6309),
 			Size = 3.00,
 			Color = "#E8B23C",
 		},
 	},
 	Landmarks = {
-		Market = Vector3.new(3.109, 50.000, -83.942),
-		RaceStart = Vector3.new(-84.000, 60.000, 78.000),
+		Market = Vector3.new(110.200, 50.000, 89.600),
+		-- y 70 (was 60): clear of the World Portal's label in the join view at JOIN_CAMERA Head 7 (World Portal option A, 2026-12-01)
+		RaceStart = Vector3.new(-84.000, 70.000, 78.000),
 	},
 }

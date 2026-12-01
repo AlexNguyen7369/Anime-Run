@@ -34,15 +34,18 @@ local RUNNERS = {
 	{ Id = "db_hero", Color = Color3.fromRGB(57, 200, 255) },
 }
 
--- The lap: SpawnArea.OutlineTrack()'s corners (world x, z) and each side's start along it, at the floor's top
-local corners = SpawnArea.OutlineTrack()
+-- The lap: the runner lane's centre line (Shared/HubLayout.LanePath(), world x, z: round the Sakura Dojo Hub's rim, detouring
+-- round the World Portal terrace; owner 2026-11-30, item 10, WRS 4.5) and each side's start along it, at the floor's top
+local corners = require(Shared:WaitForChild("HubLayout")).LanePath()
 local height = SpawnArea.TOP_Y + RunnerFactory.HIP_HEIGHT
 local sides, lap = {}, 0
 for i, a in corners do
 	local b = corners[i % #corners + 1]
 	local length = (b - a).Magnitude
-	table.insert(sides, { From = a, Dir = (b - a).Unit, Start = lap, Length = length })
-	lap += length
+	if length > 1e-3 then
+		table.insert(sides, { From = a, Dir = (b - a).Unit, Start = lap, Length = length })
+		lap += length
+	end
 end
 
 -- Where a runner `s` studs round the lap stands, and the way it runs

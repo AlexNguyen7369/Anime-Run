@@ -46,13 +46,15 @@ local WORLD2 = {
 		Violet = hex("7A2BFF"),
 		Rim = hex("9FE8FF"),
 	},
-	-- Five floating rock islands outside the plaza floor (x +-94, z +-110), clear of the ring and the
+	-- Five floating rock islands outside the plateau's rim (Shared/HubLayout.RimAt), clear of the ring and the
 	-- return gate: { x, z, top y, radius }, a lantern on every second one
+	-- Sakura Dojo Hub (owner 2026-11-30, assets/hub_draft/report.md "World 2 islands"): the three over the bigger plateau moved
+	-- out along their bearing (was { 120, 46 }, { 26, 140 }, { -46, -136 })
 	Islands = {
 		{ -124, -34, 50, 15 },
-		{ 120, 46, 62, 12 },
-		{ 26, 140, 56, 17 },
-		{ -46, -136, 66, 13 },
+		{ 180.5, 69.2, 62, 12 },
+		{ 34.4, 185.2, 56, 17 },
+		{ -50.5, -149.4, 66, 13 },
 		{ -150, 30, 78, 10 },
 	},
 	IslandColors = { Rock = hex("868072"), Slab = hex("94836A"), Grass = hex("6F9A4E"), Bloom = hex("FFB7D4") },

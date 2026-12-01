@@ -20,8 +20,9 @@ D.Pieces = {
 	RaceGate = { At = Vector2.new(-73.3, 68.0), Angle = 0, Dist = 100, Size = Vector2.new(46, 12), Model = "StartGate" },
 	StartPad = { At = Vector2.new(-84.0, 78.0), Angle = 0, Dist = 115, Size = Vector2.new(16, 16), Model = "StartPad" },
 	Carpet = { At = Vector2.new(-44.3, 41.2), Angle = 0, Dist = 60, Size = Vector2.new(14, 67), Model = "Carpet" },
-	IslandLeft = { At = Vector2.new(-13.5, 38.4), Angle = -28, Dist = 41, Radius = 9, Model = "SakuraIslandL" },
-	IslandRight = { At = Vector2.new(-39.3, 10.6), Angle = 28, Dist = 41, Radius = 9, Model = "SakuraIslandR" },
+	-- World Portal option A (owner 2026-12-01, WRS 4.5 "World Portal spot, option A"; report_w1.json isl_l / isl_r): +-30 / 38, r 9
+	IslandLeft = { At = Vector2.new(-11.3, 36.4), Angle = -30, Dist = 38, Radius = 9, Model = "SakuraIslandL" },
+	IslandRight = { At = Vector2.new(-37.1, 8.5), Angle = 30, Dist = 38, Radius = 9, Model = "SakuraIslandR" },
 	Sensei = { At = Vector2.new(-85.7, 40.0), Angle = 18, Dist = 95, Radius = 4, Model = "CheckpointNpc" },
 	BestRoll = { At = Vector2.new(-42.0, 84.1), Angle = -21, Dist = 94, Radius = 9, Model = "BestRoll" },
 	BossTerrace = {
@@ -31,19 +32,21 @@ D.Pieces = {
 		Size = Vector2.new(40, 30),
 		Model = "BossTerrace",
 	},
-	-- L6 (owner 2026-11-30, design doc 4.43 item 9) and the owner's "whole in the join view" (Balcony prow 1 kept): report.md
-	-- row "World Portal terrace" (redrafted): terrace +34 / 74, 38 x 30, top +6; the portal 12 behind its centre (below).
+	-- World Portal option A (owner 2026-12-01, design doc 4.43 item 9, WRS 4.5 "World Portal spot, option A"; report.md /
+	-- report_w1.json "world"): terrace +26 / 72, 38 x 30, top +6 (L6), the portal on its centre, both turned 10 degrees left of
+	-- facing the spawn (Turn -10, + right); whole in the join view with JOIN_CAMERA Head 7.0 (CAMERA_SPEC "Join").
 	WorldPortalTerrace = {
-		At = Vector2.new(-73.1, 11.4),
-		Angle = 34,
-		Dist = 74,
+		At = Vector2.new(-68.9, 20.9),
+		Angle = 26,
+		Dist = 72,
+		Turn = -10,
 		Size = Vector2.new(38, 30),
 		TopMax = 6, -- over the floor (L6: "no taller than the right-side bank", WRS "top at most +6")
 		Model = "PortalTerrace",
 	},
-	-- the approved World Portal on its terrace (report.md "World Portal terrace": "portal standing 12 behind the terrace centre
-	-- at +34 / 86"): D.At(34, 86) = (-84.97, 13.28). plaza_build's GATE.At and spawn_area's WorldGate row read this.
-	WorldPortal = { At = Vector2.new(-84.97, 13.28), Angle = 34, Dist = 86, Model = "WorldGate" },
+	-- the approved World Portal on the terrace's centre, turned with it (option A, owner 2026-12-01). plaza_build's GATE.At and
+	-- spawn_area's WorldGate row read this. Was +34 / 86 (-84.97, 13.28).
+	WorldPortal = { At = Vector2.new(-68.9, 20.9), Angle = 26, Dist = 72, Turn = -10, Model = "WorldGate" },
 	Leaderboards = {
 		At = Vector2.new(35.0, 123.1),
 		Angle = -63,
@@ -164,10 +167,14 @@ D.Board = { Width = 15.6, Height = 20.8, Tol = 1, Rows = 10 }
 -- front (B2)
 D.Pedestal = { Count = 3, Across = 7, Gap = 4, Auras = { "Purple", "Orange", "Blue" }, FaceMin = 0.98 }
 -- WRS 4.5 "Runner lane": inside the railing, inset about 6 (10 on the bank), round the whole outer rim
--- Tol: studs a lane strip (server) or a lapping runner (client) may stand off HubLayout.LanePath(); 1.5 for both (a runner's
--- rig pivot and a strip's centre both sit on the path's centre line; the path is a polyline of the curved rim). TerraceGap:
--- the detour round the World Portal terrace's front and stairs (lead's choice, WRS 4.5) keeps this far off its footprint.
+-- Tol: studs a lane strip (server) or a lapping runner (client) may stand off HubLayout.LanePath() or its inset; 1 for both
+-- (lead 2026-12-01). The inset at the bank's edges ramps smoothly from 6 to 10 (lead's choice, WRS 4.5 (proposed)): the
+-- expectation is Shared/HubLayout.LaneInsetAt(deg) (with Lane.BankRamp), never a step. TerraceGap: the detour round the
+-- World Portal terrace's front and stairs (lead's choice, WRS 4.5) keeps this far off its footprint.
 D.Lane = { Inset = 6, BankInset = 10, Tol = 1, TerraceGap = 2, DetourReach = 20 }
+-- terrace tops over the floor (WRS 4.5 table and design doc 4.43 item 9, L6: the World Portal terrace "top at most +6"; the
+-- Boss Gate terrace +8 as drafted): a gate's touch part is measured from its terrace's top, not the floor
+D.TerraceTop = { BossTerrace = 8, WorldPortalTerrace = 6 }
 -- design doc 4.43 items 5 and 8: rebirth 2 or more
 D.Rebirth = { Altar = 2, BossGate = 2 }
 -- WRS 4.5 "Boss Gate" wording (**proposed**): "Rebirth 2 needed"
@@ -213,6 +220,12 @@ function D.RimAt(angle)
 	local rhi = D.Rim[hi > 165 and -180 or hi]
 	local t = (a - lo) / 15
 	return rlo + (rhi - rlo) * t
+end
+
+-- a look direction (x, z) turned by deg (+ to its right; Roblox: right of (x, z) is (-z, x))
+function D.Turned(look, deg)
+	local r = math.rad(deg or 0)
+	return look * math.cos(r) + Vector2.new(-look.Y, look.X) * math.sin(r)
 end
 
 -- the plaza point at an angle and distance

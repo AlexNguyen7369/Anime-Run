@@ -16,17 +16,18 @@ LeaderboardConfig.Boards = {
 	{ Id = "RarestCharacter", Title = "RAREST CHARACTER", Store = "LB_RarestCar_v1" },
 }
 
--- Signs: local (x, z) of each board's centre on the plaza: a row along its west edge (x = SIGN_X), facing the spawn,
--- read left to right from the spawn (z = SIGN_Z[i]).
-LeaderboardConfig.SIGN_SIZE = Vector3.new(32, 20, 1)
-LeaderboardConfig.SIGN_X = 40
-LeaderboardConfig.SIGN_Z = { -32, -64, -96, -128 }
+-- The boards back on the hub (Sakura Dojo Hub item 2, owner 2026-11-30; LEADERBOARD_SPEC "Returning"): Main starts the service
+-- with these, so all three are written and read again (the stores above are unchanged). Shared/SpawnArea builds one Board_<Id>
+-- model per board, upper left (Shared/HubLayout Positions.Leaderboards), read left to right in this order.
+LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter" }
+-- Each board (boards README B3, proposed): eaves Width wide, Height tall over the floor, the Panel PanelSize (w, h)
+LeaderboardConfig.BOARD = { Width = 15.6, Height = 20.8, PanelSize = Vector2.new(10, 12.5), Spacing = 16 } -- centres apart (boards manifest)
 
--- Best Roll Ever pedestal (docs/LEADERBOARD_SPEC.md 3a): local (X, Z) of its centre, on the showpiece ring (design doc
--- 4.43, WORLD_REDESIGN_SPEC 4).
+-- Best Roll Ever pedestal (docs/LEADERBOARD_SPEC.md 3a): local (X, Z) of its centre (Sakura Dojo Hub draft 2, WRS 4.5:
+-- flanking the Race Start gate's left end).
 LeaderboardConfig.BEST_ROLL = {
-	X = 201.942, -- hub-local: world (83.9, 3.1), the ring slot opposite the Shop
-	Z = -76.891,
+	X = 76, -- hub-local: world (-42.0, 84.1) (Shared/HubLayout Positions.BestRoll); was (83.9, 3.1)
+	Z = 4.1,
 	RADIUS = 9,
 	HEIGHT = 2,
 	MODEL_SCALE = 3.5, -- the character stands at this scale, so it reads from across the hub

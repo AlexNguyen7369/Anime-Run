@@ -56,7 +56,7 @@ local GATE = {
 	-- moved after the lead's Studio check (2026-11-30, WORLD_REDESIGN_SPEC 4.4 table: plaza (-70.51, 2.70), hub-local
 	-- (47.49, -77.30), front (0.9993, -0.0383), so its shards stay over the floor). Was (46.6, -61.4).
 	-- replaced by the Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 item 1, L6 and "whole in the join view"; WRS 4.5,
-	-- report.md "World Portal terrace"): on the ahead-right terrace at +34 / 86, the approved gate unchanged. Was (47.49, -77.30).
+	-- report.md "World Portal terrace"): on the ahead-right terrace, option A (owner 2026-12-01): +26 / 72, turned 10 degrees left, the approved gate unchanged. Was (47.49, -77.30).
 	At = drafted("WorldPortal"),
 	DoorWidth = 17.2, -- 2 * AR
 	DoorMinWidth = 15, -- no gap wide enough to run past the touch part
@@ -172,7 +172,7 @@ local L5 = {
 		{ "Spawn", Vector2.new(0, 0), 2.5 },
 		{ "RaceStart", Vector2.new(-84.0, 78.0), 2.5 },
 		{ "RaceGate", Draft.Pieces.RaceGate.At, 2.5 },
-		-- the World Portal on its terrace at +34 / 86 (report.md, owner's "whole in the join view")
+		-- the World Portal on its terrace's centre, option A (owner 2026-12-01, WRS 4.5 "World Portal spot, option A")
 		{ "WorldGate", Draft.Pieces.WorldPortal.At, 2.5 },
 	},
 	GeomTol = 0.5, -- as spawn_area SPAWN_GEOM_TOL
@@ -180,11 +180,11 @@ local L5 = {
 	EdgeMin = 2, -- "every piece at least 2 studs inside" the floor's edge (4.3, kept): now the plateau's rim (item 9)
 	-- The join camera (draft_spawn_layouts.py join_eye, Roblox's default third person): JoinBack studs behind the avatar along the
 	-- path and JoinUp over its root (root = terrace top + 3), looking through the head (terrace top + Head); 70 degrees vertical, a
-	-- 16:9 frame. Read from SpawnArea.JOIN_CAMERA below (hub layout H1: Head 4.5 -> 5.5, docs/CAMERA_SPEC.md "Join"); these are
+	-- 16:9 frame. Read from SpawnArea.JOIN_CAMERA below (hub layout H1: Head 4.5 -> 5.5; option A 2026-12-01: 7.0, docs/CAMERA_SPEC.md "Join"); these are
 	-- the spec's values, pinned by join_camera_numbers.
 	JoinBack = 12.5,
 	JoinUp = 5,
-	Head = 5.5,
+	Head = 7.0, -- World Portal option A (owner 2026-12-01, CAMERA_SPEC "Join"): whole in the join view; was 5.5
 	Fov = 70,
 	Aspect = 16 / 9,
 	CoverSkip = 3, -- studs: a hit within this of the target is the target's own (draft visibility())
@@ -194,7 +194,7 @@ local L5 = {
 	RaceStartSign = { Draft.Pieces.RaceGate.At, 19.5, 18.6, 24.6 },
 	RaceStartTorii = { Draft.Pieces.RaceGate.At, 46, 0, 38 },
 	-- design doc 4.43 "Balcony prow" 1: "whole in the join view" (kept by the owner 2026-11-30, WRS 4.5 "Build answers"; the
-	-- terrace moved to +34 / 74 so it is); judged where the build stands the portal
+	-- option A, owner 2026-12-01: +26 / 72 with JOIN_CAMERA Head 7.0); judged where the build stands the portal
 	WorldPortal = { Draft.Pieces.WorldPortal.At, 35.5, 0, 36.5 }, -- on its terrace (report.md); was (-70.51, 2.70)
 	Grid = 11,
 }
@@ -241,7 +241,9 @@ local H1 = {
 	-- the World Portal's clearances (WORLD_REDESIGN_SPEC 4.4; the plan measured 3.68 to the bastions and 5.09 to the path on the
 	-- mesh's box; the stand-in's 30-wide dais octagon reaches about 0.4 further toward the bastions)
 	GateDeckMin = 3,
-	GatePathMin = 5,
+	-- the World Portal's gap to the red carpet: 3 (was H1's proposed 5): option A's approved spot puts it 3.45 from the carpet,
+	-- which is not a road (design doc 4.43 item 9, option A; lead's reading, WRS 4.5, proposed)
+	GatePathMin = 3,
 	-- 4.4 "Gate label" (proposed, 2026-11-30): the World Portal's label clears the RACE START header in the join view by this
 	-- many px at each screen height (16:9)
 	LabelGap = 8,
@@ -449,7 +451,10 @@ local function run(scenario, pending)
 		end
 		-- the World Portal faces the spawn from its new spot (4.3: "facing the spawn as before")
 		local gateLook = portalPart and flat(portalPart.CFrame.LookVector) or Vector2.zero
-		local gateToSpawn = exactly.WorldGate and gateLook:Dot((HUB - exactly.WorldGate).Unit) or -1
+		-- option A (owner 2026-12-01, WRS 4.5 "World Portal spot, option A"): turned 10 degrees left of facing the spawn
+		local gateTurn = Draft.Pieces.WorldPortal.Turn
+		local gateToSpawn = exactly.WorldGate and gateLook:Dot(Draft.Turned((HUB - exactly.WorldGate).Unit, gateTurn))
+			or -1
 		flag("l5_world_gate_faces_spawn", gateToSpawn >= 0.98, gateToSpawn, 0.98)
 
 		-- The spawn and every scatter spot face Race Start (section 4 "Spawn scatter", section 7 "Sight line"; kept by L5).
@@ -613,6 +618,12 @@ local function run(scenario, pending)
 			local a = Draft.Polar(q)
 			return math.min(rimAt(a) - q.Magnitude, q.X - Draft.RimMinX)
 		end
+		-- the rim alone (Shared/HubLayout.RimAt), as option A's draft measured the portal (owner 2026-12-01, design doc 4.43 item 9;
+		-- WRS 4.5 "World Portal spot, option A": "inside the rim"); the rim is itself held at x >= -92 where that binds
+		local function rimGap(p) -- hub-local
+			local q = p - HUB
+			return rimAt(Draft.Polar(q)) - q.Magnitude
+		end
 		local function partsGap(root)
 			local g = math.huge
 			for _, d in root and root:GetDescendants() or {} do
@@ -638,14 +649,15 @@ local function run(scenario, pending)
 		end
 		for _, key in { "WorldGateLocked", "WorldGateOpen" } do
 			local asset, g = pieceRows[key], math.huge
-			local face = exactly.WorldGate and (HUB - exactly.WorldGate).Unit
+			-- the mesh in the gate's turned frame (option A: 10 degrees left of facing the spawn), against the rim
+			local face = exactly.WorldGate and Draft.Turned((HUB - exactly.WorldGate).Unit, gateTurn)
 			for _, p in face and asset and asset.Parts or {} do
 				local pos = Vector3.new(exactly.WorldGate.X, FLOOR, exactly.WorldGate.Y)
 				local cf, size = assetBox(pos, Vector3.new(face.X, 0, face.Y), p)
 				local probe = Instance.new("Part")
 				probe.Size, probe.CFrame = size, cf
 				for _, c in partCorners(probe) do
-					g = math.min(g, edgeGap(Vector2.new(c.X, c.Z)))
+					g = math.min(g, rimGap(Vector2.new(c.X, c.Z)))
 				end
 			end
 			flag(
@@ -653,6 +665,23 @@ local function run(scenario, pending)
 				g >= L5.EdgeMin and g < math.huge,
 				g == math.huge and "missing" or g,
 				L5.EdgeMin
+			)
+			-- and east of x -92 (WRS 4.5 table, World Portal terrace "kept inside x >= -92"), margin 0
+			local west = math.huge
+			for _, p in face and asset and asset.Parts or {} do
+				local pos = Vector3.new(exactly.WorldGate.X, FLOOR, exactly.WorldGate.Y)
+				local cf, size = assetBox(pos, Vector3.new(face.X, 0, face.Y), p)
+				local probe = Instance.new("Part")
+				probe.Size, probe.CFrame = size, cf
+				for _, c in partCorners(probe) do
+					west = math.min(west, c.X - HUB.X - Draft.RimMinX)
+				end
+			end
+			flag(
+				"l5_" .. key .. "_mesh_east_of_min_x",
+				west >= 0 and west < math.huge,
+				west == math.huge and "missing" or west,
+				0
 			)
 		end
 
@@ -1197,18 +1226,27 @@ local function run(scenario, pending)
 			#strips == 0 and "no strips" or #loose == 0 and 0 or table.concat(loose, " "),
 			0
 		)
-		-- inside the plateau's rim (Sakura Dojo Hub item 10: inside the railing)
-		local trackGap = math.huge
+		-- inside the plateau's rim by the lane's inset (Sakura Dojo Hub item 10 "inside the railing"; WRS 4.5 "Runner lane": inset
+		-- about 6, 10 on the bank, ramped at its edges, Shared/HubLayout.LaneInsetAt), within the lane tolerance. Was a fixed 4
+		-- from the floor's edges; near the Race Start gap the rim is held at x -92 (WRS 4.5), so 4 from x -92 contradicted it.
+		local insetAt = hubLayout and type(hubLayout.LaneInsetAt) == "function" and hubLayout.LaneInsetAt or nil
+		local laneShort, laneShortAt = math.huge, nil
 		for _, part in strips do
-			for _, c in partCorners(part) do
-				trackGap = math.min(trackGap, edgeGap(Vector2.new(c.X, c.Z)))
+			local p = flat(part.CFrame.Position) - HUB
+			local a = Draft.Polar(p)
+			local need = insetAt and insetAt(a) or Draft.Lane.Inset
+			local short = (rimAt(a) - p.Magnitude) - (need - Draft.Lane.Tol)
+			if short < laneShort then
+				laneShort, laneShortAt = short, ("%s at %.0f deg"):format(part.Name, a)
 			end
 		end
 		flag(
 			"outline_track_inside_floor",
-			#strips > 0 and trackGap >= H1.TrackEdgeMin,
-			trackGap == math.huge and "missing" or trackGap,
-			H1.TrackEdgeMin
+			#strips > 0 and insetAt ~= nil and laneShort >= 0,
+			insetAt == nil and "no HubLayout.LaneInsetAt"
+				or laneShort == math.huge and "missing"
+				or ("%.2f (%s)"):format(laneShort, tostring(laneShortAt)),
+			">= 0 (rim - inset - tol)"
 		)
 		-- clear of every colliding ground part of the plaza: it passes the torii and the World Portal's foot without touching them
 		local ground = {}
@@ -1261,10 +1299,11 @@ local function run(scenario, pending)
 		local padBox = padPart and { { Name = "StartPad", CFrame = padPart.CFrame, Size = padPart.Size } } or {}
 		local gateFrame = portalPart
 			and exactly.WorldGate
-			and CFrame.lookAt(
-				Vector3.new(exactly.WorldGate.X, FLOOR, exactly.WorldGate.Y),
-				Vector3.new(HUB.X, FLOOR, HUB.Y)
-			)
+			and (function()
+				local d = Draft.Turned((HUB - exactly.WorldGate).Unit, gateTurn) -- option A's turn
+				local at = Vector3.new(exactly.WorldGate.X, FLOOR, exactly.WorldGate.Y)
+				return CFrame.lookAt(at, at + Vector3.new(d.X, 0, d.Y))
+			end)()
 		local gateBoxes = partsOf(worldGate, false)
 		for _, b in partsOf(pieceGate, false) do
 			table.insert(gateBoxes, b)
@@ -1527,7 +1566,10 @@ local function run(scenario, pending)
 				local barrier = m:FindFirstChild("Barrier")
 				flag(key .. "_barrier", (barrier ~= nil and barrier.CanCollide ~= false) == locked)
 				-- the box of the touch part in the gate's own frame: x across the doorway, z through it
-				local frame = CFrame.lookAt(Vector3.new(GATE.At.X, FLOOR, GATE.At.Y), Vector3.new(HUB.X, FLOOR, HUB.Y))
+				-- the gate's own frame, turned 10 degrees left of the spawn (option A, owner 2026-12-01)
+				local gd = Draft.Turned((HUB - GATE.At).Unit, Draft.Pieces.WorldPortal.Turn)
+				local gp = Vector3.new(GATE.At.X, FLOOR, GATE.At.Y)
+				local frame = CFrame.lookAt(gp, gp + Vector3.new(gd.X, 0, gd.Y))
 				local rel, s = frame:ToObjectSpace(portal.CFrame), portal.Size
 				local x = math.abs(rel.RightVector.X) * s.X
 					+ math.abs(rel.UpVector.X) * s.Y
@@ -1535,7 +1577,10 @@ local function run(scenario, pending)
 				local y = math.abs(rel.RightVector.Y) * s.X
 					+ math.abs(rel.UpVector.Y) * s.Y
 					+ math.abs(rel.LookVector.Y) * s.Z
-				local bottom, top = rel.Position.Y - y / 2, rel.Position.Y + y / 2
+				-- over the portal's terrace top (+6, WRS 4.5 table, design doc 4.43 item 9 L6), not the floor: the sill and the
+				-- head are the doorway's own, and the gate stands on its terrace
+				local lift = Draft.TerraceTop.WorldPortalTerrace
+				local bottom, top = rel.Position.Y - y / 2 - lift, rel.Position.Y + y / 2 - lift
 				flag(key .. "_touch_fills_doorway", x >= GATE.DoorMinWidth, x, GATE.DoorMinWidth)
 				local named = "gate_" .. state[1]
 				if build[1] == "piece_" then

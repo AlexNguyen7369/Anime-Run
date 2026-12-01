@@ -8158,8 +8158,13 @@ local SPAWN_PLAZA = {
 		{ Name = "ItemsStall", At = SPAWN_HUB_DRAFT.Pieces.Items.At, Front = true },
 		{ Name = "QuestsBoard", At = SPAWN_HUB_DRAFT.Pieces.Quests.At, Front = true },
 		{ Name = "BossGate", At = SPAWN_HUB_DRAFT.Pieces.BossTerrace.At, Front = true, Tol = 15 + 2.5 },
-		-- the World Portal on its terrace at +34 / 86 (report.md "World Portal terrace", owner's "whole in the join view")
-		{ Name = "WorldGate", At = SPAWN_HUB_DRAFT.Pieces.WorldPortal.At, Front = true },
+		-- option A (owner 2026-12-01, WRS 4.5 "World Portal spot, option A"): on the terrace's centre, turned 10 degrees left
+		{
+			Name = "WorldGate",
+			At = SPAWN_HUB_DRAFT.Pieces.WorldPortal.At,
+			Front = true,
+			Turn = SPAWN_HUB_DRAFT.Pieces.WorldPortal.Turn,
+		},
 	},
 	-- the Saitamo spot: gamepass pedestal 1, the left one seen from the spawn (item 3, B2), 11 from the row's centre, facing the
 	-- spawn ("Face the spawn", owner 2026-11-30); was L5 slot 1 (-23.7, 0.9) facing the path
@@ -8585,7 +8590,7 @@ function Scenarios.spawn_area()
 		end
 		placed(e.Name, centreOf(model), e.At, e.Tol)
 		if e.Front then
-			faces(e.Name, frontOf(model), (W.SPAWN_XZ - e.At).Unit)
+			faces(e.Name, frontOf(model), SPAWN_HUB_DRAFT.Turned((W.SPAWN_XZ - e.At).Unit, e.Turn))
 		end
 	end
 	local noStall = area:FindFirstChild("SidekickStall") == nil
@@ -12913,6 +12918,7 @@ do
 	Scenarios.hub_quests_prompt = hub.hub_quests_prompt
 	Scenarios.hub_road_clearance = hub.hub_road_clearance
 	Scenarios.hub_rim_natural = hub.hub_rim_natural
+	Scenarios.hub_lights = hub.hub_lights -- WRS 4.5 "Budgets": 24 lights within 256 of the spawn
 end
 -- docs/WORLD_REDESIGN_SPEC.md sections 3, 5 and 7: the world layout (Dojos removed, design doc 4.43)
 do
