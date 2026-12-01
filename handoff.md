@@ -1,3 +1,14 @@
+## RESUME HERE (2026-12-01, lead): Sakura Dojo Hub built; Studio run in progress; resume after the usage limit
+- Branch feature/alex/sakura-hub, last commit 64689bea (not pushed, not published). The owner pre-approved finishing end to end, except merging and publishing.
+- Done: rules (DD 4.43 "Sakura Dojo Hub" item 9 holds every pick, incl. World Portal option A and join camera Head 7, 2026-12-01); the code (HubLayout, SpawnArea, HubPrompts, HubTerrain, leaderboards, altar motion and broadcast, MarketUi OpenTab); 103 uploads approved, IP review signed, HubPieceAssets generated (write_hub_registry.py); offline suite green in both worlds (134 targets).
+- In flight when paused (re-run or redo if lost):
+  1. Test agent, last audit fixes: restore the x >= -92 flag (margin 0) in l5_WorldGate*_mesh_inside_floor and the shard RimGap; restore Boss Gate half_pair checks; add a hub light count (<= 24 within 256); note on SEA_OTHER_HASH. Then rerun the full offline suite.
+  2. Studio verification agent (brief in this handoff's chat; redo from scratch): Play each world, check meshes load and the console, run every hub_* / plaza / spawn / zone / boss_guide / ui_plaza_on_foot / ui_portal_motion / join_labels_clear target with a TestSaveKey, take captures to the lead scratchpad studio_caps/, then ONLY if green store BakedModels copies and save each place (no publish).
+- Then: a final page with in-game captures for the owner; progress-tracker; a fresh reviewer; push and a PR to main (owner merges).
+- Owner questions open: docs/OWNER_QUESTIONS.md "2026-12-01 Sakura Dojo Hub: World Portal clearance to the red carpet" (3.45 studs, recommended accept); optional: altar rune six-point star (keep unless the owner says otherwise).
+- Tunnel: when Studio or Rojo drops, the owner runs `ssh devbox cat fixtunnel.sh | bash` on the Mac. VS Code auto-forwarding port 34882 breaks it: owner to set Remote: Auto Forward Ports off. The Cloudflare host is alex-dev.avlis.dev.
+- Pages: plan WpdRqPkJGjFnSzd1RKhwu7, full review 4fZuC21Nj5MUY8aXuWWuMQ, motion and floor 8Gpx5QJcRCYqYRx2haouo1, summon moment XzmXsUTqNMgMeEzkMVx7WC, final design E3hUmWyvtdk437aG7zCZK1, World Portal pick P9gFmYahsRd4y12G9AfhQb.
+
 ## RESUME HERE (2026-11-30 night, full-audit final Studio run): stopped partway, Studio MCP dropped
 - World 1 server checks: all green (track_fx 118, perf_build_stall 7, perf_terrain_budget 4, plaza_build 264, plaza_pieces 348, spawn_area 202, world_gate_rule 35, sound_groups_live 7, rules_audit_arith 146, bigmoney_service 81, data 170).
 - World 1 UI: all 117 scenarios and 38 fixtures ran. Known reds: ui_run_visual (window throttled), ui_hitboxes, ui_buttons hud_tile_keys, ui_emphasized_roll_never_over_panel 43/203.
