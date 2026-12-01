@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CollectionService = game:GetService("CollectionService")
 local Config = require(Shared:WaitForChild("BossGateConfig"))
-local SidekickConfig = require(Shared:WaitForChild("SidekickConfig"))
 local SpawnArea = require(Shared:WaitForChild("SpawnArea"))
 
 local WAIT = 1 -- s: the popup's unroll or roll-up has finished
@@ -34,7 +33,13 @@ function Module.Build(h)
 		if not (panel and press) then
 			return
 		end
-		local need = SidekickConfig.HudFromRebirth
+		-- the gate's prompt needs rebirth 2 (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 8; Shared/HubLayout
+		-- Eligibility.BossGate); the Bosses button keeps HudFromRebirth
+		local hubOk, HubLayout = pcall(function()
+			return require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("HubLayout", 5))
+		end)
+		local need = hubOk and type(HubLayout) == "table" and HubLayout.Eligibility and HubLayout.Eligibility.BossGate
+			or 2
 		local wasLive, wasOpen = Config.LIVE, ReplicatedStorage:GetAttribute(Config.OPEN_ATTRIBUTE)
 		local wasRebirth = player:GetAttribute("RebirthLevel")
 		Config.LIVE = true

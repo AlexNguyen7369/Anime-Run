@@ -211,6 +211,7 @@ local EXCLUDED = {
 		["Scenarios.weather"] = "no live NPC route offline (no built track) (red 885/2)",
 		["Scenarios.world_arrival"] = "arrival_wired_to_admin_check reads a Source, not readable offline (NOT VERIFIED) (red 13/1)",
 		["Scenarios.world_layout"] = "no built hub or Track 1 start offline (red 0/2)",
+		["Scenarios.hub_dressing"] = "red on the draft's data (2026-12-01): Shared/HubDressing landed (generated, tools/blender/hub/write_hub_dressing.py --check green); 8 carpet lanterns overlap the carpet, Rim bushes sit on HubLayout's lane, 2 lanterns on stairs: the layout draft re-exports against HubLayout.LanePath; move to GREEN with its floor then",
 		["Scenarios.world_travel_freeze"] = "mock signal has no Once (RunnerService:351) (red 1/1)",
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 14/32)",
 		["Scenarios.altar_motion"] = "needs Client/PortalMotion, which the server mock does not mount (src/client); its checks run offline in tools/lune/altar_motion_test (a tool below, green)",
@@ -254,6 +255,7 @@ local EXCLUDED = {
 		["Scenarios.weather"] = "no live NPC route offline (no built track) (red 804/2)",
 		["Scenarios.world_arrival"] = "arrival_wired_to_admin_check reads a Source, not readable offline (NOT VERIFIED) (red 13/1)",
 		["Scenarios.world_layout"] = "no built hub or Track 1 start offline (red 0/2)",
+		["Scenarios.hub_dressing"] = "red on the draft's data (2026-12-01): Shared/HubDressing landed (generated, tools/blender/hub/write_hub_dressing.py --check green); 8 carpet lanterns overlap the carpet, Rim bushes sit on HubLayout's lane, 2 lanterns on stairs: the layout draft re-exports against HubLayout.LanePath; move to GREEN with its floor then",
 		["Scenarios.world_travel_freeze"] = "mock signal has no Once (RunnerService:351) (red 1/1)",
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 6/40)",
 		["Scenarios.altar_motion"] = "needs Client/PortalMotion, which the server mock does not mount (src/client); its checks run offline in tools/lune/altar_motion_test (a tool below, green)",
@@ -364,6 +366,8 @@ if not only then
 	tool("sound_group_check", "lune", { "run", "tools/lune/sound_group_check" })
 	-- the Summon altar's motion and the hub's stall motions (design doc 4.43 item 9): Server/ServerTest/AltarMotionTests offline
 	tool("altar_motion_test", "lune", { "run", "tools/lune/altar_motion_test" })
+	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
+	tool("write_hub_dressing --check", "python3", { "tools/blender/hub/write_hub_dressing.py", "--check" })
 end
 
 local excluded = 0

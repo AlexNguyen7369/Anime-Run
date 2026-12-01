@@ -607,9 +607,9 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 		cp.cyl(1.6, 0.16, (0, -t, 0.0), "bloom2", n=5)
 	cp.build(col)
 	lanterns = []
-	for t in (32.0, 48.0, 64.0, 80.0):
+	for t in (46.0, 60.0, 74.0, 88.0):  # clear of the islands (t 24-42) and, with the kit's 4.25-wide lantern, of the carpet edge
 		for s in (-1, 1):
-			lanterns.append(tf(t, s * 8.6))
+			lanterns.append(tf(t, s * 9.2) + (TOP, "carpet"))
 
 	# --- sakura islands -------------------------------------------------------------------------------------------------
 	trees = []
@@ -727,6 +727,14 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 				gm.box((1.6, 1.6, 3.2), (17.0 * math.cos(a), 1.5 * math.sin(3 * a), 17 + 17.0 * math.sin(a)), glow, rot=Matrix.Rotation(a, 3, "Y"))
 		gm.build(col)
 		lanterns += [None, None]  # the two in the terrace mesh
+		fr_ = front(p)
+		lat_ = (fr_[1], -fr_[0])
+		for s in (-1, 1):  # terrace-local (right, toward the spawn) -> world
+			lx_, lz_ = x + lat_[0] * s * (w / 2 - 2) + fr_[0] * (d / 2 - 2), z + lat_[1] * s * (w / 2 - 2) + fr_[1] * (d / 2 - 2)
+			DRESS.append({"kind": "lantern", "x": lx_, "y": TOP + th + 0.6, "z": lz_, "face": fr_, "scale": 1.0, "tag": "terrace"})
+			if key == "boss":
+				kx_, kz_ = x + lat_[0] * s * 8 + fr_[0] * (d / 2 - 3), z + lat_[1] * s * 8 + fr_[1] * (d / 2 - 3)
+				DRESS.append({"kind": "komainu", "side": "L" if s < 0 else "R", "x": kx_, "y": TOP + th + 2.4, "z": kz_, "face": fr_, "scale": 1.0, "tag": "terrace"})
 
 	# --- leaderboards -----------------------------------------------------------------------------------------------------
 	x, z = PIECE["boards"]["pos"]
@@ -867,7 +875,7 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 	for k in range(6):  # lanterns round the court rim
 		a = math.radians(30 + k * 60)
 		ox, oy = (COURT_R + 3) * math.cos(a), (COURT_R + 3) * math.sin(a)  # local: -y toward the spawn
-		lanterns.append((cx + court_lat[0] * ox - court_face[0] * oy, cz + court_lat[1] * ox - court_face[1] * oy))
+		lanterns.append((cx + court_lat[0] * ox - court_face[0] * oy, cz + court_lat[1] * ox - court_face[1] * oy, TOP, "court"))
 	for s in (-1, 1):  # two sakura by the altar
 		ox, oy = s * (COURT_R + 7), 16
 		trees.append((cx + court_lat[0] * ox - court_face[0] * oy, cz + court_lat[1] * ox - court_face[1] * oy, TOP, 9, 20, f"P_court_tree{s}"))
@@ -890,6 +898,7 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 			rl.beam(tuple(rb(prev[0][0], prev[1] + 2.2, prev[0][1])), tuple(rb(pt[0], ry + 2.2, pt[1])), 0.4, "verm")
 			if k % 3 == 0:
 				rl.box((0.6, 0.6, 2.6), tuple(rb(pt[0], ry + 1.3, pt[1])), "verm")
+		RAIL.append((pt[0], ry, pt[1], in_gap))
 		prev = (pt, ry, in_gap)
 		li = plateau.lane_inset(b)
 		lp_in, lp_out = polar(b, r - li - 0.6), polar(b, r - li + 0.6)
@@ -918,7 +927,7 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 		x, z = polar(b, r)
 		if any(poly_gap([(x, z)], piece_poly(PIECE[k])) < 2 for k in ("boss", "world", "court")):
 			continue
-		lanterns.append((x, z, TOP + BANK_H * plateau.bank(b) * 0.95))
+		lanterns.append((x, z, TOP + BANK_H * plateau.bank(b) * 0.95, "rim"))
 	lm = M("P_lanterns")
 	nl = 0
 	for L in lanterns:
@@ -926,6 +935,7 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 			nl += 1
 			continue
 		y = L[2] if len(L) > 2 else TOP
+		DRESS.append({"kind": "lantern", "x": L[0], "y": y, "z": L[1], "face": (-L[0], -L[1]), "scale": 1.0, "tag": L[3] if len(L) > 3 else "rim"})
 		bp.lantern_geo(lm, L[0], -L[1], y, 1.0)
 		nl += 1
 	lm.build(col)
@@ -945,6 +955,10 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 			c2 = polar(b + math.degrees(3.5 / u1), u1)
 			wf.face([tuple(rb(a[0], y0, a[1])), tuple(rb(c[0], y0, c[1])), tuple(rb(c2[0], y1, c2[1])), tuple(rb(a2[0], y1, a2[1]))], "water")
 		px, pz = polar(b, r - 7)
+		fx_, fz_ = polar(b, r + 0.5)
+		drop_ = max(y for _u, y in pts) - TOP
+		DRESS.append({"kind": "waterfall", "x": fx_, "y": TOP, "z": fz_, "face": (-fx_, -fz_), "scale": round(max(0.6, drop_ / 17.1), 2), "tag": "cliff"})
+		DRESS.append({"kind": "pool", "x": px, "y": TOP, "z": pz, "face": (-px, -pz), "scale": 1.0, "tag": "pool"})
 		wf.cyl(8, 0.5, tuple(rb(px, TOP - 0.3, pz)), "stone2", n=20)
 		wf.cyl(7, 0.1, tuple(rb(px, TOP + 0.22, pz)), "water", n=20)
 	wf.build(col)
@@ -971,6 +985,8 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 		trees.append((x, z, terrain.sample(x, z) - 0.8, rng.uniform(7, 10), rng.uniform(16, 22), f"T_Tree{i}"))
 	trees = [tr for tr in trees if roads_all.dist([(tr[0], tr[1])])[0] > tr[3] + 3]  # crowns stay clear of the roads
 	for x, z, y, r, h, name in trees:
+		grp = {"P_isl_l_tree": "BlossomIslandL", "P_isl_r_tree": "BlossomIslandR"}.get(name, "court" if "court" in name else "ring")
+		DRESS.append({"kind": "tree", "x": x, "y": y, "z": z, "face": (-x, -z), "scale": 1.0, "tag": grp, "h": float(h)})
 		m = bp.sakura(x, z, r, h, name)
 		m.matrix = place(x, z, y)
 		m.build(col)
@@ -985,6 +1001,10 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 		_w2_set(col, bp)
 	counts = {"lanterns": nl, "trees": len(trees), "outcrops": outcrops, **deco}
 	return scene, cam, col, counts
+
+
+DRESS = []  # every dressing instance the draft places (for --export)
+RAIL = []  # the railing's polyline: (x, y, z, in_gap) per degree
 
 
 def decorate(col, bp, plateau, terrain, rng, roads_all):
@@ -1042,10 +1062,12 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 	meshes["lantern"] = template("Tmpl_lantern", lambda m: bp.lantern_geo(m, 0, 0, 0, 1.0))
 	counts = {}
 
-	def put(kind, x, z, y, scale=1.0, face=None):
+	def put(kind, x, z, y, scale=1.0, face=None, tag=""):
+		face = face or (rng.uniform(-1, 1), rng.uniform(-1, 1))
+		DRESS.append({"kind": kind, "x": x, "y": y, "z": z, "face": face, "scale": scale, "tag": tag})
 		ob = bpy.data.objects.new(f"D_{kind}{counts.get(kind, 0)}", meshes[kind])
 		sc = scale * (1.6 if kind == "bush" else 1.0)  # bushes read 3-5 studs across, as in the reference
-		ob.matrix_world = bp.place(x, z, y, face or (rng.uniform(-1, 1), rng.uniform(-1, 1))) @ Matrix.Scale(sc, 4)
+		ob.matrix_world = bp.place(x, z, y, face) @ Matrix.Scale(sc, 4)
 		col.objects.link(ob)
 		counts[kind] = counts.get(kind, 0) + 1
 
@@ -1083,7 +1105,7 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 		if GAP[0] - 3 < b < GAP[1] + 3:
 			continue
 		if all(not _inside((x, z), pp) and poly_gap([(x, z)], pp) > 1 for pp in polys.values()) and math.hypot(x - cx, z - cz) > COURT_R + 5:
-			put("bush", x, z, TOP + BANK_H * plateau.bank(b) * 0.9, rng.uniform(0.7, 0.95))
+			put("bush", x, z, TOP + BANK_H * plateau.bank(b) * 0.9, rng.uniform(0.7, 0.95), tag="rim")
 	# round the stalls, boards, pedestals and terraces: a bush at each side, a bed in front of the stalls
 	for key in ("index", "market", "shop", "quests", "team", "items", "boards", "peds", "boss", "world", "best", "sensei"):
 		p = PIECE[key]
@@ -1099,46 +1121,46 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 		for a, bb in spots:
 			px, pz = x + lat[0] * a - f[0] * bb, z + lat[1] * a - f[1] * bb
 			if free(px, pz, 0.8):
-				put("bush", px, pz, TOP, rng.uniform(1.1, 1.7))
+				put("bush", px, pz, TOP, rng.uniform(1.1, 1.7), tag="stall")
 		if key in ("index", "market", "shop", "team", "items", "quests"):
 			for s in (-1, 1):
-				px, pz = x + lat[0] * s * (w / 2 - 3.5) + f[0] * (d / 2 + 3.5), z + lat[1] * s * (w / 2 - 3.5) + f[1] * (d / 2 + 3.5)
+				px, pz = x + lat[0] * s * (w / 2 - 4.5) + f[0] * (d / 2 + 5.5), z + lat[1] * s * (w / 2 - 4.5) + f[1] * (d / 2 + 5.5)  # the kit bed is 8.6 x 4.5
 				if free(px, pz, 2.5):
-					put("bed", px, pz, TOP, 1.0, face=f)
+					put("bed", px, pz, TOP, 1.0, face=f, tag="stall")
 	# carpet edges (between its lanterns) and its banners
 	isl = [polys["isl_l"], polys["isl_r"]]
 	for t in np.arange(36.0, 92.0, 8.0):
 		for sgn in (-1, 1):
 			x, z = tf(t, sgn * 11.0)
 			if min(poly_gap([(x, z)], pp) for pp in isl) > 0.8 and not any(_inside((x, z), pp) for pp in isl):
-				put("bush", x, z, TOP, rng.uniform(0.9, 1.3))
+				put("bush", x, z, TOP, rng.uniform(0.9, 1.3), tag="carpet")
 	for t in (36.0, 88.0):
 		for sgn in (-1, 1):
 			x, z = tf(t, sgn * 12.8)
 			if min(poly_gap([(x, z)], pp) for pp in isl) > 0.5:
-				put("banner", x, z, TOP, 1.0, face=(-F[0], -F[1]))
+				put("banner", x, z, TOP, 1.0, face=(-F[0], -F[1]), tag="carpet")
 	# on the sakura islands
 	for key in ("isl_l", "isl_r"):
 		x, z = PIECE[key]["pos"]
 		for k in range(7):
 			a = k / 7 * math.tau + 0.3
-			put("bush", x + 5.6 * math.cos(a), z + 5.6 * math.sin(a), TOP + 1.05, rng.uniform(0.7, 1.0))
+			put("bush", x + 5.6 * math.cos(a), z + 5.6 * math.sin(a), TOP + 1.05, rng.uniform(0.7, 1.0), tag="island")
 	# the spawn ring: lanterns, beds, bushes, two crystals (reference: crystals either side of the spawn)
 	for k in range(8):
 		b = -157.5 + k * 45
 		x, z = polar(b, 31)
 		if free(x, z, 1.0):
-			put("lantern", x, z, TOP, 1.0)
+			put("lantern", x, z, TOP, 1.0, tag="spawn")
 		x, z = polar(b + 22.5, 34)
 		if free(x, z, 2.5):
-			put("bed", x, z, TOP, 1.0, face=(-x, -z))
+			put("bed", x, z, TOP, 1.0, face=(-x, -z), tag="spawn")
 	for b in np.arange(-170, 180, 20.0):
 		x, z = polar(b, 23.5)
 		if abs(b) > 18:
-			put("bush", x, z, TOP + 0.8, rng.uniform(0.8, 1.1))
+			put("bush", x, z, TOP + 0.8, rng.uniform(0.8, 1.1), tag="spawn")
 	for sgn in (-1, 1):
 		x, z = polar(sgn * 75, 17)
-		put("crystal", x, z, TOP + 1.6, 1.0)
+		put("crystal", x, z, TOP + 1.6, 1.0, tag="spawn")
 	# the altar court: crystals on its floor, bushes and banners round its rim, bushes inside its wall
 	face_c = (-cx / math.hypot(cx, cz), -cz / math.hypot(cx, cz))
 	lat_c = (face_c[1], -face_c[0])
@@ -1150,31 +1172,31 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 
 	for a in (-58, 58, -125, 125):
 		x, z = court_pt(a, COURT_R - 7)
-		put("crystal", x, z, COURT_Y, 1.4)
+		put("crystal", x, z, COURT_Y, 1.4, tag="court")
 	for a in np.arange(-150, 151, 12.0):
 		if abs(a) < 40:
 			continue
 		x, z = court_pt(a, COURT_R + 6.5)
 		b, r = bearing(x, z)
 		if r < plateau.rim(b) - plateau.lane_inset(b) - 2.2:
-			put("bush", x, z, TOP, rng.uniform(1.1, 1.6))
+			put("bush", x, z, TOP, rng.uniform(1.1, 1.6), tag="court_rim")
 	for a in (-36, 36, -100, 100):
 		x, z = court_pt(a, COURT_R + 2.0)
-		put("banner", x, z, TOP, 1.2, face=(cx - x, cz - z))
+		put("banner", x, z, TOP, 1.2, face=(cx - x, cz - z), tag="court")
 	for a in np.arange(-160, 161, 20.0):
 		if abs(a) < 45:
 			continue
 		x, z = court_pt(a, COURT_R - 3)
-		put("bush", x, z, COURT_Y, rng.uniform(1.0, 1.4))
+		put("bush", x, z, COURT_Y, rng.uniform(1.0, 1.4), tag="court_floor")
 	# the inner ring round the central plaza (reference): lanterns every 30 degrees, bushes between, gaps at the carpet
 	for b in np.arange(-165, 180, 30.0):
 		x, z = polar(b, 58)
 		if free(x, z, 1.0):
-			put("lantern", x, z, TOP, 1.0)
+			put("lantern", x, z, TOP, 1.0, tag="inner")
 	for b in np.arange(-172.5, 180, 7.5):
 		x, z = polar(b, 58)
 		if int(round(b / 7.5)) % 4 and free(x, z, 0.6):
-			put("bush", x, z, TOP, rng.uniform(0.8, 1.1))
+			put("bush", x, z, TOP, rng.uniform(0.8, 1.1), tag="inner")
 	# planter islands with a small sakura in the open paving
 	planters = 0
 	for b, r in ((-68, 64), (-100, 72), (-140, 84), (-60, 165), (-125, 120), (-150, 140), (-95, 178), (-160, 105), (145, 92), (160, 120), (-30, 136)):
@@ -1185,12 +1207,13 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 		m.cyl(5.2, 0.9, (0, 0, 0), "stone2", n=16)
 		m.cyl(4.7, 0.2, (0, 0, 0.9), "sakura_island", n=16)
 		m.build(col)
+		DRESS.append({"kind": "tree", "x": x, "y": TOP + 0.9, "z": z, "face": (-x, -z), "scale": 1.0, "tag": "planter", "h": 13.0})
 		t = bp.sakura(x, z, 5.5, 13, f"D_planter_tree{planters}")
 		t.matrix = bp.place(x, z, TOP + 0.9)
 		t.build(col)
 		for k in range(4):
 			a = k / 4 * math.tau + 0.4
-			put("bush", x + 3.4 * math.cos(a), z + 3.4 * math.sin(a), TOP + 1.0, 0.7)
+			put("bush", x + 3.4 * math.cos(a), z + 3.4 * math.sin(a), TOP + 1.0, 0.7, tag="planter")
 		planters += 1
 	counts["planter"] = planters
 	# rocks at the cliff foot; small torii on the ridge; lily pads in the waterfall pools
@@ -1198,7 +1221,7 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 		if -6 < b < 118:
 			continue
 		x, z = polar(b + rng.uniform(-2, 2), plateau.rim(b) + rng.uniform(1.0, 3.0))
-		put("rock", x, z, terrain.sample(x, z) - 0.3, rng.uniform(1.4, 2.6))
+		put("rock", x, z, terrain.sample(x, z) - 0.3, rng.uniform(1.4, 2.6), tag="ring")
 	for b in (-160.0, -122.0, -86.0, -56.0, -24.0, 140.0, 168.0):
 		best = None
 		for u in np.arange(2, 50, 1.0):
@@ -1208,12 +1231,12 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 				best = (x, z, y)
 		x, z, y = best
 		if roads_all.dist([(x, z)])[0] > 8 and y > TOP + 4:
-			put("torii", x, z, y - 0.4, 1.0, face=(-x, -z))
+			put("torii", x, z, y - 0.4, 1.0, face=(-x, -z), tag="ridge")
 	for b in (-100.0, -150.0):
 		px, pz = polar(b, plateau.rim(b) - 7)
 		for k in range(6):
 			a = k / 6 * math.tau + 0.4
-			put("lily", px + 4.2 * math.cos(a), pz + 4.2 * math.sin(a), TOP + 0.3, rng.uniform(0.9, 1.3))
+			put("lily", px + 4.2 * math.cos(a), pz + 4.2 * math.sin(a), TOP + 0.3, rng.uniform(0.9, 1.3), tag="pool")
 	# lanterns at the terrace stair feet and the court stair head
 	for key in ("boss", "world"):
 		p = PIECE[key]
@@ -1225,10 +1248,10 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 			dd = p["d"] / 2 + TERRACE_TOP[key] + 2
 			px, pz = x + lat[0] * sgn * 10 + f[0] * dd, z + lat[1] * sgn * 10 + f[1] * dd
 			if free(px, pz, 0.8, allow=(key,)):
-				put("lantern", px, pz, TOP, 1.0)
+				put("lantern", px, pz, TOP, 1.0, tag="terrace")
 	for sgn in (-1, 1):
 		x, z = court_pt(sgn * 31, COURT_R + 5)
-		put("lantern", x, z, TOP, 1.0)
+		put("lantern", x, z, TOP, 1.0, tag="court")
 	return {"bushes": counts.get("bush", 0), "flower_beds": counts.get("bed", 0), "rocks": counts.get("rock", 0), "banners": counts.get("banner", 0),
 		"ridge_torii": counts.get("torii", 0), "crystals": counts.get("crystal", 0), "lily_pads": counts.get("lily", 0), "lanterns": counts.get("lantern", 0),
 		"planter_trees": counts.get("planter", 0)}
@@ -1763,6 +1786,140 @@ def write_md(out):
 	print("WROTE", os.path.join(out, "report.md"))
 
 
+KIT = os.path.join(ROOT, "assets", "hub_pieces", "dressing", "export_manifest_w{}.json")
+FAR_TAGS = ("rim", "court_rim", "inner")  # owner D3: the cheap far bush on the outer and inner rings; the detailed ones near paths and stalls
+
+
+def kit_key(rec, world, k):
+	"""HubPieceAssets key and scale of a recorded draft instance (None: not exported)."""
+	kind, tag = rec["kind"], rec["tag"]
+	if kind == "tree":
+		h = rec["h"]
+		key = "SakuraTreeC" if h >= 18 else ("SakuraTreeA" if h >= 13 else "SakuraTreeB")
+		return key, round(min(1.4, max(0.7, h / {"SakuraTreeA": 14.27, "SakuraTreeB": 10.79, "SakuraTreeC": 17.2}[key])), 2)
+	if kind == "bush":
+		if tag in FAR_TAGS:
+			return "SakuraBushFar", 1.0
+		# detailed bushes sized to the room they have: A by the stalls, islands, planters and spawn; B along the carpet; C on the open court floor
+		if tag == "court_floor":
+			return "SakuraBushC", 1.0
+		if tag == "carpet":
+			return "SakuraBushB", 1.0
+		if tag == "stall":
+			return ("SakuraBushA", "SakuraBushB")[k % 2], 1.0
+		return "SakuraBushA", 1.0
+	if kind == "lantern":
+		if tag in ("spawn", "inner"):
+			return "LampPost", 1.0
+		return ("StoneLanternB" if tag == "rim" else "StoneLanternA"), 1.0
+	if kind == "rock":
+		sc = rec["scale"]
+		return ("RockSetA" if sc < 1.8 else ("RockSetB" if sc < 2.2 else "RockSetC")), 1.0
+	if kind == "crystal":
+		return ("CrystalClusterL" if world == 1 else "CrystalClusterI"), 1.0
+	if kind == "komainu":
+		return "Komainu" + rec["side"], 1.0
+	return {"bed": ("FlowerBed", 1.0), "banner": ("CrestBanner", 1.0), "torii": ("RidgeTorii", 1.0), "waterfall": ("WaterfallStrip", rec["scale"]),
+		"pool": ("LilyPool", 1.0), "lily": None}.get(kind)
+
+
+def yaw_of(face):
+	"""Degrees about +Y (CFrame.Angles(0, rad(Yaw), 0)) that turn a piece whose front faces -Z to face the (x, z) direction."""
+	return round(math.degrees(math.atan2(-face[0], -face[1])), 1)
+
+
+def export_dressing(world, out, plateau, roads_both):
+	"""dressing_w<n>.json: every dressing instance as { Key, Pos = {x, y, z} (foot centre, Roblox world studs), Yaw, Scale, Group },
+	checked: 2+ studs from every road (both worlds), off the lane, the carpet and the stairs (floor-level pieces)."""
+	man = json.load(open(KIT.format(world)))["Pieces"]
+	polys = {p["key"]: piece_poly(p) for p in PIECES if p["key"] not in ("carpet",)}
+	out_rows, dropped, k = [], [], 0
+	recs = list(DRESS)
+	# the railing as kit segments (8 long) and posts at the joints, along the drafted rail polyline
+	run = []
+	for x, y, z, gap in RAIL + [(None, None, None, True)]:
+		if gap or x is None:
+			if len(run) > 1:
+				acc, last = 0.0, run[0]
+				recs.append({"kind": "post", "x": last[0], "y": last[1], "z": last[2], "face": (0, 1), "scale": 1.0, "tag": "railing"})
+				for q in run[1:]:
+					acc += math.hypot(q[0] - last[0], q[2] - last[2])
+					if acc >= 8.0 or q is run[-1]:
+						a0 = recs[-1]
+						mx, mz = (a0["x"] + q[0]) / 2, (a0["z"] + q[2]) / 2
+						dx, dz = q[0] - a0["x"], q[2] - a0["z"]
+						ln = math.hypot(dx, dz)
+						recs.append({"kind": "segment", "x": mx, "y": (a0["y"] + q[1]) / 2, "z": mz, "yaw": round(math.degrees(math.atan2(-dz, dx)), 1), "scale": round(ln / 8.0, 2), "tag": "railing"})
+						recs.append({"kind": "post", "x": q[0], "y": q[1], "z": q[2], "face": (0, 1), "scale": 1.0, "tag": "railing"})
+						acc = 0.0
+					last = q
+			run = []
+		else:
+			run.append((x, y, z))
+	for rec in recs:
+		if rec["kind"] == "segment":
+			key, sc, yaw = "RailingSegment", rec["scale"], rec["yaw"]
+		elif rec["kind"] == "post":
+			key, sc, yaw = "RailingPost", 1.0, 0.0
+		else:
+			kk = kit_key(rec, world, k)
+			k += 1
+			if kk is None:
+				continue
+			key, sc = kk
+			yaw = yaw_of(rec["face"])
+		size = man[key]["Size"]
+		rad = max(size[0], size[2]) / 2 * (sc if key != "RailingSegment" else 1.0)
+		if key == "RailingSegment":
+			rad = 0.3  # a thin rail along the rim
+		x, z = rec["x"], rec["z"]
+		why = None
+		d = float(roads_both.dist([(x, z)])[0])
+		if d < rad + CLEAR:
+			why = f"{d - rad:.1f} from a road"
+		b, r = bearing(x, z)
+		floor = rec["tag"] in ("rim", "inner", "spawn", "carpet", "stall") or key.startswith("StoneLantern") and rec["tag"] in ("carpet", "court")
+		if why is None and floor and rec["tag"] != "railing":
+			lane_r = plateau.rim(b) - plateau.lane_inset(b)
+			if abs(r - lane_r) < rad + 0.6:
+				why = "on the runner lane"
+			t, o = x * F[0] + z * F[1], x * R[0] + z * R[1]
+			if 25 < t < 96 and abs(o) < 7 + rad:
+				why = why or "on the carpet"
+			for kp in ("boss", "world", "race", "pad", "isl_l", "isl_r", "sensei", "best", "index", "market", "shop", "quests", "team", "items", "boards", "peds"):
+				if _inside((x, z), polys[kp]) or poly_gap([(x, z)], polys[kp]) < rad:
+					why = why or f"on the {kp} footprint or its stairs"
+					break
+		if why:
+			dropped.append({"Key": key, "Pos": [round(x, 2), round(rec["y"], 2), round(z, 2)], "Why": why})
+			continue
+		grp = {"island": None, "planter": "Planter", "court_rim": "Court", "court_floor": "Court", "court": "Court"}.get(rec["tag"], rec["tag"] if rec["tag"].startswith("Blossom") else rec["tag"].capitalize())
+		if rec["tag"] == "island":
+			bl, _ = bearing(x, z)
+			grp = "BlossomIslandL" if bl < 0 else "BlossomIslandR"
+		out_rows.append({"Key": key, "Pos": [round(x, 2), round(rec["y"], 2), round(z, 2)], "Yaw": yaw, "Scale": sc, "Group": grp})
+	counts, tris = {}, {}
+	for row in out_rows:
+		counts[row["Key"]] = counts.get(row["Key"], 0) + 1
+	for key, n in counts.items():
+		tris[key] = n * man[key]["Tris"]
+	doc = {
+		"World": world, "Source": "tools/blender/plaza/draft_sakura_hub.py --export (generated; do not edit)",
+		"Frame": "Pos = the piece's foot (bottom centre) in Roblox world studs (x, y up, z); Yaw = degrees about +Y, CFrame.Angles(0, math.rad(Yaw), 0), "
+			"turning a piece whose front faces -Z (the kit frame) to its facing; Scale = uniform. Keys = HubPieceAssets / export_manifest_w<n>.json.",
+		"Counts": dict(sorted(counts.items())), "Tris": dict(sorted(tris.items())), "TotalTris": sum(tris.values()),
+		"Instances": out_rows, "Dropped": dropped,
+	}
+	path = os.path.join(out, f"dressing_w{world}.json")
+	tmp = path + ".tmp"
+	with open(tmp, "w") as f:
+		json.dump(doc, f, indent="\t")
+		f.write("\n")
+	os.replace(tmp, path)
+	print("DRESSING", world, len(out_rows), "instances", doc["TotalTris"], "tris", len(dropped), "dropped", json.dumps(doc["Counts"]), flush=True)
+	return doc
+
+
 def problems(rep):
 	q = []
 	cl = rep["clearance"]
@@ -1800,7 +1957,7 @@ def main():
 	argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 	world = int(argv[argv.index("--world") + 1]) if "--world" in argv else 1
 	out = os.path.abspath(argv[argv.index("--out") + 1] if "--out" in argv else os.path.join(ROOT, "assets", "hub_draft"))
-	fast, check = "--fast" in argv, "--check" in argv
+	fast, check, export = "--fast" in argv, "--check" in argv, "--export" in argv
 	os.makedirs(out, exist_ok=True)
 	roads1, roads2 = Roads(1), Roads(2)
 	roads = roads1 if world == 1 else roads2
@@ -1822,6 +1979,9 @@ def main():
 
 	bpy.context.view_layer.update()
 	report = {"world": world, "pieces": rows, "counts": counts}
+	if export:
+		doc = export_dressing(world, out, plateau, both)
+		report["dressing"] = {"counts": doc["Counts"], "tris": doc["TotalTris"], "dropped": len(doc["Dropped"])}
 	report["plateau"] = {"area": round(plateau.area), "area_draft1": round(plateau.area_draft1), "ratio": round(plateau.area / plateau.area_draft1, 2),
 		"left": round(plateau.rim(-90), 1), "right": round(plateau.rim(90), 1), "ahead": round(plateau.rim(0), 1), "behind": round(plateau.rim(180), 1),
 		"width": round(plateau.rim(-90) + plateau.rim(90), 1)}

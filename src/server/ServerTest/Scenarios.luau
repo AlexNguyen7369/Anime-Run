@@ -8359,10 +8359,17 @@ function Scenarios.spawn_area()
 		return result("spawn_area", checks, metrics)
 	end
 	local base = startPart.CFrame
-	local floor = area:FindFirstChild("Floor")
+	-- The plaza floor is the Floor* parts together (Sakura Dojo Hub, WRS 4.5 Ground: one paved plateau plus collision stand-ins,
+	-- contract "Floor*"); was one part named Floor. Every floor check below reads the union.
+	local floors = {}
+	for _, d in area:GetChildren() do
+		if d:IsA("BasePart") and string.sub(d.Name, 1, 5) == "Floor" then
+			table.insert(floors, d)
+		end
+	end
 	local spawn = area:FindFirstChild("Spawn")
 	local pad = area:FindFirstChild("StartPad")
-	local floorOk = floor ~= nil and floor:IsA("BasePart")
+	local floorOk = #floors > 0
 	local spawnOk = spawn ~= nil and spawn:IsA("SpawnLocation")
 	local padOk = pad ~= nil and pad:IsA("BasePart")
 	check(checks, "spawn_floor_exists", floorOk and 1 or 0, 1, floorOk)
@@ -8376,22 +8383,35 @@ function Scenarios.spawn_area()
 	-- (spawn_edges_exist, spawn_edges_low_and_anchored, spawn_edges_cover_three_outer_sides,
 	-- spawn_near_curb_open_at_pad, spawn_no_edge_on_pad_side, spawn_no_edge_inside_floor), which walled the IVS floor
 	-- on its open sides (the Dojo plots that stood there are removed, design doc 4.43).
-	local plazaCentre = floorOk and Vector3.new(floor.Position.X, 0, floor.Position.Z) or Vector3.zero
-	-- true if a world position lies over the plaza floor (in the floor's own space)
+	-- the plaza centre: SpawnArea.CENTRE in the hub frame (the spawn; the plateau itself is off-centre round it, L2)
+	local centreLocal = A.CENTRE or Vector2.new(118, -80)
+	local centreWorld = A.Base and A.Base(base):PointToWorldSpace(Vector3.new(centreLocal.X, 0, centreLocal.Y))
+		or (base * CFrame.new(centreLocal.X, 0, centreLocal.Y)).Position
+	local plazaCentre = Vector3.new(centreWorld.X, 0, centreWorld.Z)
+	-- true if a world position lies over any Floor* part (in that part's own space)
 	local function onPlaza(pos)
-		if not floorOk then
-			return false
+		for _, f in floors do
+			local l = f.CFrame:PointToObjectSpace(pos)
+			if math.abs(l.X) <= f.Size.X / 2 and math.abs(l.Z) <= f.Size.Z / 2 then
+				return true
+			end
 		end
-		local l = floor.CFrame:PointToObjectSpace(pos)
-		return math.abs(l.X) <= floor.Size.X / 2 and math.abs(l.Z) <= floor.Size.Z / 2
+		return false
 	end
 	if floorOk then
-		local _, _, fTop = spawnLocalBounds(base, floor)
-		check(checks, "spawn_floor_top", fTop, SPAWN_TOP_Y, math.abs(fTop - SPAWN_TOP_Y) <= SPAWN_TOP_TOL)
-		check(checks, "spawn_floor_anchored", floor.Anchored and 1 or 0, 1, floor.Anchored)
-		local stone = SPAWN_PLAZA.STONE[floor.Material] == true
+		-- every Floor* part: top at TOP_Y, anchored, stone paving, walkable (the plateau's top; its terraces and the court are
+		-- their own parts)
+		local worstTop, anchored, stone, collide = 0, true, true, true
+		for _, f in floors do
+			local _, _, fTop = spawnLocalBounds(base, f)
+			worstTop = math.max(worstTop, math.abs(fTop - SPAWN_TOP_Y))
+			anchored = anchored and f.Anchored
+			stone = stone and SPAWN_PLAZA.STONE[f.Material] == true
+			collide = collide and f.CanCollide
+		end
+		check(checks, "spawn_floor_top", worstTop, SPAWN_TOP_TOL, worstTop <= SPAWN_TOP_TOL)
+		check(checks, "spawn_floor_anchored", anchored and 1 or 0, 1, anchored)
 		check(checks, "spawn_floor_stone_paving", stone and 1 or 0, 1, stone)
-		local collide = floor.CanCollide
 		check(checks, "spawn_floor_walkable", collide and 1 or 0, 1, collide)
 	end
 
@@ -8437,7 +8457,10 @@ function Scenarios.spawn_area()
 		check(checks, "spawn_pad_can_touch", pad.CanTouch and 1 or 0, 1, pad.CanTouch)
 		local padPoly = spawnPartPoly(pad)
 		if floorOk then
-			local gapArea = spawnPolySeparation(padPoly, spawnPartPoly(floor))
+			local gapArea = math.huge
+			for _, f in floors do
+				gapArea = math.min(gapArea, spawnPolySeparation(padPoly, spawnPartPoly(f)))
+			end
 			check(checks, "spawn_pad_touches_area", gapArea, SPAWN_TOUCH_GAP, gapArea <= SPAWN_TOUCH_GAP)
 		end
 	end
@@ -8670,14 +8693,17 @@ function Scenarios.spawn_area()
 	-- IVS constant rects; since 2026-10-30 (spec section 3, coordinates chosen by the world build) with the live parts.
 	if apiOk and floorOk and padOk then
 		local okB, bounds = pcall(A.Bounds, base)
+		-- the world box of a part, or of a list of parts (the Floor* union)
 		local function worldBox(part)
 			local lo, hi = Vector3.new(math.huge, 0, math.huge), Vector3.new(-math.huge, 0, -math.huge)
-			local cf, h = part.CFrame, part.Size / 2
-			for _, x in { -h.X, h.X } do
-				for _, z in { -h.Z, h.Z } do
-					local w = cf:PointToWorldSpace(Vector3.new(x, 0, z))
-					lo = Vector3.new(math.min(lo.X, w.X), 0, math.min(lo.Z, w.Z))
-					hi = Vector3.new(math.max(hi.X, w.X), 0, math.max(hi.Z, w.Z))
+			for _, p in typeof(part) == "Instance" and { part } or part do
+				local cf, h = p.CFrame, p.Size / 2
+				for _, x in { -h.X, h.X } do
+					for _, z in { -h.Z, h.Z } do
+						local w = cf:PointToWorldSpace(Vector3.new(x, 0, z))
+						lo = Vector3.new(math.min(lo.X, w.X), 0, math.min(lo.Z, w.Z))
+						hi = Vector3.new(math.max(hi.X, w.X), 0, math.max(hi.Z, w.Z))
+					end
 				end
 			end
 			return lo, hi
@@ -8693,7 +8719,7 @@ function Scenarios.spawn_area()
 				math.max(math.abs(bLo.X - lo.X), math.abs(bLo.Z - lo.Z), math.abs(bHi.X - hi.X), math.abs(bHi.Z - hi.Z))
 			return math.max(e, math.abs(b.Min.Y - SPAWN_TOP_Y), math.abs(b.Max.Y - SPAWN_TOP_Y))
 		end
-		local eA = okB and type(bounds) == "table" and boxErr(bounds.Area, floor) or math.huge
+		local eA = okB and type(bounds) == "table" and boxErr(bounds.Area, floors) or math.huge
 		local eP = okB and type(bounds) == "table" and boxErr(bounds.Pad, pad) or math.huge
 		check(checks, "spawn_bounds_area", eA == math.huge and -1 or eA, 0.01, eA <= 0.01)
 		check(checks, "spawn_bounds_pad", eP == math.huge and -1 or eP, 0.01, eP <= 0.01)
@@ -12919,6 +12945,7 @@ do
 	Scenarios.hub_road_clearance = hub.hub_road_clearance
 	Scenarios.hub_rim_natural = hub.hub_rim_natural
 	Scenarios.hub_lights = hub.hub_lights -- WRS 4.5 "Budgets": 24 lights within 256 of the spawn
+	Scenarios.hub_dressing = hub.hub_dressing -- design doc 4.43 items 7, 9: the dressing kit's copies
 end
 -- docs/WORLD_REDESIGN_SPEC.md sections 3, 5 and 7: the world layout (Dojos removed, design doc 4.43)
 do

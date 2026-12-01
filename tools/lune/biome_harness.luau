@@ -2,7 +2,7 @@
 -- Biome harness (docs/BIOME_ENVIRONMENT_SPEC.md 3.2): runs the real TrackBuilder, BiomeThemes, BiomeDressing.Prune,
 -- TerrainShape.Prepare and BiomeDressing.SnapToTerrain on the track chain in Lune, Instances from @lune/roblox.
 -- Run from the repo root: `lune run tools/lune/biome_harness.luau`. Env: ROOT (repo root, default cwd), N (tracks,
--- default 10), WORLD=2 (World 2's tracks and themes), NOFIGHT=1 (no fight scenes, fw7), NOTUNNEL=1 (no biome has a Tunnel, fw8: the framework's identity
+-- default 10), WORLD=2 (World 2's tracks and themes), HUBONLY=1 (stop after the HUB CORRIDOR check), NOFIGHT=1 (no fight scenes, fw7), NOTUNNEL=1 (no biome has a Tunnel, fw8: the framework's identity
 -- check), SIGNED=1 (every ledger row counts as reviewed), ONLY=1 (print every padded prop over 1 stud), NOMESH=1 (fallback parts instead of one part per mesh),
 -- TUNNEL=1 (give Track 7 the spec 3.5 example Tunnel and a pinned test hero outside the bays, and check it: no terrain in the
 -- box, ceiling >= 12 studs, every prop inside the walls or on a bay platform, pinned heroes in their bays, the gate
@@ -1194,6 +1194,79 @@ do
 	table.insert(clear, { Min = centre - half, Max = centre + half })
 end
 TS.Prepare(entries, clear, { spawnArea })
+-- HUB CORRIDOR (lead 2026-12-01; spec 10 terrain_built "corridor", which runs in Studio only): near the Sakura Dojo Hub
+-- (Shared/HubTerrain: its bank and ring), no terrain voxel as TerrainBuilder writes it (TS.Column, TS.Voxel) within a road's
+-- Width / 2 + BiomeDressing.CLEARANCE of its centre line from road Y - 0.5 to road Y + 12, sampled every 20 studs of
+-- every centre line within 450 studs of the spawn, voxel columns on the 4-stud grid. HUBONLY=1 stops after this block.
+do
+	local STEP, BELOW, ABOVE, NEAR = 20, 0.5, 12, 450
+	local res = TS.VOXEL_RES
+	local samples, hits, first = 0, 0, nil
+	for _, e in entries do
+		local pts = {}
+		for _, w in e.Layout.Waypoints do
+			table.insert(pts, e.Origin:PointToWorldSpace(w))
+		end
+		local reach = (e.Layout.Width or 40) / 2 + TS.CLEARANCE
+		local carry = 0
+		for k = 2, #pts do
+			local a, b = pts[k - 1], pts[k]
+			local flat = R.Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+			local len = flat.Magnitude
+			local t = STEP - carry
+			while t <= len do
+				local p = a:Lerp(b, t / len)
+				t += STEP
+				if R.Vector2.new(p.X, p.Z).Magnitude < NEAR then
+					samples += 1
+					local lo, hi = p.Y - BELOW, p.Y + ABOVE
+					local bad = false
+					for cx = math.floor((p.X - reach) / res) * res + res / 2, p.X + reach, res do
+						for cz = math.floor((p.Z - reach) / res) * res + res / 2, p.Z + reach, res do
+							-- the voxel column's centre within reach of this stretch of centre line (as terrain_built)
+							local ab = R.Vector2.new(b.X - a.X, b.Z - a.Z)
+							local ap = R.Vector2.new(cx - a.X, cz - a.Z)
+							local u = math.clamp(ap:Dot(ab) / math.max(ab:Dot(ab), 1e-9), 0, 1)
+							if (ap - ab * u).Magnitude <= reach and not bad then
+								local y, w, _, _, _, tlo, thi = TS.Column(cx, cz)
+								for yb = math.floor(lo / res) * res, hi, res do
+									local kind, o = TS.Voxel(y, w, tlo, thi, yb)
+									if kind == "Ground" and o > 0 and yb + o * res > lo and yb < hi then
+										bad = true
+										first = first
+											or string.format(
+												"Track %d at %.0f,%.0f,%.0f (column %.1f) road %.1f",
+												e.Number,
+												cx,
+												yb + o * res,
+												cz,
+												y,
+												p.Y
+											)
+										break
+									end
+								end
+							end
+						end
+					end
+					hits += bad and 1 or 0
+				end
+			end
+			carry = len - (t - STEP)
+		end
+	end
+	print(
+		string.format(
+			"HUB CORRIDOR samples %d, with terrain in the corridor %d%s",
+			samples,
+			hits,
+			(samples > 0 and hits == 0) and "" or (" FAIL " .. tostring(first))
+		)
+	)
+	if process.env.HUBONLY then
+		process.exit(failed and 1 or 0)
+	end
+end
 -- PERF (docs/audit/2026-11-29/performance.md, written red first): budgets on the built world. Each group prints
 -- "PERF FAIL <check> value=<v> limit=<l>" per problem and "PERF <GROUP> CHECKS pass=<n> fail=<n>". A threshold with a
 -- doc citation is the doc's; one marked "proposed" is the audit's, awaiting the owner. perfStructure runs after the snap

@@ -44,7 +44,7 @@ World (x, z), the spawn at (0, 0) (= SpawnArea hub-local minus `SpawnArea.CENTRE
 
 ## `Shared/SpawnArea` children (hub-local build)
 `StartGate` (pagoda gate before the pad), `StartPad` (unchanged), `PadLink` (the pad's link to Track 1, exempt from the road
-gap), `Carpet`, `SakuraIslandL`, `SakuraIslandR`, `CheckpointNpc`, `BestRoll`, `BossTerrace` (raised, `Stair` parts), `BossGate`
+gap), `Carpet`, `BlossomIslandL`, `BlossomIslandR`, `CheckpointNpc`, `BestRoll`, `BossTerrace` (raised, `Stair` parts), `BossGate`
 (on the terrace, both worlds), `PortalTerrace`, `WorldGate` (on it), `Leaderboards/Board_<Id>` (Model; `Panel` part; SurfaceGui
 `Board` adorned to it; `Row1`..`Row10` each with TextLabels `Rank`, `Name`, `Value`), `GamepassPedestals/Pedestal1..3` (Model,
 PrimaryPart, attribute `Aura`), `IndexBoard`, `Marketplace`, `ShopStall`, `QuestsBoard` (prompt `OpenQuests`), `TeamAltar` (the
@@ -54,6 +54,10 @@ hub piece Model has a PrimaryPart whose LookVector is its front. Retired: `Deck`
 `SpawnArea.FloorRects`, `PlazaAssets` rows `GreatSakura`, `HeroTorii`, `*Bud*`, and any `Altar*Locked` placement.
 
 ## Other modules
+- `Shared/HubDressing` (the dressing kit's copies, design doc 4.43 items 7, 9): `Placements[key] = { { Pos = Vector3 world, Face =
+  Vector2 or Vector3 }, ... }` for this world, and `Counts[key]` = the per-key count of the placements json it is made from.
+  `hub_dressing`: every key has an uploaded hub mesh (`PlazaPieces.HubRow`); every copy (its mesh row's part boxes) >= 2 from
+  every road, off the red carpet, the lane (`LanePath()`, 1.2 wide) and every `Stair` part; counts match `Counts`.
 - `LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter" }`; Main starts `LeaderboardService` with it.
   `render` fills `Rank`, `Name`, `Value` (Rolls values end in " rolls"); empty board: `NO_DATA` in Row1, other rows blank.
 - `BossGateConfig.LIVE_IN = { [1] = true, [2] = true }`; `BossGuideConfig.LIVE_IN` stays World 2 only.

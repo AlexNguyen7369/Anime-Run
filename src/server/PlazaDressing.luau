@@ -21,6 +21,26 @@ local Look = require(Shared.PlazaLook) -- World 2's colours and lights (design d
 -- the upload (PlazaPieceAssets' row format; World 2's own meshes keyed "<key>_W2"). Until it exists, or while a row's Asset is 0,
 -- the stand-ins stay.
 local HubRows = PlazaPieces.HubAssets
+local HubLayout = require(Shared.HubLayout)
+-- The dressing kit's copies for this world (Shared/HubDressing, generated from the layout draft by
+-- tools/blender/hub/write_hub_dressing.py): Placements[key] = { { Pos, Face, Scale } }; empty until that table exists
+local dressingModule = Shared:FindFirstChild("HubDressing")
+local HubDressing = dressingModule and require(dressingModule) or {}
+-- No shadow from the many low pieces (lead 2026-12-01); trees, lanterns, torii and banners may cast
+local NO_SHADOW = { "SakuraBush", "RockSet", "Railing", "FlowerBed", "LilyPool" }
+-- Pieces scaled only along their length (the kit's x): the railing's segments between its posts
+local LENGTH_SCALED = { RailingSegment = true }
+-- Groups dropped onto the real Terrain once it is written, when they stand outside the paved plateau (the draft's ground can
+-- differ by a stud): ring trees, rocks, the rim's far bushes, the ridge torii and the cliff waterfalls
+local ON_TERRAIN = { Ring = true, Rim = true, Ridge = true, Cliff = true }
+local function noShadow(key)
+	for _, prefix in NO_SHADOW do
+		if string.sub(key, 1, #prefix) == prefix then
+			return true
+		end
+	end
+	return false
+end
 
 local PlazaDressing = {}
 
@@ -167,6 +187,11 @@ local function loadAsset(key, row)
 				end
 			else
 				d.Material = Enum.Material.SmoothPlastic
+				-- a hub part's own image (HubPieceAssets Texture: the floor's paving and bands), shown true on white
+				if type(spec.Texture) == "number" and spec.Texture ~= 0 then
+					d.TextureID = "rbxassetid://" .. spec.Texture
+					d.Color = Color3.new(1, 1, 1)
+				end
 			end
 			d.Name = name
 			d.Parent = nil
@@ -356,6 +381,61 @@ function PlazaDressing.Start(spawnArea)
 					end
 				end
 			end
+			-- the dressing kit: one copy of the key's loaded mesh per placement, scaled, never colliding; a key with no id or
+			-- mesh is skipped
+			local kit = Instance.new("Folder")
+			kit.Name = "HubDressing"
+			local dropped = {} -- models to set onto the Terrain
+			for key, list in HubDressing.Placements or {} do
+				local parts = templates["Hub/" .. key]
+				for _, row in parts and list or {} do
+					if typeof(row.Pos) == "Vector3" and typeof(row.Face) == "Vector3" then
+						local s = row.Scale or 1
+						local scale = LENGTH_SCALED[key] and Vector3.new(s, 1, 1) or Vector3.one * s
+						local frame = frameOf(row.Pos, row.Face) -- a mesh's front is its frame's +Z, toward Face
+						local model = Instance.new("Model")
+						model.Name = key
+						for _, t in parts do
+							local clone = t.Part:Clone()
+							-- the import turn swaps the part's x and z ends, not its axes: scale its size and offset alike
+							clone.Size *= scale
+							clone.CFrame = frame * CFrame.new(t.Center * scale) * IMPORT_TURN
+							if noShadow(key) then
+								clone.CastShadow = false
+							end
+							clone.Parent = model
+						end
+						model.Parent = kit
+						local flat = Vector2.new(row.Pos.X, row.Pos.Z)
+						local a, r = HubLayout.Polar(flat)
+						if ON_TERRAIN[row.Group] and r > HubLayout.RimAt(a) then
+							table.insert(dropped, { Model = model, Pos = row.Pos })
+						end
+					end
+				end
+			end
+			if #dropped > 0 then
+				task.spawn(function()
+					-- once the Terrain is written (Server/TerrainBuilder), each foot onto the terrain under it, x and z kept
+					local t0 = os.clock()
+					while ReplicatedStorage:GetAttribute("TerrainReady") ~= true and os.clock() - t0 < 300 do
+						task.wait(1)
+					end
+					local params = RaycastParams.new()
+					params.FilterType = Enum.RaycastFilterType.Include
+					params.FilterDescendantsInstances = { Workspace.Terrain }
+					for _, d in dropped do
+						if d.Model.Parent then
+							local hit =
+								Workspace:Raycast(d.Pos + Vector3.new(0, 20, 0), Vector3.new(0, -200, 0), params)
+							if hit then
+								d.Model:PivotTo(d.Model:GetPivot() + Vector3.new(0, hit.Position.Y - d.Pos.Y, 0))
+							end
+						end
+					end
+				end)
+			end
+			kit.Parent = folder
 			folder.Parent = Workspace
 			for key, paths in HUB_REPLACES do
 				if hubKeys[key] and templates["Hub/" .. key] then

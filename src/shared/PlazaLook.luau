@@ -37,7 +37,12 @@ local WORLD2 = {
 	-- A generic dimensional rift (plaza_w2.py rift(): no show's gate design): a swirling blue-violet disc in a ring of
 	-- floating stones, above and beyond the torii on its view axis, facing the spawn
 	Rift = {
-		Centre = v(AXIS.X * (AXIS_LEN + 95), 88, AXIS.Z * (AXIS_LEN + 95)),
+		-- Still above and beyond Race Start's gate on its axis, but farther and higher since the Sakura Dojo Hub (2026-12-01):
+		-- at join (SpawnArea.JoinCamera, Head 7) the RACE START header (PlazaAssets.Landmarks.RaceStart, y 70, 110 px tall)
+		-- covers about y 52-162 px of a 1080 px frame and the pagoda gate's roof tops out at about 284 px; the disc (r 32)
+		-- 500 studs past the pad at y 210 spans about 186-267 px between them, 24 px under the header (was 95 past it at y 88,
+		-- 88-318 px, right behind the header). Proposed.
+		Centre = v(AXIS.X * (AXIS_LEN + 500), 210, AXIS.Z * (AXIS_LEN + 500)),
 		Face = -AXIS, -- toward the spawn
 		Radius = 32, -- the stone ring
 		Stones = 22,

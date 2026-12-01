@@ -110,9 +110,11 @@ return {
 		},
 		{
 			Text = "RACE START",
-			Pos = Vector3.new(-72.127, 22.600, 66.912),
+			-- on the pagoda gate's board (tools/blender/hub/gates/pagoda.py SIGN: 2.95 in front of its centre, 22 up, size 2.7),
+			-- 0.05 proud of it
+			Pos = Vector3.new(-71.101, 23.000, 65.960),
 			Face = Vector3.new(0.7331, 0, -0.6801),
-			Size = 2.40,
+			Size = 2.70,
 			Color = "#E8B23C",
 		},
 		{

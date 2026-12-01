@@ -705,10 +705,12 @@ function TerrainShape.Prepare(entries, clearRoots, plazaRoots)
 	-- 6. The Sakura Dojo Hub (WRS 4.5 "Mountain ring and outside terrain"): the plateau's ground, its bank and the ring
 	-- (Shared/HubTerrain), with the plaza only
 	if #plaza > 0 then
+		-- the guard past a road's wall face: the corridor terrain_built keeps clear (Width / 2 + CLEARANCE of the centre
+		-- line) less the 2-stud wall, + 1 for the grid's distance and a voxel's reach
 		state.Hub = HubTerrain.Prepare(function(x, z)
 			local A, dA, B, dB = sample(x, z)
 			return roadOf(A, dA, B, dB)
-		end)
+		end, TerrainShape.CLEARANCE - 2 + 1)
 	end
 end
 
@@ -1131,6 +1133,9 @@ function TerrainShape.Column(x, z)
 	if state.Hub and not lo then
 		local kind, hy, hm, cap = HubTerrain.At(state.Hub, x, z, roadOf(A, dA, B, dB))
 		if kind == "Floor" then
+			if hm == M.Grass and bySlab(x, z) then
+				hm = M.Ground -- the bank under or by the floor's slabs: no blade through a part
+			end
 			return hy, nil, hm, M.Rock, HUB_BANK_SLOPE, nil, nil
 		elseif kind == "Ring" then
 			y = math.min(y, cap)

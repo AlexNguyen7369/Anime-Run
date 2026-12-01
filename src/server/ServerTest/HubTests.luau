@@ -25,7 +25,7 @@
 --     (reads the server's RebirthLevel attribute; takes nothing from the client), Triggered(prompt, player) (the server's
 --     ProximityPromptService.PromptTriggered handler: Decide, then Send), Send(player, result) (a seam; fires
 --     Remotes.HubPrompt), Start().
---   Shared/SpawnArea children: StartGate (the pagoda gate), Carpet, SakuraIslandL/R, BossTerrace, PortalTerrace,
+--   Shared/SpawnArea children: StartGate (the pagoda gate), Carpet, BlossomIslandL/R, BossTerrace, PortalTerrace,
 --     Leaderboards/Board_<Id> (each a Panel part and a SurfaceGui "Board" adorned to it, rows Row1..Row10 each with TextLabels
 --     Rank, Name, Value), GamepassPedestals/Pedestal1..3 (each a Model with a PrimaryPart and an "Aura" attribute),
 --     AltarCourt (CourtFloor parts, Stair parts), ItemsStall (prompt OpenItems), QuestsBoard (prompt OpenQuests), TeamAltar
@@ -1960,6 +1960,129 @@ function Tests.hub_lights()
 		table.sort(parts)
 		flag("hub_lights_within_256", lights <= LIMIT, ("%d (%s)"):format(lights, table.concat(parts, ", ")), LIMIT)
 		flag("hub_shadow_parts_within_1024", shadows <= SHADOW_LIMIT, shadows, SHADOW_LIMIT)
+	end)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- hub_dressing (design doc 4.43 "Sakura Dojo Hub" items 7 and 9: many sakura trees and bushes, lanterns, rocks, banners,
+-- ridge torii, pools; WRS 4.5 "Mountain ring" and "Budgets" (the dressing kit placed as copies)). Contract (proposed, for the
+-- builder's table): Shared/HubDressing.Placements[key] = { { Pos = Vector3 (world, the spawn at (0, 0)), Face = Vector2 or
+-- Vector3 (front, x z) }, ... } for this world, and HubDressing.Counts[key] = the per-key count of the placements json the
+-- table is made from (written by the export, so a hand edit of either shows). Checks: every key has an uploaded hub mesh
+-- (PlazaPieces.HubRow: a HubPieceAssets id); every copy (its mesh row's part boxes at Pos facing Face) stays >= 2 studs from
+-- every road (WRS 4.5, as hub_road_clearance) and off the red carpet, the runner lane (HubLayout.LanePath(), the strip's half
+-- width 0.6) and every Stair part of the hub; the counts per key match Counts.
+------------------------------------------------------------------------------------------------------------------------
+function Tests.hub_dressing()
+	return scenario("hub_dressing", function(flag, _, r)
+		local Dressing = H.module(Shared, "HubDressing")
+		flag("dressing_module", Dressing ~= nil, Dressing and 1 or "no Shared/HubDressing", 1)
+		local placements = Dressing and type(Dressing.Placements) == "table" and Dressing.Placements or {}
+		local counts = Dressing and type(Dressing.Counts) == "table" and Dressing.Counts or nil
+		flag("dressing_counts_table", counts ~= nil, counts and 1 or "no HubDressing.Counts", 1)
+		local Pieces = require(Shared.PlazaPieces)
+		local L = layout() or {}
+		local need = D.RoadClearance
+		local roads = {}
+		for _, road in roadPolys() do
+			if road.Centre.Magnitude < 420 then
+				table.insert(roads, road)
+			end
+		end
+		-- the carpet (HubDraft: 14 x 67 along the facing), the lane and the hub's stairs
+		local carpet = D.Pieces.Carpet
+		local carpetPoly = footprint(
+			CFrame.lookAt(
+				Vector3.new(carpet.At.X, 0, carpet.At.Y),
+				Vector3.new(carpet.At.X + D.Facing.X, 0, carpet.At.Y + D.Facing.Y)
+			),
+			Vector3.new(carpet.Size.X, 1, carpet.Size.Y)
+		)
+		local lane = nil
+		if type(L.LanePath) == "function" then
+			local ok, path = pcall(L.LanePath)
+			lane = ok and type(path) == "table" and #path >= 3 and path or nil
+		end
+		flag("dressing_lane_path", lane ~= nil)
+		local stairs = {}
+		for _, d in build():GetDescendants() do
+			if d:IsA("BasePart") and d.Name == "Stair" then
+				table.insert(stairs, footprint(d.CFrame, d.Size, -HUB))
+			end
+		end
+		local keys, noId, nearRoad, onCarpet, onLane, onStairs, wrongCount = 0, {}, {}, {}, {}, {}, {}
+		local total = 0
+		for key, list in placements do
+			keys += 1
+			local row = Pieces.HubRow(key)
+			if not (row and row.Parts) then
+				table.insert(noId, key)
+			end
+			if counts and counts[key] ~= #list then
+				table.insert(wrongCount, ("%s %d vs %s"):format(key, #list, tostring(counts[key])))
+			end
+			for i, copy in list do
+				total += 1
+				local pos = copy.Pos
+				local face = copy.Face
+				face = typeof(face) == "Vector3" and Vector2.new(face.X, face.Z)
+					or typeof(face) == "Vector2" and face
+					or nil
+				face = face and face.Magnitude > 1e-3 and face.Unit or Vector2.new(0, 1)
+				local f3 = Vector3.new(face.X, 0, face.Y)
+				local right = Vector3.new(f3.Z, 0, -f3.X)
+				local polys = {}
+				for _, p in row and row.Parts or {} do
+					local centre = pos + right * p.Center.X + Vector3.yAxis * p.Center.Y + f3 * p.Center.Z
+					table.insert(polys, footprint(CFrame.fromMatrix(centre, right, Vector3.yAxis, f3), p.Size))
+				end
+				local name = ("%s #%d"):format(key, i)
+				for _, poly in polys do
+					for _, road in roads do
+						if polyDist(poly, road.Poly) < need - 0.01 then
+							table.insert(nearRoad, name .. " / Track " .. road.Track)
+							break
+						end
+					end
+					if polyDist(poly, carpetPoly) <= 0 then
+						table.insert(onCarpet, name)
+					end
+					for _, st in stairs do
+						if polyDist(poly, st) <= 0 then
+							table.insert(onStairs, name)
+							break
+						end
+					end
+					if lane then
+						for j, a in lane do
+							local b = lane[j % #lane + 1]
+							local seg = footprint(
+								CFrame.lookAt(
+									Vector3.new((a.X + b.X) / 2, 0, (a.Y + b.Y) / 2),
+									Vector3.new(b.X, 0, b.Y) + Vector3.new(1e-6, 0, 0)
+								),
+								Vector3.new(1.2, 1, (b - a).Magnitude)
+							)
+							if polyDist(poly, seg) <= 0 then
+								table.insert(onLane, name)
+								break
+							end
+						end
+					end
+				end
+			end
+		end
+		r.metrics.dressing_copies = total
+		local function shown(list)
+			return #list == 0 and 0 or ("%d: %s"):format(#list, table.concat(list, ", ", 1, math.min(#list, 4)))
+		end
+		flag("dressing_keys", keys > 0, keys, "> 0")
+		flag("dressing_keys_have_mesh_ids", keys > 0 and #noId == 0, shown(noId), 0)
+		flag("dressing_clear_of_roads", keys > 0 and #nearRoad == 0, shown(nearRoad), 0)
+		flag("dressing_off_carpet", keys > 0 and #onCarpet == 0, shown(onCarpet), 0)
+		flag("dressing_off_lane", keys > 0 and lane ~= nil and #onLane == 0, shown(onLane), 0)
+		flag("dressing_off_stairs", keys > 0 and #onStairs == 0, shown(onStairs), 0)
+		flag("dressing_counts_match_json", keys > 0 and counts ~= nil and #wrongCount == 0, shown(wrongCount), 0)
 	end)
 end
 

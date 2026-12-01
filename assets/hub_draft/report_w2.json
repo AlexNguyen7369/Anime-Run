@@ -321,6 +321,35 @@
 		"lily_pads": 12,
 		"planter_trees": 8
 	},
+	"dressing": {
+		"counts": {
+			"CrestBanner": 6,
+			"CrystalClusterI": 6,
+			"FlowerBed": 16,
+			"KomainuL": 1,
+			"KomainuR": 1,
+			"LampPost": 18,
+			"LilyPool": 2,
+			"RailingPost": 108,
+			"RailingSegment": 106,
+			"RidgeTorii": 7,
+			"RockSetA": 11,
+			"RockSetB": 12,
+			"RockSetC": 11,
+			"SakuraBushA": 83,
+			"SakuraBushB": 33,
+			"SakuraBushC": 12,
+			"SakuraBushFar": 161,
+			"SakuraTreeA": 17,
+			"SakuraTreeB": 2,
+			"SakuraTreeC": 17,
+			"StoneLanternA": 24,
+			"StoneLanternB": 26,
+			"WaterfallStrip": 2
+		},
+		"tris": 143328,
+		"dropped": 3
+	},
 	"plateau": {
 		"area": 75976,
 		"area_draft1": 56172,
@@ -469,8 +498,8 @@
 			"w2": 4.7
 		},
 		"decor: bed": {
-			"w1": 56.9,
-			"w2": 56.9
+			"w1": 57.2,
+			"w2": 57.2
 		},
 		"decor: banner": {
 			"w1": 21.8,

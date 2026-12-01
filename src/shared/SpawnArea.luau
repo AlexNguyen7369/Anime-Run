@@ -1286,15 +1286,14 @@ local function leaderboards(startCFrame)
 	local B = LeaderboardConfig.BOARD
 	local folder = Instance.new("Model")
 	folder.Name = "Leaderboards"
-	local centre = HubLayout.Positions.Leaderboards
-	local view = centre.Unit
-	local viewRight = Vector2.new(-view.Y, view.X) -- the viewer's right, looking from the spawn
 	local here = hubLocal("Leaderboards")
-	root(folder, facing(startCFrame, here.X, here.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y))
-	local step = B.Spacing
+	-- the row's frame (-Z toward the spawn), as Server/PlazaDressing stands the boards' meshes on it (HubPieceAssets Placement
+	-- LeaderboardRow: each board At (-16 / 0 / 16, 3.4, -0.4) in the mesh's frame, whose x runs the other way and whose +Z is
+	-- toward the spawn): the boards stand parallel to the row, MoneyEarned on the viewer's left
+	local rf = facing(startCFrame, here.X, here.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+	root(folder, rf)
 	for i, board in LeaderboardConfig.Boards do
-		local p = centre + viewRight * ((i - 2) * step) + SpawnArea.CENTRE
-		local f = facing(startCFrame, p.X, p.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
+		local f = rf * CFrame.new(-(i - 2) * B.Spacing, 0, B.RowBack)
 		local sign = Instance.new("Model")
 		sign.Name = "Board_" .. board.Id
 		block(sign, "Base", Vector3.new(B.Width - 2, 1, 3), f * CFrame.new(0, 0.5, 0), STONE, Enum.Material.Slate)
@@ -1308,11 +1307,13 @@ local function leaderboards(startCFrame)
 				Enum.Material.Wood
 			)
 		end
+		-- the panel exactly on the mesh's Panel_<Id> (its centre PanelUp over the floor, PanelBack behind the board's line, 0.2
+		-- thick), PanelProud nearer the spawn so its SurfaceGui lies on the mesh panel's face, not under it
 		local panel = block(
 			sign,
 			"Panel",
-			Vector3.new(B.PanelSize.X, B.PanelSize.Y, 0.4),
-			f * CFrame.new(0, 3 + B.PanelSize.Y / 2, 0),
+			Vector3.new(B.PanelSize.X, B.PanelSize.Y, B.PanelThick),
+			f * CFrame.new(0, B.PanelUp, B.PanelBack - B.PanelProud),
 			BLACK,
 			Enum.Material.SmoothPlastic
 		)
@@ -1479,19 +1480,14 @@ function SpawnArea.Build(startCFrame)
 		Enum.Material.WoodPlanks
 	)
 	CollectionService:AddTag(pad, SpawnArea.TAG)
-	billboard(
-		pad,
-		"Label",
-		{ { "Text", "START RUN", Color3.fromRGB(255, 230, 160) } },
-		UDim2.fromOffset(130, 32),
-		20,
-		60
-	)
+	-- "START RUN" painted on the pad's top, read from the gate's opening (a floating label 20 over the pad sat on Race Start's
+	-- gyro ring in the opening behind the pagoda gate, Studio 2026-12-01)
+	UiTheme.Stroke(surfaceText(pad, Enum.NormalId.Top, "Label", "START RUN", Color3.fromRGB(255, 230, 160), 20), 2)
 	glow(pad, 18)
 	pagodaGate(startCFrame).Parent = model
 	carpet(startCFrame).Parent = model
-	island(startCFrame, "SakuraIslandL", "IslandLeft").Parent = model
-	island(startCFrame, "SakuraIslandR", "IslandRight").Parent = model
+	island(startCFrame, "BlossomIslandL", "IslandLeft").Parent = model
+	island(startCFrame, "BlossomIslandR", "IslandRight").Parent = model
 	terrace(startCFrame, "PortalTerrace", "WorldPortalTerrace").Parent = model
 	worldGate(startCFrame).Parent = model
 	terrace(startCFrame, "BossTerrace", "BossTerrace").Parent = model

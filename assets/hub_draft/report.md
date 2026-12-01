@@ -143,7 +143,7 @@ inside the rim, 5 studs over the floor, carrying the railing (the terrain outsid
 | isl | 49.9 | 49.9 |
 | team | 53.7 | 53.7 |
 | items | 55.3 | 85.4 |
-| decor: bed | 56.9 | 56.9 |
+| decor: bed | 57.2 | 57.2 |
 | boards | 60.0 | 116.6 |
 | market | 61.1 | 190.7 |
 | boss | 65.3 | 65.3 |

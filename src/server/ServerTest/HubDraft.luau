@@ -21,8 +21,8 @@ D.Pieces = {
 	StartPad = { At = Vector2.new(-84.0, 78.0), Angle = 0, Dist = 115, Size = Vector2.new(16, 16), Model = "StartPad" },
 	Carpet = { At = Vector2.new(-44.3, 41.2), Angle = 0, Dist = 60, Size = Vector2.new(14, 67), Model = "Carpet" },
 	-- World Portal option A (owner 2026-12-01, WRS 4.5 "World Portal spot, option A"; report_w1.json isl_l / isl_r): +-30 / 38, r 9
-	IslandLeft = { At = Vector2.new(-11.3, 36.4), Angle = -30, Dist = 38, Radius = 9, Model = "SakuraIslandL" },
-	IslandRight = { At = Vector2.new(-37.1, 8.5), Angle = 30, Dist = 38, Radius = 9, Model = "SakuraIslandR" },
+	IslandLeft = { At = Vector2.new(-11.3, 36.4), Angle = -30, Dist = 38, Radius = 9, Model = "BlossomIslandL" },
+	IslandRight = { At = Vector2.new(-37.1, 8.5), Angle = 30, Dist = 38, Radius = 9, Model = "BlossomIslandR" },
 	Sensei = { At = Vector2.new(-85.7, 40.0), Angle = 18, Dist = 95, Radius = 4, Model = "CheckpointNpc" },
 	BestRoll = { At = Vector2.new(-42.0, 84.1), Angle = -21, Dist = 94, Radius = 9, Model = "BestRoll" },
 	BossTerrace = {

@@ -21,7 +21,12 @@ HubTerrain.INNER_RISE = 4 -- proposed: studs of rise per stud on the inner face,
 HubTerrain.REACH = 120 -- studs: past the rim the ring is looked for no farther than this (report.md: 60)
 HubTerrain.NOISE = 0.15 -- proposed: the ridge's height varies by this fraction along the ring (peaks and saddles)
 HubTerrain.ROUGH = 0.8 -- proposed: studs of surface roughness on the outside face, off the road and the rim
-HubTerrain.MOSS = 0.3 -- proposed: noise over this is moss (LeafyGrass) on the ring, "a little moss"
+-- Terrain material colours are one per place (Server/TerrainBuilder.PALETTE): LeafyGrass is Space's teal, so the hub's grass
+-- and moss are Grass, Track 1's green (lead 2026-12-01), the bare verges Ground and the steep faces Rock
+-- Spec 10 terrain_built "corridor": no terrain voxel within a road's Width / 2 + BiomeDressing.CLEARANCE (8) of its centre
+-- line above road Y - 0.5. GUARD: studs past a road's wall face (Width / 2 + 2) where no hub terrain rises over the
+-- ground: CLEARANCE - 2, + 1 for the grid's road distance and a voxel's reach (TerrainShape passes it)
+HubTerrain.GUARD = 7
 -- WRS 4.5: the mossy bank, a rounded mound WIDTH wide inside the rim, HEIGHT over the floor at its crest (rule: no taller
 -- than 6); report.md draft 2 builds it 5 tall, 8 wide, from +11 (the Race Start gap's edge) to about +96 (Track 1's first
 -- corner by the floor's south edge)
@@ -163,12 +168,13 @@ end
 
 -- Prepares the per-degree tables. roadDist(x, z): studs from (x, z) to the nearest road's wall face (negative inside).
 -- Returns the prepared hub (pass it to At), or nil without HubLayout.
-function HubTerrain.Prepare(roadDist)
+function HubTerrain.Prepare(roadDist, guard)
 	local t = rimTable()
 	if not t then
 		return nil
 	end
-	local hub = { Gap = table.create(361), Ridge = table.create(361), Bank = table.create(361) }
+	guard = guard or HubTerrain.GUARD
+	local hub = { Gap = table.create(361), Ridge = table.create(361), Bank = table.create(361), Guard = guard }
 	local far = 0
 	for k = 0, 360 do
 		local a = k - 180
@@ -187,7 +193,11 @@ function HubTerrain.Prepare(roadDist)
 		end
 		hub.Gap[k + 1] = gap
 		hub.Ridge[k + 1] = HubTerrain.RidgeAt(a)
-		hub.Bank[k + 1] = HubTerrain.BankAt(a)
+		-- the bank only where its whole foot stays GUARD off the road (Track 1 runs 2 studs off most of the right side's rim,
+		-- so there the bank is the hub's mesh, not terrain): full from GUARD + 2 studs of rim-to-road, none under GUARD
+		local rimPt = dir * rim
+		local fit = clamp01((roadDist(rimPt.X, rimPt.Y) - guard) / 2)
+		hub.Bank[k + 1] = HubTerrain.BankAt(a) * fit
 	end
 	hub.Reach = far + HubTerrain.REACH
 	-- the altar court (WRS 4.5 "Summon altar court"): its floor HubLayout.Court.Sunken under the plateau's, dug a stud more
@@ -224,12 +234,12 @@ function HubTerrain.At(hub, x, z, roadD)
 		local y, mat = G, M.Ground
 		local bank = perDegree(hub.Bank, a)
 		local w = HubTerrain.BANK.Width
-		if bank > 0 and -u < w and roadD >= HubTerrain.CLEAR then
+		if bank > 0 and -u < w and roadD >= hub.Guard then
 			-- crest at bank (BankAt), the edges just under the floor's top so no face is coplanar with it
 			local s = math.sin(math.pi * -u / w) ^ 0.7
 			local h = bank * s - HubTerrain.BANK.Sink * (1 - s)
 			if TOP + h > G then
-				y, mat = TOP + h, M.LeafyGrass
+				y, mat = TOP + h, M.Grass
 			end
 		end
 		local c = hub.Court
@@ -271,8 +281,6 @@ function HubTerrain.At(hub, x, z, roadD)
 	local mat = M.Grass
 	if roadD < clear + 2 or y <= G + 0.5 then
 		mat = M.Ground -- the road side, where the track's corridor is bare too
-	elseif math.noise(x / 60, z / 60, 23.1) > HubTerrain.MOSS then
-		mat = M.LeafyGrass
 	end
 	return "Ring", y, mat, cap
 end

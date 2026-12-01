@@ -21,7 +21,20 @@ LeaderboardConfig.Boards = {
 -- model per board, upper left (Shared/HubLayout Positions.Leaderboards), read left to right in this order.
 LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter" }
 -- Each board (boards README B3, proposed): eaves Width wide, Height tall over the floor, the Panel PanelSize (w, h)
-LeaderboardConfig.BOARD = { Width = 15.6, Height = 20.8, PanelSize = Vector2.new(10, 12.5), Spacing = 16 } -- centres apart (boards manifest)
+-- RowBack: each board's line behind the row's (studs, away from the spawn); the panel's centre PanelUp over the floor and PanelBack
+-- behind the board's line, PanelThick thick (the boards manifest: Placement At z -0.4, panel Center (0, 7.85, 0.1) over a 3.4
+-- plinth); PanelProud: the stand-in panel's face that much nearer the spawn than the mesh panel's
+LeaderboardConfig.BOARD = {
+	Width = 15.6,
+	Height = 20.8,
+	PanelSize = Vector2.new(10, 12.5),
+	Spacing = 16,
+	RowBack = 0.4,
+	PanelUp = 3.4 + 7.85,
+	PanelBack = -0.1,
+	PanelThick = 0.2,
+	PanelProud = 0.05,
+}
 
 -- Best Roll Ever pedestal (docs/LEADERBOARD_SPEC.md 3a): local (X, Z) of its centre (Sakura Dojo Hub draft 2, WRS 4.5:
 -- flanking the Race Start gate's left end).
