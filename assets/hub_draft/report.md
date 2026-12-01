@@ -181,7 +181,7 @@ at 1600 x 900 (negative = outside).
 
 | Target | World 1 grid | World 1 mesh (margin px) | World 2 grid | World 2 mesh (margin px) | Cover (World 1) |
 |---|---|---|---|---|---|
-| Race Start gate | 100% / 95% | 100.0% (226.4) | 100% / 95% | 100.0% (226.4) | {'P_lanterns': 4, 'P_world_terrace': 2} |
+| Race Start gate | 100% / 96% | 100.0% (226.4) | 100% / 96% | 100.0% (226.4) | {'P_world_terrace': 2, 'P_lanterns': 2, 'D_lantern20': 1} |
 | Boss Gate | 100% / 99% | 100.0% (134.7) | 100% / 99% | 100.0% (134.7) | {'P_boss_terrace': 1} |
 | World Portal | 100% / 91% | 100.0% (24.6) | 100% / 91% | 100.0% (24.6) | {'P_isl_r_tree': 11} |
 

@@ -17,14 +17,14 @@
 		"RockSetB": 12,
 		"RockSetC": 11,
 		"SakuraBushA": 83,
-		"SakuraBushB": 33,
+		"SakuraBushB": 32,
 		"SakuraBushC": 12,
-		"SakuraBushFar": 161,
+		"SakuraBushFar": 159,
 		"SakuraTreeA": 17,
 		"SakuraTreeB": 2,
 		"SakuraTreeC": 17,
-		"StoneLanternA": 24,
-		"StoneLanternB": 26,
+		"StoneLanternA": 23,
+		"StoneLanternB": 25,
 		"WaterfallStrip": 2
 	},
 	"Tris": {
@@ -42,17 +42,17 @@
 		"RockSetB": 1920,
 		"RockSetC": 2640,
 		"SakuraBushA": 26560,
-		"SakuraBushB": 13200,
+		"SakuraBushB": 12800,
 		"SakuraBushC": 6720,
-		"SakuraBushFar": 16100,
+		"SakuraBushFar": 15900,
 		"SakuraTreeA": 15232,
 		"SakuraTreeB": 1472,
 		"SakuraTreeC": 16864,
-		"StoneLanternA": 7104,
-		"StoneLanternB": 5304,
+		"StoneLanternA": 6808,
+		"StoneLanternB": 5100,
 		"WaterfallStrip": 1232
 	},
-	"TotalTris": 143328,
+	"TotalTris": 142228,
 	"Instances": [
 		{
 			"Key": "StoneLanternA",
@@ -68,9 +68,9 @@
 		{
 			"Key": "KomainuL",
 			"Pos": [
-				-4.46,
+				-4.48,
 				11.4,
-				100.22
+				100.72
 			],
 			"Yaw": -7.1,
 			"Scale": 1.0,
@@ -90,9 +90,9 @@
 		{
 			"Key": "KomainuR",
 			"Pos": [
-				-20.33,
+				-20.44,
 				11.4,
-				98.24
+				98.73
 			],
 			"Yaw": -7.1,
 			"Scale": 1.0,
@@ -123,88 +123,77 @@
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-27.45,
+				-27.04,
 				1.0,
-				38.04
+				38.48
 			],
-			"Yaw": -35.8,
+			"Yaw": 42.9,
 			"Scale": 1.0,
 			"Group": "Carpet"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-39.97,
+				-40.38,
 				1.0,
-				24.56
+				24.12
 			],
-			"Yaw": -58.4,
+			"Yaw": -137.1,
 			"Scale": 1.0,
 			"Group": "Carpet"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-37.71,
+				-37.3,
 				1.0,
-				47.57
+				48.01
 			],
-			"Yaw": -38.4,
+			"Yaw": 42.9,
 			"Scale": 1.0,
 			"Group": "Carpet"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-50.23,
+				-49.8,
 				1.0,
-				34.09
+				33.09
 			],
-			"Yaw": -55.8,
+			"Yaw": -137.1,
 			"Scale": 1.0,
 			"Group": "Carpet"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-47.97,
+				-47.56,
 				1.0,
-				57.1
+				57.53
 			],
-			"Yaw": -40.0,
+			"Yaw": 42.9,
 			"Scale": 1.0,
 			"Group": "Carpet"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-60.49,
+				-57.82,
 				1.0,
-				43.61
+				67.06
 			],
-			"Yaw": -54.2,
+			"Yaw": 42.9,
 			"Scale": 1.0,
 			"Group": "Carpet"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-58.23,
+				-71.15,
 				1.0,
-				66.62
+				52.7
 			],
-			"Yaw": -41.2,
-			"Scale": 1.0,
-			"Group": "Carpet"
-		},
-		{
-			"Key": "StoneLanternA",
-			"Pos": [
-				-70.75,
-				1.0,
-				53.14
-			],
-			"Yaw": -53.1,
+			"Yaw": -137.1,
 			"Scale": 1.0,
 			"Group": "Carpet"
 		},
@@ -288,9 +277,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				162.24,
+				155.81,
 				1.0,
-				-70.14
+				-67.36
 			],
 			"Yaw": 113.4,
 			"Scale": 1.0,
@@ -299,9 +288,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				161.39,
+				154.53,
 				1.0,
-				-32.48
+				-31.1
 			],
 			"Yaw": 101.4,
 			"Scale": 1.0,
@@ -310,9 +299,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				160.49,
+				153.49,
 				1.0,
-				1.74
+				1.66
 			],
 			"Yaw": 89.4,
 			"Scale": 1.0,
@@ -321,9 +310,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				159.55,
+				154.18,
 				1.0,
-				35.73
+				34.52
 			],
 			"Yaw": 77.4,
 			"Scale": 1.0,
@@ -332,9 +321,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				159.32,
+				153.86,
 				1.0,
-				73.01
+				70.51
 			],
 			"Yaw": 65.4,
 			"Scale": 1.0,
@@ -354,9 +343,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				137.66,
+				131.05,
 				1.0,
-				156.26
+				148.76
 			],
 			"Yaw": 41.4,
 			"Scale": 1.0,
@@ -365,9 +354,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				88.3,
+				84.13,
 				1.0,
-				156.85
+				149.44
 			],
 			"Yaw": 29.4,
 			"Scale": 1.0,
@@ -376,9 +365,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				48.8,
+				47.3,
 				1.0,
-				155.92
+				151.15
 			],
 			"Yaw": 17.4,
 			"Scale": 1.0,
@@ -387,9 +376,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				15.19,
+				14.67,
 				1.0,
-				161.29
+				155.81
 			],
 			"Yaw": 5.4,
 			"Scale": 1.0,
@@ -398,9 +387,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				-18.76,
+				-17.89,
 				1.0,
-				161.58
+				154.13
 			],
 			"Yaw": -6.6,
 			"Scale": 1.0,
@@ -409,9 +398,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				-48.94,
+				-46.86,
 				1.0,
-				145.23
+				139.07
 			],
 			"Yaw": -18.6,
 			"Scale": 1.0,
@@ -420,9 +409,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				-74.52,
+				-70.7,
 				1.0,
-				125.9
+				119.45
 			],
 			"Yaw": -30.6,
 			"Scale": 1.0,
@@ -453,9 +442,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				-88.86,
-				5.75,
-				-40.72
+				-90.68,
+				5.93,
+				-41.56
 			],
 			"Yaw": -114.6,
 			"Scale": 1.0,
@@ -464,9 +453,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				-89.49,
-				5.75,
-				-66.51
+				-83.47,
+				1.0,
+				-62.04
 			],
 			"Yaw": -126.6,
 			"Scale": 1.0,
@@ -475,9 +464,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				-78.84,
-				4.54,
-				-89.49
+				-75.53,
+				1.0,
+				-85.74
 			],
 			"Yaw": -138.6,
 			"Scale": 1.0,
@@ -486,9 +475,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				-60.05,
+				-56.86,
 				1.0,
-				-106.66
+				-100.99
 			],
 			"Yaw": -150.6,
 			"Scale": 1.0,
@@ -497,9 +486,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				-40.71,
+				-38.47,
 				1.0,
-				-130.07
+				-122.91
 			],
 			"Yaw": -162.6,
 			"Scale": 1.0,
@@ -519,9 +508,9 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				17.34,
+				16.59,
 				1.0,
-				-149.37
+				-142.92
 			],
 			"Yaw": 173.4,
 			"Scale": 1.0,
@@ -530,22 +519,11 @@
 		{
 			"Key": "StoneLanternB",
 			"Pos": [
-				50.37,
+				47.98,
 				1.0,
-				-149.49
+				-142.38
 			],
 			"Yaw": 161.4,
-			"Scale": 1.0,
-			"Group": "Rim"
-		},
-		{
-			"Key": "StoneLanternB",
-			"Pos": [
-				88.82,
-				1.0,
-				-150.06
-			],
-			"Yaw": 149.4,
 			"Scale": 1.0,
 			"Group": "Rim"
 		},
@@ -574,9 +552,9 @@
 		{
 			"Key": "LilyPool",
 			"Pos": [
-				154.89,
+				159.67,
 				1.0,
-				117.23
+				120.85
 			],
 			"Yaw": 52.9,
 			"Scale": 1.0,
@@ -596,9 +574,9 @@
 		{
 			"Key": "LilyPool",
 			"Pos": [
-				156.95,
+				151.1,
 				1.0,
-				-35.89
+				-34.55
 			],
 			"Yaw": 102.9,
 			"Scale": 1.0,
@@ -629,9 +607,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				65.38,
+				61.38,
 				1.0,
-				-141.22
+				-132.6
 			],
 			"Yaw": 155.2,
 			"Scale": 1.16,
@@ -640,9 +618,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				145.67,
+				145.2,
 				1.0,
-				-54.75
+				-54.57
 			],
 			"Yaw": 110.6,
 			"Scale": 1.16,
@@ -651,9 +629,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				170.15,
-				6.77,
-				-107.89
+				172.26,
+				5.55,
+				-109.23
 			],
 			"Yaw": 122.4,
 			"Scale": 1.09,
@@ -662,9 +640,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				169.57,
-				7.0,
-				-38.77
+				172.5,
+				5.38,
+				-39.44
 			],
 			"Yaw": 102.9,
 			"Scale": 1.08,
@@ -673,9 +651,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				168.48,
-				7.43,
-				-18.83
+				172.45,
+				5.21,
+				-19.28
 			],
 			"Yaw": 96.4,
 			"Scale": 1.24,
@@ -684,9 +662,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				167.02,
-				8.55,
-				38.93
+				170.43,
+				6.61,
+				39.73
 			],
 			"Yaw": 76.9,
 			"Scale": 1.1,
@@ -706,9 +684,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				164.22,
-				10.2,
-				80.53
+				171.4,
+				6.05,
+				84.05
 			],
 			"Yaw": 63.9,
 			"Scale": 1.08,
@@ -717,9 +695,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				165.59,
-				8.88,
-				105.98
+				169.38,
+				6.86,
+				108.41
 			],
 			"Yaw": 57.4,
 			"Scale": 1.13,
@@ -728,9 +706,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				151.86,
-				10.46,
-				155.19
+				153.26,
+				9.3,
+				156.62
 			],
 			"Yaw": 44.4,
 			"Scale": 1.15,
@@ -739,9 +717,9 @@
 		{
 			"Key": "SakuraTreeA",
 			"Pos": [
-				127.99,
-				10.02,
-				164.53
+				129.22,
+				9.09,
+				166.11
 			],
 			"Yaw": 37.9,
 			"Scale": 1.14,
@@ -761,9 +739,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				75.14,
-				11.25,
-				162.03
+				78.71,
+				6.77,
+				169.74
 			],
 			"Yaw": 24.9,
 			"Scale": 1.21,
@@ -783,9 +761,9 @@
 		{
 			"Key": "SakuraTreeA",
 			"Pos": [
-				15.81,
-				10.8,
-				167.96
+				15.95,
+				9.91,
+				169.45
 			],
 			"Yaw": 5.4,
 			"Scale": 1.15,
@@ -794,9 +772,9 @@
 		{
 			"Key": "SakuraTreeA",
 			"Pos": [
-				-3.36,
-				12.04,
-				171.87
+				-3.37,
+				11.79,
+				172.37
 			],
 			"Yaw": -1.1,
 			"Scale": 1.19,
@@ -827,9 +805,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				-55.33,
-				15.71,
-				147.03
+				-57.26,
+				18.34,
+				152.18
 			],
 			"Yaw": -20.6,
 			"Scale": 1.06,
@@ -849,9 +827,9 @@
 		{
 			"Key": "SakuraTreeA",
 			"Pos": [
-				-83.65,
-				9.49,
-				125.8
+				-84.48,
+				10.5,
+				127.05
 			],
 			"Yaw": -33.6,
 			"Scale": 1.18,
@@ -871,9 +849,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				25.2,
-				8.34,
-				-156.99
+				26.0,
+				5.49,
+				-161.93
 			],
 			"Yaw": 170.9,
 			"Scale": 1.28,
@@ -882,9 +860,9 @@
 		{
 			"Key": "SakuraTreeC",
 			"Pos": [
-				45.04,
-				9.07,
-				-155.82
+				46.56,
+				6.22,
+				-161.11
 			],
 			"Yaw": 163.9,
 			"Scale": 1.1,
@@ -904,9 +882,9 @@
 		{
 			"Key": "SakuraTreeA",
 			"Pos": [
-				91.01,
-				8.18,
-				-156.86
+				93.26,
+				5.87,
+				-160.75
 			],
 			"Yaw": 149.9,
 			"Scale": 1.23,
@@ -915,9 +893,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				153.48,
+				148.72,
 				1.0,
-				-142.52
+				-138.1
 			],
 			"Yaw": 97.0,
 			"Scale": 1.0,
@@ -1003,9 +981,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				161.85,
+				156.05,
 				1.0,
-				-82.03
+				-79.1
 			],
 			"Yaw": 44.9,
 			"Scale": 1.0,
@@ -1014,9 +992,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				161.66,
+				156.67,
 				1.0,
-				-74.97
+				-72.66
 			],
 			"Yaw": 128.6,
 			"Scale": 1.0,
@@ -1025,9 +1003,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				161.19,
+				157.48,
 				1.0,
-				-64.73
+				-63.24
 			],
 			"Yaw": 173.1,
 			"Scale": 1.0,
@@ -1036,9 +1014,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				161.04,
+				156.79,
 				1.0,
-				-55.07
+				-53.62
 			],
 			"Yaw": -73.4,
 			"Scale": 1.0,
@@ -1047,9 +1025,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				160.82,
+				155.53,
 				1.0,
-				-45.75
+				-44.24
 			],
 			"Yaw": 42.0,
 			"Scale": 1.0,
@@ -1058,9 +1036,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				160.56,
+				154.71,
 				1.0,
-				-36.71
+				-35.37
 			],
 			"Yaw": -162.8,
 			"Scale": 1.0,
@@ -1069,9 +1047,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				160.53,
+				155.61,
 				1.0,
-				-27.96
+				-27.1
 			],
 			"Yaw": 172.4,
 			"Scale": 1.0,
@@ -1080,9 +1058,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				160.29,
+				155.32,
 				1.0,
-				-19.34
+				-18.74
 			],
 			"Yaw": 111.1,
 			"Scale": 1.0,
@@ -1091,9 +1069,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				160.08,
+				155.09,
 				1.0,
-				-10.85
+				-10.52
 			],
 			"Yaw": -131.5,
 			"Scale": 1.0,
@@ -1102,9 +1080,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				159.93,
+				154.43,
 				1.0,
-				-2.45
+				-2.37
 			],
 			"Yaw": 132.0,
 			"Scale": 1.0,
@@ -1113,9 +1091,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				159.59,
+				153.59,
 				1.0,
-				5.91
+				5.69
 			],
 			"Yaw": -147.5,
 			"Scale": 1.0,
@@ -1124,9 +1102,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				159.31,
+				154.33,
 				1.0,
-				14.28
+				13.83
 			],
 			"Yaw": 167.6,
 			"Scale": 1.0,
@@ -1135,9 +1113,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				159.09,
+				154.63,
 				1.0,
-				22.7
+				22.07
 			],
 			"Yaw": 41.5,
 			"Scale": 1.0,
@@ -1146,9 +1124,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.91,
+				154.49,
 				1.0,
-				31.24
+				30.37
 			],
 			"Yaw": -127.1,
 			"Scale": 1.0,
@@ -1157,9 +1135,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.75,
+				154.39,
 				1.0,
-				39.94
+				38.84
 			],
 			"Yaw": -145.8,
 			"Scale": 1.0,
@@ -1168,9 +1146,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.83,
+				153.58,
 				1.0,
-				48.93
+				47.31
 			],
 			"Yaw": 108.0,
 			"Scale": 1.0,
@@ -1179,9 +1157,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.64,
+				153.94,
 				1.0,
-				58.12
+				56.4
 			],
 			"Yaw": 134.1,
 			"Scale": 1.0,
@@ -1190,9 +1168,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.6,
+				155.38,
 				1.0,
-				67.72
+				66.34
 			],
 			"Yaw": -176.5,
 			"Scale": 1.0,
@@ -1201,9 +1179,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.43,
+				154.39,
 				1.0,
-				77.69
+				75.7
 			],
 			"Yaw": -131.3,
 			"Scale": 1.0,
@@ -1212,9 +1190,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.3,
+				153.93,
 				1.0,
-				88.18
+				85.75
 			],
 			"Yaw": 50.2,
 			"Scale": 1.0,
@@ -1223,9 +1201,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.12,
+				153.41,
 				1.0,
-				95.46
+				92.62
 			],
 			"Yaw": -19.8,
 			"Scale": 1.0,
@@ -1234,9 +1212,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				158.04,
+				158.46,
 				1.0,
-				103.11
+				103.38
 			],
 			"Yaw": 138.0,
 			"Scale": 1.0,
@@ -1311,9 +1289,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				142.52,
+				142.86,
 				1.0,
-				153.48
+				153.85
 			],
 			"Yaw": -161.7,
 			"Scale": 1.0,
@@ -1333,9 +1311,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				126.76,
+				127.07,
 				1.0,
-				157.21
+				157.6
 			],
 			"Yaw": 140.7,
 			"Scale": 1.0,
@@ -1344,9 +1322,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				117.89,
+				113.99,
 				1.0,
-				157.14
+				151.94
 			],
 			"Yaw": -166.6,
 			"Scale": 1.0,
@@ -1355,9 +1333,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				109.34,
+				105.91,
 				1.0,
-				156.85
+				151.93
 			],
 			"Yaw": 153.2,
 			"Scale": 1.0,
@@ -1366,9 +1344,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				101.22,
+				98.5,
 				1.0,
-				156.58
+				152.39
 			],
 			"Yaw": -176.4,
 			"Scale": 1.0,
@@ -1377,9 +1355,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				93.51,
+				90.43,
 				1.0,
-				156.37
+				151.22
 			],
 			"Yaw": -56.6,
 			"Scale": 1.0,
@@ -1388,9 +1366,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				82.51,
+				79.7,
 				1.0,
-				155.97
+				150.67
 			],
 			"Yaw": -152.1,
 			"Scale": 1.0,
@@ -1399,9 +1377,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				72.13,
+				70.45,
 				1.0,
-				155.54
+				151.91
 			],
 			"Yaw": 103.9,
 			"Scale": 1.0,
@@ -1410,9 +1388,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				62.31,
+				61.0,
 				1.0,
-				155.16
+				151.91
 			],
 			"Yaw": -43.1,
 			"Scale": 1.0,
@@ -1421,9 +1399,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				53.05,
+				52.08,
 				1.0,
-				155.13
+				152.29
 			],
 			"Yaw": 7.7,
 			"Scale": 1.0,
@@ -1432,9 +1410,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				44.24,
+				43.15,
 				1.0,
-				155.53
+				151.68
 			],
 			"Yaw": 111.7,
 			"Scale": 1.0,
@@ -1443,9 +1421,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				35.76,
+				34.43,
 				1.0,
-				156.41
+				150.56
 			],
 			"Yaw": -49.0,
 			"Scale": 1.0,
@@ -1454,9 +1432,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				27.48,
+				26.71,
 				1.0,
-				157.82
+				153.39
 			],
 			"Yaw": -24.2,
 			"Scale": 1.0,
@@ -1465,9 +1443,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				19.25,
+				18.77,
 				1.0,
-				159.54
+				155.57
 			],
 			"Yaw": -59.0,
 			"Scale": 1.0,
@@ -1476,9 +1454,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				10.97,
+				10.67,
 				1.0,
-				161.83
+				157.34
 			],
 			"Yaw": 82.9,
 			"Scale": 1.0,
@@ -1487,9 +1465,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				2.52,
+				2.43,
 				1.0,
-				164.18
+				158.68
 			],
 			"Yaw": -44.5,
 			"Scale": 1.0,
@@ -1509,9 +1487,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-14.55,
+				-14.06,
 				1.0,
-				162.4
+				156.92
 			],
 			"Yaw": 140.8,
 			"Scale": 1.0,
@@ -1520,9 +1498,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-22.83,
+				-22.9,
 				1.0,
-				159.99
+				160.48
 			],
 			"Yaw": -42.2,
 			"Scale": 1.0,
@@ -1553,9 +1531,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-45.4,
+				-43.78,
 				1.0,
-				147.37
+				142.11
 			],
 			"Yaw": -50.0,
 			"Scale": 1.0,
@@ -1564,9 +1542,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-51.87,
+				-50.33,
 				1.0,
-				141.59
+				137.37
 			],
 			"Yaw": 121.2,
 			"Scale": 1.0,
@@ -1575,9 +1553,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-58.17,
+				-56.79,
 				1.0,
-				136.23
+				133.02
 			],
 			"Yaw": 78.1,
 			"Scale": 1.0,
@@ -1586,9 +1564,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-64.63,
+				-62.87,
 				1.0,
-				131.8
+				128.21
 			],
 			"Yaw": -52.9,
 			"Scale": 1.0,
@@ -1597,9 +1575,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-71.2,
+				-68.28,
 				1.0,
-				127.81
+				122.57
 			],
 			"Yaw": -99.6,
 			"Scale": 1.0,
@@ -1608,9 +1586,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-76.76,
+				-77.02,
 				1.0,
-				122.26
+				122.68
 			],
 			"Yaw": 42.9,
 			"Scale": 1.0,
@@ -1619,9 +1597,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-81.22,
+				-78.05,
 				1.0,
-				115.47
+				110.97
 			],
 			"Yaw": 9.9,
 			"Scale": 1.0,
@@ -1707,9 +1685,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-88.23,
-				5.5,
-				-41.37
+				-88.69,
+				5.13,
+				-41.58
 			],
 			"Yaw": 17.6,
 			"Scale": 1.0,
@@ -1718,9 +1696,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-88.41,
-				5.5,
-				-49.25
+				-91.47,
+				5.61,
+				-50.95
 			],
 			"Yaw": 115.7,
 			"Scale": 1.0,
@@ -1729,9 +1707,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-88.53,
-				5.5,
-				-57.76
+				-85.59,
+				1.0,
+				-55.84
 			],
 			"Yaw": 85.4,
 			"Scale": 1.0,
@@ -1740,9 +1718,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-88.87,
-				5.5,
-				-67.26
+				-90.06,
+				5.83,
+				-68.17
 			],
 			"Yaw": 129.0,
 			"Scale": 1.0,
@@ -1762,9 +1740,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-83.05,
-				5.5,
-				-83.4
+				-84.46,
+				5.98,
+				-84.82
 			],
 			"Yaw": -178.0,
 			"Scale": 1.0,
@@ -1773,9 +1751,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-77.73,
-				3.9,
-				-89.8
+				-75.11,
+				1.0,
+				-86.78
 			],
 			"Yaw": 154.7,
 			"Scale": 1.0,
@@ -1784,9 +1762,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-72.44,
+				-69.43,
 				1.0,
-				-96.55
+				-92.55
 			],
 			"Yaw": -55.0,
 			"Scale": 1.0,
@@ -1795,9 +1773,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-65.52,
+				-63.08,
 				1.0,
-				-101.37
+				-97.59
 			],
 			"Yaw": 50.3,
 			"Scale": 1.0,
@@ -1806,9 +1784,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-58.85,
+				-56.43,
 				1.0,
-				-106.7
+				-102.32
 			],
 			"Yaw": -44.6,
 			"Scale": 1.0,
@@ -1817,9 +1795,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-52.65,
+				-50.55,
 				1.0,
-				-113.53
+				-109.0
 			],
 			"Yaw": 129.4,
 			"Scale": 1.0,
@@ -1828,9 +1806,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-47.99,
+				-46.5,
 				1.0,
-				-119.51
+				-115.8
 			],
 			"Yaw": -38.0,
 			"Scale": 1.0,
@@ -1839,9 +1817,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-43.08,
+				-41.46,
 				1.0,
-				-125.98
+				-121.24
 			],
 			"Yaw": 78.9,
 			"Scale": 1.0,
@@ -1850,9 +1828,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-37.73,
+				-36.09,
 				1.0,
-				-132.63
+				-126.86
 			],
 			"Yaw": 12.9,
 			"Scale": 1.0,
@@ -1861,9 +1839,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-31.81,
+				-31.92,
 				1.0,
-				-139.12
+				-139.6
 			],
 			"Yaw": -95.7,
 			"Scale": 1.0,
@@ -1916,9 +1894,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				5.5,
+				5.52,
 				1.0,
-				-148.6
+				-149.1
 			],
 			"Yaw": 12.4,
 			"Scale": 1.0,
@@ -1927,9 +1905,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				13.32,
+				12.83,
 				1.0,
-				-148.6
+				-143.13
 			],
 			"Yaw": 36.2,
 			"Scale": 1.0,
@@ -1938,9 +1916,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				21.22,
+				20.58,
 				1.0,
-				-148.69
+				-144.24
 			],
 			"Yaw": -173.4,
 			"Scale": 1.0,
@@ -1949,9 +1927,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				29.21,
+				28.25,
 				1.0,
-				-148.61
+				-143.7
 			],
 			"Yaw": -150.3,
 			"Scale": 1.0,
@@ -1960,9 +1938,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				37.38,
+				36.16,
 				1.0,
-				-148.57
+				-143.72
 			],
 			"Yaw": 160.3,
 			"Scale": 1.0,
@@ -1971,9 +1949,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				45.84,
+				44.07,
 				1.0,
-				-148.8
+				-143.07
 			],
 			"Yaw": -122.6,
 			"Scale": 1.0,
@@ -1982,9 +1960,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				54.51,
+				52.79,
 				1.0,
-				-148.78
+				-144.08
 			],
 			"Yaw": -139.5,
 			"Scale": 1.0,
@@ -1993,9 +1971,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				63.59,
+				61.83,
 				1.0,
-				-148.94
+				-144.8
 			],
 			"Yaw": -143.2,
 			"Scale": 1.0,
@@ -2004,9 +1982,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				73.06,
+				71.3,
 				1.0,
-				-149.0
+				-145.41
 			],
 			"Yaw": -100.4,
 			"Scale": 1.0,
@@ -2015,9 +1993,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				83.07,
+				80.64,
 				1.0,
-				-149.12
+				-144.75
 			],
 			"Yaw": -137.0,
 			"Scale": 1.0,
@@ -2026,20 +2004,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				93.95,
+				106.26,
 				1.0,
-				-149.65
-			],
-			"Yaw": -115.0,
-			"Scale": 1.0,
-			"Group": "Rim"
-		},
-		{
-			"Key": "SakuraBushFar",
-			"Pos": [
-				105.97,
-				1.0,
-				-150.66
+				-151.07
 			],
 			"Yaw": 29.9,
 			"Scale": 1.0,
@@ -2620,9 +2587,9 @@
 		{
 			"Key": "SakuraBushA",
 			"Pos": [
-				-75.55,
+				-79.83,
 				1.0,
-				45.49
+				48.07
 			],
 			"Yaw": 10.1,
 			"Scale": 1.0,
@@ -2631,9 +2598,9 @@
 		{
 			"Key": "SakuraBushB",
 			"Pos": [
-				-62.25,
+				-56.26,
 				1.0,
-				-3.68
+				-3.33
 			],
 			"Yaw": -153.3,
 			"Scale": 1.0,
@@ -2675,9 +2642,9 @@
 		{
 			"Key": "SakuraBushB",
 			"Pos": [
-				-88.69,
+				-89.15,
 				1.0,
-				33.56
+				33.73
 			],
 			"Yaw": 145.4,
 			"Scale": 1.0,
@@ -2719,9 +2686,9 @@
 		{
 			"Key": "SakuraBushB",
 			"Pos": [
-				-45.59,
+				-47.73,
 				1.0,
-				27.32
+				28.61
 			],
 			"Yaw": -122.8,
 			"Scale": 1.0,
@@ -2763,9 +2730,9 @@
 		{
 			"Key": "SakuraBushB",
 			"Pos": [
-				-57.31,
+				-53.99,
 				1.0,
-				38.21
+				35.99
 			],
 			"Yaw": -160.3,
 			"Scale": 1.0,
@@ -2785,17 +2752,6 @@
 		{
 			"Key": "SakuraBushB",
 			"Pos": [
-				-63.18,
-				1.0,
-				43.65
-			],
-			"Yaw": 173.2,
-			"Scale": 1.0,
-			"Group": "Carpet"
-		},
-		{
-			"Key": "SakuraBushB",
-			"Pos": [
 				-54.07,
 				1.0,
 				65.22
@@ -2807,9 +2763,9 @@
 		{
 			"Key": "SakuraBushB",
 			"Pos": [
-				-69.04,
+				-71.89,
 				1.0,
-				49.1
+				51.13
 			],
 			"Yaw": -152.1,
 			"Scale": 1.0,
@@ -2829,9 +2785,9 @@
 		{
 			"Key": "CrestBanner",
 			"Pos": [
-				-73.2,
+				-76.49,
 				1.0,
-				50.5
+				52.77
 			],
 			"Yaw": -47.1,
 			"Scale": 1.0,
@@ -3368,9 +3324,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				99.02,
+				98.46,
 				1.0,
-				-145.36
+				-144.54
 			],
 			"Yaw": 161.1,
 			"Scale": 1.0,
@@ -3379,9 +3335,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				86.79,
+				86.53,
 				1.0,
-				-145.18
+				-144.75
 			],
 			"Yaw": 164.0,
 			"Scale": 1.0,
@@ -3830,9 +3786,9 @@
 		{
 			"Key": "LampPost",
 			"Pos": [
-				-57.96,
+				-56.46,
 				1.0,
-				-2.15
+				-2.09
 			],
 			"Yaw": -148.1,
 			"Scale": 1.0,
@@ -4083,20 +4039,9 @@
 		{
 			"Key": "SakuraBushFar",
 			"Pos": [
-				-57.74,
+				-55.46,
 				1.0,
-				5.44
-			],
-			"Yaw": -146.9,
-			"Scale": 1.0,
-			"Group": "Inner"
-		},
-		{
-			"Key": "SakuraBushFar",
-			"Pos": [
-				-57.96,
-				1.0,
-				-2.15
+				-2.05
 			],
 			"Yaw": 139.9,
 			"Scale": 1.0,
@@ -4787,9 +4732,9 @@
 		{
 			"Key": "RockSetC",
 			"Pos": [
-				162.95,
-				7.11,
-				65.9
+				163.87,
+				10.31,
+				66.28
 			],
 			"Yaw": 36.2,
 			"Scale": 1.0,
@@ -4842,9 +4787,9 @@
 		{
 			"Key": "RockSetA",
 			"Pos": [
-				109.33,
+				109.61,
 				1.3,
-				158.21
+				158.62
 			],
 			"Yaw": -173.4,
 			"Scale": 1.0,
@@ -5029,9 +4974,9 @@
 		{
 			"Key": "RockSetC",
 			"Pos": [
-				100.52,
-				2.6,
-				-152.49
+				101.07,
+				6.33,
+				-153.33
 			],
 			"Yaw": 130.3,
 			"Scale": 1.0,
@@ -5139,46 +5084,46 @@
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-0.86,
+				2.61,
 				1.0,
-				87.57
+				88.0
 			],
 			"Yaw": 178.4,
 			"Scale": 1.0,
-			"Group": "Terrace"
+			"Group": "Stairfoot"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-20.71,
+				-24.18,
 				1.0,
-				85.09
+				84.66
 			],
 			"Yaw": 89.0,
 			"Scale": 1.0,
-			"Group": "Terrace"
+			"Group": "Stairfoot"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-43.99,
+				-41.65,
 				1.0,
-				23.8
+				23.06
 			],
 			"Yaw": 155.3,
 			"Scale": 1.0,
-			"Group": "Terrace"
+			"Group": "Stairfoot"
 		},
 		{
 			"Key": "StoneLanternA",
 			"Pos": [
-				-49.79,
+				-46.45,
 				1.0,
-				4.66
+				3.89
 			],
 			"Yaw": 151.7,
 			"Scale": 1.0,
-			"Group": "Terrace"
+			"Group": "Stairfoot"
 		},
 		{
 			"Key": "StoneLanternA",
@@ -7559,13 +7504,31 @@
 	],
 	"Dropped": [
 		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-60.9,
+				1.0,
+				43.17
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
 			"Key": "StoneLanternB",
 			"Pos": [
 				-88.92,
 				5.75,
 				38.44
 			],
-			"Why": "on the sensei footprint or its stairs"
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				88.82,
+				1.0,
+				-150.06
+			],
+			"Why": "on the runner lane (-1.0)"
 		},
 		{
 			"Key": "SakuraTreeC",
@@ -7574,7 +7537,7 @@
 				2.36,
 				-160.26
 			],
-			"Why": "-0.5 from a road"
+			"Why": "-3.8 from a road"
 		},
 		{
 			"Key": "SakuraBushFar",
@@ -7583,7 +7546,1609 @@
 				5.5,
 				20.05
 			],
-			"Why": "on the world footprint or its stairs"
+			"Why": "on the world footprint"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				93.95,
+				1.0,
+				-149.65
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				-63.18,
+				1.0,
+				43.65
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-57.74,
+				1.0,
+				5.44
+			],
+			"Why": "on the runner lane (0.1)"
 		}
-	]
+	],
+	"Nudged": [
+		{
+			"Key": "KomainuL",
+			"From": [
+				-4.46,
+				100.22
+			],
+			"To": [
+				-4.48,
+				100.72
+			],
+			"Why": "on a stair"
+		},
+		{
+			"Key": "KomainuR",
+			"From": [
+				-20.33,
+				98.24
+			],
+			"To": [
+				-20.44,
+				98.73
+			],
+			"Why": "on a stair"
+		},
+		{
+			"Key": "StoneLanternA",
+			"From": [
+				-50.64,
+				33.65
+			],
+			"To": [
+				-49.8,
+				33.09
+			],
+			"Why": "on the runner lane (0.4)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				162.24,
+				-70.14
+			],
+			"To": [
+				155.81,
+				-67.36
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				161.39,
+				-32.48
+			],
+			"To": [
+				154.53,
+				-31.1
+			],
+			"Why": "on the runner lane (-0.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				160.49,
+				1.74
+			],
+			"To": [
+				153.49,
+				1.66
+			],
+			"Why": "on the runner lane (-0.2)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				159.55,
+				35.73
+			],
+			"To": [
+				154.18,
+				34.52
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				159.32,
+				73.01
+			],
+			"To": [
+				153.86,
+				70.51
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				137.66,
+				156.26
+			],
+			"To": [
+				131.05,
+				148.76
+			],
+			"Why": "on the runner lane (0.1)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				88.3,
+				156.85
+			],
+			"To": [
+				84.13,
+				149.44
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				48.8,
+				155.92
+			],
+			"To": [
+				47.3,
+				151.15
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				15.19,
+				161.29
+			],
+			"To": [
+				14.67,
+				155.81
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				-18.76,
+				161.58
+			],
+			"To": [
+				-17.89,
+				154.13
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				-48.94,
+				145.23
+			],
+			"To": [
+				-46.86,
+				139.07
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				-74.52,
+				125.9
+			],
+			"To": [
+				-70.7,
+				119.45
+			],
+			"Why": "on the runner lane (-0.2)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				-88.86,
+				-40.72
+			],
+			"To": [
+				-90.68,
+				-41.56
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				-89.49,
+				-66.51
+			],
+			"To": [
+				-83.47,
+				-62.04
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				-78.84,
+				-89.49
+			],
+			"To": [
+				-75.53,
+				-85.74
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				-60.05,
+				-106.66
+			],
+			"To": [
+				-56.86,
+				-100.99
+			],
+			"Why": "on the runner lane (-0.4)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				-40.71,
+				-130.07
+			],
+			"To": [
+				-38.47,
+				-122.91
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				17.34,
+				-149.37
+			],
+			"To": [
+				16.59,
+				-142.92
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "StoneLanternB",
+			"From": [
+				50.37,
+				-149.49
+			],
+			"To": [
+				47.98,
+				-142.38
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "LilyPool",
+			"From": [
+				154.89,
+				117.23
+			],
+			"To": [
+				159.67,
+				120.85
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "LilyPool",
+			"From": [
+				156.95,
+				-35.89
+			],
+			"To": [
+				151.1,
+				-34.55
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				65.38,
+				-141.22
+			],
+			"To": [
+				61.38,
+				-132.6
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				145.67,
+				-54.75
+			],
+			"To": [
+				145.2,
+				-54.57
+			],
+			"Why": "on the runner lane (0.1)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				170.15,
+				-107.89
+			],
+			"To": [
+				172.26,
+				-109.23
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				169.57,
+				-38.77
+			],
+			"To": [
+				172.5,
+				-39.44
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				168.48,
+				-18.83
+			],
+			"To": [
+				172.45,
+				-19.28
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				167.02,
+				38.93
+			],
+			"To": [
+				170.43,
+				39.73
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				164.22,
+				80.53
+			],
+			"To": [
+				171.4,
+				84.05
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				165.59,
+				105.98
+			],
+			"To": [
+				169.38,
+				108.41
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				151.86,
+				155.19
+			],
+			"To": [
+				153.26,
+				156.62
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"From": [
+				127.99,
+				164.53
+			],
+			"To": [
+				129.22,
+				166.11
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				75.14,
+				162.03
+			],
+			"To": [
+				78.71,
+				169.74
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"From": [
+				15.81,
+				167.96
+			],
+			"To": [
+				15.95,
+				169.45
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"From": [
+				-3.36,
+				171.87
+			],
+			"To": [
+				-3.37,
+				172.37
+			],
+			"Why": "on the runner lane (0.2)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				-55.33,
+				147.03
+			],
+			"To": [
+				-57.26,
+				152.18
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"From": [
+				-83.65,
+				125.8
+			],
+			"To": [
+				-84.48,
+				127.05
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				25.2,
+				-156.99
+			],
+			"To": [
+				26.0,
+				-161.93
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"From": [
+				45.04,
+				-155.82
+			],
+			"To": [
+				46.56,
+				-161.11
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"From": [
+				91.01,
+				-156.86
+			],
+			"To": [
+				93.26,
+				-160.75
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				153.48,
+				-142.52
+			],
+			"To": [
+				148.72,
+				-138.1
+			],
+			"Why": "on the runner lane (-0.2)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				161.85,
+				-82.03
+			],
+			"To": [
+				156.05,
+				-79.1
+			],
+			"Why": "on the runner lane (-0.3)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				161.66,
+				-74.97
+			],
+			"To": [
+				156.67,
+				-72.66
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				161.19,
+				-64.73
+			],
+			"To": [
+				157.48,
+				-63.24
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				161.04,
+				-55.07
+			],
+			"To": [
+				156.79,
+				-53.62
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				160.82,
+				-45.75
+			],
+			"To": [
+				155.53,
+				-44.24
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				160.56,
+				-36.71
+			],
+			"To": [
+				154.71,
+				-35.37
+			],
+			"Why": "on the runner lane (-0.1)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				160.53,
+				-27.96
+			],
+			"To": [
+				155.61,
+				-27.1
+			],
+			"Why": "on the runner lane (-0.4)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				160.29,
+				-19.34
+			],
+			"To": [
+				155.32,
+				-18.74
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				160.08,
+				-10.85
+			],
+			"To": [
+				155.09,
+				-10.52
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				159.93,
+				-2.45
+			],
+			"To": [
+				154.43,
+				-2.37
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				159.59,
+				5.91
+			],
+			"To": [
+				153.59,
+				5.69
+			],
+			"Why": "on the runner lane (-0.1)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				159.31,
+				14.28
+			],
+			"To": [
+				154.33,
+				13.83
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				159.09,
+				22.7
+			],
+			"To": [
+				154.63,
+				22.07
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.91,
+				31.24
+			],
+			"To": [
+				154.49,
+				30.37
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.75,
+				39.94
+			],
+			"To": [
+				154.39,
+				38.84
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.83,
+				48.93
+			],
+			"To": [
+				153.58,
+				47.31
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.64,
+				58.12
+			],
+			"To": [
+				153.94,
+				56.4
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.6,
+				67.72
+			],
+			"To": [
+				155.38,
+				66.34
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.43,
+				77.69
+			],
+			"To": [
+				154.39,
+				75.7
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.3,
+				88.18
+			],
+			"To": [
+				153.93,
+				85.75
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.12,
+				95.46
+			],
+			"To": [
+				153.41,
+				92.62
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				158.04,
+				103.11
+			],
+			"To": [
+				158.46,
+				103.38
+			],
+			"Why": "on the runner lane (0.2)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				142.52,
+				153.48
+			],
+			"To": [
+				142.86,
+				153.85
+			],
+			"Why": "on the runner lane (0.1)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				126.76,
+				157.21
+			],
+			"To": [
+				127.07,
+				157.6
+			],
+			"Why": "on the runner lane (0.4)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				117.89,
+				157.14
+			],
+			"To": [
+				113.99,
+				151.94
+			],
+			"Why": "on the runner lane (-0.2)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				109.34,
+				156.85
+			],
+			"To": [
+				105.91,
+				151.93
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				101.22,
+				156.58
+			],
+			"To": [
+				98.5,
+				152.39
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				93.51,
+				156.37
+			],
+			"To": [
+				90.43,
+				151.22
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				82.51,
+				155.97
+			],
+			"To": [
+				79.7,
+				150.67
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				72.13,
+				155.54
+			],
+			"To": [
+				70.45,
+				151.91
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				62.31,
+				155.16
+			],
+			"To": [
+				61.0,
+				151.91
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				53.05,
+				155.13
+			],
+			"To": [
+				52.08,
+				152.29
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				44.24,
+				155.53
+			],
+			"To": [
+				43.15,
+				151.68
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				35.76,
+				156.41
+			],
+			"To": [
+				34.43,
+				150.56
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				27.48,
+				157.82
+			],
+			"To": [
+				26.71,
+				153.39
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				19.25,
+				159.54
+			],
+			"To": [
+				18.77,
+				155.57
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				10.97,
+				161.83
+			],
+			"To": [
+				10.67,
+				157.34
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				2.52,
+				164.18
+			],
+			"To": [
+				2.43,
+				158.68
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-14.55,
+				162.4
+			],
+			"To": [
+				-14.06,
+				156.92
+			],
+			"Why": "on the runner lane (-0.4)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-22.83,
+				159.99
+			],
+			"To": [
+				-22.9,
+				160.48
+			],
+			"Why": "on the runner lane (0.3)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-45.4,
+				147.37
+			],
+			"To": [
+				-43.78,
+				142.11
+			],
+			"Why": "on the runner lane (-0.4)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-51.87,
+				141.59
+			],
+			"To": [
+				-50.33,
+				137.37
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-58.17,
+				136.23
+			],
+			"To": [
+				-56.79,
+				133.02
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-64.63,
+				131.8
+			],
+			"To": [
+				-62.87,
+				128.21
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-71.2,
+				127.81
+			],
+			"To": [
+				-68.28,
+				122.57
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-76.76,
+				122.26
+			],
+			"To": [
+				-77.02,
+				122.68
+			],
+			"Why": "on the runner lane (0.2)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-81.22,
+				115.47
+			],
+			"To": [
+				-78.05,
+				110.97
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-88.23,
+				-41.37
+			],
+			"To": [
+				-88.69,
+				-41.58
+			],
+			"Why": "on the runner lane (0.2)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-88.41,
+				-49.25
+			],
+			"To": [
+				-91.47,
+				-50.95
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-88.53,
+				-57.76
+			],
+			"To": [
+				-85.59,
+				-55.84
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-88.87,
+				-67.26
+			],
+			"To": [
+				-90.06,
+				-68.17
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-83.05,
+				-83.4
+			],
+			"To": [
+				-84.46,
+				-84.82
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-77.73,
+				-89.8
+			],
+			"To": [
+				-75.11,
+				-86.78
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-72.44,
+				-96.55
+			],
+			"To": [
+				-69.43,
+				-92.55
+			],
+			"Why": "on the runner lane (-0.3)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-65.52,
+				-101.37
+			],
+			"To": [
+				-63.08,
+				-97.59
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-58.85,
+				-106.7
+			],
+			"To": [
+				-56.43,
+				-102.32
+			],
+			"Why": "on the runner lane (-0.4)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-52.65,
+				-113.53
+			],
+			"To": [
+				-50.55,
+				-109.0
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-47.99,
+				-119.51
+			],
+			"To": [
+				-46.5,
+				-115.8
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-43.08,
+				-125.98
+			],
+			"To": [
+				-41.46,
+				-121.24
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-37.73,
+				-132.63
+			],
+			"To": [
+				-36.09,
+				-126.86
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-31.81,
+				-139.12
+			],
+			"To": [
+				-31.92,
+				-139.6
+			],
+			"Why": "on the runner lane (0.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				5.5,
+				-148.6
+			],
+			"To": [
+				5.52,
+				-149.1
+			],
+			"Why": "on the runner lane (0.4)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				13.32,
+				-148.6
+			],
+			"To": [
+				12.83,
+				-143.13
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				21.22,
+				-148.69
+			],
+			"To": [
+				20.58,
+				-144.24
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				29.21,
+				-148.61
+			],
+			"To": [
+				28.25,
+				-143.7
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				37.38,
+				-148.57
+			],
+			"To": [
+				36.16,
+				-143.72
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				45.84,
+				-148.8
+			],
+			"To": [
+				44.07,
+				-143.07
+			],
+			"Why": "on the runner lane (-0.4)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				54.51,
+				-148.78
+			],
+			"To": [
+				52.79,
+				-144.08
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				63.59,
+				-148.94
+			],
+			"To": [
+				61.83,
+				-144.8
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				73.06,
+				-149.0
+			],
+			"To": [
+				71.3,
+				-145.41
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				83.07,
+				-149.12
+			],
+			"To": [
+				80.64,
+				-144.75
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				105.97,
+				-150.66
+			],
+			"To": [
+				106.26,
+				-151.07
+			],
+			"Why": "on the runner lane (0.3)"
+		},
+		{
+			"Key": "SakuraBushA",
+			"From": [
+				-75.55,
+				45.49
+			],
+			"To": [
+				-79.83,
+				48.07
+			],
+			"Why": "on the runner lane (-0.2)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"From": [
+				-62.25,
+				-3.68
+			],
+			"To": [
+				-56.26,
+				-3.33
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"From": [
+				-88.69,
+				33.56
+			],
+			"To": [
+				-89.15,
+				33.73
+			],
+			"Why": "on the runner lane (0.1)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"From": [
+				-45.59,
+				27.32
+			],
+			"To": [
+				-47.73,
+				28.61
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"From": [
+				-57.31,
+				38.21
+			],
+			"To": [
+				-53.99,
+				35.99
+			],
+			"Why": "on the runner lane (0.1)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"From": [
+				-69.04,
+				49.1
+			],
+			"To": [
+				-71.89,
+				51.13
+			],
+			"Why": "on the runner lane (0.0)"
+		},
+		{
+			"Key": "CrestBanner",
+			"From": [
+				-73.2,
+				50.5
+			],
+			"To": [
+				-76.49,
+				52.77
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				99.02,
+				-145.36
+			],
+			"To": [
+				98.46,
+				-144.54
+			],
+			"Why": "on the runner lane (-0.3)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				86.79,
+				-145.18
+			],
+			"To": [
+				86.53,
+				-144.75
+			],
+			"Why": "on the runner lane (0.4)"
+		},
+		{
+			"Key": "LampPost",
+			"From": [
+				-57.96,
+				-2.15
+			],
+			"To": [
+				-56.46,
+				-2.09
+			],
+			"Why": "on the runner lane (-0.4)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"From": [
+				-57.96,
+				-2.15
+			],
+			"To": [
+				-55.46,
+				-2.05
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "RockSetC",
+			"From": [
+				162.95,
+				65.9
+			],
+			"To": [
+				163.87,
+				66.28
+			],
+			"Why": "on the runner lane (-0.1)"
+		},
+		{
+			"Key": "RockSetA",
+			"From": [
+				109.33,
+				158.21
+			],
+			"To": [
+				109.61,
+				158.62
+			],
+			"Why": "on the runner lane (0.2)"
+		},
+		{
+			"Key": "RockSetC",
+			"From": [
+				100.52,
+				-152.49
+			],
+			"To": [
+				101.07,
+				-153.33
+			],
+			"Why": "on the runner lane (-0.0)"
+		},
+		{
+			"Key": "StoneLanternA",
+			"From": [
+				-43.84,
+				24.27
+			],
+			"To": [
+				-41.65,
+				23.06
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "StoneLanternA",
+			"From": [
+				-49.94,
+				4.18
+			],
+			"To": [
+				-46.45,
+				3.89
+			],
+			"Why": "on the runner lane (-0.5)"
+		}
+	],
+	"Checks": "every copy's kit part boxes at Pos / Yaw / Scale: 2+ from every road (both worlds), 0.5+ off the game's runner lane (LanePath, 1.2 wide), the carpet and every Stair box (hub_lane_stairs_w<n>.json), off the pieces' footprints"
 }

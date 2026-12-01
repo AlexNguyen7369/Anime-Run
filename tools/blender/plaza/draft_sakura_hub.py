@@ -609,7 +609,7 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 	lanterns = []
 	for t in (46.0, 60.0, 74.0, 88.0):  # clear of the islands (t 24-42) and, with the kit's 4.25-wide lantern, of the carpet edge
 		for s in (-1, 1):
-			lanterns.append(tf(t, s * 9.2) + (TOP, "carpet"))
+			lanterns.append(tf(t, s * 9.8) + (TOP, "carpet", (-R[0] * s, -R[1] * s)))  # square to the carpet, 0.5+ off its edge
 
 	# --- sakura islands -------------------------------------------------------------------------------------------------
 	trees = []
@@ -935,7 +935,7 @@ def blender_build(world, roads, roads_all, plateau, terrain, fast):
 			nl += 1
 			continue
 		y = L[2] if len(L) > 2 else TOP
-		DRESS.append({"kind": "lantern", "x": L[0], "y": y, "z": L[1], "face": (-L[0], -L[1]), "scale": 1.0, "tag": L[3] if len(L) > 3 else "rim"})
+		DRESS.append({"kind": "lantern", "x": L[0], "y": y, "z": L[1], "face": L[4] if len(L) > 4 else (-L[0], -L[1]), "scale": 1.0, "tag": L[3] if len(L) > 3 else "rim"})
 		bp.lantern_geo(lm, L[0], -L[1], y, 1.0)
 		nl += 1
 	lm.build(col)
@@ -1246,9 +1246,10 @@ def decorate(col, bp, plateau, terrain, rng, roads_all):
 		lat = (f[1], -f[0])
 		for sgn in (-1, 1):
 			dd = p["d"] / 2 + TERRACE_TOP[key] + 2
-			px, pz = x + lat[0] * sgn * 10 + f[0] * dd, z + lat[1] * sgn * 10 + f[1] * dd
+			half = (20 if key == "boss" else 14) / 2 + 3.5  # beside the stairs: the kit lantern is 4.25 wide
+			px, pz = x + lat[0] * sgn * half + f[0] * dd, z + lat[1] * sgn * half + f[1] * dd
 			if free(px, pz, 0.8, allow=(key,)):
-				put("lantern", px, pz, TOP, 1.0, tag="terrace")
+				put("lantern", px, pz, TOP, 1.0, tag="stairfoot")
 	for sgn in (-1, 1):
 		x, z = court_pt(sgn * 31, COURT_R + 5)
 		put("lantern", x, z, TOP, 1.0, tag="court")
@@ -1828,12 +1829,86 @@ def yaw_of(face):
 	return round(math.degrees(math.atan2(-face[0], -face[1])), 1)
 
 
-def export_dressing(world, out, plateau, roads_both):
+LANE_STAIRS = "/tmp/claude-1000/-home-dev-Anime-Run/1dbeaf22-0de7-45a4-bcdc-4637a2b9bfe6/scratchpad/hub/hub_lane_stairs_w{}.json"  # env HUB_LANE_STAIRS overrides
+
+
+def footprint(part_boxes, x, z, yaw, sc):
+	"""World (x, z) corners of a kit piece's part boxes at Pos / Yaw / Scale (Roblox: CFrame.Angles(0, yaw, 0))."""
+	c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+	pts = []
+	for size, cen in part_boxes:
+		for ax in (-0.5, 0.5):
+			for az in (-0.5, 0.5):
+				lx, lz = (cen[0] + ax * size[0]) * sc, (cen[2] + az * size[2]) * sc
+				pts.append((x + lx * c + lz * s_, z - lx * s_ + lz * c))
+	return pts
+
+
+def _hull(pts):
+	pts = sorted(set(pts))
+	if len(pts) < 3:
+		return pts
+	cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+	lo, hi = [], []
+	for p_ in pts:
+		while len(lo) >= 2 and cross(lo[-2], lo[-1], p_) <= 0:
+			lo.pop()
+		lo.append(p_)
+	for p_ in reversed(pts):
+		while len(hi) >= 2 and cross(hi[-2], hi[-1], p_) <= 0:
+			hi.pop()
+		hi.append(p_)
+	return lo[:-1] + hi[:-1]
+
+
+def export_dressing(world, out, plateau, roads_both, terrain=None):
 	"""dressing_w<n>.json: every dressing instance as { Key, Pos = {x, y, z} (foot centre, Roblox world studs), Yaw, Scale, Group },
 	checked: 2+ studs from every road (both worlds), off the lane, the carpet and the stairs (floor-level pieces)."""
 	man = json.load(open(KIT.format(world)))["Pieces"]
+	ls = json.load(open(os.environ.get("HUB_LANE_STAIRS", LANE_STAIRS).format(world)))
+	lane = np.array(ls["LanePath"], float)
+	lane_a, lane_b = lane, np.roll(lane, -1, 0)  # a closed loop
+	lane_half = ls["LaneWidth"] / 2
+	stairs = [_hull([tuple(q) for q in box]) for box in ls["StairBoxes"]]
+	carpet = [tf(27, -7), tf(27, 7), tf(94, 7), tf(94, -7)]
+
+	def edge_pts(poly, step=0.5):
+		out_ = []
+		for i in range(len(poly)):
+			a, b = poly[i - 1], poly[i]
+			n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+			out_ += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+		return np.array(out_)
+
+	def lane_gap(poly):
+		q = edge_pts(poly)
+		ab = lane_b - lane_a
+		t = np.clip((((q[:, None, :] - lane_a[None]) * ab[None]).sum(2)) / np.maximum((ab**2).sum(1), 1e-9)[None], 0, 1)
+		d = np.hypot(*(q[:, None, :] - lane_a[None] - t[..., None] * ab[None]).transpose(2, 0, 1)).min()
+		if any(_inside(tuple(v), poly) for v in lane[:: 1]):
+			return -1.0
+		return float(d) - lane_half
+
+	def check(key, x, z, yaw, sc, tag):
+		# both the kit frame and the glTF import's 180-degree turn (PlazaDressing IMPORT_TURN): an off-centre box covers both sides
+		boxes = [(pt["Size"], pt["Center"]) for pt in man[key]["Parts"].values()]
+		boxes += [(sz, [-c[0], c[1], -c[2]]) for sz, c in boxes]
+		poly = _hull(footprint(boxes, x, z, yaw, max(sc, 1.0)))  # never smaller than the unscaled kit box (the game's check may not scale)
+		d = float(roads_both.dist(poly).min())
+		if d < CLEAR:
+			return f"{d:.1f} from a road"
+		if key not in ("RailingSegment", "RailingPost"):
+			g = lane_gap(poly)
+			if g < 0.5:
+				return f"on the runner lane ({g:.1f})"
+		if poly_gap(poly, carpet) < 0.5:
+			return "on the carpet"
+		for st in stairs:
+			if poly_gap(poly, st) < 0.5:
+				return "on a stair"
+		return None
 	polys = {p["key"]: piece_poly(p) for p in PIECES if p["key"] not in ("carpet",)}
-	out_rows, dropped, k = [], [], 0
+	out_rows, dropped, nudged, k = [], [], [], 0
 	recs = list(DRESS)
 	# the railing as kit segments (8 long) and posts at the joints, along the drafted rail polyline
 	run = []
@@ -1869,26 +1944,36 @@ def export_dressing(world, out, plateau, roads_both):
 			key, sc = kk
 			yaw = yaw_of(rec["face"])
 		size = man[key]["Size"]
-		rad = max(size[0], size[2]) / 2 * (sc if key != "RailingSegment" else 1.0)
-		if key == "RailingSegment":
-			rad = 0.3  # a thin rail along the rim
+		rad = max(size[0], size[2]) / 2 * sc
 		x, z = rec["x"], rec["z"]
-		why = None
-		d = float(roads_both.dist([(x, z)])[0])
-		if d < rad + CLEAR:
-			why = f"{d - rad:.1f} from a road"
-		b, r = bearing(x, z)
-		floor = rec["tag"] in ("rim", "inner", "spawn", "carpet", "stall") or key.startswith("StoneLantern") and rec["tag"] in ("carpet", "court")
-		if why is None and floor and rec["tag"] != "railing":
-			lane_r = plateau.rim(b) - plateau.lane_inset(b)
-			if abs(r - lane_r) < rad + 0.6:
-				why = "on the runner lane"
-			t, o = x * F[0] + z * F[1], x * R[0] + z * R[1]
-			if 25 < t < 96 and abs(o) < 7 + rad:
-				why = why or "on the carpet"
+		why = check(key, x, z, yaw, sc, rec["tag"])
+		if why is None and rec["tag"] in ("rim", "inner", "spawn", "carpet", "stall"):
 			for kp in ("boss", "world", "race", "pad", "isl_l", "isl_r", "sensei", "best", "index", "market", "shop", "quests", "team", "items", "boards", "peds"):
 				if _inside((x, z), polys[kp]) or poly_gap([(x, z)], polys[kp]) < rad:
-					why = why or f"on the {kp} footprint or its stairs"
+					why = f"on the {kp} footprint"
+					break
+		floor = rec["tag"] in ("rim", "inner", "spawn", "carpet", "stall")
+
+		def clear_of_pieces(nx, nz):
+			return not floor or all(not _inside((nx, nz), pp) and poly_gap([(nx, nz)], pp) >= rad for pp in polys.values())
+
+		if why and key not in ("RailingSegment", "RailingPost") and not why.endswith("footprint"):
+			# nudge along the bearing (terrace pieces back first, the rest nearest first) until every check clears
+			b, r = bearing(x, z)
+			steps = [sg * kk * 0.5 for kk in range(1, 21) for sg in ((1,) if rec["tag"] in ("terrace", "cliff") else (-1, 1))]
+			for du in steps:
+				nx, nz = polar(b, r + du)
+				if rec["tag"] == "rim" and not plateau.inside(nx, nz, rad + 1.0):
+					continue
+				if check(key, nx, nz, yaw, sc, rec["tag"]) is None and clear_of_pieces(nx, nz):
+					nudged.append({"Key": key, "From": [round(x, 2), round(z, 2)], "To": [round(nx, 2), round(nz, 2)], "Why": why})
+					x, z, why = nx, nz, None
+					bb, rr_ = bearing(x, z)
+					v = plateau.rim(bb) - rr_
+					if rec["tag"] == "rim":  # the ground under it: the bank's profile, or the floor
+						rec = dict(rec, y=TOP + (BANK_H * plateau.bank(bb) * math.sin(math.pi * v / 8) ** 0.7 if 0 < v < 8 else 0.0))
+					elif terrain is not None and v < 0:  # out on the ring's slope
+						rec = dict(rec, y=terrain.sample(x, z) - (0.8 if rec["kind"] == "tree" else 0.3))
 					break
 		if why:
 			dropped.append({"Key": key, "Pos": [round(x, 2), round(rec["y"], 2), round(z, 2)], "Why": why})
@@ -1908,7 +1993,8 @@ def export_dressing(world, out, plateau, roads_both):
 		"Frame": "Pos = the piece's foot (bottom centre) in Roblox world studs (x, y up, z); Yaw = degrees about +Y, CFrame.Angles(0, math.rad(Yaw), 0), "
 			"turning a piece whose front faces -Z (the kit frame) to its facing; Scale = uniform. Keys = HubPieceAssets / export_manifest_w<n>.json.",
 		"Counts": dict(sorted(counts.items())), "Tris": dict(sorted(tris.items())), "TotalTris": sum(tris.values()),
-		"Instances": out_rows, "Dropped": dropped,
+		"Instances": out_rows, "Dropped": dropped, "Nudged": nudged,
+		"Checks": "every copy's kit part boxes at Pos / Yaw / Scale: 2+ from every road (both worlds), 0.5+ off the game's runner lane (LanePath, 1.2 wide), the carpet and every Stair box (hub_lane_stairs_w<n>.json), off the pieces' footprints",
 	}
 	path = os.path.join(out, f"dressing_w{world}.json")
 	tmp = path + ".tmp"
@@ -1916,7 +2002,7 @@ def export_dressing(world, out, plateau, roads_both):
 		json.dump(doc, f, indent="\t")
 		f.write("\n")
 	os.replace(tmp, path)
-	print("DRESSING", world, len(out_rows), "instances", doc["TotalTris"], "tris", len(dropped), "dropped", json.dumps(doc["Counts"]), flush=True)
+	print("DRESSING", world, len(out_rows), "instances", doc["TotalTris"], "tris", len(dropped), "dropped", len(nudged), "nudged", json.dumps(doc["Counts"]), flush=True)
 	return doc
 
 
@@ -1980,7 +2066,7 @@ def main():
 	bpy.context.view_layer.update()
 	report = {"world": world, "pieces": rows, "counts": counts}
 	if export:
-		doc = export_dressing(world, out, plateau, both)
+		doc = export_dressing(world, out, plateau, both, terrain)
 		report["dressing"] = {"counts": doc["Counts"], "tris": doc["TotalTris"], "dropped": len(doc["Dropped"])}
 	report["plateau"] = {"area": round(plateau.area), "area_draft1": round(plateau.area_draft1), "ratio": round(plateau.area / plateau.area_draft1, 2),
 		"left": round(plateau.rim(-90), 1), "right": round(plateau.rim(90), 1), "ahead": round(plateau.rim(0), 1), "behind": round(plateau.rim(180), 1),

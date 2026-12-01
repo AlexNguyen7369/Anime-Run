@@ -337,18 +337,18 @@
 			"RockSetB": 12,
 			"RockSetC": 11,
 			"SakuraBushA": 83,
-			"SakuraBushB": 33,
+			"SakuraBushB": 32,
 			"SakuraBushC": 12,
-			"SakuraBushFar": 161,
+			"SakuraBushFar": 159,
 			"SakuraTreeA": 17,
 			"SakuraTreeB": 2,
 			"SakuraTreeC": 17,
-			"StoneLanternA": 24,
-			"StoneLanternB": 26,
+			"StoneLanternA": 23,
+			"StoneLanternB": 25,
 			"WaterfallStrip": 2
 		},
-		"tris": 143328,
-		"dropped": 3
+		"tris": 142228,
+		"dropped": 8
 	},
 	"plateau": {
 		"area": 75976,
@@ -717,10 +717,11 @@
 	"join_view": {
 		"Race Start gate": {
 			"in_frame_pct": 100,
-			"seen_pct": 95,
+			"seen_pct": 96,
 			"cover": {
-				"P_lanterns": 4,
-				"P_world_terrace": 2
+				"P_world_terrace": 2,
+				"P_lanterns": 2,
+				"D_lantern20": 1
 			},
 			"mesh_vertices_in_frame_pct": 100.0,
 			"mesh_margin_px": 226.4
