@@ -80,6 +80,7 @@ local GREEN = {
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 142 },
+		{ "Scenarios.hub_dressing", 11 }, -- 2026-12-01: Shared/HubDressing from the layout draft's re-export
 		{ "Scenarios.hub_leaderboards", 38 },
 		{ "Scenarios.hub_pedestals", 20 },
 		{ "Scenarios.hub_altar_court", 22 },
@@ -151,6 +152,7 @@ local GREEN = {
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 142 },
+		{ "Scenarios.hub_dressing", 11 }, -- 2026-12-01: Shared/HubDressing from the layout draft's re-export
 		{ "Scenarios.hub_leaderboards", 38 },
 		{ "Scenarios.hub_pedestals", 20 },
 		{ "Scenarios.hub_altar_court", 22 },
@@ -211,7 +213,6 @@ local EXCLUDED = {
 		["Scenarios.weather"] = "no live NPC route offline (no built track) (red 885/2)",
 		["Scenarios.world_arrival"] = "arrival_wired_to_admin_check reads a Source, not readable offline (NOT VERIFIED) (red 13/1)",
 		["Scenarios.world_layout"] = "no built hub or Track 1 start offline (red 0/2)",
-		["Scenarios.hub_dressing"] = "red on the draft's data (2026-12-01): Shared/HubDressing landed (generated, tools/blender/hub/write_hub_dressing.py --check green); 8 carpet lanterns overlap the carpet, Rim bushes sit on HubLayout's lane, 2 lanterns on stairs: the layout draft re-exports against HubLayout.LanePath; move to GREEN with its floor then",
 		["Scenarios.world_travel_freeze"] = "mock signal has no Once (RunnerService:351) (red 1/1)",
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 14/32)",
 		["Scenarios.altar_motion"] = "needs Client/PortalMotion, which the server mock does not mount (src/client); its checks run offline in tools/lune/altar_motion_test (a tool below, green)",
@@ -255,7 +256,6 @@ local EXCLUDED = {
 		["Scenarios.weather"] = "no live NPC route offline (no built track) (red 804/2)",
 		["Scenarios.world_arrival"] = "arrival_wired_to_admin_check reads a Source, not readable offline (NOT VERIFIED) (red 13/1)",
 		["Scenarios.world_layout"] = "no built hub or Track 1 start offline (red 0/2)",
-		["Scenarios.hub_dressing"] = "red on the draft's data (2026-12-01): Shared/HubDressing landed (generated, tools/blender/hub/write_hub_dressing.py --check green); 8 carpet lanterns overlap the carpet, Rim bushes sit on HubLayout's lane, 2 lanterns on stairs: the layout draft re-exports against HubLayout.LanePath; move to GREEN with its floor then",
 		["Scenarios.world_travel_freeze"] = "mock signal has no Once (RunnerService:351) (red 1/1)",
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 6/40)",
 		["Scenarios.altar_motion"] = "needs Client/PortalMotion, which the server mock does not mount (src/client); its checks run offline in tools/lune/altar_motion_test (a tool below, green)",

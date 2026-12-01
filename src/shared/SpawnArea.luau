@@ -14,6 +14,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local BossGateConfig = require(script.Parent.BossGateConfig)
 local HubLayout = require(script.Parent.HubLayout)
+local HubTerrain = require(script.Parent.HubTerrain)
 local LeaderboardConfig = require(script.Parent.LeaderboardConfig)
 local CheckpointConfig = require(script.Parent.CheckpointConfig)
 local PlazaHeader = require(script.Parent.PlazaHeader)
@@ -1393,6 +1394,155 @@ function SpawnArea.OutlineTrack()
 	return HubLayout.LanePath()
 end
 
+-- The low mossy bank on the right (design doc 4.43 item 9, WRS 4.5 "Mountain ring": a natural bank no taller than 6 with the
+-- railing on it), from Parts where the terrain leaves it out (Track 1 runs about 2 off the rim there, inside the terrain's road
+-- corridor: Shared/HubTerrain fades its bank by the rim's road gap, HubLayout.RimRoadGap; lead 2026-12-01). Segments every
+-- STEP degrees just inside the rim (Inset off it, so the road keeps its 2), each a foot block and a narrower crest, the crest
+-- HubTerrain.BankAt(angle) over the floor times the share the terrain leaves out; Grass in Track 1's green, every Rock-th foot
+-- mossy stone. Its inner edge stays LaneGap outside the runner lane over the whole segment, and it is shrunk off the terrace, the Race Start gate, the pad
+-- and the Sensei. Collides (nobody steps off the edge); small pieces cast no shadow.
+SpawnArea.BANK = {
+	From = 11,
+	To = 96,
+	Step = 2,
+	Inset = 0.4,
+	LaneGap = 2, -- the lane strip's half width (0.6) and ends, the lane's ground clearance (0.5), and a margin
+	MinWidth = 1.5,
+	Rock = 5,
+	Green = Color3.fromHex("5DA04A"),
+	Stone = Color3.fromRGB(104, 112, 92),
+}
+-- The part bank's share at an angle: 1 where the terrain has no bank (the rim within HubTerrain.GUARD of a road), 0 where the
+-- terrain's own bank stands (GUARD + 2 or more)
+function SpawnArea.BankShare(angleDeg)
+	local gap = HubLayout.RimRoadGap(angleDeg)
+	return 1 - math.clamp((gap - HubTerrain.GUARD) / 2, 0, 1)
+end
+
+local function bankObstacles()
+	-- oriented boxes { centre, front, half across, half deep } (world), grown by 0.5
+	local out = {}
+	local function add(at, front, w, d)
+		table.insert(out, { at, front.Unit, w / 2 + 0.5, d / 2 + 0.5 })
+	end
+	local T = HubLayout.Terrace
+	local tAt, tFront = HubLayout.Positions.WorldPortalTerrace, HubLayout.Front("WorldPortalTerrace")
+	local size = HubLayout.Sizes.WorldPortalTerrace
+	add(tAt, tFront, size.X, size.Y)
+	local stairs = HubLayout.TerraceSteps("WorldPortalTerrace") * T.StepRun
+	add(tAt + tFront * (size.Y / 2 + stairs / 2), tFront, T.StairWidth.WorldPortalTerrace, stairs)
+	local gate = HubLayout.Positions.RaceGate
+	add(gate, -gate, HubLayout.Sizes.RaceGate.X, HubLayout.Sizes.RaceGate.Y)
+	local pad = HubLayout.Positions.StartPad
+	add(pad, -pad, HubLayout.Sizes.StartPad.X, HubLayout.Sizes.StartPad.Y)
+	local sensei = HubLayout.Positions.Sensei
+	add(sensei, -sensei, 9, 9)
+	return out
+end
+
+local function blocked(p, obstacles)
+	for _, o in obstacles do
+		local d = p - o[1]
+		local across = Vector2.new(-o[2].Y, o[2].X)
+		if math.abs(d:Dot(across)) <= o[3] and math.abs(d:Dot(o[2])) <= o[4] then
+			return true
+		end
+	end
+	return false
+end
+
+local function mossyBank(startCFrame)
+	local B = SpawnArea.BANK
+	local m = Instance.new("Model")
+	m.Name = "MossyBank"
+	local frame = base(startCFrame)
+	local obstacles = bankObstacles()
+	local k = 0
+	for a0 = B.From, B.To - B.Step, B.Step do
+		local mid = a0 + B.Step / 2
+		local h = HubTerrain.BankAt(mid) * SpawnArea.BankShare(mid)
+		if h < 0.3 then
+			continue
+		end
+		h = math.min(h, HubLayout.Bands.Bank.MaxOver)
+		-- over the segment: the nearest the rim comes, and the farthest out the lane runs (its strip and a margin, LaneGap)
+		local rim, lane = math.huge, -math.huge
+		for a = a0, a0 + B.Step, 0.25 do
+			rim = math.min(rim, HubLayout.RimAt(a))
+			lane = math.max(lane, HubLayout.RimAt(a) - HubLayout.LaneInsetAt(a))
+		end
+		local outer = rim - B.Inset
+		local dir = HubLayout.At(mid, 1)
+		local across = Vector2.new(-dir.Y, dir.X)
+		local half = outer * math.tan(math.rad(B.Step / 2)) + 0.3 -- a little overlap with the neighbours
+		-- nothing west of the plateau's MinX: pull the outer edge in until both outer corners are east of it
+		while outer > 0 do
+			local west = math.min((dir * outer + across * half).X, (dir * outer - across * half).X)
+			if west >= HubLayout.Plateau.MinX + 0.1 then
+				break
+			end
+			outer -= 0.25
+		end
+		local width = math.min(HubTerrain.BANK.Width, outer - lane - B.LaneGap)
+		-- shrink off the obstacles: every corner of the foot clear
+		while width >= B.MinWidth do
+			local inner = outer - width
+			local clear = true
+			for _, t in { inner, (inner + outer) / 2, outer } do
+				for _, s in { -half, 0, half } do
+					if blocked(dir * t + across * s, obstacles) then
+						clear = false
+					end
+				end
+			end
+			if clear then
+				break
+			end
+			width -= 0.5
+		end
+		if width < B.MinWidth then
+			continue
+		end
+		k += 1
+		local inner = outer - width
+		local foot = planBox(
+			m,
+			"BankFoot",
+			frame,
+			dir,
+			inner,
+			outer,
+			-half,
+			half,
+			SpawnArea.TOP_Y + h * 0.55,
+			THICKNESS + h * 0.55,
+			B.Green,
+			Enum.Material.Grass
+		)
+		if k % B.Rock == 0 then
+			foot.Material, foot.Color = Enum.Material.Rock, B.Stone -- mossy stone
+		end
+		local crest = planBox(
+			m,
+			"BankCrest",
+			frame,
+			dir,
+			inner + width * 0.2,
+			outer - width * 0.15,
+			-half,
+			half,
+			SpawnArea.TOP_Y + h,
+			h * 0.45 + 0.2,
+			B.Green,
+			Enum.Material.Grass
+		)
+		for _, part in { foot, crest } do
+			part.CastShadow = false -- low and many: no shadow (lead 2026-12-01)
+		end
+	end
+	return m
+end
+
 local function outlineTrack(startCFrame)
 	local m = Instance.new("Model")
 	m.Name = "OutlineTrack"
@@ -1494,6 +1644,7 @@ function SpawnArea.Build(startCFrame)
 	if BossGateConfig.LIVE then
 		bossGate(startCFrame).Parent = model
 	end
+	mossyBank(startCFrame).Parent = model
 	outlineTrack(startCFrame).Parent = model
 	leaderboards(startCFrame).Parent = model
 	gamepassPedestals(startCFrame).Parent = model

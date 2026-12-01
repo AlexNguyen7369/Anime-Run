@@ -1972,7 +1972,7 @@ def export_dressing(world, out, plateau, roads_both, terrain=None):
 					v = plateau.rim(bb) - rr_
 					if rec["tag"] == "rim":  # the ground under it: the bank's profile, or the floor
 						rec = dict(rec, y=TOP + (BANK_H * plateau.bank(bb) * math.sin(math.pi * v / 8) ** 0.7 if 0 < v < 8 else 0.0))
-					elif terrain is not None and v < 0:  # out on the ring's slope
+					elif terrain is not None and v < 0 and rec["tag"] != "cliff":  # out on the ring's slope (a waterfall keeps its foot at the pool)
 						rec = dict(rec, y=terrain.sample(x, z) - (0.8 if rec["kind"] == "tree" else 0.3))
 					break
 		if why:

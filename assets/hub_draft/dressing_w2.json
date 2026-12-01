@@ -563,9 +563,9 @@
 		{
 			"Key": "WaterfallStrip",
 			"Pos": [
-				164.26,
+				165.24,
 				1.0,
-				-37.56
+				-37.78
 			],
 			"Yaw": 102.9,
 			"Scale": 0.6,
@@ -7852,6 +7852,18 @@
 				120.85
 			],
 			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "WaterfallStrip",
+			"From": [
+				164.26,
+				-37.56
+			],
+			"To": [
+				165.24,
+				-37.78
+			],
+			"Why": "on the runner lane (-0.2)"
 		},
 		{
 			"Key": "LilyPool",

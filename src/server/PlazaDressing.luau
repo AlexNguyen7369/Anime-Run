@@ -410,6 +410,9 @@ function PlazaDressing.Start(spawnArea)
 						local a, r = HubLayout.Polar(flat)
 						if ON_TERRAIN[row.Group] and r > HubLayout.RimAt(a) then
 							table.insert(dropped, { Model = model, Pos = row.Pos })
+						elseif row.Group == "Railing" then
+							-- the railing stands on the bank's crest: the terrain's or SpawnArea.MossyBank's, never lower than drafted
+							table.insert(dropped, { Model = model, Pos = row.Pos, Bank = true })
 						end
 					end
 				end
@@ -424,12 +427,21 @@ function PlazaDressing.Start(spawnArea)
 					local params = RaycastParams.new()
 					params.FilterType = Enum.RaycastFilterType.Include
 					params.FilterDescendantsInstances = { Workspace.Terrain }
+					local bankParams = RaycastParams.new()
+					bankParams.FilterType = Enum.RaycastFilterType.Include
+					local bank = spawnArea:FindFirstChild("MossyBank")
+					bankParams.FilterDescendantsInstances = bank and { Workspace.Terrain, bank }
+						or { Workspace.Terrain }
 					for _, d in dropped do
 						if d.Model.Parent then
-							local hit =
-								Workspace:Raycast(d.Pos + Vector3.new(0, 20, 0), Vector3.new(0, -200, 0), params)
-							if hit then
-								d.Model:PivotTo(d.Model:GetPivot() + Vector3.new(0, hit.Position.Y - d.Pos.Y, 0))
+							local hit = Workspace:Raycast(
+								d.Pos + Vector3.new(0, 20, 0),
+								Vector3.new(0, -200, 0),
+								d.Bank and bankParams or params
+							)
+							local y = hit and (d.Bank and math.max(hit.Position.Y, d.Pos.Y) or hit.Position.Y)
+							if y then
+								d.Model:PivotTo(d.Model:GetPivot() + Vector3.new(0, y - d.Pos.Y, 0))
 							end
 						end
 					end
