@@ -270,7 +270,7 @@
 
 ### Blocked (needs you)
 - Save both places: the bake is done in both open Studio windows (World 1 BakedModels 198 → 282, World 2 314 → 410), but `save_place` was refused by the permission check as "Destructive or Unwanted". Question: press Ctrl+S in each Studio window (save only, no publish)? State: both windows in Edit, TestSaveKey cleared. Closing a window without saving loses the bake.
-- Altar gate wall vs runner lane (docs/OWNER_QUESTIONS.md 2026-12-02): the blue lane crosses the wall behind the court, so the built wall is open at court bearings 124.7-149.5 and 199.8-250.0 (replacing the drawn 9-wide gaps at 130 and 230) and two ring trees moved. Question: keep (A, recommended), drawn gaps with the lane detouring inside (B), or the lane outside the ring (C)?
+- ~~Altar gate wall vs runner lane~~ answered later on 2026-12-02 by the owner, verbatim: "keep the lane openings, finish end to end" (A); recorded in the rules, no build change.
 - Boss Gate look below rebirth 2 (docs/OWNER_QUESTIONS.md 2026-12-02): the code shows the open look from rebirth 1; `ui_boss_gate` `below_rebirth_doors` expects closed doors (left red). Question: open look for everyone (A, recommended, "open to anybody") or closed below rebirth 2 (B)?
 
 ### Done

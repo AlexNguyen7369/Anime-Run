@@ -666,6 +666,8 @@ drew the wall with 9-wide gaps at court bearings 130 and 230, which the lane's s
 - (B) Keep the drawn 9-wide gaps; the lane detours inside the wall (over the court walk).
 - (C) The lane detours outside the ring.
 
+**Answered 2026-12-02** (owner, verbatim: "keep the lane openings, finish end to end"): A. Recorded in the design doc 4.43 "Sakura Dojo Hub" item 12 and its change log, and WORLD_REDESIGN_SPEC 4.5 "Runner lane openings". No build change: the openings are already built.
+
 ## 2026-12-02 Boss Gate look below rebirth 2 (Studio run 3; design doc 4.43 item 9)
 - `BossGateConfig.IsOpen` (`src/shared/BossGateConfig.luau:54`) shows the Boss Gate's open look from `HudFromRebirth` (rebirth 1); the
   UI test `ui_boss_gate` `below_rebirth_doors` expects closed doors at rebirth 1. The rules say the gate is "open to anybody" and

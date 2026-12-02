@@ -31,6 +31,7 @@ Bearing 0 = toward the spawn, +90 = +X (the right of a player at the spawn looki
 The shimenawa ropes hang below the tie beams: lowest point z 28.3 on the main gate and 11.5 on the side gates (shide papers hang lower; they are paper, not collision).
 
 ## Runner lane openings (lead, 2026-12-02 later)
+Kept by the owner 2026-12-02, verbatim: "keep the lane openings, finish end to end" (`docs/OWNER_QUESTIONS.md` "2026-12-02 altar gate wall vs runner lane", A).
 The hub's runner lane (`HubLayout.LanePath`, the OutlineTrack strip 1.2 wide; `assets/hub_draft3/lane_stairs.json`, candidate A) runs over the ring
 behind the court. The wall, coping, neon line and red rail are open wherever the lane's centre comes within 3.5 studs of the wall's centreline
 (`LANE_CLEAR` = the strip's half width 0.6 + a 1-stud margin + a lantern pier's half diagonal 1.9): bearings **124.7-149.5** and **199.8-250.0**.

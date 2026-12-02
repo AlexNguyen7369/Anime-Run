@@ -464,8 +464,9 @@
 461. 2026-12-02 — Alex Nguyen — Recorded the owner's approval of Sakura Dojo Hub remodel draft 3 (34a516c3): World Portal moved ahead-left beside the Boss Gate with its own paved road, stone paths, terraces, gardens and a gate ring round the Summon altar court (design doc 4.43 item 12, WRS 4.5), plus the altar gate ring Blender draft; rules audit PASS.
 462. 2026-12-02 — Alex Nguyen — Built Sakura Dojo Hub remodel draft 3 in game for both worlds (b28b29b1): World Portal ahead-left with its own road, textured stone paths, terraces with steps, koi pond, altar gate ring and garden meshes uploaded and IP-reviewed, layered hillside; offline suite 144 targets green, rules audit clean except one owner question.
 463. 2026-12-02 — Alex Nguyen — Fixed the Sakura Dojo Hub remodel's Studio findings (5c8e6536, 8d35df3a, 2deffe74): grass lawn with soil under paving, Race Start gate meeting the pad, spawn_area and ui_boss_gate tests updated, harness yields between scenarios; Studio run 6 green in both worlds (except one owner question) and BakedModels baked in both open places, not yet saved.
+464. 2026-12-02 — Alex Nguyen — Recorded the owner's answer to the altar gate wall vs runner lane question (option A, keep the lane openings) in design doc 4.43 item 12 and its change log, WRS 4.5, OWNER_QUESTIONS and the altar gate notes; no build change, offline suite 144 targets red 0, rules audit fix applied (full verbatim quote).
 
 ## What's next
-**Save both Studio places (owner: Ctrl+S in each window, no publish; the save tool was refused by the permission check), answer the two owner questions (altar wall lane openings, Boss Gate look below rebirth 2), then review and merge the draft PR.**
+**Save both Studio places (owner: Ctrl+S in each window, no publish; the save tool was refused by the permission check), answer the last owner question (Boss Gate look below rebirth 2), then review and merge draft PR #37.**
 
-**Why this is next:** the baked models exist only in the open Edit sessions and are lost if a window closes; the PR waits on the owner's answers and review.
+**Why this is next:** the baked models exist only in the open Edit sessions and are lost if a window closes; the PR's last red Studio check waits on the Boss Gate answer.
