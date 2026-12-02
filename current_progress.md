@@ -463,8 +463,9 @@
 460. 2026-12-01 — Alex Nguyen — Built the Sakura Dojo Hub in game for both worlds (64689bea): layout, pagoda gate, terraces, altar court with Summon Surge, leaderboards back, pedestals, seven stalls and keepers, rebirth-2 locks, hill ring, World Portal option A with join camera Head 7; 103 pieces uploaded, moderation-approved and IP-reviewed; offline suite green (134 targets).
 461. 2026-12-02 — Alex Nguyen — Recorded the owner's approval of Sakura Dojo Hub remodel draft 3 (34a516c3): World Portal moved ahead-left beside the Boss Gate with its own paved road, stone paths, terraces, gardens and a gate ring round the Summon altar court (design doc 4.43 item 12, WRS 4.5), plus the altar gate ring Blender draft; rules audit PASS.
 462. 2026-12-02 — Alex Nguyen — Built Sakura Dojo Hub remodel draft 3 in game for both worlds (b28b29b1): World Portal ahead-left with its own road, textured stone paths, terraces with steps, koi pond, altar gate ring and garden meshes uploaded and IP-reviewed, layered hillside; offline suite 144 targets green, rules audit clean except one owner question.
+463. 2026-12-02 — Alex Nguyen — Fixed the Sakura Dojo Hub remodel's Studio findings (5c8e6536, 8d35df3a, 2deffe74): grass lawn with soil under paving, Race Start gate meeting the pad, spawn_area and ui_boss_gate tests updated, harness yields between scenarios; Studio run 6 green in both worlds (except one owner question) and BakedModels baked in both open places, not yet saved.
 
 ## What's next
-**Finish the Studio verification of the Sakura Dojo Hub with remodel draft 3 in both worlds, then bake BakedModels, save both places (no publish), push and open the draft PR.**
+**Save both Studio places (owner: Ctrl+S in each window, no publish; the save tool was refused by the permission check), answer the two owner questions (altar wall lane openings, Boss Gate look below rebirth 2), then review and merge the draft PR.**
 
-**Why this is next:** the build is committed and green offline; only the in-game checks, the bake and save, and the owner's review of the PR stand between it and main.
+**Why this is next:** the baked models exist only in the open Edit sessions and are lost if a window closes; the PR waits on the owner's answers and review.

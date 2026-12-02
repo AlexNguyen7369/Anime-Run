@@ -265,3 +265,29 @@
 - Stronger smoke/haze (orch/world2/w2-fx-visible 0f51991c): offline green; its Studio check is blocked because the Studio and Blender MCPs disconnected in every session (tunnel and Studio are up). Run /mcp in each session to reconnect.
 
 ### Skipped
+
+## Nightly run 2026-12-02 ~10:30 → ~16:30 (Sakura Dojo Hub remodel draft 3, build end to end)
+
+### Blocked (needs you)
+- Save both places: the bake is done in both open Studio windows (World 1 BakedModels 198 → 282, World 2 314 → 410), but `save_place` was refused by the permission check as "Destructive or Unwanted". Question: press Ctrl+S in each Studio window (save only, no publish)? State: both windows in Edit, TestSaveKey cleared. Closing a window without saving loses the bake.
+- Altar gate wall vs runner lane (docs/OWNER_QUESTIONS.md 2026-12-02): the blue lane crosses the wall behind the court, so the built wall is open at court bearings 124.7-149.5 and 199.8-250.0 (replacing the drawn 9-wide gaps at 130 and 230) and two ring trees moved. Question: keep (A, recommended), drawn gaps with the lane detouring inside (B), or the lane outside the ring (C)?
+- Boss Gate look below rebirth 2 (docs/OWNER_QUESTIONS.md 2026-12-02): the code shows the open look from rebirth 1; `ui_boss_gate` `below_rebirth_doors` expects closed doors (left red). Question: open look for everyone (A, recommended, "open to anybody") or closed below rebirth 2 (B)?
+
+### Done
+- Rules: design doc 4.43 item 12 "Remodel draft 3", WRS 4.5, pointers in items 1/7/9/11, H1, 4.47, CAMERA/WORLDS/WORLD2 specs, HUB_BUILD_CONTRACT section; two rules audits PASS. 34a516c3.
+- Build (both worlds): World Portal ahead-left (43.5, 120.4) with its own 12-wide road, Leaderboards (27.4, 71.9); Server/HubPaths textured brick paths, plazas, court approach and walk, kerbs (688 parts/world); 12 terraces all with steps; koi pond and bridge; altar gate ring; dressing 87,452 tris; grass lawn, mounds, layered hillside. Offline suite 144 targets red 0; Studio run 6 green. b28b29b1, 5c8e6536, 8d35df3a, 2deffe74.
+- Uploads (approved): 12 meshes + 4 re-exports, all moderation-approved and IP-reviewed (rules-auditor; the four re-exports got a screenshot review).
+- Fresh review by agent-1: paving textures were never applied (fixed), part budget, seams, terrace inset, plaza clipping (all fixed).
+
+### Decisions I made for you
+- Join view: the World Portal at A is out of the join view; recorded as covered by "approved all" (the page said "No, just off the left edge"). Revert: design doc 4.43 item 12.
+- Floor: grass between brick-paved paths replaces the whole-lobby brick floor (items 7, 9 F1-F3), as the approved renders show. Revert: item 12's replaces list + HubFloor mesh back on.
+- Dressing budget 40,000 → 90,000 tris per world (proposed): 40,000 left 24 of 116 trees. Revert: WRS 4.5 + HubDraft D.Budget + re-trim.
+- Part budget 800 per world for paving/terraces/pond (proposed).
+- Lane promenade under the runner lane dropped (lane strips stay off paving).
+- Race Start gate moved to (-73.16, 69.92) (proposed) so it meets the pad and clears the lane; rejected a hidden "sill" part that would only have satisfied the test.
+- VIP title lowered 2.5 → 1.7 studs so it clears the RACE START sign (placeholder).
+- Uniform lawn colour instead of radial shading (no pie-slice seams).
+
+### Skipped
+- World 2 colours for the Items/Quests/Team stalls (pre-existing: their _W2 rows reuse World 1 meshes; needs an export and upload).
