@@ -54,6 +54,13 @@ RAIL_TOP = 4.6  # red balustrade on the wall
 PIER_TOP = 5.9  # lantern piers at the gaps: the tallest part of the wall (rule: under ~6)
 MAIN_END = (MAIN_WING_X + 1.7, MAIN_Y)  # the wall meets the main gate's wing footing here
 MAIN_JOIN = 45.0  # ...and runs straight to the ring at this bearing
+# The runner lane (HubLayout.LanePath, the OutlineTrack strip 1.2 wide) crosses the ring behind the court (lead, 2026-12-02):
+# the wall is open wherever the strip plus a 1-stud margin would meet the wall or a lantern pier, and each run ends with a pier
+# as at the gaps. Lane from assets/hub_draft3/lane_stairs.json (tools/blender/hub/hub_lane_stairs.luau, candidate A); the court
+# centre and frame as the hub places it (remodel draft 3: build_plaza.place(93.8, -87.1, TOP, (-93.8, 87.1))).
+LANE_FILE = os.path.join(HUB, "..", "..", "..", "assets", "hub_draft3", "lane_stairs.json")
+COURT_AT = (93.8, -87.1)
+LANE_CLEAR = 0.6 + 1.0 + 1.9  # the strip's half width, the margin, a pier's half diagonal (2.6 base) and a little over
 
 # --- Palettes: World 1 Sakura (hubkit's own), World 2 Rift Shrine (the court's W2 colours: dusk stone, purple lacquer) ----
 EXTRA = {"g_rope": "#D9C08A", "g_rope2": "#B89A5E", "g_paper": "#FBF7F0"}
@@ -337,13 +344,146 @@ def side_gate(name):
 
 
 # --- The wall ring --------------------------------------------------------------------------------------------------------
+def lane_local():
+	"""The lane's closed centre line in court-local (x, y) (local +X = world (0.68, 0.73), local -Y toward the spawn), or []."""
+	if not os.path.exists(LANE_FILE):
+		return []
+	cx, cz = COURT_AT
+	n = math.hypot(cx, cz)
+	yx, yz = cx / n, cz / n  # local +Y: away from the spawn
+	xx, xz = -yz, yx  # local +X (court_frame: (fw.y, -fw.x) with fw = -Y)
+	pts = json.load(open(LANE_FILE))["LanePath"]
+	return [((x - cx) * xx + (z - cz) * xz, (x - cx) * yx + (z - cz) * yz) for x, z in pts]
+
+
+def _seg_dist(p, a, b):
+	ex, ey = b[0] - a[0], b[1] - a[1]
+	L = ex * ex + ey * ey
+	t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / L))
+	return math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey)
+
+
+def lane_dist(p, lane):
+	return min(_seg_dist(p, lane[i - 1], lane[i]) for i in range(len(lane))) if lane else 1e9
+
+
+def lane_cuts(step=0.25):
+	"""Bearing intervals [(lo, hi)] of the ring where the lane comes within LANE_CLEAR of the wall's centreline."""
+	lane = lane_local()
+	out, lo = [], None
+	b = MAIN_JOIN
+	while b <= 360 - MAIN_JOIN:
+		hit = lane_dist(tuple(bearing_dir(b) * R_RING), lane) < LANE_CLEAR
+		if hit and lo is None:
+			lo = b
+		if not hit and lo is not None:
+			out.append((lo - step, b))
+			lo = None
+		b += step
+	if lo is not None:
+		out.append((lo - step, 360 - MAIN_JOIN))
+	return out
+
+
+TREE_CANOPY = 6.0 * (0.7 + 0.62) + 0.8 + 0.4  # a gate tree's widest canopy reach from its foot (sakura_tree, r up to 6, lean 0.8)
+
+
+HUB_LAYOUT = os.path.join(HUB, "..", "..", "..", "src", "shared", "HubLayout.luau")
+REMODEL = os.path.join(HUB, "..", "..", "..", "assets", "hub_draft3", "remodel_w1.json")  # paths and plazas (same in both worlds)
+
+
+def world_of(spot):
+	cx, cz = COURT_AT
+	n = math.hypot(cx, cz)
+	yx, yz = cx / n, cz / n
+	xx, xz = -yz, yx
+	return cx + spot[0] * xx + spot[1] * yx, cz + spot[0] * xz + spot[1] * yz
+
+
+def paved_gap(spot):
+	"""Studs from the court-local spot to the hub's paving (remodel draft 3 paths, plazas, polys, rings); 1e9 without the file."""
+	if not os.path.exists(REMODEL):
+		return 1e9
+	doc = json.load(open(REMODEL))
+	x, z = world_of(spot)
+	m = 1e9
+	for q in doc["Paths"]:
+		for a, b in zip(q["Points"], q["Points"][1:]):
+			m = min(m, _seg_dist((x, z), a, b) - q["Width"] / 2)
+	for q in doc["Plazas"]:
+		m = min(m, math.hypot(x - q["Centre"][0], z - q["Centre"][1]) - q["Radius"])
+	for q in doc["Rings"]:
+		d = math.hypot(x - q["Centre"][0], z - q["Centre"][1])
+		m = min(m, max(q["R0"] - d, d - q["R1"]))
+	return m
+
+
+def inside_plateau(spot, margin):
+	"""True when the court-local spot is at least `margin` inside the plateau's rim (HubLayout's baked RIM, one per degree)."""
+	import re
+
+	src = open(HUB_LAYOUT).read()
+	rim = [float(v) for v in re.search(r"local RIM = \{(.*?)\}", src, re.S).group(1).split(",") if v.strip()]
+	cx, cz = COURT_AT
+	n = math.hypot(cx, cz)
+	yx, yz = cx / n, cz / n
+	xx, xz = -yz, yx
+	wx, wz = cx + spot[0] * xx + spot[1] * yx, cz + spot[0] * xz + spot[1] * yz
+	F, R = (-0.7328, 0.6805), (-0.6805, -0.7328)
+	a = math.degrees(math.atan2(wx * R[0] + wz * R[1], wx * F[0] + wz * F[1]))
+	i = math.floor(a)
+	lo, hi = rim[i + 180], rim[(i + 181) % 360]
+	return math.hypot(wx, wz) <= lo + (hi - lo) * (a - i) - margin
+
+
+def clear_of_lane(spot, torii):
+	"""The nearest spot to `spot` (court-local) whose foot is at least the strip's half width plus a 1-stud margin plus the
+	canopy's reach from the lane's centre line, outside the wall (r 67 to 80), on the plateau (canopy reach inside the rim)
+	and clear of the torii at bearing `torii` (15 studs either side of its axis). Unchanged when already clear or when there
+	is no lane file."""
+	lane = lane_local()
+	need = 0.6 + 1.0 + TREE_CANOPY
+	if not lane or lane_dist(spot, lane) >= need:
+		return spot
+	best = None
+	for rr in [67.0 + 0.5 * k for k in range(27)]:
+		for k in range(-240, 241):
+			b = torii + k * 0.25
+			c = bearing_dir(b) * rr
+			if abs(rr * sin(rad(b - torii))) < 15.0 or lane_dist((c.x, c.y), lane) < need:
+				continue
+			if not inside_plateau((c.x, c.y), TREE_CANOPY) or paved_gap((c.x, c.y)) < 3.0:
+				continue  # on the plateau; the trunk's flare (1.4), a kerb (0.6) and a stud off the paving
+			d = math.hypot(c.x - spot[0], c.y - spot[1])
+			if best is None or d < best[0]:
+				best = (d, (c.x, c.y))
+	return best[1] if best else spot
+
+
+def wall_cuts():
+	"""Merged bearing intervals where the ring is open: the side torii, the gaps, the lane crossings. Each with a flag: True
+	when its ends carry lantern piers (a gap or a lane crossing; a torii's plinth closes its own)."""
+	cuts = [(b - math.degrees(12.6 / R_RING), b + math.degrees(12.6 / R_RING), False) for b in SIDE_BEARINGS]
+	cuts += [(b - math.degrees((GAP_W / 2 + 1.3) / R_RING), b + math.degrees((GAP_W / 2 + 1.3) / R_RING), True) for b in GAPS]
+	cuts += [(lo, hi, True) for lo, hi in lane_cuts()]
+	cuts.sort()
+	merged = []
+	for lo, hi, pier in cuts:
+		if merged and lo <= merged[-1][1]:
+			a, b, p_ = merged[-1]
+			merged[-1] = (a, max(b, hi), p_ or pier)
+		else:
+			merged.append((lo, hi, pier))
+	return merged
+
+
 def wall_runs():
-	"""Wall centrelines as point lists (x, y): from the main gate's wing ends round the ring, cut by the gates and gaps."""
-	cuts = [(b, 12.6 / R_RING) for b in SIDE_BEARINGS] + [(b, (GAP_W / 2 + 1.3) / R_RING) for b in GAPS]
+	"""Wall centrelines as point lists (x, y): from the main gate's wing ends round the ring, cut by the gates, the gaps and the
+	runner lane's crossings."""
 	# angular stretches of ring, bearings MAIN_JOIN .. 360 - MAIN_JOIN, minus the cuts
 	edges = [MAIN_JOIN]
-	for b, hw in sorted(cuts):
-		edges += [b - math.degrees(hw), b + math.degrees(hw)]
+	for lo, hi, _p in wall_cuts():
+		edges += [lo, hi]
 	edges.append(360 - MAIN_JOIN)
 	runs = []
 	for a0, a1 in zip(edges[::2], edges[1::2]):
@@ -378,12 +518,14 @@ def wall():
 			m.box((L + 0.1, 0.38, 0.38), (c.x, c.y, RAIL_TOP - 0.19), "h_red", rot)  # red balustrade rail
 		for p in pts:
 			m.box((0.5, 0.5, RAIL_TOP - WALL_H + 0.3), (p.x, p.y, (WALL_H + RAIL_TOP + 0.3) / 2), "h_red")
-	# lantern piers at both sides of each open gap and at the ring ends of the main gate's straight runs
-	for b in GAPS:
-		d = bearing_dir(b)
-		t = Vector((-d.y, d.x))
-		for s in (-1, 1):
-			c = d * R_RING + t * s * (GAP_W / 2 + 1.1)
+	# lantern piers at both ends of each open gap and lane crossing (0.2 inside the opening's end, as the gaps always had)
+	for lo, hi, pier in wall_cuts():
+		if not pier:
+			continue
+		for b in (lo + math.degrees(0.2 / R_RING), hi - math.degrees(0.2 / R_RING)):
+			d = bearing_dir(b)
+			t = Vector((-d.y, d.x))
+			c = d * R_RING
 			_pier(m, c.x, c.y, math.atan2(t.y, t.x))
 	return m
 
@@ -427,6 +569,9 @@ def pieces():
 		side = 1 if i % 2 == 0 else -1
 		c = bearing_dir(b) * (R_RING + 7.5) + Vector((-bearing_dir(b).y, bearing_dir(b).x)) * side * 17.0
 		spots.append((c.x, c.y))
+	# the torii trees stood over the runner lane: the 270 one on it, the 90 one's canopy over it (lead, 2026-12-02)
+	spots[2] = clear_of_lane(spots[2], 90.0)
+	spots[3] = clear_of_lane(spots[3], 270.0)
 	for i, (x, y) in enumerate(spots):
 		sakura_tree(t, x, y, rnd, h=rnd.uniform(12.5, 14.5), r=rnd.uniform(5.2, 6.0), seed=i + 1)
 	out.append(t)

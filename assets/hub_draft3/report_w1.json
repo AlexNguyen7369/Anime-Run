@@ -1,0 +1,1008 @@
+{
+	"world": 1,
+	"candidates": {
+		"A": {
+			"candidate": "A",
+			"info": {
+				"terraces": [
+					{
+						"x": 78.0,
+						"z": 38.0,
+						"r": 13.0,
+						"top": 6.6,
+						"base": 1.3
+					},
+					{
+						"x": 93.0,
+						"z": 130.0,
+						"r": 13.0,
+						"top": 7.8,
+						"base": 1.3
+					},
+					{
+						"x": 132.0,
+						"z": 115.0,
+						"r": 13.0,
+						"top": 5.9,
+						"base": 1.3
+					},
+					{
+						"x": 1.0,
+						"z": -59.0,
+						"r": 13.0,
+						"top": 6.6,
+						"base": 1.3
+					},
+					{
+						"x": -26.0,
+						"z": -119.0,
+						"r": 11.4,
+						"top": 6.6,
+						"base": 0.8
+					},
+					{
+						"x": -9.0,
+						"z": 144.0,
+						"r": 11.0,
+						"top": 5.0,
+						"base": 0.8
+					},
+					{
+						"x": 139.0,
+						"z": -1.0,
+						"r": 10.6,
+						"top": 5.8,
+						"base": 0.8
+					},
+					{
+						"x": 77.0,
+						"z": 97.0,
+						"r": 9.3,
+						"top": 4.3,
+						"base": 1.3
+					},
+					{
+						"x": 43.0,
+						"z": 24.0,
+						"r": 9.2,
+						"top": 4.9,
+						"base": 0.8
+					},
+					{
+						"x": -71.0,
+						"z": -54.0,
+						"r": 8.9,
+						"top": 6.5,
+						"base": 1.3
+					},
+					{
+						"x": -56.0,
+						"z": -85.0,
+						"r": 8.7,
+						"top": 5.0,
+						"base": 1.3
+					},
+					{
+						"x": 63.0,
+						"z": -13.0,
+						"r": 8.3,
+						"top": 6.5,
+						"base": 0.8
+					}
+				],
+				"steps": [
+					{
+						"terrace": [
+							93.0,
+							130.0
+						],
+						"steps": 12,
+						"toward": 90
+					},
+					{
+						"terrace": [
+							132.0,
+							115.0
+						],
+						"steps": 9,
+						"toward": 0
+					},
+					{
+						"terrace": [
+							1.0,
+							-59.0
+						],
+						"steps": 10,
+						"toward": 217
+					},
+					{
+						"terrace": [
+							-26.0,
+							-119.0
+						],
+						"steps": 10,
+						"toward": 210
+					},
+					{
+						"terrace": [
+							-9.0,
+							144.0
+						],
+						"steps": 7,
+						"toward": 105
+					},
+					{
+						"terrace": [
+							139.0,
+							-1.0
+						],
+						"steps": 8,
+						"toward": 217
+					},
+					{
+						"terrace": [
+							77.0,
+							97.0
+						],
+						"steps": 6,
+						"toward": 278
+					},
+					{
+						"terrace": [
+							43.0,
+							24.0
+						],
+						"steps": 7,
+						"toward": 210
+					},
+					{
+						"terrace": [
+							-71.0,
+							-54.0
+						],
+						"steps": 10,
+						"toward": 172
+					},
+					{
+						"terrace": [
+							-56.0,
+							-85.0
+						],
+						"steps": 7,
+						"toward": 225
+					},
+					{
+						"terrace": [
+							63.0,
+							-13.0
+						],
+						"steps": 10,
+						"toward": 232
+					}
+				],
+				"gates": "final",
+				"dressing": {
+					"StoneLanternA": 21,
+					"X_Bench": 24,
+					"StoneLanternB": 12,
+					"FlowerBed": 20,
+					"SakuraTreeC": 24,
+					"SakuraBushC": 25,
+					"X_Shrub": 161,
+					"SakuraBushB": 32,
+					"SakuraBushA": 33,
+					"SakuraTreeA": 44,
+					"SakuraTreeB": 48,
+					"SakuraBushFar": 31,
+					"RockSetB": 13,
+					"X_Moss": 72,
+					"RockSetA": 19,
+					"RockSetC": 9,
+					"RidgeTorii": 6
+				},
+				"garden_trees": 56,
+				"ring_trees": 46,
+				"ring_rocks": 2,
+				"beds_extra": 16,
+				"rocks": 36,
+				"petals": 2853
+			},
+			"portal": {
+				"pos": [
+					43.5,
+					120.4
+				],
+				"angle": -67.0,
+				"dist": 128.0,
+				"yaw": -30.0,
+				"label": "toward the Boss Gate (ahead-left)",
+				"road_w1": 43.7,
+				"road_w2": 119.5,
+				"lane_gap": 7.9,
+				"gaps": {
+					"index": 10.7,
+					"boss": 16.0,
+					"boards": 25.2,
+					"market": 35.3,
+					"best": 61.9,
+					"isl_l": 69.2
+				},
+				"neighbour": "Boss Gate terrace",
+				"neighbour_gap": 16.0
+			},
+			"nudges": {
+				"boards": {
+					"from": [
+						35.0,
+						123.1
+					],
+					"to": [
+						27.4,
+						71.9
+					],
+					"why": "-63 / 128 -> -68 / 77: candidate A takes the Leaderboards' spot; moved in front of the Index (still first on the left, front to back), 9.7 from the Boss terrace, 7.9 from the Index, 25 from the portal terrace, out of the join view"
+				}
+			},
+			"join_view": {
+				"Race Start gate": {
+					"in_frame_pct": 100,
+					"seen_pct": 93,
+					"cover": {
+						"K_StoneLanternA_Body.014": 2,
+						"K_StoneLanternA_Body.018": 2,
+						"K_StoneLanternA_Body.017": 2
+					},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 224.6
+				},
+				"Boss Gate": {
+					"in_frame_pct": 100,
+					"seen_pct": 100,
+					"cover": {},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 142.3
+				},
+				"World Portal": {
+					"in_frame_pct": 0,
+					"seen_pct": 0,
+					"cover": {},
+					"mesh_vertices_in_frame_pct": 0.0,
+					"mesh_margin_px": -1293.5
+				}
+			},
+			"portal_join": "out of the join view (not in view)",
+			"ground": {
+				"max_slope": 34.6,
+				"mound_max": 4.3
+			},
+			"layout_close_pairs": [
+				[
+					"race",
+					"sensei",
+					2.8
+				],
+				[
+					"race",
+					"best",
+					2.7
+				],
+				[
+					"peds",
+					"quests",
+					2.6
+				]
+			],
+			"clearance": {
+				"pieces": {
+					"w1": 3.7,
+					"w2": 3.7,
+					"at": [
+						-92.3,
+						54.6
+					]
+				},
+				"court": {
+					"w1": 38.2,
+					"w2": 124.0,
+					"at": [
+						105.4,
+						-139.8
+					]
+				},
+				"gates": {
+					"w1": 22.1,
+					"w2": 107.6,
+					"at": [
+						59.7,
+						-155.9
+					]
+				},
+				"ground": {
+					"w1": 2.0,
+					"w2": 2.0,
+					"at": [
+						-94.0,
+						-0.2
+					]
+				},
+				"paving": {
+					"w1": 3.0,
+					"w2": 3.0,
+					"at": [
+						-93.0,
+						40.0
+					]
+				},
+				"kerbs": {
+					"w1": 2.7,
+					"w2": 2.7,
+					"at": [
+						-93.3,
+						31.6
+					]
+				},
+				"walls": {
+					"w1": 5.0,
+					"w2": 5.0,
+					"at": [
+						-91.0,
+						-53.9
+					]
+				},
+				"water": {
+					"w1": 18.4,
+					"w2": 18.4,
+					"at": [
+						-77.6,
+						15.0
+					]
+				},
+				"trees": {
+					"w1": 15.9,
+					"w2": 15.9,
+					"at": [
+						-80.1,
+						-55.4
+					]
+				},
+				"bushes": {
+					"w1": 4.1,
+					"w2": 4.1,
+					"at": [
+						-91.9,
+						-54.9
+					]
+				},
+				"rocks": {
+					"w1": 21.0,
+					"w2": 21.0,
+					"at": [
+						-75.0,
+						4.8
+					]
+				},
+				"lanterns": {
+					"w1": 22.7,
+					"w2": 22.7,
+					"at": [
+						-73.3,
+						52.1
+					]
+				},
+				"benches": {
+					"w1": 45.6,
+					"w2": 45.6,
+					"at": [
+						-50.4,
+						-5.3
+					]
+				},
+				"beds": {
+					"w1": 12.2,
+					"w2": 12.2,
+					"at": [
+						-85.9,
+						86.8
+					]
+				},
+				"petals": {
+					"w1": 2.8,
+					"w2": 2.8,
+					"at": [
+						-93.2,
+						-70.6
+					]
+				},
+				"ring": {
+					"w1": 3.1,
+					"w2": 8.0,
+					"at": [
+						181.5,
+						148.8
+					]
+				}
+			},
+			"tris": {
+				"pieces": 43117,
+				"court": 23038,
+				"gates": 11938,
+				"ground": 35082,
+				"paving": 15532,
+				"kerbs": 14424,
+				"walls": 2380,
+				"water": 4952,
+				"trees": 60544,
+				"bushes": 53900,
+				"rocks": 7168,
+				"lanterns": 8664,
+				"benches": 1152,
+				"beds": 9200,
+				"petals": 2853,
+				"ring": 51736,
+				"draft2_kept": {
+					"Ctx_Ground": 8,
+					"Ctx_Roads": 36432,
+					"Ctx_StartLine": 12,
+					"T_Terrain": 72692,
+					"H_Spawn": 592,
+					"H_SpawnRim": 192,
+					"H_Carpet": 148,
+					"P_isl": 1296,
+					"P_drones": 496,
+					"P_race": 448,
+					"P_pad": 12,
+					"P_sensei": 132,
+					"P_best": 348,
+					"P_railing": 5472,
+					"P_lane": 720,
+					"T_Bank": 840,
+					"P_waterfalls": 384,
+					"Ctx_Player": 72
+				},
+				"scene_total": 465976,
+				"scene_total_without_roads": 429452
+			},
+			"track_views": [
+				{
+					"at": [
+						182.0,
+						-166.8
+					],
+					"slopes": {
+						"window_out": 0.0,
+						"window_any": 0.0,
+						"local_out": 31.5,
+						"cells": 1568,
+						"visible": 369,
+						"inner_visible": 18,
+						"window_at": null
+					}
+				},
+				{
+					"at": [
+						20.2,
+						206.2
+					],
+					"slopes": {
+						"window_out": 0.0,
+						"window_any": 0.0,
+						"local_out": 32.0,
+						"cells": 1568,
+						"visible": 306,
+						"inner_visible": 29,
+						"window_at": null
+					}
+				}
+			],
+			"problems": [
+				"gap to the neighbour 16.0 (aim 8-15)"
+			],
+			"shots": [
+				"w1_A_before_after.jpg",
+				"w1_A_join.jpg",
+				"w1_A_overview.jpg",
+				"w1_A_refview.jpg",
+				"w1_A_top.jpg",
+				"w1_A_track_a.jpg",
+				"w1_A_track_b.jpg",
+				"w1_A_walk_altar.jpg",
+				"w1_A_walk_stalls.jpg"
+			]
+		},
+		"B": {
+			"candidate": "B",
+			"info": {
+				"terraces": [
+					{
+						"x": 78.0,
+						"z": 38.0,
+						"r": 13.0,
+						"top": 6.6,
+						"base": 1.3
+					},
+					{
+						"x": 90.0,
+						"z": 129.0,
+						"r": 13.0,
+						"top": 7.8,
+						"base": 1.3
+					},
+					{
+						"x": 130.0,
+						"z": 122.0,
+						"r": 13.0,
+						"top": 5.8,
+						"base": 1.3
+					},
+					{
+						"x": -26.0,
+						"z": -118.0,
+						"r": 11.3,
+						"top": 6.7,
+						"base": 0.8
+					},
+					{
+						"x": -8.0,
+						"z": 144.0,
+						"r": 10.9,
+						"top": 4.6,
+						"base": 0.8
+					},
+					{
+						"x": 139.0,
+						"z": -2.0,
+						"r": 10.7,
+						"top": 6.1,
+						"base": 0.8
+					},
+					{
+						"x": 13.0,
+						"z": -78.0,
+						"r": 10.3,
+						"top": 7.0,
+						"base": 1.3
+					},
+					{
+						"x": 141.0,
+						"z": 83.0,
+						"r": 9.8,
+						"top": 4.7,
+						"base": 1.3
+					},
+					{
+						"x": 48.0,
+						"z": 17.0,
+						"r": 9.6,
+						"top": 5.4,
+						"base": 1.3
+					},
+					{
+						"x": -61.0,
+						"z": -81.0,
+						"r": 9.1,
+						"top": 5.4,
+						"base": 0.8
+					},
+					{
+						"x": -72.0,
+						"z": -49.0,
+						"r": 9.1,
+						"top": 6.1,
+						"base": 0.8
+					},
+					{
+						"x": -68.0,
+						"z": -11.0,
+						"r": 8.1,
+						"top": 6.0,
+						"base": 0.8
+					}
+				],
+				"steps": [
+					{
+						"terrace": [
+							90.0,
+							129.0
+						],
+						"steps": 12,
+						"toward": 82
+					},
+					{
+						"terrace": [
+							130.0,
+							122.0
+						],
+						"steps": 9,
+						"toward": 0
+					},
+					{
+						"terrace": [
+							-26.0,
+							-118.0
+						],
+						"steps": 10,
+						"toward": 217
+					},
+					{
+						"terrace": [
+							-8.0,
+							144.0
+						],
+						"steps": 7,
+						"toward": 112
+					},
+					{
+						"terrace": [
+							139.0,
+							-2.0
+						],
+						"steps": 9,
+						"toward": 202
+					},
+					{
+						"terrace": [
+							13.0,
+							-78.0
+						],
+						"steps": 10,
+						"toward": 255
+					},
+					{
+						"terrace": [
+							141.0,
+							83.0
+						],
+						"steps": 7,
+						"toward": 0
+					},
+					{
+						"terrace": [
+							48.0,
+							17.0
+						],
+						"steps": 8,
+						"toward": 270
+					},
+					{
+						"terrace": [
+							-61.0,
+							-81.0
+						],
+						"steps": 8,
+						"toward": 195
+					},
+					{
+						"terrace": [
+							-72.0,
+							-49.0
+						],
+						"steps": 9,
+						"toward": 165
+					},
+					{
+						"terrace": [
+							-68.0,
+							-11.0
+						],
+						"steps": 9,
+						"toward": 15
+					}
+				],
+				"gates": "final",
+				"dressing": {
+					"StoneLanternA": 26,
+					"X_Bench": 17,
+					"StoneLanternB": 12,
+					"FlowerBed": 23,
+					"SakuraTreeC": 27,
+					"SakuraBushC": 25,
+					"X_Shrub": 159,
+					"SakuraBushB": 43,
+					"SakuraBushA": 33,
+					"SakuraTreeA": 56,
+					"SakuraTreeB": 33,
+					"SakuraBushFar": 31,
+					"RockSetA": 16,
+					"X_Moss": 72,
+					"RockSetB": 12,
+					"RockSetC": 12,
+					"RidgeTorii": 6
+				},
+				"garden_trees": 56,
+				"ring_trees": 46,
+				"ring_rocks": 1,
+				"beds_extra": 16,
+				"rocks": 36,
+				"petals": 2873
+			},
+			"portal": {
+				"pos": [
+					-14.6,
+					-55.1
+				],
+				"angle": 118.0,
+				"dist": 57.0,
+				"yaw": -15.0,
+				"label": "toward the Summon altar court (behind-right)",
+				"road_w1": 56.9,
+				"road_w2": 56.9,
+				"lane_gap": 43.8,
+				"gaps": {
+					"quests": 4.9,
+					"peds": 9.9,
+					"team": 10.2,
+					"items": 26.7,
+					"court": 36.1,
+					"isl_r": 40.8
+				},
+				"neighbour": "altar gate ring (final)",
+				"neighbour_gap": 10.5,
+				"court_centre_dist": 91.7
+			},
+			"nudges": {},
+			"join_view": {
+				"Race Start gate": {
+					"in_frame_pct": 100,
+					"seen_pct": 93,
+					"cover": {
+						"K_StoneLanternA_Body.019": 2,
+						"K_StoneLanternA_Body.023": 2,
+						"K_StoneLanternA_Body.022": 2
+					},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 224.6
+				},
+				"Boss Gate": {
+					"in_frame_pct": 100,
+					"seen_pct": 100,
+					"cover": {},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 142.3
+				},
+				"World Portal": {
+					"in_frame_pct": 0,
+					"seen_pct": 0,
+					"cover": {},
+					"mesh_vertices_in_frame_pct": 0.0,
+					"mesh_margin_px": -13827437.5
+				}
+			},
+			"portal_join": "out of the join view (not in view)",
+			"ground": {
+				"max_slope": 35.6,
+				"mound_max": 4.3
+			},
+			"layout_close_pairs": [
+				[
+					"race",
+					"sensei",
+					2.8
+				],
+				[
+					"race",
+					"best",
+					2.7
+				],
+				[
+					"peds",
+					"quests",
+					2.6
+				]
+			],
+			"clearance": {
+				"pieces": {
+					"w1": 3.7,
+					"w2": 3.7,
+					"at": [
+						-92.3,
+						54.6
+					]
+				},
+				"court": {
+					"w1": 38.2,
+					"w2": 124.0,
+					"at": [
+						105.4,
+						-139.8
+					]
+				},
+				"gates": {
+					"w1": 22.1,
+					"w2": 107.6,
+					"at": [
+						59.7,
+						-155.9
+					]
+				},
+				"ground": {
+					"w1": 2.0,
+					"w2": 2.0,
+					"at": [
+						-94.0,
+						-0.2
+					]
+				},
+				"paving": {
+					"w1": 3.0,
+					"w2": 3.0,
+					"at": [
+						-93.0,
+						40.0
+					]
+				},
+				"kerbs": {
+					"w1": 2.7,
+					"w2": 2.7,
+					"at": [
+						-93.3,
+						31.6
+					]
+				},
+				"walls": {
+					"w1": 5.0,
+					"w2": 5.0,
+					"at": [
+						-91.0,
+						-46.5
+					]
+				},
+				"water": {
+					"w1": 18.4,
+					"w2": 18.4,
+					"at": [
+						-77.6,
+						15.0
+					]
+				},
+				"trees": {
+					"w1": 11.8,
+					"w2": 11.8,
+					"at": [
+						-84.2,
+						-57.8
+					]
+				},
+				"bushes": {
+					"w1": 4.9,
+					"w2": 4.9,
+					"at": [
+						-91.1,
+						-42.9
+					]
+				},
+				"rocks": {
+					"w1": 20.2,
+					"w2": 20.2,
+					"at": [
+						-75.8,
+						1.3
+					]
+				},
+				"lanterns": {
+					"w1": 22.7,
+					"w2": 22.7,
+					"at": [
+						-73.3,
+						52.1
+					]
+				},
+				"benches": {
+					"w1": 45.6,
+					"w2": 45.6,
+					"at": [
+						-50.4,
+						-5.3
+					]
+				},
+				"beds": {
+					"w1": 15.0,
+					"w2": 15.0,
+					"at": [
+						-81.0,
+						-41.9
+					]
+				},
+				"petals": {
+					"w1": 3.0,
+					"w2": 3.0,
+					"at": [
+						-93.0,
+						79.7
+					]
+				},
+				"ring": {
+					"w1": 2.4,
+					"w2": 4.3,
+					"at": [
+						132.0,
+						-175.4
+					]
+				}
+			},
+			"tris": {
+				"pieces": 43117,
+				"court": 23038,
+				"gates": 11938,
+				"ground": 35082,
+				"paving": 15526,
+				"kerbs": 14658,
+				"walls": 2380,
+				"water": 4952,
+				"trees": 62016,
+				"bushes": 57660,
+				"rocks": 7648,
+				"lanterns": 10144,
+				"benches": 816,
+				"beds": 10580,
+				"petals": 2873,
+				"ring": 53112,
+				"draft2_kept": {
+					"Ctx_Ground": 8,
+					"Ctx_Roads": 36432,
+					"Ctx_StartLine": 12,
+					"T_Terrain": 72692,
+					"H_Spawn": 592,
+					"H_SpawnRim": 192,
+					"H_Carpet": 148,
+					"P_isl": 1296,
+					"P_drones": 496,
+					"P_race": 448,
+					"P_pad": 12,
+					"P_sensei": 132,
+					"P_best": 348,
+					"P_railing": 5472,
+					"P_lane": 720,
+					"T_Bank": 840,
+					"P_waterfalls": 384,
+					"Ctx_Player": 72
+				},
+				"scene_total": 475836,
+				"scene_total_without_roads": 439312
+			},
+			"track_views": [
+				{
+					"at": [
+						182.0,
+						-166.8
+					],
+					"slopes": {
+						"window_out": 0.0,
+						"window_any": 0.0,
+						"local_out": 31.5,
+						"cells": 1568,
+						"visible": 416,
+						"inner_visible": 11,
+						"window_at": null
+					}
+				},
+				{
+					"at": [
+						20.2,
+						206.2
+					],
+					"slopes": {
+						"window_out": 0.0,
+						"window_any": 0.0,
+						"local_out": 32.0,
+						"cells": 1568,
+						"visible": 306,
+						"inner_visible": 26,
+						"window_at": null
+					}
+				}
+			],
+			"problems": [],
+			"shots": [
+				"w1_B_before_after.jpg",
+				"w1_B_join.jpg",
+				"w1_B_overview.jpg",
+				"w1_B_refview.jpg",
+				"w1_B_top.jpg",
+				"w1_B_track_a.jpg",
+				"w1_B_track_b.jpg",
+				"w1_B_walk_altar.jpg",
+				"w1_B_walk_stalls.jpg"
+			]
+		}
+	}
+}

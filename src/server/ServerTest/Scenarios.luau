@@ -8158,7 +8158,7 @@ local SPAWN_PLAZA = {
 		{ Name = "ItemsStall", At = SPAWN_HUB_DRAFT.Pieces.Items.At, Front = true },
 		{ Name = "QuestsBoard", At = SPAWN_HUB_DRAFT.Pieces.Quests.At, Front = true },
 		{ Name = "BossGate", At = SPAWN_HUB_DRAFT.Pieces.BossTerrace.At, Front = true, Tol = 15 + 2.5 },
-		-- option A (owner 2026-12-01, WRS 4.5 "World Portal spot, option A"): on the terrace's centre, turned 10 degrees left
+		-- candidate A (owner 2026-12-02, WRS 4.5 "Remodel draft 3"): on the terrace's centre, turned 30 degrees left
 		{
 			Name = "WorldGate",
 			At = SPAWN_HUB_DRAFT.Pieces.WorldPortal.At,
@@ -12946,6 +12946,10 @@ do
 	Scenarios.hub_rim_natural = hub.hub_rim_natural
 	Scenarios.hub_lights = hub.hub_lights -- WRS 4.5 "Budgets": 24 lights within 256 of the spawn
 	Scenarios.hub_dressing = hub.hub_dressing -- design doc 4.43 items 7, 9: the dressing kit's copies
+	-- remodel draft 3 (owner 2026-12-02, design doc 4.43 item 12, WRS 4.5 "Remodel draft 3"; red until the build lands)
+	Scenarios.hub_paths = hub.hub_paths -- stone paths: every front paved and connected, the World Portal's 12-wide road
+	Scenarios.hub_terraces = hub.hub_terraces -- planted terraces: wall faces and stairs
+	Scenarios.hub_altar_gates = hub.hub_altar_gates -- the gate ring round the Summon altar court
 end
 -- docs/WORLD_REDESIGN_SPEC.md sections 3, 5 and 7: the world layout (Dojos removed, design doc 4.43)
 do

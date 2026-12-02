@@ -653,3 +653,15 @@ should just in general be more aesthetic and detailed. Show me a full blender re
   just make sure there is a road path to World Gate as well". Candidate A (ahead-left beside the Boss Gate, out of the join view)
   with its own paved road from the spawn plaza; paths, gardens and altar gates approved as drawn. Recorded in design doc 4.43
   "Sakura Dojo Hub" item 12 and WORLD_REDESIGN_SPEC 4.5 "Remodel draft 3".
+
+## 2026-12-02 altar gate wall vs runner lane (design doc 4.43 "Sakura Dojo Hub" items 10 and 12, WORLD_REDESIGN_SPEC 4.5 "Remodel draft 3")
+The runner lane (item 10, round the whole lobby) crosses the new gate ring behind the Summon altar court. The approved draft
+drew the wall with 9-wide gaps at court bearings 130 and 230, which the lane's strip does not fit through. Lead's fix
+(2026-12-02, **proposed**, built): the wall, coping, neon line and red rail are open wherever the lane's centre comes within
+3.5 studs of the wall's centreline, at bearings 124.7-149.5 and 199.8-250.0 (they take in the 130 and 230 gaps; the gaps at
+55 and 305 stay); each opening ends with a lantern pier; the 090 and 270 ring trees moved off the lane to court-local
+(67.9, -15.0) and (-65.3, -15.1); the wall drops to 1,790 triangles (10,445 per world placed). Facts:
+`assets/hub_pieces/altar_gates/notes.md` "Runner lane openings".
+- (A, recommended) Keep the lane openings as built.
+- (B) Keep the drawn 9-wide gaps; the lane detours inside the wall (over the court walk).
+- (C) The lane detours outside the ring.

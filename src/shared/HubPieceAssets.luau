@@ -5,6 +5,186 @@
 -- World 2 reads "<key>_W2" first. Part Center / Size are studs in the piece's frame (altar: about the mesh's pivot);
 -- Texture is an Image asset id (0 until reviewed). Pivot / Pivots / Moving / Fx / Placement are the manifests' locators.
 return {
+	AltarGate_Main = {
+		Asset = 115403613640966,
+		Hash = "06f0fbccde5b62b3",
+		Set = "altar_gates",
+		Tris = 4286,
+		Court = {
+			{ At = Vector3.new(0.000, 0.000, 64.000), Yaw = 0 },
+		},
+		Parts = {
+			Body = { Size = Vector3.new(75.000, 54.600, 19.093), Center = Vector3.new(0.000, 27.300, 2.547) },
+			Glow_h_crest = {
+				Size = Vector3.new(5.020, 14.750, 5.500),
+				Center = Vector3.new(0.000, 41.619, 3.500),
+				Glow = "#FF5FAE",
+			},
+			Glow_h_lamp = {
+				Size = Vector3.new(56.840, 33.925, 16.622),
+				Center = Vector3.new(0.000, 21.620, 2.986),
+				Glow = "#FFD460",
+			},
+			Glow_h_neon = {
+				Size = Vector3.new(72.000, 19.920, 11.680),
+				Center = Vector3.new(0.000, 30.580, -0.000),
+				Glow = "#FFC446",
+			},
+		},
+	},
+	AltarGate_Main_W2 = {
+		Asset = 92526930067046,
+		Hash = "bd9eb3a3a28edab1",
+		Set = "altar_gates",
+		Tris = 4286,
+		Court = {
+			{ At = Vector3.new(0.000, 0.000, 64.000), Yaw = 0 },
+		},
+		Parts = {
+			Body = { Size = Vector3.new(75.000, 54.600, 19.093), Center = Vector3.new(0.000, 27.300, 2.547) },
+			Glow_h_crest = {
+				Size = Vector3.new(5.020, 14.750, 5.500),
+				Center = Vector3.new(0.000, 41.619, 3.500),
+				Glow = "#8FF4FF",
+			},
+			Glow_h_lamp = {
+				Size = Vector3.new(56.840, 33.925, 16.622),
+				Center = Vector3.new(0.000, 21.620, 2.986),
+				Glow = "#FFC060",
+			},
+			Glow_h_neon = {
+				Size = Vector3.new(72.000, 19.920, 11.680),
+				Center = Vector3.new(0.000, 30.580, -0.000),
+				Glow = "#3CE6FF",
+			},
+		},
+	},
+	AltarGate_Side = {
+		Asset = 140618832416644,
+		Hash = "1a9560e548259ac2",
+		Set = "altar_gates",
+		Tris = 971,
+		Court = {
+			{ At = Vector3.new(63.000, 0.000, 0.000), Yaw = 90 },
+			{ At = Vector3.new(0.000, 0.000, -63.000), Yaw = 180 },
+			{ At = Vector3.new(-63.000, 0.000, -0.000), Yaw = -90 },
+		},
+		Parts = {
+			Body = { Size = Vector3.new(27.050, 21.600, 8.000), Center = Vector3.new(0.000, 10.800, -0.000) },
+			Glow_h_crest = {
+				Size = Vector3.new(1.834, 1.744, 0.120),
+				Center = Vector3.new(0.000, 16.230, 0.920),
+				Glow = "#FF5FAE",
+			},
+			Glow_h_lamp = {
+				Size = Vector3.new(25.648, 9.096, 3.424),
+				Center = Vector3.new(0.000, 8.007, 1.229),
+				Glow = "#FFD460",
+			},
+			Glow_h_neon = {
+				Size = Vector3.new(24.000, 0.140, 2.240),
+				Center = Vector3.new(0.000, 18.550, -0.000),
+				Glow = "#FFC446",
+			},
+		},
+	},
+	AltarGate_Side_W2 = {
+		Asset = 106808651565443,
+		Hash = "2c7657a14a5ad797",
+		Set = "altar_gates",
+		Tris = 971,
+		Court = {
+			{ At = Vector3.new(63.000, 0.000, 0.000), Yaw = 90 },
+			{ At = Vector3.new(0.000, 0.000, -63.000), Yaw = 180 },
+			{ At = Vector3.new(-63.000, 0.000, -0.000), Yaw = -90 },
+		},
+		Parts = {
+			Body = { Size = Vector3.new(27.050, 21.600, 8.000), Center = Vector3.new(0.000, 10.800, -0.000) },
+			Glow_h_crest = {
+				Size = Vector3.new(1.834, 1.744, 0.120),
+				Center = Vector3.new(0.000, 16.230, 0.920),
+				Glow = "#8FF4FF",
+			},
+			Glow_h_lamp = {
+				Size = Vector3.new(25.648, 9.096, 3.424),
+				Center = Vector3.new(0.000, 8.007, 1.229),
+				Glow = "#FFC060",
+			},
+			Glow_h_neon = {
+				Size = Vector3.new(24.000, 0.140, 2.240),
+				Center = Vector3.new(0.000, 18.550, -0.000),
+				Glow = "#3CE6FF",
+			},
+		},
+	},
+	AltarGates_Sakura = {
+		Asset = 113422122043047,
+		Hash = "1431f4fab5602649",
+		Set = "altar_gates",
+		Tris = 1456,
+		Court = {
+			{ At = Vector3.new(0.000, 0.000, 0.000), Yaw = 0 },
+		},
+		Parts = {
+			Body = { Size = Vector3.new(143.594, 15.608, 61.240), Center = Vector3.new(2.056, 7.717, 39.969) },
+		},
+	},
+	AltarGates_Sakura_W2 = {
+		Asset = 76446728397292,
+		Hash = "5f866d7a809b5abd",
+		Set = "altar_gates",
+		Tris = 1456,
+		Court = {
+			{ At = Vector3.new(0.000, 0.000, 0.000), Yaw = 0 },
+		},
+		Parts = {
+			Body = { Size = Vector3.new(143.594, 15.608, 61.240), Center = Vector3.new(2.056, 7.717, 39.969) },
+		},
+	},
+	AltarGates_Wall = {
+		Asset = 104798251839519,
+		Hash = "09f26bbb7e471a7a",
+		Set = "altar_gates",
+		Tris = 1790,
+		Court = {
+			{ At = Vector3.new(0.000, 0.000, 0.000), Yaw = 0 },
+		},
+		Parts = {
+			Body = { Size = Vector3.new(125.332, 5.905, 127.236), Center = Vector3.new(-0.000, 2.953, 0.952) },
+			Glow_h_lamp = {
+				Size = Vector3.new(115.464, 0.850, 101.549),
+				Center = Vector3.new(-2.234, 4.720, -9.285),
+				Glow = "#FFD460",
+			},
+			Glow_h_neon = {
+				Size = Vector3.new(124.968, 0.140, 126.981),
+				Center = Vector3.new(0.000, 1.400, 1.006),
+				Glow = "#FFC446",
+			},
+		},
+	},
+	AltarGates_Wall_W2 = {
+		Asset = 78242503220636,
+		Hash = "a8d32c93a3393a97",
+		Set = "altar_gates",
+		Tris = 1790,
+		Court = {
+			{ At = Vector3.new(0.000, 0.000, 0.000), Yaw = 0 },
+		},
+		Parts = {
+			Body = { Size = Vector3.new(125.332, 5.905, 127.236), Center = Vector3.new(-0.000, 2.953, 0.952) },
+			Glow_h_lamp = {
+				Size = Vector3.new(115.464, 0.850, 101.549),
+				Center = Vector3.new(-2.234, 4.720, -9.285),
+				Glow = "#FFC060",
+			},
+			Glow_h_neon = {
+				Size = Vector3.new(124.968, 0.140, 126.981),
+				Center = Vector3.new(0.000, 1.400, 1.006),
+				Glow = "#3CE6FF",
+			},
+		},
+	},
 	AltarGreatLotusBody = {
 		Asset = 87746247675905,
 		Hash = "3c38113f0f8a2c80",
@@ -330,6 +510,7 @@ return {
 		Asset = 88060715745460,
 		Hash = "8f7728b1b1639a99",
 		Set = "boards",
+		Tris = 650,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(-16.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_MoneyEarned = Vector3.new(0.000, 20.100, 0.900),
@@ -347,6 +528,7 @@ return {
 		Asset = 137662711060610,
 		Hash = "31da5ae27a44d188",
 		Set = "boards",
+		Tris = 650,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(-16.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_MoneyEarned = Vector3.new(0.000, 20.100, 0.900),
@@ -364,6 +546,7 @@ return {
 		Asset = 135567487553434,
 		Hash = "bf79eed20059a2d2",
 		Set = "boards",
+		Tris = 650,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(16.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_RarestCharacter = Vector3.new(0.000, 20.100, 0.900),
@@ -381,6 +564,7 @@ return {
 		Asset = 130538815746625,
 		Hash = "fc55c757b6f1050d",
 		Set = "boards",
+		Tris = 650,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(16.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_RarestCharacter = Vector3.new(0.000, 20.100, 0.900),
@@ -398,6 +582,7 @@ return {
 		Asset = 128184804184768,
 		Hash = "80243da084461cd6",
 		Set = "boards",
+		Tris = 650,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_Rolls = Vector3.new(0.000, 20.100, 0.900),
@@ -415,6 +600,7 @@ return {
 		Asset = 109660415520475,
 		Hash = "ee83c043ff5f3388",
 		Set = "boards",
+		Tris = 650,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_Rolls = Vector3.new(0.000, 20.100, 0.900),
@@ -432,6 +618,7 @@ return {
 		Asset = 128440724596719,
 		Hash = "79705d6fc55868c6",
 		Set = "gates",
+		Tris = 1662,
 		Fx = {
 			Fx_BrazierL = Vector3.new(-17.200, 11.400, 12.400),
 			Fx_BrazierR = Vector3.new(17.200, 11.400, 12.400),
@@ -824,6 +1011,7 @@ return {
 		Asset = 85767057796348,
 		Hash = "225eb6fa905d9f57",
 		Set = "dressing",
+		Tris = 376,
 		Parts = {
 			Body = { Size = Vector3.new(3.600, 11.000, 1.200), Center = Vector3.new(0.000, 5.500, -0.600) },
 		},
@@ -832,6 +1020,7 @@ return {
 		Asset = 128991983967798,
 		Hash = "c49023df484c2af7",
 		Set = "dressing",
+		Tris = 234,
 		Parts = {
 			Body = { Size = Vector3.new(4.330, 5.892, 3.800), Center = Vector3.new(-0.148, 2.946, 0.117) },
 			Glow_h_cryi = {
@@ -845,6 +1034,7 @@ return {
 		Asset = 133659217889094,
 		Hash = "f2bf6c704256545d",
 		Set = "dressing",
+		Tris = 212,
 		Parts = {
 			Body = { Size = Vector3.new(3.975, 4.893, 3.874), Center = Vector3.new(0.042, 2.447, 0.210) },
 			Glow_h_cryl = {
@@ -858,6 +1048,7 @@ return {
 		Asset = 120680495632928,
 		Hash = "7a32b72b86f2dd89",
 		Set = "dressing",
+		Tris = 460,
 		Parts = {
 			Body = { Size = Vector3.new(8.604, 1.630, 4.493), Center = Vector3.new(0.000, 0.810, -0.000) },
 		},
@@ -866,6 +1057,7 @@ return {
 		Asset = 137959738841350,
 		Hash = "63d511bbeac0824c",
 		Set = "boards",
+		Tris = 344,
 		Placement = { Row = "GamepassRow", At = Vector3.new(-11.000, 0.000, -0.000) },
 		Moving = {
 			Move_Aura1 = Vector3.new(0.000, 4.300, 0.000),
@@ -886,6 +1078,7 @@ return {
 		Asset = 137959738841350,
 		Hash = "63d511bbeac0824c",
 		Set = "boards",
+		Tris = 344,
 		Placement = { Row = "GamepassRow", At = Vector3.new(-11.000, 0.000, -0.000) },
 		Moving = {
 			Move_Aura1 = Vector3.new(0.000, 4.300, 0.000),
@@ -906,6 +1099,7 @@ return {
 		Asset = 117333557616106,
 		Hash = "1d843122b2ad8575",
 		Set = "boards",
+		Tris = 344,
 		Placement = { Row = "GamepassRow", At = Vector3.new(0.000, 0.000, -0.000) },
 		Moving = {
 			Move_Aura2 = Vector3.new(0.000, 4.300, 0.000),
@@ -926,6 +1120,7 @@ return {
 		Asset = 117333557616106,
 		Hash = "1d843122b2ad8575",
 		Set = "boards",
+		Tris = 344,
 		Placement = { Row = "GamepassRow", At = Vector3.new(0.000, 0.000, -0.000) },
 		Moving = {
 			Move_Aura2 = Vector3.new(0.000, 4.300, 0.000),
@@ -946,6 +1141,7 @@ return {
 		Asset = 88141370123491,
 		Hash = "ccb37f24ee276d42",
 		Set = "boards",
+		Tris = 344,
 		Placement = { Row = "GamepassRow", At = Vector3.new(11.000, 0.000, -0.000) },
 		Moving = {
 			Move_Aura3 = Vector3.new(0.000, 4.300, 0.000),
@@ -966,6 +1162,7 @@ return {
 		Asset = 88141370123491,
 		Hash = "ccb37f24ee276d42",
 		Set = "boards",
+		Tris = 344,
 		Placement = { Row = "GamepassRow", At = Vector3.new(11.000, 0.000, -0.000) },
 		Moving = {
 			Move_Aura3 = Vector3.new(0.000, 4.300, 0.000),
@@ -986,6 +1183,7 @@ return {
 		Asset = 130487086163302,
 		Hash = "eec19b05046e27b5",
 		Set = "boards",
+		Tris = 549,
 		Placement = { Row = "GamepassRow", At = Vector3.new(0.000, 0.000, -0.000) },
 		Fx = {
 			Fx_CrestSparkle = Vector3.new(0.000, 5.700, -5.000),
@@ -1010,6 +1208,7 @@ return {
 		Asset = 129140064469141,
 		Hash = "2c78ba4fa9a87315",
 		Set = "boards",
+		Tris = 549,
 		Placement = { Row = "GamepassRow", At = Vector3.new(0.000, 0.000, -0.000) },
 		Fx = {
 			Fx_CrestSparkle = Vector3.new(0.000, 5.700, -5.000),
@@ -1030,10 +1229,20 @@ return {
 			},
 		},
 	},
+	HubBench = {
+		Asset = 93150943614449,
+		Hash = "560f1b89e0e7bb2f",
+		Set = "dressing3",
+		Tris = 72,
+		Parts = {
+			Body = { Size = Vector3.new(5.000, 2.350, 1.700), Center = Vector3.new(0.000, 1.175, -0.050) },
+		},
+	},
 	HubFloor = {
 		Asset = 89014647898475,
 		Hash = "c17978d23c65a545+31884133a5e1a4bb",
 		Set = "floor",
+		Tris = 7648,
 		Pos = Vector3.new(0.000, 0.000, 0.000),
 		Face = Vector3.new(0.0000, 0, 1.0000),
 		Parts = {
@@ -1053,6 +1262,7 @@ return {
 		Asset = 89014647898475,
 		Hash = "c17978d23c65a545+31884133a5e1a4bb",
 		Set = "floor",
+		Tris = 7648,
 		Pos = Vector3.new(0.000, 0.000, 0.000),
 		Face = Vector3.new(0.0000, 0, 1.0000),
 		Parts = {
@@ -1072,6 +1282,7 @@ return {
 		Asset = 136664793370576,
 		Hash = "8ac68bddd4a070e1+705e147999f56135",
 		Set = "floor",
+		Tris = 768,
 		Pos = Vector3.new(0.000, 0.000, 0.000),
 		Face = Vector3.new(0.0000, 0, 1.0000),
 		Parts = {
@@ -1091,6 +1302,7 @@ return {
 		Asset = 136664793370576,
 		Hash = "8ac68bddd4a070e1+705e147999f56135",
 		Set = "floor",
+		Tris = 768,
 		Pos = Vector3.new(0.000, 0.000, 0.000),
 		Face = Vector3.new(0.0000, 0, 1.0000),
 		Parts = {
@@ -1110,6 +1322,7 @@ return {
 		Asset = 123576043121923,
 		Hash = "3d4632d8834746c9",
 		Set = "stalls",
+		Tris = 2051,
 		Fx = {
 			Fx_CardGlint = Vector3.new(0.000, 5.200, -5.400),
 		},
@@ -1131,6 +1344,7 @@ return {
 		Asset = 123576043121923,
 		Hash = "3d4632d8834746c9",
 		Set = "stalls",
+		Tris = 2051,
 		Fx = {
 			Fx_CardGlint = Vector3.new(0.000, 5.200, -5.400),
 		},
@@ -1152,6 +1366,7 @@ return {
 		Asset = 134318553378635,
 		Hash = "73208e51f9816397",
 		Set = "stalls",
+		Tris = 1926,
 		Fx = {
 			Fx_PotionBubbles = Vector3.new(-5.000, 5.400, 4.300),
 		},
@@ -1198,6 +1413,7 @@ return {
 		Asset = 134318553378635,
 		Hash = "73208e51f9816397",
 		Set = "stalls",
+		Tris = 1926,
 		Fx = {
 			Fx_PotionBubbles = Vector3.new(-5.000, 5.400, 4.300),
 		},
@@ -1240,10 +1456,20 @@ return {
 			},
 		},
 	},
+	KoiFish = {
+		Asset = 116179364761951,
+		Hash = "806f8c8fa9ed548f",
+		Set = "dressing3",
+		Tris = 48,
+		Parts = {
+			Body = { Size = Vector3.new(1.240, 0.416, 1.827), Center = Vector3.new(0.000, 0.132, -0.336) },
+		},
+	},
 	KomainuL = {
 		Asset = 128142492808699,
 		Hash = "e7b0f82652ee9015",
 		Set = "dressing",
+		Tris = 520,
 		Parts = {
 			Body = { Size = Vector3.new(3.400, 5.936, 4.818), Center = Vector3.new(0.000, 2.968, -0.259) },
 		},
@@ -1252,6 +1478,7 @@ return {
 		Asset = 75955825680350,
 		Hash = "85e9135a22c25acf",
 		Set = "dressing",
+		Tris = 428,
 		Parts = {
 			Body = { Size = Vector3.new(3.400, 5.936, 4.818), Center = Vector3.new(0.000, 2.968, -0.259) },
 		},
@@ -1260,6 +1487,7 @@ return {
 		Asset = 124341187680922,
 		Hash = "e1c272267924e519",
 		Set = "dressing",
+		Tris = 144,
 		Parts = {
 			Body = { Size = Vector3.new(1.768, 9.875, 1.768), Center = Vector3.new(0.000, 4.938, -0.000) },
 			Glow_h_lamp = {
@@ -1273,6 +1501,7 @@ return {
 		Asset = 124341187680922,
 		Hash = "e1c272267924e519",
 		Set = "dressing",
+		Tris = 144,
 		Parts = {
 			Body = { Size = Vector3.new(1.768, 9.875, 1.768), Center = Vector3.new(0.000, 4.938, -0.000) },
 			Glow_h_lamp = {
@@ -1286,6 +1515,7 @@ return {
 		Asset = 94065723127188,
 		Hash = "e2b64283d0e3fbab",
 		Set = "boards",
+		Tris = 904,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 0.000, -0.000) },
 		Fx = {
 			["Fx_LanternGlow_+24"] = Vector3.new(24.000, 2.000, 3.400),
@@ -1307,6 +1537,7 @@ return {
 		Asset = 87002819523951,
 		Hash = "a2b7f91b1223874b",
 		Set = "boards",
+		Tris = 904,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 0.000, -0.000) },
 		Fx = {
 			["Fx_LanternGlow_+24"] = Vector3.new(24.000, 2.000, 3.400),
@@ -1324,10 +1555,20 @@ return {
 			},
 		},
 	},
+	LilyPad = {
+		Asset = 95567788083088,
+		Hash = "43caec32900ca731",
+		Set = "dressing3",
+		Tris = 98,
+		Parts = {
+			Body = { Size = Vector3.new(1.726, 0.420, 1.799), Center = Vector3.new(0.009, 0.210, -0.000) },
+		},
+	},
 	LilyPool = {
 		Asset = 124234979262626,
 		Hash = "51906bb9b737485a",
 		Set = "dressing",
+		Tris = 476,
 		Fx = {
 			Fx_Ripple = Vector3.new(0.000, 0.300, -0.000),
 		},
@@ -1339,6 +1580,7 @@ return {
 		Asset = 92120963456926,
 		Hash = "281d73ea910abe42",
 		Set = "stalls",
+		Tris = 1742,
 		Moving = {
 			MarketStall_Move_AuraRing = Vector3.new(0.000, 6.000, -1.400),
 		},
@@ -1378,6 +1620,7 @@ return {
 		Asset = 94841947586776,
 		Hash = "edb7ed330b21ceb8",
 		Set = "stalls",
+		Tris = 352,
 		Pivot = Vector3.new(0.000, 6.000, -1.400),
 		Parts = {
 			Glow_aura_v = {
@@ -1396,6 +1639,7 @@ return {
 		Asset = 92120963456926,
 		Hash = "281d73ea910abe42",
 		Set = "stalls",
+		Tris = 1742,
 		Moving = {
 			MarketStall_Move_AuraRing = Vector3.new(0.000, 6.000, -1.400),
 		},
@@ -1435,6 +1679,7 @@ return {
 		Asset = 123777952909636,
 		Hash = "5766cd8ddb0409ea",
 		Set = "boards",
+		Tris = 320,
 		Pivot = Vector3.new(0.000, 0.000, 0.000),
 		Placement = { Row = "GamepassRow", At = Vector3.new(-11.000, 4.300, -0.000) },
 		Parts = {
@@ -1449,6 +1694,7 @@ return {
 		Asset = 123777952909636,
 		Hash = "5766cd8ddb0409ea",
 		Set = "boards",
+		Tris = 320,
 		Pivot = Vector3.new(0.000, 0.000, 0.000),
 		Placement = { Row = "GamepassRow", At = Vector3.new(-11.000, 4.300, -0.000) },
 		Parts = {
@@ -1463,6 +1709,7 @@ return {
 		Asset = 123922573643901,
 		Hash = "aeb6238dd56ff701",
 		Set = "boards",
+		Tris = 320,
 		Pivot = Vector3.new(0.000, 0.000, 0.000),
 		Placement = { Row = "GamepassRow", At = Vector3.new(0.000, 4.300, -0.000) },
 		Parts = {
@@ -1477,6 +1724,7 @@ return {
 		Asset = 123922573643901,
 		Hash = "aeb6238dd56ff701",
 		Set = "boards",
+		Tris = 320,
 		Pivot = Vector3.new(0.000, 0.000, 0.000),
 		Placement = { Row = "GamepassRow", At = Vector3.new(0.000, 4.300, -0.000) },
 		Parts = {
@@ -1491,6 +1739,7 @@ return {
 		Asset = 86286434007855,
 		Hash = "18e566a9b852aa97",
 		Set = "boards",
+		Tris = 320,
 		Pivot = Vector3.new(0.000, 0.000, 0.000),
 		Placement = { Row = "GamepassRow", At = Vector3.new(11.000, 4.300, -0.000) },
 		Parts = {
@@ -1505,6 +1754,7 @@ return {
 		Asset = 86286434007855,
 		Hash = "18e566a9b852aa97",
 		Set = "boards",
+		Tris = 320,
 		Pivot = Vector3.new(0.000, 0.000, 0.000),
 		Placement = { Row = "GamepassRow", At = Vector3.new(11.000, 4.300, -0.000) },
 		Parts = {
@@ -1519,6 +1769,7 @@ return {
 		Asset = 127537182318930,
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
+		Tris = 12,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(-16.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
@@ -1528,6 +1779,7 @@ return {
 		Asset = 127537182318930,
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
+		Tris = 12,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(-16.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
@@ -1537,6 +1789,7 @@ return {
 		Asset = 127537182318930,
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
+		Tris = 12,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(16.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
@@ -1546,6 +1799,7 @@ return {
 		Asset = 127537182318930,
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
+		Tris = 12,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(16.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
@@ -1555,6 +1809,7 @@ return {
 		Asset = 127537182318930,
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
+		Tris = 12,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
@@ -1564,15 +1819,26 @@ return {
 		Asset = 127537182318930,
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
+		Tris = 12,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
+		},
+	},
+	PondBridge = {
+		Asset = 111311845442972,
+		Hash = "2ed66f67ab9e7830",
+		Set = "dressing3",
+		Tris = 640,
+		Parts = {
+			Body = { Size = Vector3.new(5.900, 3.950, 22.700), Center = Vector3.new(0.000, 1.975, -0.000) },
 		},
 	},
 	QuestsBoard = {
 		Asset = 139185378578669,
 		Hash = "bfc94d3abb960a61",
 		Set = "stalls",
+		Tris = 1642,
 		Fx = {
 			Fx_NewQuestGlint = Vector3.new(-5.600, 6.100, -0.400),
 		},
@@ -1594,6 +1860,7 @@ return {
 		Asset = 139185378578669,
 		Hash = "bfc94d3abb960a61",
 		Set = "stalls",
+		Tris = 1642,
 		Fx = {
 			Fx_NewQuestGlint = Vector3.new(-5.600, 6.100, -0.400),
 		},
@@ -1615,6 +1882,7 @@ return {
 		Asset = 140543897077087,
 		Hash = "3300f18f3e72855e",
 		Set = "gates",
+		Tris = 4318,
 		Fx = {
 			Fx_CrestGlow = Vector3.new(0.000, 31.300, 6.400),
 			Fx_PetalsL = Vector3.new(-14.000, 30.000, 4.000),
@@ -1643,6 +1911,7 @@ return {
 		Asset = 140543897077087,
 		Hash = "3300f18f3e72855e",
 		Set = "gates",
+		Tris = 4318,
 		Fx = {
 			Fx_CrestGlow = Vector3.new(0.000, 31.300, 6.400),
 			Fx_PetalsL = Vector3.new(-14.000, 30.000, 4.000),
@@ -1671,6 +1940,7 @@ return {
 		Asset = 127963452251450,
 		Hash = "c8f91e74aed2a006",
 		Set = "dressing",
+		Tris = 46,
 		Parts = {
 			Body = { Size = Vector3.new(1.000, 3.505, 1.000), Center = Vector3.new(0.000, 1.747, -0.000) },
 		},
@@ -1679,6 +1949,7 @@ return {
 		Asset = 70721707865870,
 		Hash = "7bed42b29bfe31a8",
 		Set = "dressing",
+		Tris = 60,
 		Parts = {
 			Body = { Size = Vector3.new(8.000, 2.725, 0.600), Center = Vector3.new(0.000, 1.362, -0.000) },
 		},
@@ -1687,6 +1958,7 @@ return {
 		Asset = 114655465163429,
 		Hash = "3774b54787bd4265",
 		Set = "dressing",
+		Tris = 180,
 		Parts = {
 			Body = { Size = Vector3.new(11.200, 9.600, 1.700), Center = Vector3.new(0.000, 4.800, -0.000) },
 		},
@@ -1695,6 +1967,7 @@ return {
 		Asset = 99266053011021,
 		Hash = "0f1cd568cfcc82e9",
 		Set = "dressing",
+		Tris = 80,
 		Parts = {
 			Body = { Size = Vector3.new(4.224, 2.644, 3.692), Center = Vector3.new(0.122, 1.322, -0.055) },
 		},
@@ -1703,6 +1976,7 @@ return {
 		Asset = 83874163181193,
 		Hash = "d899f1677f829dd8",
 		Set = "dressing",
+		Tris = 160,
 		Parts = {
 			Body = { Size = Vector3.new(5.344, 2.716, 3.157), Center = Vector3.new(0.154, 1.358, -0.112) },
 		},
@@ -1711,6 +1985,7 @@ return {
 		Asset = 134853825689641,
 		Hash = "a800fae423a5842c",
 		Set = "dressing",
+		Tris = 240,
 		Parts = {
 			Body = { Size = Vector3.new(6.677, 3.748, 4.197), Center = Vector3.new(-0.408, 1.874, 0.007) },
 		},
@@ -1719,6 +1994,7 @@ return {
 		Asset = 71654364841393,
 		Hash = "aa1ab1ed091d9d3c",
 		Set = "dressing",
+		Tris = 320,
 		Parts = {
 			Body = { Size = Vector3.new(2.594, 2.180, 2.680), Center = Vector3.new(-0.003, 0.937, -0.023) },
 		},
@@ -1727,6 +2003,7 @@ return {
 		Asset = 129534515750392,
 		Hash = "bc354ad351c5e1ee",
 		Set = "dressing",
+		Tris = 400,
 		Parts = {
 			Body = { Size = Vector3.new(4.050, 2.401, 2.828), Center = Vector3.new(-0.031, 1.056, 0.001) },
 		},
@@ -1735,6 +2012,7 @@ return {
 		Asset = 136856777496847,
 		Hash = "9c1c869091f4902a",
 		Set = "dressing",
+		Tris = 560,
 		Parts = {
 			Body = { Size = Vector3.new(5.388, 2.594, 3.057), Center = Vector3.new(0.003, 1.087, 0.068) },
 		},
@@ -1743,6 +2021,7 @@ return {
 		Asset = 98207275968274,
 		Hash = "8492c5ee08a0f0ac",
 		Set = "dressing",
+		Tris = 100,
 		Parts = {
 			Body = { Size = Vector3.new(2.974, 2.388, 3.089), Center = Vector3.new(0.012, 1.004, -0.030) },
 		},
@@ -1751,6 +2030,7 @@ return {
 		Asset = 83195794884862,
 		Hash = "5397044855c62ff9",
 		Set = "dressing",
+		Tris = 896,
 		Parts = {
 			Body = { Size = Vector3.new(13.790, 14.271, 13.519), Center = Vector3.new(0.623, 7.135, -0.022) },
 		},
@@ -1759,6 +2039,7 @@ return {
 		Asset = 125705207382649,
 		Hash = "ea8fc86303e50bad",
 		Set = "dressing",
+		Tris = 736,
 		Parts = {
 			Body = { Size = Vector3.new(10.345, 10.789, 10.574), Center = Vector3.new(-0.069, 5.395, -0.232) },
 		},
@@ -1767,6 +2048,7 @@ return {
 		Asset = 104954591343037,
 		Hash = "d8688ca95c8b957b",
 		Set = "dressing",
+		Tris = 992,
 		Parts = {
 			Body = { Size = Vector3.new(16.617, 17.200, 17.130), Center = Vector3.new(0.241, 8.600, 0.693) },
 		},
@@ -1775,6 +2057,7 @@ return {
 		Asset = 117468643527751,
 		Hash = "31cf20dd05a53401",
 		Set = "stalls",
+		Tris = 1809,
 		Moving = {
 			ShopStall_Move_FloatGem = Vector3.new(3.600, 5.500, 4.200),
 		},
@@ -1800,6 +2083,7 @@ return {
 		Asset = 77771031762672,
 		Hash = "b056f3c14cef16d0",
 		Set = "stalls",
+		Tris = 12,
 		Pivot = Vector3.new(3.600, 5.500, 4.200),
 		Parts = {
 			Glow_ice_g = {
@@ -1813,6 +2097,7 @@ return {
 		Asset = 117468643527751,
 		Hash = "31cf20dd05a53401",
 		Set = "stalls",
+		Tris = 1809,
 		Moving = {
 			ShopStall_Move_FloatGem = Vector3.new(3.600, 5.500, 4.200),
 		},
@@ -1838,6 +2123,7 @@ return {
 		Asset = 107332894461422,
 		Hash = "9dab9a220e488cef",
 		Set = "dressing",
+		Tris = 296,
 		Parts = {
 			Body = { Size = Vector3.new(4.250, 7.400, 3.727), Center = Vector3.new(0.000, 3.700, -0.000) },
 			Glow_h_lamp = {
@@ -1851,6 +2137,7 @@ return {
 		Asset = 107332894461422,
 		Hash = "9dab9a220e488cef",
 		Set = "dressing",
+		Tris = 296,
 		Parts = {
 			Body = { Size = Vector3.new(4.250, 7.400, 3.727), Center = Vector3.new(0.000, 3.700, -0.000) },
 			Glow_h_lamp = {
@@ -1864,6 +2151,7 @@ return {
 		Asset = 103810488714413,
 		Hash = "2ae8c8e4708ad50b",
 		Set = "dressing",
+		Tris = 204,
 		Parts = {
 			Body = { Size = Vector3.new(4.600, 4.389, 4.600), Center = Vector3.new(0.000, 2.055, -0.000) },
 			Glow_h_lamp = {
@@ -1877,6 +2165,7 @@ return {
 		Asset = 103810488714413,
 		Hash = "2ae8c8e4708ad50b",
 		Set = "dressing",
+		Tris = 204,
 		Parts = {
 			Body = { Size = Vector3.new(4.600, 4.389, 4.600), Center = Vector3.new(0.000, 2.055, -0.000) },
 			Glow_h_lamp = {
@@ -1890,6 +2179,7 @@ return {
 		Asset = 117281562657902,
 		Hash = "2426960ba5f4b9c8",
 		Set = "stalls",
+		Tris = 1466,
 		Fx = {
 			Fx_PetalSwirl = Vector3.new(0.000, 1.400, 5.150),
 		},
@@ -1916,6 +2206,7 @@ return {
 		Asset = 117281562657902,
 		Hash = "2426960ba5f4b9c8",
 		Set = "stalls",
+		Tris = 1466,
 		Fx = {
 			Fx_PetalSwirl = Vector3.new(0.000, 1.400, 5.150),
 		},
@@ -1942,6 +2233,7 @@ return {
 		Asset = 121706744024933,
 		Hash = "7b57554fa8a19ea4",
 		Set = "dressing",
+		Tris = 616,
 		Fx = {
 			Fx_Flow = Vector3.new(0.000, 8.000, 1.200),
 			Fx_Mist = Vector3.new(0.000, 1.000, 2.600),
@@ -1955,6 +2247,7 @@ return {
 		Asset = 75291364129106,
 		Hash = "d771d7dbd33bc5d4",
 		Set = "gates",
+		Tris = 1250,
 		Parts = {
 			Body = { Size = Vector3.new(39.400, 10.000, 40.080), Center = Vector3.new(0.000, 5.000, 4.640) },
 		},

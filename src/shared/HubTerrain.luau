@@ -65,6 +65,17 @@ HubTerrain.RIDGE_KNOTS = {
 -- road up to PlazaRadius; a road (its width and walls) and the land beyond it are the track's
 HubTerrain.ZONE_ROAD = 24 -- studs from a centre line: Width / 2 + the 2-stud wall + CLEAR (Width 40)
 
+-- Remodel draft 3 (owner 2026-12-02, design doc 4.43 item 12, WRS 4.5 "Remodel draft 3"): the garden's low mounds between the
+-- paths are Terrain over the plateau floor (Shared/HubRemodel Mounds: Height * (1 + cos(pi d / Radius)) / 2 within Radius,
+-- combined by max), sunk MOUND_SINK under the floor at their foot so no face is coplanar with it, every one held under
+-- MOUND_DEG (WRS 4.5: no ground slope over 35 degrees) and GUARD off every road. Proposed.
+HubTerrain.MOUND_SINK = 0.4
+-- The ring's layered colour by material (lead 2026-12-02, design doc 4.43 item 12; proposed): bands by the share of the ridge's
+-- height (Foot, Mid, Crest) and noise patches past Patch; only while HubRemodel exists. Materials the ring already uses only
+-- (Grass, Ground, Rock; no LeafyGrass by any track).
+HubTerrain.LAYERS = { Foot = 0.2, Mid = 0.4, Crest = 0.8, Patch = 0.42 }
+HubTerrain.MOUND_DEG = 34
+
 -- Shared/HubLayout (docs/HUB_BUILD_CONTRACT.md), required on first use
 local layout, layoutTried = nil, false
 function HubTerrain.Layout()
@@ -77,6 +88,62 @@ function HubTerrain.Layout()
 		layout = ok and type(L) == "table" and type(L.RimAt) == "function" and L or nil
 	end
 	return layout
+end
+
+-- This world's table of Shared/HubRemodel (generated), required on first use; nil until it exists
+local remodel, remodelTried = nil, false
+function HubTerrain.Remodel()
+	if not remodelTried then
+		remodelTried = true
+		local ok, R = pcall(function()
+			local m = script.Parent:FindFirstChild("HubRemodel")
+			local all = m and require(m)
+			local wc = script.Parent:FindFirstChild("WorldConfig")
+			local id = wc and require(wc).Id or 1
+			return type(all) == "table" and all[id == 2 and 2 or 1] or nil
+		end)
+		remodel = ok and type(R) == "table" and R or nil
+	end
+	return remodel
+end
+
+-- The mounds of HubRemodel, each held to the slope rule: { C, R, H, Box } (nil without HubRemodel)
+function HubTerrain.Mounds()
+	local R = HubTerrain.Remodel()
+	if not R or type(R.Mounds) ~= "table" then
+		return nil
+	end
+	local out = {}
+	local sink, tanMax = HubTerrain.MOUND_SINK, math.tan(math.rad(HubTerrain.MOUND_DEG))
+	for _, m in R.Mounds do
+		if typeof(m.Centre) == "Vector2" and type(m.Radius) == "number" and type(m.Height) == "number" then
+			if m.Radius > 0 and m.Height > 0 then
+				-- the steepest point of (H + sink) (1 + cos(pi d / R)) / 2 is (H + sink) pi / (2 R)
+				local h = math.min(m.Height, tanMax * 2 * m.Radius / math.pi - sink)
+				if h > 0 then
+					table.insert(out, { C = m.Centre, R = m.Radius, H = h })
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- The mounds' ground at (x, z) (world y), or nil off every mound
+function HubTerrain.MoundAt(mounds, x, z)
+	local best = nil
+	local TOP, sink = HubTerrain.TOP, HubTerrain.MOUND_SINK
+	for _, m in mounds do
+		local dx, dz = x - m.C.X, z - m.C.Y
+		if math.abs(dx) < m.R and math.abs(dz) < m.R then
+			local d2 = dx * dx + dz * dz
+			if d2 < m.R * m.R then
+				local y = TOP - sink + (m.H + sink) * (1 + math.cos(math.pi * math.sqrt(d2) / m.R)) / 2
+				best = best and math.max(best, y) or y
+			end
+		end
+	end
+	return best
 end
 
 -- The rim every degree (index 1 = -180), from HubLayout.RimAt; nil without HubLayout
@@ -200,6 +267,8 @@ function HubTerrain.Prepare(roadDist, guard)
 		hub.Bank[k + 1] = HubTerrain.BankAt(a) * fit
 	end
 	hub.Reach = far + HubTerrain.REACH
+	hub.Mounds = HubTerrain.Mounds()
+	hub.Layered = HubTerrain.Remodel() ~= nil
 	-- the altar court (WRS 4.5 "Summon altar court"): its floor HubLayout.Court.Sunken under the plateau's, dug a stud more
 	local L = HubTerrain.Layout()
 	local court = L.Court
@@ -242,6 +311,13 @@ function HubTerrain.At(hub, x, z, roadD)
 				y, mat = TOP + h, M.Grass
 			end
 		end
+		-- the garden's mounds (remodel draft 3), off the roads' guard band
+		if hub.Mounds and roadD >= hub.Guard then
+			local my = HubTerrain.MoundAt(hub.Mounds, x, z)
+			if my and my > y and my > TOP - HubTerrain.MOUND_SINK + 0.05 then
+				y, mat = my, M.Grass
+			end
+		end
 		local c = hub.Court
 		if c then
 			local dx, dz = x - c.C.X, z - c.C.Y
@@ -279,6 +355,22 @@ function HubTerrain.At(hub, x, z, roadD)
 		y = G
 	end
 	local mat = M.Grass
+	-- remodel draft 3's layered hillside (design doc 4.43 item 12; Terrain colours are one per material, so by material):
+	-- on the outside face, grass at the foot, bare ground patches mid-slope, rock (or moss, the grass) on the crest, and small
+	-- rock and ground patches by noise; the inner face stays as it was (the cliff meshes dress it)
+	if hub.Layered and u > crest then
+		local f = (y - G) / math.max(TOP + H - G, 1) -- 0 at the foot, 1 on the crest
+		local n1 = math.noise(x / 23, z / 23, 7.9)
+		local n2 = math.noise(x / 9, z / 9, 2.3)
+		if f > HubTerrain.LAYERS.Crest then
+			mat = n1 > -0.1 and M.Rock or M.Grass
+		elseif f > HubTerrain.LAYERS.Mid then
+			mat = n1 > 0.15 and M.Ground or M.Grass
+		end
+		if f > HubTerrain.LAYERS.Foot and n2 > HubTerrain.LAYERS.Patch then
+			mat = n1 > 0 and M.Rock or M.Ground
+		end
+	end
 	if roadD < clear + 2 or y <= G + 0.5 then
 		mat = M.Ground -- the road side, where the track's corridor is bare too
 	end

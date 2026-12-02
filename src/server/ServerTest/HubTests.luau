@@ -17,7 +17,7 @@
 --     HubLayout.ROAD_CLEARANCE = 2;  HubLayout.SLOPE = { MaxDeg = 35, Rise = 20, OutcropMax = 12 }
 --     HubLayout.Court = { Floor = 98, Rim = 104, Sunken = 4, Stairs = 50 }
 --     HubLayout.Lane = { Inset = 6, BankInset = 10 }
---     HubLayout.LanePath() -> { Vector2 }    the lane's closed centre line (world), detouring round the World Portal terrace
+--     HubLayout.LanePath() -> { Vector2 }    the lane's closed centre line (world), the rim less the inset (no detour, 2026-12-02)
 --     HubLayout.Pedestals = { Count = 3, Across = 7, Gap = 4, Auras = { "Purple", "Orange", "Blue" } }
 --     HubLayout.Eligibility = { Altar = 2, BossGate = 2 };  HubLayout.Denied = { Altar = <text>, BossGate = <text> }
 --     HubLayout.Prompts[<prompt name>] = { Model, Action, Object, Open, Tab?, Header?, Rebirth? ("Altar" | "BossGate") }
@@ -37,7 +37,8 @@
 --
 -- Offline: lune run tools/lune/server_scenarios <1|2> HubTests.hub_layout HubTests.hub_leaderboards HubTests.hub_pedestals
 --   HubTests.hub_altar_court HubTests.hub_altar_eligibility HubTests.hub_boss_gate_eligibility HubTests.hub_items_prompt
---   HubTests.hub_quests_prompt HubTests.hub_road_clearance HubTests.hub_rim_natural
+--   HubTests.hub_quests_prompt HubTests.hub_road_clearance HubTests.hub_rim_natural HubTests.hub_lights HubTests.hub_dressing
+--   HubTests.hub_paths HubTests.hub_terraces HubTests.hub_altar_gates (remodel draft 3, 2026-12-02)
 -- Not covered here: looks, motion, particles, headers on the client, the summon page and popups on screen (UI tests), the
 -- join and arrival views (plaza_build), walking by physics.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -250,6 +251,13 @@ end
 
 local function layout()
 	return H.module(Shared, "HubLayout")
+end
+
+-- this world's Shared/HubRemodel table (remodel draft 3), or nil
+local function remodelWorld()
+	local R = H.module(Shared, "HubRemodel")
+	local W = R and type(R[require(Shared.WorldConfig).Id]) == "table" and R[require(Shared.WorldConfig).Id] or nil
+	return R, W
 end
 
 local function hubPrompts()
@@ -527,13 +535,24 @@ function Tests.hub_layout()
 				table.insert(floors, { Poly = footprint(d.CFrame, d.Size, -HUB), Top = top, Name = d.Name })
 			end
 		end
+		-- the koi pond (remodel draft 3, WRS 4.5: sunken, its water does not collide on purpose) is exempt like the court:
+		-- Shared/HubRemodel[world].Pond's Centre, its largest of Axes / Radius plus 1
+		local _, RW = remodelWorld()
+		local pond = RW and type(RW.Pond) == "table" and typeof(RW.Pond.Centre) == "Vector2" and RW.Pond or nil
+		local pondR = pond
+				and math.max(
+					type(pond.Radius) == "number" and pond.Radius or 0,
+					typeof(pond.Axes) == "Vector2" and math.max(pond.Axes.X, pond.Axes.Y) or 0
+				) + 1
+			or 0
 		local holes, firstHole, samples = 0, nil, 0
 		for angle = -180, 165, 15 do
 			local rim = rimFn and rimFn(angle) or D.RimAt(angle)
 			for _, f in { 0.2, 0.4, 0.6, 0.8, 0.95 } do
 				local p = D.At(angle, (rim - 3) * f)
 				local inCourt = courtAt and (p - courtAt).Magnitude < D.Court.Rim / 2 + 1
-				if not inCourt and p.Magnitude > 16 then
+				local inPond = pond and (p - pond.Centre).Magnitude < pondR
+				if not inCourt and not inPond and p.Magnitude > 16 then
 					samples += 1
 					local walk = false
 					for _, fl in floors do
@@ -580,18 +599,21 @@ function Tests.hub_layout()
 		end
 		flag("hub_nothing_west_of_x_minus_92", westOff >= -0.05, westOff, 0)
 
-		-- the runner lane round the whole rim, inset 6 (10 on the bank), 3 runners as today (item 10), detouring round the World
-		-- Portal terrace's front and stairs (lead's choice, WRS 4.5: behind the terrace there are only about 3 studs to the rim).
-		-- Shared/HubLayout.LanePath() is the lane's closed centre line (world x, z); away from the terrace it is the rim less the
-		-- inset, along the detour it keeps Lane.TerraceGap off the terrace's footprint; the built strips lie on it.
+		-- the runner lane round the whole rim, inset 6 (10 on the bank), 3 runners as today (item 10). Remodel draft 3 (owner
+		-- 2026-12-02, WRS 4.5 "Runner lane"): the World Portal terrace stands ahead-left about 7.9 inside the lane, so no detour is
+		-- drawn: Shared/HubLayout.LanePath() (the lane's closed centre line, world x, z) is the rim less the inset everywhere and
+		-- keeps Lane.TerraceGap (plus the strip's half width) off the terrace's footprint; the built strips lie on it.
+		-- (Replaces the 2026-11-30 detour round the ahead-right terrace's front and stairs, hub_lane_detours_at_terrace.)
 		local terrace = D.Pieces.WorldPortalTerrace
-		-- the terrace's front faces the spawn, turned 10 degrees left (option A, owner 2026-12-01, WRS 4.5)
+		-- the terrace's front faces the spawn, turned 30 degrees left (candidate A, owner 2026-12-02, WRS 4.5)
 		local tLook = D.Turned((-terrace.At).Unit, terrace.Turn)
 		local tAcross = Vector2.new(-tLook.Y, tLook.X)
-		local function terraceGap(p) -- plan distance from the terrace's footprint, 0 inside
+		local tStairs = D.TerraceTop.WorldPortalTerrace -- the flight in front, 1 run per stud of rise (HubLayout.Terrace)
+		local function terraceGap(p) -- plan distance from the terrace's footprint and its stairs, 0 inside
 			local d = p - terrace.At
+			local ahead = d:Dot(tLook)
 			local dx = math.max(math.abs(d:Dot(tAcross)) - terrace.Size.X / 2, 0)
-			local dz = math.max(math.abs(d:Dot(tLook)) - terrace.Size.Y / 2, 0)
+			local dz = math.max(ahead - (terrace.Size.Y / 2 + tStairs), -ahead - terrace.Size.Y / 2, 0)
 			return math.sqrt(dx * dx + dz * dz)
 		end
 		local pathOk, path = false, nil
@@ -622,7 +644,7 @@ function Tests.hub_layout()
 			flag("hub_lane_inset_ramps", worstStep <= 1, worstStep, 1)
 			flag("hub_lane_inset_values", ends, ("%.2f %.2f"):format(insetAt(-90), insetAt(45)), "6 10")
 		end
-		local worstRimOff, worstRimAt, nearTerrace, detourGap = 0, nil, 0, math.huge
+		local worstRimOff, worstRimAt, terraceClear = 0, nil, math.huge
 		local bins = {}
 		for i, a in path or {} do
 			local b = path[i % #path + 1]
@@ -631,11 +653,10 @@ function Tests.hub_layout()
 				local p = a + (b - a) * (k / n)
 				local ang = D.Polar(p)
 				bins[math.floor((ang + 180) / 15) % 24] = true
-				detourGap = math.min(detourGap, terraceGap(p))
-				if terraceGap(p) <= D.Lane.DetourReach then
-					nearTerrace += 1
-				elseif insetAt then
-					-- the inset ramps at the bank's edges (lead's choice, WRS 4.5 (proposed)): HubLayout.LaneInsetAt
+				terraceClear = math.min(terraceClear, terraceGap(p))
+				if insetAt then
+					-- the inset ramps at the bank's edges (lead's choice, WRS 4.5 (proposed)): HubLayout.LaneInsetAt; no detour
+					-- anywhere since 2026-12-02 (WRS 4.5 "Runner lane")
 					local rim = rimFn and rimFn(ang) or D.RimAt(ang)
 					local off = math.abs(p.Magnitude - (rim - insetAt(ang)))
 					if off > worstRimOff then
@@ -655,11 +676,10 @@ function Tests.hub_layout()
 			path == nil and "no path" or ("%.1f at %s"):format(worstRimOff, tostring(worstRimAt)),
 			D.Lane.Tol
 		)
-		flag("hub_lane_detours_at_terrace", nearTerrace > 0, nearTerrace, "> 0 samples")
 		flag(
-			"hub_lane_detour_clear_of_terrace",
-			path ~= nil and detourGap >= D.Lane.TerraceGap + 0.6, -- the strip's half width (1.2 wide)
-			detourGap == math.huge and "no path" or detourGap,
+			"hub_lane_clear_of_portal_terrace",
+			path ~= nil and terraceClear >= D.Lane.TerraceGap + 0.6, -- the strip's half width (1.2 wide)
+			terraceClear == math.huge and "no path" or terraceClear,
 			D.Lane.TerraceGap + 0.6
 		)
 		local strips = baseParts(area:FindFirstChild("OutlineTrack"))
@@ -1964,6 +1984,974 @@ function Tests.hub_lights()
 end
 
 ------------------------------------------------------------------------------------------------------------------------
+-- Remodel draft 3 (owner 2026-12-02, "go with A, approved all, just make sure there is a road path to World Gate as well";
+-- design doc 4.43 "Sakura Dojo Hub" item 12; WRS 4.5 "Remodel draft 3"; docs/HUB_BUILD_CONTRACT.md "Remodel draft 3").
+-- Contract (proposed names; the server builds everything, the client only displays):
+--   Shared/HubRemodel = { Version = 1, [1] = <world>, [2] = <world> }, <world> = { Paths = { { Name, Kind = "main" | "garden",
+--     Width, Lit, Points = { Vector2 } } }, Plazas = { { Name, Kind, Centre, Radius, Band } }, Polys = { { Name, Kind,
+--     Points } }, Rings = { { Name, Kind, Centre, R0, R1 } }, Kerb = { Height, Width }, Terraces = { { Name, Points, Top (world
+--     y), Steps = { { From, To, Width } } } }, Mounds = { { Centre, Radius, Height } }, Pond, Ground = { Grass, Hill },
+--     Paving = { main, garden, plaza, band, court } (keys of Shared/HubPieceAssets) } (world x, z, the spawn at (0, 0)).
+--   SpawnArea.HubPaths (Folder): the paving as Parts named Path*, Plaza*, Poly*, Ring* (each with attributes Feature = the
+--     data's Name and Kind), and the kerbs as Parts named Kerb*. A vertical Cylinder part is read as a disc.
+--   SpawnArea.HubTerraces (Folder): one Model per data terrace, named as its Name; its steps are parts named "Stair".
+--   SpawnArea.AltarGates (Model, PrimaryPart at the court's centre, LookVector toward the spawn): Main, Side090, Side180,
+--     Side270 (Models, PrimaryPart LookVector = front) and Wall (Model), the stand-ins the meshes AltarGate_Main,
+--     AltarGate_Side (3 copies), AltarGates_Wall and AltarGates_Sakura (Shared/HubPieceAssets) stand on.
+--   Shared/HubPieceAssets rows may carry Tris (the mesh's triangle count) for the budget checks.
+------------------------------------------------------------------------------------------------------------------------
+local function startsWith(s, prefix)
+	return string.sub(s, 1, #prefix) == prefix
+end
+
+local PAVE_PREFIXES = { "Path", "Plaza", "Poly", "Ring" }
+local function isPaving(part)
+	for _, prefix in PAVE_PREFIXES do
+		if startsWith(part.Name, prefix) then
+			return true
+		end
+	end
+	return false
+end
+
+-- A part's plan (world x, z, the spawn at (0, 0)): a vertical cylinder or a ball is a 24-gon, anything else its box's hull.
+local function planOf(part)
+	local cf, size = part.CFrame, part.Size
+	local shape = part:IsA("Part") and part.Shape or nil
+	local r = nil
+	if shape == Enum.PartType.Cylinder and math.abs(cf.RightVector.Y) > 0.99 then
+		r = math.min(size.Y, size.Z) / 2
+	elseif shape == Enum.PartType.Ball then
+		r = size.X / 2
+	end
+	if r then
+		local c = flat(cf.Position) - HUB
+		local pts = {}
+		for k = 0, 23 do
+			local a = k / 24 * 2 * math.pi
+			table.insert(pts, c + Vector2.new(math.cos(a), math.sin(a)) * r)
+		end
+		return pts
+	end
+	return footprint(cf, size, -HUB)
+end
+
+local function topOf(part)
+	local top = -math.huge
+	for _, c in corners(part.CFrame, part.Size) do
+		top = math.max(top, c.Y)
+	end
+	return top
+end
+
+local function boundsOf(poly)
+	local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
+	for _, p in poly do
+		lo, hi = lo:Min(p), hi:Max(p)
+	end
+	return lo, hi
+end
+
+local function boxesNear(a, b, gap)
+	return a.Lo.X - gap <= b.Hi.X and b.Lo.X - gap <= a.Hi.X and a.Lo.Y - gap <= b.Hi.Y and b.Lo.Y - gap <= a.Hi.Y
+end
+
+-- an item: { Name, Poly, Lo, Hi, Top?, Part? }
+local function item(name, poly, top, part)
+	local lo, hi = boundsOf(poly)
+	return { Name = name, Poly = poly, Lo = lo, Hi = hi, Top = top, Part = part }
+end
+
+-- any polygon (convex or not): even-odd point test, and distance (0 inside)
+local function inPoly(p, poly)
+	local inside_ = false
+	local j = #poly
+	for i = 1, #poly do
+		local a, b = poly[i], poly[j]
+		if (a.Y > p.Y) ~= (b.Y > p.Y) and p.X < (b.X - a.X) * (p.Y - a.Y) / (b.Y - a.Y) + a.X then
+			inside_ = not inside_
+		end
+		j = i
+	end
+	return inside_
+end
+
+local function edgeDist(p, poly)
+	local best = math.huge
+	for i, a in poly do
+		best = math.min(best, segDist(p, a, poly[i % #poly + 1]))
+	end
+	return best
+end
+
+local function pointPolyDist(p, poly)
+	if inPoly(p, poly) then
+		return 0
+	end
+	return edgeDist(p, poly)
+end
+
+-- the roads near the hub (as hub_road_clearance)
+local function nearRoads()
+	local out = {}
+	for _, road in roadPolys() do
+		if road.Centre.Magnitude < 420 then
+			local r = item("Track " .. road.Track, road.Poly)
+			r.Track = road.Track
+			table.insert(out, r)
+		end
+	end
+	return out
+end
+
+-- the runner lane's strips (HubLayout.LanePath(), 1.2 wide) as items
+local function laneItems(L)
+	local path = nil
+	if type(L.LanePath) == "function" then
+		local ok, got = pcall(L.LanePath)
+		path = ok and type(got) == "table" and #got >= 3 and got or nil
+	end
+	local out = {}
+	for j, a in path or {} do
+		local b = path[j % #path + 1]
+		if (b - a).Magnitude > 1e-3 then
+			local poly = footprint(
+				CFrame.lookAt(Vector3.new((a.X + b.X) / 2, 0, (a.Y + b.Y) / 2), Vector3.new(b.X, 0, b.Y)),
+				Vector3.new(1.2, 1, (b - a).Magnitude)
+			)
+			table.insert(out, item("lane", poly))
+		end
+	end
+	return out, path
+end
+
+-- the draft's red carpet (14 x 67 along the facing)
+local function carpetPlan(shrinkBy)
+	local carpet = D.Pieces.Carpet
+	return footprint(
+		CFrame.lookAt(
+			Vector3.new(carpet.At.X, 0, carpet.At.Y),
+			Vector3.new(carpet.At.X + D.Facing.X, 0, carpet.At.Y + D.Facing.Y)
+		),
+		Vector3.new(carpet.Size.X - 2 * (shrinkBy or 0), 1, carpet.Size.Y - 2 * (shrinkBy or 0))
+	)
+end
+
+-- the hub's Stair parts, each footprint shrunk by 0.3 a side (touching is not standing on it) with its top
+local function stairItems(area)
+	local out = {}
+	for _, d in area:GetDescendants() do
+		if d:IsA("BasePart") and d.Name == "Stair" then
+			local size = Vector3.new(math.max(d.Size.X - 0.6, 0.01), d.Size.Y, math.max(d.Size.Z - 0.6, 0.01))
+			table.insert(out, item(d:GetFullName(), footprint(d.CFrame, size, -HUB), topOf(d), d))
+		end
+	end
+	return out
+end
+
+-- the court's frame: bearing 0 toward the spawn, +90 the spawn's left (assets/hub_pieces/altar_gates/notes.md)
+local function courtBearing(p)
+	local v = p - D.Pieces.AltarCourt.At
+	return math.deg(math.atan2(v:Dot(-D.Right), v:Dot(D.Facing))), v.Magnitude
+end
+
+-- A piece's front point (world): the draft's spot, its front toward the spawn turned by its Turn, half its depth (plus the
+-- stairs in front of a terrace) out
+local function frontPoint(key, stairs)
+	local piece = D.Pieces[key]
+	local look = D.Turned((-piece.At).Unit, piece.Turn or 0)
+	local depth = piece.Size and piece.Size.Y / 2 or piece.Radius or 0
+	return piece.At + look * (depth + (stairs or 0))
+end
+
+local function courtGateFront()
+	local toSpawn = (-D.Pieces.AltarCourt.At).Unit
+	return D.AltarGates.MainAt + toSpawn * D.AltarGates.MainDepth / 2
+end
+
+-- segment p0 -> p1 against a box (CFrame, Size): true when it passes through
+local function segHitsBox(p0, p1, cf, size)
+	local a, b = cf:PointToObjectSpace(p0), cf:PointToObjectSpace(p1)
+	local d = b - a
+	local t0, t1 = 0, 1
+	for _, axis in { "X", "Y", "Z" } do
+		local half = size[axis] / 2
+		local o, v = a[axis], d[axis]
+		if math.abs(v) < 1e-9 then
+			if o < -half or o > half then
+				return false
+			end
+		else
+			local ta, tb = (-half - o) / v, (half - o) / v
+			if ta > tb then
+				ta, tb = tb, ta
+			end
+			t0, t1 = math.max(t0, ta), math.min(t1, tb)
+			if t0 > t1 then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- A mesh row's part boxes (Shared/HubPieceAssets, "Part Center / Size are studs in the piece's frame", an asset's front +Z)
+-- about a stand-in frame (its position and its LookVector as the front), as hub_dressing places them.
+local function rowBoxes(row, frame, skipBody)
+	local out = {}
+	if not (row and row.Parts and frame) then
+		return out
+	end
+	local look = Vector2.new(frame.LookVector.X, frame.LookVector.Z)
+	local face = look.Magnitude > 1e-3 and look.Unit or Vector2.new(0, 1)
+	local f3 = Vector3.new(face.X, 0, face.Y)
+	local right = Vector3.new(f3.Z, 0, -f3.X)
+	for name, p in row.Parts do
+		if not (skipBody and (name == "Body" or startsWith(name, "Glow"))) then
+			local centre = frame.Position + right * p.Center.X + Vector3.yAxis * p.Center.Y + f3 * p.Center.Z
+			table.insert(
+				out,
+				{ Name = name, CFrame = CFrame.fromMatrix(centre, right, Vector3.yAxis, f3), Size = p.Size }
+			)
+		end
+	end
+	return out
+end
+
+local function listed(list)
+	return #list == 0 and 0 or ("%d: %s"):format(#list, table.concat(list, ", ", 1, math.min(#list, 4)))
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- hub_paths (design doc 4.43 item 12 "Stone paths ... so every piece is reached by a path", "Its own paved road ... a
+-- full-width stone road from the spawn plaza to the portal's stair foot"; WRS 4.5 "Remodel draft 3" "Paths and plazas").
+-- Checks: Shared/HubRemodel's data for both worlds (shape; the boss + portal trunk and the portal road "main", 12 wide, from the
+-- spawn plaza to the portal's stair foot); SpawnArea.HubPaths built from it (every data feature built; a paved surface within
+-- FrontReach of every piece's front, connected through paving (parts within Touch) to the spawn plaza; the World Portal's
+-- front reached from the spawn plaza over the 12-wide road and plazas alone; the road's parts 12 across); no paving part or
+-- kerb within 2 of a road wall, on the runner lane, on a Stair part (overlapping it and not under its top) or over the red
+-- carpet (the carpet unchanged: its run 14 x 67, top 1.07, at the draft's spot).
+------------------------------------------------------------------------------------------------------------------------
+function Tests.hub_paths()
+	return scenario("hub_paths", function(flag, _, r)
+		local RM = D.Remodel
+		local R = H.module(Shared, "HubRemodel")
+		flag("remodel_module", R ~= nil, R and 1 or "no Shared/HubRemodel", 1)
+		flag("remodel_version", R ~= nil and R.Version == 1, R and text(R.Version) or "missing", 1)
+		local Assets = H.module(Shared, "HubPieceAssets") or {}
+		-- the data, both worlds
+		for _, w in { 1, 2 } do
+			local W = R and type(R[w]) == "table" and R[w] or nil
+			local tag = "remodel_w" .. w
+			flag(tag .. "_world", W ~= nil, W and 1 or "no HubRemodel[" .. w .. "]", 1)
+			W = W or {}
+			local bad = {}
+			for _, key in { "Paths", "Plazas", "Polys", "Rings", "Terraces", "Mounds" } do
+				if type(W[key]) ~= "table" then
+					table.insert(bad, key)
+				end
+			end
+			flag(tag .. "_tables", #bad == 0, listed(bad), 0)
+			local kerb = type(W.Kerb) == "table" and W.Kerb or {}
+			flag(
+				tag .. "_kerb",
+				type(kerb.Height) == "number" and kerb.Height > 0 and type(kerb.Width) == "number" and kerb.Width > 0,
+				("%s %s"):format(text(kerb.Height), text(kerb.Width)),
+				"Height, Width > 0"
+			)
+			local ground = type(W.Ground) == "table" and W.Ground or {}
+			local function colours(list)
+				if type(list) ~= "table" or #list == 0 then
+					return false
+				end
+				for _, c in list do
+					if typeof(c) ~= "Color3" then
+						return false
+					end
+				end
+				return true
+			end
+			flag(tag .. "_ground_colours", colours(ground.Grass) and colours(ground.Hill))
+			local paving = type(W.Paving) == "table" and W.Paving or {}
+			local badKeys = {}
+			for _, kind in { "main", "garden", "plaza", "band", "court" } do
+				local key = paving[kind]
+				if type(key) ~= "string" or Assets[key] == nil then
+					table.insert(badKeys, kind .. "=" .. text(key))
+				end
+			end
+			flag(tag .. "_paving_keys", #badKeys == 0, listed(badKeys), "HubPieceAssets keys")
+			local badPaths, byName = {}, {}
+			for i, path in type(W.Paths) == "table" and W.Paths or {} do
+				local ok = type(path) == "table"
+					and type(path.Name) == "string"
+					and (path.Kind == "main" or path.Kind == "garden")
+					and type(path.Width) == "number"
+					and path.Width > 0
+					and type(path.Points) == "table"
+					and #path.Points >= 2
+				for _, p in ok and path.Points or {} do
+					ok = ok and typeof(p) == "Vector2"
+				end
+				if ok then
+					byName[path.Name] = path
+				else
+					table.insert(badPaths, "#" .. i)
+				end
+			end
+			flag(
+				tag .. "_paths_shape",
+				type(W.Paths) == "table" and #W.Paths > 0 and #badPaths == 0,
+				type(W.Paths) == "table" and listed(badPaths) or "missing",
+				0
+			)
+			-- the World Portal's road (owner 2026-12-02): the trunk from the spawn plaza, then the portal road to the stair foot
+			local trunk, road = byName[RM.PortalRoads[1]], byName[RM.PortalRoads[2]]
+			for _, name in RM.PortalRoads do
+				local path = byName[name]
+				flag(
+					tag .. "_portal_road_main_" .. string.gsub(name, "%W+", "_"),
+					path ~= nil and path.Kind == "main" and path.Width >= RM.MainWidth,
+					path and ("%s %s"):format(text(path.Kind), text(path.Width)) or "missing",
+					"main >= " .. RM.MainWidth
+				)
+			end
+			local wf = frontPoint("WorldPortalTerrace", RM.Fronts.WorldPortal.Stairs)
+			local from = trunk and trunk.Points[1].Magnitude or math.huge
+			local joint = trunk and road and (trunk.Points[#trunk.Points] - road.Points[1]).Magnitude or math.huge
+			local to = road and (road.Points[#road.Points] - wf).Magnitude or math.huge
+			flag(tag .. "_portal_road_from_spawn_plaza", from <= RM.SpawnPlaza, from, RM.SpawnPlaza)
+			flag(tag .. "_portal_road_joined", joint <= RM.Touch, joint, RM.Touch)
+			flag(tag .. "_portal_road_to_stair_foot", to <= RM.FrontReach, to, RM.FrontReach)
+		end
+
+		-- the build
+		local L = layout() or {}
+		local area = build()
+		local folder = area:FindFirstChild("HubPaths")
+		flag("paths_folder", folder ~= nil, folder and 1 or "no SpawnArea.HubPaths", 1)
+		local pave, kerbs = {}, {}
+		for _, d in folder and folder:GetDescendants() or {} do
+			if d:IsA("BasePart") then
+				if isPaving(d) then
+					table.insert(pave, item(d.Name, planOf(d), topOf(d), d))
+				elseif startsWith(d.Name, "Kerb") then
+					table.insert(kerbs, item(d.Name, planOf(d), topOf(d), d))
+				end
+			end
+		end
+		r.metrics.paving_parts, r.metrics.kerb_parts = #pave, #kerbs
+		flag("paths_paving_parts", #pave > 0, #pave, "> 0")
+		flag("paths_kerb_parts", #kerbs > 0, #kerbs, "> 0")
+		-- every paving part is textured with one of this world's paving images (HubRemodel[w].Images; a Texture or Decal whose
+		-- id holds one of those numbers)
+		local _, WI = remodelWorld()
+		local ids = {}
+		for _, id in WI and type(WI.Images) == "table" and WI.Images or {} do
+			ids[tostring(id)] = true
+		end
+		local untextured = {}
+		for _, it in pave do
+			local ok = false
+			for _, c in it.Part:GetChildren() do
+				if c:IsA("Texture") or c:IsA("Decal") then
+					local digits = string.match(tostring(c.Texture), "%d+")
+					if digits and ids[digits] then
+						ok = true
+						break
+					end
+				end
+			end
+			if not ok then
+				table.insert(untextured, it.Name)
+			end
+		end
+		flag("paths_images_known", next(ids) ~= nil, next(ids) and 1 or "no HubRemodel[w].Images", 1)
+		flag("paths_paving_textured", #pave > 0 and next(ids) ~= nil and #untextured == 0, listed(untextured), 0)
+		-- the part budget (D.Budget.HubParts, proposed): HubPaths + HubTerraces + KoiPond
+		local hubParts = 0
+		for _, name in { "HubPaths", "HubTerraces", "KoiPond" } do
+			hubParts += #baseParts(area:FindFirstChild(name))
+		end
+		r.metrics.hub_parts = hubParts
+		flag("paths_hub_parts_within_budget", #pave > 0 and hubParts <= D.Budget.HubParts, hubParts, D.Budget.HubParts)
+		-- every data feature of this world is built (its Name on some paving part's Feature attribute)
+		local _, W = remodelWorld()
+		local built = {}
+		for _, it in pave do
+			local feature = it.Part:GetAttribute("Feature")
+			if feature then
+				built[feature] = true
+			end
+		end
+		local missing = {}
+		for _, key in { "Paths", "Plazas", "Polys", "Rings" } do
+			for _, f in W and type(W[key]) == "table" and W[key] or {} do
+				if type(f) == "table" and not built[f.Name] then
+					table.insert(missing, text(f.Name))
+				end
+			end
+		end
+		flag("paths_every_feature_built", W ~= nil and #missing == 0, W and listed(missing) or "no data", 0)
+
+		-- connectivity: paving within Touch of each other is one surface; the spawn plaza is the paving round the spawn terrace
+		local probes, covered, seeds = {}, 0, {}
+		for angle = -180, 165, 15 do
+			table.insert(probes, D.At(angle, RM.SpawnRing))
+		end
+		for _, p in probes do
+			local hit = false
+			for i, it in pave do
+				if inPoly(p, it.Poly) then
+					hit = true
+					seeds[i] = true
+				end
+			end
+			covered += hit and 1 or 0
+		end
+		flag("paths_spawn_plaza", covered == #probes, covered, #probes)
+		local function reach(allowed)
+			local seen, queue = {}, {}
+			for i in seeds do
+				if allowed(pave[i]) then
+					seen[i] = true
+					table.insert(queue, i)
+				end
+			end
+			local head = 1
+			while head <= #queue do
+				local a = pave[queue[head]]
+				head += 1
+				for j, b in pave do
+					if
+						not seen[j]
+						and allowed(b)
+						and boxesNear(a, b, RM.Touch)
+						and polyDist(a.Poly, b.Poly) <= RM.Touch
+					then
+						seen[j] = true
+						table.insert(queue, j)
+					end
+				end
+			end
+			return seen
+		end
+		local all = reach(function()
+			return true
+		end)
+		local fronts = {}
+		for name, f in RM.Fronts do
+			fronts[name] = frontPoint(f.Key, f.Stairs)
+		end
+		fronts.SummonCourtMainGate = courtGateFront()
+		local function nearestPaving(p, seen)
+			local best, bestReached = math.huge, math.huge
+			for i, it in pave do
+				local d = pointPolyDist(p, it.Poly)
+				best = math.min(best, d)
+				if seen[i] then
+					bestReached = math.min(bestReached, d)
+				end
+			end
+			return best, bestReached
+		end
+		for name, p in fronts do
+			local d, dReached = nearestPaving(p, all)
+			flag("paths_paved_front_" .. name, d <= RM.FrontReach, d, RM.FrontReach)
+			flag("paths_connected_" .. name, dReached <= RM.FrontReach, dReached, RM.FrontReach)
+		end
+		-- the World Portal over its own 12-wide road: plazas, polygons, rings and the trunk / road parts only
+		local roadNames = {}
+		for _, name in RM.PortalRoads do
+			roadNames[name] = true
+		end
+		local mainOnly = reach(function(it)
+			return not startsWith(it.Name, "Path") or roadNames[it.Part:GetAttribute("Feature")] == true
+		end)
+		local _, dMain = nearestPaving(fronts.WorldPortal, mainOnly)
+		flag("paths_world_portal_by_its_road", dMain <= RM.FrontReach, dMain, RM.FrontReach)
+		-- the road's parts are 12 across (Block parts: the size across the data segment they lie on)
+		local dataPts = {}
+		for _, path in W and type(W.Paths) == "table" and W.Paths or {} do
+			if type(path) == "table" and roadNames[path.Name] and type(path.Points) == "table" then
+				for i = 2, #path.Points do
+					table.insert(dataPts, { path.Points[i - 1], path.Points[i] })
+				end
+			end
+		end
+		local roadParts, narrowest, narrowAt = 0, math.huge, nil
+		for _, it in pave do
+			local part = it.Part
+			if startsWith(it.Name, "Path") and roadNames[part:GetAttribute("Feature")] then
+				roadParts += 1
+				if not (part:IsA("Part") and part.Shape ~= Enum.PartType.Block) then
+					local c = flat(part.CFrame.Position) - HUB
+					local dir = nil
+					local bestD = math.huge
+					for _, seg in dataPts do
+						local dd = segDist(c, seg[1], seg[2])
+						if dd < bestD and (seg[2] - seg[1]).Magnitude > 1e-3 then
+							bestD, dir = dd, (seg[2] - seg[1]).Unit
+						end
+					end
+					local rx, lz = flat(part.CFrame.RightVector), flat(part.CFrame.LookVector)
+					local across
+					if dir and rx.Magnitude > 1e-3 and lz.Magnitude > 1e-3 then
+						across = math.abs(rx.Unit:Dot(dir)) < math.abs(lz.Unit:Dot(dir)) and part.Size.X or part.Size.Z
+					else
+						across = math.min(part.Size.X, part.Size.Z)
+					end
+					if across < narrowest then
+						narrowest, narrowAt = across, part.Name
+					end
+				end
+			end
+		end
+		flag("paths_portal_road_built", roadParts > 0, roadParts, "> 0")
+		flag(
+			"paths_portal_road_12_wide",
+			roadParts > 0 and narrowest >= RM.MainWidth - 0.05,
+			narrowest == math.huge and "none" or ("%.2f (%s)"):format(narrowest, tostring(narrowAt)),
+			RM.MainWidth
+		)
+
+		-- clearances: roads, the lane, stairs, the carpet
+		local roads = nearRoads()
+		local lane = laneItems(L)
+		local stairs = stairItems(area)
+		flag("paths_lane_path", #lane > 0)
+		local carpetIn = item("carpet", carpetPlan(0.3))
+		local carpetPart = area:FindFirstChild("Carpet") and area.Carpet:FindFirstChild("CarpetRun")
+		local carpetTop = carpetPart and topOf(carpetPart) or D.FloorTop + 0.07
+		local nearRoad, onLane, onStairs, onCarpet = {}, {}, {}, {}
+		local worstRoad = math.huge
+		for _, group in { pave, kerbs } do
+			for _, it in group do
+				for _, road in roads do
+					if boxesNear(it, road, RM.Clear + 1) then
+						local d = polyDist(it.Poly, road.Poly)
+						worstRoad = math.min(worstRoad, d)
+						if d < RM.Clear - 0.01 then
+							table.insert(nearRoad, ("%s / %s"):format(it.Name, road.Name))
+							break
+						end
+					end
+				end
+				for _, seg in lane do
+					if boxesNear(it, seg, 0) and polyDist(it.Poly, seg.Poly) <= 0 then
+						table.insert(onLane, it.Name)
+						break
+					end
+				end
+				for _, st in stairs do
+					if boxesNear(it, st, 0) and it.Top >= st.Top - 0.05 and polyDist(it.Poly, st.Poly) <= 0 then
+						table.insert(onStairs, it.Name .. " / " .. st.Name)
+						break
+					end
+				end
+				if
+					boxesNear(it, carpetIn, 0)
+					and it.Top >= carpetTop - 0.005
+					and polyDist(it.Poly, carpetIn.Poly) <= 0
+				then
+					table.insert(onCarpet, it.Name)
+				end
+			end
+		end
+		r.metrics.paving_worst_road_gap = worstRoad
+		flag("paths_clear_of_roads", #pave > 0 and #nearRoad == 0, listed(nearRoad), RM.Clear)
+		flag("paths_off_lane", #pave > 0 and #lane > 0 and #onLane == 0, listed(onLane), 0)
+		flag("paths_off_stairs", #pave > 0 and #onStairs == 0, listed(onStairs), 0)
+		flag("paths_under_carpet", #pave > 0 and #onCarpet == 0, listed(onCarpet), 0)
+		-- the red carpet unchanged (item 1; "the carpet stays" on the avenue): 14 x 67 at the draft's spot, top 1.07
+		local carpetModel = area:FindFirstChild("Carpet")
+		local spot = carpetModel and spotOf(carpetModel)
+		local off = spot and (spot - D.Pieces.Carpet.At).Magnitude or -1
+		flag("paths_carpet_spot", off >= 0 and off <= 0.15, off, 0.15)
+		local size = carpetPart and carpetPart.Size
+		local dSize = size and (Vector2.new(size.X, size.Z) - D.Pieces.Carpet.Size).Magnitude or -1
+		flag("paths_carpet_size", dSize >= 0 and dSize <= 0.05, dSize, 0.05)
+		flag(
+			"paths_carpet_top",
+			carpetPart ~= nil and math.abs(carpetTop - (D.FloorTop + 0.07)) <= 0.02,
+			text(carpetPart and carpetTop),
+			D.FloorTop + 0.07
+		)
+	end)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- hub_terraces (WRS 4.5 "Remodel draft 3", "Ground and dressing": raised planted terraces with stone retaining walls, tops
+-- 2.5 to 6.8 over the floor, steps on 11 of 12; "Mountain ring" slope rule). Every terrace wall face (its top over the floor)
+-- obeys the 35 degree / 20 stud rule as hub_rim_natural reads it (a face under a 20-stud rise never breaks it) or is at most 7
+-- high with steps; every terrace with Steps has a flight reaching its top (steps at most 1 apart from the floor up, the top
+-- step within 1 of the terrace's top, touching it); no terrace or mound within r 66 of the court centre; SpawnArea.HubTerraces
+-- holds one Model per data terrace, its top as the data's.
+------------------------------------------------------------------------------------------------------------------------
+function Tests.hub_terraces()
+	return scenario("hub_terraces", function(flag, _, r)
+		local T = D.Terraces
+		local R = H.module(Shared, "HubRemodel")
+		flag("terraces_remodel_module", R ~= nil, R and 1 or "no Shared/HubRemodel", 1)
+		local court = D.Pieces.AltarCourt.At
+		local function faceOk(height, steps)
+			return (height <= T.MaxWithSteps + 0.01 and steps) or height < D.Slope.Rise
+		end
+		for _, w in { 1, 2 } do
+			local W = R and type(R[w]) == "table" and R[w] or {}
+			local tag = "terraces_w" .. w
+			local list = type(W.Terraces) == "table" and W.Terraces or nil
+			flag(tag .. "_list", list ~= nil and #list > 0, list and #list or "missing", "> 0")
+			local badShape, badFace, badSteps, onCourt = {}, {}, {}, {}
+			for i, t in list or {} do
+				local name = type(t) == "table" and type(t.Name) == "string" and t.Name or ("#" .. i)
+				local ok = type(t) == "table"
+					and type(t.Points) == "table"
+					and #t.Points >= 3
+					and type(t.Top) == "number"
+					and type(t.Steps) == "table"
+				for _, p in ok and t.Points or {} do
+					ok = ok and typeof(p) == "Vector2"
+				end
+				if not ok then
+					table.insert(badShape, name)
+					continue
+				end
+				local height = t.Top - D.FloorTop
+				if not faceOk(height, #t.Steps > 0) then
+					table.insert(badFace, ("%s %.1f"):format(name, height))
+				end
+				for _, s in t.Steps do
+					local good = type(s) == "table"
+						and typeof(s.From) == "Vector2"
+						and typeof(s.To) == "Vector2"
+						and type(s.Width) == "number"
+						and s.Width > 0
+					if good then
+						good = not inPoly(s.From, t.Points) and edgeDist(s.To, t.Points) <= 2
+					end
+					if not good then
+						table.insert(badSteps, name)
+						break
+					end
+				end
+				for _, p in t.Points do
+					if (p - court).Magnitude < D.Remodel.CourtKeep then
+						table.insert(onCourt, name)
+						break
+					end
+				end
+			end
+			flag(tag .. "_shape", list ~= nil and #badShape == 0, listed(badShape), 0)
+			local stepped = 0
+			for _, t in list or {} do
+				stepped += (type(t) == "table" and type(t.Steps) == "table" and #t.Steps > 0) and 1 or 0
+			end
+			flag(tag .. "_most_with_steps", list ~= nil and stepped >= T.WithSteps, stepped, ">= " .. T.WithSteps)
+			flag(tag .. "_wall_faces", list ~= nil and #badFace == 0, listed(badFace), "35 / 20 or <= 7 with steps")
+			flag(tag .. "_steps_land_on_edge", list ~= nil and #badSteps == 0, listed(badSteps), 0)
+			flag(tag .. "_off_court", list ~= nil and #onCourt == 0, listed(onCourt), D.Remodel.CourtKeep)
+			local mounds = type(W.Mounds) == "table" and W.Mounds or nil
+			local badMounds = {}
+			for i, m in mounds or {} do
+				if not (type(m) == "table" and typeof(m.Centre) == "Vector2") then
+					table.insert(badMounds, "#" .. i)
+				elseif (m.Centre - court).Magnitude < D.Remodel.CourtKeep then
+					table.insert(badMounds, ("#%d %.0f"):format(i, (m.Centre - court).Magnitude))
+				end
+			end
+			flag(tag .. "_mounds_off_court", mounds ~= nil and #badMounds == 0, listed(badMounds), D.Remodel.CourtKeep)
+		end
+
+		-- the build (this world)
+		local _, W = remodelWorld()
+		local list = W and type(W.Terraces) == "table" and W.Terraces or {}
+		local area = build()
+		local folder = area:FindFirstChild("HubTerraces")
+		flag("terraces_folder", folder ~= nil, folder and 1 or "no SpawnArea.HubTerraces", 1)
+		local missing, badTop, badFace, noFlight, firstBad = {}, {}, {}, {}, {}
+		local withSteps = 0
+		for _, t in list do
+			if type(t) ~= "table" or type(t.Name) ~= "string" or type(t.Top) ~= "number" then
+				continue
+			end
+			local m = folder and folder:FindFirstChild(t.Name)
+			if not m then
+				table.insert(missing, t.Name)
+				continue
+			end
+			local bodyTop, stairs, body = -math.huge, {}, {}
+			for _, d in baseParts(m) do
+				if d.Name == "Stair" then
+					table.insert(stairs, d)
+				else
+					bodyTop = math.max(bodyTop, topOf(d))
+					table.insert(body, item(d.Name, footprint(d.CFrame, d.Size, -HUB)))
+				end
+			end
+			if math.abs(bodyTop - t.Top) > T.TopTol then
+				table.insert(badTop, ("%s %.2f vs %.2f"):format(t.Name, bodyTop, t.Top))
+			end
+			if not faceOk(bodyTop - D.FloorTop, #stairs > 0) then
+				table.insert(badFace, ("%s %.1f"):format(t.Name, bodyTop - D.FloorTop))
+			end
+			if type(t.Steps) == "table" and #t.Steps > 0 then
+				withSteps += 1
+				-- each flight: its steps by top, from the floor up at most StepMax apart, the top one within StepMax of the top
+				table.sort(stairs, function(a, b)
+					return topOf(a) < topOf(b)
+				end)
+				local ok = #stairs > 0
+				local prev = D.FloorTop
+				for _, s in stairs do
+					local top = topOf(s)
+					if top - prev > T.StepMax + 0.05 then
+						ok = false
+						firstBad[t.Name] = ("rise %.2f at %.2f"):format(top - prev, top)
+						break
+					end
+					prev = math.max(prev, top)
+				end
+				local highest = stairs[#stairs]
+				if ok and t.Top - topOf(highest) > T.StepMax + 0.05 then
+					ok = false
+					firstBad[t.Name] = ("top step %.2f, terrace %.2f"):format(topOf(highest), t.Top)
+				end
+				if ok then
+					local hp = footprint(highest.CFrame, highest.Size, -HUB)
+					local touch = math.huge
+					for _, b in body do
+						touch = math.min(touch, polyDist(hp, b.Poly))
+					end
+					if touch > 1 then
+						ok = false
+						firstBad[t.Name] = ("top step %.1f off the terrace"):format(touch)
+					end
+				end
+				if not ok then
+					table.insert(
+						noFlight,
+						t.Name .. (firstBad[t.Name] and (" " .. firstBad[t.Name]) or " no Stair parts")
+					)
+				end
+			end
+		end
+		r.metrics.terraces = #list
+		r.metrics.terraces_with_steps = withSteps
+		flag("terraces_built", W ~= nil and #list > 0 and #missing == 0, W and listed(missing) or "no data", 0)
+		flag("terraces_top_as_data", #list > 0 and #badTop == 0, listed(badTop), T.TopTol)
+		flag("terraces_built_wall_faces", #list > 0 and #badFace == 0, listed(badFace), "35 / 20 or <= 7 with steps")
+		flag("terraces_stairs_reach_top", #list > 0 and #noFlight == 0, listed(noFlight), 0)
+	end)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- hub_altar_gates (design doc 4.43 item 12 "Gate ring round the Summon altar court"; WRS 4.5 "Altar gate ring";
+-- assets/hub_pieces/altar_gates/notes.md, final 2026-12-02). SpawnArea.AltarGates round the AltarCourt: Main + Side090,
+-- Side180, Side270 + Wall; the main gate at court-local (0, -64) facing the spawn within 10 degrees, its bay clear at least 30
+-- across (rays through it at 2.5, 10 and 20 over the floor, every stud from -15 to +15, hit no gate part); the wall no taller
+-- than 6 over the floor, on the ring r 60-66 from the court centre (the straight runs from the main gate's wing ends to +-45
+-- within r 75); the side gates on the ring at their bearings; nothing (parts, and the uploaded meshes' boxes about their
+-- stand-ins) within 2 of a road; a clear line from the spawn (eye 7 over the floor) to the SidekickAltar through the main gate
+-- (rays to the altar at 3 heights and 3 offsets hit no gate part, nor the main gate mesh's sub-boxes but its Body and glows,
+-- which span the bay); the gate ring's mesh triangles within the budget where HubPieceAssets has Tris.
+------------------------------------------------------------------------------------------------------------------------
+function Tests.hub_altar_gates()
+	return scenario("hub_altar_gates", function(flag, _, r)
+		local G = D.AltarGates
+		local area = build()
+		local gates = area:FindFirstChild("AltarGates")
+		flag("altar_gates_built", gates ~= nil, gates and 1 or "no SpawnArea.AltarGates", 1)
+		local court = D.Pieces.AltarCourt.At
+		local ringAt = gates and spotOf(gates)
+		local ringOff = ringAt and (ringAt - court).Magnitude or -1
+		flag("altar_gates_round_the_court", ringOff >= 0 and ringOff <= D.PosTol, ringOff, D.PosTol)
+		local ringFrame = frameOf(gates)
+		local main = gates and gates:FindFirstChild("Main")
+		local wall = gates and gates:FindFirstChild("Wall")
+		flag("altar_gates_main", main ~= nil)
+		flag("altar_gates_wall", wall ~= nil and #baseParts(wall) > 0)
+		-- the main gate: at (0, -64), facing the spawn
+		local mainAt = main and spotOf(main)
+		local mainOff = mainAt and (mainAt - G.MainAt).Magnitude or -1
+		flag("altar_gate_main_at", mainOff >= 0 and mainOff <= D.PosTol, mainOff, D.PosTol)
+		local face = facesSpawn(frameOf(main))
+		local faceDeg = face >= -1 and math.deg(math.acos(math.clamp(face, -1, 1))) or 180
+		flag("altar_gate_main_faces_spawn", main ~= nil and faceDeg <= G.FaceTol, faceDeg, G.FaceTol)
+		-- the side gates on the ring at their bearings
+		for name, bearing in G.Sides do
+			local side = gates and gates:FindFirstChild(name)
+			local at = side and spotOf(side)
+			local b, dist = nil, nil
+			if at then
+				b, dist = courtBearing(at)
+			end
+			local db = b and math.abs(((b - bearing + 180) % 360) - 180) or 180
+			flag(
+				"altar_gate_" .. name,
+				at ~= nil and dist >= G.Ring.Min and dist <= G.Ring.Max and db <= 5,
+				at and ("%.1f deg r %.1f"):format(b, dist) or "missing",
+				("%d deg r %d-%d"):format(bearing, G.Ring.Min, G.Ring.Max)
+			)
+		end
+		-- the wall: low, on the ring
+		local tall, offRing = {}, {}
+		local wallTop = -math.huge
+		for _, d in baseParts(wall) do
+			local top = topOf(d) - D.FloorTop
+			wallTop = math.max(wallTop, top)
+			if top > G.WallTop + 0.05 then
+				table.insert(tall, ("%s %.1f"):format(d.Name, top))
+			end
+			local b, dist = courtBearing(flat(d.CFrame.Position) - HUB)
+			local maxR = math.abs(b) <= G.StraightBearing and G.StraightTo or G.Ring.Max
+			if dist < G.Ring.Min or dist > maxR then
+				table.insert(offRing, ("%s %.0f deg r %.1f"):format(d.Name, b, dist))
+			end
+		end
+		r.metrics.wall_top = wallTop
+		flag("altar_gates_wall_low", wall ~= nil and #tall == 0, listed(tall), G.WallTop)
+		flag(
+			"altar_gates_wall_on_ring",
+			wall ~= nil and #offRing == 0,
+			listed(offRing),
+			("r %d-%d"):format(G.Ring.Min, G.Ring.Max)
+		)
+
+		-- the boxes: every stand-in part, and the uploaded meshes' boxes about their stand-ins
+		local boxes = {}
+		for _, d in baseParts(gates) do
+			table.insert(boxes, { Name = d:GetFullName(), CFrame = d.CFrame, Size = d.Size })
+		end
+		local Pieces = require(Shared.PlazaPieces)
+		local meshBoxes, losBoxes = {}, {}
+		local rows, tris, noTris = {}, 0, {}
+		local function addRow(key, frame, copies)
+			local row = Pieces.HubRow(key)
+			if not row then
+				table.insert(noTris, key .. " (not uploaded)")
+				return
+			end
+			for _, b in rowBoxes(row, frame, false) do
+				b.Name = key .. "." .. b.Name
+				table.insert(meshBoxes, b)
+			end
+			if key == G.Meshes.Main then
+				for _, b in rowBoxes(row, frame, true) do
+					b.Name = key .. "." .. b.Name
+					table.insert(losBoxes, b)
+				end
+			end
+			if not rows[key] then
+				rows[key] = true
+				if type(row.Tris) == "number" then
+					tris += row.Tris * copies
+				else
+					table.insert(noTris, key)
+				end
+			end
+		end
+		addRow(G.Meshes.Main, frameOf(main), 1)
+		local sideFrames = {}
+		for name in G.Sides do
+			local f = frameOf(gates and gates:FindFirstChild(name))
+			if f then
+				table.insert(sideFrames, f)
+			end
+		end
+		for _, f in sideFrames do
+			addRow(G.Meshes.Side, f, #sideFrames)
+		end
+		addRow(G.Meshes.Wall, ringFrame, 1)
+		addRow(G.Meshes.Sakura, ringFrame, 1)
+		r.metrics.gate_ring_tris = tris
+		r.metrics.gate_ring_tris_skipped = listed(noTris)
+		flag(
+			"altar_gates_tris_within_budget",
+			tris <= D.Budget.GateRing,
+			("%d (skipped: %s)"):format(tris, tostring(listed(noTris))),
+			D.Budget.GateRing
+		)
+
+		-- nothing within 2 of a road
+		local roads = nearRoads()
+		local worst, worstAt = math.huge, nil
+		for _, group in { boxes, meshBoxes } do
+			for _, b in group do
+				local it = item(b.Name, footprint(b.CFrame, b.Size, -HUB))
+				for _, road in roads do
+					if boxesNear(it, road, D.RoadClearance + 1) then
+						local d = polyDist(it.Poly, road.Poly)
+						if d < worst then
+							worst, worstAt = d, ("%s / %s"):format(b.Name, road.Name)
+						end
+					end
+				end
+			end
+		end
+		flag(
+			"altar_gates_clear_of_roads",
+			#boxes > 0 and worst >= D.RoadClearance - 0.01,
+			worst == math.huge and (#boxes > 0 and "no road near" or "no parts") or ("%.2f %s"):format(worst, worstAt),
+			D.RoadClearance
+		)
+		if worst == math.huge and #boxes > 0 then
+			-- no road within reach of the broad phase is a pass (nothing near)
+			r.metrics.altar_gates_roads_near = 0
+		end
+
+		-- the main bay: at least Opening clear across, through the gate along its front
+		local mainFrame = frameOf(main)
+		local blocked = {}
+		if mainFrame then
+			local look = Vector3.new(mainFrame.LookVector.X, 0, mainFrame.LookVector.Z).Unit
+			local across = Vector3.new(-look.Z, 0, look.X)
+			local half = G.MainDepth / 2 + 1
+			for _, h in G.ClearHeights do
+				for o = -G.Opening / 2, G.Opening / 2, 1 do
+					local c = Vector3.new(mainFrame.Position.X, D.FloorTop + h, mainFrame.Position.Z) + across * o
+					for _, b in boxes do
+						if segHitsBox(c - look * half, c + look * half, b.CFrame, b.Size) then
+							table.insert(blocked, ("%s at %+.0f, %.1f up"):format(b.Name, o, h))
+							break
+						end
+					end
+				end
+			end
+		end
+		flag("altar_gate_main_opening", mainFrame ~= nil and #blocked == 0, listed(blocked), G.Opening)
+
+		-- the altar seen from the spawn through the main gate
+		local altarModel = area:FindFirstChild("SidekickAltar")
+		local altarAt = altarModel and spotOf(altarModel) or court
+		local eye = Vector3.new(HUB.X, D.FloorTop + G.Eye, HUB.Y)
+		local toAltar = (altarAt).Unit
+		local side = Vector3.new(-toAltar.Y, 0, toAltar.X)
+		local floorY = D.FloorTop - D.Court.Sunken
+		local hidden = {}
+		for _, h in { 4, 12, 20 } do
+			for _, o in { -15, 0, 15 } do
+				local target = Vector3.new(altarAt.X + HUB.X, floorY + h, altarAt.Y + HUB.Y) + side * o
+				for _, group in { boxes, losBoxes } do
+					local hit = nil
+					for _, b in group do
+						if segHitsBox(eye, target, b.CFrame, b.Size) then
+							hit = b.Name
+							break
+						end
+					end
+					if hit then
+						table.insert(hidden, ("%+d, %d up: %s"):format(o, h, hit))
+						break
+					end
+				end
+			end
+		end
+		flag("altar_gates_altar_in_view_from_spawn", gates ~= nil and #hidden == 0, listed(hidden), 0)
+	end)
+end
+
+------------------------------------------------------------------------------------------------------------------------
 -- hub_dressing (design doc 4.43 "Sakura Dojo Hub" items 7 and 9: many sakura trees and bushes, lanterns, rocks, banners,
 -- ridge torii, pools; WRS 4.5 "Mountain ring" and "Budgets" (the dressing kit placed as copies)). Contract (proposed, for the
 -- builder's table): Shared/HubDressing.Placements[key] = { { Pos = Vector3 (world, the spawn at (0, 0)), Face = Vector2 or
@@ -1971,7 +2959,10 @@ end
 -- table is made from (written by the export, so a hand edit of either shows). Checks: every key has an uploaded hub mesh
 -- (PlazaPieces.HubRow: a HubPieceAssets id); every copy (its mesh row's part boxes at Pos facing Face) stays >= 2 studs from
 -- every road (WRS 4.5, as hub_road_clearance) and off the red carpet, the runner lane (HubLayout.LanePath(), the strip's half
--- width 0.6) and every Stair part of the hub; the counts per key match Counts.
+-- width 0.6) and every Stair part of the hub; the counts per key match Counts. Remodel draft 3 (2026-12-02, WRS 4.5 "Remodel
+-- draft 3", "Studio budget"): no tree, bush, rock, bed, moss or ridge torii has its foot on the paving or kerbs
+-- (SpawnArea.HubPaths); no tree or bush within r 66 of the court centre; the new dressing's triangles (copies times the mesh
+-- row's Tris; keys without Tris skipped and listed) at most D.Budget.Dressing.
 ------------------------------------------------------------------------------------------------------------------------
 function Tests.hub_dressing()
 	return scenario("hub_dressing", function(flag, _, r)
@@ -2005,11 +2996,35 @@ function Tests.hub_dressing()
 		end
 		flag("dressing_lane_path", lane ~= nil)
 		local stairs = {}
-		for _, d in build():GetDescendants() do
+		local area = build()
+		for _, d in area:GetDescendants() do
 			if d:IsA("BasePart") and d.Name == "Stair" then
 				table.insert(stairs, footprint(d.CFrame, d.Size, -HUB))
 			end
 		end
+		-- remodel draft 3 (WRS 4.5 "Remodel draft 3"): the paving and kerbs (SpawnArea.HubPaths) are walked on: no tree, bush,
+		-- rock, bed, moss or ridge torii stands with its foot on them (lanterns, lamps and benches line the paths and may); no
+		-- tree or bush within r 66 of the court centre ("no mound, tree or bush within r 66")
+		local paved = {}
+		local pathsFolder = area:FindFirstChild("HubPaths")
+		for _, d in pathsFolder and pathsFolder:GetDescendants() or {} do
+			if d:IsA("BasePart") and (isPaving(d) or startsWith(d.Name, "Kerb")) then
+				table.insert(paved, item(d.Name, planOf(d)))
+			end
+		end
+		local function matches(key, list)
+			for _, pattern in list do
+				if string.find(key, pattern, 1, true) then
+					return true
+				end
+			end
+			return false
+		end
+		local MAY_PAVE = { "Lantern", "LampPost", "Bench", "Railing", "Banner", "Komainu" }
+		local PLANTS = { "SakuraTree", "SakuraBush", "Shrub" }
+		local court = D.Pieces.AltarCourt.At
+		local onPaving, nearCourt = {}, {}
+		local tris, noTris = 0, {}
 		local keys, noId, nearRoad, onCarpet, onLane, onStairs, wrongCount = 0, {}, {}, {}, {}, {}, {}
 		local total = 0
 		for key, list in placements do
@@ -2021,9 +3036,41 @@ function Tests.hub_dressing()
 			if counts and counts[key] ~= #list then
 				table.insert(wrongCount, ("%s %d vs %s"):format(key, #list, tostring(counts[key])))
 			end
+			-- the new dressing's triangle budget (WRS 4.5 "Studio budget", proposed): copies times the mesh's Tris
+			if matches(key, D.Budget.DressingKeys) then
+				local base = Pieces.HubAssets and (Pieces.HubAssets[key] or Pieces.HubAssets[key .. "_W2"]) or nil
+				local n = (row and row.Tris) or (base and base.Tris)
+				if type(n) == "number" then
+					tris += n * #list
+				else
+					table.insert(noTris, key)
+				end
+			end
+			local mayPave = matches(key, MAY_PAVE)
+			local plant = matches(key, PLANTS)
 			for i, copy in list do
 				total += 1
 				local pos = copy.Pos
+				if typeof(pos) == "Vector3" then
+					local foot = Vector2.new(pos.X, pos.Z)
+					if not mayPave then
+						for _, it in paved do
+							if
+								foot.X >= it.Lo.X
+								and foot.X <= it.Hi.X
+								and foot.Y >= it.Lo.Y
+								and foot.Y <= it.Hi.Y
+								and inPoly(foot, it.Poly)
+							then
+								table.insert(onPaving, ("%s #%d / %s"):format(key, i, it.Name))
+								break
+							end
+						end
+					end
+					if plant and (foot - court).Magnitude < D.Remodel.CourtKeep then
+						table.insert(nearCourt, ("%s #%d"):format(key, i))
+					end
+				end
 				local face = copy.Face
 				face = typeof(face) == "Vector3" and Vector2.new(face.X, face.Z)
 					or typeof(face) == "Vector2" and face
@@ -2083,6 +3130,17 @@ function Tests.hub_dressing()
 		flag("dressing_off_lane", keys > 0 and lane ~= nil and #onLane == 0, shown(onLane), 0)
 		flag("dressing_off_stairs", keys > 0 and #onStairs == 0, shown(onStairs), 0)
 		flag("dressing_counts_match_json", keys > 0 and counts ~= nil and #wrongCount == 0, shown(wrongCount), 0)
+		flag("dressing_paths_built", pathsFolder ~= nil and #paved > 0, #paved, "> 0 paving and kerb parts")
+		flag("dressing_off_paving", keys > 0 and #paved > 0 and #onPaving == 0, shown(onPaving), 0)
+		flag("dressing_no_plants_by_court", keys > 0 and #nearCourt == 0, shown(nearCourt), D.Remodel.CourtKeep)
+		r.metrics.new_dressing_tris = tris
+		r.metrics.new_dressing_tris_skipped = shown(noTris)
+		flag(
+			"dressing_tris_within_budget",
+			tris <= D.Budget.Dressing,
+			("%d (no Tris, skipped: %s)"):format(tris, tostring(shown(noTris))),
+			D.Budget.Dressing
+		)
 	end)
 end
 

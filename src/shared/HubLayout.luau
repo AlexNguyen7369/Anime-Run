@@ -20,9 +20,12 @@ HubLayout.Positions = {
 	Sensei = Vector2.new(-85.7, 40.0),
 	BestRoll = Vector2.new(-42.0, 84.1),
 	BossTerrace = Vector2.new(-13.9, 111.1),
-	WorldPortalTerrace = Vector2.new(-68.9, 20.91), -- +26 / 72 (World Portal option A, owner 2026-12-01)
-	WorldPortal = Vector2.new(-68.9, 20.91), -- on the terrace's centre (option A; whole in the join view at JOIN_CAMERA Head 7)
-	Leaderboards = Vector2.new(35.0, 123.1),
+	-- -67 / 128, ahead-left beside the Boss Gate terrace (remodel draft 3 candidate A, owner 2026-12-02, design doc 4.43 item
+	-- 12, WRS 4.5 "Remodel draft 3"); out of the join view. Was option A's +26 / 72 (-68.9, 20.91), now the koi pond.
+	WorldPortalTerrace = Vector2.new(43.5, 120.4),
+	WorldPortal = Vector2.new(43.5, 120.4), -- on the terrace's centre
+	-- -68 / 77, in front of the Index (remodel draft 3: the portal took its old spot -63 / 128, (35.0, 123.1))
+	Leaderboards = Vector2.new(27.4, 71.9),
 	Pedestals = Vector2.new(-53.3, -38.9),
 	Index = Vector2.new(54.3, 84.0),
 	Market = Vector2.new(110.2, 89.6),
@@ -72,9 +75,9 @@ HubLayout.GateBase =
 	{ BossGate = 1 + HubLayout.Terrace.Top.BossTerrace, WorldPortal = 1 + HubLayout.Terrace.Top.WorldPortalTerrace }
 -- The Boss Gate on its terrace's centre
 HubLayout.Positions.BossGate = HubLayout.Positions.BossTerrace
--- Pieces turned off facing the spawn (degrees, + right): the World Portal and its terrace 10 to the left (option A, owner
--- 2026-12-01, the L7 search)
-HubLayout.Yaw = { WorldPortalTerrace = -10, WorldPortal = -10 }
+-- Pieces turned off facing the spawn (degrees, + right): the World Portal and its terrace 30 to the left (remodel draft 3
+-- candidate A, owner 2026-12-02; was 10 at option A's spot, 2026-12-01)
+HubLayout.Yaw = { WorldPortalTerrace = -30, WorldPortal = -30 }
 -- The unit (x, z) a piece's front points along: toward the spawn, turned by its Yaw
 function HubLayout.Front(key)
 	local to = (-HubLayout.Positions[key]).Unit
@@ -627,9 +630,9 @@ HubLayout.SLOPE = { MaxDeg = 35, Rise = 20, OutcropMax = 12 }
 HubLayout.Court = { Floor = 98, Rim = 104, Sunken = 4, Stairs = 50 }
 
 -- The runner lane (item 10): round the rim, Inset inside it (BankInset on the bank, easing between the two over BankRamp degrees
--- just inside the bank's ends; lead's choice, proposed: LaneInsetAt). Round the World Portal terrace (only
--- about 3 studs to the rim behind it) it detours over the terrace's front and stairs, DetourGap off its footprint (lead's
--- choice, WRS 4.5, proposed).
+-- just inside the bank's ends; lead's choice, proposed: LaneInsetAt). Where the World Portal terrace's footprint grown by
+-- DetourGap reaches it, it detours over the terrace's front and stairs (lead's choice, WRS 4.5, proposed); at the draft 3 spot
+-- (2026-12-02) the terrace stands about 7.9 inside the lane, so no detour is drawn.
 HubLayout.Lane = { Inset = 6, BankInset = 10, BankRamp = 10, DetourGap = 4, StairsGap = 2.75, Step = 1 }
 
 -- The plaza point at an angle and distance from the spawn.
@@ -798,6 +801,56 @@ HubLayout.Prompts = {
 	},
 	OpenTeam = { Model = "TeamAltar", Action = "Team", Object = "TEAM SETUP", Distance = 12, Open = "Team" },
 }
+
+-- The koi pond's plan (remodel draft 3, Shared/HubRemodel Pond): an ellipse, half axes Axes.X along the unit Along (the bridge's
+-- line) and Axes.Y across it; a circle of Radius when the data gives no axes. Returns { C, A, B, a, b } or nil.
+function HubLayout.PondShape(pond)
+	if type(pond) ~= "table" or typeof(pond.Centre) ~= "Vector2" then
+		return nil
+	end
+	local axes, along = pond.Axes, pond.Along
+	if typeof(axes) == "Vector2" and typeof(along) == "Vector2" and along.Magnitude > 1e-6 then
+		local A = along.Unit
+		return { C = pond.Centre, A = A, B = Vector2.new(-A.Y, A.X), a = axes.X, b = axes.Y }
+	end
+	local r = type(pond.Radius) == "number" and pond.Radius or 0
+	return { C = pond.Centre, A = Vector2.xAxis, B = Vector2.yAxis, a = r, b = r }
+end
+
+-- Is world p inside the pond's ellipse grown by `grow` studs on both axes?
+function HubLayout.InPond(shape, p, grow)
+	if not shape then
+		return false
+	end
+	local d = p - shape.C
+	local a, b = shape.a + (grow or 0), shape.b + (grow or 0)
+	if a <= 0 or b <= 0 then
+		return false
+	end
+	local u, v = d:Dot(shape.A) / a, d:Dot(shape.B) / b
+	return u * u + v * v < 1
+end
+
+-- The stretch t0..t1 of the line o + dir * t (dir a unit) inside the pond's ellipse grown by `grow`, or nil
+function HubLayout.PondChord(shape, o, dir, grow)
+	if not shape then
+		return nil
+	end
+	local a, b = shape.a + (grow or 0), shape.b + (grow or 0)
+	if a <= 0 or b <= 0 then
+		return nil
+	end
+	local d = o - shape.C
+	local pu, pv = d:Dot(shape.A) / a, d:Dot(shape.B) / b
+	local du, dv = dir:Dot(shape.A) / a, dir:Dot(shape.B) / b
+	local qa, qb, qc = du * du + dv * dv, 2 * (pu * du + pv * dv), pu * pu + pv * pv - 1
+	local disc = qb * qb - 4 * qa * qc
+	if qa < 1e-12 or disc <= 0 then
+		return nil
+	end
+	local sq = math.sqrt(disc)
+	return (-qb - sq) / (2 * qa), (-qb + sq) / (2 * qa)
+end
 
 -- Hub-local (x, z) of a world point (SpawnArea's build frame)
 HubLayout.HUB = Vector2.new(118, -80)

@@ -33,6 +33,7 @@ local LENGTH_SCALED = { RailingSegment = true }
 -- Groups dropped onto the real Terrain once it is written, when they stand outside the paved plateau (the draft's ground can
 -- differ by a stud): ring trees, rocks, the rim's far bushes, the ridge torii and the cliff waterfalls
 local ON_TERRAIN = { Ring = true, Rim = true, Ridge = true, Cliff = true }
+local HUB_TOP = 1 -- the plateau floor's top (SpawnArea.TOP_Y)
 local function noShadow(key)
 	for _, prefix in NO_SHADOW do
 		if string.sub(key, 1, #prefix) == prefix then
@@ -97,7 +98,21 @@ local HUB_REPLACES = {
 	GamepassPedestal1 = { "GamepassPedestals/Pedestal1" },
 	GamepassPedestal2 = { "GamepassPedestals/Pedestal2" },
 	GamepassPedestal3 = { "GamepassPedestals/Pedestal3" },
+	-- the altar court's gate ring (remodel draft 3): the stand-ins keep their collision (posts, wall)
+	AltarGate_Main = { "AltarGates/Main" },
+	AltarGate_Side = { "AltarGates/Side090", "AltarGates/Side180", "AltarGates/Side270" },
+	AltarGates_Wall = { "AltarGates/Wall" },
 }
+-- Remodel draft 3 (owner 2026-12-02, design doc 4.43 item 12): the plateau is the garden's grass with Server/HubPaths' stone
+-- paths, so the paved HubFloor mesh stays off (its Floor* stand-ins stay the grass and the collision)
+local remodelModule = Shared:FindFirstChild("HubRemodel")
+local remodelOk, Remodel = pcall(function()
+	return remodelModule and require(remodelModule)
+end)
+local REMODEL = remodelOk
+	and type(Remodel) == "table"
+	and type(Remodel[require(Shared.WorldConfig).Id == 2 and 2 or 1]) == "table"
+local SKIP_REMODEL = { HubFloor = true }
 local FLOOR_LIFT = { HubFloor = 0.05 }
 -- The plaza's own meshes and signs a hub stall takes over (PlazaAssets / PlazaPieceAssets key or sign text -> hub key)
 local HUB_TAKES = {
@@ -126,6 +141,21 @@ end
 
 -- Every frame hub mesh `key` stands at, or none
 local function hubFrames(spawnArea, key, row)
+	if REMODEL and SKIP_REMODEL[key] then
+		return {}
+	end
+	if type(row.Court) == "table" then
+		-- the gate ring (Shared/HubPieceAssets Court: At in the court's mesh frame, +Z toward the spawn; Yaw degrees): on the
+		-- AltarGates stand-in's root, the court centre at plaza level
+		local court = standFrame(spawnArea, "AltarGates")
+		local out = {}
+		for _, at in court and row.Court or {} do
+			if typeof(at.At) == "Vector3" then
+				table.insert(out, court * CFrame.new(at.At) * CFrame.Angles(0, math.rad(at.Yaw or 0), 0))
+			end
+		end
+		return out
+	end
 	if row.Placement then
 		local rowFrame = HUB_ROWS[row.Placement.Row] and standFrame(spawnArea, HUB_ROWS[row.Placement.Row])
 		return rowFrame and { rowFrame * CFrame.new(row.Placement.At) } or {}
@@ -309,7 +339,7 @@ function PlazaDressing.Start(spawnArea)
 			for key in HubRows do
 				local base = string.gsub(key, "_W2$", "")
 				local row = hubRow(base)
-				if row and not hubKeys[base] then
+				if row and not hubKeys[base] and not (REMODEL and SKIP_REMODEL[base]) then
 					hubKeys[base] = row
 					plan.Assets["Hub/" .. base] = row -- its own template key: IndexBoard and MarketStall are plaza keys too
 				end
@@ -389,10 +419,11 @@ function PlazaDressing.Start(spawnArea)
 			for key, list in HubDressing.Placements or {} do
 				local parts = templates["Hub/" .. key]
 				for _, row in parts and list or {} do
-					if typeof(row.Pos) == "Vector3" and typeof(row.Face) == "Vector3" then
+					local face = typeof(row.Face) == "Vector2" and Vector3.new(row.Face.X, 0, row.Face.Y) or row.Face
+					if typeof(row.Pos) == "Vector3" and typeof(face) == "Vector3" and face.Magnitude > 1e-3 then
 						local s = row.Scale or 1
 						local scale = LENGTH_SCALED[key] and Vector3.new(s, 1, 1) or Vector3.one * s
-						local frame = frameOf(row.Pos, row.Face) -- a mesh's front is its frame's +Z, toward Face
+						local frame = frameOf(row.Pos, face) -- a mesh's front is its frame's +Z, toward Face
 						local model = Instance.new("Model")
 						model.Name = key
 						for _, t in parts do
@@ -403,6 +434,12 @@ function PlazaDressing.Start(spawnArea)
 							if noShadow(key) then
 								clone.CastShadow = false
 							end
+							-- the kit's lanterns glow (Neon), they never light: the hub's light budget (24 within 256)
+							for _, light in clone:GetChildren() do
+								if light:IsA("Light") then
+									light:Destroy()
+								end
+							end
 							clone.Parent = model
 						end
 						model.Parent = kit
@@ -410,6 +447,10 @@ function PlazaDressing.Start(spawnArea)
 						local a, r = HubLayout.Polar(flat)
 						if ON_TERRAIN[row.Group] and r > HubLayout.RimAt(a) then
 							table.insert(dropped, { Model = model, Pos = row.Pos })
+						elseif row.Group ~= "Railing" and r <= HubLayout.RimAt(a) and row.Pos.Y > HUB_TOP + 0.5 then
+							-- on a mound or a planted terrace (remodel draft 3): onto the Terrain's mound or the terrace's
+							-- fill under it, never under the floor
+							table.insert(dropped, { Model = model, Pos = row.Pos, Garden = true })
 						elseif row.Group == "Railing" then
 							-- the railing stands on the bank's crest: the terrain's or SpawnArea.MossyBank's, never lower than drafted
 							table.insert(dropped, { Model = model, Pos = row.Pos, Bank = true })
@@ -432,14 +473,22 @@ function PlazaDressing.Start(spawnArea)
 					local bank = spawnArea:FindFirstChild("MossyBank")
 					bankParams.FilterDescendantsInstances = bank and { Workspace.Terrain, bank }
 						or { Workspace.Terrain }
+					local gardenParams = RaycastParams.new()
+					gardenParams.FilterType = Enum.RaycastFilterType.Include
+					local terraces = spawnArea:FindFirstChild("HubTerraces")
+					gardenParams.FilterDescendantsInstances = terraces and { Workspace.Terrain, terraces }
+						or { Workspace.Terrain }
 					for _, d in dropped do
 						if d.Model.Parent then
 							local hit = Workspace:Raycast(
 								d.Pos + Vector3.new(0, 20, 0),
 								Vector3.new(0, -200, 0),
-								d.Bank and bankParams or params
+								d.Garden and gardenParams or d.Bank and bankParams or params
 							)
 							local y = hit and (d.Bank and math.max(hit.Position.Y, d.Pos.Y) or hit.Position.Y)
+							if d.Garden then
+								y = math.max(y or HUB_TOP, HUB_TOP)
+							end
 							if y then
 								d.Model:PivotTo(d.Model:GetPivot() + Vector3.new(0, y - d.Pos.Y, 0))
 							end
@@ -450,7 +499,7 @@ function PlazaDressing.Start(spawnArea)
 			kit.Parent = folder
 			folder.Parent = Workspace
 			for key, paths in HUB_REPLACES do
-				if hubKeys[key] and templates["Hub/" .. key] then
+				if hubKeys[key] and templates["Hub/" .. key] and not (REMODEL and SKIP_REMODEL[key]) then
 					for _, path in paths do
 						for _, standIn in standInsAt(spawnArea, path) do
 							hide(standIn)

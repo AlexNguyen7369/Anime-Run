@@ -1,0 +1,6923 @@
+{
+	"World": 1,
+	"Portal": "A",
+	"Source": "tools/blender/plaza/remodel_sakura_hub.py --export --portal A (generated; do not edit)",
+	"Frame": "Pos = the piece's foot (bottom centre) in world studs (x, y up, z), the spawn at (0, 0); Yaw = degrees about +Y, CFrame.Angles(0, math.rad(Yaw), 0), turning a piece whose front faces -Z (the kit frame) to its facing; Scale = uniform. Keys = HubPieceAssets / export_manifest_w<n>.json (dressing, dressing3). Inside the rim y is the ground HubRemodel builds (paving at FloorTop, grass plus the fitted Mounds, terrace tops).",
+	"Counts": {
+		"FlowerBed": 10,
+		"HubBench": 22,
+		"KoiFish": 9,
+		"LilyPad": 8,
+		"PondBridge": 1,
+		"RailingPost": 108,
+		"RailingSegment": 106,
+		"RidgeTorii": 6,
+		"RockSetA": 15,
+		"RockSetB": 5,
+		"RockSetC": 4,
+		"SakuraBushA": 11,
+		"SakuraBushB": 5,
+		"SakuraBushFar": 75,
+		"SakuraTreeA": 25,
+		"SakuraTreeB": 36,
+		"SakuraTreeC": 7,
+		"StoneLanternA": 20,
+		"StoneLanternB": 12,
+		"WaterfallStrip": 2
+	},
+	"Tris": {
+		"FlowerBed": 4600,
+		"HubBench": 1584,
+		"KoiFish": 432,
+		"LilyPad": 784,
+		"PondBridge": 640,
+		"RailingPost": 4968,
+		"RailingSegment": 6360,
+		"RidgeTorii": 1080,
+		"RockSetA": 1200,
+		"RockSetB": 800,
+		"RockSetC": 960,
+		"SakuraBushA": 3520,
+		"SakuraBushB": 2000,
+		"SakuraBushFar": 7500,
+		"SakuraTreeA": 22400,
+		"SakuraTreeB": 26496,
+		"SakuraTreeC": 6944,
+		"StoneLanternA": 5920,
+		"StoneLanternB": 2448,
+		"WaterfallStrip": 1232
+	},
+	"TotalTris": 101868,
+	"Budget": {
+		"Budget": 90000,
+		"Fixed": 5032,
+		"Trees": 31072,
+		"Ring": 24768,
+		"Bushes": 13020,
+		"Beds": 4600,
+		"Rocks": 2960,
+		"Lanterns": 6000,
+		"Rule": "The copies kept under DRESS_BUDGET (filled to DRESS_AIM). Always: the carpet lanterns, the ridge torii, the benches and the terraces' own trees (a terrace's landmark). Then per group, nearest the paving first (a hash breaks ties so no side is favoured), never two of a group closer than SPACING, each up to its QUOTA, in this order: plateau trees, outer-hillside (Ring) trees, bushes (detailed bushes off the path edges become SakuraBushFar first), flower beds, rocks, path lanterns; what is left to DRESS_AIM goes to more trees, Ring trees and bushes. Pieces outside the budget (railing, waterfalls, pond) are all kept.",
+		"Quota": {
+			"ring": 20000,
+			"trees": 40000,
+			"lanterns": 6500,
+			"bushes": 9000,
+			"beds": 4600,
+			"rocks": 3000
+		},
+		"Spacing": {
+			"trees": 11.0,
+			"ring": 9.0,
+			"bushes": 3.5,
+			"beds": 16.0,
+			"rocks": 7.0,
+			"lanterns": 0.0
+		},
+		"Before": {
+			"FlowerBed": 20,
+			"HubBench": 22,
+			"KoiFish": 9,
+			"LilyPad": 8,
+			"PondBridge": 1,
+			"RailingPost": 108,
+			"RailingSegment": 106,
+			"RidgeTorii": 6,
+			"RockSetA": 50,
+			"RockSetB": 13,
+			"RockSetC": 7,
+			"SakuraBushA": 31,
+			"SakuraBushB": 25,
+			"SakuraBushC": 23,
+			"SakuraBushFar": 171,
+			"SakuraTreeA": 25,
+			"SakuraTreeB": 39,
+			"SakuraTreeC": 8,
+			"StoneLanternA": 20,
+			"StoneLanternB": 12,
+			"WaterfallStrip": 2
+		},
+		"BeforeNewTris": 136932,
+		"NewTris": 87452
+	},
+	"Instances": [
+		{
+			"Key": "PondBridge",
+			"Pos": [
+				-62.39,
+				1.0,
+				14.27
+			],
+			"Yaw": -1.4,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-62.12,
+				0.53,
+				11.58
+			],
+			"Yaw": 175.6,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-57.24,
+				0.53,
+				16.0
+			],
+			"Yaw": 62.5,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-61.76,
+				0.53,
+				17.6
+			],
+			"Yaw": 6.1,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-60.58,
+				0.53,
+				15.51
+			],
+			"Yaw": 42.8,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-59.81,
+				0.53,
+				19.93
+			],
+			"Yaw": 15.6,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-64.97,
+				0.53,
+				18.45
+			],
+			"Yaw": -22.1,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-56.9,
+				0.53,
+				14.34
+			],
+			"Yaw": 89.2,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-62.44,
+				0.53,
+				16.16
+			],
+			"Yaw": -1.7,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "KoiFish",
+			"Pos": [
+				-65.47,
+				0.53,
+				12.39
+			],
+			"Yaw": -133.6,
+			"Scale": 1.0,
+			"Group": "Pond"
+		},
+		{
+			"Key": "LilyPad",
+			"Pos": [
+				-61.19,
+				0.65,
+				8.52
+			],
+			"Yaw": -96.7,
+			"Scale": 0.92,
+			"Group": "Pond"
+		},
+		{
+			"Key": "LilyPad",
+			"Pos": [
+				-68.05,
+				0.65,
+				13.21
+			],
+			"Yaw": -14.2,
+			"Scale": 0.88,
+			"Group": "Pond"
+		},
+		{
+			"Key": "LilyPad",
+			"Pos": [
+				-59.49,
+				0.65,
+				10.81
+			],
+			"Yaw": -117.1,
+			"Scale": 1.07,
+			"Group": "Pond"
+		},
+		{
+			"Key": "LilyPad",
+			"Pos": [
+				-69.63,
+				0.65,
+				15.5
+			],
+			"Yaw": 17.0,
+			"Scale": 1.15,
+			"Group": "Pond"
+		},
+		{
+			"Key": "LilyPad",
+			"Pos": [
+				-68.06,
+				0.65,
+				12.17
+			],
+			"Yaw": -28.2,
+			"Scale": 1.2,
+			"Group": "Pond"
+		},
+		{
+			"Key": "LilyPad",
+			"Pos": [
+				-55.95,
+				0.65,
+				17.82
+			],
+			"Yaw": 140.9,
+			"Scale": 1.18,
+			"Group": "Pond"
+		},
+		{
+			"Key": "LilyPad",
+			"Pos": [
+				-65.89,
+				0.65,
+				10.69
+			],
+			"Yaw": -56.7,
+			"Scale": 0.82,
+			"Group": "Pond"
+		},
+		{
+			"Key": "LilyPad",
+			"Pos": [
+				-68.62,
+				0.65,
+				11.65
+			],
+			"Yaw": -31.4,
+			"Scale": 0.82,
+			"Group": "Pond"
+		},
+		{
+			"Key": "WaterfallStrip",
+			"Pos": [
+				160.87,
+				1.0,
+				121.76
+			],
+			"Yaw": 52.9,
+			"Scale": 0.68,
+			"Group": "Cliff"
+		},
+		{
+			"Key": "WaterfallStrip",
+			"Pos": [
+				165.24,
+				1.0,
+				-37.78
+			],
+			"Yaw": 102.9,
+			"Scale": 0.6,
+			"Group": "Cliff"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				155.17,
+				1.0,
+				-144.09
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				158.26,
+				1.0,
+				-139.45
+			],
+			"Yaw": -56.4,
+			"Scale": 1.39,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				161.35,
+				1.0,
+				-134.81
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				162.96,
+				1.0,
+				-129.14
+			],
+			"Yaw": -74.1,
+			"Scale": 1.47,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				164.58,
+				1.0,
+				-123.48
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				164.63,
+				1.0,
+				-119.14
+			],
+			"Yaw": -89.3,
+			"Scale": 1.08,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				164.69,
+				1.0,
+				-114.8
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				164.65,
+				1.0,
+				-110.6
+			],
+			"Yaw": -90.6,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				164.6,
+				1.0,
+				-106.4
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				164.48,
+				1.0,
+				-102.34
+			],
+			"Yaw": -91.8,
+			"Scale": 1.02,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				164.36,
+				1.0,
+				-98.28
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				164.16,
+				1.0,
+				-92.51
+			],
+			"Yaw": -91.9,
+			"Scale": 1.44,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				163.97,
+				1.0,
+				-86.74
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				163.86,
+				1.0,
+				-81.34
+			],
+			"Yaw": -91.2,
+			"Scale": 1.35,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				163.75,
+				1.0,
+				-75.94
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				163.54,
+				1.0,
+				-70.76
+			],
+			"Yaw": -92.4,
+			"Scale": 1.29,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				163.32,
+				1.0,
+				-65.59
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				163.27,
+				1.0,
+				-60.7
+			],
+			"Yaw": -90.6,
+			"Scale": 1.22,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				163.22,
+				1.0,
+				-55.82
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				163.13,
+				1.0,
+				-51.1
+			],
+			"Yaw": -91.1,
+			"Scale": 1.18,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				163.03,
+				1.0,
+				-46.38
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				162.92,
+				1.0,
+				-41.8
+			],
+			"Yaw": -91.5,
+			"Scale": 1.14,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				162.8,
+				1.0,
+				-37.22
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				162.8,
+				1.0,
+				-32.79
+			],
+			"Yaw": -90.0,
+			"Scale": 1.11,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				162.8,
+				1.0,
+				-28.35
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				162.69,
+				1.0,
+				-23.98
+			],
+			"Yaw": -91.5,
+			"Scale": 1.09,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				162.57,
+				1.0,
+				-19.61
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				162.47,
+				1.0,
+				-15.31
+			],
+			"Yaw": -91.3,
+			"Scale": 1.08,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				162.38,
+				1.0,
+				-11.01
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				162.3,
+				1.0,
+				-6.75
+			],
+			"Yaw": -91.0,
+			"Scale": 1.07,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				162.23,
+				1.0,
+				-2.49
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				162.06,
+				1.0,
+				1.75
+			],
+			"Yaw": -92.3,
+			"Scale": 1.06,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				161.89,
+				1.0,
+				6.0
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				161.75,
+				1.0,
+				10.24
+			],
+			"Yaw": -91.9,
+			"Scale": 1.06,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				161.6,
+				1.0,
+				14.48
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				161.48,
+				1.0,
+				18.75
+			],
+			"Yaw": -91.6,
+			"Scale": 1.07,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				161.37,
+				1.0,
+				23.03
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				161.27,
+				1.0,
+				27.35
+			],
+			"Yaw": -91.3,
+			"Scale": 1.08,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				161.17,
+				1.0,
+				31.68
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				161.07,
+				1.0,
+				36.09
+			],
+			"Yaw": -91.2,
+			"Scale": 1.1,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				160.98,
+				1.0,
+				40.5
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				161.01,
+				1.0,
+				45.05
+			],
+			"Yaw": -89.7,
+			"Scale": 1.14,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				161.03,
+				1.0,
+				49.61
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				160.92,
+				1.0,
+				54.26
+			],
+			"Yaw": -91.4,
+			"Scale": 1.16,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				160.8,
+				1.0,
+				58.91
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				160.76,
+				1.0,
+				63.77
+			],
+			"Yaw": -90.5,
+			"Scale": 1.21,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				160.71,
+				1.0,
+				68.62
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				160.6,
+				1.0,
+				73.66
+			],
+			"Yaw": -91.3,
+			"Scale": 1.26,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				160.49,
+				1.0,
+				78.7
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				160.4,
+				1.0,
+				84.0
+			],
+			"Yaw": -91.0,
+			"Scale": 1.33,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				160.3,
+				1.0,
+				89.3
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				160.19,
+				1.0,
+				94.9
+			],
+			"Yaw": -91.2,
+			"Scale": 1.4,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				160.07,
+				1.0,
+				100.49
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				159.89,
+				1.0,
+				106.41
+			],
+			"Yaw": -91.8,
+			"Scale": 1.48,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				159.7,
+				1.0,
+				112.33
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				159.69,
+				1.0,
+				116.59
+			],
+			"Yaw": -90.2,
+			"Scale": 1.07,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				159.67,
+				1.0,
+				120.85
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				159.55,
+				1.0,
+				125.26
+			],
+			"Yaw": -91.6,
+			"Scale": 1.1,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				159.43,
+				1.0,
+				129.66
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				158.72,
+				1.0,
+				133.8
+			],
+			"Yaw": -99.7,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				158.01,
+				1.0,
+				137.94
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				155.28,
+				1.0,
+				142.94
+			],
+			"Yaw": -118.7,
+			"Scale": 1.42,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				152.55,
+				1.0,
+				147.94
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				148.32,
+				1.0,
+				151.55
+			],
+			"Yaw": -139.5,
+			"Scale": 1.39,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				144.09,
+				1.0,
+				155.17
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				138.4,
+				1.0,
+				157.01
+			],
+			"Yaw": -162.0,
+			"Scale": 1.49,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				132.72,
+				1.0,
+				158.85
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				128.22,
+				1.0,
+				158.95
+			],
+			"Yaw": -178.8,
+			"Scale": 1.13,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				123.72,
+				1.0,
+				159.05
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				119.3,
+				1.0,
+				158.93
+			],
+			"Yaw": 178.5,
+			"Scale": 1.11,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				114.87,
+				1.0,
+				158.81
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				110.67,
+				1.0,
+				158.69
+			],
+			"Yaw": 178.4,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				106.47,
+				1.0,
+				158.57
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				100.58,
+				1.0,
+				158.46
+			],
+			"Yaw": 178.9,
+			"Scale": 1.47,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				94.69,
+				1.0,
+				158.35
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				89.14,
+				1.0,
+				158.18
+			],
+			"Yaw": 178.2,
+			"Scale": 1.39,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				83.58,
+				1.0,
+				158.0
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				78.34,
+				1.0,
+				157.81
+			],
+			"Yaw": 177.9,
+			"Scale": 1.31,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				73.1,
+				1.0,
+				157.63
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				68.13,
+				1.0,
+				157.46
+			],
+			"Yaw": 178.1,
+			"Scale": 1.24,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				63.16,
+				1.0,
+				157.29
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				58.48,
+				1.0,
+				157.3
+			],
+			"Yaw": -179.9,
+			"Scale": 1.17,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				53.79,
+				1.0,
+				157.31
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				49.33,
+				1.0,
+				157.52
+			],
+			"Yaw": -177.2,
+			"Scale": 1.12,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				44.87,
+				1.0,
+				157.74
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				40.57,
+				1.0,
+				158.2
+			],
+			"Yaw": -173.9,
+			"Scale": 1.08,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				36.28,
+				1.0,
+				158.66
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				32.08,
+				1.0,
+				159.37
+			],
+			"Yaw": -170.3,
+			"Scale": 1.06,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				27.88,
+				1.0,
+				160.09
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				23.7,
+				1.0,
+				160.96
+			],
+			"Yaw": -168.3,
+			"Scale": 1.07,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				19.52,
+				1.0,
+				161.83
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				15.33,
+				1.0,
+				162.97
+			],
+			"Yaw": -164.7,
+			"Scale": 1.09,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				11.13,
+				1.0,
+				164.12
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				6.84,
+				1.0,
+				165.3
+			],
+			"Yaw": -164.6,
+			"Scale": 1.11,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				2.55,
+				1.0,
+				166.48
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-1.84,
+				1.0,
+				167.31
+			],
+			"Yaw": -169.3,
+			"Scale": 1.12,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-6.23,
+				1.0,
+				168.13
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-10.49,
+				1.0,
+				166.41
+			],
+			"Yaw": 158.0,
+			"Scale": 1.15,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-14.76,
+				1.0,
+				164.69
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-18.96,
+				1.0,
+				163.47
+			],
+			"Yaw": 163.9,
+			"Scale": 1.09,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-23.15,
+				1.0,
+				162.26
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-27.26,
+				1.0,
+				160.89
+			],
+			"Yaw": 161.5,
+			"Scale": 1.08,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-31.36,
+				1.0,
+				159.51
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-35.18,
+				1.0,
+				157.29
+			],
+			"Yaw": 149.9,
+			"Scale": 1.11,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-39.01,
+				1.0,
+				155.07
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-42.54,
+				1.0,
+				152.32
+			],
+			"Yaw": 142.0,
+			"Scale": 1.12,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-46.07,
+				1.0,
+				149.56
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-49.37,
+				1.0,
+				146.66
+			],
+			"Yaw": 138.6,
+			"Scale": 1.1,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-52.67,
+				1.0,
+				143.75
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-55.87,
+				1.0,
+				141.05
+			],
+			"Yaw": 139.9,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-59.07,
+				1.0,
+				138.35
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-63.5,
+				1.0,
+				135.48
+			],
+			"Yaw": 147.1,
+			"Scale": 1.32,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-67.93,
+				1.0,
+				132.62
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-72.07,
+				1.0,
+				129.43
+			],
+			"Yaw": 142.5,
+			"Scale": 1.31,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-76.22,
+				1.0,
+				126.25
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-78.68,
+				1.0,
+				122.99
+			],
+			"Yaw": 127.0,
+			"Scale": 1.02,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-81.13,
+				1.0,
+				119.73
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-83.11,
+				1.0,
+				116.08
+			],
+			"Yaw": 118.5,
+			"Scale": 1.04,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-85.09,
+				1.0,
+				112.43
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-86.81,
+				1.0,
+				108.74
+			],
+			"Yaw": 114.9,
+			"Scale": 1.02,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-88.52,
+				1.0,
+				105.04
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.44,
+				5.75,
+				56.25
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.41,
+				5.75,
+				52.03
+			],
+			"Yaw": 89.6,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.38,
+				5.75,
+				47.81
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.34,
+				5.75,
+				42.96
+			],
+			"Yaw": 89.5,
+			"Scale": 1.21,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.29,
+				5.75,
+				38.1
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.23,
+				5.75,
+				33.59
+			],
+			"Yaw": 89.3,
+			"Scale": 1.13,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.17,
+				5.75,
+				29.09
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.05,
+				5.75,
+				24.83
+			],
+			"Yaw": 88.4,
+			"Scale": 1.07,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-89.93,
+				5.75,
+				20.56
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-89.91,
+				5.75,
+				16.5
+			],
+			"Yaw": 89.7,
+			"Scale": 1.02,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-89.89,
+				5.75,
+				12.44
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-89.92,
+				5.75,
+				7.7
+			],
+			"Yaw": 90.4,
+			"Scale": 1.19,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-89.95,
+				5.75,
+				2.95
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-89.86,
+				5.75,
+				-1.76
+			],
+			"Yaw": 88.9,
+			"Scale": 1.18,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-89.77,
+				5.75,
+				-6.47
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-89.8,
+				5.75,
+				-11.25
+			],
+			"Yaw": 90.4,
+			"Scale": 1.2,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-89.83,
+				5.75,
+				-16.04
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-89.93,
+				5.75,
+				-20.18
+			],
+			"Yaw": 91.3,
+			"Scale": 1.04,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.02,
+				5.75,
+				-24.33
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.08,
+				5.75,
+				-28.67
+			],
+			"Yaw": 90.8,
+			"Scale": 1.09,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.14,
+				5.75,
+				-33.02
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.23,
+				5.75,
+				-37.69
+			],
+			"Yaw": 91.1,
+			"Scale": 1.17,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.31,
+				5.75,
+				-42.35
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.37,
+				5.75,
+				-46.36
+			],
+			"Yaw": 90.7,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.42,
+				5.75,
+				-50.37
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.43,
+				5.75,
+				-54.69
+			],
+			"Yaw": 90.2,
+			"Scale": 1.08,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.45,
+				5.75,
+				-59.01
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.58,
+				5.75,
+				-63.83
+			],
+			"Yaw": 91.5,
+			"Scale": 1.2,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.7,
+				5.75,
+				-68.65
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-90.55,
+				5.75,
+				-73.78
+			],
+			"Yaw": 88.3,
+			"Scale": 1.28,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-90.4,
+				5.75,
+				-78.92
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-87.54,
+				5.75,
+				-81.98
+			],
+			"Yaw": 46.9,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-84.67,
+				5.75,
+				-85.03
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-81.95,
+				4.9,
+				-88.29
+			],
+			"Yaw": 50.1,
+			"Scale": 1.06,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-79.23,
+				4.06,
+				-91.54
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-76.52,
+				2.53,
+				-94.96
+			],
+			"Yaw": 51.7,
+			"Scale": 1.09,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-73.82,
+				1.0,
+				-98.39
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-70.29,
+				1.0,
+				-100.84
+			],
+			"Yaw": 34.9,
+			"Scale": 1.07,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-66.77,
+				1.0,
+				-103.3
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-63.37,
+				1.0,
+				-106.0
+			],
+			"Yaw": 38.5,
+			"Scale": 1.09,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-59.96,
+				1.0,
+				-108.71
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-56.79,
+				1.0,
+				-112.16
+			],
+			"Yaw": 47.4,
+			"Scale": 1.17,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-53.62,
+				1.0,
+				-115.62
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-50.41,
+				1.0,
+				-119.69
+			],
+			"Yaw": 51.9,
+			"Scale": 1.3,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-47.21,
+				1.0,
+				-123.77
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-44.63,
+				1.0,
+				-127.08
+			],
+			"Yaw": 52.0,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-42.06,
+				1.0,
+				-130.38
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-39.24,
+				1.0,
+				-133.72
+			],
+			"Yaw": 49.8,
+			"Scale": 1.09,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-36.41,
+				1.0,
+				-137.05
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-33.29,
+				1.0,
+				-140.24
+			],
+			"Yaw": 45.6,
+			"Scale": 1.12,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-30.17,
+				1.0,
+				-143.42
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-26.73,
+				1.0,
+				-146.27
+			],
+			"Yaw": 39.6,
+			"Scale": 1.12,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-23.29,
+				1.0,
+				-149.11
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-19.56,
+				1.0,
+				-151.43
+			],
+			"Yaw": 31.8,
+			"Scale": 1.1,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-15.83,
+				1.0,
+				-153.74
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-11.78,
+				1.0,
+				-153.65
+			],
+			"Yaw": -1.3,
+			"Scale": 1.01,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				-7.72,
+				1.0,
+				-153.56
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				-3.7,
+				1.0,
+				-152.4
+			],
+			"Yaw": -16.0,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				0.32,
+				1.0,
+				-151.25
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				5.59,
+				1.0,
+				-151.05
+			],
+			"Yaw": -2.1,
+			"Scale": 1.32,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				10.87,
+				1.0,
+				-150.86
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				16.21,
+				1.0,
+				-150.91
+			],
+			"Yaw": 0.6,
+			"Scale": 1.33,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				21.54,
+				1.0,
+				-150.97
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				25.6,
+				1.0,
+				-150.92
+			],
+			"Yaw": -0.8,
+			"Scale": 1.01,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				29.66,
+				1.0,
+				-150.86
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				33.8,
+				1.0,
+				-150.83
+			],
+			"Yaw": -0.4,
+			"Scale": 1.04,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				37.94,
+				1.0,
+				-150.8
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				42.23,
+				1.0,
+				-150.9
+			],
+			"Yaw": 1.3,
+			"Scale": 1.07,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				46.51,
+				1.0,
+				-151.0
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				50.91,
+				1.0,
+				-150.97
+			],
+			"Yaw": -0.4,
+			"Scale": 1.1,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				55.3,
+				1.0,
+				-150.94
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				59.9,
+				1.0,
+				-151.0
+			],
+			"Yaw": 0.7,
+			"Scale": 1.15,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				64.5,
+				1.0,
+				-151.06
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				69.29,
+				1.0,
+				-151.06
+			],
+			"Yaw": 0.1,
+			"Scale": 1.2,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				74.08,
+				1.0,
+				-151.07
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				79.13,
+				1.0,
+				-151.1
+			],
+			"Yaw": 0.4,
+			"Scale": 1.26,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				84.19,
+				1.0,
+				-151.13
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				89.68,
+				1.0,
+				-151.37
+			],
+			"Yaw": 2.4,
+			"Scale": 1.37,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				95.18,
+				1.0,
+				-151.6
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				101.24,
+				1.0,
+				-152.07
+			],
+			"Yaw": 4.5,
+			"Scale": 1.52,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				107.29,
+				1.0,
+				-152.55
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				111.58,
+				1.0,
+				-152.82
+			],
+			"Yaw": 3.7,
+			"Scale": 1.07,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				115.87,
+				1.0,
+				-153.09
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				120.48,
+				1.0,
+				-153.45
+			],
+			"Yaw": 4.4,
+			"Scale": 1.16,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				125.09,
+				1.0,
+				-153.81
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				129.71,
+				1.0,
+				-153.84
+			],
+			"Yaw": 0.4,
+			"Scale": 1.15,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				134.33,
+				1.0,
+				-153.87
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				138.42,
+				1.0,
+				-153.03
+			],
+			"Yaw": -11.6,
+			"Scale": 1.05,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				142.52,
+				1.0,
+				-152.19
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				147.48,
+				1.0,
+				-149.39
+			],
+			"Yaw": -29.4,
+			"Scale": 1.42,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				152.45,
+				1.0,
+				-146.6
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingSegment",
+			"Pos": [
+				153.81,
+				1.0,
+				-145.34
+			],
+			"Yaw": -42.7,
+			"Scale": 0.46,
+			"Group": "Railing"
+		},
+		{
+			"Key": "RailingPost",
+			"Pos": [
+				155.17,
+				1.0,
+				-144.09
+			],
+			"Yaw": 0.0,
+			"Scale": 1.0,
+			"Group": "Railing"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-0.23,
+				0.95,
+				59.93
+			],
+			"Yaw": 82.9,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-26.78,
+				0.95,
+				90.38
+			],
+			"Yaw": -4.1,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-14.58,
+				0.95,
+				50.58
+			],
+			"Yaw": -97.1,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				1.92,
+				0.95,
+				92.51
+			],
+			"Yaw": -46.4,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				19.12,
+				0.95,
+				83.92
+			],
+			"Yaw": -89.8,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				11.92,
+				0.95,
+				50.04
+			],
+			"Yaw": -69.1,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				41.62,
+				0.96,
+				45.77
+			],
+			"Yaw": 116.6,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				104.34,
+				0.95,
+				59.33
+			],
+			"Yaw": -119.6,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-4.7,
+				0.95,
+				-82.84
+			],
+			"Yaw": 39.1,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				124.53,
+				0.95,
+				20.43
+			],
+			"Yaw": 94.3,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				134.24,
+				0.95,
+				-15.29
+			],
+			"Yaw": 51.4,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				20.57,
+				0.95,
+				-123.08
+			],
+			"Yaw": -135.1,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-48.74,
+				0.95,
+				-7.41
+			],
+			"Yaw": 69.5,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-27.04,
+				1.05,
+				38.48
+			],
+			"Yaw": 42.9,
+			"Scale": 1.0,
+			"Group": "Carpet"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-40.38,
+				1.05,
+				24.12
+			],
+			"Yaw": -137.1,
+			"Scale": 1.0,
+			"Group": "Carpet"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-37.3,
+				1.05,
+				48.01
+			],
+			"Yaw": 42.9,
+			"Scale": 1.0,
+			"Group": "Carpet"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-50.64,
+				1.05,
+				33.65
+			],
+			"Yaw": -137.1,
+			"Scale": 1.0,
+			"Group": "Carpet"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-47.56,
+				1.05,
+				57.53
+			],
+			"Yaw": 42.9,
+			"Scale": 1.0,
+			"Group": "Carpet"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-60.9,
+				1.05,
+				43.17
+			],
+			"Yaw": -137.1,
+			"Scale": 1.0,
+			"Group": "Carpet"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-57.82,
+				1.05,
+				67.06
+			],
+			"Yaw": 42.9,
+			"Scale": 1.0,
+			"Group": "Carpet"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-71.15,
+				1.05,
+				52.7
+			],
+			"Yaw": -137.1,
+			"Scale": 1.0,
+			"Group": "Carpet"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				28.7,
+				0.95,
+				91.36
+			],
+			"Yaw": 161.6,
+			"Scale": 1.0,
+			"Group": "Plaza"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				20.65,
+				0.95,
+				117.33
+			],
+			"Yaw": -16.0,
+			"Scale": 1.0,
+			"Group": "Plaza"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				9.22,
+				0.95,
+				59.3
+			],
+			"Yaw": -105.8,
+			"Scale": 1.0,
+			"Group": "Plaza"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				57.0,
+				0.98,
+				65.11
+			],
+			"Yaw": 129.1,
+			"Scale": 1.0,
+			"Group": "Plaza"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-43.05,
+				0.95,
+				-21.25
+			],
+			"Yaw": 8.8,
+			"Scale": 1.0,
+			"Group": "Plaza"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-30.0,
+				0.95,
+				-53.1
+			],
+			"Yaw": 71.8,
+			"Scale": 1.0,
+			"Group": "Plaza"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-20.38,
+				0.95,
+				-66.45
+			],
+			"Yaw": 8.8,
+			"Scale": 1.0,
+			"Group": "Plaza"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-38.71,
+				0.95,
+				-7.85
+			],
+			"Yaw": -101.5,
+			"Scale": 1.0,
+			"Group": "Spawn"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				-4.5,
+				1.06,
+				-39.24
+			],
+			"Yaw": -173.5,
+			"Scale": 1.0,
+			"Group": "Spawn"
+		},
+		{
+			"Key": "RidgeTorii",
+			"Pos": [
+				167.67,
+				8.66,
+				-38.34
+			],
+			"Yaw": 102.9,
+			"Scale": 1.2,
+			"Group": "Ridge"
+		},
+		{
+			"Key": "RidgeTorii",
+			"Pos": [
+				165.58,
+				9.43,
+				57.41
+			],
+			"Yaw": 70.9,
+			"Scale": 1.2,
+			"Group": "Ridge"
+		},
+		{
+			"Key": "RidgeTorii",
+			"Pos": [
+				131.34,
+				11.42,
+				162.9
+			],
+			"Yaw": 38.9,
+			"Scale": 1.2,
+			"Group": "Ridge"
+		},
+		{
+			"Key": "RidgeTorii",
+			"Pos": [
+				31.57,
+				12.21,
+				164.24
+			],
+			"Yaw": 10.9,
+			"Scale": 1.2,
+			"Group": "Ridge"
+		},
+		{
+			"Key": "RidgeTorii",
+			"Pos": [
+				19.46,
+				9.46,
+				-155.79
+			],
+			"Yaw": 172.9,
+			"Scale": 1.2,
+			"Group": "Ridge"
+		},
+		{
+			"Key": "RidgeTorii",
+			"Pos": [
+				97.83,
+				9.23,
+				-155.83
+			],
+			"Yaw": 147.9,
+			"Scale": 1.2,
+			"Group": "Ridge"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				108.87,
+				0.7,
+				0.15
+			],
+			"Yaw": 144.6,
+			"Scale": 0.9,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				125.69,
+				1.56,
+				1.75
+			],
+			"Yaw": 139.3,
+			"Scale": 1.09,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				11.25,
+				0.7,
+				-40.34
+			],
+			"Yaw": -159.9,
+			"Scale": 1.25,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				55.68,
+				0.74,
+				-4.61
+			],
+			"Yaw": 94.2,
+			"Scale": 1.24,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				9.98,
+				0.7,
+				109.53
+			],
+			"Yaw": 70.4,
+			"Scale": 0.79,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				133.62,
+				0.7,
+				28.48
+			],
+			"Yaw": 93.2,
+			"Scale": 1.14,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-66.11,
+				1.42,
+				-2.32
+			],
+			"Yaw": 50.7,
+			"Scale": 0.99,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				92.65,
+				1.57,
+				11.41
+			],
+			"Yaw": 56.4,
+			"Scale": 1.15,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-40.84,
+				0.7,
+				112.5
+			],
+			"Yaw": -156.8,
+			"Scale": 1.16,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-74.5,
+				0.71,
+				-74.42
+			],
+			"Yaw": 120.0,
+			"Scale": 0.99,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-51.19,
+				0.7,
+				-95.75
+			],
+			"Yaw": -140.3,
+			"Scale": 0.76,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				102.17,
+				0.71,
+				18.04
+			],
+			"Yaw": 113.1,
+			"Scale": 1.17,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-21.84,
+				1.47,
+				-53.51
+			],
+			"Yaw": 48.4,
+			"Scale": 0.81,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				87.8,
+				1.1,
+				-14.7
+			],
+			"Yaw": 99.9,
+			"Scale": 0.83,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-9.79,
+				2.33,
+				-46.7
+			],
+			"Yaw": -50.2,
+			"Scale": 1.21,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				52.79,
+				2.16,
+				49.14
+			],
+			"Yaw": -72.2,
+			"Scale": 0.84,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-69.96,
+				0.7,
+				26.11
+			],
+			"Yaw": -32.4,
+			"Scale": 0.98,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				22.62,
+				1.42,
+				139.78
+			],
+			"Yaw": -133.6,
+			"Scale": 1.29,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-25.92,
+				0.7,
+				64.93
+			],
+			"Yaw": -135.5,
+			"Scale": 1.24,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				73.74,
+				1.4,
+				15.83
+			],
+			"Yaw": -136.2,
+			"Scale": 0.86,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				21.83,
+				0.96,
+				-68.86
+			],
+			"Yaw": -127.3,
+			"Scale": 0.97,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				72.56,
+				2.37,
+				58.67
+			],
+			"Yaw": -56.0,
+			"Scale": 1.25,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				143.92,
+				1.09,
+				89.11
+			],
+			"Yaw": 133.6,
+			"Scale": 1.04,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				1.23,
+				1.88,
+				-76.27
+			],
+			"Yaw": -58.9,
+			"Scale": 0.93,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-53.51,
+				0.7,
+				-73.86
+			],
+			"Yaw": 4.0,
+			"Scale": 0.77,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				86.26,
+				0.95,
+				60.16
+			],
+			"Yaw": -144.5,
+			"Scale": 0.8,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-16.81,
+				0.7,
+				-107.56
+			],
+			"Yaw": 131.7,
+			"Scale": 1.38,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-23.79,
+				0.7,
+				136.88
+			],
+			"Yaw": -20.2,
+			"Scale": 0.86,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				56.79,
+				3.28,
+				38.53
+			],
+			"Yaw": -175.3,
+			"Scale": 1.11,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				87.5,
+				1.3,
+				107.8
+			],
+			"Yaw": 65.6,
+			"Scale": 1.43,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				109.0,
+				3.8,
+				138.56
+			],
+			"Yaw": 169.7,
+			"Scale": 0.91,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				60.27,
+				1.99,
+				22.77
+			],
+			"Yaw": -105.5,
+			"Scale": 1.44,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				5.67,
+				1.47,
+				139.57
+			],
+			"Yaw": -137.8,
+			"Scale": 1.07,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				104.75,
+				1.19,
+				112.26
+			],
+			"Yaw": 128.8,
+			"Scale": 1.28,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				131.27,
+				0.7,
+				79.39
+			],
+			"Yaw": 131.5,
+			"Scale": 1.25,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				128.84,
+				1.7,
+				97.0
+			],
+			"Yaw": 10.6,
+			"Scale": 1.27,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				120.35,
+				1.29,
+				127.3
+			],
+			"Yaw": 160.5,
+			"Scale": 1.29,
+			"Group": "Garden"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-70.16,
+				5.37,
+				-113.04
+			],
+			"Yaw": 116.6,
+			"Scale": 1.08,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-81.3,
+				5.01,
+				-103.69
+			],
+			"Yaw": -164.0,
+			"Scale": 1.03,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-41.27,
+				11.88,
+				-144.78
+			],
+			"Yaw": -141.2,
+			"Scale": 0.86,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-51.9,
+				10.09,
+				-129.07
+			],
+			"Yaw": -28.9,
+			"Scale": 1.05,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-53.73,
+				1.59,
+				-157.67
+			],
+			"Yaw": 87.5,
+			"Scale": 0.86,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-54.32,
+				5.34,
+				-144.12
+			],
+			"Yaw": 85.2,
+			"Scale": 1.27,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				170.67,
+				6.61,
+				5.21
+			],
+			"Yaw": 32.7,
+			"Scale": 0.89,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				59.71,
+				11.07,
+				162.68
+			],
+			"Yaw": 89.8,
+			"Scale": 0.93,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-13.09,
+				9.37,
+				177.63
+			],
+			"Yaw": 90.7,
+			"Scale": 0.88,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				17.08,
+				3.54,
+				182.26
+			],
+			"Yaw": -50.8,
+			"Scale": 1.03,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				50.8,
+				8.58,
+				167.31
+			],
+			"Yaw": 57.6,
+			"Scale": 1.35,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-33.8,
+				14.23,
+				166.25
+			],
+			"Yaw": 41.1,
+			"Scale": 0.92,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				30.16,
+				9.16,
+				169.12
+			],
+			"Yaw": -49.0,
+			"Scale": 1.16,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-37.44,
+				6.12,
+				179.61
+			],
+			"Yaw": 151.4,
+			"Scale": 1.43,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-46.98,
+				10.97,
+				167.4
+			],
+			"Yaw": -74.8,
+			"Scale": 1.35,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				172.37,
+				5.22,
+				-79.37
+			],
+			"Yaw": 66.2,
+			"Scale": 1.09,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				171.08,
+				6.44,
+				19.62
+			],
+			"Yaw": -7.0,
+			"Scale": 1.09,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				176.46,
+				3.31,
+				-35.3
+			],
+			"Yaw": 12.7,
+			"Scale": 1.03,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-55.09,
+				1.97,
+				182.55
+			],
+			"Yaw": 105.9,
+			"Scale": 0.85,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				79.23,
+				7.0,
+				-160.1
+			],
+			"Yaw": 107.7,
+			"Scale": 1.14,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				89.6,
+				3.25,
+				-166.46
+			],
+			"Yaw": 68.7,
+			"Scale": 1.07,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				123.19,
+				8.04,
+				-158.3
+			],
+			"Yaw": 11.8,
+			"Scale": 1.14,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				163.38,
+				10.78,
+				124.23
+			],
+			"Yaw": -121.6,
+			"Scale": 0.92,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				171.68,
+				6.09,
+				-115.82
+			],
+			"Yaw": -51.4,
+			"Scale": 1.17,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				144.52,
+				5.27,
+				-160.83
+			],
+			"Yaw": 154.1,
+			"Scale": 0.87,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				57.2,
+				0.9,
+				-20.71
+			],
+			"Yaw": 42.9,
+			"Scale": 1.02,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-15.13,
+				0.9,
+				-36.09
+			],
+			"Yaw": -156.8,
+			"Scale": 0.75,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				-61.3,
+				0.9,
+				101.2
+			],
+			"Yaw": -47.1,
+			"Scale": 1.19,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				143.73,
+				0.9,
+				16.67
+			],
+			"Yaw": 157.6,
+			"Scale": 1.04,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-36.71,
+				0.9,
+				99.39
+			],
+			"Yaw": 42.9,
+			"Scale": 0.95,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				106.72,
+				0.9,
+				11.95
+			],
+			"Yaw": -22.4,
+			"Scale": 0.73,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				-73.18,
+				0.9,
+				89.03
+			],
+			"Yaw": -47.1,
+			"Scale": 1.21,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				115.41,
+				0.91,
+				-8.38
+			],
+			"Yaw": -128.6,
+			"Scale": 0.92,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-83.47,
+				0.9,
+				77.39
+			],
+			"Yaw": -47.1,
+			"Scale": 0.9,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-88.37,
+				0.9,
+				5.02
+			],
+			"Yaw": -89.5,
+			"Scale": 1.06,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-79.64,
+				0.9,
+				11.07
+			],
+			"Yaw": 87.8,
+			"Scale": 1.19,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				27.69,
+				0.9,
+				-58.37
+			],
+			"Yaw": -137.1,
+			"Scale": 0.95,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				19.65,
+				0.9,
+				-108.34
+			],
+			"Yaw": 44.9,
+			"Scale": 0.97,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				152.89,
+				0.9,
+				-16.98
+			],
+			"Yaw": -89.5,
+			"Scale": 0.89,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				33.14,
+				0.9,
+				-134.87
+			],
+			"Yaw": -135.1,
+			"Scale": 1.05,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-45.76,
+				0.9,
+				-15.02
+			],
+			"Yaw": 69.5,
+			"Scale": 1.13,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				88.98,
+				0.9,
+				6.82
+			],
+			"Yaw": -0.5,
+			"Scale": 0.9,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				0.76,
+				0.9,
+				-141.82
+			],
+			"Yaw": -7.6,
+			"Scale": 0.99,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-82.23,
+				0.95,
+				-65.09
+			],
+			"Yaw": 93.1,
+			"Scale": 1.05,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-79.57,
+				0.9,
+				-15.12
+			],
+			"Yaw": 93.8,
+			"Scale": 0.93,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				135.08,
+				0.9,
+				-32.48
+			],
+			"Yaw": -128.6,
+			"Scale": 1.27,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-28.27,
+				0.9,
+				-33.35
+			],
+			"Yaw": 157.5,
+			"Scale": 1.08,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				17.84,
+				0.9,
+				-44.32
+			],
+			"Yaw": -104.1,
+			"Scale": 0.85,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				47.44,
+				0.9,
+				-14.58
+			],
+			"Yaw": 9.9,
+			"Scale": 0.94,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				83.02,
+				0.95,
+				-3.79
+			],
+			"Yaw": 179.5,
+			"Scale": 0.69,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				51.05,
+				0.9,
+				148.14
+			],
+			"Yaw": 178.6,
+			"Scale": 0.75,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-81.68,
+				0.9,
+				-71.89
+			],
+			"Yaw": 56.7,
+			"Scale": 1.05,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-73.57,
+				0.9,
+				114.04
+			],
+			"Yaw": 124.0,
+			"Scale": 0.95,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				3.21,
+				0.9,
+				-39.39
+			],
+			"Yaw": 175.3,
+			"Scale": 0.99,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				35.37,
+				0.9,
+				16.05
+			],
+			"Yaw": 65.6,
+			"Scale": 0.72,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				111.18,
+				0.9,
+				13.69
+			],
+			"Yaw": -22.4,
+			"Scale": 0.68,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-89.78,
+				0.9,
+				-42.91
+			],
+			"Yaw": -87.9,
+			"Scale": 0.76,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-80.26,
+				0.9,
+				-41.14
+			],
+			"Yaw": 93.3,
+			"Scale": 0.93,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				27.81,
+				0.9,
+				149.93
+			],
+			"Yaw": -162.5,
+			"Scale": 0.71,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				124.41,
+				0.9,
+				-19.29
+			],
+			"Yaw": -128.6,
+			"Scale": 1.01,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				8.91,
+				0.9,
+				99.03
+			],
+			"Yaw": -46.4,
+			"Scale": 1.18,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				14.55,
+				0.9,
+				153.43
+			],
+			"Yaw": -165.0,
+			"Scale": 1.0,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				153.87,
+				0.9,
+				-51.13
+			],
+			"Yaw": -93.7,
+			"Scale": 1.14,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				81.34,
+				0.9,
+				71.16
+			],
+			"Yaw": 171.0,
+			"Scale": 1.24,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-89.23,
+				0.9,
+				-29.0
+			],
+			"Yaw": -90.1,
+			"Scale": 1.08,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-39.8,
+				0.9,
+				102.23
+			],
+			"Yaw": 42.9,
+			"Scale": 0.87,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				44.8,
+				0.9,
+				148.39
+			],
+			"Yaw": -173.8,
+			"Scale": 1.1,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-68.53,
+				0.9,
+				43.33
+			],
+			"Yaw": 156.8,
+			"Scale": 0.88,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				152.6,
+				0.9,
+				-5.03
+			],
+			"Yaw": -90.7,
+			"Scale": 0.7,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				134.42,
+				0.9,
+				149.6
+			],
+			"Yaw": -160.2,
+			"Scale": 1.05,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				148.13,
+				0.9,
+				18.5
+			],
+			"Yaw": 157.5,
+			"Scale": 0.91,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				128.68,
+				1.11,
+				9.76
+			],
+			"Yaw": 157.6,
+			"Scale": 0.71,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-66.64,
+				0.9,
+				122.26
+			],
+			"Yaw": 144.9,
+			"Scale": 0.94,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-32.11,
+				0.9,
+				-35.38
+			],
+			"Yaw": 157.5,
+			"Scale": 0.89,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				41.8,
+				0.99,
+				-13.58
+			],
+			"Yaw": 9.9,
+			"Scale": 0.74,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-78.99,
+				0.9,
+				17.11
+			],
+			"Yaw": 87.4,
+			"Scale": 0.95,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-42.21,
+				0.9,
+				19.72
+			],
+			"Yaw": -137.1,
+			"Scale": 1.08,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				19.04,
+				0.9,
+				-141.47
+			],
+			"Yaw": 1.3,
+			"Scale": 0.97,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				-55.69,
+				0.9,
+				107.6
+			],
+			"Yaw": -47.1,
+			"Scale": 0.92,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				148.7,
+				0.9,
+				-136.87
+			],
+			"Yaw": -47.9,
+			"Scale": 1.03,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-38.6,
+				0.9,
+				144.36
+			],
+			"Yaw": 141.9,
+			"Scale": 0.72,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				-81.6,
+				0.9,
+				-59.13
+			],
+			"Yaw": 93.8,
+			"Scale": 1.23,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				-49.88,
+				0.9,
+				-106.08
+			],
+			"Yaw": 51.2,
+			"Scale": 1.07,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				27.77,
+				0.9,
+				-130.23
+			],
+			"Yaw": -135.1,
+			"Scale": 0.87,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				37.7,
+				0.9,
+				80.13
+			],
+			"Yaw": -54.1,
+			"Scale": 1.13,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				-43.1,
+				0.9,
+				59.03
+			],
+			"Yaw": 42.9,
+			"Scale": 1.06,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				151.52,
+				0.9,
+				84.94
+			],
+			"Yaw": -91.5,
+			"Scale": 1.06,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				14.93,
+				0.9,
+				112.91
+			],
+			"Yaw": -47.7,
+			"Scale": 1.08,
+			"Group": "Edge"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				99.0,
+				0.95,
+				-3.0
+			],
+			"Yaw": 157.6,
+			"Scale": 1.0,
+			"Group": "Garden"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				-67.0,
+				0.95,
+				97.0
+			],
+			"Yaw": -47.1,
+			"Scale": 1.0,
+			"Group": "Garden"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				-51.58,
+				0.97,
+				112.81
+			],
+			"Yaw": -8.5,
+			"Scale": 1.0,
+			"Group": "Edge"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				150.0,
+				0.95,
+				62.0
+			],
+			"Yaw": -88.6,
+			"Scale": 1.0,
+			"Group": "Garden"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				39.0,
+				0.95,
+				100.0
+			],
+			"Yaw": 106.3,
+			"Scale": 1.0,
+			"Group": "Garden"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				38.71,
+				0.95,
+				7.85
+			],
+			"Yaw": 78.5,
+			"Scale": 1.0,
+			"Group": "Spawn"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				150.02,
+				0.95,
+				97.0
+			],
+			"Yaw": -90.1,
+			"Scale": 1.0,
+			"Group": "Edge"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				4.0,
+				0.95,
+				49.0
+			],
+			"Yaw": 82.9,
+			"Scale": 1.0,
+			"Group": "Garden"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				14.0,
+				1.21,
+				-93.0
+			],
+			"Yaw": 60.2,
+			"Scale": 1.0,
+			"Group": "Garden"
+		},
+		{
+			"Key": "FlowerBed",
+			"Pos": [
+				-23.0,
+				0.95,
+				151.0
+			],
+			"Yaw": 165.5,
+			"Scale": 1.0,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-55.77,
+				0.9,
+				6.35
+			],
+			"Yaw": 140.1,
+			"Scale": 0.33,
+			"Group": "Pond"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-52.43,
+				0.9,
+				20.98
+			],
+			"Yaw": 56.0,
+			"Scale": 0.47,
+			"Group": "Pond"
+		},
+		{
+			"Key": "RockSetC",
+			"Pos": [
+				114.0,
+				0.46,
+				35.0
+			],
+			"Yaw": 147.9,
+			"Scale": 1.07,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetC",
+			"Pos": [
+				33.0,
+				0.64,
+				22.0
+			],
+			"Yaw": -121.2,
+			"Scale": 0.71,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				125.0,
+				0.57,
+				32.0
+			],
+			"Yaw": -5.3,
+			"Scale": 0.85,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetB",
+			"Pos": [
+				24.0,
+				0.31,
+				43.0
+			],
+			"Yaw": 38.3,
+			"Scale": 1.38,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-67.91,
+				0.9,
+				6.97
+			],
+			"Yaw": -142.9,
+			"Scale": 0.47,
+			"Group": "Pond"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-75.85,
+				0.9,
+				12.57
+			],
+			"Yaw": -97.2,
+			"Scale": 0.46,
+			"Group": "Pond"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-66.34,
+				0.9,
+				21.59
+			],
+			"Yaw": -28.3,
+			"Scale": 0.41,
+			"Group": "Pond"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-50.3,
+				0.9,
+				13.33
+			],
+			"Yaw": 94.4,
+			"Scale": 0.46,
+			"Group": "Pond"
+		},
+		{
+			"Key": "RockSetB",
+			"Pos": [
+				-65.0,
+				0.54,
+				37.0
+			],
+			"Yaw": -104.0,
+			"Scale": 0.91,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-24.0,
+				0.43,
+				46.0
+			],
+			"Yaw": -79.3,
+			"Scale": 1.13,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				88.0,
+				0.82,
+				146.0
+			],
+			"Yaw": 66.5,
+			"Scale": 1.38,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				28.0,
+				0.64,
+				-110.0
+			],
+			"Yaw": 87.7,
+			"Scale": 0.72,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetC",
+			"Pos": [
+				94.0,
+				0.61,
+				-16.0
+			],
+			"Yaw": -149.8,
+			"Scale": 0.79,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-73.0,
+				1.03,
+				-21.0
+			],
+			"Yaw": -47.1,
+			"Scale": 0.9,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetC",
+			"Pos": [
+				57.0,
+				0.48,
+				141.0
+			],
+			"Yaw": -72.8,
+			"Scale": 1.04,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				82.0,
+				2.23,
+				-12.0
+			],
+			"Yaw": -16.7,
+			"Scale": 0.97,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetB",
+			"Pos": [
+				141.0,
+				1.56,
+				-13.0
+			],
+			"Yaw": -38.8,
+			"Scale": 0.92,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetB",
+			"Pos": [
+				23.0,
+				0.43,
+				-78.0
+			],
+			"Yaw": -140.2,
+			"Scale": 1.3,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetB",
+			"Pos": [
+				-31.0,
+				0.54,
+				58.0
+			],
+			"Yaw": 48.9,
+			"Scale": 0.91,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				96.0,
+				1.71,
+				55.0
+			],
+			"Yaw": -164.4,
+			"Scale": 0.95,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				75.0,
+				1.2,
+				-16.0
+			],
+			"Yaw": -83.2,
+			"Scale": 1.16,
+			"Group": "Garden"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-66.0,
+				0.58,
+				-23.0
+			],
+			"Yaw": 114.4,
+			"Scale": 0.97,
+			"Group": "Garden"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				98.04,
+				0.9,
+				71.03
+			],
+			"Yaw": -119.6,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				-56.48,
+				0.9,
+				-15.55
+			],
+			"Yaw": -110.5,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				1.64,
+				0.9,
+				42.53
+			],
+			"Yaw": 82.9,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				37.07,
+				0.9,
+				-139.08
+			],
+			"Yaw": -135.1,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				28.39,
+				0.9,
+				-116.62
+			],
+			"Yaw": 44.9,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				46.31,
+				0.9,
+				55.81
+			],
+			"Yaw": 116.6,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				141.18,
+				0.9,
+				26.22
+			],
+			"Yaw": -22.4,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				65.93,
+				0.91,
+				6.5
+			],
+			"Yaw": -0.5,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-34.02,
+				0.9,
+				-20.78
+			],
+			"Yaw": -22.5,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				118.72,
+				0.91,
+				-12.03
+			],
+			"Yaw": -128.6,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-13.91,
+				0.9,
+				55.7
+			],
+			"Yaw": -97.1,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				20.95,
+				0.9,
+				36.96
+			],
+			"Yaw": 110.9,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				44.02,
+				0.94,
+				-3.5
+			],
+			"Yaw": 179.5,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				-36.76,
+				0.9,
+				-39.54
+			],
+			"Yaw": 81.0,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				124.58,
+				0.9,
+				8.77
+			],
+			"Yaw": 157.6,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				100.51,
+				0.9,
+				9.44
+			],
+			"Yaw": -22.4,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				0.03,
+				0.9,
+				-87.08
+			],
+			"Yaw": 39.1,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				83.69,
+				0.9,
+				85.8
+			],
+			"Yaw": -9.0,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				88.02,
+				0.92,
+				-3.1
+			],
+			"Yaw": 179.5,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				117.45,
+				0.9,
+				64.81
+			],
+			"Yaw": 60.4,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				2.56,
+				0.9,
+				69.82
+			],
+			"Yaw": 133.6,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				71.02,
+				0.9,
+				69.83
+			],
+			"Yaw": 171.0,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				140.1,
+				0.9,
+				-23.11
+			],
+			"Yaw": 51.4,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "StoneLanternB",
+			"Pos": [
+				-55.6,
+				0.9,
+				25.62
+			],
+			"Yaw": -37.4,
+			"Scale": 1.0,
+			"Group": "Path"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-90.14,
+				5.21,
+				173.01
+			],
+			"Yaw": 45.5,
+			"Scale": 1.02,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				171.06,
+				6.18,
+				-94.83
+			],
+			"Yaw": -14.7,
+			"Scale": 1.08,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				157.39,
+				8.93,
+				154.28
+			],
+			"Yaw": 71.0,
+			"Scale": 0.93,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				112.75,
+				8.44,
+				167.4
+			],
+			"Yaw": 43.4,
+			"Scale": 1.06,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				171.96,
+				5.39,
+				-128.16
+			],
+			"Yaw": 9.9,
+			"Scale": 0.95,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				146.93,
+				9.16,
+				161.76
+			],
+			"Yaw": 126.9,
+			"Scale": 1.24,
+			"Group": "Ring"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				151.79,
+				0.92,
+				107.01
+			],
+			"Yaw": -89.8,
+			"Scale": 0.93,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				152.37,
+				0.9,
+				0.92
+			],
+			"Yaw": -92.1,
+			"Scale": 1.01,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-38.61,
+				0.9,
+				-3.14
+			],
+			"Yaw": -94.6,
+			"Scale": 1.1,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-56.85,
+				0.9,
+				32.95
+			],
+			"Yaw": -137.1,
+			"Scale": 0.79,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				-88.59,
+				0.9,
+				-9.0
+			],
+			"Yaw": -90.1,
+			"Scale": 1.12,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				114.83,
+				0.9,
+				70.11
+			],
+			"Yaw": 60.4,
+			"Scale": 1.28,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				81.06,
+				0.9,
+				149.71
+			],
+			"Yaw": 177.9,
+			"Scale": 1.13,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-79.42,
+				0.9,
+				-7.09
+			],
+			"Yaw": 92.6,
+			"Scale": 1.29,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-88.21,
+				0.9,
+				-12.98
+			],
+			"Yaw": -89.2,
+			"Scale": 1.0,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-30.66,
+				0.9,
+				-130.92
+			],
+			"Yaw": 49.7,
+			"Scale": 0.92,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-79.96,
+				0.9,
+				-32.96
+			],
+			"Yaw": 89.0,
+			"Scale": 0.75,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				99.12,
+				1.02,
+				150.22
+			],
+			"Yaw": 176.4,
+			"Scale": 0.84,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				114.93,
+				0.9,
+				25.13
+			],
+			"Yaw": -85.7,
+			"Scale": 0.98,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				151.84,
+				0.9,
+				71.05
+			],
+			"Yaw": -88.7,
+			"Scale": 1.17,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-79.51,
+				0.9,
+				21.04
+			],
+			"Yaw": 89.0,
+			"Scale": 1.25,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-55.49,
+				0.9,
+				-19.87
+			],
+			"Yaw": -110.5,
+			"Scale": 0.89,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				130.46,
+				0.9,
+				-27.28
+			],
+			"Yaw": -131.0,
+			"Scale": 1.07,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				-80.85,
+				0.9,
+				-51.0
+			],
+			"Yaw": 90.1,
+			"Scale": 0.9,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-35.84,
+				0.93,
+				-44.69
+			],
+			"Yaw": 81.0,
+			"Scale": 0.71,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				151.59,
+				0.9,
+				79.08
+			],
+			"Yaw": -87.9,
+			"Scale": 0.99,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-48.11,
+				0.9,
+				136.06
+			],
+			"Yaw": 137.4,
+			"Scale": 0.84,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				52.98,
+				0.91,
+				7.04
+			],
+			"Yaw": -0.5,
+			"Scale": 1.02,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-78.87,
+				0.9,
+				2.91
+			],
+			"Yaw": 92.1,
+			"Scale": 0.78,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				85.96,
+				0.9,
+				72.02
+			],
+			"Yaw": 171.0,
+			"Scale": 0.71,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				143.39,
+				0.9,
+				-26.86
+			],
+			"Yaw": 48.7,
+			"Scale": 0.99,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				137.03,
+				0.91,
+				-19.36
+			],
+			"Yaw": 51.4,
+			"Scale": 0.72,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-38.88,
+				0.9,
+				-121.44
+			],
+			"Yaw": 56.0,
+			"Scale": 1.05,
+			"Group": "Edge"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				117.08,
+				0.92,
+				150.68
+			],
+			"Yaw": 178.1,
+			"Scale": 0.71,
+			"Group": "Edge"
+		}
+	],
+	"Dropped": [
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-11.25,
+				1.9,
+				36.38
+			],
+			"Why": "the island's own tree (SpawnArea)"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-37.11,
+				1.9,
+				8.53
+			],
+			"Why": "the island's own tree (SpawnArea)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				139.06,
+				1.56,
+				-15.62
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				137.83,
+				1.51,
+				-13.78
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-68.67,
+				1.47,
+				-22.0
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-67.04,
+				1.58,
+				-20.35
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				48.12,
+				4.88,
+				21.12
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				50.0,
+				4.88,
+				22.43
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				31.25,
+				0.87,
+				19.35
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				30.89,
+				1.34,
+				24.38
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-65.18,
+				1.32,
+				40.24
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-65.37,
+				1.32,
+				40.22
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-22.1,
+				1.32,
+				43.44
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-20.83,
+				1.32,
+				46.34
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				89.17,
+				7.84,
+				142.49
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				89.24,
+				1.32,
+				149.49
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				72.48,
+				6.58,
+				28.55
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				72.21,
+				6.58,
+				27.58
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				106.8,
+				2.11,
+				122.13
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				104.03,
+				2.3,
+				120.64
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				80.84,
+				1.94,
+				120.16
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				79.2,
+				1.32,
+				115.64
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				84.63,
+				2.79,
+				-10.92
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				79.31,
+				4.44,
+				-11.06
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				3.44,
+				1.32,
+				121.47
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				4.23,
+				1.32,
+				115.67
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				81.67,
+				2.47,
+				139.87
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				80.65,
+				1.46,
+				135.19
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-49.94,
+				1.32,
+				0.96
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-53.04,
+				0.87,
+				-0.68
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				70.37,
+				1.66,
+				24.44
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				75.58,
+				1.32,
+				24.24
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-22.95,
+				1.32,
+				128.63
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-23.32,
+				1.39,
+				133.35
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-33.35,
+				1.53,
+				60.22
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-28.19,
+				1.68,
+				59.61
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				62.9,
+				1.35,
+				104.58
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				57.68,
+				1.34,
+				107.0
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-25.72,
+				1.45,
+				49.37
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-24.66,
+				1.63,
+				54.71
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				112.94,
+				1.62,
+				121.88
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				107.43,
+				2.11,
+				122.36
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				29.34,
+				1.33,
+				-111.88
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				29.88,
+				1.32,
+				-111.35
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				71.86,
+				2.42,
+				-15.17
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				77.66,
+				1.46,
+				-17.87
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				72.35,
+				1.59,
+				124.02
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				71.78,
+				1.5,
+				122.65
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				127.05,
+				1.35,
+				30.41
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				122.59,
+				0.87,
+				31.04
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				58.28,
+				1.34,
+				145.1
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				56.12,
+				1.32,
+				145.2
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				117.82,
+				2.41,
+				110.85
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				113.08,
+				1.78,
+				113.06
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				27.27,
+				1.32,
+				-77.91
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				25.42,
+				1.32,
+				-81.52
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				97.46,
+				7.84,
+				138.7
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				91.88,
+				7.84,
+				139.73
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-57.65,
+				1.32,
+				25.73
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-63.47,
+				1.35,
+				29.59
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				110.3,
+				1.33,
+				37.35
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				112.04,
+				1.42,
+				31.08
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-6.87,
+				1.32,
+				-126.87
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-3.75,
+				1.32,
+				-125.44
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				20.36,
+				0.87,
+				40.36
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				25.9,
+				1.38,
+				47.07
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				71.09,
+				1.92,
+				128.95
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				73.65,
+				2.14,
+				130.48
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				95.46,
+				1.5,
+				-12.9
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				95.42,
+				1.5,
+				-12.88
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-70.66,
+				1.6,
+				-22.33
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				-72.25,
+				1.51,
+				-23.59
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				93.29,
+				2.12,
+				55.69
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "X_Moss",
+			"Pos": [
+				95.29,
+				2.68,
+				52.3
+			],
+			"Why": "not exported (the terrain's colour carries it)"
+		},
+		{
+			"Key": "StoneLanternA",
+			"Pos": [
+				32.89,
+				0.9,
+				28.98
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				72.53,
+				0.95,
+				84.34
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "HubBench",
+			"Pos": [
+				65.52,
+				0.95,
+				-3.6
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				78.0,
+				6.46,
+				38.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushC",
+			"Pos": [
+				88.75,
+				6.46,
+				39.99
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				93.0,
+				7.72,
+				130.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				84.2,
+				7.72,
+				123.56
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				132.0,
+				5.77,
+				115.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				143.27,
+				5.77,
+				114.75
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				1.0,
+				6.46,
+				-59.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-8.3,
+				6.46,
+				-65.58
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-26.0,
+				6.48,
+				-119.0
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-9.0,
+				4.94,
+				144.0
+			],
+			"Why": "on the runner lane (0.2)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				-4.83,
+				4.94,
+				151.69
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				139.0,
+				5.68,
+				-1.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				138.76,
+				5.68,
+				8.01
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				77.0,
+				4.22,
+				97.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				74.36,
+				4.22,
+				90.26
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				43.0,
+				4.76,
+				24.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushC",
+			"Pos": [
+				39.76,
+				4.76,
+				30.33
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-71.0,
+				6.37,
+				-54.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				-64.52,
+				6.37,
+				-54.78
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-56.0,
+				4.93,
+				-85.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-62.33,
+				4.93,
+				-85.53
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				63.0,
+				6.36,
+				-13.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				66.06,
+				6.36,
+				-7.42
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				95.89,
+				0.78,
+				38.18
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				147.03,
+				0.7,
+				120.99
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-37.67,
+				1.27,
+				134.93
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-12.96,
+				1.6,
+				-58.02
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-11.04,
+				0.72,
+				-72.58
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				149.9,
+				0.7,
+				-31.85
+			],
+			"Why": "on the runner lane (0.2)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				41.79,
+				0.77,
+				36.88
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				138.2,
+				0.74,
+				141.99
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-10.12,
+				0.7,
+				-136.97
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				149.11,
+				0.7,
+				50.4
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-38.67,
+				2.17,
+				-111.44
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				-18.85,
+				0.7,
+				-129.67
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				12.37,
+				0.7,
+				-138.49
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				148.17,
+				0.7,
+				30.85
+			],
+			"Why": "on the runner lane (0.1)"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				76.41,
+				2.8,
+				-7.95
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				128.8,
+				0.9,
+				-146.17
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				-11.3,
+				0.9,
+				-145.48
+			],
+			"Why": "on the runner lane (-0.2)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				132.65,
+				0.9,
+				-145.71
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-14.57,
+				0.9,
+				-143.81
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				140.08,
+				0.9,
+				-143.1
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-19.59,
+				0.9,
+				-141.07
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-23.2,
+				0.9,
+				-138.36
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				144.48,
+				0.9,
+				-139.96
+			],
+			"Why": "on the runner lane (-0.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-25.73,
+				0.9,
+				-135.67
+			],
+			"Why": "on the runner lane (-0.3)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				154.47,
+				0.9,
+				-127.69
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				156.04,
+				0.9,
+				-121.68
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-77.56,
+				0.9,
+				-92.61
+			],
+			"Why": "on the runner lane (-0.2)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-89.94,
+				0.9,
+				-54.96
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				71.02,
+				0.92,
+				-3.43
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				138.42,
+				0.9,
+				14.1
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				151.83,
+				0.9,
+				25.2
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-85.52,
+				0.9,
+				107.04
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				149.8,
+				0.9,
+				131.94
+			],
+			"Why": "on the runner lane (-0.6)"
+		},
+		{
+			"Key": "SakuraBushB",
+			"Pos": [
+				148.38,
+				0.9,
+				137.36
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushA",
+			"Pos": [
+				146.42,
+				0.9,
+				140.71
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraBushFar",
+			"Pos": [
+				-1.5,
+				0.9,
+				157.46
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "RockSetC",
+			"Pos": [
+				77.0,
+				0.56,
+				119.0
+			],
+			"Why": "on a terrace's steps"
+		},
+		{
+			"Key": "RockSetC",
+			"Pos": [
+				-61.0,
+				0.58,
+				27.0
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				169.94,
+				7.09,
+				-56.2
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				167.75,
+				8.34,
+				-44.04
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				167.66,
+				8.31,
+				-11.48
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				167.65,
+				8.41,
+				29.94
+			],
+			"Why": "on the runner lane (0.3)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				166.27,
+				8.89,
+				102.59
+			],
+			"Why": "on the runner lane (0.1)"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				169.31,
+				6.27,
+				142.62
+			],
+			"Why": "-1.1 from a road"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				169.08,
+				2.4,
+				157.88
+			],
+			"Why": "1.5 from a road"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				120.56,
+				3.16,
+				176.76
+			],
+			"Why": "1.3 from a road"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				60.29,
+				1.78,
+				179.14
+			],
+			"Why": "1.2 from a road"
+		},
+		{
+			"Key": "SakuraTreeC",
+			"Pos": [
+				-68.82,
+				12.21,
+				138.78
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-31.97,
+				11.59,
+				-151.89
+			],
+			"Why": "on the runner lane (0.3)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				-9.73,
+				5.24,
+				-162.85
+			],
+			"Why": "1.3 from a road"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				11.51,
+				9.3,
+				-155.92
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "SakuraTreeB",
+			"Pos": [
+				41.83,
+				8.87,
+				-156.82
+			],
+			"Why": "on the runner lane (-0.5)"
+		},
+		{
+			"Key": "SakuraTreeA",
+			"Pos": [
+				59.03,
+				9.21,
+				-156.01
+			],
+			"Why": "on the runner lane (-1.0)"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-62.17,
+				0.9,
+				5.35
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-59.95,
+				0.9,
+				5.33
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-54.21,
+				0.9,
+				21.83
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-56.25,
+				0.9,
+				22.37
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-58.42,
+				0.9,
+				22.58
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-60.55,
+				0.9,
+				22.54
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-62.59,
+				0.9,
+				22.31
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-64.5,
+				0.9,
+				21.97
+			],
+			"Why": "foot on the paving or a kerb"
+		},
+		{
+			"Key": "RockSetA",
+			"Pos": [
+				-64.29,
+				0.9,
+				5.69
+			],
+			"Why": "foot on the paving or a kerb"
+		}
+	],
+	"Checks": "every copy's kit part boxes at Pos / Yaw / Scale (both import turns): 2+ from every road (both worlds), 0.5+ off the game's runner lane (HubLayout.LanePath with candidate A's positions, 1.2 wide; railing exempt), the carpet and every Stair box (lane_stairs.json plus the terraces' steps); the railing and waterfalls also off the World Portal terrace"
+}

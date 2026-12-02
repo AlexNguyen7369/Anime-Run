@@ -1,4 +1,96 @@
 {
+ "AltarGate_Main": {
+  "Asset": "115403613640966",
+  "Hash": "06f0fbccde5b62b3",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/f8339cf6-562e-4204-8dc4-f4b4c999dd21",
+  "Reviewed": "2026-12-02 rules-auditor",
+  "Set": "altar_gates",
+  "Uploaded": "2026-12-02",
+  "World": 1
+ },
+ "AltarGate_Main_W2": {
+  "Asset": "92526930067046",
+  "Hash": "bd9eb3a3a28edab1",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/6fc408fa-193c-46d8-b6fa-59ba4d10f62e",
+  "Reviewed": "2026-12-02 rules-auditor",
+  "Set": "altar_gates",
+  "Uploaded": "2026-12-02",
+  "World": 2
+ },
+ "AltarGate_Side": {
+  "Asset": "140618832416644",
+  "Hash": "1a9560e548259ac2",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/029c336a-b179-4471-8e40-2293578a1bef",
+  "Reviewed": "2026-12-02 rules-auditor",
+  "Set": "altar_gates",
+  "Uploaded": "2026-12-02",
+  "World": 1
+ },
+ "AltarGate_Side_W2": {
+  "Asset": "106808651565443",
+  "Hash": "2c7657a14a5ad797",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/62cd98b6-4f21-442a-833f-9e3edbcf543c",
+  "Reviewed": "2026-12-02 rules-auditor",
+  "Set": "altar_gates",
+  "Uploaded": "2026-12-02",
+  "World": 2
+ },
+ "AltarGates_Sakura": {
+  "Asset": "113422122043047",
+  "Hash": "1431f4fab5602649",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/a8794b13-63ec-4272-a7bd-868dafa54ca5",
+  "Replaced": "90696259378874",
+  "Reviewed": "2026-12-02 rules-auditor (screenshot review of the re-exported mesh)",
+  "Set": "altar_gates",
+  "Uploaded": "2026-12-02",
+  "World": 1
+ },
+ "AltarGates_Sakura_W2": {
+  "Asset": "76446728397292",
+  "Hash": "5f866d7a809b5abd",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/5ae991e5-6b07-4d18-85e1-6c45fa7bc104",
+  "Replaced": "137176056799331",
+  "Reviewed": "2026-12-02 rules-auditor (screenshot review of the re-exported mesh)",
+  "Set": "altar_gates",
+  "Uploaded": "2026-12-02",
+  "World": 2
+ },
+ "AltarGates_Wall": {
+  "Asset": "104798251839519",
+  "Hash": "09f26bbb7e471a7a",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/4e3ab784-0fe0-473a-bbc1-a73f411bc0a0",
+  "Replaced": "133306836092334",
+  "Reviewed": "2026-12-02 rules-auditor (screenshot review of the re-exported mesh)",
+  "Set": "altar_gates",
+  "Uploaded": "2026-12-02",
+  "World": 1
+ },
+ "AltarGates_Wall_W2": {
+  "Asset": "78242503220636",
+  "Hash": "a8d32c93a3393a97",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/f064e546-5519-4dc5-89f7-3461fedd22b6",
+  "Replaced": "124411518543113",
+  "Reviewed": "2026-12-02 rules-auditor (screenshot review of the re-exported mesh)",
+  "Set": "altar_gates",
+  "Uploaded": "2026-12-02",
+  "World": 2
+ },
  "AltarGreatLotusBody": {
   "Asset": "87746247675905",
   "Hash": "3c38113f0f8a2c80",
@@ -670,6 +762,17 @@
   "Uploaded": "2026-11-30",
   "World": 2
  },
+ "HubBench": {
+  "Asset": "93150943614449",
+  "Hash": "560f1b89e0e7bb2f",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/68e835f6-0f82-4423-aa31-60b5fee03874",
+  "Reviewed": "2026-12-02 rules-auditor",
+  "Set": "dressing3",
+  "Uploaded": "2026-12-02",
+  "World": 1
+ },
  "HubFloor": {
   "Asset": "89014647898475",
   "Hash": "c17978d23c65a545+31884133a5e1a4bb",
@@ -712,6 +815,17 @@
   "Reviewed": "2026-12-01 rules-auditor",
   "Set": "stalls",
   "Uploaded": "2026-11-30",
+  "World": 1
+ },
+ "KoiFish": {
+  "Asset": "116179364761951",
+  "Hash": "806f8c8fa9ed548f",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/2db37495-731f-4c7e-afa4-2ff75240f21a",
+  "Reviewed": "2026-12-02 rules-auditor",
+  "Set": "dressing3",
+  "Uploaded": "2026-12-02",
   "World": 1
  },
  "KomainuL": {
@@ -768,6 +882,17 @@
   "Set": "boards",
   "Uploaded": "2026-11-30",
   "World": 2
+ },
+ "LilyPad": {
+  "Asset": "95567788083088",
+  "Hash": "43caec32900ca731",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/c04a65c9-ce1a-4d33-9480-21f203de4ffc",
+  "Reviewed": "2026-12-02 rules-auditor",
+  "Set": "dressing3",
+  "Uploaded": "2026-12-02",
+  "World": 1
  },
  "LilyPool": {
   "Asset": "124234979262626",
@@ -868,6 +993,17 @@
   "SameAs": "Panel_MoneyEarned",
   "Set": "boards",
   "Uploaded": "2026-11-30",
+  "World": 1
+ },
+ "PondBridge": {
+  "Asset": "111311845442972",
+  "Hash": "2ed66f67ab9e7830",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/0995d6b8-7132-4776-a195-d8d5fc7a5be1",
+  "Reviewed": "2026-12-02 rules-auditor",
+  "Set": "dressing3",
+  "Uploaded": "2026-12-02",
   "World": 1
  },
  "QuestsBoard": {

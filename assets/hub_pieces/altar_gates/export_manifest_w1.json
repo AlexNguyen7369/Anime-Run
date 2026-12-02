@@ -1,0 +1,367 @@
+{
+ "Set": "altar_gates",
+ "World": 1,
+ "Source": "tools/blender/hub/altar_gates/export_altar_gates.py through tools/blender/plaza/piece_export.run (generated; do not edit)",
+ "Frame": "Size / Center / Fx 'At' are studs in the piece's own frame as piece_export writes Parts Center: x right, y up, z = Blender -y (the front faces -z). The Open Cloud GLB import recentres each MeshPart on its box and turns the model 180 degrees about Y (Server/PlazaDressing IMPORT_TURN), as for every plaza piece.",
+ "Folder": "build/hub/pieces/altar_gates_w1",
+ "Tris": 8503,
+ "TrisToUpload": 8503,
+ "Upload": [
+  "AltarGate_Main",
+  "AltarGate_Side",
+  "AltarGates_Sakura",
+  "AltarGates_Wall"
+ ],
+ "Pieces": {
+  "AltarGate_Main": {
+   "File": "build/hub/pieces/altar_gates_w1/AltarGate_Main.glb",
+   "Upload": true,
+   "Tris": 4286,
+   "Size": [
+    75.0,
+    54.6,
+    19.09
+   ],
+   "Hash": "06f0fbccde5b62b3",
+   "Parts": {
+    "Body": {
+     "Tris": 3832,
+     "Corners": 7466,
+     "Size": [
+      75.0,
+      54.6,
+      19.093
+     ],
+     "Center": [
+      0.0,
+      27.3,
+      2.547
+     ],
+     "SmoothCorners": 582
+    },
+    "Glow_h_crest": {
+     "Tris": 226,
+     "Corners": 452,
+     "Size": [
+      5.02,
+      14.75,
+      5.5
+     ],
+     "Center": [
+      0.0,
+      41.619,
+      3.5
+     ],
+     "Glow": "#FF5FAE",
+     "SmoothCorners": 0
+    },
+    "Glow_h_lamp": {
+     "Tris": 144,
+     "Corners": 264,
+     "Size": [
+      56.84,
+      33.925,
+      16.622
+     ],
+     "Center": [
+      0.0,
+      21.62,
+      2.986
+     ],
+     "Glow": "#FFD460",
+     "SmoothCorners": 0
+    },
+    "Glow_h_neon": {
+     "Tris": 84,
+     "Corners": 168,
+     "Size": [
+      72.0,
+      19.92,
+      11.68
+     ],
+     "Center": [
+      0.0,
+      30.58,
+      -0.0
+     ],
+     "Glow": "#FFC446",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "dark": "#4C3022",
+    "g_paper": "#FBF7F0",
+    "g_rope": "#D9C08A",
+    "g_rope2": "#B89A5E",
+    "h_black": "#2A2628",
+    "h_board": "#3A2630",
+    "h_gold": "#F2B53A",
+    "h_lstone": "#B3A79D",
+    "h_lstone2": "#988B81",
+    "h_pink3": "#F9C6DA",
+    "h_red": "#C8202A",
+    "h_red2": "#9C1820",
+    "h_slate": "#4A4650",
+    "h_slate2": "#5F5A68",
+    "h_stone": "#D9B3A8",
+    "h_stone2": "#BE988E",
+    "h_stone3": "#EBD0C7",
+    "h_stone4": "#A27F77",
+    "h_wood2": "#68421F"
+   },
+   "Bytes": 289996,
+   "Court": [
+    {
+     "At": [
+      0.0,
+      0.0,
+      64.0
+     ],
+     "Yaw": 0.0
+    }
+   ]
+  },
+  "AltarGate_Side": {
+   "File": "build/hub/pieces/altar_gates_w1/AltarGate_Side.glb",
+   "Upload": true,
+   "Tris": 971,
+   "Size": [
+    27.05,
+    21.6,
+    8.0
+   ],
+   "Hash": "1a9560e548259ac2",
+   "Parts": {
+    "Body": {
+     "Tris": 803,
+     "Corners": 1551,
+     "Size": [
+      27.05,
+      21.6,
+      8.0
+     ],
+     "Center": [
+      0.0,
+      10.8,
+      -0.0
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_h_crest": {
+     "Tris": 80,
+     "Corners": 160,
+     "Size": [
+      1.834,
+      1.744,
+      0.12
+     ],
+     "Center": [
+      0.0,
+      16.23,
+      0.92
+     ],
+     "Glow": "#FF5FAE",
+     "SmoothCorners": 0
+    },
+    "Glow_h_lamp": {
+     "Tris": 64,
+     "Corners": 120,
+     "Size": [
+      25.648,
+      9.096,
+      3.424
+     ],
+     "Center": [
+      0.0,
+      8.007,
+      1.229
+     ],
+     "Glow": "#FFD460",
+     "SmoothCorners": 0
+    },
+    "Glow_h_neon": {
+     "Tris": 24,
+     "Corners": 48,
+     "Size": [
+      24.0,
+      0.14,
+      2.24
+     ],
+     "Center": [
+      0.0,
+      18.55,
+      -0.0
+     ],
+     "Glow": "#FFC446",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "g_paper": "#FBF7F0",
+    "g_rope": "#D9C08A",
+    "g_rope2": "#B89A5E",
+    "h_black": "#2A2628",
+    "h_board": "#3A2630",
+    "h_gold": "#F2B53A",
+    "h_lstone": "#B3A79D",
+    "h_lstone2": "#988B81",
+    "h_red": "#C8202A",
+    "h_stone": "#D9B3A8",
+    "h_stone2": "#BE988E",
+    "h_stone3": "#EBD0C7"
+   },
+   "Bytes": 67512,
+   "Court": [
+    {
+     "At": [
+      63.0,
+      0.0,
+      0.0
+     ],
+     "Yaw": 90.0
+    },
+    {
+     "At": [
+      0.0,
+      0.0,
+      -63.0
+     ],
+     "Yaw": 180.0
+    },
+    {
+     "At": [
+      -63.0,
+      0.0,
+      -0.0
+     ],
+     "Yaw": -90.0
+    }
+   ]
+  },
+  "AltarGates_Sakura": {
+   "File": "build/hub/pieces/altar_gates_w1/AltarGates_Sakura.glb",
+   "Upload": true,
+   "Tris": 1456,
+   "Size": [
+    143.59,
+    15.61,
+    61.24
+   ],
+   "Hash": "1431f4fab5602649",
+   "Parts": {
+    "Body": {
+     "Tris": 1456,
+     "Corners": 3974,
+     "Size": [
+      143.594,
+      15.608,
+      61.24
+     ],
+     "Center": [
+      2.056,
+      7.717,
+      39.969
+     ],
+     "SmoothCorners": 36
+    }
+   },
+   "BodyColours": {
+    "h_bark": "#5C3B2C",
+    "h_bark2": "#76503A",
+    "h_pink": "#F7A8C8",
+    "h_pink2": "#E978A8",
+    "h_pink3": "#F9C6DA"
+   },
+   "Bytes": 138228,
+   "Court": [
+    {
+     "At": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Yaw": 0.0
+    }
+   ]
+  },
+  "AltarGates_Wall": {
+   "File": "build/hub/pieces/altar_gates_w1/AltarGates_Wall.glb",
+   "Upload": true,
+   "Tris": 1790,
+   "Size": [
+    125.33,
+    5.91,
+    127.24
+   ],
+   "Hash": "09f26bbb7e471a7a",
+   "Parts": {
+    "Body": {
+     "Tris": 1588,
+     "Corners": 3176,
+     "Size": [
+      125.332,
+      5.905,
+      127.236
+     ],
+     "Center": [
+      -0.0,
+      2.953,
+      0.952
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_h_lamp": {
+     "Tris": 64,
+     "Corners": 128,
+     "Size": [
+      115.464,
+      0.85,
+      101.549
+     ],
+     "Center": [
+      -2.234,
+      4.72,
+      -9.285
+     ],
+     "Glow": "#FFD460",
+     "SmoothCorners": 0
+    },
+    "Glow_h_neon": {
+     "Tris": 138,
+     "Corners": 276,
+     "Size": [
+      124.968,
+      0.14,
+      126.981
+     ],
+     "Center": [
+      0.0,
+      1.4,
+      1.006
+     ],
+     "Glow": "#FFC446",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "h_gold": "#F2B53A",
+    "h_red": "#C8202A",
+    "h_slate": "#4A4650",
+    "h_stone": "#D9B3A8",
+    "h_stone2": "#BE988E",
+    "h_stone3": "#EBD0C7"
+   },
+   "Bytes": 125664,
+   "Court": [
+    {
+     "At": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Yaw": 0.0
+    }
+   ]
+  }
+ }
+}

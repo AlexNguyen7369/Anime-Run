@@ -4,13 +4,13 @@
   "AltarGate_Side090": 1086,
   "AltarGate_Side180": 1086,
   "AltarGate_Side270": 1086,
-  "AltarGates_Wall": 2712,
+  "AltarGates_Wall": 2292,
   "AltarGates_Sakura": 1744
  },
- "tris_total": 11938,
+ "tris_total": 11518,
  "bbox_x": [
-  -74.96,
-  76.5
+  -69.74,
+  73.85
  ],
  "bbox_y": [
   -76.09,

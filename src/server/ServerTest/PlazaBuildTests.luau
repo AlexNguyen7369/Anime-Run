@@ -57,6 +57,8 @@ local GATE = {
 	-- (47.49, -77.30), front (0.9993, -0.0383), so its shards stay over the floor). Was (46.6, -61.4).
 	-- replaced by the Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 item 1, L6 and "whole in the join view"; WRS 4.5,
 	-- report.md "World Portal terrace"): on the ahead-right terrace, option A (owner 2026-12-01): +26 / 72, turned 10 degrees left, the approved gate unchanged. Was (47.49, -77.30).
+	-- replaced by remodel draft 3, candidate A (owner 2026-12-02, design doc 4.43 item 12, WRS 4.5 "Remodel draft 3"): ahead-left
+	-- beside the Boss Gate, -67 / 128, world (43.5, 120.4), turned 30 degrees left (HubDraft). Was +26 / 72 (-68.9, 20.9).
 	At = drafted("WorldPortal"),
 	DoorWidth = 17.2, -- 2 * AR
 	DoorMinWidth = 15, -- no gap wide enough to run past the touch part
@@ -172,7 +174,7 @@ local L5 = {
 		{ "Spawn", Vector2.new(0, 0), 2.5 },
 		{ "RaceStart", Vector2.new(-84.0, 78.0), 2.5 },
 		{ "RaceGate", Draft.Pieces.RaceGate.At, 2.5 },
-		-- the World Portal on its terrace's centre, option A (owner 2026-12-01, WRS 4.5 "World Portal spot, option A")
+		-- the World Portal on its terrace's centre (remodel draft 3, candidate A, owner 2026-12-02; was option A of 2026-12-01)
 		{ "WorldGate", Draft.Pieces.WorldPortal.At, 2.5 },
 	},
 	GeomTol = 0.5, -- as spawn_area SPAWN_GEOM_TOL
@@ -193,8 +195,9 @@ local L5 = {
 	-- both at the gate's spot. Was the torii over the pad, 31.0 wide.
 	RaceStartSign = { Draft.Pieces.RaceGate.At, 19.5, 18.6, 24.6 },
 	RaceStartTorii = { Draft.Pieces.RaceGate.At, 46, 0, 38 },
-	-- design doc 4.43 "Balcony prow" 1: "whole in the join view" (kept by the owner 2026-11-30, WRS 4.5 "Build answers"; the
-	-- option A, owner 2026-12-01: +26 / 72 with JOIN_CAMERA Head 7.0); judged where the build stands the portal
+	-- the World Portal's box (35.5 wide, 36.5 tall), judged where the build stands the portal: since remodel draft 3 (owner
+	-- 2026-12-02, design doc 4.43 item 12) out of the join view (l5_join_WorldPortal_out_of_frame). Was design doc 4.43 "Balcony
+	-- prow" 1 "whole in the join view" (option A, owner 2026-12-01: +26 / 72 with JOIN_CAMERA Head 7.0, which stays)
 	WorldPortal = { Draft.Pieces.WorldPortal.At, 35.5, 0, 36.5 }, -- on its terrace (report.md); was (-70.51, 2.70)
 	Grid = 11,
 }
@@ -451,7 +454,7 @@ local function run(scenario, pending)
 		end
 		-- the World Portal faces the spawn from its new spot (4.3: "facing the spawn as before")
 		local gateLook = portalPart and flat(portalPart.CFrame.LookVector) or Vector2.zero
-		-- option A (owner 2026-12-01, WRS 4.5 "World Portal spot, option A"): turned 10 degrees left of facing the spawn
+		-- turned by the draft's Turn off facing the spawn (candidate A, owner 2026-12-02: 30 degrees left; was 10, option A)
 		local gateTurn = Draft.Pieces.WorldPortal.Turn
 		local gateToSpawn = exactly.WorldGate and gateLook:Dot(Draft.Turned((HUB - exactly.WorldGate).Unit, gateTurn))
 			or -1
@@ -649,7 +652,7 @@ local function run(scenario, pending)
 		end
 		for _, key in { "WorldGateLocked", "WorldGateOpen" } do
 			local asset, g = pieceRows[key], math.huge
-			-- the mesh in the gate's turned frame (option A: 10 degrees left of facing the spawn), against the rim
+			-- the mesh in the gate's turned frame (the draft's Turn: candidate A, 30 degrees left), against the rim
 			local face = exactly.WorldGate and Draft.Turned((HUB - exactly.WorldGate).Unit, gateTurn)
 			for _, p in face and asset and asset.Parts or {} do
 				local pos = Vector3.new(exactly.WorldGate.X, FLOOR, exactly.WorldGate.Y)
@@ -735,7 +738,14 @@ local function run(scenario, pending)
 			for _, p in pts do
 				framed += inFrame(p) and 1 or 0
 			end
-			flag("l5_join_" .. name .. "_in_frame", framed == #pts, ("%d of %d"):format(framed, #pts), #pts)
+			if name == "WorldPortal" then
+				-- remodel draft 3 (owner 2026-12-02, design doc 4.43 item 12, WRS 4.5 "Remodel draft 3" / "Join view"): the World
+				-- Portal stands ahead-left, out of the join view, just past the frame's left edge (replaces "whole in the join
+				-- view", l5_join_WorldPortal_in_frame)
+				flag("l5_join_WorldPortal_out_of_frame", framed == 0, ("%d of %d"):format(framed, #pts), 0)
+			else
+				flag("l5_join_" .. name .. "_in_frame", framed == #pts, ("%d of %d"):format(framed, #pts), #pts)
+			end
 		end
 		-- The join camera (Studio 2026-11-30, World 2 join on c14bf83a: the camera looked down -Z, Race Start, the World 1 portal
 		-- and buds 2-4 behind or beside it). Section 7 "Sight line" and 4.3 "Join view": every join, in both worlds, new or returning
@@ -761,8 +771,8 @@ local function run(scenario, pending)
 		flag("join_camera_world_portal_ahead", behindPortal == true, behindPortal and 1 or 0, 1)
 
 		-- WORLD_REDESIGN_SPEC 4.4 "Gate label" (proposed, 2026-11-30): in the join view (the l5_join camera above) the World
-		-- Portal's label and the RACE START header stay at least LabelGap px apart at 400, 720 and 1080 px tall (16:9), and the
-		-- gate label is whole in the frame. Each label's centre: its adornee (an Attachment's world position, else the part's)
+		-- Portal's label and the RACE START header stay at least LabelGap px apart at 400, 720 and 1080 px tall (16:9) (the gate
+		-- label whole in the frame went with "whole in the join view", 2026-12-02; reported as information). Each label's centre: its adornee (an Attachment's world position, else the part's)
 		-- plus StudsOffsetWorldSpace, and StudsOffset along the camera; its px size Offset + Scale * H / (2 depth tan 35).
 		-- RACE START: Client/PlazaWayfinding hangs it at PlazaAssets.Landmarks.RaceStart (world, the spawn at (0, 0)) with
 		-- Shared/PlazaHeader.RACE_START_SIZE (the one number the client builds it with). Its own box already pokes over the
@@ -780,9 +790,6 @@ local function run(scenario, pending)
 				local cx = w / 2 * (1 + l.X / depth / tanH) + (sizeOffset and sizeOffset.X or 0) * pw
 				local cy = h / 2 * (1 - l.Y / depth / tanV) - (sizeOffset and sizeOffset.Y or 0) * ph
 				return { L = cx - pw / 2, R = cx + pw / 2, T = cy - ph / 2, B = cy + ph / 2, W = w, H = h }
-			end
-			local function inside(box)
-				return box.L >= 0 and box.T >= 0 and box.R <= box.W and box.B <= box.H
 			end
 			local function over(box)
 				return math.max(-box.L, -box.T, box.R - box.W, box.B - box.H, 0)
@@ -832,19 +839,9 @@ local function run(scenario, pending)
 					if gap < H1.LabelGap then
 						table.insert(fails, ("%d px: gap %.1f"):format(h, gap))
 					end
-					if not inside(g) then
-						table.insert(
-							fails,
-							("%d px: gate label %.0f px outside (%.0f..%.0f x %.0f..%.0f)"):format(
-								h,
-								over(g),
-								g.L,
-								g.R,
-								g.T,
-								g.B
-							)
-						)
-					end
+					-- the gate label in the frame was "whole in the join view"'s; since remodel draft 3 (owner 2026-12-02, design doc
+					-- 4.43 item 12) the portal is out of the join view, so its label may be out too: only the gap is held
+					table.insert(info, ("%d px: gate label %.0f px outside"):format(h, over(g)))
 					table.insert(info, ("%d px: %.0f px outside"):format(h, over(rs)))
 				end
 			end
@@ -852,7 +849,7 @@ local function run(scenario, pending)
 				"join_labels_clear",
 				#fails == 0,
 				#fails == 0 and ("least gap %.1f px"):format(worst) or table.concat(fails, "; "),
-				("gap >= %d px, gate label in frame"):format(H1.LabelGap)
+				("gap >= %d px"):format(H1.LabelGap)
 			)
 			-- information only (always passes): how far RACE START's own box reaches past the frame
 			flag(
@@ -1004,9 +1001,17 @@ local function run(scenario, pending)
 			return s
 		end
 
-		-- 1. The world gate on the right; the Boss Gate (World 2's, built here with its switch on) and the Summon altar on the left
+		-- 1. The world gate ahead-left beside the Boss Gate (design doc 4.43 item 12, owner 2026-12-02, candidate A: -67 / 128;
+		-- was on the right, hub_world_gate_right); the Boss Gate (World 2's, built here with its switch on) and the Summon altar
+		-- on the left
 		local gateSide = exactly.WorldGate and sideOf(exactly.WorldGate)
-		flag("hub_world_gate_right", gateSide ~= nil and gateSide > 0, gateSide or "missing", "> 0")
+		local gateOff = exactly.WorldGate and (exactly.WorldGate - drafted("WorldPortal")).Magnitude or -1
+		flag(
+			"hub_world_gate_left_item_12",
+			gateSide ~= nil and gateSide < 0 and gateOff >= 0 and gateOff <= Draft.PosTol,
+			gateSide and ("side %.1f, %.1f off the item-12 spot"):format(gateSide, gateOff) or "missing",
+			("< 0, within %.1f"):format(Draft.PosTol)
+		)
 		local bossModel = area:FindFirstChild("BossGate")
 		local bossPart = bossModel and bossModel.PrimaryPart
 		local bossSide = bossPart and sideOf(flat(bossPart.CFrame.Position))
@@ -1566,7 +1571,7 @@ local function run(scenario, pending)
 				local barrier = m:FindFirstChild("Barrier")
 				flag(key .. "_barrier", (barrier ~= nil and barrier.CanCollide ~= false) == locked)
 				-- the box of the touch part in the gate's own frame: x across the doorway, z through it
-				-- the gate's own frame, turned 10 degrees left of the spawn (option A, owner 2026-12-01)
+				-- the gate's own frame, turned by the draft's Turn (candidate A, owner 2026-12-02: 30 degrees left)
 				local gd = Draft.Turned((HUB - GATE.At).Unit, Draft.Pieces.WorldPortal.Turn)
 				local gp = Vector3.new(GATE.At.X, FLOOR, GATE.At.Y)
 				local frame = CFrame.lookAt(gp, gp + Vector3.new(gd.X, 0, gd.Y))

@@ -5,7 +5,8 @@
 -- POTIONSStall and SkyLoop rows removed in this table (no re-export; ids kept).
 -- Sakura Dojo Hub (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.5; Shared/HubLayout): the Altar*, BossGate*, WorldGate*, SHOPStall,
 -- MarketStall, IndexBoard and SenseiDais places moved in this table (no re-export; ids kept): the altar on the sunken court's
--- floor (y -3), the gates on their terraces (the Boss Gate y 9, the World Portal y 7).
+-- floor (y -3), the gates on their terraces (the Boss Gate y 9, the World Portal y 7). Remodel draft 3 (owner 2026-12-02,
+-- candidate A): the WorldGate* places moved to the ahead-left terrace (43.5, 120.4), turned 30 degrees left (no re-export).
 return {
 	AltarGreatLotusLocked = {
 		Asset = 117771915492153,
@@ -253,8 +254,8 @@ return {
 	WorldGateLocked = {
 		Asset = 91447572769944,
 		Hash = "ef4e146f35366463",
-		Pos = Vector3.new(-68.900, 7.000, 20.910),
-		Face = Vector3.new(0.8920, 0, -0.4521),
+		Pos = Vector3.new(43.500, 7.000, 120.400),
+		Face = Vector3.new(-0.7645, 0, -0.6446),
 		Parts = {
 			Body = { Size = Vector3.new(35.544, 36.500, 29.600), Center = Vector3.new(0.000, 18.250, -0.000) },
 			Glow_g1 = {
@@ -292,8 +293,8 @@ return {
 	WorldGateOpen = {
 		Asset = 80093484789171,
 		Hash = "76c8f25b433c9163",
-		Pos = Vector3.new(-68.900, 7.000, 20.910),
-		Face = Vector3.new(0.8920, 0, -0.4521),
+		Pos = Vector3.new(43.500, 7.000, 120.400),
+		Face = Vector3.new(-0.7645, 0, -0.6446),
 		Parts = {
 			Body = { Size = Vector3.new(35.544, 36.500, 29.600), Center = Vector3.new(0.000, 18.250, -0.000) },
 			Glow_g1 = {

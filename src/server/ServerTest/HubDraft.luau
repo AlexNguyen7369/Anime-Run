@@ -32,25 +32,28 @@ D.Pieces = {
 		Size = Vector2.new(40, 30),
 		Model = "BossTerrace",
 	},
-	-- World Portal option A (owner 2026-12-01, design doc 4.43 item 9, WRS 4.5 "World Portal spot, option A"; report.md /
-	-- report_w1.json "world"): terrace +26 / 72, 38 x 30, top +6 (L6), the portal on its centre, both turned 10 degrees left of
-	-- facing the spawn (Turn -10, + right); whole in the join view with JOIN_CAMERA Head 7.0 (CAMERA_SPEC "Join").
+	-- World Portal candidate A of remodel draft 3 (owner 2026-12-02, "go with A, approved all"; design doc 4.43 item 12, WRS 4.5
+	-- "Remodel draft 3"; assets/hub_draft3/report.md "Candidate A"): ahead-left beside the Boss Gate terrace, -67 / 128, the
+	-- terrace 38 x 30, top +6 as before, terrace and portal turned 30 degrees left of facing the spawn (Turn -30, + right), out of
+	-- the join view. Was option A of 2026-12-01: +26 / 72, (-68.9, 20.9), Turn -10, whole in the join view (now the koi pond).
 	WorldPortalTerrace = {
-		At = Vector2.new(-68.9, 20.9),
-		Angle = 26,
-		Dist = 72,
-		Turn = -10,
+		At = Vector2.new(43.5, 120.4),
+		Angle = -67,
+		Dist = 128,
+		Turn = -30,
 		Size = Vector2.new(38, 30),
 		TopMax = 6, -- over the floor (L6: "no taller than the right-side bank", WRS "top at most +6")
 		Model = "PortalTerrace",
 	},
-	-- the approved World Portal on the terrace's centre, turned with it (option A, owner 2026-12-01). plaza_build's GATE.At and
-	-- spawn_area's WorldGate row read this. Was +34 / 86 (-84.97, 13.28).
-	WorldPortal = { At = Vector2.new(-68.9, 20.9), Angle = 26, Dist = 72, Turn = -10, Model = "WorldGate" },
+	-- the approved World Portal on the terrace's centre, turned with it (candidate A, owner 2026-12-02). plaza_build's GATE.At and
+	-- spawn_area's WorldGate row read this. Was +26 / 72 (-68.9, 20.9), before that +34 / 86 (-84.97, 13.28).
+	WorldPortal = { At = Vector2.new(43.5, 120.4), Angle = -67, Dist = 128, Turn = -30, Model = "WorldGate" },
+	-- remodel draft 3 (owner 2026-12-02, WRS 4.5 "Remodel draft 3"): nudged in front of the Index, still first on the left, -68 /
+	-- 77; was -63 / 128 (35.0, 123.1), the World Portal's spot now
 	Leaderboards = {
-		At = Vector2.new(35.0, 123.1),
-		Angle = -63,
-		Dist = 128,
+		At = Vector2.new(27.4, 71.9),
+		Angle = -68,
+		Dist = 77,
 		Size = Vector2.new(47, 8),
 		Model = "Leaderboards",
 	},
@@ -169,8 +172,10 @@ D.Pedestal = { Count = 3, Across = 7, Gap = 4, Auras = { "Purple", "Orange", "Bl
 -- WRS 4.5 "Runner lane": inside the railing, inset about 6 (10 on the bank), round the whole outer rim
 -- Tol: studs a lane strip (server) or a lapping runner (client) may stand off HubLayout.LanePath() or its inset; 1 for both
 -- (lead 2026-12-01). The inset at the bank's edges ramps smoothly from 6 to 10 (lead's choice, WRS 4.5 (proposed)): the
--- expectation is Shared/HubLayout.LaneInsetAt(deg) (with Lane.BankRamp), never a step. TerraceGap: the detour round the
--- World Portal terrace's front and stairs (lead's choice, WRS 4.5) keeps this far off its footprint.
+-- expectation is Shared/HubLayout.LaneInsetAt(deg) (with Lane.BankRamp), never a step. TerraceGap: the lane keeps this far off
+-- the World Portal terrace's footprint (plus the strip's half width). At the draft 3 spot the terrace stands about 7.9 inside
+-- the lane, so no detour is drawn (WRS 4.5 "Runner lane", 2026-12-02, proposed): the lane is the rim less the inset everywhere.
+-- DetourReach is kept for reference only (the old ahead-right spot's detour, retired 2026-12-02).
 D.Lane = { Inset = 6, BankInset = 10, Tol = 1, TerraceGap = 2, DetourReach = 20 }
 -- terrace tops over the floor (WRS 4.5 table and design doc 4.43 item 9, L6: the World Portal terrace "top at most +6"; the
 -- Boss Gate terrace +8 as drafted): a gate's touch part is measured from its terrace's top, not the floor
@@ -204,6 +209,87 @@ D.Prompts = {
 	OpenBosses = { Model = "BossGate", Action = nil, Open = "Bosses" },
 }
 D.KeeperNames = { leaf_medic = "Sakara", fr_hero = "Himmal", sea_captain = "Lufy" } -- tweaked names (design doc 5)
+
+-- Remodel draft 3 (owner 2026-12-02, design doc 4.43 item 12; WRS 4.5 "Remodel draft 3"; assets/hub_draft3/report.md
+-- candidate A; tools/blender/plaza/remodel_sakura_hub.py network(); every value proposed). Shared/HubRemodel holds the data
+-- (docs/HUB_BUILD_CONTRACT.md "Remodel draft 3"); SpawnArea builds it.
+D.Remodel = {
+	-- "the boss + portal trunk, 12 wide, from the spawn plaza (-40 / 34) to -40 / 70, then the portal road, 12 wide, to the
+	-- portal's stair foot" (owner: "make sure there is a road path to World Gate")
+	PortalRoads = { "boss + portal trunk", "portal road" },
+	MainWidth = 12,
+	SpawnPlaza = 37, -- the plaza round the spawn terrace (radius)
+	SpawnRing = 31, -- probe circle on the spawn plaza (outside the terrace's r 26)
+	FrontReach = 6, -- studs: paving within this of every piece's front point
+	Touch = 1, -- studs: two paving parts within this are connected
+	Clear = 2, -- studs: paving and kerbs off a road wall (WRS 4.5 rule 2)
+	CourtKeep = 66, -- "no mound, tree or bush within r 66 of the court centre"
+	-- the pieces with a front: the draft key, how deep the stairs are in front (the terrace top at 1:1, HubLayout.Terrace) and
+	-- the SpawnArea model; the court's main gate is AltarGates.Main
+	Fronts = {
+		BossGate = { Key = "BossTerrace", Stairs = 8 },
+		WorldPortal = { Key = "WorldPortalTerrace", Stairs = 6 },
+		Leaderboards = { Key = "Leaderboards" },
+		Index = { Key = "Index" },
+		Market = { Key = "Market" },
+		Shop = { Key = "Shop" },
+		Pedestals = { Key = "Pedestals" },
+		Quests = { Key = "Quests" },
+		Team = { Key = "Team" },
+		Items = { Key = "Items" },
+		RaceStart = { Key = "RaceGate" },
+	},
+}
+-- assets/hub_pieces/altar_gates/notes.md (final 2026-12-02) and WRS 4.5 "Altar gate ring": court-local, -Y toward the spawn,
+-- bearing 0 toward the spawn. The main gate at (0, -64), hub world (46.9, -43.6), main bay 39 wide x 31 tall; side torii at
+-- bearings 90, 180, 270 on r 63; the wall's centreline r 63, its highest part 5.91 (the lantern piers); from the main gate the
+-- wall runs straight from its wing ends (+-35.2, -64) to the ring at +-45.
+D.AltarGates = {
+	MainAt = Vector2.new(46.9, -43.6),
+	MainDist = 64,
+	MainDepth = 14, -- the main gate's platform depth: its front point is half of it toward the spawn
+	FaceTol = 10, -- degrees
+	Opening = 30, -- studs clear across the main bay (lead's test reading of "wide enough that the whole altar stays in view")
+	ClearHeights = { 2.5, 10, 20 }, -- over the floor top: the rays through the main bay
+	WallTop = 6, -- over the floor top
+	Ring = { Min = 60, Max = 66 },
+	StraightTo = 75, -- the straight runs from the main gate's wing ends (r about 73) to the ring at +-45
+	StraightBearing = 50, -- degrees: wall parts within this of bearing 0 may be on the straight runs
+	Sides = { Side090 = 90, Side180 = 180, Side270 = 270 },
+	Eye = 7, -- over the floor top at the spawn (notes.md "eye height 7")
+	Meshes = {
+		Main = "AltarGate_Main",
+		Side = "AltarGate_Side",
+		Wall = "AltarGates_Wall",
+		Sakura = "AltarGates_Sakura",
+	},
+}
+-- WRS 4.5 "Remodel draft 3", "Ground and dressing": 12 planted terraces, tops 3.3 to 6.8 over the floor, steps on 11; the
+-- lead's test reading: a wall face obeys the 35 / 20 rule (D.Slope) or is at most 7 high with steps; steps rise at most 1
+-- WithSteps: at least this many terraces have steps (design doc 4.43 item 12 "most with steps"; the approved report: 11 of 12)
+D.Terraces = { MaxWithSteps = 7, StepMax = 1, TopTol = 0.3, WithSteps = 11 }
+-- WRS 4.5 "Studio budget" (lead's proposal 2026-12-02, proposed): per world, the gate ring 12,000 triangles; the new dressing
+-- (trees, bushes, rocks, beds, lanterns, benches, ridge torii, outside trees, placed copies counted) at most 90,000 (raised
+-- 2026-12-02 by the lead from 40,000, still proposed). Keys of Shared/HubDressing counted as "new dressing" (the draft-2
+-- railing, lamp posts, banners, komainu, lily pools and crystals are the earlier budgets'):
+D.Budget = {
+	Dressing = 90000,
+	GateRing = 12000,
+	-- the lead's part budget (2026-12-02, proposed, WRS 4.5 "Studio budget"): BaseParts under SpawnArea.HubPaths,
+	-- HubTerraces and KoiPond per world
+	HubParts = 800,
+	DressingKeys = {
+		"SakuraTree",
+		"SakuraBush",
+		"RockSet",
+		"FlowerBed",
+		"StoneLantern",
+		"Bench",
+		"RidgeTorii",
+		"Shrub",
+		"Moss",
+	},
+}
 
 -- (x, z) -> angle (degrees, + right) and distance from the spawn
 function D.Polar(p)

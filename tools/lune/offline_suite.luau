@@ -79,8 +79,11 @@ local GREEN = {
 		{ "Scenarios.world2_welcome", 26 },
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
-		{ "Scenarios.hub_layout", 142 },
-		{ "Scenarios.hub_dressing", 11 }, -- 2026-12-01: Shared/HubDressing from the layout draft's re-export
+		{ "Scenarios.hub_layout", 141 }, -- 2026-12-02: hub_lane_detours_at_terrace removed (the terrace moved ahead-left, design doc 4.43 item 12)
+		{ "Scenarios.hub_dressing", 15 }, -- 2026-12-02: remodel draft 3 dressing (assets/hub_draft3)
+		{ "Scenarios.hub_paths", 68 }, -- 2026-12-02: remodel draft 3 (design doc 4.43 item 12)
+		{ "Scenarios.hub_terraces", 21 },
+		{ "Scenarios.hub_altar_gates", 16 },
 		{ "Scenarios.hub_leaderboards", 38 },
 		{ "Scenarios.hub_pedestals", 20 },
 		{ "Scenarios.hub_altar_court", 22 },
@@ -151,8 +154,11 @@ local GREEN = {
 		{ "Scenarios.world2_welcome", 24 },
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
-		{ "Scenarios.hub_layout", 142 },
-		{ "Scenarios.hub_dressing", 11 }, -- 2026-12-01: Shared/HubDressing from the layout draft's re-export
+		{ "Scenarios.hub_layout", 141 }, -- 2026-12-02: hub_lane_detours_at_terrace removed (the terrace moved ahead-left, design doc 4.43 item 12)
+		{ "Scenarios.hub_dressing", 15 }, -- 2026-12-02: remodel draft 3 dressing (assets/hub_draft3)
+		{ "Scenarios.hub_paths", 68 }, -- 2026-12-02: remodel draft 3 (design doc 4.43 item 12)
+		{ "Scenarios.hub_terraces", 21 },
+		{ "Scenarios.hub_altar_gates", 16 },
 		{ "Scenarios.hub_leaderboards", 38 },
 		{ "Scenarios.hub_pedestals", 20 },
 		{ "Scenarios.hub_altar_court", 22 },
@@ -368,6 +374,8 @@ if not only then
 	tool("altar_motion_test", "lune", { "run", "tools/lune/altar_motion_test" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
 	tool("write_hub_dressing --check", "python3", { "tools/blender/hub/write_hub_dressing.py", "--check" })
+	tool("write_hub_remodel --check", "python3", { "tools/blender/hub/write_hub_remodel.py", "--check" })
+	tool("write_hub_registry --check", "python3", { "tools/blender/hub/write_hub_registry.py", "--check" })
 end
 
 local excluded = 0

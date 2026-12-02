@@ -5,13 +5,14 @@
   ledger     tools/blender/hub/hub_pieces.json (per key: Asset, Hash, Kind, Moderation, Op, Reviewed, Set, World, Uploaded;
              SameAs for a key that shares another key's upload; Images carry Md5). Uploaded 2026-11-30 through the Roblox
              Studio MCP under the owner's login, as docs/PORTAL_EXPORT.md "Uploads" did.
-  manifests  assets/hub_pieces/{boards,stalls,gates,dressing,floor}/export_manifest_w{1,2}.json and
+  manifests  assets/hub_pieces/{boards,stalls,gates,dressing,floor,dressing3,altar_gates}/export_manifest_w{1,2}.json and
              assets/hub_pieces/altar/export_manifest_w{1,2}.json (+ build/hub/pieces/altar_w<n>/altar_w<n>_{court,split}.json
              for the altar parts' sizes)
 
-Rows are in the Shared/PlazaPieceAssets shape the loaders read (Server/PlazaDressing, Server/AltarPieceLoader): Asset, Hash,
+Rows are in the Shared/PlazaPieceAssets shape the loaders read (Server/PlazaDressing, Server/AltarPieceLoader): Asset, Hash, Tris
+(the mesh's triangles, every part; the hub budget tests count copies with it; set rows),
 Parts { name = { Size, Center[, Glow][, Texture] } }, plus Pos / Face where the manifest places the piece, Placement (row and
-offset), Pivot / Pivots, Moving and Fx locators. World 2 reads "<key>_W2" first (Shared/AltarMotion.AssetRow): a World 2 row
+offset), Pivot / Pivots, Moving and Fx locators, and Court (the altar gate ring's copies in the court's frame: { At, Yaw }). World 2 reads "<key>_W2" first (Shared/AltarMotion.AssetRow): a World 2 row
 is written for every World 2 own upload, and for a shared mesh whose World 2 manifest row differs (glow colours, textures);
 that row carries World 1's asset id.
 
@@ -33,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 LEDGER = os.path.join(HERE, "hub_pieces.json")
 TABLE = os.path.join(REPO, "src", "shared", "HubPieceAssets.luau")
-SETS = ("boards", "stalls", "gates", "dressing", "floor")
+SETS = ("boards", "stalls", "gates", "dressing", "floor", "dressing3", "altar_gates")  # dressing3, altar_gates: remodel draft 3 (2026-12-02)
 IMAGES = {  # manifest TextureID -> ledger key
 	"floor_tile_w1.png": "floor_tile_w1",
 	"floor_band_w1.png": "floor_band_w1",
@@ -96,7 +97,7 @@ def set_rows(ledger):
 		for world, pieces in ((1, w1), (2, w2)):
 			for key, p in pieces.items():
 				h = piece_hash(p)
-				row = {"Set": s, "Hash": h, "Parts": parts_of(p, ledger)}
+				row = {"Set": s, "Hash": h, "Tris": p["Tris"], "Parts": parts_of(p, ledger)}
 				if world == 1:
 					name, row["Asset"] = key, asset(ledger, key, h)
 				else:
@@ -112,6 +113,8 @@ def set_rows(ledger):
 						row[field] = p[field]
 				if "Placement" in p:
 					row["Placement"] = p["Placement"]
+				if "Court" in p:
+					row["Court"] = p["Court"]
 				if p.get("Moving"):
 					row["Moving"] = {m["Key"]: m["Pivot"] for m in p["Moving"]}
 				if p.get("Fx"):
@@ -159,6 +162,8 @@ def write(rows):
 		out.append("\t\tAsset = %s," % r["Asset"])
 		out.append('\t\tHash = "%s",' % r["Hash"])
 		out.append('\t\tSet = "%s",' % r["Set"])
+		if "Tris" in r:
+			out.append("\t\tTris = %d," % r["Tris"])
 		if "Pos" in r:
 			out.append("\t\tPos = %s," % v3(r["Pos"]))
 		if "Face" in r:
@@ -168,6 +173,11 @@ def write(rows):
 		if "Placement" in r:
 			pl = r["Placement"]
 			out.append('\t\tPlacement = { Row = "%s", At = %s },' % (pl["Row"], v3(pl["At"])))
+		if r.get("Court"):
+			out.append("\t\tCourt = {")
+			for c in r["Court"]:
+				out.append("\t\t\t{ At = %s, Yaw = %s }," % (v3(c["At"]), ("%.3f" % c["Yaw"]).rstrip("0").rstrip(".")))
+			out.append("\t\t},")
 		for field in ("Pivots", "Moving", "Fx"):
 			if r.get(field):
 				out.append("\t\t%s = {" % field)
