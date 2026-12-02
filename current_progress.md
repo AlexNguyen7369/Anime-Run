@@ -462,8 +462,9 @@
 459. 2026-11-30 — Alex Nguyen — Committed the Sakura Dojo Hub checkpoint (75017d63): red hub tests (HubTests, HubDraft, build contract) and the existing hub tests moved to the approved layout, Summon altar motion with the summon moment and its nearby-player broadcast (altar_motion green offline), stall/pedestal motion, Blender sources, exports and review renders; owner answers (summon moment, altar trim, World Portal whole in frame, Boss Gate popup) recorded.
 460. 2026-12-01 — Alex Nguyen — Built the Sakura Dojo Hub in game for both worlds (64689bea): layout, pagoda gate, terraces, altar court with Summon Surge, leaderboards back, pedestals, seven stalls and keepers, rebirth-2 locks, hill ring, World Portal option A with join camera Head 7; 103 pieces uploaded, moderation-approved and IP-reviewed; offline suite green (134 targets).
 461. 2026-12-02 — Alex Nguyen — Recorded the owner's approval of Sakura Dojo Hub remodel draft 3 (34a516c3): World Portal moved ahead-left beside the Boss Gate with its own paved road, stone paths, terraces, gardens and a gate ring round the Summon altar court (design doc 4.43 item 12, WRS 4.5), plus the altar gate ring Blender draft; rules audit PASS.
+462. 2026-12-02 — Alex Nguyen — Built Sakura Dojo Hub remodel draft 3 in game for both worlds (b28b29b1): World Portal ahead-left with its own road, textured stone paths, terraces with steps, koi pond, altar gate ring and garden meshes uploaded and IP-reviewed, layered hillside; offline suite 144 targets green, rules audit clean except one owner question.
 
 ## What's next
-**Build remodel draft 3 in game for both worlds (paths, terraces, gardens, altar gate ring, World Portal and Leaderboards moved), upload the new meshes, then run the Studio verification, save both places and open the PR.**
+**Finish the Studio verification of the Sakura Dojo Hub with remodel draft 3 in both worlds, then bake BakedModels, save both places (no publish), push and open the draft PR.**
 
-**Why this is next:** the rules are recorded and the owner asked for the build end to end; the hub's PR waits on this build and its Studio run.
+**Why this is next:** the build is committed and green offline; only the in-game checks, the bake and save, and the owner's review of the PR stand between it and main.
