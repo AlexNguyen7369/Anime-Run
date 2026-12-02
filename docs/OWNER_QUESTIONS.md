@@ -637,4 +637,19 @@ Taken as recommended so the work could go on while the owner slept; each can be 
 - (Same check.) The World Portal moved again to (-70.51, 2.70) and its slab ring from radius 22.5 to 20.3 so its shards stay over the floor with a player near: there is no spot on the right that keeps the full slab ring inside the floor and the portal whole in the join view. Recommended: keep. Alternative: shorten the deck's bastion row, which would let the portal sit further east.
 
 ## 2026-12-01 Sakura Dojo Hub: World Portal clearance to the red carpet (design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5)
+Superseded 2026-12-02 by the owner's remodel draft 3 (design doc 4.43 "Sakura Dojo Hub" item 12): the World Portal moves
+ahead-left beside the Boss Gate, far from the red carpet, so this question is moot.
 - The World Portal stands 3.45 studs from the red carpet (was a proposed 5 from the path in hub layout H1, WORLD_REDESIGN_SPEC 4.4). Option A keeps it clear of roads by 3.5 and whole in the join view. Recommended: accept.
+
+## 2026-12-02 Sakura Dojo Hub remodel draft 3 (Blender drafts only, design doc 4.24; nothing in game changes)
+Owner, verbatim: "populate the terrain with roads and pavement, it looks too barren and flat. Move the world gate towrads the
+gate altar area (but away from it), draft this for me. Spawn altar should ghave gates around it and lobby terrain all over
+should just in general be more aesthetic and detailed. Show me a full blender remodel". Answers the same day: World Portal
+"Draft both, I'll pick"; roads "Stone paths between pieces".
+- World Portal spot: candidate A beside the Boss Gate (ahead-left) or B beside the Summon altar court (behind-right). Either one
+  changes design doc 4.43 "Hub layout H1" ("the world gate on the right"); the pick is recorded there with its date.
+- Gates round the Summon altar court, stone paths and richer terrain: approve the draft 3 renders before any modelling for Studio.
+- Answered 2026-12-02 (owner, review page https://claude.ai/artifact/7aXB7MLAtkv9Dx4dGUBk2j), verbatim: "go with A, approved all,
+  just make sure there is a road path to World Gate as well". Candidate A (ahead-left beside the Boss Gate, out of the join view)
+  with its own paved road from the spawn plaza; paths, gardens and altar gates approved as drawn. Recorded in design doc 4.43
+  "Sakura Dojo Hub" item 12 and WORLD_REDESIGN_SPEC 4.5 "Remodel draft 3".

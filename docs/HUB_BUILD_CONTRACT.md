@@ -19,7 +19,7 @@ World (x, z), the spawn at (0, 0) (= SpawnArea hub-local minus `SpawnArea.CENTRE
 | Name | Value |
 |---|---|
 | `FACING`, `RIGHT` | `Vector2` as above |
-| `Positions[key]` | `Vector2` world: `WorldPortal` (-68.9, 20.9), `RaceGate`, `StartPad`, `Carpet`, `IslandLeft`, `IslandRight`, `Sensei`, `BestRoll`, `BossTerrace`, `WorldPortalTerrace`, `Leaderboards`, `Pedestals`, `Index`, `Market`, `Shop`, `Quests`, `Team`, `Items`, `AltarCourt` (draft 2, within 2.5), plus `BossGate` (the gate on its terrace; `BossGateConfig.SPOT` equals it) |
+| `Positions[key]` | `Vector2` world: `WorldPortal` (-68.9, 20.9) (replaced 2026-12-02 by DD 4.43 "Sakura Dojo Hub" item 12: (43.5, 120.4), turned -30; `Leaderboards` (27.4, 71.9); WRS 4.5 "Remodel draft 3", **proposed**), `RaceGate`, `StartPad`, `Carpet`, `IslandLeft`, `IslandRight`, `Sensei`, `BestRoll`, `BossTerrace`, `WorldPortalTerrace`, `Leaderboards`, `Pedestals`, `Index`, `Market`, `Shop`, `Quests`, `Team`, `Items`, `AltarCourt` (draft 2, within 2.5), plus `BossGate` (the gate on its terrace; `BossGateConfig.SPOT` equals it) |
 | `Sizes[key]` | `Vector2` footprint (across, deep) for the pieces that have one in the draft (`WorldPortalTerrace` 38 x 30, L6) |
 | `Plateau` | `{ Rim = { [angle] = studs } every 15 deg from -180 to 165 (report "Ridge heights reached" Rim column), MinX = -92 }` |
 | `RimAt(angleDeg)` | the rim's distance from the spawn at any angle (within 4 of the 15-degree samples) |
@@ -69,7 +69,9 @@ hub piece Model has a PrimaryPart whose LookVector is its front. Retired: `Deck`
 
 ## Answers and choices recorded in WRS 4.5, and what the tests pin
 Owner (2026-11-30, WRS 4.5 "Build answers"):
-1. World Portal: whole in the join view (Balcony prow 1 kept; `plaza_build` `l5_join_WorldPortal_in_frame`). Option A (owner
+1. World Portal: whole in the join view (Balcony prow 1 kept; `plaza_build` `l5_join_WorldPortal_in_frame`). (Spot and
+   "whole in the join view" replaced 2026-12-02 by DD 4.43 "Sakura Dojo Hub" item 12: ahead-left at (43.5, 120.4), out of the
+   join view; WRS 4.5 "Remodel draft 3". `l5_join_WorldPortal_in_frame` no longer matches the rule; the checks are revised with the build.) Option A (owner
    2026-12-01, WRS 4.5 "World Portal spot, option A", CAMERA_SPEC "Join"; report.md / report_w1.json "world"): terrace
    38 x 30, top +6, at +26 / 72 (-68.9, 20.9); the portal on the terrace's centre; both turned 10 degrees left of facing the
    spawn (`HubDraft` `Turn = -10`; the portal's facing checks, the gate frame and the lane's terrace footprint use the turn);

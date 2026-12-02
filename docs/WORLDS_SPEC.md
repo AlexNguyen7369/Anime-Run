@@ -140,7 +140,9 @@ unlocked World 2, with its particles off (DD 4.48 lines 975-978, owner 2026-11-3
 Where the gate stands: DD 4.43 "Hub layout H1" (owner 2026-11-30): the World Portal is on the right of the spawn facing,
 at hub-local (47.49, -77.30), world (-70.51, 2.70), in both worlds (`SpawnArea.WORLD_GATE_POS`); its motion follows the gate
 (DD 4.48; `docs/WORLD_REDESIGN_SPEC.md` 4.4, `docs/PORTAL_MOTION_SPEC.md`). Replaced 2026-11-30 by DD 4.43 "Sakura Dojo Hub"
-item 1 (owner): the World Portal stands on the ahead-right terrace (`docs/WORLD_REDESIGN_SPEC.md` 4.5, **proposed**).
+item 1 (owner): the World Portal stands on the ahead-right terrace (`docs/WORLD_REDESIGN_SPEC.md` 4.5, **proposed**). Replaced
+2026-12-02 by DD 4.43 "Sakura Dojo Hub" item 12 (owner, candidate A): the ahead-left terrace beside the Boss Gate, world
+(43.5, 120.4), in both worlds (`docs/WORLD_REDESIGN_SPEC.md` 4.5 "Remodel draft 3", **proposed**).
 
 ## 7. Tests
 

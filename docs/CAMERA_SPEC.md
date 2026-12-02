@@ -13,7 +13,7 @@ Rule source: `docs/GAME_DESIGN_REQUIREMENTS.md` section 4.12 (owner request 2026
 - The player may drag the yaw; it eases back to the travel direction.
 - Stopped runner, held duel start, race end, respawn: nothing is forced; the regular camera carries on from where it is.
 - Join (owner 2026-11-30): on joining either world the camera starts behind the player facing Race Start; respawns keep the
-  regular camera. `SpawnArea.JOIN_CAMERA` (Back 12.5, Up 5, Head 7.0 since 2026-12-01 (owner, option A, design doc 4.43 "Sakura Dojo Hub" item 9: keeps the World Portal whole at its new spot), was 5.5, before that 4.5 until the hub layout H1 of 2026-11-30 moved the World Portal to the right, `docs/WORLD_REDESIGN_SPEC.md` 4.4: studs behind the walk spawn along the path, over its
+  regular camera. `SpawnArea.JOIN_CAMERA` (Back 12.5, Up 5, Head 7.0 since 2026-12-01 (owner, option A, design doc 4.43 "Sakura Dojo Hub" item 9: keeps the World Portal whole at its new spot; that spot replaced 2026-12-02 by item 12: the World Portal stands ahead-left, out of the join view, so the join view no longer has to show it whole; Head 7.0 is not changed by that), was 5.5, before that 4.5 until the hub layout H1 of 2026-11-30 moved the World Portal to the right, `docs/WORLD_REDESIGN_SPEC.md` 4.4: studs behind the walk spawn along the path, over its
   root, and the look-at point over the terrace top) **proposed**. Code: `Client/JoinCamera`, `SpawnArea.JoinCamera`. The join
   frame is re-tuned at the Sakura Dojo Hub's Blender draft (design doc 4.43 "Sakura Dojo Hub"; `docs/WORLD_REDESIGN_SPEC.md` 4.5): the pagoda gate,
   the terraces and the carpet replace the torii, the path and the deck; the rule (behind the player, facing Race Start) stays.
