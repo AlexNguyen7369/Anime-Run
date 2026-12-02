@@ -465,8 +465,9 @@
 462. 2026-12-02 — Alex Nguyen — Built Sakura Dojo Hub remodel draft 3 in game for both worlds (b28b29b1): World Portal ahead-left with its own road, textured stone paths, terraces with steps, koi pond, altar gate ring and garden meshes uploaded and IP-reviewed, layered hillside; offline suite 144 targets green, rules audit clean except one owner question.
 463. 2026-12-02 — Alex Nguyen — Fixed the Sakura Dojo Hub remodel's Studio findings (5c8e6536, 8d35df3a, 2deffe74): grass lawn with soil under paving, Race Start gate meeting the pad, spawn_area and ui_boss_gate tests updated, harness yields between scenarios; Studio run 6 green in both worlds (except one owner question) and BakedModels baked in both open places, not yet saved.
 464. 2026-12-02 — Alex Nguyen — Recorded the owner's answer to the altar gate wall vs runner lane question (option A, keep the lane openings) in design doc 4.43 item 12 and its change log, WRS 4.5, OWNER_QUESTIONS and the altar gate notes; no build change, offline suite 144 targets red 0, rules audit fix applied (full verbatim quote).
+465. 2026-12-02 — Alex Nguyen — Recorded the owner's remodel draft 4 request (79873cc3): clear sightlines to the stalls, Leaderboards behind the spawn right of the altar court, World Portal on the Boss terrace, Boss Gate past the Shop, far fewer and smaller trees with big sakura only on the rim; Blender draft in progress.
 
 ## What's next
-**Save both Studio places (owner: Ctrl+S in each window, no publish; the save tool was refused by the permission check), answer the last owner question (Boss Gate look below rebirth 2), then review and merge draft PR #37.**
+**Finish the remodel draft 4 Blender renders (assets/hub_draft4/), show them to the owner on a review page and get the Boss Gate candidate and Leaderboards road picked; then write the rules and build it in both worlds.**
 
-**Why this is next:** the baked models exist only in the open Edit sessions and are lost if a window closes; the PR's last red Studio check waits on the Boss Gate answer.
+**Why this is next:** the owner's layout changes must be approved as renders before the rules and the build; the Studio save and the Boss Gate look question are still owed for PR #37.
