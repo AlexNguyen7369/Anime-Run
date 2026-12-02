@@ -269,7 +269,7 @@
 ## Nightly run 2026-12-02 ~10:30 → ~16:30 (Sakura Dojo Hub remodel draft 3, build end to end)
 
 ### Blocked (needs you)
-- Save both places: the bake is done in both open Studio windows (World 1 BakedModels 198 → 282, World 2 314 → 410), but `save_place` was refused by the permission check as "Destructive or Unwanted". Question: press Ctrl+S in each Studio window (save only, no publish)? State: both windows in Edit, TestSaveKey cleared. Closing a window without saving loses the bake.
+- ~~Save both places~~ done by the owner later on 2026-12-02 ("saved both, studio reconnected"): the bake is saved in both places.
 - ~~Altar gate wall vs runner lane~~ answered later on 2026-12-02 by the owner, verbatim: "keep the lane openings, finish end to end" (A); recorded in the rules, no build change.
 - ~~Boss Gate look below rebirth 2~~ answered later on 2026-12-02, verbatim: "boss gate open for everyone": `BossGateConfig.IsOpen` no longer reads rebirth; tests updated; Studio rerun owed.
 
