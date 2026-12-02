@@ -2742,6 +2742,55 @@ function Tests.hub_terraces()
 		flag("terraces_top_as_data", #list > 0 and #badTop == 0, listed(badTop), T.TopTol)
 		flag("terraces_built_wall_faces", #list > 0 and #badFace == 0, listed(badFace), "35 / 20 or <= 7 with steps")
 		flag("terraces_stairs_reach_top", #list > 0 and #noFlight == 0, listed(noFlight), 0)
+
+		-- hub_lawn_grass_terrain (design doc 4.43 item 12, 2026-12-02: grass between the paths; HubTerrain: the hub's grass is
+		-- Grass, the bare verges Ground): TerrainShape.Column's surface (3rd value) is Grass at plateau points every 15 degrees at
+		-- 0.3, 0.5, 0.7 and 0.85 of HubLayout.RimAt, but in the sunken court (r 53 of its centre), the koi pond (its largest of
+		-- Axes / Radius plus 1) and the road guard band (HubTerrain.GUARD plus 1 past a road's wall face)
+		local TS, ready = terrain()
+		r.metrics.terrain_ready = ready
+		local L = layout() or {}
+		local rimFn = type(L.RimAt) == "function" and L.RimAt or D.RimAt
+		local guard = (require(Shared.HubTerrain).GUARD or 7) + 1
+		local roads = nearRoads()
+		local pond = W and type(W.Pond) == "table" and typeof(W.Pond.Centre) == "Vector2" and W.Pond or nil
+		local pondR = pond
+				and math.max(
+					type(pond.Radius) == "number" and pond.Radius or 0,
+					typeof(pond.Axes) == "Vector2" and math.max(pond.Axes.X, pond.Axes.Y) or 0
+				) + 1
+			or 0
+		local samples, notGrass = 0, {}
+		if ready then
+			for angle = -180, 165, 15 do
+				for _, f in { 0.3, 0.5, 0.7, 0.85 } do
+					local p = D.At(angle, rimFn(angle) * f)
+					local skip = (p - court).Magnitude < 53 or (pond ~= nil and (p - pond.Centre).Magnitude < pondR)
+					if not skip then
+						for _, road in roads do
+							if pointPolyDist(p, road.Poly) < guard then
+								skip = true
+								break
+							end
+						end
+					end
+					if not skip then
+						samples += 1
+						local _, _, surface = TS.Column(p.X, p.Y)
+						if surface ~= Enum.Material.Grass then
+							table.insert(notGrass, ("%d deg %.2f: %s"):format(angle, f, tostring(surface)))
+						end
+					end
+				end
+			end
+		end
+		r.metrics.lawn_samples = samples
+		flag(
+			"hub_lawn_grass_terrain",
+			ready and samples > 0 and #notGrass == 0,
+			ready and listed(notGrass) or "TerrainShape not prepared",
+			"Grass"
+		)
 	end)
 end
 

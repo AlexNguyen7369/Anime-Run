@@ -42,11 +42,16 @@ function Module.Build(h)
 			or 2
 		local wasLive, wasOpen = Config.LIVE, ReplicatedStorage:GetAttribute(Config.OPEN_ATTRIBUTE)
 		local wasRebirth = player:GetAttribute("RebirthLevel")
-		-- the prompt opens the popup only with the Bosses button shown, which the starter popup hides: the isolated test save
-		-- has picked its starter (NeedsStarter false), put back at the end
-		local wasStarter = player:GetAttribute("NeedsStarter")
-		player:SetAttribute("NeedsStarter", false)
-		task.wait(0.2)
+		-- the prompt opens the popup only with the Bosses button shown, which the starter pick and the roll tutorial hide: the
+		-- isolated test save is put past them on the server (UiTestSetup boss_ui_gear:0, as UiBossPaid; NeedsStarter off, a
+		-- roll, the HUD unlocked) and put back with restore:boss_ui at the end
+		local geared, gearErr = h.requestSetup("boss_ui_gear:0")
+		h.check(res, "setup_boss_ui_gear", geared and "ok" or tostring(gearErr), "ok", geared == true)
+		local deadline = os.clock() + 5
+		while player:GetAttribute("NeedsStarter") == true and os.clock() < deadline do
+			task.wait(0.1)
+		end
+		task.wait(0.5) -- the Bosses button redraws
 		Config.LIVE = true
 		local gate = SpawnArea.BossGate(CFrame.new(0, -200, 0)) -- far under the map
 		gate.Parent = workspace
@@ -102,7 +107,7 @@ function Module.Build(h)
 		end
 		gate:Destroy()
 		Config.LIVE = wasLive
-		player:SetAttribute("NeedsStarter", wasStarter)
+		h.requestSetup("restore:boss_ui")
 		ReplicatedStorage:SetAttribute(Config.OPEN_ATTRIBUTE, wasOpen)
 		player:SetAttribute("RebirthLevel", wasRebirth)
 		h.check(res, "completed", done and "ok" or tostring(err), "ok", done)

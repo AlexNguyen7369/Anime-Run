@@ -82,7 +82,7 @@ local GREEN = {
 		{ "Scenarios.hub_layout", 141 }, -- 2026-12-02: hub_lane_detours_at_terrace removed (the terrace moved ahead-left, design doc 4.43 item 12)
 		{ "Scenarios.hub_dressing", 15 }, -- 2026-12-02: remodel draft 3 dressing (assets/hub_draft3)
 		{ "Scenarios.hub_paths", 68 }, -- 2026-12-02: remodel draft 3 (design doc 4.43 item 12)
-		{ "Scenarios.hub_terraces", 21 },
+		{ "Scenarios.hub_terraces", 22 }, -- 2026-12-02: hub_lawn_grass_terrain (the lawn is Grass)
 		{ "Scenarios.hub_altar_gates", 16 },
 		{ "Scenarios.hub_leaderboards", 38 },
 		{ "Scenarios.hub_pedestals", 20 },
@@ -157,7 +157,7 @@ local GREEN = {
 		{ "Scenarios.hub_layout", 141 }, -- 2026-12-02: hub_lane_detours_at_terrace removed (the terrace moved ahead-left, design doc 4.43 item 12)
 		{ "Scenarios.hub_dressing", 15 }, -- 2026-12-02: remodel draft 3 dressing (assets/hub_draft3)
 		{ "Scenarios.hub_paths", 68 }, -- 2026-12-02: remodel draft 3 (design doc 4.43 item 12)
-		{ "Scenarios.hub_terraces", 21 },
+		{ "Scenarios.hub_terraces", 22 }, -- 2026-12-02: hub_lawn_grass_terrain (the lawn is Grass)
 		{ "Scenarios.hub_altar_gates", 16 },
 		{ "Scenarios.hub_leaderboards", 38 },
 		{ "Scenarios.hub_pedestals", 20 },

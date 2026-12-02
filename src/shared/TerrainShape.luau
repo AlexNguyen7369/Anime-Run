@@ -1133,8 +1133,11 @@ function TerrainShape.Column(x, z)
 	if state.Hub and not lo then
 		local kind, hy, hm, cap = HubTerrain.At(state.Hub, x, z, roadOf(A, dA, B, dB))
 		if kind == "Floor" then
-			if hm == M.Grass and bySlab(x, z) then
-				hm = M.Ground -- the bank under or by the floor's slabs: no blade through a part
+			-- the bank under or by the floor's slabs: no blade through a part; but under remodel draft 3's lawn (cap = "Lawn":
+			-- HubTerrain keeps Grass under and round the grass floor and on the mounds, Ground in the roads' guard band) the
+			-- ground stays Grass so no bare soil shows between the paths (Studio run 4)
+			if hm == M.Grass and cap ~= "Lawn" and bySlab(x, z) then
+				hm = M.Ground
 			end
 			return hy, nil, hm, M.Rock, HUB_BANK_SLOPE, nil, nil
 		elseif kind == "Ring" then

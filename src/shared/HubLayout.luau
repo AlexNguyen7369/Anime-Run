@@ -12,7 +12,9 @@ HubLayout.RIGHT = Vector2.new(-0.6805, -0.7328)
 
 -- World (x, z) of each piece's spot (its footprint centre; the gates stand on their terraces)
 HubLayout.Positions = {
-	RaceGate = Vector2.new(-73.3, 68.0),
+	-- the draft's (-73.3, 68.0) moved 1.2 away from the spawn and 1.5 to its right (Studio run 4, 2026-12-02): the gate's back
+	-- within 1 of the pad ("the gate and pad touch by design", about 0.6) and its right post clear of the runner lane, proposed
+	RaceGate = Vector2.new(-73.16, 69.92),
 	StartPad = Vector2.new(-84.0, 78.0),
 	Carpet = Vector2.new(-44.3, 41.2),
 	IslandLeft = Vector2.new(-11.19, 36.32), -- -30 / 38 (option A, owner 2026-12-01)

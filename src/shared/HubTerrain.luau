@@ -289,7 +289,8 @@ end
 
 -- The hub's ground at (x, z), roadD the studs to the nearest road's wall face there. Returns nil where the hub has no say
 -- (past its reach, or past the first road), else kind, y and the surface material:
---   "Floor": under the plateau (y the ground under the floor, the bank or the court's dig)
+--   "Floor": under the plateau (y the ground under the floor, the bank or the court's dig; a 4th value "Lawn" under remodel
+--   draft 3's grass floor off the roads' guard band)
 --   "Ring": outside the rim, before the first road; y the ring's top and cap the most any other ground there may reach
 --   (the caller takes the ring where it is over the track's ground capped so)
 function HubTerrain.At(hub, x, z, roadD)
@@ -329,7 +330,8 @@ function HubTerrain.At(hub, x, z, roadD)
 				y = math.min(y, c.Y)
 			end
 		end
-		return "Floor", y, mat
+		-- "Lawn": remodel draft 3's grass floor, away from the roads' guard band (TerrainShape keeps its Grass by the floor's slabs)
+		return "Floor", y, mat, (hub.Layered and roadD >= hub.Guard) and "Lawn" or nil
 	end
 	local _, gap = perDegree(hub.Gap, a)
 	if u > gap then
