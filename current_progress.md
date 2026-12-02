@@ -461,8 +461,9 @@
 458. 2026-11-30 — Alex Nguyen — Recorded the owner's Summon altar motion and floor picks (3882d606): Summon Surge in both worlds, altar meshes split for motion, the altar's own effect budget, portal-style Reduced Motion and REDUCED EFFECTS, a summon moment to draft, 4x2 running-bond brick floor in rings with paved terrace steps; rules audit PASS.
 459. 2026-11-30 — Alex Nguyen — Committed the Sakura Dojo Hub checkpoint (75017d63): red hub tests (HubTests, HubDraft, build contract) and the existing hub tests moved to the approved layout, Summon altar motion with the summon moment and its nearby-player broadcast (altar_motion green offline), stall/pedestal motion, Blender sources, exports and review renders; owner answers (summon moment, altar trim, World Portal whole in frame, Boss Gate popup) recorded.
 460. 2026-12-01 — Alex Nguyen — Built the Sakura Dojo Hub in game for both worlds (64689bea): layout, pagoda gate, terraces, altar court with Summon Surge, leaderboards back, pedestals, seven stalls and keepers, rebirth-2 locks, hill ring, World Portal option A with join camera Head 7; 103 pieces uploaded, moderation-approved and IP-reviewed; offline suite green (134 targets).
+461. 2026-12-02 — Alex Nguyen — Recorded the owner's approval of Sakura Dojo Hub remodel draft 3 (34a516c3): World Portal moved ahead-left beside the Boss Gate with its own paved road, stone paths, terraces, gardens and a gate ring round the Summon altar court (design doc 4.43 item 12, WRS 4.5), plus the altar gate ring Blender draft; rules audit PASS.
 
 ## What's next
-**Finish the Studio verification of the Sakura Dojo Hub in both worlds (all hub checks, captures, then BakedModels and save), land the last test audit fixes, and open the PR.**
+**Build remodel draft 3 in game for both worlds (paths, terraces, gardens, altar gate ring, World Portal and Leaderboards moved), upload the new meshes, then run the Studio verification, save both places and open the PR.**
 
-**Why this is next:** the hub is built, uploaded and green offline; only the Studio run, the owner's look at in-game captures and the review and PR stand between it and main.
+**Why this is next:** the rules are recorded and the owner asked for the build end to end; the hub's PR waits on this build and its Studio run.
