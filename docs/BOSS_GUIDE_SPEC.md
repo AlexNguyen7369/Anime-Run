@@ -7,7 +7,7 @@ are the owner's too. Owner 2026-11-25 "yes to all": the lines below and popup la
 
 ## Where he stands
 - `Shared/BossGateConfig` is the one source (gate spot S4, approved by the owner 2026-11-25 with the fuller layout; moved 1.5 studs toward the spawn, **proposed**; guide offset 21 right and 6 toward the spawn, his
-  prompt's reach 8). He faces the spawn beside the gate, outside its 35.3-stud frame, on the side away from the Team altar, which moves to (-35.0, 76.4). (Gate spot replaced 2026-11-30 by design doc 4.43 "Sakura Dojo Hub" item 8: the ahead-left terrace, both worlds; `docs/WORLD_REDESIGN_SPEC.md` 4.5.)
+  prompt's reach 8). He faces the spawn beside the gate, outside its 35.3-stud frame, on the side away from the Team altar, which moves to (-35.0, 76.4). (Gate spot replaced 2026-11-30 by design doc 4.43 "Sakura Dojo Hub" item 8: the ahead-left terrace, both worlds; `docs/WORLD_REDESIGN_SPEC.md` 4.5. Replaced 2026-12-02 by item 13: back-left behind the Shop, world (136.3, 7.17), facing the spawn, WRS 4.5 "Remodel draft 4"; the guide keeps his offset from the gate, not yet checked against the Shop and the runner lane at that spot.)
 - Static model, no collision, name label. World 2 loads his model because the rig wears it (4.47 "Models").
 - Off in the game: the gate stand-in is in the code behind `BossGateConfig.LIVE` and he behind `BossGuideConfig.LIVE`, both off until
   turned on (now on in World 2 only, below). He is built only while both are true; with the gate off, nothing of the gate is built either. Since

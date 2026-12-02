@@ -142,7 +142,9 @@ at hub-local (47.49, -77.30), world (-70.51, 2.70), in both worlds (`SpawnArea.W
 (DD 4.48; `docs/WORLD_REDESIGN_SPEC.md` 4.4, `docs/PORTAL_MOTION_SPEC.md`). Replaced 2026-11-30 by DD 4.43 "Sakura Dojo Hub"
 item 1 (owner): the World Portal stands on the ahead-right terrace (`docs/WORLD_REDESIGN_SPEC.md` 4.5, **proposed**). Replaced
 2026-12-02 by DD 4.43 "Sakura Dojo Hub" item 12 (owner, candidate A): the ahead-left terrace beside the Boss Gate, world
-(43.5, 120.4), in both worlds (`docs/WORLD_REDESIGN_SPEC.md` 4.5 "Remodel draft 3", **proposed**).
+(43.5, 120.4), in both worlds (`docs/WORLD_REDESIGN_SPEC.md` 4.5 "Remodel draft 3", **proposed**). Replaced 2026-12-02 by DD
+4.43 "Sakura Dojo Hub" item 13 (owner, "keep in view"): the Boss Gate's old spot ahead-left, world (-13.88, 111.14), facing
+the spawn, whole in the join view, in both worlds (`docs/WORLD_REDESIGN_SPEC.md` 4.5 "Remodel draft 4", **proposed**).
 
 ## 7. Tests
 
