@@ -14,7 +14,9 @@ local function title(head)
 	board.Name = "VipTitle"
 	WorldLabel.Tag(board)
 	board.Size = UDim2.fromOffset(80, 28)
-	board.StudsOffset = Vector3.new(0, 2.5, 0)
+	-- just over the head (was 2.5): from the join camera behind the avatar it no longer sits on the pagoda's RACE START sign
+	-- (Studio run 3, 2026-12-02; placeholder)
+	board.StudsOffset = Vector3.new(0, 1.7, 0)
 	board.MaxDistance = 60 -- placeholder
 	local text = Instance.new("TextLabel")
 	text.Size = UDim2.fromScale(1, 1)

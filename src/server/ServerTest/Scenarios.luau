@@ -8388,31 +8388,111 @@ function Scenarios.spawn_area()
 	local centreWorld = A.Base and A.Base(base):PointToWorldSpace(Vector3.new(centreLocal.X, 0, centreLocal.Y))
 		or (base * CFrame.new(centreLocal.X, 0, centreLocal.Y)).Position
 	local plazaCentre = Vector3.new(centreWorld.X, 0, centreWorld.Z)
-	-- true if a world position lies over any Floor* part (in that part's own space)
+	-- The walkable area (remodel draft 3, owner 2026-12-02, design doc 4.43 items 7, 9 and 12: the bricks pave the paths and
+	-- plazas, grass lies between, the court and the pond are cut out): the grass Floor* strips, the spawn's Terrace* steps and
+	-- Spawn, the HubPaths paving (Path*, Plaza*, Poly*, Ring*), the HubTerraces' parts and the court's CourtFloor.
+	local walkables = table.clone(floors)
+	for _, d in area:GetChildren() do
+		if d:IsA("BasePart") and (string.sub(d.Name, 1, 7) == "Terrace" or d.Name == "Spawn") then
+			table.insert(walkables, d)
+		end
+	end
+	local hubPaths = area:FindFirstChild("HubPaths")
+	local isPaving = {}
+	for _, d in hubPaths and hubPaths:GetDescendants() or {} do
+		if d:IsA("BasePart") then
+			for _, prefix in { "Path", "Plaza", "Poly", "Ring" } do
+				if string.sub(d.Name, 1, #prefix) == prefix then
+					table.insert(walkables, d)
+					isPaving[d] = true
+					break
+				end
+			end
+		end
+	end
+	local hubTerraces = area:FindFirstChild("HubTerraces")
+	for _, d in hubTerraces and hubTerraces:GetDescendants() or {} do
+		if d:IsA("BasePart") then
+			table.insert(walkables, d)
+		end
+	end
+	local court = area:FindFirstChild("AltarCourt")
+	for _, d in court and court:GetDescendants() or {} do
+		if d:IsA("BasePart") and d.Name == "CourtFloor" then
+			table.insert(walkables, d)
+		end
+	end
+	-- true if a world position lies over a part in plan: a vertical cylinder by its radius, any other part by its box across
+	-- the two local axes nearest the horizontal
+	local function overPart(f, pos)
+		local l = f.CFrame:PointToObjectSpace(pos)
+		local axes = {
+			{ math.abs(f.CFrame.RightVector.Y), l.X, f.Size.X },
+			{ math.abs(f.CFrame.UpVector.Y), l.Y, f.Size.Y },
+			{ math.abs(f.CFrame.LookVector.Y), l.Z, f.Size.Z },
+		}
+		table.sort(axes, function(a, b)
+			return a[1] > b[1]
+		end) -- axes[1] is the vertical one
+		if f:IsA("Part") and f.Shape == Enum.PartType.Cylinder and math.abs(f.CFrame.RightVector.Y) > 0.99 then
+			return Vector2.new(l.Y, l.Z).Magnitude <= math.min(f.Size.Y, f.Size.Z) / 2
+		end
+		return math.abs(axes[2][2]) <= axes[2][3] / 2 and math.abs(axes[3][2]) <= axes[3][3] / 2
+	end
 	local function onPlaza(pos)
-		for _, f in floors do
-			local l = f.CFrame:PointToObjectSpace(pos)
-			if math.abs(l.X) <= f.Size.X / 2 and math.abs(l.Z) <= f.Size.Z / 2 then
+		for _, f in walkables do
+			if overPart(f, pos) then
 				return true
 			end
 		end
 		return false
 	end
 	if floorOk then
-		-- every Floor* part: top at TOP_Y, anchored, stone paving, walkable (the plateau's top; its terraces and the court are
-		-- their own parts)
-		local worstTop, anchored, stone, collide = 0, true, true, true
+		-- every Floor* part: top at TOP_Y, anchored, walkable (the plateau's top; its terraces and the court are their own parts).
+		-- The Floor* parts are the grass between the paths since remodel draft 3 (design doc 4.43 item 12, 2026-12-02: "the
+		-- bricks now pave the paths, plazas, court approach and court walk; grass ... between"), so spawn_floor_stone_paving
+		-- moved to the spawn plaza's paving below.
+		local worstTop, anchored, collide = 0, true, true
 		for _, f in floors do
 			local _, _, fTop = spawnLocalBounds(base, f)
 			worstTop = math.max(worstTop, math.abs(fTop - SPAWN_TOP_Y))
 			anchored = anchored and f.Anchored
-			stone = stone and SPAWN_PLAZA.STONE[f.Material] == true
 			collide = collide and f.CanCollide
 		end
 		check(checks, "spawn_floor_top", worstTop, SPAWN_TOP_TOL, worstTop <= SPAWN_TOP_TOL)
 		check(checks, "spawn_floor_anchored", anchored and 1 or 0, 1, anchored)
-		check(checks, "spawn_floor_stone_paving", stone and 1 or 0, 1, stone)
 		check(checks, "spawn_floor_walkable", collide and 1 or 0, 1, collide)
+	end
+	-- the spawn plaza (WRS 4.5 "Remodel draft 3", "Paths and plazas": "round the spawn terrace (radius 37)"): HubPaths
+	-- Plaza_spawn parts exist, each textured or of stone, and the paving covers a ring at r 31 round the spawn (outside the
+	-- terrace's r 26) at every 15 degrees
+	do
+		-- stone: a stone material, or the paving image (HubPaths lays SmoothPlastic under a stone Texture)
+		local plaza, stone, paving = {}, true, {}
+		for _, d in hubPaths and hubPaths:GetDescendants() or {} do
+			if isPaving[d] then
+				table.insert(paving, d) -- the carpet avenue's Poly meets the plaza ahead: any paving covers the ring
+			end
+			if d:IsA("BasePart") and string.sub(d.Name, 1, 11) == "Plaza_spawn" then
+				table.insert(plaza, d)
+				local textured = d:FindFirstChildOfClass("Texture") ~= nil or d:FindFirstChildOfClass("Decal") ~= nil
+				stone = stone and (textured or SPAWN_PLAZA.STONE[d.Material] == true)
+			end
+		end
+		local covered = 0
+		for a = 0, 345, 15 do
+			local r = math.rad(a)
+			local q = plazaCentre + Vector3.new(math.cos(r) * 31, SPAWN_TOP_Y, math.sin(r) * 31)
+			for _, d in paving do
+				if overPart(d, q) then
+					covered += 1
+					break
+				end
+			end
+		end
+		local paved = #plaza > 0 and stone and covered == 24
+		-- value: bearings covered (of 24); -1 with no Plaza_spawn part or one neither textured nor of stone
+		check(checks, "spawn_floor_stone_paving", (#plaza > 0 and stone) and covered or -1, 24, paved)
 	end
 
 	-- SpawnLocation: the game's only one, Neutral, Duration 0, 12 x 1 x 12, purple, in the middle of the HUB, top at TOP_Y
@@ -8484,10 +8564,24 @@ function Scenarios.spawn_area()
 		end
 		check(checks, "spawn_start_gate_anchored", anchoredGate and 1 or 0, 1, anchoredGate)
 		if padOk then
-			-- the pad's centre is inside the gate's footprint: walking through the gate is walking onto the pad
-			local l = gateCF:PointToObjectSpace(pad.Position)
-			local under = math.abs(l.X) <= gateSize.X / 2 and math.abs(l.Z) <= gateSize.Z / 2
-			check(checks, "spawn_pad_under_start_gate", under and 1 or 0, 1, under)
+			-- walking through the gate is walking onto the pad: the Race Start gate stands "just before the pad" (WRS 4.5 table)
+			-- with the pad "right behind the opening" and "the gate and pad touch by design" (approved draft 2,
+			-- assets/hub_draft/report.md; the gate moved 15 toward the spawn, owner 2026-11-30). Was the pad's centre inside the
+			-- gate's footprint (the torii over the pad). So: the pad's centre within the gate's width across, beyond the gate's
+			-- centre seen from the spawn, and the pad's footprint within SPAWN_TOUCH_GAP of the gate's box.
+			local gateAt = Vector2.new(gateCF.Position.X, gateCF.Position.Z)
+			local path = (gateAt - Vector2.new(plazaCentre.X, plazaCentre.Z)).Unit -- from the spawn through the gate
+			local toPad = Vector2.new(pad.Position.X, pad.Position.Z) - gateAt
+			local rx = Vector2.new(gateCF.RightVector.X, gateCF.RightVector.Z)
+			local lz = Vector2.new(gateCF.LookVector.X, gateCF.LookVector.Z)
+			-- the gate's width: its box's horizontal side most across the path
+			local width = math.abs(rx.Unit:Dot(path)) < math.abs(lz.Unit:Dot(path)) and gateSize.X or gateSize.Z
+			local beyond = toPad:Dot(path) > 0
+			local acrossOk = math.abs(toPad:Dot(Vector2.new(-path.Y, path.X))) <= width / 2
+			local touchGap =
+				spawnPolySeparation(spawnPartPoly(pad), spawnPartPoly({ CFrame = gateCF, Size = gateSize }))
+			local touches = beyond and acrossOk and touchGap <= SPAWN_TOUCH_GAP
+			check(checks, "spawn_pad_under_start_gate", touchGap, SPAWN_TOUCH_GAP, touches)
 			-- and the opening is free: no colliding gate part in the avatar-sized box standing on the pad centre
 			local params = OverlapParams.new()
 			params.FilterType = Enum.RaycastFilterType.Include
@@ -8719,9 +8813,26 @@ function Scenarios.spawn_area()
 				math.max(math.abs(bLo.X - lo.X), math.abs(bLo.Z - lo.Z), math.abs(bHi.X - hi.X), math.abs(bHi.Z - hi.Z))
 			return math.max(e, math.abs(b.Min.Y - SPAWN_TOP_Y), math.abs(b.Max.Y - SPAWN_TOP_Y))
 		end
-		local eA = okB and type(bounds) == "table" and boxErr(bounds.Area, floors) or math.huge
+		-- the area's box is the plateau's round its rim (Shared/HubLayout.RimAt, x at least Plateau.MinX), sampled every 0.25
+		-- degrees (SpawnArea samples every 3: up to 0.03 inside, hence BOUNDS_RIM_TOL); since remodel draft 3 the grass Floor*
+		-- strips no longer reach the rim everywhere, so they are not the area's box
+		local Layout = sharedModule("HubLayout")
+		local rimParts = nil
+		if Layout and type(Layout.RimAt) == "function" then
+			local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
+			for a = -180, 179.75, 0.25 do
+				local q = Layout.At(a, Layout.RimAt(a))
+				q = Vector2.new(math.max(q.X, Layout.Plateau.MinX), q.Y)
+				lo, hi = lo:Min(q), hi:Max(q)
+			end
+			local mid = (lo + hi) / 2 + centreLocal
+			local frame = (A.Base and A.Base(base) or base) * CFrame.new(mid.X, SPAWN_TOP_Y, mid.Y)
+			rimParts = { { CFrame = frame, Size = Vector3.new(hi.X - lo.X, 0, hi.Y - lo.Y) } }
+		end
+		local BOUNDS_RIM_TOL = 0.05
+		local eA = okB and type(bounds) == "table" and rimParts and boxErr(bounds.Area, rimParts) or math.huge
 		local eP = okB and type(bounds) == "table" and boxErr(bounds.Pad, pad) or math.huge
-		check(checks, "spawn_bounds_area", eA == math.huge and -1 or eA, 0.01, eA <= 0.01)
+		check(checks, "spawn_bounds_area", eA == math.huge and -1 or eA, BOUNDS_RIM_TOL, eA <= BOUNDS_RIM_TOL)
 		check(checks, "spawn_bounds_pad", eP == math.huge and -1 or eP, 0.01, eP <= 0.01)
 	end
 

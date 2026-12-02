@@ -73,7 +73,9 @@ HubTerrain.MOUND_SINK = 0.4
 -- The ring's layered colour by material (lead 2026-12-02, design doc 4.43 item 12; proposed): bands by the share of the ridge's
 -- height (Foot, Mid, Crest) and noise patches past Patch; only while HubRemodel exists. Materials the ring already uses only
 -- (Grass, Ground, Rock; no LeafyGrass by any track).
-HubTerrain.LAYERS = { Foot = 0.2, Mid = 0.4, Crest = 0.8, Patch = 0.42 }
+-- Mostly green (Studio run 3: the Ground and Rock palette colours are both brown, so the bands read as bare slopes): rock on
+-- the crest only where the slow noise passes CrestRock, ground mid-slope past MidGround, patches past Patch.
+HubTerrain.LAYERS = { Foot = 0.2, Mid = 0.4, Crest = 0.8, CrestRock = 0.25, MidGround = 0.35, Patch = 0.5 }
 HubTerrain.MOUND_DEG = 34
 
 -- Shared/HubLayout (docs/HUB_BUILD_CONTRACT.md), required on first use
@@ -300,7 +302,9 @@ function HubTerrain.At(hub, x, z, roadD)
 	local u = r - rim
 	local G, TOP, M = HubTerrain.GROUND, HubTerrain.TOP, Enum.Material
 	if u < 0 then
-		local y, mat = G, M.Ground
+		-- under the garden's lawn (remodel draft 3) the ground is Grass too, so a mound's foot, the pond's and the court's
+		-- edges never show bare soil between the paths (Studio run 3); by the roads it stays the bare corridor's Ground
+		local y, mat = G, (hub.Layered and roadD >= hub.Guard) and M.Grass or M.Ground
 		local bank = perDegree(hub.Bank, a)
 		local w = HubTerrain.BANK.Width
 		if bank > 0 and -u < w and roadD >= hub.Guard then
@@ -363,9 +367,9 @@ function HubTerrain.At(hub, x, z, roadD)
 		local n1 = math.noise(x / 23, z / 23, 7.9)
 		local n2 = math.noise(x / 9, z / 9, 2.3)
 		if f > HubTerrain.LAYERS.Crest then
-			mat = n1 > -0.1 and M.Rock or M.Grass
+			mat = n1 > HubTerrain.LAYERS.CrestRock and M.Rock or M.Grass
 		elseif f > HubTerrain.LAYERS.Mid then
-			mat = n1 > 0.15 and M.Ground or M.Grass
+			mat = n1 > HubTerrain.LAYERS.MidGround and M.Ground or M.Grass
 		end
 		if f > HubTerrain.LAYERS.Foot and n2 > HubTerrain.LAYERS.Patch then
 			mat = n1 > 0 and M.Rock or M.Ground

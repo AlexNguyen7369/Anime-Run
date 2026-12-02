@@ -665,3 +665,9 @@ drew the wall with 9-wide gaps at court bearings 130 and 230, which the lane's s
 - (A, recommended) Keep the lane openings as built.
 - (B) Keep the drawn 9-wide gaps; the lane detours inside the wall (over the court walk).
 - (C) The lane detours outside the ring.
+
+## 2026-12-02 Boss Gate look below rebirth 2 (Studio run 3; design doc 4.43 item 9)
+- `BossGateConfig.IsOpen` (`src/shared/BossGateConfig.luau:54`) shows the Boss Gate's open look from `HudFromRebirth` (rebirth 1); the
+  UI test `ui_boss_gate` `below_rebirth_doors` expects closed doors at rebirth 1. The rules say the gate is "open to anybody" and
+  its prompt denies players below rebirth 2, but not which look a rebirth-1 player sees. Options: A (recommended) keep the open
+  look for everyone ("open to anybody") and change the test; B closed doors below rebirth 2.

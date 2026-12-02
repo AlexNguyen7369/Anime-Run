@@ -59,17 +59,12 @@ local function warmUp()
 	end
 end
 
-local function runAll()
-	if running then
-		return
-	end
-	running = true
+local function runBatch()
 	-- Design doc 4.24 "Harness saves": scenarios that use the live player never reach the live save.
 	local isolated, refusal = pcall(require(script.Parent.HarnessSave).Isolate)
 	if not isolated then
 		warn("[SERVERTEST] REFUSED " .. tostring(refusal))
 		ReplicatedStorage:SetAttribute("ServerTestRun", false)
-		running = false
 		return
 	end
 	ReplicatedStorage:SetAttribute("ServerTestRunning", true)
@@ -189,6 +184,8 @@ local function runAll()
 			fail += 1
 		end
 		print("[SERVERTEST] " .. HttpService:JSONEncode(res))
+		-- yield between scenarios: one long batch must never run past Studio's script timeout (10 s without a yield)
+		task.wait()
 	end
 	dtConn:Disconnect()
 	ReplicatedStorage:SetAttribute(
@@ -198,6 +195,22 @@ local function runAll()
 	print(("[SERVERTEST] END pass=%d fail=%d skip=%d"):format(pass, fail, #skipped))
 	ReplicatedStorage:SetAttribute("ServerTestRun", false)
 	ReplicatedStorage:SetAttribute("ServerTestRunning", false)
+end
+
+-- One batch at a time; `running` is put back however the batch ends (an error outside a scenario's own pcall too), so a
+-- failed batch never blocks the next run
+local function runAll()
+	if running then
+		return
+	end
+	running = true
+	local ok, err = xpcall(runBatch, debug.traceback)
+	if not ok then
+		warn("[SERVERTEST] batch error " .. tostring(err))
+		print("[SERVERTEST] END error=" .. HttpService:JSONEncode(tostring(err)))
+		ReplicatedStorage:SetAttribute("ServerTestRun", false)
+		ReplicatedStorage:SetAttribute("ServerTestRunning", false)
+	end
 	running = false
 end
 

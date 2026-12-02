@@ -42,6 +42,11 @@ function Module.Build(h)
 			or 2
 		local wasLive, wasOpen = Config.LIVE, ReplicatedStorage:GetAttribute(Config.OPEN_ATTRIBUTE)
 		local wasRebirth = player:GetAttribute("RebirthLevel")
+		-- the prompt opens the popup only with the Bosses button shown, which the starter popup hides: the isolated test save
+		-- has picked its starter (NeedsStarter false), put back at the end
+		local wasStarter = player:GetAttribute("NeedsStarter")
+		player:SetAttribute("NeedsStarter", false)
+		task.wait(0.2)
 		Config.LIVE = true
 		local gate = SpawnArea.BossGate(CFrame.new(0, -200, 0)) -- far under the map
 		gate.Parent = workspace
@@ -65,16 +70,17 @@ function Module.Build(h)
 				return panel.Visible
 			end
 			ok(res, "starts_closed_popup", not panel.Visible)
-			for _, c in
-				{
-					{ "closed", false, need },
-					{ "below_rebirth", true, need - 1 },
-				}
-			do
-				state(c[2], c[3])
-				ok(res, c[1] .. "_doors", shows(Config.CLOSED_TAG) and not shows(Config.OPEN_TAG))
-				ok(res, c[1] .. "_press_does_nothing", not presses(prompt))
-			end
+			-- no event, rebirth 2: the doors show closed and the press opens the Bosses popup all the same (owner 2026-11-30,
+			-- design doc 4.43 item 9 / WRS 4.5 "Build answers" 2; BossGateConfig.PromptOpens); a second press closes it.
+			-- Was closed_press_does_nothing (the popup only in the event window).
+			state(false, need)
+			ok(res, "closed_doors", shows(Config.CLOSED_TAG) and not shows(Config.OPEN_TAG))
+			ok(res, "closed_press_opens_bosses", presses(prompt))
+			ok(res, "closed_second_press_closes_it", not presses(prompt))
+			-- below rebirth 2, event open: denied (the doors' look below rebirth 2 is an open owner question; checked as before)
+			state(true, need - 1)
+			ok(res, "below_rebirth_doors", shows(Config.CLOSED_TAG) and not shows(Config.OPEN_TAG))
+			ok(res, "below_rebirth_press_does_nothing", not presses(prompt))
 			state(true, need)
 			ok(res, "open_fire", shows(Config.OPEN_TAG) and not shows(Config.CLOSED_TAG))
 			local other = Instance.new("ProximityPrompt")
@@ -87,8 +93,16 @@ function Module.Build(h)
 			ok(res, "open_press_opens_bosses", presses(prompt))
 			ok(res, "second_press_closes_it", not presses(prompt)) -- as the button
 		end)
+		-- the popup closed at the end, whatever failed above (a press toggles it, as the button)
+		if panel.Visible then
+			Config.LIVE = true
+			player:SetAttribute("RebirthLevel", need)
+			press:Fire(gate:FindFirstChild(Config.PROMPT, true))
+			task.wait(WAIT)
+		end
 		gate:Destroy()
 		Config.LIVE = wasLive
+		player:SetAttribute("NeedsStarter", wasStarter)
 		ReplicatedStorage:SetAttribute(Config.OPEN_ATTRIBUTE, wasOpen)
 		player:SetAttribute("RebirthLevel", wasRebirth)
 		h.check(res, "completed", done and "ok" or tostring(err), "ok", done)
