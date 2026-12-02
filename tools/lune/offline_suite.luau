@@ -53,7 +53,7 @@ local GREEN = {
 		{ "Scenarios.odds", 21 },
 		{ "Scenarios.passes", 55 },
 		{ "Scenarios.plaza_build_pending", 1 },
-		{ "Scenarios.plaza_build", 189 },
+		{ "Scenarios.plaza_build", 271 },
 		{ "Scenarios.plaza_pieces", 324 },
 		{ "Scenarios.race_progress_map", 254, { FRAMES = "1" } }, -- new 2026-11-30 (fa-fix-loss: FRAMES)
 		{ "Scenarios.rebirth", 60 },
@@ -79,10 +79,10 @@ local GREEN = {
 		{ "Scenarios.world2_welcome", 26 },
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
-		{ "Scenarios.hub_layout", 141 }, -- 2026-12-02: hub_lane_detours_at_terrace removed (the terrace moved ahead-left, design doc 4.43 item 12)
-		{ "Scenarios.hub_dressing", 15 }, -- 2026-12-02: remodel draft 3 dressing (assets/hub_draft3)
-		{ "Scenarios.hub_paths", 68 }, -- 2026-12-02: remodel draft 3 (design doc 4.43 item 12)
-		{ "Scenarios.hub_terraces", 23 }, -- 2026-12-02: hub_lawn_grass_terrain, hub_paved_terrain_no_grass
+		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
+		{ "Scenarios.hub_dressing", 19 }, -- 2026-12-02: remodel draft 4 dressing (assets/hub_draft4): interior, ring, sightlines
+		{ "Scenarios.hub_paths", 81 }, -- 2026-12-02: remodel draft 4 (design doc 4.43 item 13): gate roads, closed path, old spots
+		{ "Scenarios.hub_terraces", 25 }, -- 2026-12-02: remodel draft 4: 4 terraces, all with steps
 		{ "Scenarios.hub_altar_gates", 16 },
 		{ "Scenarios.hub_leaderboards", 38 },
 		{ "Scenarios.hub_pedestals", 20 },
@@ -127,7 +127,7 @@ local GREEN = {
 		{ "Scenarios.odds", 21 },
 		{ "Scenarios.passes", 55 },
 		{ "Scenarios.plaza_build_pending", 1 },
-		{ "Scenarios.plaza_build", 189 },
+		{ "Scenarios.plaza_build", 271 },
 		{ "Scenarios.plaza_pieces", 324 },
 		{ "Scenarios.race_progress_map", 254, { FRAMES = "1" } }, -- new 2026-11-30 (fa-fix-loss: FRAMES)
 		{ "Scenarios.rebirth", 60 },
@@ -154,10 +154,10 @@ local GREEN = {
 		{ "Scenarios.world2_welcome", 24 },
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
-		{ "Scenarios.hub_layout", 141 }, -- 2026-12-02: hub_lane_detours_at_terrace removed (the terrace moved ahead-left, design doc 4.43 item 12)
-		{ "Scenarios.hub_dressing", 15 }, -- 2026-12-02: remodel draft 3 dressing (assets/hub_draft3)
-		{ "Scenarios.hub_paths", 68 }, -- 2026-12-02: remodel draft 3 (design doc 4.43 item 12)
-		{ "Scenarios.hub_terraces", 23 }, -- 2026-12-02: hub_lawn_grass_terrain, hub_paved_terrain_no_grass
+		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
+		{ "Scenarios.hub_dressing", 19 }, -- 2026-12-02: remodel draft 4 dressing (assets/hub_draft4): interior, ring, sightlines
+		{ "Scenarios.hub_paths", 81 }, -- 2026-12-02: remodel draft 4 (design doc 4.43 item 13): gate roads, closed path, old spots
+		{ "Scenarios.hub_terraces", 25 }, -- 2026-12-02: remodel draft 4: 4 terraces, all with steps
 		{ "Scenarios.hub_altar_gates", 16 },
 		{ "Scenarios.hub_leaderboards", 38 },
 		{ "Scenarios.hub_pedestals", 20 },

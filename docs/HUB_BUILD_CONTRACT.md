@@ -112,13 +112,14 @@ from `assets/hub_draft4/dressing_w{1,2}.json`; `HubDraft.luau` (test side) holds
   dressing trees per world, each scale at most 0.9; the trees of approved piece models (sakura islands, court, gate ring) are not
   counted.
 - Big trees only on the rim (`hub_dressing` `dressing_big_trees_rim_only`): every dressing tree over scale 0.9 stands on the rim or
-  the hillside (outside the runner lane, group `Ring`); at least 20 ring trees per world (export 25).
-- Interior dressing (`hub_dressing` `dressing_interior_cut`): interior copies at most 85 per world (the export); counts match
-  `HubDressing.Counts`; the dressing triangles at most `D.Budget.Dressing` (90,000; export 57,664).
+  the hillside (outside the runner lane, group `Ring`); at least 20 ring trees per world (export 21).
+- Interior dressing (`hub_dressing` `dressing_interior_cut`): interior copies at most 85 per world (draft 4's approved export; the
+  current export has 81); counts match `HubDressing.Counts`; the dressing triangles at most `D.Budget.Dressing` (90,000; export
+  53,776).
 - Terraces (`hub_terraces`): 4 terraces per world, all 4 with Steps (`D.Terraces.WithSteps` 4).
 - Old spots (`hub_paths`, `hub_layout`): no paving, piece or stall within 4 studs of draft 3's World Portal (43.5, 120.4) or
   Leaderboards (27.4, 71.9) spots; the `KoiPond` stays where it was.
-- World Portal in the join view (`plaza_build` `join_WorldPortal_whole_in_frame`, replacing `l5_join_WorldPortal_in_frame`): at
+- World Portal in the join view (`plaza_build` `join_WorldPortal_whole_in_frame`, replacing `l5_join_WorldPortal_out_of_frame` (draft 3; before it `l5_join_WorldPortal_in_frame`)): at
   `SpawnArea.JOIN_CAMERA` (Head 7.0) every corner of the portal's mesh box lies inside the 16:9, 70-degree join frame; Race Start
   stays in frame.
 - Kept and unchanged: the paving texture and parts checks of draft 3, the lane, the court and gate ring checks, the 2-stud road

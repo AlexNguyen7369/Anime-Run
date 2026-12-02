@@ -21,13 +21,18 @@ HubLayout.Positions = {
 	IslandRight = Vector2.new(-37.04, 8.47), -- +30 / 38
 	Sensei = Vector2.new(-85.7, 40.0),
 	BestRoll = Vector2.new(-42.0, 84.1),
-	BossTerrace = Vector2.new(-13.9, 111.1),
-	-- -67 / 128, ahead-left beside the Boss Gate terrace (remodel draft 3 candidate A, owner 2026-12-02, design doc 4.43 item
-	-- 12, WRS 4.5 "Remodel draft 3"); out of the join view. Was option A's +26 / 72 (-68.9, 20.91), now the koi pond.
-	WorldPortalTerrace = Vector2.new(43.5, 120.4),
-	WorldPortal = Vector2.new(43.5, 120.4), -- on the terrace's centre
-	-- -68 / 77, in front of the Index (remodel draft 3: the portal took its old spot -63 / 128, (35.0, 123.1))
-	Leaderboards = Vector2.new(27.4, 71.9),
+	-- remodel draft 4, Boss Gate B1 (owner 2026-12-02, "B1, L1, keep in view, approved"; design doc 4.43 item 13, WRS 4.5
+	-- "Remodel draft 4"; assets/hub_draft4/report.md): -134 / 136.5, the back-left corner past the Shop, in line with the left
+	-- row, facing the spawn, its own 10-wide road. Was -40 / 112 (-13.9, 111.1), the World Portal's spot now.
+	BossTerrace = Vector2.new(136.3, 7.17),
+	-- -40 / 112, on the Boss terrace's draft-3 spot, facing the spawn up its road (remodel draft 4, owner 2026-12-02; design doc
+	-- 4.43 item 13, WRS 4.5 "Remodel draft 4"); whole in the join view. Was draft 3's -67 / 128 (43.5, 120.4), now lawn.
+	WorldPortalTerrace = Vector2.new(-13.88, 111.14),
+	WorldPortal = Vector2.new(-13.88, 111.14), -- on the terrace's centre
+	-- Leaderboards L1, +136 / 130: behind the spawn, right of the Summon altar court, between the gate ring and the Items stall,
+	-- standing across the Items - court gate 270 path, facing the spawn (remodel draft 4, owner 2026-12-02). Was -68 / 77
+	-- (27.4, 71.9), now lawn.
+	Leaderboards = Vector2.new(7.64, -129.91),
 	Pedestals = Vector2.new(-53.3, -38.9),
 	Index = Vector2.new(54.3, 84.0),
 	Market = Vector2.new(110.2, 89.6),
@@ -77,9 +82,9 @@ HubLayout.GateBase =
 	{ BossGate = 1 + HubLayout.Terrace.Top.BossTerrace, WorldPortal = 1 + HubLayout.Terrace.Top.WorldPortalTerrace }
 -- The Boss Gate on its terrace's centre
 HubLayout.Positions.BossGate = HubLayout.Positions.BossTerrace
--- Pieces turned off facing the spawn (degrees, + right): the World Portal and its terrace 30 to the left (remodel draft 3
--- candidate A, owner 2026-12-02; was 10 at option A's spot, 2026-12-01)
-HubLayout.Yaw = { WorldPortalTerrace = -30, WorldPortal = -30 }
+-- Pieces turned off facing the spawn (degrees, + right): none since remodel draft 4 (owner 2026-12-02: the World Portal, the
+-- Boss Gate and the Leaderboards all face the spawn, yaw 0). Was the World Portal and its terrace 30 to the left (draft 3).
+HubLayout.Yaw = {}
 -- The unit (x, z) a piece's front points along: toward the spawn, turned by its Yaw
 function HubLayout.Front(key)
 	local to = (-HubLayout.Positions[key]).Unit
@@ -633,8 +638,8 @@ HubLayout.Court = { Floor = 98, Rim = 104, Sunken = 4, Stairs = 50 }
 
 -- The runner lane (item 10): round the rim, Inset inside it (BankInset on the bank, easing between the two over BankRamp degrees
 -- just inside the bank's ends; lead's choice, proposed: LaneInsetAt). Where the World Portal terrace's footprint grown by
--- DetourGap reaches it, it detours over the terrace's front and stairs (lead's choice, WRS 4.5, proposed); at the draft 3 spot
--- (2026-12-02) the terrace stands about 7.9 inside the lane, so no detour is drawn.
+-- DetourGap reaches it, it detours over the terrace's front and stairs (lead's choice, WRS 4.5, proposed); at draft 4's spot
+-- (the Boss terrace's old one, 2026-12-02) the terrace stands about 23 inside the lane, so no detour is drawn.
 HubLayout.Lane = { Inset = 6, BankInset = 10, BankRamp = 10, DetourGap = 4, StairsGap = 2.75, Step = 1 }
 
 -- The plaza point at an angle and distance from the spawn.

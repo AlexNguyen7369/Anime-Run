@@ -8157,13 +8157,23 @@ local SPAWN_PLAZA = {
 		{ Name = "TeamAltar", At = SPAWN_HUB_DRAFT.Pieces.Team.At, Front = true },
 		{ Name = "ItemsStall", At = SPAWN_HUB_DRAFT.Pieces.Items.At, Front = true },
 		{ Name = "QuestsBoard", At = SPAWN_HUB_DRAFT.Pieces.Quests.At, Front = true },
-		{ Name = "BossGate", At = SPAWN_HUB_DRAFT.Pieces.BossTerrace.At, Front = true, Tol = 15 + 2.5 },
-		-- candidate A (owner 2026-12-02, WRS 4.5 "Remodel draft 3"): on the terrace's centre, turned 30 degrees left
+		-- remodel draft 4 (owner 2026-12-02, design doc 4.43 item 13, WRS 4.5 "Remodel draft 4"): the Boss Gate at B1, its box
+		-- within the terrace's reach (Tol) and its pivot within the draft's 1 stud (Exact)
+		{
+			Name = "BossGate",
+			At = SPAWN_HUB_DRAFT.Pieces.BossTerrace.At,
+			Front = true,
+			Tol = 15 + 2.5,
+			Exact = SPAWN_HUB_DRAFT.Pieces.BossTerrace.DistTol,
+		},
+		-- remodel draft 4: the World Portal on its terrace's centre on the Boss terrace's old spot, facing the spawn (Turn 0;
+		-- was draft 3's candidate A, turned 30 degrees left); its pivot within the draft's 1 stud (Exact)
 		{
 			Name = "WorldGate",
 			At = SPAWN_HUB_DRAFT.Pieces.WorldPortal.At,
 			Front = true,
 			Turn = SPAWN_HUB_DRAFT.Pieces.WorldPortal.Turn,
+			Exact = SPAWN_HUB_DRAFT.Pieces.WorldPortal.DistTol,
 		},
 	},
 	-- the Saitamo spot: gamepass pedestal 1, the left one seen from the spawn (item 3, B2), 11 from the row's centre, facing the
@@ -8706,6 +8716,12 @@ function Scenarios.spawn_area()
 			continue
 		end
 		placed(e.Name, centreOf(model), e.At, e.Tol)
+		if e.Exact then
+			-- the pivot (the model's root on its spot) within the draft's DistTol (remodel draft 4)
+			local pivot = model and model:IsA("Model") and model:GetPivot().Position
+			local err = pivot and (Vector2.new(pivot.X, pivot.Z) - e.At).Magnitude or -1
+			check(checks, "plaza_" .. e.Name .. "_at_draft_spot", err, e.Exact, pivot ~= nil and err <= e.Exact)
+		end
 		if e.Front then
 			faces(e.Name, frontOf(model), SPAWN_HUB_DRAFT.Turned((W.SPAWN_XZ - e.At).Unit, e.Turn))
 		end

@@ -33,8 +33,9 @@ HubTerrain.GUARD = 7
 HubTerrain.BANK = { Height = 5, Width = 8, Sink = 0.6 }
 HubTerrain.BANK_KNOTS = { { 11, 0 }, { 15, 1 }, { 90, 1 }, { 96, 0 } } -- angle, weight
 -- report.md "Ridge heights reached" and "Does not fit": the ridge over the floor top by angle (+ right), cosine between
--- knots; the road cap lowers it where Track 1 is too near (World 1: 8 at -180 .. 17 at -30). Saddle behind the Boss Gate
--- terrace (-40), peaks either side (-48, -30); none in the Race Start gap (-7 to +11) and outside the bank (+11 to +96),
+-- knots; the road cap lowers it where Track 1 is too near (World 1: 8 at -180 .. 17 at -30). Saddle at -40, behind the
+-- Boss Gate terrace until remodel draft 4 and behind the World Portal terrace since (kept there, owner 2026-12-02: "a, keep
+-- the dip"; none added at B1), peaks either side (-48, -30); none in the Race Start gap (-7 to +11) and outside the bank (+11 to +96),
 -- where the ground by the road is flat.
 HubTerrain.RIDGE_KNOTS = {
 	{ -180, 10 },

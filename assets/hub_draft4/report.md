@@ -8,7 +8,7 @@ Script: `tools/blender/plaza/remodel_sakura_hub_d4.py` (imports draft 3's `remod
 
 - **World Portal** (terrace and portal) on the Boss terrace's draft-3 spot, yaw 0: it faces the spawn and its road, which is the Boss Gate's old road straight up its axis (`portal (the Boss Gate's road)`, 10 wide) with the old stair-foot plaza (r 12) and the Best Roll link. The draft-3 portal roads (`boss + portal trunk`, `portal road`, `boards - portal`) are gone.
 - **Its draft-3 spot** (-67 / 128) becomes **plain lawn** (no pond: the koi pond never stood there; it stays at its own spot +30 / 64, draft 2's portal spot, as in draft 3, and only its rim rocks were thinned from 7 to 4).
-- **Leaderboards: L1**, behind the spawn and right of the Summon altar court, between the gate ring and the Items stall, facing the spawn, standing across draft 3's **`items - court gate 270`** path, which is therefore closed there. Every piece is still reached on paving: Items by the right street, the side gate 270 from the court walk inside the ring, the court by its approach. A plaza (r 9) is laid at the boards' front where the path from the Items stall now ends. The boards' draft-3 spot (-68 / 77) is lawn; its spur, plaza and `boards - index` link are gone.
+- **Leaderboards: L1**, behind the spawn and right of the Summon altar court, between the gate ring and the Items stall, facing the spawn, standing across draft 3's **`items - court gate 270`** path, which is therefore closed there (fix 2026-12-02, contract `paths_items_gate270_closed`: draft 3's straight line only clipped the row's far corner, so the path now bends 6 studs in front of the row and meets it square on through the post 6 studs from the middle (the built row is solid at walking height only at its posts), ending 1 behind the row's line so its round end stops at the back face; no paving continues past the boards toward gate 270, lawn there; the side gate 090 and 270 stubs now run through their gates onto the court walk, r 60, instead of stopping 0.6 short of it, and two 4-wide `court walk link` paths at r 60 join the walk's side arcs to the court approach, as the built walk leaves out its segments over the stairs' corners; the ring's trees draw from their own seed and 30% of candidates are skipped, not 45%). Every piece is still reached on paving: Items by the right street, the side gate 270 from the court walk inside the ring, the court by its approach. A plaza (r 9) is laid at the boards' front where the path from the Items stall now ends. The boards' draft-3 spot (-68 / 77) is lawn; its spur, plaza and `boards - index` link are gone.
 - **Only one road fits.** The search (boards 47 x 8 facing the spawn, every spot behind the spawn and right of the court at 2-stud steps: 2+ from roads, 3+ off the runner lane, 4+ off the court's wall and main gate, 4+ off every stall, outside the spawn plaza) found two roads the boards can stand across: `items - court gate 270` (13 spots) and the right street's first leg at about (+38, -16) (28 spots). The second is **not used**: it stands 0-2 studs off the spawn plaza, and the 47-wide, 20.8-tall row would stand between the spawn and Quests, Team and Items (bearings about 85 to 140), against item 1 of this request, so it is not drafted. **L2** (rendered) is a second spot on the same path: 14 further back and turned 10 degrees left. Seen from the spawn, less of the row stands behind the Items stall (spawn-eye rays 4/9 clear against 3/9). It is only 3.4 from the court's wall and also stands across the short `gate 270` stub.
 - **Seen from the spawn, the Leaderboards stand behind the Items stall** (both lie on bearing about 135 to 136). The 20.8-tall boards show their upper half and crowns over the stall (`w<n>_boards.jpg`), but the Items stall covers their lower panels. This is the price of "between the court and Team/Items, across a road". The other way out is to swap the Items stall and the boards (the boards on the Items spot, Items on L1). That needs an owner answer.
 - **Boss Gate: B1** (main), the back-left corner past the Shop, in line with the left row, facing the spawn, with its own road from the spawn plaza (draft 3's behind-left garden walk widened to 10, `boss road`), a stair-foot plaza (r 12), a link from the Shop's plaza (`shop - boss`) and on to the court's side gate 090 (`boss - court gate 090`, replacing draft 3's `shop - court gate 090`).
@@ -73,42 +73,42 @@ Join view: Race Start 100.0% of its mesh in frame, 93% seen; World Portal (on th
 | Count (copies in the scene) | draft 3 | draft 4 |
 |---|---|---|
 | Trees inside the plateau (incl. the 2 BlossomIsland trees) | 70 | 9 |
-| Trees on the rim and hillside (outside) | 46 | 37 |
+| Trees on the rim and hillside (outside) | 46 | 33 |
 | Planted terraces | 12 | 4 |
-| Bushes and shrubs inside | 205 | 41 |
+| Bushes and shrubs inside | 205 | 38 |
 | Rocks and moss inside | 111 | 11 |
 | Lanterns inside (8 carpet lanterns kept) | 33 | 8 |
-| Benches inside | 24 | 1 |
+| Benches inside | 24 | 0 |
 | Flower beds inside | 20 | 4 |
-| **All interior dressing** | **463** | **74** (84% less) |
+| **All interior dressing** | **463** | **70** (85% less) |
 
 Interior tree scale: draft 3 0.75-1.45 (terraces up to 1.5); draft 4 about 0.45-0.87 (60%); outside: draft 3 0.85-1.5, draft 4 1.15-1.85 where the canopy keeps 1.6 off the runner lane and 3 off the roads, else shrunk to 1.0 or skipped (bigger, owner).
 
 | Triangles (scene) | draft 3 | draft 4 |
 |---|---|---|
-| trees | 60,544 | 7,424 |
-| bushes | 53,900 | 6,520 |
+| trees | 60,544 | 7,264 |
+| bushes | 53,900 | 6,660 |
 | rocks | 7,168 | 1,200 |
 | lanterns | 8,664 | 2,368 |
-| benches | 1,152 | 48 |
+| benches | 1,152 | 0 |
 | beds | 9,200 | 1,840 |
-| petals | 2,853 | 632 |
-| ring | 51,736 | 40,824 |
-| paving | 15,532 | 14,910 |
-| kerbs | 14,424 | 13,788 |
+| petals | 2,853 | 636 |
+| ring | 51,736 | 37,832 |
+| paving | 15,532 | 14,764 |
+| kerbs | 14,424 | 13,476 |
 | pieces | 43,117 | 43,117 |
 | court | 23,038 | 23,038 |
 | gates | 11,518 | 11,518 |
 | ground | 35,082 | 35,082 |
-| walls | 2,380 | 812 |
+| walls | 2,380 | 808 |
 | water | 4,952 | 4,952 |
-| interior dressing (trees..petals) | 143,481 | 20,032 (86% less) |
-| **whole scene** | **465,556** | **328,369** |
-| whole scene without the track roads | 429,032 | 291,845 |
+| interior dressing (trees..petals) | 143,481 | 19,968 (86% less) |
+| **whole scene** | **465,556** | **324,851** |
+| whole scene without the track roads | 429,032 | 288,327 |
 
-Game export (`dressing_w1.json`, what the build places after the 2-stud, lane, stair and budget checks): interior 234 -> 85 copies (trees 37 -> 6), outside (ring, ridge torii, railing, waterfalls) 253 -> 299 (ring trees 31 -> 25); dressing triangles 101,868 -> 57,664; dropped by the checks 31.
+Game export (`dressing_w1.json`, what the build places after the 2-stud, lane, stair and budget checks): interior 234 -> 81 copies (trees 37 -> 5), outside (ring, ridge torii, railing, waterfalls) 253 -> 295 (ring trees 31 -> 21); dressing triangles 101,868 -> 53,776; dropped by the checks 32.
 
-Road clearance by category (min of both worlds' roads, rule 2): pieces 3.7, court 38.2, gates 31.0, ground 2.0, paving 3.0, kerbs 2.7, walls 29.1, water 18.3, trees 32.6, bushes 5.3, rocks 18.1, lanterns 22.7, benches 96.6, beds 37.8, petals 3.0, ring 4.1.
+Road clearance by category (min of both worlds' roads, rule 2): pieces 3.7, court 38.2, gates 31.0, ground 2.0, paving 3.0, kerbs 2.5, walls 30.7, water 18.3, trees 32.1, bushes 4.6, rocks 10.1, lanterns 22.7, beds 17.8, petals 3.9, ring 4.4.
 
 Renders: `w1_B2_boss.jpg`, `w1_B2_top.jpg`, `w1_L2_boards.jpg`, `w1_L2_top.jpg`, `w1_before_after.jpg`, `w1_boards.jpg`, `w1_boss.jpg`, `w1_join.jpg`, `w1_overview.jpg`, `w1_top.jpg`, `w1_walk_stalls.jpg`, `w1_walk_stalls_right.jpg`
 
@@ -140,49 +140,51 @@ Join view: Race Start 100.0% of its mesh in frame, 93% seen; World Portal (on th
 | Count (copies in the scene) | draft 3 | draft 4 |
 |---|---|---|
 | Trees inside the plateau (incl. the 2 BlossomIsland trees) | 70 | 9 |
-| Trees on the rim and hillside (outside) | 46 | 37 |
+| Trees on the rim and hillside (outside) | 46 | 33 |
 | Planted terraces | 12 | 4 |
-| Bushes and shrubs inside | 205 | 41 |
+| Bushes and shrubs inside | 205 | 38 |
 | Rocks and moss inside | 111 | 11 |
 | Lanterns inside (8 carpet lanterns kept) | 33 | 8 |
-| Benches inside | 24 | 1 |
+| Benches inside | 24 | 0 |
 | Flower beds inside | 20 | 4 |
-| **All interior dressing** | **463** | **74** (84% less) |
+| **All interior dressing** | **463** | **70** (85% less) |
 
 Interior tree scale: draft 3 0.75-1.45 (terraces up to 1.5); draft 4 about 0.45-0.87 (60%); outside: draft 3 0.85-1.5, draft 4 1.15-1.85 where the canopy keeps 1.6 off the runner lane and 3 off the roads, else shrunk to 1.0 or skipped (bigger, owner).
 
 | Triangles (scene) | draft 3 | draft 4 |
 |---|---|---|
-| trees | 60,544 | 7,424 |
-| bushes | 53,900 | 6,520 |
+| trees | 60,544 | 7,264 |
+| bushes | 53,900 | 6,660 |
 | rocks | 7,168 | 1,200 |
 | lanterns | 8,664 | 2,368 |
-| benches | 1,152 | 48 |
+| benches | 1,152 | 0 |
 | beds | 9,200 | 1,840 |
-| petals | 2,853 | 632 |
-| ring | 51,736 | 40,824 |
-| paving | 15,532 | 14,910 |
-| kerbs | 14,424 | 13,788 |
+| petals | 2,853 | 636 |
+| ring | 51,736 | 37,832 |
+| paving | 15,532 | 14,764 |
+| kerbs | 14,424 | 13,476 |
 | pieces | 43,117 | 43,117 |
 | court | 20,402 | 20,402 |
 | gates | 11,518 | 11,518 |
 | ground | 35,082 | 35,082 |
-| walls | 2,380 | 812 |
+| walls | 2,380 | 808 |
 | water | 4,952 | 4,952 |
-| interior dressing (trees..petals) | 143,481 | 20,032 (86% less) |
-| **whole scene** | **448,752** | **311,565** |
-| whole scene without the track roads | 427,924 | 290,737 |
+| interior dressing (trees..petals) | 143,481 | 19,968 (86% less) |
+| **whole scene** | **448,752** | **308,047** |
+| whole scene without the track roads | 427,924 | 287,219 |
 
-Game export (`dressing_w2.json`, what the build places after the 2-stud, lane, stair and budget checks): interior 234 -> 85 copies (trees 37 -> 6), outside (ring, ridge torii, railing, waterfalls) 253 -> 299 (ring trees 31 -> 25); dressing triangles 101,868 -> 57,664; dropped by the checks 31.
+Game export (`dressing_w2.json`, what the build places after the 2-stud, lane, stair and budget checks): interior 234 -> 81 copies (trees 37 -> 5), outside (ring, ridge torii, railing, waterfalls) 253 -> 295 (ring trees 31 -> 21); dressing triangles 101,868 -> 53,776; dropped by the checks 32.
 
-Road clearance by category (min of both worlds' roads, rule 2): pieces 3.7, court 38.2, gates 31.0, ground 2.0, paving 3.0, kerbs 2.7, walls 29.1, water 18.3, trees 32.6, bushes 5.3, rocks 18.1, lanterns 22.7, benches 96.6, beds 37.8, petals 3.0, ring 4.1.
+Road clearance by category (min of both worlds' roads, rule 2): pieces 3.7, court 38.2, gates 31.0, ground 2.0, paving 3.0, kerbs 2.5, walls 30.7, water 18.3, trees 32.1, bushes 4.6, rocks 10.1, lanterns 22.7, beds 17.8, petals 3.9, ring 4.4.
 
 Renders: `w2_B2_boss.jpg`, `w2_B2_top.jpg`, `w2_L2_boards.jpg`, `w2_L2_top.jpg`, `w2_boards.jpg`, `w2_boss.jpg`, `w2_join.jpg`, `w2_overview.jpg`, `w2_top.jpg`, `w2_walk_stalls.jpg`, `w2_walk_stalls_right.jpg`
+
+Note: the B2 and L2 runs above were measured before the 2026-12-02 export fixes (closed-path bend, World Portal clear zone, part-box clearing); B1 / L1 and the exports are current.
 
 ## Exports (main candidate B1 / L1, both worlds)
 
 - `remodel_w1.json`, `remodel_w2.json`: draft 3's format (paths, plazas, polys, rings, terraces, mounds, pond, paving), plus `Draft` 4 and `Pieces` (the moved pieces' positions, yaw and front; HubLayout must take these at build).
-- `dressing_w1.json`, `dressing_w2.json`: draft 3's format, checked against `lane_stairs.json` of this folder (draft 3's LanePath with the stair boxes of the moved Boss and World Portal terraces and the court's steps).
+- `dressing_w1.json`, `dressing_w2.json`: draft 3's format; every copy's kit part boxes (scaled, both import turns) stay 4 + 1 off every clear zone (the stalls, the Leaderboards, the Boss Gate and the World Portal), as the contract's `dressing_sightlines_clear` measures; checked against `lane_stairs.json` of this folder (draft 3's LanePath with the stair boxes of the moved Boss and World Portal terraces and the court's steps).
 
 ## Rules to record before any build (not changed here)
 

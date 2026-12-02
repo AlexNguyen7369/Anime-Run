@@ -140,13 +140,14 @@
 				"items": true,
 				"court approach": true,
 				"court walk": true,
+				"court walk link (gate 090 side)": true,
+				"court walk link (gate 270 side)": true,
 				"boss road": true,
 				"boss stair foot": true,
 				"shop - boss": true,
 				"boss - court gate 090": true,
 				"gate 090": true,
 				"items - court gate 270 (closed by the Leaderboards) part 1": true,
-				"items - court gate 270 (closed by the Leaderboards) part 2": true,
 				"boards": true,
 				"items - boards": true,
 				"gate 270": true,
@@ -312,7 +313,7 @@
 					"spawn": {
 						"clear": "7/9",
 						"blockers": {
-							"K_SakuraTreeB_Body.002": 2
+							"K_SakuraTreeB_Body.003": 2
 						}
 					},
 					"join_in_frame": true,
@@ -321,72 +322,70 @@
 			},
 			"dressing_inside": {
 				"StoneLanternA": 8,
-				"X_Bench": 1,
-				"SakuraTreeA": 5,
-				"SakuraBushFar": 30,
-				"SakuraTreeB": 4,
+				"SakuraTreeA": 4,
+				"SakuraBushFar": 25,
+				"SakuraTreeB": 5,
 				"FlowerBed": 4,
-				"SakuraBushA": 11,
-				"RockSetA": 7,
-				"RockSetB": 4
+				"SakuraBushA": 13,
+				"RockSetB": 4,
+				"RockSetA": 7
 			},
 			"dressing_outside": {
-				"SakuraTreeA": 19,
+				"SakuraTreeB": 15,
 				"X_Shrub": 53,
-				"SakuraTreeC": 2,
-				"SakuraTreeB": 16,
-				"RockSetC": 2,
+				"SakuraTreeC": 4,
+				"SakuraTreeA": 14,
+				"RockSetC": 3,
 				"RidgeTorii": 6
 			},
 			"info": {
 				"steps": [
 					{
 						"terrace": [
-							99.0,
-							132.0
+							119.0,
+							131.0
 						],
 						"steps": 12,
+						"toward": 97
+					},
+					{
+						"terrace": [
+							79.0,
+							129.0
+						],
+						"steps": 9,
 						"toward": 82
 					},
 					{
 						"terrace": [
-							136.0,
-							111.0
-						],
-						"steps": 9,
-						"toward": 0
-					},
-					{
-						"terrace": [
-							-9.0,
-							144.0
+							-8.0,
+							145.0
 						],
 						"steps": 7,
-						"toward": 105
+						"toward": 112
 					}
 				],
 				"gates": "final",
 				"dressing": {
 					"StoneLanternA": 8,
-					"X_Bench": 1,
-					"SakuraTreeA": 24,
-					"SakuraBushFar": 30,
+					"SakuraTreeA": 18,
+					"SakuraBushFar": 25,
 					"SakuraTreeB": 20,
 					"FlowerBed": 4,
-					"SakuraBushA": 11,
-					"RockSetA": 7,
+					"SakuraBushA": 13,
 					"RockSetB": 4,
+					"RockSetA": 7,
 					"X_Shrub": 53,
-					"SakuraTreeC": 2,
-					"RockSetC": 2,
+					"SakuraTreeC": 4,
+					"RockSetC": 3,
 					"RidgeTorii": 6
 				},
-				"garden_trees": 3,
-				"ring_trees": 37,
-				"ring_rocks": 2,
+				"garden_trees": 5,
+				"ring_trees": 33,
+				"ring_rocks": 3,
 				"beds_extra": 4,
 				"rocks": 8,
-				"petals": 632
+				"petals": 636
 			},
 			"terraces": 4,
 			"tris": {
@@ -394,18 +393,18 @@
 				"court": 20402,
 				"gates": 11518,
 				"ground": 35082,
-				"paving": 14910,
-				"kerbs": 13788,
-				"walls": 812,
+				"paving": 14764,
+				"kerbs": 13476,
+				"walls": 808,
 				"water": 4952,
-				"trees": 7424,
-				"bushes": 6520,
+				"trees": 7264,
+				"bushes": 6660,
 				"rocks": 1200,
 				"lanterns": 2368,
-				"benches": 48,
+				"benches": 0,
 				"beds": 1840,
-				"petals": 632,
-				"ring": 40824,
+				"petals": 636,
+				"ring": 37832,
 				"draft2_kept": {
 					"Ctx_Ground": 8,
 					"Ctx_Roads": 20736,
@@ -432,8 +431,8 @@
 					"W2_Island3": 72,
 					"W2_Island4": 192
 				},
-				"scene_total": 311565,
-				"scene_total_without_roads": 290737
+				"scene_total": 308047,
+				"scene_total_without_roads": 287219
 			},
 			"clearance": {
 				"pieces": {
@@ -477,19 +476,19 @@
 					]
 				},
 				"kerbs": {
-					"w1": 2.7,
-					"w2": 2.7,
+					"w1": 2.5,
+					"w2": 2.5,
 					"at": [
-						-93.3,
-						31.6
+						-93.5,
+						64.2
 					]
 				},
 				"walls": {
-					"w1": 29.1,
-					"w2": 96.6,
+					"w1": 30.7,
+					"w2": 98.2,
 					"at": [
-						158.9,
-						108.5
+						118.1,
+						157.3
 					]
 				},
 				"water": {
@@ -501,27 +500,27 @@
 					]
 				},
 				"trees": {
-					"w1": 32.6,
+					"w1": 32.1,
 					"w2": 53.8,
 					"at": [
-						155.4,
-						-30.9
+						52.6,
+						-145.9
 					]
 				},
 				"bushes": {
-					"w1": 5.3,
-					"w2": 5.3,
+					"w1": 4.6,
+					"w2": 4.6,
 					"at": [
-						-90.7,
-						-53.0
+						-91.4,
+						-44.8
 					]
 				},
 				"rocks": {
-					"w1": 18.1,
-					"w2": 18.1,
+					"w1": 10.1,
+					"w2": 10.1,
 					"at": [
-						-77.9,
-						9.9
+						-85.9,
+						79.9
 					]
 				},
 				"lanterns": {
@@ -532,36 +531,28 @@
 						52.1
 					]
 				},
-				"benches": {
-					"w1": 96.6,
-					"w2": 96.6,
-					"at": [
-						-0.8,
-						96.2
-					]
-				},
 				"beds": {
-					"w1": 37.8,
-					"w2": 42.8,
+					"w1": 17.8,
+					"w2": 17.8,
 					"at": [
-						150.2,
-						99.2
+						-78.2,
+						-8.8
 					]
 				},
 				"petals": {
-					"w1": 3.0,
-					"w2": 3.0,
+					"w1": 3.9,
+					"w2": 3.9,
 					"at": [
-						-93.0,
-						76.8
+						-92.6,
+						82.0
 					]
 				},
 				"ring": {
-					"w1": 4.1,
-					"w2": 6.1,
+					"w1": 4.4,
+					"w2": 5.4,
 					"at": [
-						109.2,
-						183.9
+						-12.8,
+						-173.6
 					]
 				}
 			},
@@ -900,6 +891,28 @@
 					[
 						120.3,
 						26.4
+					]
+				],
+				"world": [
+					[
+						-34.6,
+						123.7
+					],
+					[
+						-30.9,
+						93.9
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						3.1,
+						128.4
 					]
 				]
 			},

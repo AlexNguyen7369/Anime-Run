@@ -734,10 +734,10 @@ end
 -- solid barrier, "COMING SOON") until WorldConfig.GATE_OPEN; admins use /world2. In World 2 it is open and leads back to
 -- World 1: its Portal part (tag WorldGate, attribute TargetWorld) sends a runner on touch (Server/WorldTravel). Sizes and
 -- colours proposed.
--- Sakura Dojo Hub remodel draft 3 (candidate A, owner 2026-12-02, design doc 4.43 item 12): on the ahead-left terrace's
--- centre at -67 / 128 beside the Boss Gate, turned 30 degrees left of facing the spawn, out of the join view (Shared/HubLayout
--- Positions.WorldPortal (43.5, 120.4), Front). Was option A's +26 / 72 (hub-local (49.1, -59.09)), before that hub-local
--- (47.49, -77.30).
+-- Sakura Dojo Hub remodel draft 4 (owner 2026-12-02, "B1, L1, keep in view, approved"; design doc 4.43 item 13): on the
+-- Boss terrace's old spot -40 / 112, facing the spawn up its road, whole in the join view (Shared/HubLayout
+-- Positions.WorldPortal (-13.88, 111.14), Front). Was draft 3's -67 / 128 (43.5, 120.4) turned 30 left, before that option
+-- A's +26 / 72 (hub-local (49.1, -59.09)), before that hub-local (47.49, -77.30).
 SpawnArea.WORLD_GATE_POS = HubLayout.Positions.WorldPortal + SpawnArea.CENTRE -- hub-local (x, z)
 SpawnArea.WORLD_GATE_TAG = "WorldGate"
 local RING_RADIUS = 11
@@ -811,7 +811,7 @@ local function worldGate(startCFrame)
 	m.Name = "WorldGate"
 	local pos = SpawnArea.WORLD_GATE_POS
 	-- on the terrace's top (HubLayout.GateBase)
-	-- facing the spawn turned by its Yaw (option A: 10 to the left)
+	-- facing the spawn turned by its Yaw (none since remodel draft 4)
 	local front = HubLayout.Front("WorldPortal")
 	local f = facing(startCFrame, pos.X, pos.Y, pos.X + front.X, pos.Y + front.Y, HubLayout.GateBase.WorldPortal)
 	if PlazaPieces.GateReady(locked) then

@@ -126,6 +126,12 @@ def network4(_portal, plateau):
 	poly([court_pt(-22, -52), court_pt(22, -52), court_pt(22, -78), polar(196, 30), polar(164, 30), court_pt(-22, -78)], "main", "court approach")
 	feats.append({"t": "ring", "c": tuple(co), "r0": rs.COURT_WALK[0], "r1": rs.COURT_WALK[1], "kind": "court", "name": "court walk"})
 	g090, g270 = court_pt(72, 0), court_pt(-72, 0)
+	# the court walk's two side arcs onto the approach (fix 2026-12-02): HubPaths leaves out the walk's segments over the court
+	# stairs' corners (side 25-31 of the axis), so each side arc stood 5+ off the approach and the side gates were reached only
+	# through other paths; a 4-wide link along the walk at r 60 (58-62: clear of the stairs, r 42-52 and 50 wide; inside the wall, 62.35) joins them
+	for sgn, nm in ((1, "gate 090 side"), (-1, "gate 270 side")):
+		arc = [court_pt(sgn * 60.0 * math.sin(math.radians(f)), -60.0 * math.cos(math.radians(f))) for f in range(16, 47, 6)]
+		path(arc, 4, "garden", lit=False, name=f"court walk link ({nm})")
 	# Boss Gate: its own road from the spawn plaza (draft 3's behind-left garden walk, widened), a plaza at its stair foot, a link
 	# from the Shop's plaza and on to the court's side gate 090
 	bf = front_pt("boss", 4)
@@ -134,17 +140,29 @@ def network4(_portal, plateau):
 	disc(bf, 12, "plaza", "boss stair foot")
 	path([fs, bf], 6, "garden", name="shop - boss")
 	path([bf, g090], 6, "garden", name="boss - court gate 090")
-	path([g090, court_pt(63, 0)], 8, "garden", name="gate 090")
-	# Leaderboards across the Items - court gate 270 path: the path now ends at the boards' front, a plaza there; the side gate
-	# 270 keeps its short link onto the court walk only
+	path([g090, court_pt(60, 0)], 8, "garden", name="gate 090")  # through the gate onto the court walk (r 52.3-62.4)
+	# Leaderboards across the Items - court gate 270 path. Fix 2026-12-02 (lead, contract paths_items_gate270_closed): draft 3's
+	# straight line only clipped the row's far corner, so its paving ran round the end to gate 270. The path is bent so its last
+	# leg meets the row square on, through the middle board's post 6 off the row's centre on the Items side, and it ends 1 behind
+	# the row's line: no paving goes on past the boards toward gate 270 (lawn); the side gate 270 keeps its short link onto the
+	# court walk only
 	lb = BOARDS[CFG["boards"]]
 	lf = front_pt("boards", 5)
 	if lb["closes"] == "items - court gate 270":
-		# draft 3's path kept as it is; the boards stand across it, so it is closed there (reach() splits it at the boards)
-		path([fit, g270], 6, "garden", name="items - court gate 270 (closed by the Leaderboards)")
+		# The built row (SpawnArea.Leaderboards: 1-high bases, panels from 5 up, a post 0.8 square each side of every panel at
+		# PanelSize.X / 2 + 1 = 6 from its board's centre, RowBack 0.4 behind the row's line) is solid at walking height only at
+		# its posts, so the last leg runs square on through the post 6 from the middle on the Items side and stops 1.0 behind
+		# the row's line: its round end (radius 3) reaches the footprint's back face (4) and no further.
+		bo, bX, bfr = rs.piece_frame("boards")
+		s_ = min((-1, 1), key=lambda k: float(np.linalg.norm(bo + bX * k * 6.0 - np.array(fit))))
+		axis = bo + bX * s_ * 6.0
+		bend = tuple(axis + bfr * (dsh.PIECE["boards"]["d"] / 2 + 6.0))  # 6 in front of the row's front face
+		path([fit, bend, tuple(axis - bfr * 1.0)], 6, "garden", name="items - court gate 270 (closed by the Leaderboards)")
 		disc(lf, 9, "plaza", "boards")
 		path([fit, lf], 6, "garden", name="items - boards")
-		path([g270, court_pt(-63, 0)], 8, "garden", name="gate 270")
+		# through side gate 270 onto the court walk (r 52.3-62.4): draft 3's stub stopped at r 63, 0.6 off the walk, and was reached
+		# only through the path the boards now close
+		path([g270, court_pt(-60, 0)], 8, "garden", name="gate 270")
 	# koi garden (unchanged)
 	pc = polar(rs.POND["angle"], rs.POND["dist"])
 	path([tf(52, 12), pc, fp], 6, "garden", name="koi bridge")
@@ -191,6 +209,7 @@ def clear_zones():
 	zones["left row"] = hull(eyes + sum((dsh.piece_poly(dsh.PIECE[k]) for k in LEFT), []) + dsh.piece_poly(old_boards))
 	zones["right row"] = hull(eyes + sum((dsh.piece_poly(dsh.PIECE[k]) for k in RIGHT), []))
 	zones["boss"] = hull(eyes + dsh.piece_poly(dsh.PIECE["boss"]))
+	zones["world"] = hull(eyes + dsh.piece_poly(dsh.PIECE["world"]))  # contract "Stall sightlines": the World Portal too
 	return zones
 
 
@@ -241,11 +260,61 @@ SMALL = 0.6  # interior trees at about 60% of draft 3's scale (draft 3: 0.75-1.4
 N_CORNER_TREES = 7
 
 
+_KIT_BOXES = {}
+
+
+def kit_boxes(key):
+	"""The kit part boxes ((size, centre) in the kit frame, both glTF import turns) the export and the contract measure."""
+	if not _KIT_BOXES:
+		for st in ("dressing", "dressing3"):
+			for k, v in json.load(open(rs.KIT_MANIFEST.format(st, 1)))["Pieces"].items():
+				b = [(pt["Size"], pt["Center"]) for pt in v["Parts"].values()]
+				_KIT_BOXES[k] = b + [(sz, [-c[0], c[1], -c[2]]) for sz, c in b]
+	return _KIT_BOXES.get(key)
+
+
+ZONE_MARGIN = 1.0  # the zone field is on a 1-stud grid: keep part boxes this much further off
+
+
 class Dresser4(rs.Dresser):
 	def ok(self, x, z, r, tall=0.0, pave_min=None, allow_piece=False, court_ok=False, lane=True):
 		if in_zone(self.fl, x, z, r + 1.0):
 			return False
 		return super().ok(x, z, r, tall, pave_min, allow_piece, court_ok, lane)
+
+	def boxes_clear(self, key, x, z, face, scale):
+		"""Contract "Stall sightlines": every kit part box (scaled, at its yaw) stays Grow (4) + margin off every clear zone."""
+		if key in rs.EXTRA_KEY:
+			m = rs.EXTRA_KEY[key]
+			if m is None:
+				return True  # not exported (moss: the terrain's colour carries it)
+			key, scale = m[0], scale * m[1]
+		boxes = kit_boxes(key)
+		if not boxes or self.tag == "Island":  # the BlossomIslands' own trees: SpawnArea builds them, the export drops them
+			return True
+		yaw = rs.yaw_of(face)
+		c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+		for size, cen in boxes:
+			for ax in (-0.5, -0.25, 0.0, 0.25, 0.5):
+				for az in (-0.5, -0.25, 0.0, 0.25, 0.5):
+					if abs(ax) != 0.5 and abs(az) != 0.5:
+						continue
+					lx, lz = (cen[0] + ax * size[0]) * scale, (cen[2] + az * size[2]) * scale
+					if in_zone(self.fl, x + lx * c + lz * s_, z - lx * s_ + lz * c, ZONE_MARGIN):
+						return False
+		return True
+
+	def put_kit(self, n, x, z, y, face, scale, cat, r=0.0):
+		if not self.boxes_clear(n, x, z, face, scale):
+			self.dropped[n] = self.dropped.get(n, 0) + 1
+			return
+		return super().put_kit(n, x, z, y, face, scale, cat, r)
+
+	def put_extra(self, n, x, z, y, face, scale, cat, r=0.0):
+		if not self.boxes_clear(n, x, z, face, scale):
+			self.dropped[n] = self.dropped.get(n, 0) + 1
+			return
+		return super().put_extra(n, x, z, y, face, scale, cat, r)
 
 	def path_lanterns(self, feats):
 		self.tag = "Path"
@@ -375,6 +444,7 @@ class Dresser4(rs.Dresser):
 		1.0 where it would not, skipped below that."""
 		trees = rocks = 0
 		self.tag = "Ring"
+		rng.seed(4)  # the ring's own draws: it no longer shifts whenever the interior's dressing or paths change
 		for b in np.arange(-180, 180, 1.5):
 			if dsh.GAP[0] - 3 < b < dsh.GAP[1] + 3:
 				continue
@@ -384,7 +454,7 @@ class Dresser4(rs.Dresser):
 			rim = plateau.rim(b)
 			lane_r = rim - plateau.lane_inset(b)
 			for u in (rng.uniform(4, 10), rng.uniform(12, 24), rng.uniform(26, 48)):
-				if rng.random() < 0.45:
+				if rng.random() < 0.3:  # draft 3: 0.45; more candidates, as the bigger canopies leave fewer that fit
 					continue
 				x, z = polar(b + rng.uniform(-0.7, 0.7), rim + u)
 				y = terrain.sample(x, z)
@@ -917,7 +987,7 @@ def write_report(out):
 	add("")
 	add("- **World Portal** (terrace and portal) on the Boss terrace's draft-3 spot, yaw 0: it faces the spawn and its road, which is the Boss Gate's old road straight up its axis (`portal (the Boss Gate's road)`, 10 wide) with the old stair-foot plaza (r 12) and the Best Roll link. The draft-3 portal roads (`boss + portal trunk`, `portal road`, `boards - portal`) are gone.")
 	add("- **Its draft-3 spot** (-67 / 128) becomes **plain lawn** (no pond: the koi pond never stood there; it stays at its own spot +30 / 64, draft 2's portal spot, as in draft 3, and only its rim rocks were thinned from 7 to 4).")
-	add("- **Leaderboards: L1**, behind the spawn and right of the Summon altar court, between the gate ring and the Items stall, facing the spawn, standing across draft 3's **`items - court gate 270`** path, which is therefore closed there. Every piece is still reached on paving: Items by the right street, the side gate 270 from the court walk inside the ring, the court by its approach. A plaza (r 9) is laid at the boards' front where the path from the Items stall now ends. The boards' draft-3 spot (-68 / 77) is lawn; its spur, plaza and `boards - index` link are gone.")
+	add("- **Leaderboards: L1**, behind the spawn and right of the Summon altar court, between the gate ring and the Items stall, facing the spawn, standing across draft 3's **`items - court gate 270`** path, which is therefore closed there (fix 2026-12-02, contract `paths_items_gate270_closed`: draft 3's straight line only clipped the row's far corner, so the path now bends 6 studs in front of the row and meets it square on through the post 6 studs from the middle (the built row is solid at walking height only at its posts), ending 1 behind the row's line so its round end stops at the back face; no paving continues past the boards toward gate 270, lawn there; the side gate 090 and 270 stubs now run through their gates onto the court walk, r 60, instead of stopping 0.6 short of it, and two 4-wide `court walk link` paths at r 60 join the walk's side arcs to the court approach, as the built walk leaves out its segments over the stairs' corners; the ring's trees draw from their own seed and 30% of candidates are skipped, not 45%). Every piece is still reached on paving: Items by the right street, the side gate 270 from the court walk inside the ring, the court by its approach. A plaza (r 9) is laid at the boards' front where the path from the Items stall now ends. The boards' draft-3 spot (-68 / 77) is lawn; its spur, plaza and `boards - index` link are gone.")
 	add("- **Only one road fits.** The search (boards 47 x 8 facing the spawn, every spot behind the spawn and right of the court at 2-stud steps: 2+ from roads, 3+ off the runner lane, 4+ off the court's wall and main gate, 4+ off every stall, outside the spawn plaza) found two roads the boards can stand across: `items - court gate 270` (13 spots) and the right street's first leg at about (+38, -16) (28 spots). The second is **not used**: it stands 0-2 studs off the spawn plaza, and the 47-wide, 20.8-tall row would stand between the spawn and Quests, Team and Items (bearings about 85 to 140), against item 1 of this request, so it is not drafted. **L2** (rendered) is a second spot on the same path: 14 further back and turned 10 degrees left. Seen from the spawn, less of the row stands behind the Items stall (spawn-eye rays 4/9 clear against 3/9). It is only 3.4 from the court's wall and also stands across the short `gate 270` stub.")
 	add("- **Seen from the spawn, the Leaderboards stand behind the Items stall** (both lie on bearing about 135 to 136). The 20.8-tall boards show their upper half and crowns over the stall (`w<n>_boards.jpg`), but the Items stall covers their lower panels. This is the price of \"between the court and Team/Items, across a road\". The other way out is to swap the Items stall and the boards (the boards on the Items spot, Items on L1). That needs an owner answer.")
 	add("- **Boss Gate: B1** (main), the back-left corner past the Shop, in line with the left row, facing the spawn, with its own road from the spawn plaza (draft 3's behind-left garden walk widened to 10, `boss road`), a stair-foot plaza (r 12), a link from the Shop's plaza (`shop - boss`) and on to the court's side gate 090 (`boss - court gate 090`, replacing draft 3's `shop - court gate 090`).")
@@ -1028,10 +1098,12 @@ def write_report(out):
 		add("")
 		add("Renders: " + ", ".join(f"`{f}`" for f in sorted(os.listdir(out)) if f.startswith(f"w{w}_") and f.endswith(".jpg")))
 		add("")
+	add("Note: the B2 and L2 runs above were measured before the 2026-12-02 export fixes (closed-path bend, World Portal clear zone, part-box clearing); B1 / L1 and the exports are current.")
+	add("")
 	add("## Exports (main candidate B1 / L1, both worlds)")
 	add("")
 	add("- `remodel_w1.json`, `remodel_w2.json`: draft 3's format (paths, plazas, polys, rings, terraces, mounds, pond, paving), plus `Draft` 4 and `Pieces` (the moved pieces' positions, yaw and front; HubLayout must take these at build).")
-	add("- `dressing_w1.json`, `dressing_w2.json`: draft 3's format, checked against `lane_stairs.json` of this folder (draft 3's LanePath with the stair boxes of the moved Boss and World Portal terraces and the court's steps).")
+	add("- `dressing_w1.json`, `dressing_w2.json`: draft 3's format; every copy's kit part boxes (scaled, both import turns) stay 4 + 1 off every clear zone (the stalls, the Leaderboards, the Boss Gate and the World Portal), as the contract's `dressing_sightlines_clear` measures; checked against `lane_stairs.json` of this folder (draft 3's LanePath with the stair boxes of the moved Boss and World Portal terraces and the court's steps).")
 	add("")
 	add("## Rules to record before any build (not changed here)")
 	add("")

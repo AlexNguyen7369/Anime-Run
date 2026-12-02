@@ -14,7 +14,8 @@ local BossGateConfig = {}
 BossGateConfig.LIVE_IN = { [1] = true, [2] = true }
 BossGateConfig.LIVE = BossGateConfig.LIVE_IN[WorldConfig.Id] == true
 
--- On the ahead-left terrace (Sakura Dojo Hub item 8, Shared/HubLayout Positions.BossGate); was S4 (2.5, 94.8)
+-- On its terrace in the back-left corner past the Shop (remodel draft 4, B1, owner 2026-12-02, design doc 4.43 item 13;
+-- Shared/HubLayout Positions.BossGate); was the ahead-left terrace (-13.9, 111.1) (item 8), before that S4 (2.5, 94.8)
 BossGateConfig.SPOT = HubLayout.Positions.BossGate
 BossGateConfig.SHIFT = 0 -- studs toward the spawn (the terrace holds it whole)
 BossGateConfig.POS = BossGateConfig.SPOT * (1 - BossGateConfig.SHIFT / BossGateConfig.SPOT.Magnitude)

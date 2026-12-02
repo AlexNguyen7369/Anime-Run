@@ -7,6 +7,8 @@
 -- MarketStall, IndexBoard and SenseiDais places moved in this table (no re-export; ids kept): the altar on the sunken court's
 -- floor (y -3), the gates on their terraces (the Boss Gate y 9, the World Portal y 7). Remodel draft 3 (owner 2026-12-02,
 -- candidate A): the WorldGate* places moved to the ahead-left terrace (43.5, 120.4), turned 30 degrees left (no re-export).
+-- Remodel draft 4 (owner 2026-12-02, B1): the WorldGate* places on the Boss terrace's old spot (-13.88, 111.14) and the
+-- BossGate* places at B1 (136.3, 7.17), both facing the spawn (no re-export).
 return {
 	AltarGreatLotusLocked = {
 		Asset = 117771915492153,
@@ -87,8 +89,8 @@ return {
 	BossGateClosed = {
 		Asset = 125398438490160,
 		Hash = "e8db904463781341",
-		Pos = Vector3.new(-13.900, 9.000, 111.100),
-		Face = Vector3.new(0.1241, 0, -0.9923),
+		Pos = Vector3.new(136.300, 9.000, 7.170),
+		Face = Vector3.new(-0.9986, 0, -0.0525),
 		Parts = {
 			Body = { Size = Vector3.new(35.300, 34.700, 29.600), Center = Vector3.new(0.000, 17.350, -0.000) },
 			Body2 = { Size = Vector3.new(29.600, 22.732, 29.600), Center = Vector3.new(0.000, 11.366, -0.000) },
@@ -97,8 +99,8 @@ return {
 	BossGateOpen = {
 		Asset = 85973554587379,
 		Hash = "5858dd43d22d12d1",
-		Pos = Vector3.new(-13.900, 9.000, 111.100),
-		Face = Vector3.new(0.1241, 0, -0.9923),
+		Pos = Vector3.new(136.300, 9.000, 7.170),
+		Face = Vector3.new(-0.9986, 0, -0.0525),
 		Parts = {
 			Body = { Size = Vector3.new(35.200, 36.950, 29.600), Center = Vector3.new(0.000, 18.475, -0.000) },
 			Glow_e1 = {
@@ -254,8 +256,8 @@ return {
 	WorldGateLocked = {
 		Asset = 91447572769944,
 		Hash = "ef4e146f35366463",
-		Pos = Vector3.new(43.500, 7.000, 120.400),
-		Face = Vector3.new(-0.7645, 0, -0.6446),
+		Pos = Vector3.new(-13.880, 7.000, 111.140),
+		Face = Vector3.new(0.1239, 0, -0.9923),
 		Parts = {
 			Body = { Size = Vector3.new(35.544, 36.500, 29.600), Center = Vector3.new(0.000, 18.250, -0.000) },
 			Glow_g1 = {
@@ -293,8 +295,8 @@ return {
 	WorldGateOpen = {
 		Asset = 80093484789171,
 		Hash = "76c8f25b433c9163",
-		Pos = Vector3.new(43.500, 7.000, 120.400),
-		Face = Vector3.new(-0.7645, 0, -0.6446),
+		Pos = Vector3.new(-13.880, 7.000, 111.140),
+		Face = Vector3.new(0.1239, 0, -0.9923),
 		Parts = {
 			Body = { Size = Vector3.new(35.544, 36.500, 29.600), Center = Vector3.new(0.000, 18.250, -0.000) },
 			Glow_g1 = {

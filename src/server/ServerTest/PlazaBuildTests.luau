@@ -18,8 +18,8 @@
 --     the deck, the path or the gate pad, and every mesh placement on its stand-in.
 -- Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5), updated red before the build:
 --   every spot below is assets/hub_draft/report.md "Positions (draft 2)" (ServerTest/HubDraft); the boss gate is built in both
---   worlds on the ahead-left terrace and its prompt answers rebirth 2 (item 8); the altar is the open look only, at the court's
---   centre behind the spawn (item 5); the merchants' cast adds the Items, Quests and Team keepers (S1). Retired with their
+--   worlds on its terrace (back-left past the Shop, remodel draft 4) and its prompt answers rebirth 2 (item 8); the altar is the
+--   open look only, at the court's centre behind the spawn (item 5); the merchants' cast adds the Items, Quests and Team keepers (S1). Retired with their
 --   rules: the L5 deck, bastions, slots and buds (items 3, 4), the path's stones from 56 (the red carpet, item 1), the square
 --   floor, its growth parts and the Great Sakura's pit (items 7, 9; floor edges are now the plateau's rim), the outline track's
 --   corner list (item 10: it follows the rim, hub_layout), the H1 cluster radius (item 5 moves the cluster left). The new
@@ -59,6 +59,8 @@ local GATE = {
 	-- report.md "World Portal terrace"): on the ahead-right terrace, option A (owner 2026-12-01): +26 / 72, turned 10 degrees left, the approved gate unchanged. Was (47.49, -77.30).
 	-- replaced by remodel draft 3, candidate A (owner 2026-12-02, design doc 4.43 item 12, WRS 4.5 "Remodel draft 3"): ahead-left
 	-- beside the Boss Gate, -67 / 128, world (43.5, 120.4), turned 30 degrees left (HubDraft). Was +26 / 72 (-68.9, 20.9).
+	-- replaced by remodel draft 4 (owner 2026-12-02, design doc 4.43 item 13, WRS 4.5 "Remodel draft 4"): on the Boss terrace's
+	-- old spot -40 / 112, world (-13.88, 111.14), facing the spawn (HubDraft).
 	At = drafted("WorldPortal"),
 	DoorWidth = 17.2, -- 2 * AR
 	DoorMinWidth = 15, -- no gap wide enough to run past the touch part
@@ -145,8 +147,8 @@ local STALLS = {
 -- it (its base is 0.2 from the floor's south edge at the exact spot, a fault to fix while building).
 local LAYOUT = {
 	PosTol = 2.5,
-	-- the Boss Gate on the ahead-left terrace (Sakura Dojo Hub item 8, draft 2 (-13.9, 111.1), 40 x 30): within the terrace's
-	-- half depth of its centre. Was S4 (2.5, 94.8).
+	-- the Boss Gate on its terrace (Sakura Dojo Hub item 8; remodel draft 4, B1 (136.3, 7.17), 40 x 30, design doc 4.43 item 13):
+	-- within the terrace's half depth of its centre. Was the ahead-left terrace (-13.9, 111.1), before that S4 (2.5, 94.8).
 	BossTerrace = drafted("BossTerrace"),
 	TerraceReach = 15 + 2.5,
 	-- the Saitamo spot: pedestal 1, the left of the three seen from the spawn (item 3, B2), 11 from the row's centre (7 across, 4
@@ -174,7 +176,7 @@ local L5 = {
 		{ "Spawn", Vector2.new(0, 0), 2.5 },
 		{ "RaceStart", Vector2.new(-84.0, 78.0), 2.5 },
 		{ "RaceGate", Draft.Pieces.RaceGate.At, 2.5 },
-		-- the World Portal on its terrace's centre (remodel draft 3, candidate A, owner 2026-12-02; was option A of 2026-12-01)
+		-- the World Portal on its terrace's centre (remodel draft 4, owner 2026-12-02; was draft 3's candidate A, option A before)
 		{ "WorldGate", Draft.Pieces.WorldPortal.At, 2.5 },
 	},
 	GeomTol = 0.5, -- as spawn_area SPAWN_GEOM_TOL
@@ -195,9 +197,9 @@ local L5 = {
 	-- both at the gate's spot. Was the torii over the pad, 31.0 wide.
 	RaceStartSign = { Draft.Pieces.RaceGate.At, 19.5, 18.6, 24.6 },
 	RaceStartTorii = { Draft.Pieces.RaceGate.At, 46, 0, 38 },
-	-- the World Portal's box (35.5 wide, 36.5 tall), judged where the build stands the portal: since remodel draft 3 (owner
-	-- 2026-12-02, design doc 4.43 item 12) out of the join view (l5_join_WorldPortal_out_of_frame). Was design doc 4.43 "Balcony
-	-- prow" 1 "whole in the join view" (option A, owner 2026-12-01: +26 / 72 with JOIN_CAMERA Head 7.0, which stays)
+	-- the World Portal's box (35.5 wide, 36.5 tall), judged where the build stands the portal: since remodel draft 4 (owner
+	-- 2026-12-02, design doc 4.43 item 13) whole in the join view again (join_WorldPortal_whole_in_frame); draft 3 had it out
+	-- (l5_join_WorldPortal_out_of_frame); before that "Balcony prow" 1 "whole in the join view" (JOIN_CAMERA Head 7.0 stays)
 	WorldPortal = { Draft.Pieces.WorldPortal.At, 35.5, 0, 36.5 }, -- on its terrace (report.md); was (-70.51, 2.70)
 	Grid = 11,
 }
@@ -454,7 +456,7 @@ local function run(scenario, pending)
 		end
 		-- the World Portal faces the spawn from its new spot (4.3: "facing the spawn as before")
 		local gateLook = portalPart and flat(portalPart.CFrame.LookVector) or Vector2.zero
-		-- turned by the draft's Turn off facing the spawn (candidate A, owner 2026-12-02: 30 degrees left; was 10, option A)
+		-- turned by the draft's Turn off facing the spawn (remodel draft 4: 0; was 30 left in draft 3, 10 in option A)
 		local gateTurn = Draft.Pieces.WorldPortal.Turn
 		local gateToSpawn = exactly.WorldGate and gateLook:Dot(Draft.Turned((HUB - exactly.WorldGate).Unit, gateTurn))
 			or -1
@@ -652,7 +654,7 @@ local function run(scenario, pending)
 		end
 		for _, key in { "WorldGateLocked", "WorldGateOpen" } do
 			local asset, g = pieceRows[key], math.huge
-			-- the mesh in the gate's turned frame (the draft's Turn: candidate A, 30 degrees left), against the rim
+			-- the mesh in the gate's frame (turned by the draft's Turn, 0 since remodel draft 4), against the rim
 			local face = exactly.WorldGate and Draft.Turned((HUB - exactly.WorldGate).Unit, gateTurn)
 			for _, p in face and asset and asset.Parts or {} do
 				local pos = Vector3.new(exactly.WorldGate.X, FLOOR, exactly.WorldGate.Y)
@@ -739,10 +741,36 @@ local function run(scenario, pending)
 				framed += inFrame(p) and 1 or 0
 			end
 			if name == "WorldPortal" then
-				-- remodel draft 3 (owner 2026-12-02, design doc 4.43 item 12, WRS 4.5 "Remodel draft 3" / "Join view"): the World
-				-- Portal stands ahead-left, out of the join view, just past the frame's left edge (replaces "whole in the join
-				-- view", l5_join_WorldPortal_in_frame)
-				flag("l5_join_WorldPortal_out_of_frame", framed == 0, ("%d of %d"):format(framed, #pts), 0)
+				-- remodel draft 4 (owner 2026-12-02, "B1, L1, keep in view, approved"; design doc 4.43 item 13, CAMERA_SPEC "Join",
+				-- contract "World Portal in the join view"): on the Boss terrace's old spot the World Portal is whole in the join
+				-- view at Head 7.0: its box's grid and every corner of its mesh boxes (PlazaPieceAssets WorldGateLocked /
+				-- WorldGateOpen parts, on the terrace top, facing the spawn) inside the 16:9, 70-degree frame. Replaces draft 3's
+				-- l5_join_WorldPortal_out_of_frame (and, before it, l5_join_WorldPortal_in_frame).
+				local corners, inCorners = 0, 0
+				local gateY = FLOOR + Draft.TerraceTop.WorldPortalTerrace
+				local face = exactly.WorldGate and Draft.Turned((HUB - exactly.WorldGate).Unit, gateTurn)
+				for _, key in { "WorldGateLocked", "WorldGateOpen" } do
+					local asset = pieceRows[key]
+					for _, p in face and asset and asset.Parts or {} do
+						local cf, size = assetBox(
+							Vector3.new(exactly.WorldGate.X, gateY, exactly.WorldGate.Y),
+							Vector3.new(face.X, 0, face.Y),
+							p
+						)
+						local probe = Instance.new("Part")
+						probe.Size, probe.CFrame = size, cf
+						for _, c in partCorners(probe) do
+							corners += 1
+							inCorners += inFrame(c) and 1 or 0
+						end
+					end
+				end
+				flag(
+					"join_WorldPortal_whole_in_frame",
+					framed == #pts and corners > 0 and inCorners == corners,
+					("grid %d of %d, mesh corners %d of %d"):format(framed, #pts, inCorners, corners),
+					"all"
+				)
 			else
 				flag("l5_join_" .. name .. "_in_frame", framed == #pts, ("%d of %d"):format(framed, #pts), #pts)
 			end
@@ -1001,16 +1029,17 @@ local function run(scenario, pending)
 			return s
 		end
 
-		-- 1. The world gate ahead-left beside the Boss Gate (design doc 4.43 item 12, owner 2026-12-02, candidate A: -67 / 128;
-		-- was on the right, hub_world_gate_right); the Boss Gate (World 2's, built here with its switch on) and the Summon altar
-		-- on the left
+		-- 1. The world gate ahead-left on the Boss terrace's old spot (design doc 4.43 item 13, owner 2026-12-02, remodel draft 4:
+		-- -40 / 112, within the draft's 1 stud; was item 12's -67 / 128, hub_world_gate_left_item_12, and before it on the
+		-- right, hub_world_gate_right); the Boss Gate (World 2's, built here with its switch on) and the Summon altar on the left
 		local gateSide = exactly.WorldGate and sideOf(exactly.WorldGate)
 		local gateOff = exactly.WorldGate and (exactly.WorldGate - drafted("WorldPortal")).Magnitude or -1
+		local gateTol = Draft.Pieces.WorldPortal.DistTol or Draft.PosTol
 		flag(
-			"hub_world_gate_left_item_12",
-			gateSide ~= nil and gateSide < 0 and gateOff >= 0 and gateOff <= Draft.PosTol,
-			gateSide and ("side %.1f, %.1f off the item-12 spot"):format(gateSide, gateOff) or "missing",
-			("< 0, within %.1f"):format(Draft.PosTol)
+			"hub_world_gate_left_item_13",
+			gateSide ~= nil and gateSide < 0 and gateOff >= 0 and gateOff <= gateTol,
+			gateSide and ("side %.1f, %.1f off the item-13 spot"):format(gateSide, gateOff) or "missing",
+			("< 0, within %.1f"):format(gateTol)
 		)
 		local bossModel = area:FindFirstChild("BossGate")
 		local bossPart = bossModel and bossModel.PrimaryPart
@@ -1357,6 +1386,9 @@ local function run(scenario, pending)
 		local bossLook = root and flat(root.CFrame.LookVector) or Vector2.zero
 		local far = bossAt and (bossAt - LAYOUT.BossTerrace).Magnitude or -1
 		flag("boss_gate_on_terrace", bossAt ~= nil and far <= LAYOUT.TerraceReach, far, LAYOUT.TerraceReach)
+		-- remodel draft 4 (design doc 4.43 item 13, contract "Positions"): the gate at B1 within 1 stud (the terrace's centre)
+		local b1Tol = Draft.Pieces.BossTerrace.DistTol or Draft.PosTol
+		flag("boss_gate_at_b1", bossAt ~= nil and far <= b1Tol, far, b1Tol)
 		local toSpawn = bossAt and bossLook:Dot((HUB - bossAt).Unit) or -1
 		flag("boss_gate_faces_spawn", toSpawn >= 0.98, toSpawn, 0.98)
 		for _, key in { "BossGateClosed", "BossGateOpen" } do
@@ -1571,7 +1603,7 @@ local function run(scenario, pending)
 				local barrier = m:FindFirstChild("Barrier")
 				flag(key .. "_barrier", (barrier ~= nil and barrier.CanCollide ~= false) == locked)
 				-- the box of the touch part in the gate's own frame: x across the doorway, z through it
-				-- the gate's own frame, turned by the draft's Turn (candidate A, owner 2026-12-02: 30 degrees left)
+				-- the gate's own frame, turned by the draft's Turn (0 since remodel draft 4; 30 left in draft 3)
 				local gd = Draft.Turned((HUB - GATE.At).Unit, Draft.Pieces.WorldPortal.Turn)
 				local gp = Vector3.new(GATE.At.X, FLOOR, GATE.At.Y)
 				local frame = CFrame.lookAt(gp, gp + Vector3.new(gd.X, 0, gd.Y))

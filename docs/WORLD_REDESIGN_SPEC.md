@@ -456,10 +456,12 @@ Not picked (owner): B2 (133.63, 12.38), yaw 90, the nearest fit to "left of the 
 
 Minimum rules used for the moved pieces (**proposed**): 2 from every road (design doc item 9), 3 off the runner lane, 4 off the court's wall and main gate, 4 off every stall, outside the spawn plaza; no terrace, board or new plaza on the runner lane, so `HubLayout.Lane`'s portal detour stays off. Every paved feature is reached from the spawn plaza on paving, with the closed path cut where the boards stand.
 
+Renders: the owner-approved World 1 top and boards views are `assets/hub_draft4/w1_top_approved.jpg` and `w1_boards_approved.jpg`; `w1_top.jpg` and `w1_boards.jpg` are re-rendered after the lead's build fixes below; the other renders are from the approved run.
+
 **Paths and plazas** (draft 3's paving, roads, kerbs and widths otherwise unchanged; the export's `Paths` and `Plazas` are the list):
 - World Portal: `portal (the Boss Gate's road)`, 10 wide, draft 3's Boss Gate road up its axis; `portal stair foot` plaza r 12; `best roll - portal` garden path, 6 wide. Removed: `boss + portal trunk`, `portal road`, `boards - portal`.
 - Boss Gate: `boss road`, 10 wide, from the spawn plaza (draft 3's behind-left garden walk, widened); `boss stair foot` plaza r 12; `shop - boss`, 6 wide; `boss - court gate 090`, 6 wide (replaces `shop - court gate 090`); `gate 090`, 8 wide.
-- Leaderboards: `items - court gate 270`, 6 wide, still paved and closed by the boards where they stand; `items - boards`, 6 wide, ends at the `boards` plaza (r 9) at their front; `gate 270`, 8 wide, reached from the court walk inside the ring. Removed: the boards' draft-3 spur, plaza and `boards - index`.
+- Leaderboards: `items - court gate 270 (closed by the Leaderboards)`, 6 wide, from Items square on into the middle board's post (6 off the row's centre on the Items side), ending 1 behind the row's line; no paving past the boards toward gate 270 (lawn there) (lead's build fix 2026-12-02, the drafted path only clipped the row's end; confirmed by the owner 2026-12-02, asked directly, answer "As built"; the path's points **proposed**); `items - boards`, 6 wide, ends at the `boards` plaza (r 9) at their front; `gate 270`, 8 wide, reached from the court walk inside the ring; the `gate 090` and `gate 270` stubs run through their gates to r 60, and `court walk link (gate 090 side)` / `court walk link (gate 270 side)`, 4 wide at r 60 inside the wall and clear of the court stairs, join the side arcs to the approach where the built walk leaves out the stair corners (lead's build fix 2026-12-02, **proposed**). Removed: the boards' draft-3 spur, plaza and `boards - index`.
 - The draft's paving parts estimate is in the export (`PartsTrisEstimate`); the 800-part limit of "Studio budget" above stays.
 
 **Sightlines** (owner: stalls "hard visible"; design doc item 13). Clear zone (**proposed**): for each stall or piece (Index, Market, Shop, pedestals, Quests, Team, Items, Leaderboards, Boss Gate, World Portal), the hull of the spawn, the join camera's eye (CAMERA_SPEC "Join", Head 7.0) and the piece's footprint, grown by 4 studs. No tree, bush, rock, moss, flower bed, bench or lantern stands in any clear zone, and the mounds are flattened there. Draft check: rays to 9 points on each front (3 across x 3 heights, 3 to 11 over its floor) from the join camera and from the player's eye on the spawn terrace; no ray is blocked by dressing. Only piece-against-piece cover remains, as drafted: Quests 8/9 (the pedestal row's wall), the Leaderboards 1/9 from the join camera and 3/9 from the spawn eye (the Items stall and one gate-ring tree in front; their upper half and crowns show; accepted with L1), the Boss Gate 8/9 from the join camera (a gate-ring tree), the World Portal 7/9 from the spawn eye (the left sakura island's own tree). The side stalls stand 70 to 140 degrees off the join camera's axis, outside its frame (about 51 degrees each side); they are fully seen when the player turns.
@@ -471,21 +473,22 @@ Minimum rules used for the moved pieces (**proposed**): 2 from every road (desig
 | Count, draft scene, per world | Draft 3 | Draft 4 |
 |---|---|---|
 | Trees inside the plateau (with the 2 sakura island trees) | 70 | 9 |
-| Trees on the rim and hillside | 46 | 37 |
+| Trees on the rim and hillside | 46 | 33 |
 | Planted terraces | 12 | 4 |
-| Bushes and shrubs inside | 205 | 41 |
+| Bushes and shrubs inside | 205 | 38 |
 | Rocks and moss inside | 111 | 11 |
 | Lanterns inside (the 8 carpet lanterns) | 33 | 8 |
-| Benches inside | 24 | 1 |
+| Benches inside | 24 | 0 |
 | Flower beds inside | 20 | 4 |
-| All interior dressing | 463 | 74 (84% less) |
+| All interior dressing | 463 | 70 (85% less) |
 
-- Tree scale: inside the plateau about 0.45 to 0.87 in the draft scene (about 60% of draft 3's 0.75 to 1.45), at most 0.9 in the game export; outside on the rim and hillside 1.15 to 1.85 where the canopy keeps 1.6 off the runner lane and 3 off the roads, else 1.0 or skipped (game export 1.06 to 1.66). A tree over scale 0.9 stands only on the rim or the hillside (dressing group `Ring`).
-- Game export (`dressing_w<n>.json`, what the build places after the 2-stud, lane, stair and budget checks): interior copies 234 -> 85, of them trees 37 -> 6 (4 terrace trees, 2 garden trees); outside (ring trees, ridge torii, railing, waterfalls) 253 -> 299, ring trees 31 -> 25; dressing triangles 101,868 -> 57,664 (inside the 90,000 budget of "Studio budget" above, which stays); 31 copies dropped by the checks.
+- Tree scale: inside the plateau about 0.45 to 0.87 in the draft scene (about 60% of draft 3's 0.75 to 1.45), at most 0.9 in the game export; outside on the rim and hillside 1.15 to 1.85 where the canopy keeps 1.6 off the runner lane and 3 off the roads, else 1.0 or skipped (game export 1.02 to 1.54). A tree over scale 0.9 stands only on the rim or the hillside (dressing group `Ring`).
+- Game export (`dressing_w<n>.json`, what the build places after the 2-stud, lane, stair and budget checks): interior copies 234 -> 81, of them trees 37 -> 5 (4 terrace trees, 1 garden tree); outside (ring trees, ridge torii, railing, waterfalls) 253 -> 295, ring trees 31 -> 21; dressing triangles 101,868 -> 53,776 (inside the 90,000 budget of "Studio budget" above, which stays); 32 copies dropped by the checks.
 - Terraces: 4 (`Terrace1`-`Terrace4`, `Top` 4.8 to 8.3 in World 1's export, the json's units), each with one flight of steps.
 - Trees that are part of approved piece models (the sakura islands', the altar court's and the gate ring's) are not dressing and stay as approved.
-- Triangles, whole draft scene: World 1 465,556 -> 328,369, World 2 448,752 -> 311,565; interior dressing 143,481 -> 20,032 (86% less). Paving, kerbs, pieces, court, gates, ground and water as draft 3 (paving 15,532 -> 14,910 and kerbs 14,424 -> 13,788 with the removed paths).
-- Road clearance by category (draft, minimum over both worlds' roads, rule 2): pieces 3.7, ground 2.0, paving 3.0, kerbs 2.7, trees 32.6, bushes 5.3, petals 3.0, ring 4.1.
+- Triangles, whole draft scene: World 1 465,556 -> 324,851, World 2 448,752 -> 308,047; interior dressing 143,481 -> 19,968 (86% less). Paving, kerbs, pieces, court, gates, ground and water as draft 3 (paving 15,532 -> 14,764 and kerbs 14,424 -> 13,476 with the removed paths).
+- Road clearance by category (draft, minimum over both worlds' roads, rule 2): pieces 3.7, court 38.2, gates 31.0, ground 2.0, paving 3.0, kerbs 2.5, walls 30.7, water 18.3, trees 32.1, bushes 4.6, rocks 10.1, lanterns 22.7, beds 17.8, petals 3.9, ring 4.4.
+- Lead's build fixes, 2026-12-02 (**proposed**): the ring trees take their own random seed and a skip rate of 0.3; the World Portal has a clear zone like the stalls; and dressing is cleared from the clear zones by each copy's kit part boxes with a 1-stud margin (not by its foot), which dropped 5 copies.
 
 **Mountain ring.** Drawn as in draft 3 (fewer, bigger trees on it). Design doc item 9's saddle "behind the Boss Gate" now lies behind the World Portal; it stays behind the World Portal, and no saddle or ring gap is added at B1 (owner 2026-12-02, verbatim: "a, keep the dip", `docs/OWNER_QUESTIONS.md` "2026-12-02 Sakura Dojo Hub remodel draft 4").
 

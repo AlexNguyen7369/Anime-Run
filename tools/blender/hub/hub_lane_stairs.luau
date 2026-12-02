@@ -1,9 +1,11 @@
 --!nonstrict
 -- The runner lane and the stair boxes of the Sakura Dojo Hub for a World Portal spot, read from the game's own
 -- src/shared/HubLayout.luau (LanePath, terraces, court), so the dressing export checks against what the game will build.
--- Remodel draft 3, candidate A (owner 2026-12-02): the World Portal and its terrace at world (43.5, 120.4), turned -30, and
--- the Leaderboards at (27.4, 71.9) (tools/blender/plaza/remodel_sakura_hub.py --portal A). HubLayout is loaded, never edited;
--- the candidate's positions are set on the loaded copy only.
+-- Remodel draft 4, B1 / L1 (owner 2026-12-02, "B1, L1, keep in view, approved"): the World Portal and its terrace at world
+-- (-13.88, 111.14), the Boss Gate's terrace at (136.3, 7.17) and the Leaderboards at (7.64, -129.91), all facing the spawn
+-- (tools/blender/plaza/remodel_sakura_hub_d4.py --export; assets/hub_draft4/lane_stairs.json). Was draft 3's candidate A
+-- (43.5, 120.4) turned -30. HubLayout is loaded, never edited; the candidate's positions are set on the loaded copy only (since
+-- the draft 4 build they equal HubLayout's own).
 --
 --   lune run tools/blender/hub/hub_lane_stairs.luau <out.json>
 --
@@ -16,10 +18,11 @@ local roblox = require("@lune/roblox")
 
 local Vector2 = roblox.Vector2
 local CANDIDATE = {
-	WorldPortalTerrace = Vector2.new(43.5, 120.4),
-	WorldPortal = Vector2.new(43.5, 120.4),
-	Leaderboards = Vector2.new(27.4, 71.9),
-	Yaw = -30,
+	WorldPortalTerrace = Vector2.new(-13.88, 111.14),
+	WorldPortal = Vector2.new(-13.88, 111.14),
+	BossTerrace = Vector2.new(136.3, 7.17),
+	Leaderboards = Vector2.new(7.64, -129.91),
+	Yaw = 0,
 }
 -- the court's stairs (SpawnArea's AltarCourt: 5 steps, 2 deep, 50 wide, the first 43 from the court centre toward the spawn;
 -- the same boxes as the hub's Stair parts the earlier dressing export read)
@@ -34,6 +37,8 @@ local HubLayout = luau.load(src, { debugName = "HubLayout", environment = env })
 
 HubLayout.Positions.WorldPortalTerrace = CANDIDATE.WorldPortalTerrace
 HubLayout.Positions.WorldPortal = CANDIDATE.WorldPortal
+HubLayout.Positions.BossTerrace = CANDIDATE.BossTerrace
+HubLayout.Positions.BossGate = CANDIDATE.BossTerrace
 HubLayout.Positions.Leaderboards = CANDIDATE.Leaderboards
 HubLayout.Yaw.WorldPortalTerrace = CANDIDATE.Yaw
 HubLayout.Yaw.WorldPortal = CANDIDATE.Yaw
@@ -80,7 +85,7 @@ for _, p in HubLayout.LanePath() do
 end
 
 local doc = {
-	Source = "tools/blender/hub/hub_lane_stairs.luau (src/shared/HubLayout.luau with candidate A's positions)",
+	Source = "tools/blender/hub/hub_lane_stairs.luau (src/shared/HubLayout.luau with draft 4's positions, B1 / L1)",
 	Portal = { At = { CANDIDATE.WorldPortal.X, CANDIDATE.WorldPortal.Y }, Yaw = CANDIDATE.Yaw },
 	LaneWidth = 1.2,
 	LanePath = lane,
