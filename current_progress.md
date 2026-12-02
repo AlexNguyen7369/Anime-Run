@@ -470,8 +470,9 @@
 467. 2026-12-02 — Alex Nguyen — Re-ran the Boss Gate checks in Studio after the owner saved both places: ui_boss_gate 19/19 and plaza_build green in World 1 and World 2; PR #37 has no Studio reds left from the remodel.
 468. 2026-12-02 — Alex Nguyen — Drafted Sakura Dojo Hub remodel draft 4 in Blender for both worlds (World Portal on the Boss terrace, Boss Gate past the Shop B1/B2, Leaderboards behind the spawn across the Items to court-gate path L1/L2, interior dressing cut 84% with big sakura only on the rim) and published the review page for the owner's picks.
 469. 2026-12-02 — Alex Nguyen — Recorded the owner's draft 4 approval (9c3e447a): design doc 4.43 item 13 "Remodel draft 4" (World Portal on the Boss terrace and in the join view, Boss Gate B1 behind the Shop, Leaderboards L1 closing the Items to gate-270 path, interior dressing cut 84%, big sakura only on the rim, ridge dip kept), WRS 4.5, HUB_BUILD_CONTRACT and spec pointers; rules audit PASS after fixes.
+470. 2026-12-02 — Alex Nguyen — Built Sakura Dojo Hub remodel draft 4 in both worlds (c0e57c0b): World Portal on the old Boss terrace and whole in the join view, Boss Gate B1 behind the Shop, Leaderboards L1 closing the Items to gate-270 path (owner: "As built"), interior dressing cut 85% with big sakura only on the rim, 4 terraces; new contract checks, offline suite 144 targets red 0, rules audit PASS.
 
 ## What's next
-**Get the owner's draft 4 picks (Boss Gate B1/B2, Leaderboards L1/L2/L3, World Portal in the join view, clutter approval), then write them into design doc 4.43 and WRS 4.5 and build draft 4 in both worlds with a Studio check.**
+**Studio-verify draft 4 in both worlds (hub_*, spawn_area, plaza_build, plaza_pieces, ui_boss_gate, join view and captures), re-bake BakedModels if needed, and have the owner save both places; then the owner reviews and merges PR #37.**
 
-**Why this is next:** the layout code, dressing export and tests all depend on the picked positions; nothing can be built until the owner approves the draft.
+**Why this is next:** the moved gates, boards and the new spawn_area 1-stud checks can only be confirmed in Studio, and the PR should not merge before that.
