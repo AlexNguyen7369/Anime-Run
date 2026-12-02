@@ -468,8 +468,9 @@
 465. 2026-12-02 — Alex Nguyen — Recorded the owner's remodel draft 4 request (79873cc3): clear sightlines to the stalls, Leaderboards behind the spawn right of the altar court, World Portal on the Boss terrace, Boss Gate past the Shop, far fewer and smaller trees with big sakura only on the rim; Blender draft in progress.
 466. 2026-12-02 — Alex Nguyen — Recorded and built the owner's answer "boss gate open for everyone": the Boss Gate's open look shows in an event at any rebirth (BossGateConfig.IsOpen, design doc 4.43 item 8, WRS 4.2/4.5), prompt's rebirth-2 lock unchanged; plaza_build and ui_boss_gate tests updated, offline suite 144 targets red 0, rules audit fixes applied.
 467. 2026-12-02 — Alex Nguyen — Re-ran the Boss Gate checks in Studio after the owner saved both places: ui_boss_gate 19/19 and plaza_build green in World 1 and World 2; PR #37 has no Studio reds left from the remodel.
+468. 2026-12-02 — Alex Nguyen — Drafted Sakura Dojo Hub remodel draft 4 in Blender for both worlds (World Portal on the Boss terrace, Boss Gate past the Shop B1/B2, Leaderboards behind the spawn across the Items to court-gate path L1/L2, interior dressing cut 84% with big sakura only on the rim) and published the review page for the owner's picks.
 
 ## What's next
-**Finish the remodel draft 4 Blender renders (assets/hub_draft4/), show them to the owner on a review page and get the Boss Gate candidate and Leaderboards road picked; then write the rules and build it in both worlds.**
+**Get the owner's draft 4 picks (Boss Gate B1/B2, Leaderboards L1/L2/L3, World Portal in the join view, clutter approval), then write them into design doc 4.43 and WRS 4.5 and build draft 4 in both worlds with a Studio check.**
 
-**Why this is next:** the owner's layout changes must be approved as renders before the rules and the build; the Studio save and the Boss Gate look question are still owed for PR #37.
+**Why this is next:** the layout code, dressing export and tests all depend on the picked positions; nothing can be built until the owner approves the draft.
