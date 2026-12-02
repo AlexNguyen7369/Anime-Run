@@ -1440,8 +1440,8 @@ local function run(scenario, pending)
 				end
 			end
 			flag("boss_gate_stand_in_on_plaza", least >= LAYOUT.FloorMargin and least < math.huge, least, 1)
-			-- open only with an active event and past the rebirth that shows the Bosses button (the look); the prompt answers
-			-- rebirth 2 (Sakura Dojo Hub item 8: below it the gate shows a locked message, HubTests.hub_boss_gate_eligibility)
+			-- the look is open with an active event for every rebirth (owner 2026-12-02, "boss gate open for everyone"); the
+			-- prompt answers rebirth 2 (Sakura Dojo Hub item 8: below it a locked message, HubTests.hub_boss_gate_eligibility)
 			local need = require(Shared.SidekickConfig).HudFromRebirth
 			local gateNeed = Draft.Rebirth.BossGate
 			flag(
@@ -1449,8 +1449,8 @@ local function run(scenario, pending)
 				not GateConfig.IsOpen(false, need) and not GateConfig.IsOpen(nil, need)
 			)
 			flag(
-				"boss_gate_closed_below_rebirth",
-				not GateConfig.IsOpen(true, need - 1) and not GateConfig.IsOpen(true)
+				"boss_gate_open_any_rebirth",
+				GateConfig.IsOpen(true, 0) and GateConfig.IsOpen(true, need - 1) and GateConfig.IsOpen(true)
 			)
 			flag("boss_gate_open_in_event", GateConfig.IsOpen(true, need))
 			local built = { Closed = 0, Open = 0 }

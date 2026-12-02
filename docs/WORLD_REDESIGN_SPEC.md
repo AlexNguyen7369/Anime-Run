@@ -152,7 +152,7 @@ WORLD2_SPEC for the stalls. Renders: `assets/plaza_draft2`. Prompts and panels s
 - Boss gate (new): gate draft A (stone ring). Owner 2026-11-25: stands next to the Summon altar (spot replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 8: the ahead-left terrace) (read of "spawn altar";
   spot S4 (2.5, 94.8) facing the spawn, full size, owner 2026-11-25 "approved all", orchestrator's reading), does the same as clicking the Bosses button (opens the Bosses
   popup), closed while no boss event is active and open while one is. **Proposed**: closed, its prompt does nothing (replaced 2026-11-30, owner, design doc 4.43 item 9: at rebirth 2+ the prompt opens the Bosses popup even with no event; below rebirth 2 it denies; 4.5); it
-  changes no boss rule, timing or reward; below the rebirth level that hides the Bosses button it stays closed (replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 8: below rebirth 2 its prompt shows a locked message; from rebirth 2 it opens the Bosses popup).
+  changes no boss rule, timing or reward; below the rebirth level that hides the Bosses button it stays closed (replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 8: below rebirth 2 its prompt shows a locked message; from rebirth 2 it opens the Bosses popup; the look's rebirth condition replaced 2026-12-02 by 4.5 "Boss Gate" Look: open in an event for every rebirth).
   Owner 2026-11-25: the closed gate is the approved draft as it was (no added rim or back plate).
   Owner 2026-11-26: "Ensure boss gate added to world 2 location, gate A of approved gate blends": the gate stands in World 2's
   spawn at S4 with the uploaded draft A meshes (`BossGateClosed` 125398438490160, `BossGateOpen` 85973554587379);
@@ -368,7 +368,7 @@ Most Rolls writes resume; Rarest Character continues. Fresh-save and harness ses
 "Opens Bosses popup": for a player at rebirth 2 or more its prompt opens the Bosses popup as before (4.2, design doc
 4.37), where the event rules (teleport window, equipped Sidekick) apply unchanged; below rebirth 2 the gate shows a
 locked message instead (wording **proposed**: "Rebirth 2 needed"). The rebirth-2 lock is at the gate only: the Bosses
-button and the 30-minute invite keep their own rules. Its closed and open looks stay (4.2). Gojio (BOSS_GUIDE_SPEC) stays
+button and the 30-minute invite keep their own rules. Its closed and open looks stay (4.2). Look (owner 2026-12-02, verbatim: "boss gate open for everyone"; design doc 4.43 "Sakura Dojo Hub" item 8; OWNER_QUESTIONS "2026-12-02 Boss Gate look below rebirth 2", A): closed while no event is active, open while one is, for every player at any rebirth including 0 (`BossGateConfig.IsOpen` no longer reads rebirth); the prompt's rebirth-2 lock is unchanged; tests `plaza_build` `boss_gate_open_any_rebirth`, `ui_boss_gate` `below_rebirth_looks_open` and `rebirth_0_looks_open`. Gojio (BOSS_GUIDE_SPEC) stays
 World 2 only, so `BossGuideConfig.LIVE_IN` no longer matches the gate's.
 
 **Stalls.** Items: potion stall front (bottles, red and yellow awning); prompt "Items" opens the Market on its Potions

@@ -113,7 +113,7 @@ rings (outer radius 8.6) with the sheet's motion unchanged (`docs/WORLD_REDESIGN
   doors' meeting edge on a heartbeat (every 4 s, two thumps, **proposed**). The thorns and small stones do not exist yet.
   `gyre3`'s closed shudder of the seal and chains and its horn wisps are not used.
 - The change (owner 2026-11-29, `gyre3` and "Swinging doors"; times **proposed**, seconds since the gate's open attribute
-  turns true; each client times it itself, since the gate opens per player): 0 to 1.05 s the charge: from 0.1 to 1.0 s the 12
+  turns true; each client times it itself, since each client sees the attribute change itself): 0 to 1.05 s the charge: from 0.1 to 1.0 s the 12
   thorns and 8 small stones push out of the doors' seam as a tight upright cluster in front of the seal, growing from nothing
   and trembling, while the seam brightens. 1.2 s the seal breaks: the closed mesh gives way to the open one; one ring of light
   (`ShockRing`) is thrown out to 2.9 times its size and is gone in 0.75 s (it never fills the screen); a burst of 26 sparks

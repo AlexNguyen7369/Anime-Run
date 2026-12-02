@@ -4,7 +4,6 @@
 -- (x, z); a gate-local offset is (right, toward the spawn) in studs with the gate facing the spawn. Every number but the
 -- approved spot is proposed.
 local HubLayout = require(script.Parent.HubLayout)
-local SidekickConfig = require(script.Parent.SidekickConfig)
 local WorldConfig = require(script.Parent.WorldConfig)
 
 local BossGateConfig = {}
@@ -48,10 +47,11 @@ function BossGateConfig.At(offset)
 	return BossGateConfig.POS + right * offset.X + toSpawn * offset.Y
 end
 
--- Open for a player (its look, Client/BossGateView): the gate is on, an event is active and their Bosses button is past the
--- rebirth that hides it.
-function BossGateConfig.IsOpen(active, rebirth)
-	return BossGateConfig.LIVE and active == true and (rebirth or 0) >= SidekickConfig.HudFromRebirth
+-- Open look (Client/BossGateView): the gate is on and an event is active, for every player whatever their rebirth (owner
+-- 2026-12-02, "boss gate open for everyone", Sakura Dojo Hub item 8); the prompt keeps its rebirth-2 lock (PromptOpens,
+-- Server/HubPrompts). `rebirth` is not used any more (kept in the signature).
+function BossGateConfig.IsOpen(active, _rebirth)
+	return BossGateConfig.LIVE and active == true
 end
 
 -- The gate's prompt opens the Bosses popup for a player at rebirth 2 or more, with or without an event (the teleport is only in
