@@ -467,6 +467,7 @@
 464. 2026-12-02 — Alex Nguyen — Recorded the owner's answer to the altar gate wall vs runner lane question (option A, keep the lane openings) in design doc 4.43 item 12 and its change log, WRS 4.5, OWNER_QUESTIONS and the altar gate notes; no build change, offline suite 144 targets red 0, rules audit fix applied (full verbatim quote).
 465. 2026-12-02 — Alex Nguyen — Recorded the owner's remodel draft 4 request (79873cc3): clear sightlines to the stalls, Leaderboards behind the spawn right of the altar court, World Portal on the Boss terrace, Boss Gate past the Shop, far fewer and smaller trees with big sakura only on the rim; Blender draft in progress.
 466. 2026-12-02 — Alex Nguyen — Recorded and built the owner's answer "boss gate open for everyone": the Boss Gate's open look shows in an event at any rebirth (BossGateConfig.IsOpen, design doc 4.43 item 8, WRS 4.2/4.5), prompt's rebirth-2 lock unchanged; plaza_build and ui_boss_gate tests updated, offline suite 144 targets red 0, rules audit fixes applied.
+467. 2026-12-02 — Alex Nguyen — Re-ran the Boss Gate checks in Studio after the owner saved both places: ui_boss_gate 19/19 and plaza_build green in World 1 and World 2; PR #37 has no Studio reds left from the remodel.
 
 ## What's next
 **Finish the remodel draft 4 Blender renders (assets/hub_draft4/), show them to the owner on a review page and get the Boss Gate candidate and Leaderboards road picked; then write the rules and build it in both worlds.**

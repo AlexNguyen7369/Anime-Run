@@ -271,7 +271,7 @@
 ### Blocked (needs you)
 - ~~Save both places~~ done by the owner later on 2026-12-02 ("saved both, studio reconnected"): the bake is saved in both places.
 - ~~Altar gate wall vs runner lane~~ answered later on 2026-12-02 by the owner, verbatim: "keep the lane openings, finish end to end" (A); recorded in the rules, no build change.
-- ~~Boss Gate look below rebirth 2~~ answered later on 2026-12-02, verbatim: "boss gate open for everyone": `BossGateConfig.IsOpen` no longer reads rebirth; tests updated; Studio rerun owed.
+- ~~Boss Gate look below rebirth 2~~ answered later on 2026-12-02, verbatim: "boss gate open for everyone": `BossGateConfig.IsOpen` no longer reads rebirth; tests updated; Studio rerun green in both worlds (ui_boss_gate 19/19, plaza_build).
 
 ### Done
 - Rules: design doc 4.43 item 12 "Remodel draft 3", WRS 4.5, pointers in items 1/7/9/11, H1, 4.47, CAMERA/WORLDS/WORLD2 specs, HUB_BUILD_CONTRACT section; two rules audits PASS. 34a516c3.
