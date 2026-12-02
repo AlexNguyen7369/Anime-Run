@@ -131,6 +131,126 @@ function HubTerrain.Mounds()
 	return out
 end
 
+-- What the lawn's grass must not grow under (Studio run 5: Terrain grass blades poked through the paths): every paved part of
+-- HubRemodel (paths, plazas, polys, the court walk, their kerbs) and the terraces, the koi pond, the court and the spawn
+-- terrace, grown by COVER_MARGIN. A grid of COVER_CELL-stud cells, a cell covered when its centre is within the margin plus
+-- the cell's half diagonal of a footprint. Returns { Cells, X0, Z0 } or nil.
+HubTerrain.COVER_MARGIN = 1
+HubTerrain.COVER_CELL = 1
+HubTerrain.SPAWN_TERRACE = 26 -- SpawnArea.TERRACE[1]: the spawn terrace's radius
+local function segDist(px, pz, a, b)
+	local abx, abz = b.X - a.X, b.Y - a.Y
+	local l2 = abx * abx + abz * abz
+	local t = l2 > 0 and math.clamp(((px - a.X) * abx + (pz - a.Y) * abz) / l2, 0, 1) or 0
+	local dx, dz = px - (a.X + abx * t), pz - (a.Y + abz * t)
+	return math.sqrt(dx * dx + dz * dz)
+end
+local function polySdf(px, pz, pts)
+	local d, inside, j = math.huge, false, #pts
+	for i = 1, #pts do
+		local a, b = pts[i], pts[j]
+		if (a.Y > pz) ~= (b.Y > pz) and px < (b.X - a.X) * (pz - a.Y) / (b.Y - a.Y) + a.X then
+			inside = not inside
+		end
+		d = math.min(d, segDist(px, pz, a, b))
+		j = i
+	end
+	return inside and -d or d
+end
+function HubTerrain.Cover(R, L)
+	if type(R) ~= "table" then
+		return nil
+	end
+	local C = HubTerrain.COVER_CELL
+	local kerb = type(R.Kerb) == "table" and R.Kerb.Width or 0.8
+	local grow = kerb + HubTerrain.COVER_MARGIN + C * 0.71
+	local cells = {}
+	-- marks every cell of the box (x0, z0)-(x1, z1) whose centre has sdf(x, z) <= grow
+	local function mark(x0, z0, x1, z1, sdf)
+		for i = math.floor((x0 - grow) / C), math.floor((x1 + grow) / C) do
+			for k = math.floor((z0 - grow) / C), math.floor((z1 + grow) / C) do
+				local key = i * 65536 + k
+				if not cells[key] and sdf((i + 0.5) * C, (k + 0.5) * C) <= grow then
+					cells[key] = true
+				end
+			end
+		end
+	end
+	local function circle(c, r)
+		mark(c.X - r, c.Y - r, c.X + r, c.Y + r, function(x, z)
+			return math.sqrt((x - c.X) ^ 2 + (z - c.Y) ^ 2) - r
+		end)
+	end
+	local function polygon(pts)
+		if type(pts) ~= "table" or #pts < 3 then
+			return
+		end
+		local x0, z0, x1, z1 = math.huge, math.huge, -math.huge, -math.huge
+		for _, p in pts do
+			x0, z0, x1, z1 = math.min(x0, p.X), math.min(z0, p.Y), math.max(x1, p.X), math.max(z1, p.Y)
+		end
+		mark(x0, z0, x1, z1, function(x, z)
+			return polySdf(x, z, pts)
+		end)
+	end
+	for _, path in type(R.Paths) == "table" and R.Paths or {} do
+		local pts, hw = path.Points or {}, (path.Width or 6) / 2
+		for i = 1, #pts - 1 do
+			local a, b = pts[i], pts[i + 1]
+			mark(
+				math.min(a.X, b.X) - hw,
+				math.min(a.Y, b.Y) - hw,
+				math.max(a.X, b.X) + hw,
+				math.max(a.Y, b.Y) + hw,
+				function(x, z)
+					return segDist(x, z, a, b) - hw
+				end
+			)
+		end
+	end
+	for _, plaza in type(R.Plazas) == "table" and R.Plazas or {} do
+		if typeof(plaza.Centre) == "Vector2" and type(plaza.Radius) == "number" then
+			circle(plaza.Centre, plaza.Radius)
+		end
+	end
+	for _, poly in type(R.Polys) == "table" and R.Polys or {} do
+		polygon(poly.Points)
+	end
+	for _, ring in type(R.Rings) == "table" and R.Rings or {} do
+		if typeof(ring.Centre) == "Vector2" and type(ring.R1) == "number" then
+			local r0 = ring.R0 or 0
+			local c = ring.Centre
+			mark(c.X - ring.R1, c.Y - ring.R1, c.X + ring.R1, c.Y + ring.R1, function(x, z)
+				local d = math.sqrt((x - c.X) ^ 2 + (z - c.Y) ^ 2)
+				return math.max(r0 - d, d - ring.R1)
+			end)
+		end
+	end
+	for _, t in type(R.Terraces) == "table" and R.Terraces or {} do
+		polygon(t.Points)
+	end
+	local pond = R.Pond
+	if type(pond) == "table" and typeof(pond.Centre) == "Vector2" then
+		local r = type(pond.Radius) == "number" and pond.Radius or 0
+		if typeof(pond.Axes) == "Vector2" then
+			r = math.max(r, pond.Axes.X, pond.Axes.Y)
+		end
+		circle(pond.Centre, r + 1)
+	end
+	local at = L and L.Positions and L.Positions.AltarCourt
+	if typeof(at) == "Vector2" and type(L.Court) == "table" and type(L.Court.Rim) == "number" then
+		circle(at, L.Court.Rim / 2)
+	end
+	circle(Vector2.zero, HubTerrain.SPAWN_TERRACE)
+	return cells
+end
+
+-- Is (x, z) under a covered cell (HubTerrain.Cover)?
+function HubTerrain.Covered(cells, x, z)
+	local C = HubTerrain.COVER_CELL
+	return cells ~= nil and cells[math.floor(x / C) * 65536 + math.floor(z / C)] == true
+end
+
 -- The mounds' ground at (x, z) (world y), or nil off every mound
 function HubTerrain.MoundAt(mounds, x, z)
 	local best = nil
@@ -271,6 +391,7 @@ function HubTerrain.Prepare(roadDist, guard)
 	hub.Reach = far + HubTerrain.REACH
 	hub.Mounds = HubTerrain.Mounds()
 	hub.Layered = HubTerrain.Remodel() ~= nil
+	hub.Cover = hub.Layered and HubTerrain.Cover(HubTerrain.Remodel(), HubTerrain.Layout()) or nil
 	-- the altar court (WRS 4.5 "Summon altar court"): its floor HubLayout.Court.Sunken under the plateau's, dug a stud more
 	local L = HubTerrain.Layout()
 	local court = L.Court
@@ -305,7 +426,8 @@ function HubTerrain.At(hub, x, z, roadD)
 	if u < 0 then
 		-- under the garden's lawn (remodel draft 3) the ground is Grass too, so a mound's foot, the pond's and the court's
 		-- edges never show bare soil between the paths (Studio run 3); by the roads it stays the bare corridor's Ground
-		local y, mat = G, (hub.Layered and roadD >= hub.Guard) and M.Grass or M.Ground
+		local lawn = hub.Layered and roadD >= hub.Guard and not HubTerrain.Covered(hub.Cover, x, z)
+		local y, mat = G, lawn and M.Grass or M.Ground
 		local bank = perDegree(hub.Bank, a)
 		local w = HubTerrain.BANK.Width
 		if bank > 0 and -u < w and roadD >= hub.Guard then
@@ -320,7 +442,8 @@ function HubTerrain.At(hub, x, z, roadD)
 		if hub.Mounds and roadD >= hub.Guard then
 			local my = HubTerrain.MoundAt(hub.Mounds, x, z)
 			if my and my > y and my > TOP - HubTerrain.MOUND_SINK + 0.05 then
-				y, mat = my, M.Grass
+				-- a mound's grass shows (no paving stands over a mound): Grass, kept so by TerrainShape
+				y, mat, lawn = my, M.Grass, hub.Layered
 			end
 		end
 		local c = hub.Court
@@ -331,7 +454,7 @@ function HubTerrain.At(hub, x, z, roadD)
 			end
 		end
 		-- "Lawn": remodel draft 3's grass floor, away from the roads' guard band (TerrainShape keeps its Grass by the floor's slabs)
-		return "Floor", y, mat, (hub.Layered and roadD >= hub.Guard) and "Lawn" or nil
+		return "Floor", y, mat, lawn and "Lawn" or nil
 	end
 	local _, gap = perDegree(hub.Gap, a)
 	if u > gap then

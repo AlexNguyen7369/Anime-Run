@@ -9293,7 +9293,7 @@ for cond, fn in K.world2.After do
 	access.After[cond] = fn
 end
 
-K.bossGate = require(script.Parent.UiBossGate).Build({ check = check })
+K.bossGate = require(script.Parent.UiBossGate).Build({ check = check, requestSetup = UiScenarios.RequestSetup })
 for name, fn in K.bossGate.Scenarios do
 	S[name] = fn
 end

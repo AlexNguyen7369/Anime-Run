@@ -2743,15 +2743,22 @@ function Tests.hub_terraces()
 		flag("terraces_built_wall_faces", #list > 0 and #badFace == 0, listed(badFace), "35 / 20 or <= 7 with steps")
 		flag("terraces_stairs_reach_top", #list > 0 and #noFlight == 0, listed(noFlight), 0)
 
-		-- hub_lawn_grass_terrain (design doc 4.43 item 12, 2026-12-02: grass between the paths; HubTerrain: the hub's grass is
-		-- Grass, the bare verges Ground): TerrainShape.Column's surface (3rd value) is Grass at plateau points every 15 degrees at
-		-- 0.3, 0.5, 0.7 and 0.85 of HubLayout.RimAt, but in the sunken court (r 53 of its centre), the koi pond (its largest of
-		-- Axes / Radius plus 1) and the road guard band (HubTerrain.GUARD plus 1 past a road's wall face)
+		-- hub_lawn_grass_terrain and hub_paved_terrain_no_grass (design doc 4.43 item 12, 2026-12-02: grass between the paths;
+		-- HubTerrain: Grass on the open lawn and mounds, Ground under everything paved or built, so no grass blades poke through
+		-- the paving). The cover map is the build's own (HubTerrain.Cover over this world's HubRemodel).
+		-- (a) open lawn: plateau points every 15 degrees at 0.3 to 0.85 of HubLayout.RimAt, not covered, outside the sunken court
+		-- (r 53 of its centre), the koi pond (its largest of Axes / Radius plus 1) and the road guard band (HubTerrain.GUARD
+		-- plus 1 past a road's wall face): TerrainShape.Column's surface (3rd value) is Grass.
+		-- (b) paved: each HubRemodel path's segment midpoints and each plaza's centre: the surface is not Grass.
+		-- Each needs at least LAWN_MIN sampled points.
+		local LAWN_MIN = 20
 		local TS, ready = terrain()
 		r.metrics.terrain_ready = ready
 		local L = layout() or {}
 		local rimFn = type(L.RimAt) == "function" and L.RimAt or D.RimAt
-		local guard = (require(Shared.HubTerrain).GUARD or 7) + 1
+		local HT = require(Shared.HubTerrain)
+		local cells = W and type(HT.Cover) == "function" and HT.Cover(W, require(Shared.HubLayout)) or nil
+		local guard = (HT.GUARD or 7) + 1
 		local roads = nearRoads()
 		local pond = W and type(W.Pond) == "table" and typeof(W.Pond.Centre) == "Vector2" and W.Pond or nil
 		local pondR = pond
@@ -2760,12 +2767,19 @@ function Tests.hub_terraces()
 					typeof(pond.Axes) == "Vector2" and math.max(pond.Axes.X, pond.Axes.Y) or 0
 				) + 1
 			or 0
-		local samples, notGrass = 0, {}
-		if ready then
+		local function surfaceAt(p)
+			local _, _, surface = TS.Column(p.X, p.Y)
+			return surface
+		end
+		local lawnSamples, notGrass = 0, {}
+		local pavedSamples, grassy = 0, {}
+		if ready and cells then
 			for angle = -180, 165, 15 do
-				for _, f in { 0.3, 0.5, 0.7, 0.85 } do
+				for _, f in { 0.3, 0.4, 0.5, 0.6, 0.7, 0.85 } do
 					local p = D.At(angle, rimFn(angle) * f)
-					local skip = (p - court).Magnitude < 53 or (pond ~= nil and (p - pond.Centre).Magnitude < pondR)
+					local skip = HT.Covered(cells, p.X, p.Y)
+						or (p - court).Magnitude < 53
+						or (pond ~= nil and (p - pond.Centre).Magnitude < pondR)
 					if not skip then
 						for _, road in roads do
 							if pointPolyDist(p, road.Poly) < guard then
@@ -2775,21 +2789,48 @@ function Tests.hub_terraces()
 						end
 					end
 					if not skip then
-						samples += 1
-						local _, _, surface = TS.Column(p.X, p.Y)
+						lawnSamples += 1
+						local surface = surfaceAt(p)
 						if surface ~= Enum.Material.Grass then
 							table.insert(notGrass, ("%d deg %.2f: %s"):format(angle, f, tostring(surface)))
 						end
 					end
 				end
 			end
+			local paved = {}
+			for _, path in type(W.Paths) == "table" and W.Paths or {} do
+				for i = 2, type(path) == "table" and type(path.Points) == "table" and #path.Points or 0 do
+					table.insert(
+						paved,
+						{ (path.Points[i - 1] + path.Points[i]) / 2, ("%s #%d"):format(path.Name, i - 1) }
+					)
+				end
+			end
+			for _, plaza in type(W.Plazas) == "table" and W.Plazas or {} do
+				if type(plaza) == "table" and typeof(plaza.Centre) == "Vector2" then
+					table.insert(paved, { plaza.Centre, "plaza " .. tostring(plaza.Name) })
+				end
+			end
+			for _, pt in paved do
+				pavedSamples += 1
+				if surfaceAt(pt[1]) == Enum.Material.Grass then
+					table.insert(grassy, pt[2])
+				end
+			end
 		end
-		r.metrics.lawn_samples = samples
+		r.metrics.lawn_samples, r.metrics.paved_samples = lawnSamples, pavedSamples
+		local why = not ready and "TerrainShape not prepared" or not cells and "no HubTerrain.Cover map" or nil
 		flag(
 			"hub_lawn_grass_terrain",
-			ready and samples > 0 and #notGrass == 0,
-			ready and listed(notGrass) or "TerrainShape not prepared",
-			"Grass"
+			why == nil and lawnSamples >= LAWN_MIN and #notGrass == 0,
+			why or ("%d sampled, not Grass %s"):format(lawnSamples, tostring(listed(notGrass))),
+			("Grass, >= %d points"):format(LAWN_MIN)
+		)
+		flag(
+			"hub_paved_terrain_no_grass",
+			why == nil and pavedSamples >= LAWN_MIN and #grassy == 0,
+			why or ("%d sampled, Grass under %s"):format(pavedSamples, tostring(listed(grassy))),
+			("not Grass, >= %d points"):format(LAWN_MIN)
 		)
 	end)
 end
