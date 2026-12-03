@@ -194,8 +194,11 @@ function Tests.boss_guide()
 		local all = string.lower(words(text))
 		flag("no_odds_or_prices_" .. label, not string.find(all, "%d%.%d") and not string.find(all, "robux"))
 		flag("says_sidekick_" .. label, string.find(all, "sidekick", 1, true) ~= nil)
-		local every = ("every %d minutes"):format(Boss.IntervalSeconds / 60)
+		-- Owner 2026-12-03: "every hour, on the hour", the same boss on every server (IntervalSeconds 3600).
+		local every = Boss.IntervalSeconds == 3600 and "every hour, on the hour"
+			or ("every %d minutes"):format(Boss.IntervalSeconds / 60)
 		flag("interval_from_config_" .. label, string.find(all, every, 1, true) ~= nil, every)
+		flag("same_boss_everywhere_" .. label, string.find(all, "same boss on every server", 1, true) ~= nil)
 		local share = ("%d%%"):format(Boss.MinDamageShare * 100)
 		flag("share_from_config_" .. label, string.find(all, share, 1, true) ~= nil, share)
 		local rewards = pages[5].Text
