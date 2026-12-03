@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-03, lead): boss hourly + universal DONE (0e6b805a rules, 10b373ac code), Studio check owed
+- Owner: boss every hour on the UTC hour, same boss on every server; summon banner rotates :00/:30 per world. Summon code was already correct (floor(os.time()/1800), per-world Lists); docs now say so. Boss: IntervalSeconds 3600, markAfter grid, BossCatalog.ForMark hour seed, hitch runs the hour's boss. Offline 144/red 0; boss_event times out offline as before (Studio only).
+- Open owner questions: (1) paid event running at the hour makes that server skip the shared boss (kept as built, marked open in DD change log + BOSS_EVENT_SPEC "Scheduler"); (2) featured Mythic is pinned every slot (rule 2026-11-30), so the banner centre never changes: is that what the owner wanted from "proper rotations"? (3) guide line now reads "every 60 minutes ... picked at random": reword to "every hour"?
+- Studio: boss_event, ui_boss_paid both worlds (BossEventNextAt % 3600 == 0, "Next event in" counts to the hour), plus the draft 4 list below.
+
 ## RESUME HERE (2026-12-02 late, lead): draft 4 BUILT (c0e57c0b), Studio check owed
 - Owner approved draft 4 ("B1, L1, keep in view, approved"; "a, keep the dip"; Leaderboards path "As built"). Rules 9c3e447a, build c0e57c0b, offline 144/red 0, audits PASS. Studio MCP disconnected: owner runs `ssh devbox cat fixtunnel.sh | bash` (if port 2222 is held by a stale sshd, owner kills it), reconnects Rojo, /mcp. Then Studio run both worlds (hub_*, spawn_area incl. plaza_*_at_draft_spot, plaza_build, plaza_pieces, ui_boss_gate, join view captures), re-bake if mesh ids changed (they did not: same assets, moved), owner saves.
 
