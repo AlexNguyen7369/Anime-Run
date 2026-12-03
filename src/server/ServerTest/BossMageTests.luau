@@ -604,6 +604,61 @@ function Tests.make()
 			flag("pick_random_both_raga", seen[RAGA] == true)
 			flag("pick_random_both_mage", seen[MAGE] == true)
 			eq("pick_random_only_known_ids", unknown, nil)
+
+			-- The hourly event's boss comes from the hour alone, so every server runs the same one (owner 2026-12-03,
+			-- BOSS_EVENT_SPEC "Scheduler"): BossCatalog.ForMark(at), and the real hook given a mark returns it.
+			local BossCatalog = require(ReplicatedStorage.Shared.BossCatalog)
+			eq("for_mark_exists", type(BossCatalog.ForMark), "function")
+			if type(BossCatalog.ForMark) == "function" then
+				local HOUR = Cfg.IntervalSeconds
+				local hourSeen, hourUnknown, sameHour, repeatable, hookMatches = {}, nil, true, true, true
+				local wasHour = ReplicatedStorage:GetAttribute("ServerTestRunning")
+				local okHour, errHour = pcall(function()
+					ReplicatedStorage:SetAttribute("ServerTestRunning", false)
+					for n = 1, 300 do
+						local mark = (500000 + n) * HOUR
+						local id = BossCatalog.ForMark(mark)
+						hourSeen[id] = true
+						if BossCatalog.Get(id).Id ~= id then
+							hourUnknown = id
+						end
+						sameHour = sameHour
+							and BossCatalog.ForMark(mark + HOUR / 2) == id
+							and BossCatalog.ForMark(mark + HOUR - 1) == id
+						repeatable = repeatable and BossCatalog.ForMark(mark) == id
+						hookMatches = hookMatches and realHooks.PickBoss(mark) == id
+					end
+					S.Hooks.PickBoss = realHooks.PickBoss
+					S.Reset(T0)
+					local nextAt = S.State().NextAt
+					eq(
+						"hour_next_boss_from_mark",
+						ReplicatedStorage:GetAttribute("BossEventNextBoss"),
+						BossCatalog.ForMark(nextAt)
+					)
+				end)
+				ReplicatedStorage:SetAttribute("ServerTestRunning", wasHour)
+				S.Reset(T0)
+				flag("hour_pick_ran", okHour, okHour and 1 or tostring(errHour))
+				flag("hour_pick_same_all_hour", sameHour)
+				flag("hour_pick_repeatable", repeatable)
+				flag("hour_pick_hook_uses_mark", hookMatches)
+				eq("hour_pick_only_known_ids", hourUnknown, nil)
+				for _, id in BossCatalog.Order do
+					flag("hour_pick_reaches_" .. id, hourSeen[id] == true)
+				end
+				-- A hitch past whole marks starts the boss of the hour it lands in, not the one announced for the missed mark.
+				local first = (math.floor(T0 / HOUR) + 1) * HOUR
+				S.Hooks.PickBoss = function(at)
+					return at == first + 2 * HOUR and MAGE or RAGA
+				end
+				S.Reset(T0)
+				S.Advance(first + 2.5 * HOUR)
+				eq("hitch_starts_hour_boss", S.State().Boss, MAGE)
+				eq("hitch_next_on_hour", S.State().NextAt, first + 3 * HOUR)
+				S.Hooks.PickBoss = realHooks.PickBoss
+				S.Reset(T0)
+			end
 		end)
 
 		-- Costs (owner 2026-11-11): every slot in run.Line, x VulnerableMulti once Vulnerable, Kami untouched.

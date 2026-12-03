@@ -426,7 +426,7 @@ local bootReport = require(script.Parent.Boot).Run({
 		Name = "BossEventService",
 		Required = false,
 		Fn = function()
-			require(script.Parent.BossEventService).Init() -- the 30 minute boss event (design doc 4.37)
+			require(script.Parent.BossEventService).Init() -- the hourly boss event (design doc 4.37)
 		end,
 	},
 	{ Name = "QuestService", Required = true, Fn = QuestService.Start }, -- UTC daily and weekly quests (docs/QUESTS_SPEC.md)

@@ -1,6 +1,6 @@
 --!nonstrict
--- Boss events (design doc 4.37, docs/BOSS_EVENT_SPEC.md): one event per server, every 30 minutes on a fixed grid (the
--- WeatherService shape), or at once for a paid start. The server decides every hit; no remote reaches the damage. Contract:
+-- Boss events (design doc 4.37, docs/BOSS_EVENT_SPEC.md): one event per server, every hour on the UTC hour (owner 2026-12-03), so
+-- every server starts together with the same boss (BossCatalog.ForMark), or at once for a paid start. The server decides every hit; no remote reaches the damage. Contract:
 -- Server/ServerTest/BossEventTests.
 -- Clients read ReplicatedStorage attributes BossEventPhase ("Prep" or "Fight", nil when idle), BossEventStart (server time),
 -- BossEventHp, BossEventMaxHp, BossEventStage, BossEventEndsAt, BossScreamEndsAt (nil outside the scream) and BossScheduleStart
@@ -63,6 +63,11 @@ local hitsRemote = nil
 local started = false
 local lastRequest = setmetatable({}, { __mode = "k" })
 local rewardRng = Random.new()
+
+-- The first timer mark after `at`: whole IntervalSeconds in Unix time, so the hour is the same on every server.
+local function markAfter(at)
+	return (math.floor(at / Cfg.IntervalSeconds) + 1) * Cfg.IntervalSeconds
+end
 
 local function now()
 	return clock and clock() or workspace:GetServerTimeNow()
@@ -269,10 +274,14 @@ BossEventService.Hooks = {
 		end
 		return multi
 	end,
-	-- The boss of an event started without one. Tests start theirs by name, so the default keeps them on Big Raga.
-	PickBoss = function()
+	-- The boss of an event started without one. at: the timed event's mark, whose boss every server shares (owner 2026-12-03);
+	-- nil for a paid or admin start, which picks at random. Tests start theirs by name, so the default keeps them on Big Raga.
+	PickBoss = function(at)
 		if ReplicatedStorage:GetAttribute("ServerTestRunning") == true then
 			return BossCatalog.Default
+		end
+		if at then
+			return BossCatalog.ForMark(at)
 		end
 		return BossCatalog.Order[rewardRng:NextInteger(1, #BossCatalog.Order)]
 	end,
@@ -1144,8 +1153,8 @@ end
 function BossEventService.Reset(at)
 	BossEventService.End("Reset")
 	lastEnd = nil
-	nextAt = (at or now()) + Cfg.IntervalSeconds
-	nextBoss = BossEventService.Hooks.PickBoss()
+	nextAt = markAfter(at or now())
+	nextBoss = BossEventService.Hooks.PickBoss(nextAt)
 	publish()
 end
 
@@ -1281,9 +1290,14 @@ function BossEventService.Advance(at)
 		safely(tick, at) -- the next event is scheduled even when this one's tick failed
 	end
 	if at >= nextAt then
-		nextAt += Cfg.IntervalSeconds * (math.floor((at - nextAt) / Cfg.IntervalSeconds) + 1)
+		local skipped = math.floor((at - nextAt) / Cfg.IntervalSeconds)
+		nextAt += Cfg.IntervalSeconds * (skipped + 1)
 		local due = nextBoss
-		nextBoss = BossEventService.Hooks.PickBoss() -- the following slot's, published with this one
+		if skipped > 0 then
+			-- A hitch passed whole marks: run the boss of the hour this event starts in, as every other server does.
+			due = BossEventService.Hooks.PickBoss(nextAt - Cfg.IntervalSeconds)
+		end
+		nextBoss = BossEventService.Hooks.PickBoss(nextAt) -- the following mark's, published with this one
 		if not event then
 			begin("Timer", at, due)
 		else
@@ -1360,8 +1374,8 @@ function BossEventService.Init()
 			dropPoses(boss)
 		end
 	end)
-	nextAt = now() + Cfg.IntervalSeconds
-	nextBoss = BossEventService.Hooks.PickBoss()
+	nextAt = markAfter(now())
+	nextBoss = BossEventService.Hooks.PickBoss(nextAt)
 	publish()
 	task.spawn(function()
 		while true do

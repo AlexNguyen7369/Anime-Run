@@ -9,7 +9,7 @@
 --   Server/BossEventService, one event per server, clock injected like DuelService:
 --     SetClock(fn) (nil = workspace:GetServerTimeNow). Every call below reads it.
 --     PhaseAt(elapsed): pure. nil or negative "Idle", then "Prep", "Fight" (the intro included), "End".
---     Reset(at): tests and admin. No event, nobody in it, attributes cleared, next timer mark = at + IntervalSeconds.
+--     Reset(at): tests and admin. No event, nobody in it, attributes cleared, next timer mark = the first whole IntervalSeconds (UTC hour) after at.
 --     Advance(now): the scheduler tick (WeatherService.Tick shape). Starts a due event, moves the phases, deals every hit due
 --       up to `now` at a fixed cadence, ends the event. Never yields. The boot loop skips it while ServerTestRunning.
 --     Start(source): true, or false + reason when an event is active. Source is a label: "Timer", "Paid", "Test".
@@ -128,7 +128,7 @@ local Tests = {}
 local UID = 990137000
 local WALL_LIMIT = 40
 local STEP = 0.25 -- Advance step: every time in these tests is a multiple of it, so times compare exactly
-local T0 = 1000000 -- the fake server clock's start
+local T0 = 3600 * 278 -- the fake server clock's start, on a UTC hour mark (owner 2026-12-03: the event runs on the hour)
 local CHAT = "BIG RAGA HAS SPAWNED, TAKE HIM DOWN FOR REWARDS" -- design doc 4.37, owner 2026-11-05
 
 local function approx(a, b)
@@ -660,7 +660,7 @@ function Tests.make(deps)
 		local function configSection(Cfg)
 			section("config", function()
 				-- Owner values (design doc 4.37)
-				eq("interval_30_minutes", Cfg.IntervalSeconds, 1800)
+				eq("interval_hourly", Cfg.IntervalSeconds, 3600) -- owner 2026-12-03 (was 30 minutes)
 				eq("prep_1_minute", Cfg.PrepSeconds, 60)
 				eq("join_closes_at_3_00", Cfg.JoinSeconds, 180)
 				eq("total_8_minutes", Cfg.TotalSeconds, 480)
@@ -1137,6 +1137,16 @@ function Tests.make(deps)
 				to(3.5 * INTERVAL)
 				eq("hitch_one_event", phase(), "Prep")
 				eq("hitch_next_on_grid", S.State().NextAt, T0 + 4 * INTERVAL)
+				-- The grid is the UTC hour, not the server's start (owner 2026-12-03): a reset mid-hour waits for the next hour.
+				for _, offset in { 1, 1234, INTERVAL - STEP } do
+					clock = T0 + offset
+					S.Reset(T0 + offset)
+					eq("reset_mid_hour_next_on_hour_" .. offset, S.State().NextAt, T0 + INTERVAL)
+				end
+				eq("marks_whole_hours", S.State().NextAt % 3600, 0)
+				clock = T0
+				S.Reset(T0)
+				install()
 			end)
 
 			serviceSection("lock_out", function()

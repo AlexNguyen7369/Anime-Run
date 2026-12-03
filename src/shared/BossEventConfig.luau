@@ -5,7 +5,7 @@ local Arena = require(script.Parent.BossArenaConfig)
 
 local BossEventConfig = {}
 
-BossEventConfig.IntervalSeconds = 1800
+BossEventConfig.IntervalSeconds = 3600 -- owner 2026-12-03: every hour on the UTC hour, the same on every server (was 1800 per server)
 BossEventConfig.LateLeadSeconds = 120 -- proposed: the next boss's late data is sent this long before its timed start (design doc 7)
 BossEventConfig.PrepSeconds = 60
 BossEventConfig.JoinSeconds = 180 -- teleporting closes and HP locks
