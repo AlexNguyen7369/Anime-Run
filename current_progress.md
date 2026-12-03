@@ -475,8 +475,9 @@
 472. 2026-12-03 — Alex Nguyen — Made the boss event hourly and universal (10b373ac): IntervalSeconds 3600 on whole UTC hours, BossCatalog.ForMark hour-seeded boss, hitch starts the hour's boss; summon rotation confirmed already UTC :00/:30 per world; tests red first, offline suite 144 targets red 0, rules audit fix applied.
 473. 2026-12-03 — Alex Nguyen — Recorded the owner's answers (b5a029be) and reworded the Boss Guide When line to "every hour, on the hour, with the same boss on every server" (9768529e): featured Mythic stays pinned, a paid event at the hour skips it; boss_guide green both worlds, offline suite 144 targets red 0.
 474. 2026-12-03 — Alex Nguyen — Studio-verified the hourly universal boss and draft 4 in both worlds: 22/22 server targets (boss_event, boss_mage_event, boss_king_event, boss_guide, boss_paid, sidekick_rotation, late_data, 12 hub_*, spawn_area, plaza_build, plaza_pieces), ui_boss_paid and ui_boss_gate green; both worlds give the same boss for the same hour; nothing saved.
+475. 2026-12-03 — Alex Nguyen — Merged PR #37 into main (cd519a28): Sakura Dojo Hub remodel draft 4 and the hourly universal boss timer, both Studio-green in both worlds.
 
 ## What's next
-**Owner reviews and merges PR #37 (Sakura Dojo Hub draft 4 plus the hourly universal boss timer) after a re-bake check and saving both places from the synced Studio windows.**
+**Owner saves both places from the synced Studio windows (World 1 and World 2) so the published places carry the merged hub and hourly boss timer, then publishes.**
 
-**Why this is next:** every Studio check for draft 4 and the timer change is green in both worlds, so the branch is ready for the owner's review; merging puts the hourly shared boss and the hub remodel live together.
+**Why this is next:** the merged scripts only reach players once the places are saved and published; nothing else is queued on the hub or the boss timer.

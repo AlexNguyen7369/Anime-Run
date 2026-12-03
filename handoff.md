@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-03, lead): PR #37 MERGED (cd519a28)
+- Draft 4 and the hourly universal boss timer are on main. Working branch now feature/alex/after-pr37 (same tree as main, so Rojo was not disturbed). Owner: save both places from Studio and publish.
+
 ## RESUME HERE (2026-12-03, lead): boss hourly + universal DONE and Studio-green in both worlds (0e6b805a rules, 10b373ac code)
 - Owner: boss every hour on the UTC hour, same boss on every server; summon banner rotates :00/:30 per world. Summon code was already correct (floor(os.time()/1800), per-world Lists); docs now say so. Boss: IntervalSeconds 3600, markAfter grid, BossCatalog.ForMark hour seed, hitch runs the hour's boss. Offline 144/red 0; boss_event times out offline as before (Studio only).
 - Owner answered 2026-12-03 (b5a029be, 9768529e): Mythic stays pinned; paid event at the hour skips it; guide line now "every hour, on the hour, with the same boss on every server".
