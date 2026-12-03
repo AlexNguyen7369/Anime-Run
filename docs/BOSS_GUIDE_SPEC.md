@@ -39,13 +39,13 @@ Owner 2026-11-25: he does not talk to a player below rebirth 1 (`SidekickConfig.
 still stands there. **Proposed**: his prompt is off for that player and comes on when they reach it; the server builds it off, the client turns it on.
 
 ## Lines
-Approved (owner 2026-11-25). Numbers come from `BossEventConfig` and `SidekickConfig`; the interval (hourly since 2026-12-03, read from `IntervalSeconds`) and 5% are owner rules. No odds, prices or placeholder numbers.
+Approved (owner 2026-11-25). Numbers come from `BossEventConfig` and `SidekickConfig`; the hourly interval (owner 2026-12-03) and 5% are owner rules. No odds, prices or placeholder numbers.
 
 | Page | Line |
 |---|---|
 | Intro | I'm Gojio. Curious about the boss gate? I'll keep it short. |
 | What | A boss is one huge enemy for the whole server. Your runners circle it while their Sidekicks attack. |
-| When | A boss event starts every 60 minutes, with one boss picked at random. The gate is open while one runs. (Number from `IntervalSeconds`; hourly since 2026-12-03.) |
+| When | A boss event starts every hour, on the hour, with the same boss on every server. The gate is open while one runs. (Owner 2026-12-03.) |
 | Join | To join, press Go on the live boss in the Bosses popup before teleporting closes. You need a character wearing a Sidekick. |
 | Rewards | Only a defeat pays, if you dealt at least 5% of that phase's HP. A chest holds one Relic and a tiny chance of the boss's Sidekick. Odds are in Details. |
 | Gate, closed | The gate is closed for now. The Bosses popup shows the time to the next event. |
