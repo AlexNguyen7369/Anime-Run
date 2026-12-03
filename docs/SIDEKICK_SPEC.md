@@ -69,7 +69,7 @@ Boss drop only, never summoned (owner 2026-11-05; rarity, gain, hit and sell val
 Every boss drops its own downsized Sidekick this way (owner 2026-11-11, design doc 4.36 Boss Sidekicks; `SidekickConfig.BossDrops` holds all three). Evidence: `docs/char_evidence/side_raga.md`, `side_mage.md`, `side_king.md`. Their names are their bosses' titles, so only the tweaked title appears (section 5).
 
 ## Rotation (owner 2026-11-05)
-- Every 30 minutes, from UTC time, every server computes the same rotation from the time slot alone: no store, no messaging. It holds 1 Mythic, 2 Legendaries, 2 Rares, all Commons and 1 Secret.
+- Every 30 minutes, from UTC time, every server computes the same rotation from the time slot alone: no store, no messaging. Slots start on the UTC half hour (`floor(os.time() / 1800)`: 1:00, 1:30, 2:00 and so on), and each world draws from its own set (owner 2026-12-03). It holds 1 Mythic, 2 Legendaries, 2 Rares, all Commons and 1 Secret.
 - The server rolls only against the current rotation, and judges a summon by the slot when it arrives.
 - A Sidekick's odds stay as listed. Those out of rotation leave a remainder (1.001% with today's 12), split evenly across Commons (owner-approved 2026-11-05), so the shown odds sum to 100%.
 - Details and the page show the rotation and a countdown (owner 2026-11-05). The Secret's row shows the rotation's Secret as a black silhouette with "Secret, 0.001%"; the reveal names it when it drops.
