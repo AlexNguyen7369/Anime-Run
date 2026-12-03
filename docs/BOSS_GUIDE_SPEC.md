@@ -7,13 +7,14 @@ are the owner's too. Owner 2026-11-25 "yes to all": the lines below and popup la
 
 ## Where he stands
 - `Shared/BossGateConfig` is the one source (gate spot S4, approved by the owner 2026-11-25 with the fuller layout; moved 1.5 studs toward the spawn, **proposed**; guide offset 21 right and 6 toward the spawn, his
-  prompt's reach 8). He faces the spawn beside the gate, outside its 35.3-stud frame, on the side away from the Team altar, which moves to (-35.0, 76.4).
+  prompt's reach 8). He faces the spawn beside the gate, outside its 35.3-stud frame, on the side away from the Team altar, which moves to (-35.0, 76.4). (Gate spot replaced 2026-11-30 by design doc 4.43 "Sakura Dojo Hub" item 8: the ahead-left terrace, both worlds; `docs/WORLD_REDESIGN_SPEC.md` 4.5. Replaced 2026-12-02 by item 13: back-left behind the Shop, world (136.3, 7.17), facing the spawn, WRS 4.5 "Remodel draft 4"; the guide keeps his offset from the gate, not yet checked against the Shop and the runner lane at that spot.)
 - Static model, no collision, name label. World 2 loads his model because the rig wears it (4.47 "Models").
 - Off in the game: the gate stand-in is in the code behind `BossGateConfig.LIVE` and he behind `BossGuideConfig.LIVE`, both off until
   turned on (now on in World 2 only, below). He is built only while both are true; with the gate off, nothing of the gate is built either. Since
   2026-11-26 (owner, WORLD_REDESIGN_SPEC 4.2) the gate's switch is on in World 2 only. Since 2026-11-26 (owner, design doc change
   log: "Approve 1-4", item 4) his is too: `BossGuideConfig.LIVE_IN` matches the gate's `LIVE_IN` (World 2 on, World 1 off), so
-  he stands beside the World 2 gate and nowhere else.
+  he stands beside the World 2 gate and nowhere else. From 2026-11-30 (design doc 4.43 "Sakura Dojo Hub" item 8) the gate is on in both worlds and he
+  stays World 2 only, so `BossGuideConfig.LIVE_IN` no longer matches the gate's `LIVE_IN`.
 
 ## How it shows
 - One ProximityPrompt `TalkBossGuide`: E, "Talk", "Gojio", `HoldDuration` 0 like every plaza prompt, 8 studs, gamepad X and touch by the
@@ -38,13 +39,13 @@ Owner 2026-11-25: he does not talk to a player below rebirth 1 (`SidekickConfig.
 still stands there. **Proposed**: his prompt is off for that player and comes on when they reach it; the server builds it off, the client turns it on.
 
 ## Lines
-Approved (owner 2026-11-25). Numbers come from `BossEventConfig` and `SidekickConfig`; the 30 minutes and 5% are owner rules. No odds, prices or placeholder numbers.
+Approved (owner 2026-11-25). Numbers come from `BossEventConfig` and `SidekickConfig`; the hourly interval (owner 2026-12-03) and 5% are owner rules. No odds, prices or placeholder numbers.
 
 | Page | Line |
 |---|---|
 | Intro | I'm Gojio. Curious about the boss gate? I'll keep it short. |
 | What | A boss is one huge enemy for the whole server. Your runners circle it while their Sidekicks attack. |
-| When | A boss event starts every 30 minutes, with one boss picked at random. The gate is open while one runs. |
+| When | A boss event starts every hour, on the hour, with the same boss on every server. The gate is open while one runs. (Owner 2026-12-03.) |
 | Join | To join, press Go on the live boss in the Bosses popup before teleporting closes. You need a character wearing a Sidekick. |
 | Rewards | Only a defeat pays, if you dealt at least 5% of that phase's HP. A chest holds one Relic and a tiny chance of the boss's Sidekick. Odds are in Details. |
 | Gate, closed | The gate is closed for now. The Bosses popup shows the time to the next event. |

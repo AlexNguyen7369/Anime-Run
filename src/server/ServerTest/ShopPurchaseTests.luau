@@ -155,6 +155,22 @@ function Tests.shop_purchases()
 	local redeemRemote = remotes and remotes:FindFirstChild("RedeemCode")
 	flag("shop_redeem_remote_exists", redeemRemote ~= nil and redeemRemote:IsA("RemoteFunction"))
 
+	-- ECON-04 (docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion tiers", owner 2026-11-30, approved as recommended): "every
+	-- potion category (Luck, Money, Speed, Stamina) has tiers I, II and III at x1.25, x1.5 and x2, each lasting 60 s
+	-- (placeholders; `BoostConfig`)". Flipped from the audit's potion_stamina_duration_900 (the retired "15 minutes").
+	local stamina2 = boostConfig and boostConfig.Get("StaminaII")
+	flag("potion_stamina_duration_60", stamina2 ~= nil and stamina2.Duration == 60, stamina2 and stamina2.Duration, 60)
+	local tiersOk, tierBad = boostConfig ~= nil, nil
+	for _, category in { "Luck", "Money", "Speed", "Stamina" } do
+		for tier, multi in { 1.25, 1.5, 2 } do
+			local item = boostConfig and boostConfig.ItemsFor(category)[tier]
+			if not (item and item.Multiplier == multi and item.Duration == 60) then
+				tiersOk, tierBad = false, tierBad or (category .. " " .. tier)
+			end
+		end
+	end
+	flag("potion_tiers_x125_x15_x2_for_60s", tiersOk, tierBad or "all", "all")
+
 	-- Section 1: Products
 	local products = monetization and monetization.Products
 	flag("shop_products_is_array", type(products) == "table" and #products > 0 and countKeys(products) == #products)

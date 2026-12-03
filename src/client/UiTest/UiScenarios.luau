@@ -348,9 +348,13 @@ UiScenarios.Needs = {
 	ui_sidekicks = { "hud_unlock", "sidekick_states" },
 	ui_entry_points = { "hud_unlock" },
 	ui_backpack_characters = { "hud_unlock" },
-	ui_team = { "hud_unlock" },
+	-- auto_roll_on: a fresh save is still in the roll tutorial (AutoRoll off, 0 rolls), which hides the Team button
+	-- (BossEventUi tutorialActive); the wrapper below waits for the first roll. RestoreSetups puts AutoRoll back.
+	ui_team = { "hud_unlock", "auto_roll_on" },
 	ui_panels = { "hud_unlock" },
 	ui_relics = { "relic_states" },
+	-- audit 2026-11-29 T-17: ui_buttons judges the Summon tile, hidden below rebirth 1 (the "Summon tile at rebirth 0" red)
+	ui_buttons = { "hud_unlock" },
 	ui_boss_guide = { "quiet", "hud_unlock" }, -- he talks from rebirth 1; auto-rolls and runs move what grants_nothing watches
 	ui_bag_full = { "auto_roll_on" },
 	-- An undiscovered tile needs an unowned character: the reused test save can own them all (full_run5)
@@ -360,7 +364,10 @@ UiScenarios.Needs = {
 }
 -- Put back right after the scenario that asked (RestoreSetups runs only at the end of a full run), so later scenarios
 -- see the saved RebirthLevel again.
-FX.RESTORE_AFTER = { hud_unlock = true, team_full = true, index_states = true, quiet = true }
+-- audit 2026-11-29 T-32: auto_racing and auto_roll_on too, so the scenarios after ui_runner_smooth do not all run while
+-- racing and rolling (UiTestSetup restore:auto_racing / restore:auto_roll_on put back what the player had).
+FX.RESTORE_AFTER =
+	{ hud_unlock = true, team_full = true, index_states = true, quiet = true, auto_racing = true, auto_roll_on = true }
 UiScenarios.Applied = {} -- setup id -> true once asked for (restored by RestoreSetups)
 -- The attribute each state shows on the LocalPlayer once it holds (waited for after the request)
 UiScenarios.SetupAttr = { auto_racing = "AutoRacing", auto_roll_on = "AutoRoll", no_passes = "UiTestNoPasses" }
@@ -629,16 +636,30 @@ local function applyPanelState(open)
 		end
 	end
 	waitHidden(closed)
+	-- Every panel in `open` was just closed, so each one shown here replays its open motion: count them
+	local reopened = 0
 	for _, path in open do
 		local object = findPath(path)
 		local name = UiSpec.PanelSwitch.Names[path]
 		if object and object:IsA("GuiObject") then
 			if switch and name and type(switch.Toggle) == "function" and not object.Visible then
 				switch.Toggle(name)
+				reopened += 1
 			elseif not (switch and name) then
 				object.Visible = true
+				reopened += 1
 			end
 		end
+	end
+	return reopened
+end
+
+-- A (re)opened panel animates in (UiMotion, HUD spec section 10; the handscroll unroll and ink-in): measure it once
+-- settled, unless reduced. A panel that was already open counts too: applyPanelState closed and reopened it.
+local function settleOpened(reopened)
+	if reopened > 0 and not (GuiService.ReducedMotionEnabled or player:GetAttribute("ReduceEffects") == true) then
+		task.wait(UiSpec.Waits.PanelMotion)
+		frames(1)
 	end
 end
 
@@ -652,20 +673,13 @@ local function setPanels(open)
 			table.insert(savedOpen, p)
 		end
 	end
-	applyPanelState(open)
+	local reopened = applyPanelState(open)
 	frames(2)
-	-- A newly opened panel animates in (UiMotion, HUD spec section 10): measure it once settled, unless reduced
-	local opened = false
-	for _, p in open do
-		opened = opened or not table.find(savedOpen, p)
-	end
-	if opened and not (GuiService.ReducedMotionEnabled or player:GetAttribute("ReduceEffects") == true) then
-		task.wait(UiSpec.Waits.PanelMotion)
-		frames(1)
-	end
+	settleOpened(reopened)
 	return function()
-		applyPanelState(savedOpen)
+		local back = applyPanelState(savedOpen)
 		frames(1)
+		settleOpened(back) -- the next measurement must never start inside a reopen
 	end
 end
 
@@ -7638,10 +7652,20 @@ local function billboardsAtHub(res)
 	)
 	-- WORLD_REDESIGN_SPEC 4.2 (owner 2026-11-25, fuller layout): the moved Index and Team altar keep their floating
 	-- headers over them (Client/PlazaWayfinding). World (x, z); 8 studs: a header may hang over its building's front.
-	-- Hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): the Shop and the Index moved into the Market's cluster (Index
-	-- was (76.7, -34.2)), and the Potions header went with its stall.
+	-- Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" items 1, 5, 6; WORLD_REDESIGN_SPEC 4.5; positions from
+	-- assets/hub_draft/report.md "Positions (draft 2)", as ServerTest/HubDraft): Index, Market and Shop on the left, Quests, Team
+	-- and Items on the right, the Sidekicks header over the altar court behind the spawn; the Items and Quests headers are new
+	-- ("Yes, both"). Was Index (35.661, -76.055), Shop (-27.18, -79.481), Team (-35.0, 76.4) (hub layout H1).
 	for key, at in
-		{ Index = Vector2.new(35.661, -76.055), Shop = Vector2.new(-27.18, -79.481), Team = Vector2.new(-35.0, 76.4) }
+		{
+			Index = Vector2.new(54.3, 84.0),
+			Market = Vector2.new(110.2, 89.6),
+			Shop = Vector2.new(133.3, 48.8),
+			Quests = Vector2.new(-46.9, -64.8),
+			Team = Vector2.new(-25.7, -90.4),
+			Items = Vector2.new(4.1, -111.9),
+			Sidekicks = Vector2.new(93.8, -87.1),
+		}
 	do
 		local anchor = Workspace.Terrain:FindFirstChild("Wayfinding_" .. key)
 		local p = anchor and anchor.WorldPosition
@@ -7656,15 +7680,23 @@ local function billboardsAtHub(res)
 		"none",
 		potionsHeader == nil
 	)
-	-- The outline track's runners (hub layout H1, WORLD_REDESIGN_SPEC 4.4; Workspace.PlazaRunners while the camera is within 450
-	-- studs of the plaza): 3 rigs on the floor at hip height, each within 1 stud of the lane's centre line (SpawnArea.OutlineTrack(),
-	-- world x, z) and moving. A sky loop rig at y 30 fails.
+	-- The lane's runners (hub layout H1's outline track, WORLD_REDESIGN_SPEC 4.4; Workspace.PlazaRunners while the camera is within
+	-- 450 studs of the plaza): 3 rigs on the floor at hip height, on the lane and moving. A sky loop rig at y 30 fails. Since the
+	-- Sakura Dojo Hub (owner 2026-11-30, item 10, WRS 4.5 "Runner lane") the lane follows the plateau's rim inside the railing
+	-- and detours round the World Portal terrace's front and stairs (lead's choice, WRS 4.5): its centre line is
+	-- Shared/HubLayout.LanePath() (world x, z, the spawn at (0, 0); docs/HUB_BUILD_CONTRACT.md), whose rim inset and detour
+	-- HubTests.hub_layout judges (its inset ramps at the bank's edges: HubLayout.LaneInsetAt). Each runner within LANE_TOL of
+	-- it: 1, the server's hub_lane_* tolerance and the old corner-list check's.
 	do
-		local SpawnArea = require(Shared:WaitForChild("SpawnArea"))
-		local okLane, lane = pcall(function()
-			return SpawnArea.OutlineTrack()
+		local LANE_TOL = 1
+		local okLayout, HubLayout = pcall(function()
+			return require(Shared:WaitForChild("HubLayout", 1))
 		end)
-		lane = okLane and type(lane) == "table" and #lane > 1 and lane or nil
+		local okPath, lane = false, nil
+		if okLayout and type(HubLayout) == "table" and type(HubLayout.LanePath) == "function" then
+			okPath, lane = pcall(HubLayout.LanePath)
+		end
+		lane = okPath and type(lane) == "table" and #lane > 2 and lane or nil
 		local function offLane(p)
 			local nearest = math.huge
 			for i, a in lane or {} do
@@ -7687,11 +7719,11 @@ local function billboardsAtHub(res)
 			before[i] = rig:GetPivot().Position
 		end
 		task.wait(0.25)
-		local wrong = lane == nil and { "no SpawnArea.OutlineTrack" } or {}
+		local wrong = lane == nil and { "no Shared/HubLayout.LanePath()" } or {}
 		for i, rig in rigs do
 			local p = rig:GetPivot().Position
 			local off, moved = offLane(Vector2.new(p.X, p.Z)), (p - before[i]).Magnitude
-			if lane and (off > 1 or p.Y > 8 or moved < 1) then
+			if lane and (off > LANE_TOL or p.Y > 8 or moved < 1) then
 				table.insert(wrong, ("%s: %.1f off the lane, y %.1f, moved %.1f"):format(rig.Name, off, p.Y, moved))
 			end
 		end
@@ -9162,6 +9194,36 @@ K.team = require(script.Parent.UiTeam).Build({
 for name, fn in K.team.Scenarios do
 	S[name] = fn
 end
+-- ui_team judges a save past the roll tutorial whatever ran before it: AutoRoll on (Needs), at least one roll landed and
+-- the AutoRollTutorial spotlight gone (BossEventUi tutorialActive), else the scenario reports the missing state.
+K.teamScenario = S.ui_team
+S.ui_team = function(res)
+	local deadline = os.clock() + UiSpec.Accessibility.RollWait
+	local function past()
+		local tutorial = playerGui:FindFirstChild("AutoRollTutorial")
+		return attr("NeedsStarter") ~= true
+			and attr("AutoRoll") == true
+			and (attr("Rolls") or 0) > 0
+			and not (tutorial and tutorial.Enabled)
+	end
+	while not past() and os.clock() < deadline do
+		task.wait(0.1)
+	end
+	if not past() then
+		stateMissing(
+			res,
+			"team_save_past_roll_tutorial",
+			"auto_roll_on",
+			("NeedsStarter %s, AutoRoll %s, Rolls %s"):format(
+				tostring(attr("NeedsStarter")),
+				tostring(attr("AutoRoll")),
+				tostring(attr("Rolls"))
+			)
+		)
+		return
+	end
+	K.teamScenario(res)
+end
 for cond, fn in K.team.After do
 	access.After[cond] = fn
 end
@@ -9231,7 +9293,7 @@ for cond, fn in K.world2.After do
 	access.After[cond] = fn
 end
 
-K.bossGate = require(script.Parent.UiBossGate).Build({ check = check })
+K.bossGate = require(script.Parent.UiBossGate).Build({ check = check, requestSetup = UiScenarios.RequestSetup })
 for name, fn in K.bossGate.Scenarios do
 	S[name] = fn
 end
@@ -9269,6 +9331,70 @@ for name, fn in K.sidekickTutorial.Scenarios do
 	S[name] = fn
 end
 for cond, fn in K.sidekickTutorial.After do
+	access.After[cond] = fn
+end
+-- UI audit 2026-11-29 (UiAuditUi; findings U01-U21). Names go before ui_roll_emphasized, which stays last.
+K.audit = require(script.Parent.UiAuditUi).Build({
+	check = check,
+	checkList = checkList,
+	find = findPath,
+	visible = effectivelyVisible,
+	rect = realRect,
+	intersects = intersects,
+	rstr = rstr,
+	pathOf = pathOf,
+	frames = frames,
+	waitGuis = waitGuis,
+	setPanels = setPanels,
+	requestSetup = UiScenarios.RequestSetup,
+	switch = require(script.Parent.Parent.PanelSwitch),
+	player = player,
+	playerGui = playerGui,
+})
+for name, fn in K.audit.Scenarios do
+	S[name] = fn
+end
+for cond, fn in K.audit.After do
+	access.After[cond] = fn
+end
+for _, name in K.audit.Names do
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
+end
+-- Lifecycle audit 2026-11-29, client findings LC-11 / LC-12 (LifecycleUiAuditTests). Its scenario fills its own result:
+-- its checks are copied into the harness's. Name before ui_roll_emphasized, which stays last.
+K.lifecycleUi = require(script.Parent.LifecycleUiAuditTests).Build({
+	check = check,
+	find = findPath,
+	player = player,
+	requestSetup = UiScenarios.RequestSetup,
+})
+for name, fn in K.lifecycleUi.Scenarios do
+	S[name] = function(res)
+		local own = fn(res)
+		if type(own) == "table" and own ~= res then
+			for _, record in own.checks or {} do
+				table.insert(res.checks, record)
+				if not record.pass then
+					res.pass = false
+				end
+			end
+		end
+	end
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
+end
+for cond, fn in K.lifecycleUi.After do
+	access.After[cond] = fn
+end
+UiScenarios.Needs.ui_runner_view_isolates_bad_rig = { "auto_racing" }
+-- Performance audit 2026-11-29 (UiPerfAuditUi; PERF-01, 07, 08, 09). Names go before ui_roll_emphasized, which stays last.
+K.perf = require(script.Parent.UiPerfAuditUi).Build({ check = check })
+for name, fn in K.perf.Scenarios do
+	S[name] = fn
+end
+for _, name in K.perf.Names do
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
+end
+for cond, fn in K.perf.After do -- stream_hook_cheap_muted, mute_no_game_hook (the sound_off click)
 	access.After[cond] = fn
 end
 
@@ -9571,9 +9697,17 @@ function UiScenarios.Run(name)
 		local ok, err = UiScenarios.RequestSetup(id)
 		if not ok then
 			res.setup_error = id .. ": " .. tostring(err) -- the scenario then reports state_missing:<id> itself
+			-- audit 2026-11-29 T-13: a fixture that failed is a failed check, not only a field
+			check(res, "setup_" .. id, tostring(err), "ok", false)
 		end
 	end
-	fn(res)
+	-- audit 2026-11-29 T-12: an error in a scenario is a failed check and still runs the restore loop below.
+	-- T-09: a scenario that recorded no check of its own (body skipped or emptied) fails.
+	local before = #res.checks
+	local ran, runErr = xpcall(fn, debug.traceback, res)
+	local own = #res.checks - before
+	check(res, "scenario_ran", ran and "no error" or tostring(runErr), "no error", ran)
+	check(res, "has_checks", own, ">= 1", own >= 1)
 	for _, id in UiScenarios.Needs[name] or {} do
 		local rf = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
 		if FX.RESTORE_AFTER[id] and UiScenarios.Applied[id] and rf then
@@ -10255,6 +10389,7 @@ function UiScenarios.RunClick(id)
 			probe.Name = "UiTestSoundProbe"
 			probe.Volume = UiSpec.Settings.ProbeVolume
 			probe.Parent = SoundService
+			K.feedback.PrepareSound(prep.LabelIs) -- the sound_fixtures_* fixtures and pre-mute volumes
 		end
 		prePanels = {}
 		for _, p in allPanels() do
@@ -10547,9 +10682,24 @@ function UiScenarios.RunClick(id)
 			local actual = allText(button)
 			check(res, cond, actual, want, actual == want)
 		elseif cond == "sound_probe_muted" or cond == "sound_probe_restored" then
+			-- Effective volume (Sound.Volume times its SoundGroup chain): the toggle may mute by either (lead 2026-11-30,
+			-- PERF-08). The probe has no SoundGroup of its own, so its authored effective volume is ProbeVolume.
 			local want = cond == "sound_probe_muted" and 0 or UiSpec.Settings.ProbeVolume
-			local actual = probe and probe.Volume
+			local actual = probe and K.feedback.EffectiveVolume(probe)
 			check(res, cond, actual, want, actual ~= nil and math.abs(actual - want) <= 0.001)
+			if cond == "sound_probe_muted" then
+				-- UI_FEEDBACK_SPEC 2: never writes Sound.Volume (lead 2026-11-30): muted, the probe keeps its authored
+				-- raw Sound.Volume (ProbeVolume) within 0.001.
+				local raw = probe and probe.Volume
+				local authored = UiSpec.Settings.ProbeVolume
+				check(
+					res,
+					"sound_probe_raw_volume_kept",
+					raw,
+					authored,
+					raw ~= nil and math.abs(raw - authored) <= 0.001
+				)
+			end
 		elseif cond == "reduce_effects_flipped" then
 			local want = not pre.ReduceEffects
 			check(res, cond, attr("ReduceEffects"), want, attr("ReduceEffects") == want)

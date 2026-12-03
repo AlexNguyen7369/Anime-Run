@@ -746,11 +746,15 @@ function Checks.Run(api, check)
 		check("world_portal_slab_radius", list(radii), Checks.WORLD_GATE_SLAB_RADIUS, #radii == 0)
 
 		local gate = api.Gate
-		if not (gate and gate.At and gate.Toward and gate.Floor) then
+		-- gate = { At, Face (the gate's front, x z) or Toward (a point it faces), RimGap(x, z) (studs inside the plateau's rim,
+		-- the Sakura Dojo Hub) or Floor (a box, before it), MinX (optional: no shard west of it, margin 0) }. Option A (owner 2026-12-01, design doc 4.43 item 9, WRS 4.5 "World
+		-- Portal spot, option A"): the gate turned 10 degrees left of the spawn, the shards at least 1 inside the rim.
+		if not (gate and gate.At and (gate.Face or gate.Toward) and (gate.RimGap or gate.Floor)) then
 			check("world_portal_shards_inside_floor", "no gate spot or floor given", "inside by 1", false)
 		else
 			local here = Vector3.new(gate.At.X, 0, gate.At.Y)
-			local face = Vector3.new(gate.Toward.X - gate.At.X, 0, gate.Toward.Y - gate.At.Y)
+			local face = gate.Face and Vector3.new(gate.Face.X, 0, gate.Face.Y)
+				or Vector3.new(gate.Toward.X - gate.At.X, 0, gate.Toward.Y - gate.At.Y)
 			face = face.Magnitude > 1e-3 and face.Unit or Vector3.new(0, 0, 1)
 			-- CFrame.lookAt(here, here - face) built by hand: lune 0.10's CFrame.lookAt turns the wrong way off the axes
 			local frame = CFrame.fromMatrix(here, (-face):Cross(Vector3.new(0, 1, 0)), Vector3.new(0, 1, 0))
@@ -785,6 +789,24 @@ function Checks.Run(api, check)
 							+ math.abs(w.UpVector.Z) * h.Y
 							+ math.abs(w.LookVector.Z) * h.Z
 						local x, z = w.Position.X, w.Position.Z
+						if gate.MinX then -- WRS 4.5 table: the World Portal "kept inside x >= -92" (margin 0)
+							local wx = x - ex - gate.MinX
+							if not worst.West or wx < worst.West.gap then
+								worst.West = { gap = wx, what = ("%s near %d t %.2f"):format(p.name, near, t) }
+							end
+						end
+						if gate.RimGap then
+							local g = math.min(
+								gate.RimGap(x - ex, z - ez),
+								gate.RimGap(x - ex, z + ez),
+								gate.RimGap(x + ex, z - ez),
+								gate.RimGap(x + ex, z + ez)
+							)
+							if not worst.Rim or g < worst.Rim.gap then
+								worst.Rim = { gap = g, what = ("%s near %d t %.2f"):format(p.name, near, t) }
+							end
+							continue
+						end
 						for edge, gap in
 							{
 								MinX = x - ex - fl.MinX,
@@ -803,6 +825,12 @@ function Checks.Run(api, check)
 				end
 			end
 			local bad, least = {}, math.huge
+			if worst.Rim then
+				least = worst.Rim.gap
+				if least < margin then
+					table.insert(bad, ("rim: %s %.2f inside"):format(worst.Rim.what, least))
+				end
+			end
 			for _, edge in { "MinX", "MaxX", "MinZ", "MaxZ" } do
 				local wv = worst[edge]
 				if wv then
@@ -827,6 +855,15 @@ function Checks.Run(api, check)
 				"inside by " .. margin,
 				least ~= math.huge and #bad == 0
 			)
+			if gate.MinX then
+				local wv = worst.West
+				check(
+					"world_portal_shards_east_of_min_x",
+					wv and ("%.2f east of x %.0f (%s)"):format(wv.gap, gate.MinX, wv.what) or "no shards",
+					"0",
+					wv ~= nil and wv.gap >= 0
+				)
+			end
 		end
 	end
 

@@ -58,7 +58,8 @@ never closer than `CLEARANCE` to any road, wall, checkpoint, pad or the spawn ar
 - Owner 2026-10-31: every track is based on an anime, none original. Track 8's NPC rival is Enelu [Enel]
   (`NPC_RIVAL_SPEC.md`).
 - Owner 2026-10-30: Track 1 builds no biome start gate; the plaza torii StartGate is its gate (its first straight
-  runs beside the plaza floor).
+  runs beside the plaza floor). The torii is replaced 2026-11-30 by the hub's pagoda gate (design doc 4.43 "Sakura Dojo Hub" item 1), which stands in
+  as Track 1's gate the same way.
 - Owner 2026-10-30: the dressing part budget grows with track length, 1200 parts per ~3,000 studs of track
   (placeholder), so every layer (landmarks, horizon, rhythm, scatter, patches, city blocks) gets built.
 - Owner 2026-10-30: horizon pieces sit about 100 studs from the road (placeholder) so they fit between spiral laps;

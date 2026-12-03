@@ -127,12 +127,71 @@ function Tests.world2_sendback()
 			tostring(uw.BestTrack) .. "," .. tostring(u.Gems),
 			"3,500"
 		)
+		-- W2-02 (docs/WORLD2_SPEC.md "Travel", "Undecided arrival", owner 2026-11-30, approved as recommended): "until
+		-- the arrival check has decided (the save still loading, a rank lookup running, or an "unknown" admin check being
+		-- asked again), the player is frozen as a travelling player (`Travelling` on): no rolls, no runs, no Money or
+		-- Gems, nothing that adds progress. A player who may stay is then unfrozen".
+		local MoneyService, GachaService = require(Server.MoneyService), require(Server.GachaService)
+		flag(
+			"unknown_arrival_frozen",
+			unsure:GetAttribute("Travelling") == true,
+			unsure:GetAttribute("Travelling"),
+			true
+		)
+		local moneyBefore, gemsBefore = MoneyService.Setup(unsure).Value, unsure:GetAttribute("Gems")
+		local paidMoney, paidGems = MoneyService.Award(unsure, 100), MoneyService.AddGems(unsure, 5)
+		local rolled = GachaService.RollTick(unsure)
+		flag(
+			"unknown_arrival_is_not_paid",
+			paidMoney == nil and paidGems == nil and rolled == nil,
+			tostring(paidMoney) .. "," .. tostring(paidGems) .. "," .. tostring(rolled ~= nil),
+			"nil,nil,false"
+		)
+		flag(
+			"unknown_arrival_balances_unchanged",
+			MoneyService.Setup(unsure).Value == moneyBefore and unsure:GetAttribute("Gems") == gemsBefore
+		)
+		-- put back what a red run paid, so the checks below judge only the recheck
+		MoneyService.Setup(unsure).Value = moneyBefore
+		unsure:SetAttribute("Gems", gemsBefore)
 		admins[unsure] = true -- now known to be an admin: may stay, saves as before
 		flag("known_admin_stays", travel.Arrived(unsure, 1) == false)
 		data.Save(unsure, unsureId)
 		u = store.data[data.KeyFor(unsureId)]
 		local stayTeam = u.Worlds and u.Worlds.W2 and u.Worlds.W2.Team
 		flag("cleared_once_it_may_stay", stayTeam ~= nil and stayTeam[1] == "leaf_hero")
+		flag(
+			"cleared_arrival_unfrozen",
+			unsure:GetAttribute("Travelling") ~= true,
+			unsure:GetAttribute("Travelling"),
+			"nil"
+		)
+
+		-- W2-02, the save still loading: WorldTravel.Arrive waits for the load; the player is frozen until it decides,
+		-- then an admin who may stay is unfrozen.
+		local slowId = UID + 4
+		store.data[data.KeyFor(slowId)] = H.copy(record)
+		local slow = H.player(cleanup, slowId)
+		admins[slow] = true
+		local arriveDone = false
+		task.spawn(function()
+			travel.Arrive(slow)
+			arriveDone = true
+		end)
+		task.wait(0.1)
+		flag(
+			"loading_arrival_frozen",
+			not arriveDone and slow:GetAttribute("Travelling") == true,
+			tostring(slow:GetAttribute("Travelling")) .. (arriveDone and " (done)" or ""),
+			"true"
+		)
+		flag("loading_arrival_is_not_paid", MoneyService.Award(slow, 100) == nil)
+		data.Load(slow, slowId)
+		local arriveBy = os.clock() + 3
+		while not arriveDone and os.clock() < arriveBy do
+			task.wait(0.05)
+		end
+		flag("loaded_admin_arrival_unfrozen", arriveDone and slow:GetAttribute("Travelling") ~= true)
 
 		-- Fold for a sent-back arrival: only the carried team stays out; Copies (shared) and Awakening (per world) go together
 		local stored = {

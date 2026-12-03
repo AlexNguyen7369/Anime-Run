@@ -12,6 +12,7 @@ local player = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PathDriver = require(Shared.PathDriver)
 local PowerUpConfig = require(Shared.PowerUpConfig)
+local WorldLabel = require(Shared:WaitForChild("WorldLabel"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 
 local RADIUS = 6 -- studs, proposed (ring about 12 across)
@@ -83,7 +84,7 @@ local function build(entry, feet)
 	light.Color = color
 	light.Range = 14
 	light.Parent = hub
-	local board = Instance.new("BillboardGui")
+	local board = WorldLabel.Tag(Instance.new("BillboardGui"))
 	board.Size = UDim2.fromScale(RADIUS * 1.2, RADIUS * 1.2)
 	board.LightInfluence = 0
 	board.Parent = hub

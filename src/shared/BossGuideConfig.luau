@@ -45,9 +45,8 @@ function BossGuideConfig.Pages(gateOpen)
 		},
 		{
 			Id = "When",
-			Text = ("A boss event starts every %d minutes, with one boss picked at random. The gate is open while one runs."):format(
-				BossEventConfig.IntervalSeconds / 60
-			),
+			-- Owner 2026-12-03: hourly on the UTC hour, the same boss on every server (IntervalSeconds 3600).
+			Text = "A boss event starts every hour, on the hour, with the same boss on every server. The gate is open while one runs.",
 		},
 		{
 			Id = "Join",

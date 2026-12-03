@@ -4,7 +4,9 @@
 -- `world_layout` (section 3 + 7): "hub at the centre, Track 1 start at the start gate, no overlaps, baseplate covers
 --   everything, one SpawnLocation". Coordinates are chosen by the world build, so every check reads the LIVE world and
 --   tests relationships, never positions:
---     * hub = Workspace.SpawnArea, its plaza floor = SpawnArea.Floor; "world centre" = the world origin (x 0, z 0).
+--     * hub = Workspace.SpawnArea, its plaza floor = its Floor* parts (the Sakura Dojo Hub's plateau stand-ins since 2026-11-30);
+--       "world centre" = the world origin (x 0, z 0). The hub's centre is its spawn: the plateau is off-centre round it
+--       (Sakura Dojo Hub item 9, L2 "the off-centre spawn"; was the square Floor's centre, which was the spawn).
 --     * start gate = SpawnArea.StartPad (tag StartPad); Track 1's Start part lies within one road width of it.
 --     * safety baseplate = Workspace.Baseplate (a BasePart, or a Model / Folder of tiles), below the plaza floor,
 --       covering every part of the hub and the track chain plus BASEPLATE_MARGIN studs.
@@ -100,15 +102,22 @@ function Tests.make(helpers)
 		local r, flag = H.report("world_layout")
 		local m = r.metrics
 		local area = Workspace:FindFirstChild("SpawnArea")
-		local floor = area and area:FindFirstChild("Floor")
-		local hubOk = area ~= nil and area:IsA("Model") and floor ~= nil and floor:IsA("BasePart")
+		local floor = nil
+		for _, d in area and area:GetChildren() or {} do
+			if d:IsA("BasePart") and string.sub(d.Name, 1, 5) == "Floor" then
+				floor = floor or d
+			end
+		end
+		local spawn = area and area:FindFirstChild("Spawn")
+		local hubOk = area ~= nil and area:IsA("Model") and floor ~= nil and spawn ~= nil
 		flag("world_hub_exists", hubOk)
 		local start, roadWidth = track1Start()
 		flag("world_track1_start_exists", start ~= nil)
 		if not hubOk then
 			return r
 		end
-		local centre = Vector3.new(floor.Position.X, 0, floor.Position.Z)
+		-- the hub's centre is its spawn (L2: the plateau is off-centre round it)
+		local centre = Vector3.new(spawn.Position.X, 0, spawn.Position.Z)
 
 		-- 1. Hub at the world centre; the one SpawnLocation at the plaza centre
 		local dOrigin = flatDist(centre, Vector3.zero)
@@ -120,10 +129,9 @@ function Tests.make(helpers)
 				table.insert(spawns, d)
 			end
 		end
-		local spawn = area:FindFirstChild("Spawn")
 		flag("world_one_spawn_location", #spawns == 1 and spawns[1] == spawn, #spawns, 1)
-		local dSpawn = spawn and flatDist(spawn.Position, centre) or math.huge
-		flag("world_spawn_at_plaza_centre", dSpawn <= CENTRE_TOL, dSpawn == math.huge and -1 or dSpawn, CENTRE_TOL)
+		-- world_spawn_at_plaza_centre retired 2026-11-30: the spawn is the hub's centre by definition above, and the plateau is
+		-- off-centre round it (Sakura Dojo Hub L2); HubTests.hub_layout pins the plateau's rim from the spawn.
 
 		-- 2. retired: the seven Dojo plots (Dojos removed, design doc 4.43, owner 2026-11-11)
 

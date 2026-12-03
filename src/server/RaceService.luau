@@ -32,6 +32,7 @@ local PathDriver = require(Shared.PathDriver)
 local RunnerFactory = require(Shared.RunnerFactory)
 local NpcConfig = require(Shared.NpcConfig)
 local NpcRacer = require(Shared.NpcRacer)
+local RaceConfig = require(Shared.RaceConfig)
 local CheckpointConfig = require(Shared.CheckpointConfig)
 local GemConfig = require(Shared.GemConfig)
 local CharacterCatalog = require(Shared.CharacterCatalog)
@@ -125,8 +126,15 @@ local function arcOf(path)
 	return arc
 end
 
--- The route a client interpolates along (contract RunRoute): a Folder in ReplicatedStorage.RunRoutes holding one
--- Vector3Value per waypoint, named "1".."n" (attribute Count = n), built once per route before any run names it.
+-- Waypoints per packed StringValue of a route folder (audit PERF-10, owner 2026-11-30: at most 1 + waypoints / 256
+-- replicated instances per route).
+local ROUTE_PACK = 256
+
+-- The route a client interpolates along (contract RunRoute): a Folder in ReplicatedStorage.RunRoutes, attributes
+-- Count = n waypoints and Chunks = k, holding k StringValues named "1".."k". Chunk j holds waypoints
+-- (j-1)*ROUTE_PACK+1 .. j*ROUTE_PACK as "x,y,z;" text, each component "%.9g": 9 significant digits round-trip a
+-- Vector3's float32 components exactly, so the client draws the very points the server runs. Built once per route,
+-- whole before it is parented, before any run names it; Client/RunnerVisual.RouteOf decodes it.
 -- shortcut: folders are never removed (one per route built; tests build a handful), add cleanup if routes churn.
 local function routeName(path)
 	local name = routeNames[path]
@@ -141,14 +149,23 @@ local function routeName(path)
 	end
 	routeCount += 1
 	name = "Route" .. routeCount
+	local wps = path.WorldWaypoints
+	local n = #wps
+	local chunks = math.ceil(n / ROUTE_PACK)
 	local folder = Instance.new("Folder")
 	folder.Name = name
-	folder:SetAttribute("Count", #path.WorldWaypoints)
+	folder:SetAttribute("Count", n)
+	folder:SetAttribute("Chunks", chunks)
 	folder:SetAttribute("Closed", path.Closed == true or nil) -- a lap route: RunnerView lets its distance keep growing
-	for i, p in path.WorldWaypoints do
-		local v = Instance.new("Vector3Value")
-		v.Name = tostring(i)
-		v.Value = p
+	for j = 1, chunks do
+		local parts = table.create(ROUTE_PACK)
+		for i = (j - 1) * ROUTE_PACK + 1, math.min(j * ROUTE_PACK, n) do
+			local p = wps[i]
+			table.insert(parts, string.format("%.9g,%.9g,%.9g;", p.X, p.Y, p.Z))
+		end
+		local v = Instance.new("StringValue")
+		v.Name = tostring(j)
+		v.Value = table.concat(parts)
 		v.Parent = folder
 	end
 	folder.Parent = root
@@ -367,7 +384,7 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		runEvent({ Kind = "CashOut", Amount = amount, Track = trackNumber })
 		return amount
 	end
-	local showdownToken = 0
+	local showdownToken, showdownOn = 0, false -- showdownOn: this run's ShowdownActive is still up
 	local setCruise, payShare, snapshotCruise -- forward declarations (defined below)
 	-- Makes `slot` the active runner: EquippedCharacter follows (RunnerService re-skins the runner) and its cruise applies at once
 	local function setSlot(slot)
@@ -422,7 +439,10 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		end
 		local cfg = track.Npc.Config
 		local speed = options.NpcSpeeds and options.NpcSpeeds[track.Number] or cfg.Speed
-		speed *= require(script.Parent.WeatherService).Multipliers().NpcSpeed
+		-- Design doc 4.49 "Night Race cap" (CORE-02, ECON-02): weather never lifts an enemy to MAX_CRUISE; after the
+		-- multiplier it is capped at MAX_CRUISE - 1 (799, proposed), so a team at the cap can still win.
+		local multiplier = require(script.Parent.WeatherService).Multipliers().NpcSpeed
+		speed = math.min(speed * multiplier, RaceConfig.MAX_CRUISE - 1)
 		local profile = track.Npc.Profile
 		if speed ~= profile.Speed then
 			profile = NpcRacer.Profile(track.Npc.Path, speed)
@@ -449,9 +469,11 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			-- The VS banner's moment (design doc 4.28), not the race: Client/SidekickTutorial may show during a normal run.
 			showdownToken += 1
 			local mine = showdownToken
+			showdownOn = true
 			player:SetAttribute("ShowdownActive", true)
 			task.delay(SHOWDOWN_SECONDS, function()
 				if showdownToken == mine then
+					showdownOn = false
 					player:SetAttribute("ShowdownActive", nil)
 				end
 			end)
@@ -574,7 +596,8 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		table.clear(fixedCruise)
 		if staminaMode and typeof(player) == "Instance" then
 			for slot, id in team do
-				fixedCruise[slot] = GachaService.CruiseFor(player, id, slot, boss and team or nil)
+				-- a boss run: the full cruise, no World 2 carry (design doc 4.47, W2-01); races keep the carry
+				fixedCruise[slot] = GachaService.CruiseFor(player, id, slot, boss and team or nil, nil, boss == true)
 			end
 		end
 	end
@@ -691,6 +714,25 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			local resume = holdResume
 			hold(nil)
 			resume()
+		elseif run.Holding and TrackBuild.IsFailed(run.Holding) then
+			-- Design doc 4.25 (owner 2026-11-29): a track that failed to build ends the run held for it as a normal finish at
+			-- the last built track. Every win was paid at its finish; nothing more is paid and the runner never moves on.
+			local number = run.Holding
+			warn(
+				string.format("RaceService: track %s failed to build; the run held for it ends here", tostring(number))
+			)
+			run.Finished = true
+			runEvent({ Kind = "TrackFailed", Track = number })
+			run:Destroy()
+			if isPlayer(player) then
+				task.defer(function()
+					local RunnerService = require(script.Parent.RunnerService)
+					if RunnerService.GetRun(player) == run then
+						RunnerService.SetAutoRace(player, false) -- back on foot at the walk spawn
+					end
+				end)
+			end
+			return
 		end
 		-- The rail: a test or admin that set driver.Index moves the runner there; then exactly cruise x time along it
 		if driver.Index ~= lastIndex then
@@ -901,6 +943,20 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 					player:SetAttribute("Stamina" .. slot, nil)
 					player:SetAttribute("RunSeconds" .. slot, nil)
 				end
+				-- On foot the active runner is Team slot 1 (docs/TEAM_AND_STAMINA_SPEC.md "slot 1 on foot", C-04). An event's
+				-- run is the event's: BossEventService puts back what the player wore when it releases them.
+				if not boss then
+					local first = GachaService.TeamList(player)[1] or team[1]
+					if first and player:GetAttribute("EquippedCharacter") ~= first then
+						player:SetAttribute("EquippedCharacter", first)
+					end
+				end
+			end
+			-- A stopped run's showdown timer never touches the next run's ShowdownActive (C-09)
+			showdownToken += 1
+			if showdownOn then
+				showdownOn = false
+				player:SetAttribute("ShowdownActive", nil)
 			end
 			if npcMode then
 				emit({ Type = "Stop" })

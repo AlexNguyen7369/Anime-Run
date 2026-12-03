@@ -38,6 +38,7 @@ local Sheets = require(script.Parent:WaitForChild("PortalMotionSheets"))
 local Keys = require(script.Parent:WaitForChild("PortalPieceKeys"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GateConfig = require(Shared:WaitForChild("BossGateConfig"))
+local HubLayout = require(Shared:WaitForChild("HubLayout"))
 local Layout = require(Shared:WaitForChild("PlazaAssets"))
 local WorldConfig = require(Shared:WaitForChild("WorldConfig"))
 
@@ -46,7 +47,10 @@ local player = Players.LocalPlayer
 local STEP = 1 / 30 -- s between poses (proposed)
 local CULL_DISTANCE = 300 -- studs from the camera (proposed)
 local ANCHOR_POLL = 1 -- s between looks for the gates' places
-local TOP = 1 -- SpawnArea.TOP_Y: the floor's top, the sheets' z = 0
+local TOP = 1 -- SpawnArea.TOP_Y: the floor's top, the sheets' z = 0 (Race Start)
+-- Each gate's base, the sheets' z = 0: the Sakura Dojo Hub stands the Boss Gate and the World Portal on their terraces
+-- (Shared/HubLayout.GateBase, owner 2026-11-30 L6); Race Start's pagoda gate stands on the floor
+local BASE = { RaceStart = TOP, WorldPortal = HubLayout.GateBase.WorldPortal, BossGate = HubLayout.GateBase.BossGate }
 local LONG_OPEN = 100 -- s: a gate already open when first seen plays the open loop
 local VISIBLE = 1e-3 -- a piece scaled under this is not there
 local BAR = 0.35 -- studs: a stand-in outline's bar
@@ -415,9 +419,10 @@ local function build(land)
 	return state
 end
 
-local function flatFrame(position, toward)
-	local here = Vector3.new(position.X, TOP, position.Z)
-	local face = Vector3.new(toward.X - here.X, 0, toward.Z - here.Z)
+-- `front` (optional Vector2): the gate's own front when it is turned off facing the spawn (HubLayout.Front)
+local function flatFrame(position, toward, base, front)
+	local here = Vector3.new(position.X, base or TOP, position.Z)
+	local face = front and Vector3.new(front.X, 0, front.Y) or Vector3.new(toward.X - here.X, 0, toward.Z - here.Z)
 	face = face.Magnitude > 1e-3 and face.Unit or Vector3.zAxis
 	return CFrame.lookAt(here, here - face) -- local +Z, the sheets' front, faces the spawn
 end
@@ -475,12 +480,19 @@ local function anchorFrames()
 	end
 	local spawn = area:FindFirstChild("Spawn")
 	local toward = spawn and spawn:IsA("BasePart") and spawn.CFrame.Position or area:GetPivot().Position
+	-- Race Start's gyro in the pagoda gate's opening (the torii and its mesh row are gone with the Sakura Dojo Hub, item 1)
+	local raceGate = area:FindFirstChild("StartGate")
+	if not frames.RaceStart and raceGate and raceGate:IsA("Model") and raceGate.PrimaryPart then
+		frames.RaceStart = flatFrame(raceGate.PrimaryPart.CFrame.Position, toward, BASE.RaceStart)
+	end
 	local portal = nil
 	for land, name in { WorldPortal = "WorldGate", BossGate = "BossGate" } do
 		local gate = area:FindFirstChild(name)
 		if gate and gate:IsA("Model") then
 			local at = gate.PrimaryPart and gate.PrimaryPart.CFrame.Position or gate:GetPivot().Position
-			frames[land] = flatFrame(at, toward)
+			-- the World Portal turned 10 degrees left of facing the spawn (option A, owner 2026-12-01)
+			frames[land] =
+				flatFrame(at, toward, BASE[land], land == "WorldPortal" and HubLayout.Front("WorldPortal") or nil)
 			if land == "WorldPortal" then
 				portal = gate:FindFirstChild("Portal")
 			end

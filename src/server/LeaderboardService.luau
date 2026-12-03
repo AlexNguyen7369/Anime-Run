@@ -80,9 +80,31 @@ local function whole(value)
 	if type(value) ~= "number" or value ~= value or value < 0 or value == math.huge then
 		return 0
 	end
-	-- shortcut: OrderedDataStore holds int64, so scores past 9e18 (World 2 Money) tie at the top; switch the
-	-- MoneyEarned board to a log-scaled score if that matters.
+	-- OrderedDataStore holds int64: past 9e18 a board score ties at the top (MoneyEarned uses moneyScore instead).
 	return math.min(math.floor(value), 9e18)
+end
+
+-- The MONEY EARNED board's stored score (rules audit W2-04): the whole amount up to 9e18, as before, so entries written
+-- before stay in order; above it, 9e18 plus a whole number of 1,024-steps (a double's step there) growing with the
+-- logarithm of the amount, so lifetime Money up to the 1e30 cap keeps its order and stays under int64's 2^63.
+-- moneyFromScore turns a score back into the amount the sign shows (to about 13 significant digits above 9e18).
+local SCALE_FROM = 9e18
+local SCALE_STEP = 1024
+local SCALE_PER_LOG = 8e12 -- steps per natural-log unit: ln(1e30 / 9e18) x 8e12 x 1,024 = 2.08e17, under 2^63 - 9e18
+local MONEY_CAP = 1e30
+local function moneyScore(value)
+	if type(value) ~= "number" or value ~= value or value <= SCALE_FROM then
+		return whole(value)
+	end
+	local steps = math.floor(math.log(math.min(value, MONEY_CAP) / SCALE_FROM) * SCALE_PER_LOG)
+	return SCALE_FROM + SCALE_STEP * steps
+end
+
+local function moneyFromScore(score)
+	if type(score) ~= "number" or score <= SCALE_FROM then
+		return score
+	end
+	return SCALE_FROM * math.exp((score - SCALE_FROM) / SCALE_STEP / SCALE_PER_LOG)
 end
 
 -- The player's score on every board, as integers.
@@ -96,7 +118,7 @@ function LeaderboardService.Scores(player)
 		end
 	end
 	return {
-		MoneyEarned = whole(player:GetAttribute("MoneyEarned")),
+		MoneyEarned = moneyScore(player:GetAttribute("MoneyEarned")),
 		Rolls = whole(player:GetAttribute("Rolls")),
 		RarestCharacter = whole(rarest),
 	}
@@ -157,17 +179,20 @@ local function carByChance(score)
 	return nil
 end
 
-local function rowText(board, rank, entry)
-	local head = string.format("%d. %s", rank, entry.Name)
+-- A row's value column (LEADERBOARD_SPEC "Returning", B1 two columns, B4 " rolls"): never the name.
+local function valueText(board, entry)
 	if board.Id == "RarestCharacter" then
 		local spec = carByChance(entry.Score)
-		return head .. "  " .. (spec and spec.Name .. "  " or "") .. HudFormat.Odds(entry.Score)
+		return (spec and spec.Name .. "  " or "") .. HudFormat.Odds(entry.Score)
 	elseif board.Id == "MoneyEarned" then
-		return head .. "  " .. HudFormat.MoneyText(entry.Score)
+		return HudFormat.MoneyText(moneyFromScore(entry.Score))
+	elseif board.Id == "Rolls" then
+		return HudFormat.Short(entry.Score) .. " rolls"
 	end
-	return head .. "  " .. HudFormat.SpeedText(entry.Score)
+	return tostring(entry.Score)
 end
 
+-- Fills Board_<Id>'s rows (Shared/SpawnArea): Rank, Name, Value labels; an empty board says NO_DATA in Row1, the rest blank.
 local function render(board)
 	local area = Workspace:FindFirstChild("SpawnArea")
 	local signs = area and area:FindFirstChild("Leaderboards")
@@ -178,12 +203,19 @@ local function render(board)
 	end
 	local rows = tops[board.Id] or {}
 	for i = 1, Config.TOP_N do
-		local label = gui:FindFirstChild("Row" .. i, true)
-		if label then
-			if rows[i] then
-				label.Text = rowText(board, i, rows[i])
-			else
-				label.Text = (i == 1 and #rows == 0) and Config.NO_DATA or ""
+		local row = gui:FindFirstChild("Row" .. i, true)
+		if row then
+			local rank, name, value =
+				row:FindFirstChild("Rank", true), row:FindFirstChild("Name", true), row:FindFirstChild("Value", true)
+			local entry = rows[i]
+			if rank then
+				rank.Text = entry and tostring(i) or ""
+			end
+			if name then
+				name.Text = entry and entry.Name or ((i == 1 and #rows == 0) and Config.NO_DATA or "")
+			end
+			if value then
+				value.Text = entry and valueText(board, entry) or ""
 			end
 		end
 	end
@@ -247,8 +279,8 @@ function LeaderboardService.Top(id)
 	return table.clone(tops[id] or {})
 end
 
--- `boardIds` (optional): only these boards are written and read, e.g. { "RarestCharacter" } for the Best Roll pedestal
--- alone (design doc 4.16: boards removed, pedestal kept). Omitted: every board.
+-- `boardIds` (optional): only these boards are written and read (Main passes LeaderboardConfig.LIVE_BOARDS: all three since
+-- the Sakura Dojo Hub, item 2, LEADERBOARD_SPEC "Returning"). Omitted: every board.
 function LeaderboardService.Start(boardIds)
 	if started then
 		return
@@ -270,7 +302,10 @@ function LeaderboardService.Start(boardIds)
 	task.spawn(function()
 		while true do
 			if quiet() then
-				LeaderboardService.Refresh(only)
+				local ok, err = pcall(LeaderboardService.Refresh, only) -- one failed refresh never ends the loop (LC-08)
+				if not ok then
+					warn("LeaderboardService.Refresh: " .. tostring(err))
+				end
 			end
 			task.wait(Config.REFRESH)
 		end
@@ -280,7 +315,10 @@ function LeaderboardService.Start(boardIds)
 			task.wait(Config.WRITE_INTERVAL)
 			if quiet() then
 				for _, player in Players:GetPlayers() do
-					LeaderboardService.Write(player, only)
+					local ok, err = pcall(LeaderboardService.Write, player, only)
+					if not ok then
+						warn("LeaderboardService.Write: " .. tostring(err))
+					end
 				end
 			end
 		end

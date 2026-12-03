@@ -11,17 +11,41 @@ local Tests = {}
 local TOPICS = { "Intro", "What", "When", "Join", "Rewards", "Gate" }
 local GATE_NEAR = 30 -- studs from the gate's centre at most: he stands at the gate (proposed)
 local LINE_MAX = 170 -- characters: one short line per page (BOSS_GUIDE_SPEC)
--- Design doc section 5: no real character, series or boss name in the conversation.
+-- Design doc section 5: no real character, series or boss name in the conversation. The names are stored only as
+-- { length, hash } (CatalogTests' djb2 encoding, owner 2026-10-28: the names never ship, not even in tests); a name is
+-- found anywhere in the text, as a plain substring.
 local REAL = {
-	"gojo",
-	"mahoraga",
-	"frieren",
-	"gilgamesh",
-	"jujutsu",
-	"fate/stay",
-	"sukuna",
-	"saitama",
+	{ 4, 2090299606 },
+	{ 8, 963842139 },
+	{ 7, 1090972917 },
+	{ 9, 789293634 },
+	{ 7, 2081047238 },
+	{ 9, 941810296 },
+	{ 6, 480391554 },
+	{ 7, 35406450 },
 }
+
+local function nameHash(s)
+	local x = 5381
+	for i = 1, #s do
+		x = (x * 33 + string.byte(s, i)) % 2147483647
+	end
+	return x
+end
+
+-- The "length:hash" of every REAL entry found in `text` (already lowercased).
+local function realNamesIn(text)
+	local found = {}
+	for _, entry in REAL do
+		for i = 1, #text - entry[1] + 1 do
+			if nameHash(string.sub(text, i, i + entry[1] - 1)) == entry[2] then
+				table.insert(found, entry[1] .. ":" .. entry[2])
+				break
+			end
+		end
+	end
+	return found
+end
 
 local function prompts(root)
 	local found = {}
@@ -93,7 +117,7 @@ function Tests.boss_guide()
 	local reach = Gate.PROMPT_DISTANCE + Gate.GUIDE_PROMPT_DISTANCE
 	flag("clear_of_the_gate_prompt", apart > reach, apart, reach)
 	local saved = Gate.POS
-	Gate.POS = saved + Vector2.new(-5, -3)
+	H.patch(Gate, "POS", saved + Vector2.new(-5, -3)) -- audit 2026-11-29 T-18: put back by the harness even on an error
 	flag("follows_gate_pos", (flatAt() - Gate.At(Gate.GUIDE_OFFSET)).Magnitude < 0.01)
 	local moved = (flatAt() - Gate.POS).Magnitude
 	flag("stands_at_the_moved_gate", moved <= GATE_NEAR, moved, GATE_NEAR)
@@ -161,10 +185,8 @@ function Tests.boss_guide()
 			if #page.Text == 0 or #page.Text > LINE_MAX then
 				table.insert(long, page.Id .. " " .. #page.Text)
 			end
-			for _, name in REAL do
-				if string.find(string.lower(page.Text), name, 1, true) then
-					table.insert(real, name)
-				end
+			for _, key in realNamesIn(string.lower(page.Text)) do
+				table.insert(real, key)
 			end
 		end
 		flag("lines_short_" .. label, #long == 0, words(long), "")
@@ -172,8 +194,11 @@ function Tests.boss_guide()
 		local all = string.lower(words(text))
 		flag("no_odds_or_prices_" .. label, not string.find(all, "%d%.%d") and not string.find(all, "robux"))
 		flag("says_sidekick_" .. label, string.find(all, "sidekick", 1, true) ~= nil)
-		local every = ("every %d minutes"):format(Boss.IntervalSeconds / 60)
+		-- Owner 2026-12-03: "every hour, on the hour", the same boss on every server (IntervalSeconds 3600).
+		local every = Boss.IntervalSeconds == 3600 and "every hour, on the hour"
+			or ("every %d minutes"):format(Boss.IntervalSeconds / 60)
 		flag("interval_from_config_" .. label, string.find(all, every, 1, true) ~= nil, every)
+		flag("same_boss_everywhere_" .. label, string.find(all, "same boss on every server", 1, true) ~= nil)
 		local share = ("%d%%"):format(Boss.MinDamageShare * 100)
 		flag("share_from_config_" .. label, string.find(all, share, 1, true) ~= nil, share)
 		local rewards = pages[5].Text
@@ -219,11 +244,14 @@ function Tests.boss_guide()
 	-- On in World 2 only, the gate's per-world table (owner 2026-11-26, "Approve 1-4", item 4; BOSS_GUIDE_SPEC)
 	local worldId = require(Shared.WorldConfig).Id
 	flag("live_in_world2_only", Config.LIVE == (worldId == 2), Config.LIVE and 1 or 0, worldId == 2 and 1 or 0)
-	local same = type(Config.LIVE_IN) == "table"
-	for _, id in { 1, 2 } do
-		same = same and Config.LIVE_IN[id] == Gate.LIVE_IN[id]
-	end
-	flag("live_in_matches_gate", same)
+	-- the gate is live in both worlds while Gojio stays World 2 only (design doc 4.43 "Sakura Dojo Hub" item 8; BOSS_GUIDE_SPEC
+	-- pointer: BossGuideConfig.LIVE_IN no longer matches the gate's). Was live_in_matches_gate.
+	local split = type(Config.LIVE_IN) == "table"
+		and Config.LIVE_IN[1] == false
+		and Config.LIVE_IN[2] == true
+		and Gate.LIVE_IN[1] == true
+		and Gate.LIVE_IN[2] == true
+	flag("live_in_guide_world2_gate_both", split)
 	flag("world1_off", type(Config.LIVE_IN) == "table" and Config.LIVE_IN[1] == false)
 	local want = inServer and isLive and isLive() and 1 or 0
 	flag("live_one_guide", count() == want, count(), want)

@@ -97,6 +97,11 @@ end
 
 -- Puts `entry` on `characterId` (nil takes off whatever it wears). A character wears one entry, an entry sits on one character.
 function RelicService.Equip(player, characterId, entry)
+	-- Design doc 4.37 "Gear in an event" (S-03): refused, unequips too, from the event team's lock until the leave.
+	-- late: BossEventService -> RelicService
+	if require(script.Parent.BossEventService).TeamLocked(player) then
+		return false, "Gear is locked in the boss event"
+	end
 	if type(characterId) ~= "string" or not CharacterCatalog.Get(characterId) then
 		return false, "Unknown character"
 	end
@@ -129,7 +134,8 @@ function RelicService.Unequip(player, characterId)
 end
 
 -- A hand sale for Money (design doc 4.38). Never a worn entry, never an id this version does not know (it may be worth something
--- after a rollback). The Money comes first: a refused payment keeps the Relic. Returns true, the Money paid.
+-- after a rollback). The Money comes first: a refused payment keeps the Relic. Returns true, the Money paid (at the cap
+-- what fit, possibly $0).
 function RelicService.Sell(player, entry)
 	local current = ensure(player)
 	local index = nil
@@ -151,12 +157,13 @@ function RelicService.Sell(player, entry)
 			return false, "Take it off first"
 		end
 	end
-	if MoneyService.Award(player, price) == nil then
+	local shown, paid = MoneyService.Award(player, price, true) -- exact, as GachaService.SellSpares (ECON-08)
+	if shown == nil then
 		return false, "Try again"
 	end
 	table.remove(current.Relics, index)
 	publish(player)
-	return true, price
+	return true, paid -- the price, or at the cap what fit (owner 2026-11-30)
 end
 
 -- 1 + the worn Relic's bonus in `stat`; 1 with none or an id this version does not know.
@@ -198,6 +205,9 @@ function RelicService.Start()
 		remote.OnServerInvoke = function(player, ...)
 			if player:GetAttribute("DataLoaded") ~= true then
 				return false, "Data not loaded"
+			end
+			if player:GetAttribute("Travelling") == true then
+				return false, "Travelling" -- Server/WorldTravel's freeze (W2-02): a frozen player gains nothing
 			end
 			local at = os.clock()
 			if lastRequest[player] and at - lastRequest[player] < RelicService.REMOTE_COOLDOWN then

@@ -1,6 +1,6 @@
 --!nonstrict
--- Boss events (design doc 4.37, docs/BOSS_EVENT_SPEC.md): one event per server, every 30 minutes on a fixed grid (the
--- WeatherService shape), or at once for a paid start. The server decides every hit; no remote reaches the damage. Contract:
+-- Boss events (design doc 4.37, docs/BOSS_EVENT_SPEC.md): one event per server, every hour on the UTC hour (owner 2026-12-03), so
+-- every server starts together with the same boss (BossCatalog.ForMark), or at once for a paid start. The server decides every hit; no remote reaches the damage. Contract:
 -- Server/ServerTest/BossEventTests.
 -- Clients read ReplicatedStorage attributes BossEventPhase ("Prep" or "Fight", nil when idle), BossEventStart (server time),
 -- BossEventHp, BossEventMaxHp, BossEventStage, BossEventEndsAt, BossScreamEndsAt (nil outside the scream) and BossScheduleStart
@@ -45,8 +45,10 @@ local TICK_SECONDS = 0.25 -- a player's status icon appears this soon after the 
 local HIT_BATCH_SECONDS = 0.25 -- at most 4 batches of hits a second to a player (docs/BOSS_EVENT_SPEC.md)
 local DAMAGE_EPSILON = 1e-6 -- exactly the minimum share still earns the reward, whatever the float sum
 local TIME_EPSILON = 1e-6 -- s: a clock a float's hair before a schedule moment is on it
-local DODGE_STAMP_SLACK = 0.03 -- s: a press stamped on the spot's edge, on a client clock a hair off the server's
-local DODGE_MAX_AGE = 0.5 -- s: a stamp older than this on arrival is refused
+local DODGE_STAMP_SLACK = 0.03 -- s: the reach margin of the "No bar" / "No circles" guards; a press is judged without it
+-- S-05 (docs/BOSS_EVENT_SPEC.md "Dodge bar", Trust): presses are judged by their arrival on the server, never by the client's
+-- stamp. The window's late edge is widened by half the player's measured round trip, at most this (proposed).
+local LATENCY_ALLOWANCE_MAX = 0.25 -- s
 
 local clock = nil
 -- { Boss (BossCatalog row), StartAt, Source, Phase, Stage, EndsAt, ScreamEndsAt, ScheduleStart, Hp, MaxHp, Phase1MaxHp, Spawned,
@@ -62,6 +64,11 @@ local started = false
 local lastRequest = setmetatable({}, { __mode = "k" })
 local rewardRng = Random.new()
 
+-- The first timer mark after `at`: whole IntervalSeconds in Unix time, so the hour is the same on every server.
+local function markAfter(at)
+	return (math.floor(at / Cfg.IntervalSeconds) + 1) * Cfg.IntervalSeconds
+end
+
 local function now()
 	return clock and clock() or workspace:GetServerTimeNow()
 end
@@ -72,6 +79,17 @@ local function safely(fn, ...)
 		warn("BossEventService: " .. tostring(result))
 	end
 	return ok, result
+end
+
+-- One member's work in a tick, isolated (lifecycle audit LC-07): a fault in one member's state warns once for that member and
+-- never stops the event for the others, its end checks or the next event.
+local function forMember(member, fn, ...)
+	local ok, err = pcall(fn, ...)
+	if not ok and member and not member.Faulted then
+		member.Faulted = true
+		warn("BossEventService: a member's tick failed: " .. tostring(err))
+	end
+	return ok
 end
 
 local previewBoss -- the boss whose poses an on arena preview delivered
@@ -256,10 +274,14 @@ BossEventService.Hooks = {
 		end
 		return multi
 	end,
-	-- The boss of an event started without one. Tests start theirs by name, so the default keeps them on Big Raga.
-	PickBoss = function()
+	-- The boss of an event started without one. at: the timed event's mark, whose boss every server shares (owner 2026-12-03);
+	-- nil for a paid or admin start, which picks at random. Tests start theirs by name, so the default keeps them on Big Raga.
+	PickBoss = function(at)
 		if ReplicatedStorage:GetAttribute("ServerTestRunning") == true then
 			return BossCatalog.Default
+		end
+		if at then
+			return BossCatalog.ForMark(at)
 		end
 		return BossCatalog.Order[rewardRng:NextInteger(1, #BossCatalog.Order)]
 	end,
@@ -372,6 +394,12 @@ function BossEventService.IsIn(player)
 	return event ~= nil and event.Members[player] ~= nil
 end
 
+-- Design doc 4.37 "Gear in an event" (S-03): true from the team lock (the spawn at 1:00, or at once for a late joiner) until
+-- the player leaves the event. SidekickService and RelicService refuse equips while it holds.
+function BossEventService.TeamLocked(player)
+	return event ~= nil and event.Members[player] ~= nil and now() - event.StartAt >= Cfg.PrepSeconds
+end
+
 function BossEventService.LaneOf(player)
 	local member = event and event.Members[player]
 	return member and member.Lane or nil
@@ -397,7 +425,10 @@ function BossEventService.AutoTeam(player)
 	local rows = {}
 	for _, id in SidekickService.GearedCharacters(player) do
 		local damage = SidekickService.Worn(player, id).Damage
-		table.insert(rows, { Id = id, Damage = damage, Cruise = GachaService.CruiseFor(player, id) })
+		table.insert(
+			rows,
+			{ Id = id, Damage = damage, Cruise = GachaService.CruiseFor(player, id, nil, nil, nil, true) }
+		)
 	end
 	table.sort(rows, function(a, b)
 		if a.Damage ~= b.Damage then
@@ -427,7 +458,10 @@ local function publishTeam(player, team)
 	for slot = 1, StaminaConfig.TEAM_SIZE do
 		local id = team[slot]
 		local spec = id and CharacterCatalog.Get(id)
-		player:SetAttribute("BossTeamCruise" .. slot, spec and GachaService.CruiseFor(player, id, slot, team) or nil)
+		player:SetAttribute(
+			"BossTeamCruise" .. slot,
+			spec and GachaService.CruiseFor(player, id, slot, team, nil, true) or nil
+		)
 		player:SetAttribute(
 			"BossTeamStamina" .. slot,
 			spec
@@ -527,7 +561,8 @@ local function slotHit(player, team, slot)
 	if not spec then
 		return 0, nil
 	end
-	local cruise = GachaService.CruiseFor(player, id, slot, team)
+	-- Full cruise, no World 2 carry (design doc 4.47 "Boss events in World 2", W2-01)
+	local cruise = GachaService.CruiseFor(player, id, slot, team, nil, true)
 	return spec.Damage * RelicService.Multi(player, id, "Damage") * Cfg.SpeedScale(cruise), spec
 end
 
@@ -613,11 +648,13 @@ local function startStage2(current)
 	for player, member in current.Members do
 		member.Spared, member.Pressed, member.ChargedTo, member.Vulnerable = {}, {}, 0, false
 		armHits(player, member, current.ScreamEndsAt) -- no hit is owed for the scream
-		player:SetAttribute("BossStatus", nil)
-		if member.Run and member.Run.Waiting then
-			member.Run:ReviveAt(Cfg.ScreamSeconds) -- the cutscene skips exhaustion
-			player:SetAttribute("BossWaitEndsAt", nil)
-		end
+		forMember(member, function()
+			player:SetAttribute("BossStatus", nil)
+			if member.Run and member.Run.Waiting then
+				member.Run:ReviveAt(Cfg.ScreamSeconds) -- the cutscene skips exhaustion
+				player:SetAttribute("BossWaitEndsAt", nil)
+			end
+		end)
 	end
 	publish()
 	payStage(current, 1, current.Phase1MaxHp)
@@ -815,6 +852,7 @@ function BossEventService.Join(player)
 		Team = #saved > 0 and saved or (elapsed >= Cfg.PrepSeconds and auto or nil),
 		Damage = 0,
 		StageDamage = { 0, 0 },
+		CarriedDamage = 0, -- boss damage dealt before a leave this event (S-10 / BOSS-01), set below on a rejoin
 		Paid = { false, false }, -- actually paid, by stage
 		Short = false, -- missed a defeated stage's pay for being under the share
 		Vulnerable = false,
@@ -843,7 +881,20 @@ function BossEventService.Join(player)
 	publishTeam(player, member.Team or auto) -- before BossEvent, so the minibar never reads a stale team
 	player:SetAttribute("BossEvent", true)
 	current.MaxHp += Cfg.HpPerPlayer
-	current.Hp += Cfg.HpPerPlayer
+	-- A rejoin gives back only the current HP this player's leave took (the leave's floor of 1 may have taken less than
+	-- 7,500), so a leave and rejoin never heals the boss (rules audit BOSS-01; docs/BOSS_EVENT_SPEC.md 1:00-3:00).
+	local key = userIdOf(player) or player
+	local returned = current.LeftHp[key]
+	current.LeftHp[key] = nil
+	-- The rejoiner's boss damage from before the leave counts again in the leave formula (S-10), not in their rewards.
+	member.CarriedDamage = current.LeftDamage[key] or 0
+	current.LeftDamage[key] = nil
+	if returned then
+		-- A leave that gave back the leaver's damage raised HP (returned < 0); its undo never takes the boss below 1.
+		current.Hp = math.min(math.max(current.Hp + returned, 1), current.MaxHp)
+	else
+		current.Hp = math.min(current.Hp + Cfg.HpPerPlayer, current.MaxHp)
+	end
 	publish()
 	if not safely(BossEventService.Hooks.Arrive, player, lane) then
 		BossEventService.Leave(player, "Left")
@@ -885,8 +936,20 @@ local function spare(player, member, spared, index)
 	safely(BossEventService.Hooks.SwitchLane, member.Run, member.Lane)
 end
 
--- One press of the Dodge bar. `index` and `stamp` (the press, in server time) come from a client: the window and the moment are
--- the server's. docs/BOSS_EVENT_SPEC.md "Dodge bar" covers why the stamp is trusted this far. Returns ok, reason.
+-- Half the player's measured round trip, at most LATENCY_ALLOWANCE_MAX; 0 with no measure (a test fake).
+local function latencyAllowance(player)
+	local ok, ping = pcall(function()
+		return player:GetNetworkPing()
+	end)
+	if not ok or type(ping) ~= "number" or ping ~= ping or ping <= 0 then
+		return 0
+	end
+	return math.min(ping / 2, LATENCY_ALLOWANCE_MAX)
+end
+
+-- One press of the Dodge bar. `index` and `stamp` come from a client; the window and the moment are the server's. The press is
+-- judged by its arrival time plus the latency allowance; the stamp is checked for shape only (docs/BOSS_EVENT_SPEC.md "Dodge
+-- bar", Trust, S-05). Returns ok, reason.
 function BossEventService.Dodge(player, index, stamp)
 	local member = event and event.Members[player]
 	if not member then
@@ -904,6 +967,12 @@ function BossEventService.Dodge(player, index, stamp)
 	if event.Minion then
 		return false, "No bar" -- her clock is paused: a press now would spare a moment after the resume
 	end
+	-- No moment past the next bar can be pressed yet: a larger index is refused before the schedule is read (a huge whole
+	-- index would round onto no row of it).
+	local reach = now() - (event.ScheduleStart + Cfg.IntroSeconds) + BossDodge.SweepFor(event.Stage) + DODGE_STAMP_SLACK
+	if index > BossDodge.IndexAtOrBefore(reach, event.Boss.Id) + 1 then
+		return false, "Invalid press"
+	end
 	local momentAt, name = BossDodge.Moment(index, event.Boss.Id)
 	if costless(event.Boss, name) then
 		return false, "No bar" -- Shield Gates and a move's start: nothing to dodge
@@ -919,12 +988,7 @@ function BossEventService.Dodge(player, index, stamp)
 	member.Pressed[index] = true
 	local from, to =
 		BossDodge.Window(BossDodge.Spot(userIdOf(player) or 0, event.StartAt, index, event.Stage), moment, event.Stage)
-	if
-		stamp < from - DODGE_STAMP_SLACK
-		or stamp > to + DODGE_STAMP_SLACK
-		or stamp > at + DODGE_STAMP_SLACK
-		or at - stamp > DODGE_MAX_AGE
-	then
+	if at < from - TIME_EPSILON or at > to + latencyAllowance(player) + TIME_EPSILON then
 		return false, "Missed"
 	end
 	spare(player, member, member.Spared, index)
@@ -932,7 +996,8 @@ function BossEventService.Dodge(player, index, stamp)
 end
 
 -- One rhythm circle of the standing golem's attack k. `k`, `circle` and `stamp` come from a client; the beats are the server's,
--- the stamp is trusted as far as the Dodge bar's, and where the click landed is never checked. One stamp per circle, so at most
+-- the click is judged by its arrival as the Dodge bar's (S-05; the stamp is checked for shape only), and where the click landed
+-- is never checked. One stamp per circle, so at most
 -- BossOsu.Count writes an attack. A circle off its beat is spent, so the attack hits. Returns ok, reason: "Dodged" on the last
 -- circle on time.
 function BossEventService.Osu(player, k, circle, stamp)
@@ -969,9 +1034,10 @@ function BossEventService.Osu(player, k, circle, stamp)
 		return false, "Already pressed"
 	end
 	local lead = BossOsu.Circles(userIdOf(player) or 0, minion.StartAt, k)[circle].Lead
-	stamps[circle] = BossOsu.Judge(lead, moment, stamp, DODGE_STAMP_SLACK)
-		and stamp <= at + DODGE_STAMP_SLACK
-		and at - stamp <= DODGE_MAX_AGE
+	-- Within Tolerance of the beat on arrival; the late side widened by the latency allowance
+	local late = at - (moment - lead)
+	stamps[circle] = BossOsu.Judge(lead, moment, at, TIME_EPSILON)
+		or (late > 0 and late <= BossOsu.Tolerance + latencyAllowance(player) + TIME_EPSILON)
 	if not stamps[circle] then
 		return false, "Missed"
 	end
@@ -994,8 +1060,27 @@ function BossEventService.Leave(player, reason)
 	event.Members[player] = nil
 	if event.Stage == 1 and now() - event.StartAt < Cfg.JoinSeconds then
 		event.MaxHp -= Cfg.HpPerPlayer
-		-- An emptied arena has MaxHp 0, so Hp is 0 too: the next joiner starts from exactly one player's HP.
-		event.Hp = math.min(math.max(event.Hp - Cfg.HpPerPlayer, 1), event.MaxHp)
+		-- The leaver takes back their own damage (S-10, BOSS_EVENT_SPEC 1:00-3:00): the remaining players' max HP minus the
+		-- remaining players' own damage to the boss (StageDamage[1]: a golem's HP is not the boss's; plus what a rejoiner
+		-- dealt before their leave, CarriedDamage), never below 1. An emptied arena has MaxHp 0, so Hp is 0 too: the next
+		-- joiner starts from exactly one player's HP.
+		local before = event.Hp
+		local dealt = 0
+		for _, other in event.Members do
+			dealt += other.StageDamage[1] + other.CarriedDamage
+		end
+		event.Hp = math.min(math.max(event.MaxHp - dealt, 1), event.MaxHp)
+		-- What this leave changed in current HP, and the leaver's own boss damage, kept for a rejoin of the same player
+		-- (BOSS-01): the rejoin undoes exactly this leave, so a leave and rejoin never heals the boss. An emptied arena's
+		-- rejoiner starts from one player's HP, as any first joiner.
+		local key = userIdOf(player) or player
+		if event.MaxHp > 0 then
+			event.LeftHp[key] = before - event.Hp
+			event.LeftDamage[key] = member.StageDamage[1] + member.CarriedDamage
+		else
+			event.LeftHp = {}
+			event.LeftDamage = {}
+		end
 	end
 	publish()
 	release(player, member, reason ~= "Death")
@@ -1016,6 +1101,8 @@ local function begin(source, at, bossId)
 		Hp = 0,
 		MaxHp = 0,
 		Members = {},
+		LeftHp = {}, -- userId -> current HP the player's leave took (BossEventService.Leave), returned on a rejoin
+		LeftDamage = {}, -- userId -> the leaver's own Stage 1 boss damage, carried back on a rejoin (S-10)
 	}
 	local arena = arenaNow()
 	for lane = 1, arena.Lanes do
@@ -1047,7 +1134,7 @@ function BossEventService.End(reason)
 	dropPoses(ending.Boss)
 	sendHits(ending.Members, now(), true)
 	for player, member in ending.Members do
-		release(player, member, true)
+		forMember(member, release, player, member, true) -- one member's fault never keeps the others in the event
 	end
 	-- The last stage's defeat pays it; a timeout there still sends the popup when an earlier stage paid.
 	local last = ending.Boss.Stages
@@ -1057,7 +1144,7 @@ function BossEventService.End(reason)
 		end
 		for player, member in ending.Members do
 			local outcome = reason == "Defeated" and "Defeated" or "Survived"
-			rewardPopup(player, member, outcome, last, ending.MaxHp, ending.Boss.Id)
+			forMember(member, rewardPopup, player, member, outcome, last, ending.MaxHp, ending.Boss.Id)
 		end
 	end
 	return true
@@ -1066,14 +1153,43 @@ end
 function BossEventService.Reset(at)
 	BossEventService.End("Reset")
 	lastEnd = nil
-	nextAt = (at or now()) + Cfg.IntervalSeconds
-	nextBoss = BossEventService.Hooks.PickBoss()
+	nextAt = markAfter(at or now())
+	nextBoss = BossEventService.Hooks.PickBoss(nextAt)
 	publish()
 end
 
--- One event's clock at `at`: the spawn, the end of the intro, every hit due, the ends.
-local function tick(at)
-	local current = event
+-- One member's share of a tick: its moves, its status, its hits.
+local function tickMember(current, player, member, at)
+	local t = scheduleT(at) -- for each member: a hit below can start stage 2 or fell the golem and move the schedule
+	chargeMoves(player, member, t)
+	if current.Minion then
+		chargeMinion(player, member, at)
+	end
+	player:SetAttribute("BossStatus", statusJson(t, member, at))
+	if not player.Parent then
+		BossEventService.Leave(player, "Left")
+	elseif member.Run and member.Run.Waiting then
+		-- The wait owes nothing afterward, nor does a scream it ran into.
+		armHits(player, member, math.max(at, current.ScreamEndsAt or at))
+	elseif member.Run then
+		for slot, id in member.Team do
+			while
+				event == current
+				and current.Members[player] == member
+				and member.NextHits[slot] <= at + TIME_EPSILON
+			do
+				member.NextHits[slot] += hitSpacing(player, id) -- first: a hit that starts stage 2 rearms the timers itself
+				-- A slot out of the line lets its beat pass: it keeps its place in the spread and owes nothing.
+				if table.find(lineOf(member, member.Team), slot) then
+					BossEventService.RecordHit(player, slot)
+				end
+			end
+		end
+	end
+end
+
+-- One event's clock at `at`: the spawn, the end of the intro, every hit due (each member isolated). The ends: tick below.
+local function tickBody(current, at)
 	local elapsed = at - current.StartAt
 	local phase = BossEventService.PhaseAt(elapsed)
 	if phase == "Fight" and current.Phase ~= phase then
@@ -1118,39 +1234,26 @@ local function tick(at)
 		if event ~= current then -- a hit below defeated the boss
 			return
 		end
-		local t = scheduleT(at) -- for each member: a hit below can start stage 2 or fell the golem and move the schedule
-		chargeMoves(player, member, t)
-		if current.Minion then
-			chargeMinion(player, member, at)
-		end
-		player:SetAttribute("BossStatus", statusJson(t, member, at))
-		if not player.Parent then
-			BossEventService.Leave(player, "Left")
-		elseif member.Run and member.Run.Waiting then
-			-- The wait owes nothing afterward, nor does a scream it ran into.
-			armHits(player, member, math.max(at, current.ScreamEndsAt or at))
-		elseif member.Run then
-			for slot, id in member.Team do
-				while
-					event == current
-					and current.Members[player] == member
-					and member.NextHits[slot] <= at + TIME_EPSILON
-				do
-					member.NextHits[slot] += hitSpacing(player, id) -- first: a hit that starts stage 2 rearms the timers itself
-					-- A slot out of the line lets its beat pass: it keeps its place in the spread and owes nothing.
-					if table.find(lineOf(member, member.Team), slot) then
-						BossEventService.RecordHit(player, slot)
-					end
-				end
-			end
-		end
+		forMember(member, tickMember, current, player, member, at)
 	end
 	if event ~= current then
 		return
 	end
-	sendHits(current.Members, at)
-	for player in current.Members do
-		player:SetAttribute("BossTeamDamage", BossEventService.TeamDamage(player)) -- the running character and refills change it
+	safely(sendHits, current.Members, at)
+	for player, member in current.Members do
+		forMember(member, function()
+			player:SetAttribute("BossTeamDamage", BossEventService.TeamDamage(player)) -- the running character and refills change it
+		end)
+	end
+end
+
+-- One event's clock at `at`. The ends are always checked, whatever failed in the body.
+local function tick(at)
+	local current = event
+	local elapsed = at - current.StartAt
+	safely(tickBody, current, at)
+	if event ~= current then
+		return
 	end
 	if (elapsed >= Cfg.JoinSeconds or current.Stage == 2) and next(current.Members) == nil then
 		BossEventService.End("NoPlayers") -- nobody came, or nobody is left and nobody can come
@@ -1184,12 +1287,17 @@ function BossEventService.Advance(at)
 		return
 	end
 	if event then
-		tick(at)
+		safely(tick, at) -- the next event is scheduled even when this one's tick failed
 	end
 	if at >= nextAt then
-		nextAt += Cfg.IntervalSeconds * (math.floor((at - nextAt) / Cfg.IntervalSeconds) + 1)
+		local skipped = math.floor((at - nextAt) / Cfg.IntervalSeconds)
+		nextAt += Cfg.IntervalSeconds * (skipped + 1)
 		local due = nextBoss
-		nextBoss = BossEventService.Hooks.PickBoss() -- the following slot's, published with this one
+		if skipped > 0 then
+			-- A hitch passed whole marks: run the boss of the hour this event starts in, as every other server does.
+			due = BossEventService.Hooks.PickBoss(nextAt - Cfg.IntervalSeconds)
+		end
+		nextBoss = BossEventService.Hooks.PickBoss(nextAt) -- the following mark's, published with this one
 		if not event then
 			begin("Timer", at, due)
 		else
@@ -1211,6 +1319,9 @@ local function bind(remotes, name, fn, noCooldown)
 	remote.OnServerInvoke = function(player, ...)
 		if player:GetAttribute("DataLoaded") ~= true then
 			return false, "Data not loaded"
+		end
+		if player:GetAttribute("Travelling") == true then
+			return false, "Travelling" -- Server/WorldTravel's freeze (W2-02): a frozen player gains nothing
 		end
 		if not noCooldown then
 			local at = os.clock()
@@ -1263,8 +1374,8 @@ function BossEventService.Init()
 			dropPoses(boss)
 		end
 	end)
-	nextAt = now() + Cfg.IntervalSeconds
-	nextBoss = BossEventService.Hooks.PickBoss()
+	nextAt = markAfter(now())
+	nextBoss = BossEventService.Hooks.PickBoss(nextAt)
 	publish()
 	task.spawn(function()
 		while true do

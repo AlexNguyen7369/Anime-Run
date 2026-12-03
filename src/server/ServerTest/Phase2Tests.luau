@@ -193,11 +193,21 @@ function Tests.weather()
 						table.insert(eligible, spec)
 					end
 				end
-				local index = 0
+				local index, firstDraw = 0, nil
 				return {
 					NextNumber = function()
 						index += 1
-						return eligible[index] == target and 1.5 * baseLuck / target.Chance or 0.999999
+						if eligible[index] == target then
+							firstDraw = index
+						end
+						-- One uniform u = 1.5 * baseLuck / Chance through GachaConfig.Hits' stages (CORE-07): the k-th
+						-- draw of the target's check is u / DRAW_STEP^(k-1), so each stage compares u with the chance.
+						return firstDraw
+								and math.min(
+									0.999999,
+									1.5 * baseLuck / target.Chance / gachaConfig.DRAW_STEP ^ (index - firstDraw)
+								)
+							or 0.999999
 					end,
 				}
 			end
@@ -359,14 +369,18 @@ function Tests.weather()
 				local allowed = candidate.Event == nil -- owner 2026-11-03: event characters are never rolled
 				if candidate.Chance ~= 1 then
 					for _, boundary in { "below", "equal" } do
-						local index = 0
+						local index, firstDraw = 0, nil
 						local rng = {
 							NextNumber = function()
 								index += 1
 								local order = allowed and eligible or catalog.Rollable()
-								return order[index] == candidate
-										and (boundary == "below" and 0.5 or 1) / candidate.Chance
-									or 1
+								if order[index] == candidate then
+									firstDraw = index
+								end
+								-- One uniform u through GachaConfig.Hits' stages (CORE-07): u / DRAW_STEP^(k-1) on the
+								-- k-th draw of the candidate's check, so "below" hits and "equal" misses at every chance.
+								local u = (boundary == "below" and 0.5 or 1) / candidate.Chance
+								return firstDraw and math.min(1, u / gachaConfig.DRAW_STEP ^ (index - firstDraw)) or 1
 							end,
 						}
 						local got = gachaConfig.Roll(rng, 1, active)
@@ -405,6 +419,8 @@ function Tests.weather()
 				gacha.Copies(fresh, "starter_sea") >= 0 and gacha.Equip(fresh, "starter_sea") == true
 			)
 			flag("starter_pick_only_once", gacha.PickStarter(fresh, "starter_db") == false)
+			-- audit 2026-11-29 T-33: "Copies >= 0" above holds for anyone; owned means an entry in the save's Cars list
+			flag("starter_pick_in_save", table.find(gacha.Snapshot(fresh).Cars or {}, "starter_sea") ~= nil)
 		end
 		local inventory = fake("EntireCatalog", data, gacha)
 		table.insert(extraPlayers, inventory)
@@ -1068,6 +1084,102 @@ function Tests.rebirth()
 		flag("rebirth_money_1e10_requirement", config.Requirements(5).Money == 1e10, config.Requirements(5).Money, 1e10)
 		flag("rebirth_money_1e10_accepted", highOk == true and highNext == 6, highNext, 6)
 		flag("rebirth_money_1e10_zeroes_money", high.leaderstats.Money.Value == 0, high.leaderstats.Money.Value, 0)
+
+		-- docs/BIG_MONEY_DESIGN.md D7 (phase 2, fa-econ2): with exact Money LIVE (Shared/BigMoney.LIVE) the requirement is
+		-- compared with the exact balance (MoneyService.Balance), so a player short by even $1 is refused with today's
+		-- reply "Reach <MoneyText>" and keeps the level and the balance; exactly the requirement passes and Money goes to
+		-- 0. Level 15's requirement (1e11 x 4^9 = 2.62144e16) is past 2^53, where a double steps by 4; level 14's
+		-- (6.5536e15) is below it and shows no change. With LIVE off, today's double compare stays.
+		local BigMoney = module(Shared, "BigMoney")
+		local moneyService = module(Server, "MoneyService")
+		local HudFormat = module(Shared, "HudFormat")
+		local function withLive(live, body)
+			local old = BigMoney.LIVE
+			BigMoney.LIVE = live
+			local okBody, errBody = pcall(body)
+			BigMoney.LIVE = old
+			if not okBody then
+				error(errBody, 0)
+			end
+		end
+		-- a player at `level` whose exact balance is the requirement + delta
+		local function exactReady(name, level, delta)
+			local q = ready(name, 0)
+			q:SetAttribute("RebirthLevel", level)
+			moneyService.Balance(q) -- adopts the 0 written above
+			moneyService.Adjust(q, config.Requirements(level).Money)
+			if delta ~= 0 then
+				moneyService.Adjust(q, delta)
+			end
+			return q
+		end
+		withLive(true, function()
+			for _, case in { { 15, "past_2_53", true }, { 14, "below_2_53", false } } do
+				local level, tag, past = case[1], case[2], case[3]
+				local required = config.Requirements(level).Money
+				flag(
+					"rebirth_exact_" .. tag .. "_requirement_" .. (past and "is" or "is_not") .. "_past_2_53",
+					(required > 2 ^ 53) == past,
+					required,
+					2 ^ 53
+				)
+				local want = BigMoney.sub(required, 1)
+				local short = exactReady("Exact" .. tag .. "Short", level, -1)
+				local balanceBefore = BigMoney.toString(moneyService.Balance(short))
+				local shortOk, shortMsg = service.Rebirth(short)
+				local reply = "Reach " .. HudFormat.MoneyText(required)
+				flag(
+					"rebirth_exact_" .. tag .. "_short_by_1_refused",
+					shortOk == false and shortMsg == reply,
+					("ok=%s msg=%s balance=%s"):format(tostring(shortOk), tostring(shortMsg), balanceBefore),
+					("ok=false msg=%s balance=%s"):format(reply, BigMoney.toString(want))
+				)
+				flag(
+					"rebirth_exact_" .. tag .. "_short_by_1_keeps_level_and_balance",
+					short:GetAttribute("RebirthLevel") == level and BigMoney.eq(moneyService.Balance(short), want),
+					("level=%s balance=%s"):format(
+						tostring(short:GetAttribute("RebirthLevel")),
+						BigMoney.toString(moneyService.Balance(short))
+					),
+					("level=%d balance=%s"):format(level, BigMoney.toString(want))
+				)
+				local exact = exactReady("Exact" .. tag .. "At", level, 0)
+				local atOk, atNext = service.Rebirth(exact)
+				flag(
+					"rebirth_exact_" .. tag .. "_at_requirement_accepted",
+					atOk == true
+						and atNext == level + 1
+						and exact:GetAttribute("RebirthLevel") == level + 1
+						and exact.leaderstats.Money.Value == 0
+						and BigMoney.isZero(moneyService.Balance(exact)),
+					("ok=%s level=%s money=%s"):format(
+						tostring(atOk),
+						tostring(exact:GetAttribute("RebirthLevel")),
+						tostring(exact.leaderstats.Money.Value)
+					),
+					("ok=true level=%d money=0"):format(level + 1)
+				)
+			end
+		end)
+		-- LIVE off: the shown double is the balance, as today (at the requirement passes, one double step under is refused)
+		withLive(false, function()
+			local required = config.Requirements(15).Money
+			local at = ready("DoubleAt", required)
+			at:SetAttribute("RebirthLevel", 15)
+			local atOk = service.Rebirth(at)
+			local under = ready("DoubleUnder", required - 4) -- one double step under 2.62144e16
+			under:SetAttribute("RebirthLevel", 15)
+			local underOk = service.Rebirth(under)
+			flag(
+				"rebirth_live_off_compares_shown_double",
+				atOk == true
+					and at:GetAttribute("RebirthLevel") == 16
+					and underOk == false
+					and untouched(under, required - 4, 15),
+				("at=%s under=%s"):format(tostring(atOk), tostring(underOk)),
+				"at=true under=false"
+			)
+		end)
 		-- rebirth 20 is the last: refused with "Max rebirth" at any level, Money untouched
 		local maxed = ready("Max", 1e30)
 		maxed:SetAttribute("RebirthLevel", 20)
@@ -1226,6 +1338,37 @@ function Tests.daily_login()
 			local twice = service.Claim(p)
 			flag("daily_claim_" .. day .. "_once_per_day", twice == false and p.leaderstats.Money.Value == 1234)
 		end
+		-- ECON-01 / Day 7 (docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily rewards", owner 2026-11-30, approved as
+		-- recommended): "After Day 7 the streak starts again at Day 1 the next day, so an unbroken streak cycles Days 1
+		-- to 7". Day 7 claimed yesterday: today's claim is Day 1 with Day 1's reward, and no guaranteed character.
+		local first = config.Rewards[1]
+		local wrap = fake("DailyWrap", data, gacha)
+		table.insert(players, wrap)
+		wrap:SetAttribute("DataLoaded", true)
+		wrap:SetAttribute("DailyLast", math.floor(os.time() / 86400) - 1)
+		wrap:SetAttribute("DailyStreak", DAYS)
+		local potionsBefore = first.Boost and boosts.Count(wrap, first.Boost) or 0
+		local charactersBefore = gacha.UniqueCount(wrap)
+		local claimed, info = service.Claim(wrap)
+		flag(
+			"daily_claim_after_day7_restarts",
+			claimed == true and type(info) == "table" and info.Day == 1 and info.Rare == nil,
+			type(info) == "table" and tonumber(info.Day) or -1,
+			1
+		)
+		flag(
+			"daily_claim_after_day7_streak_is_1",
+			wrap:GetAttribute("DailyStreak") == 1,
+			wrap:GetAttribute("DailyStreak"),
+			1
+		)
+		flag(
+			"daily_claim_after_day7_pays_day_1",
+			(first.Boost == nil or boosts.Count(wrap, first.Boost) == potionsBefore + (first.BoostCount or 1))
+				and gacha.UniqueCount(wrap) == charactersBefore + (first.GuaranteedRare and 1 or 0),
+			gacha.UniqueCount(wrap) - charactersBefore,
+			first.GuaranteedRare and 1 or 0
+		)
 	end)
 	service.REMOTE_COOLDOWN = oldCooldown
 	for _, p in players do

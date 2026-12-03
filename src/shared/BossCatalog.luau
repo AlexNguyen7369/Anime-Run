@@ -137,6 +137,14 @@ function BossCatalog.Get(id)
 	return ROWS[id] or ROWS[BossCatalog.Default]
 end
 
+-- The boss of the timed event at `at` (owner 2026-12-03, BOSS_EVENT_SPEC "Scheduler"): a uniform draw seeded by the UTC hour alone,
+-- so every server in both worlds runs the same boss with no store or messaging. Any time inside the hour gives that hour's boss.
+local HOUR_SALT = 0x5B0551
+function BossCatalog.ForMark(at)
+	local hour = math.floor(at / Cfg.IntervalSeconds)
+	return BossCatalog.Order[Random.new(hour * 1000003 + HOUR_SALT):NextInteger(1, #BossCatalog.Order)]
+end
+
 function BossCatalog.Current()
 	return BossCatalog.Get(game:GetService("ReplicatedStorage"):GetAttribute("BossEventBoss"))
 end

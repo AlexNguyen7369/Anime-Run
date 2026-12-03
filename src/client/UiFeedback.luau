@@ -96,8 +96,8 @@ task.spawn(function()
 			if templates[slot] then
 				local sound = templates[slot]:Clone()
 				sound.Name = #list == 0 and cue or cue .. slot
-				-- Before parenting: the SOUND toggle (RacerUiController applySound) zeroes the template too, and on
-				-- DescendantAdded while muted it remembers the Volume it reads, then zeroes this one.
+				-- The SOUND toggle (Client/SoundMute) silences cues through UiSfx, a top group it zeroes; it never
+				-- writes Sound.Volume. The group is set before parenting, so a cue made while muted is silent at once.
 				sound.Volume = slot == row.Also and row.AlsoVolume or row.Volume
 				sound.SoundGroup = group
 				sound.Parent = group

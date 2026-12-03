@@ -373,6 +373,55 @@ function Extras.Build(h)
 		rebirthTruth(res, (rebirthNodes()), true)
 	end
 
+	-- W2-02 (fa-econ2; WORLD2_SPEC "Undecided arrival"): after the click whose intercepted Rebirth answered false,
+	-- "Travelling" (ServerSetup rebirth_reply_travelling, RebirthService.Rebirth's reply to a travelling player), the
+	-- button's label shows readable text for it (it names the travel) that UiSpec.Rebirth.ButtonReplies allows.
+	-- The reply shows for only 2.5 s and this After runs past the ack plus Waits.ClickSettle, so the label's texts are
+	-- judged as the click's Prepare.Before recorded them (UiSpec.Rebirth.ReplyWatch), plus the label's text now. At least
+	-- one must name the travel, and every one that names it must be exactly a ButtonReplies text.
+	function after.rebirth_travelling_reply_shown(res)
+		local button = h.find(RB.Button)
+		local label = button and button:FindFirstChild(RB.ButtonLabel, true)
+		local current = label and label:IsA("TextLabel") and label.Text or nil
+		local watch = RB.ReplyWatch
+		local need = RebirthConfig.Requirements(attr("RebirthLevel") or 0).Money
+		local function allowed(text)
+			for _, reply in RB.ButtonReplies do
+				if text == reply:format(HudFormat.MoneyText(need)) then
+					return true
+				end
+			end
+			return false
+		end
+		local seen = {}
+		for _, text in type(watch.Texts) == "table" and watch.Texts or {} do
+			table.insert(seen, text)
+		end
+		if current then
+			table.insert(seen, current)
+		end
+		local travel, wrong = nil, nil
+		for _, text in seen do
+			if has(string.lower(text), "travel") then
+				if allowed(text) then
+					travel = travel or text
+				else
+					wrong = wrong or text
+				end
+			end
+		end
+		local shown = wrong
+			or travel
+			or (watch.Missing and "label missing at the click" or ("seen: " .. table.concat(seen, " | ")))
+		h.check(
+			res,
+			"rebirth_travelling_reply_readable",
+			shown,
+			"a ButtonReplies text naming the travel",
+			travel ~= nil and wrong == nil
+		)
+	end
+
 	-- Bag / Daily Rewards ---------------------------------------------------------------------------------------
 
 	-- The DailyRewardButton's text against the server's DailyLast. Returns shown, wanted, ok.

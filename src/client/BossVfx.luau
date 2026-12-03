@@ -208,22 +208,22 @@ local toneLooks = setmetatable({}, { __mode = "k" }) -- Grade row -> { Scream, P
 local function toneLook(screamLeft)
 	local data = LateData.Peek(BossCatalog.Get("boss_raga").Arena)
 	local light = type(data) == "table" and data.Lighting
-	local grade = type(light) == "table" and type(light.Phase2) == "table" and light.Phase2.Grade
-	if type(grade) ~= "table" then
+	local gradeRow = type(light) == "table" and type(light.Phase2) == "table" and light.Phase2.Grade
+	if type(gradeRow) ~= "table" then
 		return screamLeft and TONE_SCREAM or TONE_PHASE
 	end
-	local looks = toneLooks[grade]
+	local looks = toneLooks[gradeRow]
 	if not looks then
 		local function look(brightness)
 			return {
 				Brightness = brightness,
-				TintColor = grade.TintColor,
-				Contrast = grade.Contrast or 0,
-				Saturation = grade.Saturation or 0,
+				TintColor = gradeRow.TintColor,
+				Contrast = gradeRow.Contrast or 0,
+				Saturation = gradeRow.Saturation or 0,
 			}
 		end
-		looks = { Scream = look(TONE_SCREAM.Brightness), Phase = look(grade.Brightness or TONE_PHASE.Brightness) }
-		toneLooks[grade] = looks
+		looks = { Scream = look(TONE_SCREAM.Brightness), Phase = look(gradeRow.Brightness or TONE_PHASE.Brightness) }
+		toneLooks[gradeRow] = looks
 	end
 	return screamLeft and looks.Scream or looks.Phase
 end

@@ -45,7 +45,8 @@ remotes:WaitForChild("ExtraRolls").OnClientEvent:Connect(function(rolls)
 		local spec = CharacterCatalog.Get(roll.Id)
 		if spec then
 			-- An auto sold roll shows nothing: only Money moves (owner 2026-11-09).
-			if roll.SoldFor <= 0 then
+			-- Sold: set even for a $0 sale at the cap (SoldFor is what was paid)
+			if not (roll.Sold == true or (tonumber(roll.SoldFor) or 0) > 0) then
 				table.insert(parts, spec.Name .. (roll.IsNew and " NEW!" or ""))
 			end
 		end

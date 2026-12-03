@@ -859,7 +859,7 @@ local function refreshToast()
 		and player:GetAttribute("BossEvent") ~= true
 	local hud = playerGui:FindFirstChild("RacerHud")
 	if hud and not isEnlarged() then
-		hud.Enabled = true
+		hud.Enabled = not PanelSwitch.IsOpen("Upgrades") -- the full-screen tree hides the HUD (RacerUiController)
 		if not playing then
 			showcase.Enabled = false
 		end
@@ -962,7 +962,7 @@ local function revealText(b, roll, seconds)
 		b.Rarity.TextStrokeTransparency = spec.Rarity == "Secret" and 0 or 0.4
 		b.NewBadge.Visible = roll.IsNew
 		-- A duplicate is kept as a copy. An auto sold roll shows no badge: only Money moves (owner 2026-11-09).
-		b.ScrapBadge.Visible = not roll.IsNew and roll.ScrapMoney <= 0
+		b.ScrapBadge.Visible = not roll.IsNew and roll.ScrapMoney <= 0 and not roll.Sold
 		b.ScrapBadge.Text = "+1 COPY"
 		b.Aliases.Speed.Text = "Cruise " .. HudFormat.RateText(RaceConfig.Cruise(spec))
 		b.Aliases.Rarity.Text = spec.Rarity
@@ -1036,7 +1036,7 @@ local function closeEnlarged()
 	blur.Enabled = false
 	local hud = playerGui:FindFirstChild("RacerHud")
 	if hud then
-		hud.Enabled = true
+		hud.Enabled = not PanelSwitch.IsOpen("Upgrades")
 	end
 	-- The reverse: shrink back towards the compact card's place, then hide
 	local to = Vector2.new(card.AbsolutePosition.X + card.AbsoluteSize.X / 2, A.COMPACT_TOP + toast.AbsoluteSize.Y / 2)
@@ -1405,7 +1405,7 @@ local function drainRollQueue()
 	playingRoll = false
 end
 
-rollRemote.OnClientEvent:Connect(function(id, isNew, turboMulti, emphasized, scrapMoney, luck, interval)
+rollRemote.OnClientEvent:Connect(function(id, isNew, turboMulti, emphasized, scrapMoney, luck, interval, sold)
 	local spec = CharacterCatalog.Get(id)
 	if not spec then
 		return
@@ -1416,6 +1416,7 @@ rollRemote.OnClientEvent:Connect(function(id, isNew, turboMulti, emphasized, scr
 		Turbo = (type(turboMulti) == "number" and turboMulti > 1) and turboMulti or 1,
 		Emphasized = emphasized == true,
 		ScrapMoney = type(scrapMoney) == "number" and scrapMoney or 0,
+		Sold = sold == true, -- auto sold, even for $0 at the cap
 		Luck = luck, -- validated by HudFormat.Odds
 		Interval = type(interval) == "number" and interval > 0 and interval or nil,
 	})

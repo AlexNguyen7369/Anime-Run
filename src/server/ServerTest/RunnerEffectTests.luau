@@ -1,7 +1,7 @@
 --!nonstrict
 -- BRIEF: Void Trail rework (src/shared/RunnerEffects.luau). docs/PANEL_ART_GIFTING_SPEC.md: "Effects attach to the
 -- chassis, have no collision, and never change mass or controls. Equip, respawn and skin replacement preserve the
--- server-owned EquippedAura/EquippedTrail attributes". docs/GAME_DESIGN_REQUIREMENTS.md (~line 737): distinct
+-- server-owned EquippedAura/EquippedTrail attributes". docs/GAME_DESIGN_REQUIREMENTS.md (4.13 "Auras and trails"): distinct
 -- cosmetic in-world profiles applied to the shared root part without changing physics or equip authority.
 -- Runs on a fake player's real auto-racing runner (RunnerService.Attach -> RaceService run), like auto_toggle.
 -- Anime Run (docs/WORLD_REDESIGN_SPEC.md section 2): the runner is the anchored rig and "Auras and trails attach to
@@ -469,8 +469,23 @@ function Tests.make(helpers)
 			local feet0 = runner:GetBoundingBox().Position
 			local speed0 = type(run.TargetSpeed) == "number" and run.TargetSpeed or 0
 			local t0 = os.clock()
+			-- S-02 (design doc 4.13, owner 2026-11-30, approved as recommended): "The admin commands /kami and /equip
+			-- keep working during a run (admin test tools); only the player's own single equip (Index, roll toast) is
+			-- refused mid-run". The player's own equip first: refused, nothing changes; then the admin /equip path
+			-- (AdminService "equip": GachaService.Equip(p, id, true)) switches the character mid-run.
+			local ownOk, ownEquip = pcall(Gacha.Equip, player, to.Id)
+			flag(
+				"switch_own_equip_refused_mid_run",
+				player:GetAttribute("AutoRacing") == true
+					and ownOk
+					and ownEquip == false
+					and player:GetAttribute("EquippedCharacter") == from.Id
+					and RunnerService.GetRunner(player) == runner,
+				tostring(ownEquip),
+				"false"
+			)
 			local okSwitch = pcall(function()
-				assert(Gacha.Equip(player, to.Id) == true, "equip refused")
+				assert(Gacha.Equip(player, to.Id, true) == true, "equip refused")
 				RunnerService.ApplyCharacter(player)
 			end)
 			flag("switch_no_error", okSwitch)

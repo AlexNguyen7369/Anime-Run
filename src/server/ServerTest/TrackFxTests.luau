@@ -19,8 +19,7 @@ function Tests.track_fx()
 	flag("live_approved_2026_11_29", Config.LIVE == true)
 	flag("on_world2_live", Config.Enabled(2) == true)
 	flag("off_world1", Config.Enabled(1) == false)
-	local saved = Config.LIVE
-	Config.LIVE = false
+	local saved = H.patch(Config, "LIVE", false) -- audit 2026-11-29 T-18: put back by the harness even on an error
 	flag("off_world2_while_not_live", Config.Enabled(2) == false)
 	Config.LIVE = true
 	flag("world1_off_even_if_live", Config.Enabled(1) == false)
@@ -227,30 +226,59 @@ function Tests.track_fx()
 		return keys
 	end)(), scanned)
 
+	-- The drafts ship only where they are used: World 1 does not ship BiomeThemes/World2 (default.project.json
+	-- globIgnorePaths, audit PERF-15). There only the draft-prop lookup is skipped, and recorded as skipped (metric
+	-- draft_anchors, flag world1_draft_anchors_skipped_not_shipped); the rest of each row is still checked
+	-- (<key>_rows_in_caps_drafts_not_shipped). Wherever the folder is present (World 2, and the offline mock, which
+	-- mounts all of src/shared) the check is <key>_anchors_are_draft_props, as before; World 2 never skips.
+	-- In World 1 an empty BiomeThemes/World2 folder counts as missing: it holds no ModuleScript, so it ships no theme
+	-- or draft (PERF-15 ships none to World 1). The World 1 place file kept such a leftover Folder outside the Rojo
+	-- sourcemap, and the check failed every key on it. A World 1 folder that holds any module is still checked.
+	local drafts = Shared.BiomeThemes:FindFirstChild("World2")
+	local function shipsModules(folder)
+		for _, child in folder:GetDescendants() do
+			if child:IsA("ModuleScript") then
+				return true
+			end
+		end
+		return false
+	end
+	local skipAnchors = require(Shared.WorldConfig).Id == 1 and (drafts == nil or not shipsModules(drafts))
+	if skipAnchors then
+		r.metrics.draft_anchors = "skipped: World 1 ships no BiomeThemes/World2 (PERF-15)"
+		flag("world1_draft_anchors_skipped_not_shipped", true)
+	end
 	-- Each track: worst case of its caps in budget, anchors name draft props, dragons and motion capped
 	for key, track in Config.Tracks do
 		local emitters, particles = Plan.WorstCase(track)
 		flag(key .. "_emitters_in_budget", emitters <= B.MaxEmittersPerTrack, emitters, B.MaxEmittersPerTrack)
 		flag(key .. "_particles_in_budget", particles <= B.MaxParticlesPerTrack, particles, B.MaxParticlesPerTrack)
-		local draftModule = Shared.BiomeThemes.World2:FindFirstChild(key .. "Draft")
+		local draftModule = drafts and drafts:FindFirstChild(key .. "Draft")
 		local draft = draftModule and require(draftModule)
-		local anchorsOk = draft ~= nil
+		-- rowsOk: everything but the draft lookup; propsOk: every anchor names a prop of the approved draft
+		local rowsOk, propsOk = true, draft ~= nil
 		for _, row in track.Smoke or {} do
 			local preset = Config.Presets[row.Preset]
-			anchorsOk = anchorsOk
+			rowsOk = rowsOk
 				and preset ~= nil
 				and row.Max >= 1
 				and #row.Color == 2
+				and (row.Prop ~= nil or row.At ~= nil)
+			propsOk = propsOk
 				and ((row.Prop and draft and draft.Props[row.Prop] ~= nil) or (row.Prop == nil and row.At ~= nil))
 		end
 		for _, row in track.Motion or {} do
-			anchorsOk = anchorsOk and draft ~= nil and draft.Props[row.Prop] ~= nil
-			anchorsOk = anchorsOk
+			propsOk = propsOk and draft ~= nil and draft.Props[row.Prop] ~= nil
+			rowsOk = rowsOk
 				and row.Max <= B.MaxMovingProps
 				and (row.Kind ~= "Sway" or row.Angle <= 5)
 				and (row.Kind ~= "Bob" or row.Height <= 5)
 		end
-		flag(key .. "_anchors_are_draft_props", anchorsOk)
+		if skipAnchors then
+			flag(key .. "_rows_in_caps_drafts_not_shipped", rowsOk)
+		else
+			flag(key .. "_anchors_are_draft_props", rowsOk and propsOk)
+		end
 		local dragons = track.Dragons or {}
 		flag(key .. "_dragons_capped", #dragons <= B.MaxDragonsPerTrack, #dragons, B.MaxDragonsPerTrack)
 		if #dragons > 0 then

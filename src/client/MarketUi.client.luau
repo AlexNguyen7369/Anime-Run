@@ -623,10 +623,33 @@ for kind, refs in tabs do
 		render()
 	end)
 end
+-- A tab asked for from outside the panel (Client/HubPrompts: the hub's Items stall opens the Potions tab, Sakura Dojo Hub item 6):
+-- the ScreenGui's OpenTab attribute names a kind ("Potion"); it is selected when the panel shows, then cleared. Client only.
+local function takeOpenTab()
+	local kind = root:GetAttribute("OpenTab")
+	if kind == nil then
+		return false
+	end
+	root:SetAttribute("OpenTab", nil)
+	if tabs[kind] and kind ~= selectedKind then
+		selectedKind = kind
+		selected = nil
+		status.Text = ""
+	end
+	return true
+end
 -- However the panel is shown, its grid is filled.
 backdrop:GetPropertyChangedSignal("Visible"):Connect(function()
 	if backdrop.Visible then
+		takeOpenTab()
 		entering = true
+		showingDetail = false
+		applyLayout()
+		render()
+	end
+end)
+root:GetAttributeChangedSignal("OpenTab"):Connect(function()
+	if backdrop.Visible and takeOpenTab() then -- asked while already open
 		showingDetail = false
 		applyLayout()
 		render()

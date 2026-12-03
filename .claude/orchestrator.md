@@ -11,7 +11,7 @@ state: .agents/orchestrator.json
 context_window: 200000
 context_warn: 0.60
 context_handoff: 0.75
-worktrees_dir: ../AnimeRun-orch
+worktrees_dir: ../orch
 board: docs/BOARD.md
 bugs: append to docs/BUGS.md (name, kind fault|failure, file:line, found-by, summary)
 owner_channel:

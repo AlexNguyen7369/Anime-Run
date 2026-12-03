@@ -33,6 +33,13 @@ local LOOPING = { KiFlame = 24 } -- flipbooks that loop (frames per second) from
 Effects.MOTION_TAG = "RunnerFxMotion"
 Effects.TEXTURES = TEX -- uploaded VFX textures
 Effects.FLIPBOOKS = FLIPBOOKS
+-- Per-runner particle budget (owner 2026-11-30: at most 400 steady particles a runner, the worst Market aura plus the
+-- worst Market trail; docs/audit/2026-11-29/performance.md PERF-11). Steady particles of a profile = sum over its
+-- emitters of rate x mean lifetime; a profile over its kind's cap has every emitter's rate scaled down by the same
+-- factor, so it keeps its look, only thinner. The split is proposed: every aura fits 120 as authored, so only a trail
+-- over 280 (void_trail) is thinned. Client/RunnerView's boss-event thinning multiplies on top of these rates.
+Effects.PARTICLE_CAP = { Aura = 120, Trail = 280 }
+Effects.PARTICLE_BUDGET = 400 -- the two caps together
 
 local rgb, V = Color3.fromRGB, Vector3.new
 local WHITE, BLACK = rgb(255, 255, 255), rgb(0, 0, 0)
@@ -1069,7 +1076,7 @@ local function ribbon(folder, root, item, r)
 	obj.LightEmission, obj.Brightness = r.le or 0, r.br or 1
 	obj.Parent = folder
 end
-local function emitter(root, item, e, hosts)
+local function emitter(root, item, e, hosts, rateScale)
 	local parent
 	if e.host then -- a shared attachment, set up by the first emitter that names it
 		parent = hosts[e.host]
@@ -1094,7 +1101,7 @@ local function emitter(root, item, e, hosts)
 			p.FlipbookStartRandom = true
 		end
 	end
-	p.Rate = e.rate
+	p.Rate = e.rate * (rateScale or 1)
 	p.Lifetime = NumberRange.new(e.life[1], e.life[2])
 	p.Speed = NumberRange.new(e.speed and e.speed[1] or 0, e.speed and e.speed[2] or 0)
 	p.EmissionDirection = Enum.NormalId.Top
@@ -1145,6 +1152,27 @@ local function reset(runner)
 	folder.Parent = runner
 	return folder
 end
+-- Steady particles of a profile as authored: rate x mean lifetime summed over its emitters.
+local function steady(profile)
+	local sum = 0
+	for _, e in profile.emitters or {} do
+		sum += (e.rate or 0) * (e.life and (e.life[1] + e.life[2]) / 2 or 0)
+	end
+	return sum
+end
+-- The factor every emitter rate of profile `id` (or a profile table) is drawn at for `kind`: 1 within the kind's cap,
+-- cap / steady over it.
+function Effects.RateScale(profile, kind)
+	if type(profile) == "string" then
+		profile = PROFILES[profile]
+	end
+	if not profile then
+		return 1
+	end
+	local cap = Effects.PARTICLE_CAP[kind] or Effects.PARTICLE_BUDGET
+	local n = steady(profile)
+	return n > cap and cap / n or 1
+end
 local function build(folder, root, kind, id)
 	local profile = PROFILES[id]
 	if not profile then
@@ -1156,8 +1184,9 @@ local function build(folder, root, kind, id)
 		ribbon(folder, root, item, r)
 	end
 	local hosts = {}
+	local scale = Effects.RateScale(profile, kind)
 	for _, e in profile.emitters or {} do
-		emitter(root, item, e, hosts)
+		emitter(root, item, e, hosts, scale)
 	end
 end
 -- Effects of team slot `slot`'s (default 1, the runner until the team of 3 lands) aura and trail.

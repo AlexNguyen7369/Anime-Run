@@ -8,7 +8,7 @@ Owner update 2026-11-14: replace the galaxy environment with the approved blosso
 - Every summonable catalog Sidekick has its own collected aura composition and character palette, from Anime auras pack 18515382827. Beroo uses blue lightning, Ryuuk white spectral wisps, and Igriz crimson flame. Other templates vary source presets, accent layers, masks, rates and colors.
 - Larger character framing, names centered on side models, a continuous galaxy backdrop, stronger smooth mouse panning, and softer character lighting. Closing restores camera, movement and lighting and removes the local stage.
 - Native screen and stage/templates are mapped separately in default.project.json, preserving them through Rojo sync.
-- The galaxy screen as built is the rule (owner 2026-11-12, "rules follow the new screen"; replaces the lines below where they differ): the stage shows three featured units (two Legendaries and the Mythic Igriz in the centre) with no Rares and no rates under them; the odds button reads "Details" (owner 2026-11-19, design doc 4.45 and section 6; was "Show Chances") and opens a text dialog of the outcomes (no silhouette row, no exact-100% rounding required; the odds are still shown before any summon); the banner may show the Mythic's drawn portrait; More Gems shows two packs and a "More" dialog, no badges; the summon buttons read "Once" and "Many". Older lines on Details, the Secret silhouette, the four-pack column with "+N% More!" badges and "Summon 1x / 10x" labels are superseded for this screen.
+- The galaxy screen as built is the rule (owner 2026-11-12, "rules follow the new screen"; replaces the lines below where they differ): the stage shows three featured units (two Legendaries and the Mythic Igriz in the centre) with no Rares and no rates under them; the odds button reads "Details" (owner 2026-11-19, design doc 4.45 and section 6; was "Show Chances") and opens a text dialog of the outcomes (no silhouette row; the shown odds sum to exactly 100%, design doc section 6, SIDE-05, owner 2026-11-30, approved as recommended; the odds are still shown before any summon); the banner may show the Mythic's drawn portrait; More Gems shows two packs and a "More" dialog, no badges; the summon buttons read "Once" and "Many". Older lines on Details, the Secret silhouette, the four-pack column with "+N% More!" badges and "Summon 1x / 10x" labels are superseded for this screen.
 - Tutorial on the galaxy screen (owner 2026-11-12): step 1 spotlights the tutorial card's own open button (the galaxy look stays on the summon page only, design doc 4.36), step 2 the screen's free-summon button, the result plays with the tutorial waiting, then the tutorial closes the summon screen itself and spotlights the Items tile with the equip text.
 - Tutorial and tests follow the galaxy screen (owner 2026-11-12): the rebirth-2 free-summon spotlight tutorial (design doc 4.36, 4.21 style) is rewritten to point at the galaxy screen's own open button, summon button and the result, then at equipping the new Sidekick; its steps, texts and the one free summon stay as the design doc fixes them. The Sidekick UI tests check the galaxy screen's real elements.
 
@@ -69,26 +69,33 @@ Boss drop only, never summoned (owner 2026-11-05; rarity, gain, hit and sell val
 Every boss drops its own downsized Sidekick this way (owner 2026-11-11, design doc 4.36 Boss Sidekicks; `SidekickConfig.BossDrops` holds all three). Evidence: `docs/char_evidence/side_raga.md`, `side_mage.md`, `side_king.md`. Their names are their bosses' titles, so only the tweaked title appears (section 5).
 
 ## Rotation (owner 2026-11-05)
-- Every 30 minutes, from UTC time, every server computes the same rotation from the time slot alone: no store, no messaging. It holds 1 Mythic, 2 Legendaries, 2 Rares, all Commons and 1 Secret.
+- Every 30 minutes, from UTC time, every server computes the same rotation from the time slot alone: no store, no messaging. Slots start on the UTC half hour (`floor(os.time() / 1800)`: 1:00, 1:30, 2:00 and so on), and each world draws from its own set (owner 2026-12-03). It holds 1 Mythic, 2 Legendaries, 2 Rares, all Commons and 1 Secret.
 - The server rolls only against the current rotation, and judges a summon by the slot when it arrives.
 - A Sidekick's odds stay as listed. Those out of rotation leave a remainder (1.001% with today's 12), split evenly across Commons (owner-approved 2026-11-05), so the shown odds sum to 100%.
 - Details and the page show the rotation and a countdown (owner 2026-11-05). The Secret's row shows the rotation's Secret as a black silhouette with "Secret, 0.001%"; the reveal names it when it drops.
 - The Secret's id reaches clients, for that silhouette (owner 2026-11-05).
 - A Mythic, Legendary or Rare row with no uploaded model stays out of the rotation.
+- The rotation's Mythic is always the world's featured Mythic (`SidekickConfig.FeaturedMythics`: `side_knight` Igriz in
+  World 1, `side_general` Belleon in World 2), in every slot; Mythic pity pays it (design doc 4.36, SIDE-01) (owner 2026-11-30, approved as recommended).
 
 ## Pity (owner 2026-11-05)
 - Summon 300 without a Mythic gives the rotation's Mythic. Summon 100 without a Legendary gives one of the rotation's Legendaries. Counts carry across rotations, saved per player. A refused summon moves neither count.
 - Owner: a Mythic resets only its own count; if both land on one summon the Mythic wins and the Legendary pays on the next; the free tutorial summon counts; Secrets have no pity and reset nothing. **Proposed:** which Legendary is random.
 - Attributes `SidekickPity`, `SidekickLegendaryPity`; config `PityCount`, `LegendaryPityCount`.
+- Shown pity odds (owner 2026-11-30, "Both show pity odds"; design doc 6): while a tier is due (`SidekickConfig.DueTier`), the
+  summon page's rates, Details and the Featured Banner all show the odds the next summon rolls at: the due tier 100%, split
+  evenly over the banner's Sidekicks of that tier (the server picks one of them), every other outcome 0%. One shared
+  function gives these odds to the client, and the server's pity roll pays only from the tier it marks. No tier due: base odds.
 
 ## Summon altar (owner 2026-11-10, design doc 4.36)
-- Replaces the Sidekicks stall. Its prompt opens this summon page; nothing else about summons changes.
+- Replaces the Sidekicks stall. Its prompt opens this summon page; nothing else about summons changes. From 2026-11-30 (owner, design doc 4.43 "Sakura Dojo Hub" item 5) the prompt opens the page only at rebirth 2 or more; below rebirth 2 it shows a short denied message instead (wording **proposed**).
 - The top shows the current rotation's Mythic as its actual 3D model, turning slowly; it swaps on each 30-minute rotation. The client reads the rotation the summon page already gets. Turn speed and model size are **placeholders**.
-- **Proposed**: its look is the approved altar of its world (World 1 the great lotus B, World 2 the twin roof A, owner 2026-11-25, `docs/WORLD_REDESIGN_SPEC.md` 4.2), a "SIDEKICKS" header over the crest, a locked "Rebirth 2" look before the vendor unlocks. Plaza position: the showpiece ring at (57.2, 61.6), facing the spawn (`docs/WORLD_REDESIGN_SPEC.md` section 4, design doc 4.43; was the summon wing's middle (26.8, 40.6)).
+- **Proposed**: its look is the approved altar of its world (World 1 the great lotus B, World 2 the twin roof A, owner 2026-11-25, `docs/WORLD_REDESIGN_SPEC.md` 4.2), a "SIDEKICKS" header over the crest, a locked "Rebirth 2" look before the vendor unlocks (scrapped 2026-11-30, owner, design doc 4.43 "Sakura Dojo Hub" item 5: always the open look; the prompt denies a player below rebirth 2). Plaza position: the showpiece ring at (57.2, 61.6), facing the spawn (`docs/WORLD_REDESIGN_SPEC.md` section 4, design doc 4.43; was the summon wing's middle (26.8, 40.6)). Moving 2026-11-30 (owner, design doc 4.43 "Sakura Dojo Hub" item 5): behind the spawn as a much wider sunken court built on the same altar mesh, with particles and moving parts (`docs/WORLD_REDESIGN_SPEC.md` 4.5).
 
 ## Sakura Dojo entry and transition (owner 2026-11-17, design doc 4.45)
 - The summon page also opens from a Summon button in the right column (key G, **proposed**); the altar prompt reads
-  "Summon". Both call `PanelSwitch.Action("Sidekicks")`.
+  "Summon". Both call `PanelSwitch.Action("Sidekicks")` (the altar only at rebirth 2 or more; below it the prompt shows a short
+  denied message, wording **proposed**, design doc 4.43 "Sakura Dojo Hub" item 5).
 - Open and close play the shared Sakura transition (pink accent) around the blossom-shrine presentation; nothing on the
   page changes order, cost, odds or labels. Before the reveal, the stage's ring and beam flash in the result's rarity colour
   (Common ring only up to Mythic two pulses and a light screen flash); all of it is off under reduced effects.
@@ -115,6 +122,10 @@ Layout ideas from the owner's reference (redesign 2026-11-05), no copied art. Mo
 - Below: **Auto-Sell** (one toggle per rarity, off by default), Summon 1x and Summon 10x. The cost shows large above them.
 - More Gems column: Small, Medium, Large and Huge, biggest first. A "+N% More!" badge is calculated from the listed prices against the smallest pack and rounded down.
 - A blur covers the world while the page is open.
+- World labels (owner 2026-11-30, performance budgets (design doc 7); audit PERF-08): every BillboardGui the game puts
+  in Workspace carries the CollectionService tag `WorldLabel` (`Shared/WorldLabel`), set where it is made. While the
+  summon preview is open, `Client/SidekickUi` hides the tagged labels outside its stage, from the tag's list and
+  signals (no Workspace-wide hook), and restores them on close.
 - Left out of the reference on purpose: luck potions, Shiny Hunter, rate up, extra banners.
 - Drawn portraits appear only in the Sidekick index, Bag equip (owner 2026-11-05) and the summon page's Featured Banner rows (owner 2026-11-22, design doc 4.36). `render_portrait.py --blend` renders them.
 - Uploaded models and images are listed in the generated `src/shared/SidekickArt.luau`, never in the character registries (`CharacterModelAssets`, `CharacterPortraits`, `CharacterHeads`), so no Sidekick reaches character code.

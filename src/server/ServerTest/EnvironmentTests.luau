@@ -161,6 +161,31 @@ local function baseParts(root)
 	return out
 end
 
+-- PERF-04 (approved budget "No one-part Model wrappers around props"): after BiomeDressing.Build a prop Model holding
+-- one plain BasePart becomes that bare part, with the Model's name and attributes and its own old name in PartName.
+-- Each prop check below takes a bare-part prop exactly as it took the one-part Model: isProp, propParts (the prop's
+-- parts, itself included), propBox (a part's CFrame and Size, what GetBoundingBox gave the one-part Model; the engine
+-- has no GetBoundingBox on a part), and propNameOf reads PartName where it read the Model's child.
+local function isBareProp(inst)
+	return inst:IsA("BasePart") and inst:GetAttribute("PartName") ~= nil
+end
+local function isProp(inst)
+	return inst:IsA("Model") or isBareProp(inst)
+end
+local function propParts(prop)
+	local out = baseParts(prop)
+	if prop:IsA("BasePart") then
+		table.insert(out, 1, prop)
+	end
+	return out
+end
+local function propBox(prop)
+	if prop:IsA("BasePart") then
+		return prop.CFrame, prop.Size
+	end
+	return prop:GetBoundingBox()
+end
+
 -- Oriented box overlap (separating axis test). Touching or a gap = no overlap.
 local function boxesOverlap(cfA, halfA, cfB, halfB)
 	local a = { cfA.RightVector, cfA.UpVector, cfA.LookVector }
@@ -479,6 +504,10 @@ local function propNameOf(model, biome)
 	if type(mesh) == "string" and string.sub(mesh, 1, #biome + 1) == biome .. "_" then
 		return string.sub(mesh, #biome + 2)
 	end
+	if isBareProp(model) then -- PERF-04: the bare part is the Model's one child, named PartName
+		local name = model:GetAttribute("PartName")
+		return name ~= "MeshBounds" and (string.gsub(name, "%d+$", "")) or nil
+	end
 	for _, c in model:GetChildren() do
 		if c:IsA("BasePart") and c.Name ~= "MeshBounds" then
 			return (string.gsub(c.Name, "%d+$", ""))
@@ -661,7 +690,7 @@ function Tests.environment()
 		local defs = themeProps(Themes and biome and Themes[biome])
 		local meshBad, plainBad, meshed, firstBad = 0, 0, 0, nil
 		for _, m in (env and env:GetDescendants() or {}) do
-			if m:IsA("Model") then
+			if isProp(m) then
 				local propName = biome and propNameOf(m, biome)
 				local def = propName and defs[propName]
 				local data = def and meshForOk and Dressing.MeshFor(biome, propName)
@@ -719,7 +748,7 @@ function Tests.environment()
 				for prefix in LAYER_OF_PREFIX do
 					isLayer = isLayer or string.sub(c.Name, 1, #prefix) == prefix
 				end
-				if c:IsA("Model") and isLayer then
+				if isProp(c) and isLayer then
 					local propName = propNameOf(c, biome)
 					local isLandmark = string.sub(c.Name, 1, 9) == "Landmark_"
 					local isSkyline = string.sub(c.Name, 1, 8) == "Horizon_"
@@ -746,7 +775,7 @@ function Tests.environment()
 					end
 					if isLandmark then
 						landmarks += 1
-						local parts = baseParts(c)
+						local parts = propParts(c)
 						local glass, neon = false, false
 						for _, part in parts do
 							glass = glass or part.Material == Enum.Material.Glass
@@ -765,7 +794,7 @@ function Tests.environment()
 							landmarkFirst = landmarkFirst or (c.Name .. " no_neon")
 						end
 						if #parts > 0 then
-							local _, size = c:GetBoundingBox()
+							local _, size = propBox(c)
 							tallest = math.max(tallest, size.Y)
 						end
 					end
@@ -867,7 +896,12 @@ function Tests.environment()
 		local named, ivsBuilt = nil, 0
 		for _, d in env and env:GetDescendants() or {} do
 			local text = d:IsA("TextLabel") and d.Text or d.Name
-			if realNameIn(nameKey(text)) or realNameIn(nameKey(d.Name)) then
+			if
+				realNameIn(nameKey(text))
+				or realNameIn(nameKey(d.Name))
+				-- PERF-04: a bare-part prop keeps its own old instance name in PartName
+				or (isBareProp(d) and realNameIn(nameKey(d:GetAttribute("PartName"))))
+			then
 				named = named or d:GetFullName()
 			end
 			local ids = d:IsA("MeshPart") and { d.MeshId, d.TextureID }
@@ -1038,7 +1072,7 @@ function Tests.environment()
 				while top.Parent and top.Parent ~= env do
 					top = top.Parent
 				end
-				local inLandmark = top ~= d and top:IsA("Model") and string.sub(top.Name, 1, 9) == "Landmark_"
+				local inLandmark = top ~= d and isProp(top) and string.sub(top.Name, 1, 9) == "Landmark_"
 				local inFight = top ~= d
 					and top:IsA("Model")
 					and top.Name == "FightScene"
@@ -1089,12 +1123,12 @@ function Tests.environment()
 			for _, c in (env and env:GetChildren() or {}) do
 				local _, side, row = string.match(c.Name, "^Block_(%d+)([LR])(%d+)$")
 				local largest
-				for _, part in baseParts(c) do
+				for _, part in propParts(c) do
 					if largest == nil or part.Size.X * part.Size.Z > largest.Size.X * largest.Size.Z then
 						largest = part
 					end
 				end
-				if side and c:IsA("Model") and largest then
+				if side and isProp(c) and largest then
 					table.insert(blocks, { Name = c.Name, Part = largest })
 					rows[tonumber(row)] = true
 					sides[side] = true
@@ -1492,7 +1526,9 @@ function Tests.tunnel_clear()
 	local tracks = tunnelTracks()
 	if #tracks == 0 and #folders == 0 then
 		r.metrics.note = "no tunnel"
-		flag("no_tunnel", true)
+		-- audit 2026-11-29 T-11: no tunnel is not a pass. World 2 has none and reports SKIP (TestConfig.World1Only);
+		-- in World 1 a missing tunnel (spec 3.5) is a fail.
+		flag("tunnel_found", false, "no tunnel", ">= 1")
 		return r
 	end
 	local Tunnel = require(Shared.Tunnel)
@@ -1604,6 +1640,22 @@ function Tests.zone_switch()
 	end
 	local lift = TrackBuilder.TRACK_LIFT or 1
 	flag("zone_at_plaza_is_0", zone(Vector3.new(0, lift, 0)) == 0, zone(Vector3.new(0, lift, 0)) or -1, 0)
+	-- Sakura Dojo Hub (WRS 4.5 Ground; the shaped zone 0 is the lead's choice, WRS 4.5 (proposed)): the plateau is in zone 0, judged
+	-- point by point just inside the rim (ServerTest/HubDraft: up to 213 left and behind), not by a radius: a circle that
+	-- reaches 213 would swallow Track 1, so the build may need a shaped zone 0 (docs/HUB_BUILD_CONTRACT.md).
+	local Draft = require(script.Parent.HubDraft)
+	local outside, firstOutside = 0, nil
+	for angle = -180, 165, 15 do
+		for _, f in { 0.5, 0.97 } do
+			local p = Draft.At(angle, (Draft.RimAt(angle) - 2) * f)
+			local z = zone(Vector3.new(p.X, lift, p.Y))
+			if z ~= 0 then
+				outside += 1
+				firstOutside = firstOutside or ("%d deg %.0f -> %s"):format(angle, p.Magnitude, tostring(z))
+			end
+		end
+	end
+	flag("zone_0_covers_plateau", outside == 0, outside == 0 and 0 or firstOutside, 0)
 
 	local lines = {}
 	for _, line in centreLines(8) do

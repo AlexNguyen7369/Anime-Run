@@ -23,6 +23,20 @@ local Server = script.Parent.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 
 local M = {}
+-- audit 2026-11-29 T-03: pad Cash per track, literals from the docs (owner 2026-10-27 payout curve; WORLD2_SPEC.md:221-226)
+M.W1_CASH = { 100, 1000, 7500, 75000, 562500, 5625000, 42187500, 421875000, 3164062500, 31640625000 }
+M.W2_CASH = {
+	63281250000,
+	126562500000,
+	253125000000,
+	506250000000,
+	1012500000000,
+	2025000000000,
+	4050000000000,
+	8100000000000,
+	16200000000000,
+	32400000000000,
+}
 
 M.BASE, M.FACTOR, M.GROWTH, M.TOLERANCE = 984, 3, 1.25, 0.05 -- spec "Lengths" (F = 3, owner 2026-10-30)
 M.TRACK_COUNT = 10 -- Tracks 1-10 (spec "Lengths" table, ORCHESTRATOR_GOALS w3)
@@ -571,6 +585,10 @@ function M.make(helpers)
 			check("runner_route_has_track", entry and 1 or 0, 1, apiOk)
 			if apiOk then
 				local cash = TrackBuilder.CashFor(n)
+				-- audit 2026-11-29 T-03: the pad's Cash as the doc's literal (World 1: design doc payout curve, $100 then
+				-- x10 / x7.5; World 2: docs/WORLD2_SPEC.md:221-226, WORLD2_STEP a placeholder), not read from CashFor
+				local literal = (require(Shared.WorldConfig).Id == 2 and M.W2_CASH or M.W1_CASH)[n]
+				check("runner_pad_cash_literal", cash, literal or -1, literal ~= nil and cash == literal)
 				-- an Epic Balanced (about the old HALF_STAT cruise) and a Secret Balanced, as the race scenario uses
 				for _, case in { { "normal", H.worldChar("ds_sister") }, { "max", H.worldChar("db_hero") } } do
 					local st = driveTrack(svc, route, entry, case[2])

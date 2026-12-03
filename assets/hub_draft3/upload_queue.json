@@ -1,0 +1,118 @@
+{
+	"Source": "tools/blender/hub/altar_gates/export_altar_gates.py and tools/blender/hub/dressing3/export_dressing3.py (export manifests assets/hub_pieces/{altar_gates,dressing3}/export_manifest_w<n>.json)",
+	"Note": "Ready to upload, NOT uploaded (2026-12-02 nightly export). After upload: ledger tools/blender/hub/hub_pieces.json rows (Asset, Hash = hash below, Kind Mesh, Set, World, Reviewed after the IP review), then python3 tools/blender/hub/write_hub_registry.py. Until then HubPieceAssets carries these rows with Asset 0 and the game skips them. World 2 uses the World 1 dressing3 meshes (same body colours, no Glow), so dressing3 uploads once; the altar gate ring has World 2 colours, so both worlds upload. 2026-12-02 later: AltarGates_Wall (both worlds) re-exported with the wall open where the runner lane crosses it (bearings 124.7-149.5 and 199.8-250.0, lantern piers at the ends); only those two files changed. Later still: AltarGates_Sakura (both worlds) re-exported with the 90 and 270 torii trees moved off the runner lane.",
+	"Total": {
+		"files": 12,
+		"tris": 17864
+	},
+	"Queue": [
+		{
+			"set": "altar_gates",
+			"file": "build/hub/pieces/altar_gates_w1/AltarGate_Main.glb",
+			"key": "AltarGate_Main",
+			"world": 1,
+			"tris": 4286,
+			"hash": "06f0fbccde5b62b3",
+			"bytes": 289996
+		},
+		{
+			"set": "altar_gates",
+			"file": "build/hub/pieces/altar_gates_w1/AltarGate_Side.glb",
+			"key": "AltarGate_Side",
+			"world": 1,
+			"tris": 971,
+			"hash": "1a9560e548259ac2",
+			"bytes": 67512
+		},
+		{
+			"set": "altar_gates",
+			"file": "build/hub/pieces/altar_gates_w1/AltarGates_Sakura.glb",
+			"key": "AltarGates_Sakura",
+			"world": 1,
+			"tris": 1456,
+			"hash": "1431f4fab5602649",
+			"bytes": 138228
+		},
+		{
+			"set": "altar_gates",
+			"file": "build/hub/pieces/altar_gates_w1/AltarGates_Wall.glb",
+			"key": "AltarGates_Wall",
+			"world": 1,
+			"tris": 1790,
+			"hash": "09f26bbb7e471a7a",
+			"bytes": 125664
+		},
+		{
+			"set": "altar_gates",
+			"file": "build/hub/pieces/altar_gates_w2/AltarGate_Main.glb",
+			"key": "AltarGate_Main_W2",
+			"world": 2,
+			"tris": 4286,
+			"hash": "bd9eb3a3a28edab1",
+			"bytes": 289980
+		},
+		{
+			"set": "altar_gates",
+			"file": "build/hub/pieces/altar_gates_w2/AltarGate_Side.glb",
+			"key": "AltarGate_Side_W2",
+			"world": 2,
+			"tris": 971,
+			"hash": "2c7657a14a5ad797",
+			"bytes": 67496
+		},
+		{
+			"set": "altar_gates",
+			"file": "build/hub/pieces/altar_gates_w2/AltarGates_Sakura.glb",
+			"key": "AltarGates_Sakura_W2",
+			"world": 2,
+			"tris": 1456,
+			"hash": "5f866d7a809b5abd",
+			"bytes": 138212
+		},
+		{
+			"set": "altar_gates",
+			"file": "build/hub/pieces/altar_gates_w2/AltarGates_Wall.glb",
+			"key": "AltarGates_Wall_W2",
+			"world": 2,
+			"tris": 1790,
+			"hash": "a8d32c93a3393a97",
+			"bytes": 125648
+		},
+		{
+			"set": "dressing3",
+			"file": "build/hub/pieces/dressing3_w1/HubBench.glb",
+			"key": "HubBench",
+			"world": 1,
+			"tris": 72,
+			"hash": "560f1b89e0e7bb2f",
+			"bytes": 7232
+		},
+		{
+			"set": "dressing3",
+			"file": "build/hub/pieces/dressing3_w1/KoiFish.glb",
+			"key": "KoiFish",
+			"world": 1,
+			"tris": 48,
+			"hash": "806f8c8fa9ed548f",
+			"bytes": 6740
+		},
+		{
+			"set": "dressing3",
+			"file": "build/hub/pieces/dressing3_w1/LilyPad.glb",
+			"key": "LilyPad",
+			"world": 1,
+			"tris": 98,
+			"hash": "43caec32900ca731",
+			"bytes": 8892
+		},
+		{
+			"set": "dressing3",
+			"file": "build/hub/pieces/dressing3_w1/PondBridge.glb",
+			"key": "PondBridge",
+			"world": 1,
+			"tris": 640,
+			"hash": "2ed66f67ab9e7830",
+			"bytes": 47036
+		}
+	]
+}

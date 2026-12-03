@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local TextChatService = game:GetService("TextChatService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BigMoney = require(Shared.BigMoney)
 local CharacterCatalog = require(Shared.CharacterCatalog)
 local WeatherConfig = require(Shared.WeatherConfig)
 local VfxArea = require(Shared.VfxArea)
@@ -247,6 +248,10 @@ AdminService.Commands = {
 			return n and math.abs(n) <= MAX_MONEY and (n >= 0 and math.floor(n) or -math.floor(-n)) or nil
 		end,
 		Apply = function(p, n)
+			if BigMoney.LIVE then -- exact past 2^53 (docs/BIG_MONEY_DESIGN.md)
+				MoneyService.Adjust(p, n)
+				return true, "Money = " .. BigMoney.toString(MoneyService.Balance(p))
+			end
 			local money = moneyValue(p)
 			money.Value = math.clamp(money.Value + n, 0, MAX_MONEY)
 			return true, "Money = " .. money.Value
@@ -262,6 +267,10 @@ AdminService.Commands = {
 			return n and n <= MAX_MONEY and math.floor(n) or nil
 		end,
 		Apply = function(p, n)
+			if BigMoney.LIVE then -- exact past 2^53 (docs/BIG_MONEY_DESIGN.md)
+				MoneyService.Adjust(p, n)
+				return true, "Money = " .. BigMoney.toString(MoneyService.Balance(p))
+			end
 			local money = moneyValue(p)
 			money.Value = math.clamp(money.Value + n, 0, MAX_MONEY)
 			return true, "Money = " .. money.Value
@@ -521,7 +530,7 @@ AdminService.Commands = {
 			return CharacterCatalog.Get(id) and id or nil
 		end,
 		Apply = function(p, id)
-			if GachaService.Equip(p, id) then
+			if GachaService.Equip(p, id, true) then
 				return true, "equipped " .. id
 			end
 			return false, id .. " is not owned (use /give " .. id .. ")"

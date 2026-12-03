@@ -451,4 +451,314 @@ function Tests.sidekick_pity()
 	return r
 end
 
+-- BRIEF: design doc section 6 "Pity odds on every surface" and docs/SIDEKICK_SPEC.md "Shown pity odds" (owner 2026-11-30,
+-- "Both show pity odds"): while a tier is due (SidekickConfig.DueTier) every summon surface shows the odds the next summon
+-- rolls at: the due tier 100%, split evenly over the banner's Sidekicks of that tier, every other outcome 0%. No tier due:
+-- the rotation's base odds. One shared function gives these odds, and the server's pity roll pays only from the tier it marks.
+-- Contract these tests assume beyond the brief (implementer: report a change, do not loosen):
+--   SidekickConfig.ShownOdds(rows, mythicPity, legendaryPity) -> { [id] = percent }, pure (rows are not changed). `rows` are
+--     SidekickConfig-like rows with Id, Rarity and Odds (percent; the banner's rows with its Secret), as Server/SidekickService
+--     slotRows builds them. The result has exactly the rows' ids. The tier is DueTier's, so a due tier with no rows on
+--     offer falls back as DueTier does (the Legendary when it is due too, else base odds).
+-- On demand: ReplicatedStorage attributes ServerTestOnly = "sidekick_pity_odds", then ServerTestRun = true.
+function Tests.sidekick_pity_odds()
+	local r, flag = H.report("sidekick_pity_odds")
+	local Cfg = require(Shared.SidekickConfig)
+	local S = require(Server.SidekickService)
+	local Rotation = require(Server.SidekickRotation)
+	local cleanup = {}
+	local M, L = Cfg.PityCount, Cfg.LegendaryPityCount
+	local EPS = 1e-6
+	local function section(name, fn)
+		local ok, err = xpcall(fn, debug.traceback)
+		flag(name .. "_completed", ok, ok and 1 or tostring(err))
+	end
+
+	flag("shown_odds_is_function", type(Cfg.ShownOdds) == "function", type(Cfg.ShownOdds), "function")
+	-- nil and the reason when ShownOdds is missing, errors or returns no table: every check then fails on its own.
+	local function shown(rows, mythic, legendary)
+		if type(Cfg.ShownOdds) ~= "function" then
+			return nil, "SidekickConfig.ShownOdds missing"
+		end
+		local ok, value = pcall(Cfg.ShownOdds, rows, mythic, legendary)
+		if not ok then
+			return nil, tostring(value)
+		end
+		return type(value) == "table" and value or nil, type(value) == "table" and nil or ("returned " .. type(value))
+	end
+	-- nil when `got` holds exactly the rows' ids, each at want(row) within EPS, and sums to 100 within EPS.
+	local function oddsProblem(rows, got, want)
+		local sum, ids = 0, {}
+		for _, row in rows do
+			ids[row.Id] = true
+			local value = got[row.Id]
+			if type(value) ~= "number" then
+				return row.Id .. " has no number"
+			elseif math.abs(value - want(row)) > EPS then
+				return ("%s %s, want %s"):format(row.Id, tostring(value), tostring(want(row)))
+			end
+			sum += value
+		end
+		for id in got do
+			if not ids[id] then
+				return "extra id " .. tostring(id)
+			end
+		end
+		if math.abs(sum - 100) > EPS then
+			return "sums to " .. tostring(sum)
+		end
+		return nil
+	end
+	local function count(rows, rarity)
+		local n = 0
+		for _, row in rows do
+			n += row.Rarity == rarity and 1 or 0
+		end
+		return n
+	end
+	-- What the rule says the next summon rolls at, from DueTier itself.
+	local function expected(rows, mythic, legendary)
+		local tier = Cfg.DueTier(mythic, legendary, rows)
+		local n = tier and count(rows, tier) or 0
+		return function(row)
+			if not tier then
+				return row.Odds
+			end
+			return row.Rarity == tier and 100 / n or 0
+		end,
+			tier
+	end
+	local function case(label, rows, mythic, legendary, wantTier)
+		local want, tier = expected(rows, mythic, legendary)
+		flag(label .. "_due_tier", tier == wantTier, tostring(tier), tostring(wantTier))
+		local before = {}
+		for i, row in rows do
+			before[i] = row.Odds
+		end
+		local got, why = shown(rows, mythic, legendary)
+		flag(label, got ~= nil and oddsProblem(rows, got, want) == nil, got and oddsProblem(rows, got, want) or why)
+		local untouched = true
+		for i, row in rows do
+			untouched = untouched and row.Odds == before[i]
+		end
+		flag(label .. "_rows_untouched", untouched)
+		return got
+	end
+	local function without(rows, rarity)
+		local out = {}
+		for _, row in rows do
+			if row.Rarity ~= rarity then
+				table.insert(out, table.clone(row))
+			end
+		end
+		-- Base odds stay a list that sums to 100: the gap goes to the first Common.
+		local sum = 0
+		for _, row in out do
+			sum += row.Odds
+		end
+		for _, row in out do
+			if row.Rarity == "Common" then
+				row.Odds += 100 - sum
+				break
+			end
+		end
+		return out
+	end
+
+	-- A banner like a rotation's: 1 Mythic, 2 Legendaries, a Rare, 2 Commons and a Secret, summing to 100.
+	local banner = {
+		{ Id = "t_mythic", Rarity = "Mythic", Odds = 0.5 },
+		{ Id = "t_legend_a", Rarity = "Legendary", Odds = 1 },
+		{ Id = "t_legend_b", Rarity = "Legendary", Odds = 1 },
+		{ Id = "t_rare", Rarity = "Rare", Odds = 12 },
+		{ Id = "t_common_a", Rarity = "Common", Odds = 42.7495 },
+		{ Id = "t_common_b", Rarity = "Common", Odds = 42.7495 },
+		{ Id = "t_secret", Rarity = "Secret", Odds = 0.001 },
+	}
+	section("pure", function()
+		case("none_due_base", banner, 10, 10, nil)
+		case("none_due_fresh", banner, 0, 0, nil)
+		case("one_short_base", banner, M - 2, L - 2, nil)
+		local legendary = case("legendary_due", banner, 10, L - 1, "Legendary")
+		flag(
+			"legendary_due_split_50_50",
+			legendary ~= nil
+				and math.abs((legendary.t_legend_a or 0) - 50) <= EPS
+				and math.abs((legendary.t_legend_b or 0) - 50) <= EPS,
+			legendary and tostring(legendary.t_legend_a) .. "/" .. tostring(legendary.t_legend_b) or "none"
+		)
+		local mythic = case("mythic_due", banner, M - 1, 10, "Mythic")
+		flag("mythic_due_100", mythic ~= nil and math.abs((mythic.t_mythic or 0) - 100) <= EPS)
+		local both = case("both_due_mythic_wins", banner, M - 1, L - 1, "Mythic")
+		flag("both_due_legendaries_0", both ~= nil and both.t_legend_a == 0 and both.t_legend_b == 0)
+		case("over_mythic_threshold", banner, 5000, 3, "Mythic")
+		case("over_legendary_threshold", banner, 3, 5000, "Legendary")
+		local secret = case("secret_never_shown_when_due", banner, M - 1, 0, "Mythic")
+		flag("secret_0_when_due", secret ~= nil and secret.t_secret == 0)
+
+		-- A due tier with no rows on offer falls back as DueTier does.
+		local noMythic = without(banner, "Mythic")
+		case("mythic_due_none_offered_base", noMythic, M - 1, 0, nil)
+		case("mythic_due_none_offered_legendary_due", noMythic, M - 1, L - 1, "Legendary")
+		local noLegendary = without(banner, "Legendary")
+		case("legendary_due_none_offered_base", noLegendary, 0, L - 1, nil)
+		case("legendary_due_none_offered_mythic_due", noLegendary, M - 1, L - 1, "Mythic")
+		case("both_due_none_offered_base", without(noMythic, "Legendary"), M - 1, L - 1, nil)
+		-- Three of a tier: an even split that is not a round number still sums to 100.
+		local three = table.clone(banner)
+		table.insert(three, { Id = "t_legend_c", Rarity = "Legendary", Odds = 0 })
+		case("legendary_due_three_way", three, 0, L - 1, "Legendary")
+	end)
+
+	-- The live rotations of this world, built as SidekickService builds a slot's rows.
+	local function slotRows(slot)
+		local odds, rows = Rotation.Odds(slot), {}
+		for _, row in Cfg.List do
+			if odds[row.Id] then
+				local inSlot = table.clone(row)
+				inSlot.Odds = odds[row.Id]
+				table.insert(rows, inSlot)
+			end
+		end
+		return rows
+	end
+	section("rotations", function()
+		for slot = SLOT0, SLOT0 + 5 do
+			local rows = slotRows(slot)
+			local tag = "slot" .. (slot - SLOT0)
+			flag(tag .. "_has_mythic_and_legendaries", count(rows, "Mythic") >= 1 and count(rows, "Legendary") >= 1)
+			case(tag .. "_base", rows, 0, 0, nil)
+			case(tag .. "_legendary_due", rows, 0, L - 1, "Legendary")
+			case(tag .. "_mythic_due", rows, M - 1, 0, "Mythic")
+			case(tag .. "_both_due", rows, M - 1, L - 1, "Mythic")
+		end
+	end)
+
+	-- Real summons at a due count: every paid result is a Sidekick ShownOdds shows above 0, of the tier it shows at 100%,
+	-- and every Sidekick it shows above 0 is paid by some summon. Natural rolls stay real.
+	local data, store
+	section("server_setup", function()
+		S.SetClock(function()
+			return SLOT0 * Rotation.SLOT_SECONDS + 60
+		end)
+		local module = Server.PlayerData:Clone()
+		module.Name, module.Parent = "ServerTestPityOddsData", Server
+		table.insert(cleanup, module)
+		data = require(module)
+		store = H.store()
+		data.SetStore(store)
+	end)
+	local nextId = 990138600
+	local function withCounts(mythic, legendary)
+		nextId += 1
+		store.data[data.KeyFor(nextId)] =
+			{ Version = VERSION, SidekickPity = mythic, SidekickLegendaryPity = legendary }
+		local p = H.player(cleanup, nextId)
+		data.Load(p, nextId)
+		p:SetAttribute("RebirthLevel", Cfg.UnlockRebirth)
+		for _, row in Cfg.List do
+			S.SetAutoSell(p, row.Rarity, true)
+		end
+		return p
+	end
+	-- The tier a shown table puts at 100% (summed over its rows), or nil.
+	local function shownTier(rows, got)
+		local sums = {}
+		for _, row in rows do
+			sums[row.Rarity] = (sums[row.Rarity] or 0) + (got[row.Id] or 0)
+		end
+		for rarity, sum in sums do
+			if math.abs(sum - 100) <= EPS then
+				return rarity
+			end
+		end
+		return nil
+	end
+	-- Replays one summon's results against ShownOdds from the counts before each result. Returns a problem or nil, and
+	-- marks the ids paid into `paidSeen`.
+	local function replay(rows, mythic, legendary, results, paidSeen)
+		for i, result in results do
+			local row = Cfg.Get(result.Id)
+			local got, why = shown(rows, mythic, legendary)
+			if not got then
+				return why
+			end
+			local due = Cfg.DueTier(mythic, legendary, rows)
+			if result.Pity == true then
+				if not ((got[result.Id] or 0) > 0) then
+					return ("result %d %s paid but shown at %s"):format(i, result.Id, tostring(got[result.Id]))
+				elseif shownTier(rows, got) ~= row.Rarity then
+					return ("result %d %s (%s) paid, shown tier %s"):format(
+						i,
+						result.Id,
+						row.Rarity,
+						tostring(shownTier(rows, got))
+					)
+				end
+				paidSeen[result.Id] = true
+			elseif due then
+				return ("result %d %s not paid while %s shown at 100%%"):format(i, result.Id, due)
+			end
+			mythic = row.Rarity == "Mythic" and 0 or mythic + 1
+			legendary = row.Rarity == "Legendary" and 0 or legendary + 1
+		end
+		return nil
+	end
+	section("server_agrees", function()
+		local rows = slotRows(SLOT0)
+		for _, start in
+			{
+				{ "mythic_due", M - 1, 10 },
+				{ "legendary_due", 10, L - 1 },
+				{ "both_due", M - 1, L - 1 },
+			}
+		do
+			local label, mythic, legendary = start[1], start[2], start[3]
+			local got = shown(rows, mythic, legendary) or {}
+			local problem, paidSeen = nil, {}
+			for _ = 1, 40 do
+				local p = withCounts(mythic, legendary)
+				p:SetAttribute("Gems", Cfg.SummonCost)
+				local ok, results = S.Summon(p, 1)
+				if ok ~= true then
+					problem = problem or ("summon refused: " .. tostring(results))
+					break
+				end
+				problem = problem or replay(rows, mythic, legendary, results, paidSeen)
+			end
+			flag("server_" .. label .. "_paid_as_shown", problem == nil, problem or 1)
+			local unpaid = {}
+			for id, odds in got do
+				if odds > 0 and not paidSeen[id] then
+					table.insert(unpaid, id)
+				end
+			end
+			flag(
+				"server_" .. label .. "_every_shown_sidekick_paid",
+				next(got) ~= nil and #unpaid == 0,
+				next(got) == nil and "no shown odds" or table.concat(unpaid, ",")
+			)
+		end
+		-- A 10x through both thresholds (the Mythic on the 5th, the Legendary on the 6th), natural rolls between.
+		local problem, paidSeen = nil, {}
+		for _ = 1, 5 do
+			local p = withCounts(M - 5, L - 5)
+			p:SetAttribute("Gems", Cfg.TenCost)
+			local ok, results = S.Summon(p, 10)
+			if ok ~= true then
+				problem = problem or ("10x refused: " .. tostring(results))
+				break
+			end
+			problem = problem or replay(rows, M - 5, L - 5, results, paidSeen)
+		end
+		flag("server_ten_paid_as_shown", problem == nil, problem or 1)
+	end)
+
+	S.SetClock()
+	for _, instance in cleanup do
+		instance:Destroy()
+	end
+	return r
+end
+
 return Tests

@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local WorldLabel = require(Shared:WaitForChild("WorldLabel"))
 local Arena = require(Shared:WaitForChild("BossArenaConfig"))
 local BossCatalog = require(Shared:WaitForChild("BossCatalog"))
 local Cfg = require(Shared:WaitForChild("BossEventConfig"))
@@ -61,6 +62,7 @@ local function addMark(team, slot, model)
 	end
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "AlertMark"
+	WorldLabel.Tag(gui)
 	gui.Adornee = head
 	gui.Size = UDim2.fromOffset(14, 28)
 	gui.StudsOffset = Vector3.new(0, 4, 0)

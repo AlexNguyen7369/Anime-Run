@@ -2,7 +2,7 @@
 -- Biome harness (docs/BIOME_ENVIRONMENT_SPEC.md 3.2): runs the real TrackBuilder, BiomeThemes, BiomeDressing.Prune,
 -- TerrainShape.Prepare and BiomeDressing.SnapToTerrain on the track chain in Lune, Instances from @lune/roblox.
 -- Run from the repo root: `lune run tools/lune/biome_harness.luau`. Env: ROOT (repo root, default cwd), N (tracks,
--- default 10), WORLD=2 (World 2's tracks and themes), NOFIGHT=1 (no fight scenes, fw7), NOTUNNEL=1 (no biome has a Tunnel, fw8: the framework's identity
+-- default 10), WORLD=2 (World 2's tracks and themes), HUBONLY=1 (stop after the HUB CORRIDOR check), NOFIGHT=1 (no fight scenes, fw7), NOTUNNEL=1 (no biome has a Tunnel, fw8: the framework's identity
 -- check), SIGNED=1 (every ledger row counts as reviewed), ONLY=1 (print every padded prop over 1 stud), NOMESH=1 (fallback parts instead of one part per mesh),
 -- TUNNEL=1 (give Track 7 the spec 3.5 example Tunnel and a pinned test hero outside the bays, and check it: no terrain in the
 -- box, ceiling >= 12 studs, every prop inside the walls or on a bay platform, pinned heroes in their bays, the gate
@@ -17,15 +17,23 @@ local serde = require("@lune/serde")
 local R = require("@lune/roblox")
 local ROOT = process.env.ROOT or process.cwd
 local failed = false -- any printed FAIL line makes the process exit 1 at the end
+-- PERF groups (docs/audit/2026-11-29/performance.md): the modules' task.wait calls, and the longest os.clock stretch
+-- between two of them since `at` was last reset
+local PERF_YIELDS = { n = 0, at = os.clock(), worst = 0 }
 local rawPrint = print
 print = function(...)
-	failed = failed or string.find(tostring((...)), "FAIL", 1, true) ~= nil
+	-- audit 2026-11-29 T-29: every argument, not only the first (a FAIL printed as a later argument was missed)
+	for i = 1, select("#", ...) do
+		failed = failed or string.find(tostring((select(i, ...))), "FAIL", 1, true) ~= nil
+	end
 	rawPrint(...)
 end
 
--- Model methods Lune lacks: bounding box oriented like the first part (props are yaw-only, all parts share it)
+-- Model methods Lune lacks: bounding box oriented like the first part (props are yaw-only, all parts share it).
+-- parts(prop): the BaseParts of a prop, the prop itself when it is a bare part (audit PERF-04: BiomeDressing unwraps a
+-- one-part Model into its part), so every per-part check sees the same parts either way
 local function parts(m)
-	local o = {}
+	local o = m:IsA("BasePart") and { m } or {}
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			table.insert(o, d)
@@ -33,6 +41,7 @@ local function parts(m)
 	end
 	return o
 end
+local propParts = parts -- the same, for blocks where a local `parts` list shadows it (the tunnel checks)
 R.implementMethod("Model", "GetBoundingBox", function(m)
 	local ps = parts(m)
 	local rot = ps[1] and ps[1].CFrame.Rotation or R.CFrame.identity
@@ -82,6 +91,33 @@ R.implementMethod("Model", "PivotTo", function(m, to)
 	end
 	pivots[m] = to
 end)
+-- PERF-04: a prop may be a bare BasePart. The engine's PVInstance methods on a part, which Lune lacks: GetPivot is
+-- CFrame * PivotOffset and PivotTo moves the part so that holds. No GetBoundingBox: the engine has none on a part
+-- (game code calling it must fail here too); tests use boxOf.
+for _, cls in { "Part", "WedgePart", "MeshPart", "TrussPart", "CornerWedgePart", "SpawnLocation", "Seat" } do
+	pcall(R.implementMethod, cls, "GetPivot", function(p)
+		return p.CFrame * p.PivotOffset
+	end)
+	pcall(R.implementMethod, cls, "PivotTo", function(p, to)
+		p.CFrame = to * p.PivotOffset:Inverse()
+		p.Position = p.CFrame.Position -- Lune stores Position apart from CFrame
+	end)
+end
+-- A prop's box: a Model's GetBoundingBox; a bare part's own CFrame and Size (what GetBoundingBox gave for the one-part
+-- Model it was unwrapped from)
+local function boxOf(prop)
+	if prop:IsA("BasePart") then
+		return prop.CFrame, prop.Size
+	end
+	return prop:GetBoundingBox()
+end
+-- A prop's direct child `name`; a bare part stands for its one child, named by its PartName attribute (PERF-04)
+local function propChild(prop, name)
+	if prop:IsA("BasePart") then
+		return prop:GetAttribute("PartName") == name and prop or nil
+	end
+	return prop:FindFirstChild(name)
+end
 
 -- script tree over the filesystem
 local cache = {}
@@ -144,10 +180,16 @@ function Node:GetChildren()
 	return o
 end
 local tags = {}
+local tagged = {} -- tag -> { [instance] = true }, for HasTag (BiomeDressing's PERF-04 unwrap keeps BiomeMesh props)
 local CS = {
 	AddTag = function(_, i, t)
 		tags[t] = tags[t] or {}
 		table.insert(tags[t], i)
+		tagged[t] = tagged[t] or setmetatable({}, { __mode = "k" })
+		tagged[t][i] = true
+	end,
+	HasTag = function(_, i, t)
+		return tagged[t] ~= nil and tagged[t][i] == true
 	end,
 	GetTagged = function(_, t)
 		return tags[t] or {}
@@ -212,12 +254,19 @@ local function req(node)
 			table.insert(out, line)
 			continue
 		end
-		local ind, obj = line:match("^(%s*)([%w_%.]+)%.CFrame = .+[^%(,{]$")
-		local ind2, obj2 = line:match("^(%s*)([%w_%.]+)%.Position [%-%+]?= .*Vector3.+[^%(,{]$")
-		if obj and not line:find("%-%-") then
-			line = line .. "; __syncP(" .. obj .. ")"
+		-- a trailing comment is set aside, so a commented write is synced too (PERF-04: BiomeDressing moves a bare-part
+		-- prop with `prop.CFrame = cf -- ...`); not when a quote comes before the "--" (it may be inside a string)
+		local code, tail = line, ""
+		local at = string.find(line, "%s%-%-")
+		if at and not string.find(string.sub(line, 1, at), "[\"']") then
+			code, tail = string.sub(line, 1, at - 1), string.sub(line, at)
+		end
+		local ind, obj = code:match("^(%s*)([%w_%.]+)%.CFrame = .+[^%(,{]$")
+		local ind2, obj2 = code:match("^(%s*)([%w_%.]+)%.Position [%-%+]?= .*Vector3.+[^%(,{]$")
+		if obj and not code:find("%-%-") then
+			line = code .. "; __syncP(" .. obj .. ")" .. tail
 		elseif obj2 then
-			line = line .. "; __syncC(" .. obj2 .. ")"
+			line = code .. "; __syncC(" .. obj2 .. ")" .. tail
 		end
 		table.insert(out, line)
 	end
@@ -248,7 +297,12 @@ local function req(node)
 		BrickColor = R.BrickColor,
 		Font = R.Font,
 		task = {
-			wait = function() end,
+			wait = function()
+				local now = os.clock()
+				PERF_YIELDS.n += 1
+				PERF_YIELDS.worst = math.max(PERF_YIELDS.worst, now - PERF_YIELDS.at)
+				PERF_YIELDS.at = now
+			end,
 			spawn = function(f, ...)
 				f(...)
 			end,
@@ -547,6 +601,9 @@ if not process.env.NOMESH then
 		Clone = function(_, _, size)
 			local p = R.Instance.new("Part")
 			p.Size = size
+			-- Server/BiomeAssets.Clone's template has CanTouch off; the PERF FLAG group reads this mark (Lune hands out a
+			-- new userdata per Instance access, so a table keyed by part would not find it again)
+			p:SetAttribute("PerfMeshStandIn", true)
 			return p
 		end,
 	}
@@ -608,7 +665,14 @@ if process.env.WORLD == "2" then
 						hpass += 1
 					else
 						hfail += 1
-						print(string.format("W2 FX HAZE BAND FAIL track %d %s: no %s in band", e.Number, biomeOf[e.Number], row.Prop))
+						print(
+							string.format(
+								"W2 FX HAZE BAND FAIL track %d %s: no %s in band",
+								e.Number,
+								biomeOf[e.Number],
+								row.Prop
+							)
+						)
 					end
 					if process.env.FXDIAG then
 						local s = {}
@@ -616,7 +680,15 @@ if process.env.WORLD == "2" then
 							table.insert(s, k .. "=" .. (inBand[k] or 0) .. "/" .. v)
 						end
 						table.sort(s)
-						print(string.format("FXDIAG track %d %s row %s: %s", e.Number, biomeOf[e.Number], row.Prop, table.concat(s, " ")))
+						print(
+							string.format(
+								"FXDIAG track %d %s row %s: %s",
+								e.Number,
+								biomeOf[e.Number],
+								row.Prop,
+								table.concat(s, " ")
+							)
+						)
 					end
 				end
 			end
@@ -683,7 +755,7 @@ local function placedOk(origin, row, def, prop, name, turn)
 	local base = origin
 		* R.CFrame.new(row[2], row[3], row[4])
 		* R.CFrame.fromEulerAnglesYXZ(row[7] or 0, row[5], row[8] or 0)
-	local mesh = prop:FindFirstChild(name)
+	local mesh = propChild(prop, name)
 	if mesh then
 		local size = def.Size * s
 		-- the placement function's own frame (BiomeDressing.MeshCFrame: a World 2 draft mesh is turned 180 degrees about its
@@ -710,7 +782,7 @@ local function placedOk(origin, row, def, prop, name, turn)
 			)
 	end
 	for j, q in def.Parts do
-		local part = prop:FindFirstChild(name .. j)
+		local part = propChild(prop, name .. j)
 		if not part then
 			return false, "neither its mesh part nor fallback part " .. j .. " is built"
 		end
@@ -1122,6 +1194,479 @@ do
 	table.insert(clear, { Min = centre - half, Max = centre + half })
 end
 TS.Prepare(entries, clear, { spawnArea })
+-- HUB CORRIDOR (lead 2026-12-01; spec 10 terrain_built "corridor", which runs in Studio only): near the Sakura Dojo Hub
+-- (Shared/HubTerrain: its bank and ring), no terrain voxel as TerrainBuilder writes it (TS.Column, TS.Voxel) within a road's
+-- Width / 2 + BiomeDressing.CLEARANCE of its centre line from road Y - 0.5 to road Y + 12, sampled every 20 studs of
+-- every centre line within 450 studs of the spawn, voxel columns on the 4-stud grid. HUBONLY=1 stops after this block.
+do
+	local STEP, BELOW, ABOVE, NEAR = 20, 0.5, 12, 450
+	local res = TS.VOXEL_RES
+	local samples, hits, first = 0, 0, nil
+	for _, e in entries do
+		local pts = {}
+		for _, w in e.Layout.Waypoints do
+			table.insert(pts, e.Origin:PointToWorldSpace(w))
+		end
+		local reach = (e.Layout.Width or 40) / 2 + TS.CLEARANCE
+		local carry = 0
+		for k = 2, #pts do
+			local a, b = pts[k - 1], pts[k]
+			local flat = R.Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+			local len = flat.Magnitude
+			local t = STEP - carry
+			while t <= len do
+				local p = a:Lerp(b, t / len)
+				t += STEP
+				if R.Vector2.new(p.X, p.Z).Magnitude < NEAR then
+					samples += 1
+					local lo, hi = p.Y - BELOW, p.Y + ABOVE
+					local bad = false
+					for cx = math.floor((p.X - reach) / res) * res + res / 2, p.X + reach, res do
+						for cz = math.floor((p.Z - reach) / res) * res + res / 2, p.Z + reach, res do
+							-- the voxel column's centre within reach of this stretch of centre line (as terrain_built)
+							local ab = R.Vector2.new(b.X - a.X, b.Z - a.Z)
+							local ap = R.Vector2.new(cx - a.X, cz - a.Z)
+							local u = math.clamp(ap:Dot(ab) / math.max(ab:Dot(ab), 1e-9), 0, 1)
+							if (ap - ab * u).Magnitude <= reach and not bad then
+								local y, w, _, _, _, tlo, thi = TS.Column(cx, cz)
+								for yb = math.floor(lo / res) * res, hi, res do
+									local kind, o = TS.Voxel(y, w, tlo, thi, yb)
+									if kind == "Ground" and o > 0 and yb + o * res > lo and yb < hi then
+										bad = true
+										first = first
+											or string.format(
+												"Track %d at %.0f,%.0f,%.0f (column %.1f) road %.1f",
+												e.Number,
+												cx,
+												yb + o * res,
+												cz,
+												y,
+												p.Y
+											)
+										break
+									end
+								end
+							end
+						end
+					end
+					hits += bad and 1 or 0
+				end
+			end
+			carry = len - (t - STEP)
+		end
+	end
+	print(
+		string.format(
+			"HUB CORRIDOR samples %d, with terrain in the corridor %d%s",
+			samples,
+			hits,
+			(samples > 0 and hits == 0) and "" or (" FAIL " .. tostring(first))
+		)
+	)
+	if process.env.HUBONLY then
+		process.exit(failed and 1 or 0)
+	end
+end
+-- PERF (docs/audit/2026-11-29/performance.md, written red first): budgets on the built world. Each group prints
+-- "PERF FAIL <check> value=<v> limit=<l>" per problem and "PERF <GROUP> CHECKS pass=<n> fail=<n>". A threshold with a
+-- doc citation is the doc's; one marked "proposed" is the audit's, awaiting the owner. perfStructure runs after the snap
+-- (MODEL, FLAG, LIGHT, TERRAIN, EDGE LAYERS, TOTAL); perfLateBuild re-runs what Main.server does per late track (Prune x2
+-- and the targeted SnapToTerrain) for Tracks 6-10 and counts the yields, so it runs last. PERFONLY=1: snap Tracks 1-5,
+-- then the late build of 6-10 (their snap, as the game orders it), the structure groups, and exit; about 2 minutes in
+-- World 1.
+local function perfGroup(name)
+	local g = { pass = 0, fail = 0 }
+	function g.check(label, ok, value, limit)
+		if ok then
+			g.pass += 1
+		else
+			g.fail += 1
+			print(string.format("PERF FAIL %s value=%s limit=%s", label, tostring(value), tostring(limit)))
+		end
+	end
+	function g.done()
+		print(string.format("PERF %s CHECKS pass=%d fail=%d", name, g.pass, g.fail))
+	end
+	return g
+end
+local function perfStructure()
+	-- MODEL (PERF-04): a Model holding exactly one BasePart, with no Hero and no BasePivot attribute, is one more
+	-- always-replicated instance per prop (StreamingEnabled sends default Models at join); proposed: 0 per track, the
+	-- attributes can sit on the part
+	do
+		local g = perfGroup("MODEL")
+		for _, e in entries do
+			local wrappers = 0
+			for _, d in e.Model:GetDescendants() do
+				if d:IsA("Model") and not d:GetAttribute("Hero") and not d:GetAttribute("BasePivot") then
+					local n = 0
+					for _, c in d:GetDescendants() do
+						n += c:IsA("BasePart") and 1 or 0
+					end
+					wrappers += n == 1 and 1 or 0
+				end
+			end
+			g.check(string.format("one_part_wrappers_track_%d", e.Number), wrappers == 0, wrappers, 0)
+		end
+		g.done()
+	end
+	-- Road samples every 400 studs of each centre line, and what stands within a streaming radius of each
+	local samples = {}
+	for _, e in entries do
+		local acc, last = 0, nil
+		for i, lp in e.Layout.Waypoints do
+			local w = e.Origin:PointToWorldSpace(lp)
+			acc += last and (w - last).Magnitude or 0
+			last = w
+			if i == 1 or acc >= 400 then
+				acc = 0
+				table.insert(samples, { w.X, w.Z, e.Number })
+			end
+		end
+	end
+	local casters, lights = {}, {}
+	local touchBad, flatShadow, baseParts = {}, {}, 0
+	for _, e in entries do
+		touchBad[e.Number], flatShadow[e.Number] = 0, 0
+		local supports = e.Model:FindFirstChild("Supports")
+		for _, d in e.Model:GetDescendants() do
+			if d:IsA("BasePart") then
+				baseParts += 1
+				local pos = d.CFrame.Position
+				if d.CastShadow then
+					table.insert(casters, { pos.X, pos.Z })
+				end
+				-- the WinPad (tag WinPad, by name here: Lune's Instances do not compare as table keys)
+				if d.CanTouch and not d:GetAttribute("PerfMeshStandIn") and d.Name ~= "WinPad" then
+					touchBad[e.Number] += 1
+				end
+				local i = string.match(d.Name, "^Road(%d+)$")
+				if i and d.CastShadow and not (supports and supports:FindFirstChild("Support" .. i)) then
+					flatShadow[e.Number] += 1
+				end
+			elseif d:IsA("Light") then
+				local ok, pos = pcall(function()
+					return d.Parent:IsA("Attachment") and d.Parent.WorldPosition or d.Parent.CFrame.Position
+				end)
+				if ok then
+					table.insert(lights, { pos.X, pos.Z })
+				end
+			end
+		end
+	end
+	local function worstWithin(points, radius)
+		local r2, worst, at = radius * radius, 0, nil
+		for _, s in samples do
+			local n = 0
+			for _, q in points do
+				local dx, dz = q[1] - s[1], q[2] - s[2]
+				n += (dx * dx + dz * dz <= r2) and 1 or 0
+			end
+			if n > worst then
+				worst, at = n, s[3]
+			end
+		end
+		return worst, at
+	end
+	-- FLAG (PERF-05): only WinPads have a Touched listener under a track (MoneyService); BIOME_ENVIRONMENT_SPEC.md:373
+	-- has CanTouch off on meshes, proposed: off on every other track part too. A flat road slab (no Support<i>) stands
+	-- 1 stud out of the terrain: proposed no shadow. Proposed: at most 3,500 shadow casters within the 1,024-stud
+	-- streaming target (BIOME_ENVIRONMENT_SPEC.md:703) of any road sample (the audit's worst less the flat slabs' share).
+	do
+		local g = perfGroup("FLAG")
+		for _, e in entries do
+			local n = e.Number
+			g.check(string.format("touch_only_on_pads_track_%d", n), touchBad[n] == 0, touchBad[n], 0)
+			g.check(string.format("flat_road_no_shadow_track_%d", n), flatShadow[n] == 0, flatShadow[n], 0)
+		end
+		local worst, at = worstWithin(casters, 1024)
+		g.check("shadow_casters_in_radius", worst <= 3500, string.format("%d (track %s)", worst, tostring(at)), 3500)
+		g.done()
+	end
+	-- LIGHT (PERF-06), proposed: at most 24 lights within 256 studs of any road sample (one ceiling row over the
+	-- 512-stud StreamingMinRadius diameter is 512 / 24 = 21 strips, plus 3 scene lights) and 128 within 1,024 (one row
+	-- over 2,048 studs is 85, plus landmark lamps)
+	do
+		local g = perfGroup("LIGHT")
+		local near, nearAt = worstWithin(lights, 256)
+		local far, farAt = worstWithin(lights, 1024)
+		g.check("lights_near", near <= 24, string.format("%d (track %s)", near, tostring(nearAt)), 24)
+		g.check("lights_in_radius", far <= 128, string.format("%d (track %s)", far, tostring(farAt)), 128)
+		g.done()
+	end
+	-- TERRAIN (PERF-03). Budget (design doc 7 "Performance budgets", owner 2026-11-30; BIOME_ENVIRONMENT_SPEC 3, Budget):
+	-- no chunks past the skirt. Measured on the chunks TerrainBuilder.Build actually writes, through this contract in
+	-- src/server/TerrainBuilder.luau:
+	--   TerrainBuilder.Chunks() -> { { X: number, Z: number, Size: number } }
+	--   Called after TerrainShape.Prepare, no arguments (it reads TerrainShape's prepared state). Every chunk Build will
+	--   write, in write order: X, Z the chunk's min corner in studs, Size its side in studs. Extra fields are allowed.
+	--   Build writes exactly these: one WriteVoxels per entry over [X, X + Size] x [Z, Z + Size] (any Y), and no other
+	--   WriteVoxels.
+	-- Checks (limits fixed):
+	--   terrain_chunks_api: Chunks exists and returns that shape (red until it exists).
+	--   terrain_build_writes_chunks: Build, run here on a recording Terrain with a flat stand-in Column and Voxel (the
+	--     real Box, Zone and the rest), writes exactly the Chunks() set: none missing, none extra, none twice.
+	--   terrain_chunks_beyond_skirt: chunks of Chunks() (real TerrainShape) whose centre is farther than
+	--     SKIRT + 40 + POLY_STEP + 181 (skirt, road half-width and clearance, polyline step, half-diagonal of a 256-stud
+	--     chunk) from every ZonePolyline point = 0; terrain reaches SKIRT past the outermost road (TerrainShape.SKIRT),
+	--     so such a chunk holds only floor nobody sees.
+	do
+		local g = perfGroup("TERRAIN")
+		local pts = {}
+		for _, e in entries do
+			for x, z in string.gmatch(TS.ZonePolyline(e.Number) or "", "([^,;]+),([^;]+)") do
+				table.insert(pts, { tonumber(x), tonumber(z) })
+			end
+		end
+		local reach = TS.SKIRT + 40 + TS.POLY_STEP + 181
+		local function beyond(cx, cz)
+			local best = math.huge
+			for _, p in pts do
+				local dx, dz = p[1] - cx, p[2] - cz
+				best = math.min(best, dx * dx + dz * dz)
+			end
+			return math.sqrt(best) > reach
+		end
+		-- The real server module, on stand-ins for ReplicatedStorage, Workspace.Terrain and task. `shape` is the
+		-- TerrainShape it requires: the harness's prepared one, or a proxy over it.
+		local tbSource = fs.readFile(ROOT .. "/src/server/TerrainBuilder.luau")
+		local function loadBuilder(shape, terrain, log)
+			local attrs = {}
+			local shared = setmetatable({}, {
+				__index = function(_, k)
+					return k == "TerrainShape" and shape or Shared[k]
+				end,
+			})
+			local rs = {
+				WaitForChild = function(_, k)
+					return k == "Shared" and shared or nil
+				end,
+				GetAttribute = function(_, k)
+					return attrs[k]
+				end,
+				SetAttribute = function(_, k, v)
+					attrs[k] = v
+				end,
+			}
+			rs.FindFirstChild = rs.WaitForChild
+			rs.Shared = shared
+			local ws = { Terrain = terrain }
+			local stub = setmetatable({}, {
+				__index = function()
+					return function() end
+				end,
+			})
+			local env = setmetatable({
+				game = {
+					GetService = function(_, s)
+						return s == "ReplicatedStorage" and rs or s == "Workspace" and ws or stub
+					end,
+				},
+				workspace = ws,
+				require = function(m)
+					if m == shape then
+						return shape
+					end
+					return req(m)
+				end,
+				Enum = R.Enum,
+				Vector3 = R.Vector3,
+				CFrame = R.CFrame,
+				Color3 = setmetatable({
+					fromHex = function()
+						return R.Color3.new()
+					end,
+				}, { __index = R.Color3 }),
+				Region3 = {
+					new = function(a, b)
+						return { Min = a, Max = b }
+					end,
+				},
+				task = {
+					wait = function() end,
+					spawn = function(f, ...)
+						f(...)
+					end,
+					defer = function() end,
+				},
+				warn = function(...)
+					table.insert(log, table.concat({ ... }, " "))
+				end,
+				print = function(...)
+					table.insert(log, table.concat({ ... }, " "))
+				end,
+			}, { __index = getfenv() })
+			return luau.load(tbSource, { environment = env, debugName = "TerrainBuilder" })()
+		end
+		local function keyOf(x, z, size)
+			return string.format("%d,%d,%d", math.round(x), math.round(z), math.round(size))
+		end
+		-- the planned chunks, on the real TerrainShape
+		local log = {}
+		local okLoad, TB = pcall(loadBuilder, TS, {}, log)
+		local planned, problem = nil, nil
+		if not okLoad then
+			problem = "load: " .. tostring(TB)
+		elseif type(TB.Chunks) ~= "function" then
+			problem = "missing TerrainBuilder.Chunks"
+		else
+			local ok, list = pcall(TB.Chunks)
+			if not ok or type(list) ~= "table" then
+				problem = "Chunks() failed: " .. tostring(list)
+			else
+				for i, c in list do
+					if
+						type(c) ~= "table"
+						or type(c.X) ~= "number"
+						or type(c.Z) ~= "number"
+						or type(c.Size) ~= "number"
+						or c.Size <= 0
+					then
+						problem = string.format("entry %d is not { X, Z, Size }", i)
+						break
+					end
+				end
+				planned = not problem and list or nil
+			end
+		end
+		-- what Build writes: a recording Terrain, flat Column / Voxel (each chunk is cheap), the rest real
+		local written, writtenFar, buildOk = {}, 0, nil
+		if okLoad then
+			local terrain = setmetatable({
+				WriteVoxels = function(_, region)
+					table.insert(written, region)
+				end,
+			}, {
+				__index = function()
+					return function() end
+				end,
+			})
+			local flat = setmetatable({
+				Column = function()
+					return 0, nil, R.Enum.Material.Grass, nil, nil, nil, nil
+				end,
+				Voxel = function()
+					return "Air", 0
+				end,
+			}, { __index = TS })
+			local okB, B = pcall(loadBuilder, flat, terrain, log)
+			local okRun, ret = false, nil
+			if okB then
+				okRun, ret = pcall(B.Build, {}, nil)
+			end
+			buildOk = okB and okRun and ret ~= false
+			if not buildOk then
+				print(
+					"PERF TERRAIN Build did not run here: "
+						.. tostring(okB and ret or B)
+						.. " "
+						.. table.concat(log, " | ")
+				)
+			end
+			for _, r in written do
+				local size = r.Max.X - r.Min.X
+				writtenFar += beyond(r.Min.X + size / 2, r.Min.Z + size / 2) and 1 or 0
+			end
+		end
+		local plannedFar = 0
+		for _, c in planned or {} do
+			plannedFar += beyond(c.X + c.Size / 2, c.Z + c.Size / 2) and 1 or 0
+		end
+		print(
+			string.format(
+				"PERF TERRAIN chunks planned %s, beyond the skirt of every road %s; Build writes %d, beyond %d",
+				planned and tostring(#planned) or "?",
+				planned and tostring(plannedFar) or "?",
+				#written,
+				writtenFar
+			)
+		)
+		g.check("terrain_chunks_api", planned ~= nil, problem or "ok", "TerrainBuilder.Chunks() -> { {X, Z, Size} }")
+		if planned then
+			local want, missing, extra = {}, 0, 0
+			for _, c in planned do
+				local k = keyOf(c.X, c.Z, c.Size)
+				want[k] = (want[k] or 0) + 1
+			end
+			for _, r in written do
+				local k = keyOf(r.Min.X, r.Min.Z, r.Max.X - r.Min.X)
+				if (want[k] or 0) > 0 then
+					want[k] -= 1
+				else
+					extra += 1
+				end
+			end
+			for _, n in want do
+				missing += n
+			end
+			g.check(
+				"terrain_build_writes_chunks",
+				buildOk and missing == 0 and extra == 0,
+				string.format("ran=%s missing=%d extra=%d", tostring(buildOk), missing, extra),
+				"ran=true missing=0 extra=0"
+			)
+			g.check("terrain_chunks_beyond_skirt", plannedFar == 0, plannedFar, 0)
+		end
+		g.done()
+	end
+	-- EDGE LAYERS (PERF-07): World 2's band is EdgeHaze.Layers() nested full-height layers; REDUCED EFFECTS (design doc
+	-- 4.10 "Heavy layers follow the REDUCED EFFECTS setting", BIOME_ENVIRONMENT_SPEC.md:715) must thin it. Proposed: at
+	-- most 3 layers when reduced (a solid base, one soft step and the top fade), Layers(true)
+	do
+		local g = perfGroup("EDGE LAYERS")
+		local EH = req(Shared.EdgeHaze)
+		local full, reduced = #EH.Layers(), #EH.Layers(true)
+		print(string.format("PERF EDGE LAYERS full %d reduced %d", full, reduced))
+		g.check("edge_layers_reduced", reduced <= 3, reduced, 3)
+		g.done()
+	end
+	-- TOTAL: Workspace BaseParts at most 60k counting road, dressing and meshes (BIOME_ENVIRONMENT_SPEC.md:709, proposed
+	-- there); the track models only, so the plaza's share is outside this count
+	do
+		local g = perfGroup("TOTAL")
+		print(string.format("PERF TOTAL track BaseParts %d", baseParts))
+		g.check("track_baseparts_total", baseParts <= 60000, baseParts, 60000)
+		g.done()
+	end
+end
+-- LATEBUILD (PERF-02): Main.server's late-track step (Prune against the built tracks and the plaza, Prune of earlier
+-- props against the new road, SnapToTerrain of the new track) for Tracks 6-10, with the task.wait calls counted.
+-- Proposed: at least floor(props / BiomeDressing.YIELD_EVERY) yields per track, the build's own rule (YIELD_EVERY 200
+-- props between yields); today the three calls never yield. The longest no-yield stretch is printed (Lune time: shape
+-- only, the engine is faster).
+local function perfLateBuild()
+	local g = perfGroup("LATEBUILD")
+	for i, m in models do
+		if i >= 6 then
+			local others = table.clone(models)
+			table.remove(others, i)
+			local props = #m.Environment:GetChildren()
+			PERF_YIELDS.n, PERF_YIELDS.worst, PERF_YIELDS.at = 0, 0, os.clock()
+			BD.Prune(models, { spawnArea }, { m })
+			BD.Prune({ m }, nil, others)
+			BD.SnapToTerrain(models, { m })
+			PERF_YIELDS.worst = math.max(PERF_YIELDS.worst, os.clock() - PERF_YIELDS.at)
+			local want = props // BD.YIELD_EVERY
+			print(
+				string.format(
+					"PERF LATEBUILD track %d props %d yields %d longest no-yield %.2fs (Lune)",
+					i,
+					props,
+					PERF_YIELDS.n,
+					PERF_YIELDS.worst
+				)
+			)
+			g.check(string.format("late_build_yields_track_%d", i), PERF_YIELDS.n >= want, PERF_YIELDS.n, want)
+		end
+	end
+	g.done()
+end
+if process.env.PERFONLY then
+	BD.SnapToTerrain(models, table.move(models, 1, math.min(5, #models), 1, {}))
+	perfLateBuild()
+	perfStructure()
+	process.exit(failed and 1 or 0)
+end
 -- EDGE (BIOME_ENVIRONMENT_SPEC 5.4, WORLD2_SPEC "Band-edge haze", owner 2026-11-27 "1a"): Shared/EdgeHaze's curtains
 -- from the published polylines (TerrainShape.ZonePolyline, as BiomeZone_<n>): off in World 1; in World 2 each curtain end
 -- stands near its midline (as far from another track's centre line as from its own, within MID_TOL) on its own ground,
@@ -1579,7 +2124,7 @@ end
 -- AntIsland's and not within the seam blend of it, against the value before the sea (SEA_OTHER_HASH).
 if process.env.WORLD == "2" then
 	local Themes = req(Shared.BiomeThemes)
-	local SEA_OTHER_HASH = 106734784 -- the red run's value (before the sea, 2026-11-26): the other zones' terrain must not move
+	local SEA_OTHER_HASH = 946074408 -- re-pinned 2026-12-01: the Sakura Dojo Hub's hill ring and shaped zone 0 (design doc 4.43 "Sakura Dojo Hub" item 9, src/shared/HubTerrain.luau) legitimately reshape zone 0 and Track 1's hub-side ground; was 106734784 (before the sea, 2026-11-26); taken with the sea unchanged (Track 7's sea code untouched in this change). The sea must still not move other zones' terrain
 	local seaN, ships, wet, dryCorr, wetCorr = nil, 0, 0, 0, 0
 	local MIN_DRAWN, dryShips = 1, {} -- studs of drawn water under each sampled point
 	local landProps, wetLand = 0, {}
@@ -1889,6 +2434,7 @@ end
 local t0 = os.clock()
 local moved, dropped = BD.SnapToTerrain(models)
 print(string.format("snap %.1fs moved %d dropped %d", os.clock() - t0, moved, dropped))
+perfStructure() -- PERF groups (above), on the snapped world
 if process.env.WORLD == "2" then
 	-- After SnapToTerrain, the props as the game ships them: (c) every kept draft placement stands where its raw draft
 	-- row says (placedOk), and the pins (tools/lune/w2_road_warn_pins.json): Hits, one key per box road hit the
@@ -2046,7 +2592,7 @@ end
 
 -- Worst float (base above ground) of a prop over its footprint on a 1-stud grid, by `ground`
 local function gapOf(prop, ground)
-	local cf, size = prop:GetBoundingBox()
+	local cf, size = boxOf(prop)
 	local baseY = cf.Position.Y - size.Y / 2
 	local worst, wx, wz = 0, 0, 0
 	for a = -size.X / 2, size.X / 2 + 0.01, 1 do
@@ -2067,7 +2613,7 @@ for _, m in models do
 	local n, overH, overV, worstH, worstV, wname, seated, inCorr = 0, 0, 0, 0, 0, "", 0, 0
 	for _, prop in env:GetChildren() do
 		if
-			prop:IsA("Model")
+			(prop:IsA("Model") or prop:IsA("BasePart")) -- PERF-04: a one-part prop is a bare part
 			and (prop:GetAttribute("Pad") or prop:GetAttribute("Pinned"))
 			and not prop:GetAttribute("Tunnel") -- on the tunnel floor, not the terrain (fw6 checks below)
 		then
@@ -2565,7 +3111,7 @@ do
 				elseif prop:GetAttribute("Tunnel") then
 					-- every part's 8 corners (the model box here is oriented like its first part, which may be turned)
 					local ok, lowY, cx, cz, n, pts = true, math.huge, 0, 0, 0, {}
-					for _, part in prop:GetDescendants() do
+					for _, part in propParts(prop) do
 						if not part:IsA("BasePart") then
 							continue
 						end
@@ -2587,7 +3133,7 @@ do
 					end
 					local okBase, x, floorY = inside(R.Vector3.new(cx / n, lowY, cz / n), true, reach)
 					ok = ok and okBase
-					local size = select(2, prop:GetBoundingBox())
+					local size = select(2, boxOf(prop))
 					local onBay = floorY == Tunnel.PLATFORM -- fw8: raised onto a bay platform
 					nIn += ok and 1 or 0
 					nOut += ok and 0 or 1
@@ -2845,7 +3391,7 @@ do
 							nAll += 1
 							nMain += ((key == "L" and seg.BayLeft) or (key == "R" and seg.BayRight)) and 0 or 1
 							local lane, clear = false, false
-							for _, part in prop:GetDescendants() do
+							for _, part in propParts(prop) do
 								if part:IsA("BasePart") then
 									for _, c in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
 										local w = part.CFrame:PointToWorldSpace(
@@ -2958,4 +3504,5 @@ do
 		end
 	end
 end
+perfLateBuild() -- PERF LATEBUILD last: it prunes and snaps Tracks 6-10 again
 process.exit(failed and 1 or 0)

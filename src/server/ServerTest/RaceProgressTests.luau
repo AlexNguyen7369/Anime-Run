@@ -482,13 +482,19 @@ function Tests.race_progress_map()
 		times.Record(player, 1, 75.125)
 		flag("v11_atomic_save", (data.Save(player, id, true)))
 		local saved = fake.data[data.KeyFor(id)]
+		-- Design doc 7 "Saved data" (GAME_DESIGN_REQUIREMENTS.md:1076): "Unknown ids are kept"; RACE_PROGRESS_MAP_SPEC.md
+		-- "Unknown track keys of another build with a real time are kept on save". "999" is such a key (a track number
+		-- as tostring(number) writes it, a real time), so it stays; "01" is no track number tostring ever writes and
+		-- "3" = -1 is no real time, so both go. The live snapshot holds this build's tracks only.
 		flag(
 			"v11_payload_and_release",
-			saved.Version == 19 and saved.Lock == nil and same(bestOf(saved), { ["1"] = 75.125, ["2"] = 90 })
+			saved.Version == 19
+				and saved.Lock == nil
+				and same(bestOf(saved), { ["1"] = 75.125, ["2"] = 90, ["999"] = 1 })
 		)
 		local rejoined = support.player(cleanup, id)
 		flag("v11_rejoin_loads", data.Load(rejoined, id))
-		flag("v11_roundtrip_keeps_per_track_pb", same(times.Snapshot(rejoined), bestOf(saved)))
+		flag("v11_roundtrip_keeps_per_track_pb", same(times.Snapshot(rejoined), { ["1"] = 75.125, ["2"] = 90 }))
 		local snapshot = times.Snapshot(rejoined)
 		snapshot["1"] = 1
 		flag(
@@ -524,12 +530,16 @@ function Tests.race_progress_map()
 			Pads = {},
 			Tracks = {},
 		}
+		-- The NPC lane is 0.01 studs (the runner's track is still 40). CORE-02 / ECON-02 (design doc 4.49 "Night Race
+		-- cap", owner 2026-11-30): "after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1`", the
+		-- NpcSpeeds hook included, so the losing NPC cannot be huge: at the cap it ends this lane in ~13 microseconds,
+		-- before the runner's one-frame finish, while an NPC at 0.001 studs/s still needs 10 s (a win).
 		for number = 1, 2 do
 			local start = (number - 1) * 2 + 1
 			local path = {
-				Waypoints = { points[start], points[start + 1], points[start + 2] },
-				Curvature = { 0, 0, 0 },
-				Length = 40,
+				Waypoints = { points[start], points[start] + Vector3.new(0, 0, -0.01) },
+				Curvature = { 0, 0 },
+				Length = 0.01,
 			}
 			table.insert(route.Tracks, {
 				Number = number,
@@ -624,8 +634,9 @@ function Tests.race_progress_map()
 				and times.Best(slowPlayer, 1) == 1e-8
 		)
 		slower:Destroy()
+		local topNpc = require(shared.RaceConfig).MAX_CRUISE - 1 -- the capped top speed (design doc 4.49)
 		for index, records in { {}, { ["1"] = 25, ["2"] = 50 } } do
-			local loss, loser, lostEvents = fixture({ Npc = true, NpcSpeeds = { [1] = 1e12 } }, records)
+			local loss, loser, lostEvents = fixture({ Npc = true, NpcSpeeds = { [1] = topNpc } }, records)
 			finish(loss, 1)
 			local lost = loss.Results[1]
 			flag(

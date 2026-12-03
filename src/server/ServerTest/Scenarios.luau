@@ -119,6 +119,47 @@ local PAYOUT = {
 	-- retired WorkshopConfig.Levels[2..10].Price = Cost(500, L - 1); PlayerData VERSION 19 refunds them (design doc 4.43)
 	WORKSHOP = { 500, 16000, 320000, 10000000, 210000000, 6700000000, 140000000000, 4300000000000, 89000000000000 },
 	MONEY_CAP = 1e30, -- PlayerData MAX_MONEY, MoneyService MAX_MONEY / MAX_AWARD (owner 2026-10-27; was 1e15)
+	-- audit 2026-11-29 T-03: World 2 pad Cash for Tracks 1..10, the table in docs/WORLD2_SPEC.md:221-226 (Track N =
+	-- 31,640,625,000 x 2^N, :218). WORLD2_STEP = 2 is a placeholder (:219): a retune changes this table and the doc.
+	W2_CASH = {
+		63281250000,
+		126562500000,
+		253125000000,
+		506250000000,
+		1012500000000,
+		2025000000000,
+		4050000000000,
+		8100000000000,
+		16200000000000,
+		32400000000000,
+	},
+	-- audit 2026-11-29 T-03: checkpoint bonus min(x3, 1 + 10% x k) for k = 0..22 tracks past the checkpoint,
+	-- docs/GAME_DESIGN_REQUIREMENTS.md:224-226 (+10% per track and cap x3 are placeholders, owner 2026-11-20)
+	BONUS = {
+		[0] = 1,
+		1.1,
+		1.2,
+		1.3,
+		1.4,
+		1.5,
+		1.6,
+		1.7,
+		1.8,
+		1.9,
+		2,
+		2.1,
+		2.2,
+		2.3,
+		2.4,
+		2.5,
+		2.6,
+		2.7,
+		2.8,
+		2.9,
+		3,
+		3,
+		3,
+	},
 }
 function PAYOUT.module()
 	local ok, m = pcall(require, Shared:FindFirstChild("PayoutCurve"))
@@ -157,7 +198,8 @@ local function frames(seconds, each)
 end
 
 local function result(name, checks, metrics)
-	local pass = true
+	-- audit 2026-11-29 T-09: zero checks is a fail (Harness adds the has_checks row), never a pass
+	local pass = #checks > 0
 	for _, c in checks do
 		pass = pass and c.pass
 	end
@@ -533,6 +575,10 @@ local function checkCheckpoint(checks, spec, layout, expect)
 		wantCash = world2 and step and PAYOUT.CASH[10] * step ^ spec.Number or PAYOUT.cash(spec.Number)
 	end
 	check(checks, "cash_equal_payout_curve", cash or -1, wantCash, cash ~= nil and wantCash >= 1 and cash == wantCash)
+	-- audit 2026-11-29 T-03: the doc's literal, not a value read from PayoutCurve (World 2: WORLD2_SPEC.md:221-226)
+	local literalCash = type(spec.Number) == "number"
+		and (world2 and PAYOUT.W2_CASH[spec.Number] or PAYOUT.CASH[spec.Number])
+	check(checks, "cash_literal_from_doc", cash or -1, literalCash or -1, literalCash ~= nil and cash == literalCash)
 	local curveCash = nil
 	if world2 then
 		curveCash = PayoutCurve and type(PayoutCurve.TrackCash) == "function" and PayoutCurve.TrackCash(spec.Number, 2)
@@ -673,6 +719,32 @@ function Scenarios.track(trackName)
 
 	local layout = TrackBuilder.Layout(spec)
 	local checks = {}
+	-- audit 2026-11-29 T-14: a check below is skipped when its brief field is missing, so the fields every brief must
+	-- state are required here (a deleted limit is a fail, not a lost check), and a stated Biome is compared
+	do
+		local missing = {}
+		for _, field in
+			{
+				"Number",
+				"Closed",
+				"MinWidth",
+				"MinRadius",
+				"TargetLength",
+				"StraightEndsMin",
+				"Checkpoint",
+				"NoOverlap",
+				"RunnerRuns",
+			}
+		do
+			if expect[field] == nil then
+				table.insert(missing, field)
+			end
+		end
+		check(checks, "brief_fields_present", #missing, 0, #missing == 0)
+		if expect.Biome ~= nil then
+			check(checks, "biome", spec.Biome == expect.Biome and 1 or 0, 1, spec.Biome == expect.Biome)
+		end
+	end
 	if expect.Closed ~= nil then
 		check(checks, "closed", layout.Closed and 1 or 0, expect.Closed and 1 or 0, layout.Closed == expect.Closed)
 	end
@@ -751,6 +823,8 @@ function Scenarios.track(trackName)
 	end
 
 	-- car lap bots retired with the car (docs/WORLD_REDESIGN_SPEC.md section 2): no bot lap here any more
+	-- audit 2026-11-29 T-14: an emptied brief or a skipped chain block shows as too few checks
+	check(checks, "min_check_count", #checks, 12, #checks >= 12)
 	return result(label, checks, metrics)
 end
 
@@ -1017,6 +1091,9 @@ function Scenarios.money()
 		local t0 = 1000
 		local p1 = Money.Collect(player, pad1, t0)
 		check(checks, "collect_pays_pad_cash", p1 or -1, want1, want1 >= 1 and p1 == want1)
+		-- audit 2026-11-29 T-03: Track 1 and 2 pad Cash as the doc's literals (World 1 PAYOUT.CASH, World 2 W2_CASH)
+		local literal = require(ReplicatedStorage.Shared.WorldConfig).Id == 2 and PAYOUT.W2_CASH or PAYOUT.CASH
+		check(checks, "collect_track1_literal", p1 or -1, literal[spec1.Number] or -1, p1 == literal[spec1.Number])
 		check(checks, "collect_adds_to_balance", balanceOf(player), 25 + want1, balanceOf(player) == 25 + want1)
 		local p1b = Money.Collect(player, pad1, t0 + cooldown * 0.5)
 		check(checks, "collect_cooldown_blocks", p1b or -1, 0, p1b == 0)
@@ -1026,6 +1103,7 @@ function Scenarios.money()
 
 		-- cooldown is per pad: another pad pays immediately
 		local p2 = Money.Collect(player, pad2, t0 + cooldown + 0.02)
+		check(checks, "collect_track2_literal", p2 or -1, literal[spec2.Number] or -1, p2 == literal[spec2.Number])
 		-- owner 2026-10-27: Track 2 pays x10 Track 1 (PayoutCurve.GROWTH[1]). World 2 (design doc 4.47, WORLD2_SPEC
 		-- "Rewards"): Track N pays World 1's Track 10 x WORLD2_STEP^N, so Track 2 pays WORLD2_STEP times Track 1.
 		-- The World 2 step is a placeholder (docs/OWNER_QUESTIONS.md "world2-awakening-rewards" item 1), so it is read
@@ -3050,6 +3128,21 @@ function Scenarios.economy()
 	check(checks, "npc_all_below_cap", npcWorst, CRUISE_CAP, npcOk)
 	return result("economy", checks, {})
 end
+-- Performance audit 2026-11-29 (PerfAuditTests; docs/audit/2026-11-29/performance.md PERF-02, 03, 10, 11, 14)
+do
+	local perf = require(script.Parent.PerfAuditTests)
+	Scenarios.perf_route_payload = perf.perf_route_payload
+	Scenarios.perf_runner_particles = perf.perf_runner_particles
+	Scenarios.perf_duel_idle_alloc = perf.perf_duel_idle_alloc
+	Scenarios.perf_build_stall = perf.perf_build_stall
+	Scenarios.perf_terrain_budget = perf.perf_terrain_budget
+end
+-- lead 2026-11-30: the mute's implementation limit; every Sound our content makes carries a SoundGroup
+-- (BIOME_ENVIRONMENT_SPEC 6). SoundGroupTests walks the live Workspace after join and after a race.
+do
+	local soundGroups = require(script.Parent.SoundGroupTests)
+	Scenarios.sound_groups_live = soundGroups.sound_groups_live
+end
 
 -- Discovering a character = owning it (no duplicate counts): an owned character is a StringValue <id> (Value = id) in GachaData.
 local function owns(player, id)
@@ -4673,6 +4766,110 @@ function Scenarios.data()
 		end
 	end
 
+	-- Full-audit rulings 2026-11-30 (docs/audit/2026-11-29/rulings-2026-11-30.md): D-09, D-10, CORE-11.
+	local okAudit, errAudit = pcall(function()
+		local function flag(name, ok, value, limit)
+			check(
+				checks,
+				name,
+				tonumber(value) or (ok == true and 1 or 0), -- check rounds the value: numbers only
+				limit == nil and 1 or limit,
+				ok == true
+			)
+		end
+		-- D-09 (docs/GAME_DESIGN_REQUIREMENTS.md 7 "Read-only session", owner 2026-11-30, approved as recommended): "when
+		-- the save was written by a newer VERSION than this server's, the player plays read-only as before and sees a
+		-- notice at once that stays until they leave" (wording **proposed**). The player-facing signal is DataReadOnly,
+		-- set by the load itself (before DataLoaded), so the client's notice (ui_data_read_only_notice_shown) shows at once.
+		local sRo = makeStore({ ["Player_9840"] = { Money = 5, Version = DATA_VERSION + 1 } })
+		PlayerData.SetStore(sRo)
+		local pRo = newPlayer("ServerTestDataReadOnlyNotice")
+		local seenWithLoaded = nil
+		pRo:GetAttributeChangedSignal("DataLoaded"):Connect(function()
+			if seenWithLoaded == nil then
+				seenWithLoaded = pRo:GetAttribute("DataReadOnly") == true
+			end
+		end)
+		local loadedRo = PlayerData.Load(pRo, 9840)
+		flag(
+			"read_only_load_tells_the_player",
+			loadedRo == true and pRo:GetAttribute("DataReadOnly") == true and val(pRo, "Money") == 5
+		)
+		flag("read_only_flag_set_before_loaded", seenWithLoaded ~= false)
+		PlayerData.Save(pRo, 9840)
+		flag("read_only_notice_stays_after_save", pRo:GetAttribute("DataReadOnly") == true)
+
+		-- D-10 (docs/GAME_DESIGN_REQUIREMENTS.md 7 "No save store", owner 2026-11-30, approved as recommended): "when the
+		-- save store cannot be opened at all, the player is kicked with the same message as a failed load
+		-- (`PlayerData.FAIL_KICK`); nobody plays a session that cannot be saved."
+		-- Test seams this asks of PlayerData: SetStore(false) = no store can be opened (getStore() answers nil, as when
+		-- GetDataStore throws); SetKick(fn) = fn(player, message) replaces the kick of every load failure, Studio
+		-- included (nil puts the real kick back, which still skips Studio and non-Player instances).
+		local seams = type(PlayerData.SetKick) == "function"
+		flag("no_store_kick_seam_exists", seams)
+		if seams then
+			local kicks = {}
+			PlayerData.SetKick(function(player, message)
+				table.insert(kicks, { player, message })
+			end)
+			local okNo, errNo = pcall(function()
+				PlayerData.SetStore(false)
+				local pNo = newPlayer("ServerTestDataNoStore")
+				local loadedNo = PlayerData.Load(pNo, 9841)
+				flag("no_store_load_fails", loadedNo == false and pNo:GetAttribute("DataFailed") == true)
+				flag("no_store_not_loaded", pNo:GetAttribute("DataLoaded") ~= true)
+				local kickedNo = #kicks == 1 and kicks[1][1] == pNo and kicks[1][2] == PlayerData.FAIL_KICK
+				flag("no_store_kicks_like_a_failed_load", kickedNo, #kicks, 1)
+				-- the failed load (a store that errors every attempt) gives that same kick
+				local errStore = makeStore({})
+				function errStore:UpdateAsync()
+					error("DataStore unavailable")
+				end
+				PlayerData.SetStore(errStore)
+				local wait = PlayerData.LOAD_RETRY_WAIT
+				PlayerData.LOAD_RETRY_WAIT = 0
+				local pErr = newPlayer("ServerTestDataFailKick")
+				local okErr = pcall(PlayerData.Load, pErr, 9842)
+				PlayerData.LOAD_RETRY_WAIT = wait
+				local second = kicks[2]
+				flag(
+					"failed_load_kicks_with_fail_kick",
+					okErr and #kicks == 2 and second[1] == pErr and second[2] == PlayerData.FAIL_KICK,
+					#kicks,
+					2
+				)
+			end)
+			PlayerData.SetKick(nil)
+			if not okNo then
+				check(checks, "no_store_no_error", 0, tostring(errNo), false)
+			end
+		else
+			check(checks, "no_store_kicks_like_a_failed_load", 0, "no PlayerData.SetKick seam", false)
+		end
+
+		-- CORE-11 (docs/GAME_DESIGN_REQUIREMENTS.md 7 "Save", owner 2026-11-30, approved as recommended): "Save
+		-- (`PlayerData` VERSION 19; the shipped list is the rule) ... `Cars` (sorted owned character ids; the IVS key name
+		-- stays) ... `Speed` is no longer written". Flipped from the audit's save_matches_design_doc_7 (Characters,
+		-- VERSION 1).
+		local sDoc = makeStore({})
+		PlayerData.SetStore(sDoc)
+		local pDoc = newPlayer("ServerTestDataSaveFields")
+		PlayerData.Load(pDoc, 9843)
+		PlayerData.Save(pDoc, 9843)
+		local snapshot = sDoc.data["Player_9843"] or {}
+		flag("save_is_version_19", snapshot.Version == 19, snapshot.Version, 19)
+		flag("save_has_cars_key", type(snapshot.Cars) == "table" and snapshot.Characters == nil)
+		local sorted = type(snapshot.Cars) == "table"
+		for i = 2, sorted and #snapshot.Cars or 0 do
+			sorted = sorted and tostring(snapshot.Cars[i - 1]) < tostring(snapshot.Cars[i])
+		end
+		flag("save_cars_sorted", sorted)
+		flag("save_writes_no_speed", snapshot.Speed == nil)
+	end)
+	if not okAudit then
+		check(checks, "data_audit_rulings_no_error", 0, tostring(errAudit), false)
+	end
+
 	-- VERSION 19 (Dojos removed, design doc 4.43, owner 2026-11-11): a record below 19 with a numeric WorkshopLevel
 	-- gets the prices of levels 2 .. that level back once (PAYOUT.WORKSHOP, literal Cost(500, L - 1)); the next save
 	-- is VERSION 19 and drops WorkshopLevel, WorkshopStat and Showcase.
@@ -4749,6 +4946,12 @@ function Scenarios.data()
 	local ok, res = pcall(dataOnRealKeys)
 	if PlayerData then
 		PlayerData.TestSave = testSave
+		-- audit 2026-11-29 T-08: dataOnRealKeys leaves the store on its last fake; put the session back on its isolated
+		-- copy (SetStore(nil) returns to the copy, never the DataStore). Only when isolated: without isolation nil would
+		-- mean the live DataStore, so the store is then left as the test set it.
+		if PlayerData.Isolated == true and type(PlayerData.SetStore) == "function" then
+			PlayerData.SetStore(nil)
+		end
 	end
 	if not ok then
 		error(res, 0)
@@ -5628,6 +5831,87 @@ function Scenarios.gacha()
 			check(checks, "luck10_catch_all_never", common, 0, ok and common == 0 and (counts.leaf_medic or 0) > 0)
 		end
 	end
+	-- audit 2026-11-29 T-05: the sampled odds above can not fail for the rarest characters (mean 2, tolerance ~8.7). Here
+	-- the picker is driven by a scripted rng, with no sampling: GachaConfig.Roll checks rarest first, each with
+	-- min(1, luck / Chance) (docs/CHARACTER_GACHA_SPEC.md:34), Chance being the literal 1-in-N of the spec's tables
+	-- (CatalogTests.CAST / World2CastTests.SPEC, themselves the doc's numbers). A draw just under 1/N must give that
+	-- character, a draw just over must not; every earlier (rarer) check is fed a sure miss.
+	-- Rules audit CORE-07 (GachaConfig.Hits): a chance finer than GachaConfig.DRAW_STEP (2^-20) is drawn in stages, each
+	-- stage a draw that must land under the step, then the rest of the chance (1/N divided by step per stage, exact: the
+	-- step is a power of 2) as the last draw, so the product is exactly 1/N. Such a character's stages are fed draws just
+	-- under the step and its last draw is the one put just under or just over the rest of the literal 1/N. A stage draw
+	-- just over the step must miss too. A sure miss is still one draw per rarer check (it fails the first stage).
+	local drawStep = GachaConfig.DRAW_STEP
+	local stepOk = type(drawStep) == "number" and drawStep > 0 and drawStep < 1 and (math.frexp(drawStep)) == 0.5
+	check(checks, "roll_draw_step_power_of_2", stepOk and 1 or 0, tostring(drawStep), stepOk)
+	for _, world in (stepOk and { 1, 2 } or {}) do
+		local ordered = {}
+		for _, c in casts[world] do
+			if not c.Event and c.Chance ~= 1 then
+				table.insert(ordered, c)
+			end
+		end
+		table.sort(ordered, function(a, b)
+			return a.Chance > b.Chance
+		end)
+		local wrong = {}
+		local step = drawStep
+		for k, c in ordered do
+			-- the stages GachaConfig.Hits takes for the literal 1/N, and the rest of the chance its last draw is checked on
+			local stages, rest = 0, 1 / c.Chance
+			while rest < step and rest > 0 do
+				stages += 1
+				rest /= step
+			end
+			local cases = { { "under", 1 - 1e-6, 1 - 1e-6, true }, { "over", 1 - 1e-6, 1 + 1e-6, false } }
+			if stages > 0 then
+				table.insert(cases, { "stage_over", 1 + 1e-6, 1 - 1e-6, false })
+			end
+			for _, case in cases do
+				local draws = 0
+				local rng = {}
+				function rng.NextNumber()
+					draws += 1
+					local own = draws - k -- 0 .. stages - 1: this character's stage draws; stages: its last draw
+					if own < 0 or own > stages or (case[2] > 1 and own > 0) then
+						return 1 - 1e-12 -- a sure miss: every rarer check, and anything after this character's miss
+					elseif own < stages then
+						return case[2] * step
+					end
+					return case[3] * rest
+				end
+				local rolled, id = pcall(GachaConfig.Roll, rng, 1, world)
+				if not rolled or (id == c.Id) ~= case[4] or (case[4] and draws ~= k + stages) then
+					table.insert(
+						wrong,
+						("%s %s: got %s after %d draws (%d stages)"):format(c.Id, case[1], tostring(id), draws, stages)
+					)
+				end
+			end
+		end
+		check(
+			checks,
+			"roll_threshold_literal_w" .. world,
+			#wrong,
+			#wrong == 0 and 0 or table.concat(wrong, "; ", 1, math.min(#wrong, 6)),
+			#ordered > 0 and #wrong == 0
+		)
+		-- and nothing else: a roll of only sure misses is the catch-all
+		local rngMiss = {
+			NextNumber = function()
+				return 1 - 1e-12
+			end,
+		}
+		local okMiss, catchAll = pcall(GachaConfig.Roll, rngMiss, 1, world)
+		local wantCatchAll
+		for _, c in casts[world] do
+			if c.Chance == 1 then
+				wantCatchAll = c.Id
+			end
+		end
+		local missOk = okMiss and wantCatchAll ~= nil and catchAll == wantCatchAll
+		check(checks, "roll_all_miss_is_catch_all_w" .. world, missOk and 1 or 0, tostring(wantCatchAll), missOk)
+	end
 	-- Bad luck (nil, NaN, below 1) is treated as luck 1: the same seed gives the same sequence
 	local badLuckOk = true
 	local badLucks = { "nil", 0 / 0, 0, 0.5, -5, "10", true }
@@ -5906,6 +6190,9 @@ function Scenarios.gacha()
 		local autoRolls = pa:GetAttribute("Rolls") or -1
 		metrics.autoRolls = autoRolls
 		check(checks, "auto_roll_rate", autoRolls, "3..4 (+-1)", autoRolls >= 2 and autoRolls <= 5)
+		-- audit 2026-11-29 T-05: 10 s at one roll every 3 s (design doc section 3, CHARACTER_GACHA_SPEC.md:34) is 3 or 4
+		-- rolls, whatever the phase of the first; 2 or 5 is a wrong interval, not jitter.
+		check(checks, "auto_roll_rate_exact", autoRolls, "3..4", autoRolls >= 3 and autoRolls <= 4)
 		local ua = ownedUnique(pa)
 		check(
 			checks,
@@ -7247,6 +7534,24 @@ function Scenarios.npc()
 		local Checkpoint = sharedModule("CheckpointConfig")
 		local W1 = math.floor(C1 * Checkpoint.Bonus(0))
 		local W2 = math.floor(C2 * Checkpoint.Bonus(1))
+		-- audit 2026-11-29 T-03: Track 1 and 2 pay the doc's literals (PAYOUT.CASH / W2_CASH x PAYOUT.BONUS)
+		do
+			local lit = sharedModule("WorldConfig").Id == 2 and PAYOUT.W2_CASH or PAYOUT.CASH
+			check(
+				checks,
+				"npc_paid_literal_1",
+				W1,
+				math.floor(lit[1] * PAYOUT.BONUS[0]),
+				W1 == math.floor(lit[1] * PAYOUT.BONUS[0])
+			)
+			check(
+				checks,
+				"npc_paid_literal_2",
+				W2,
+				math.floor(lit[2] * PAYOUT.BONUS[1]),
+				W2 == math.floor(lit[2] * PAYOUT.BONUS[1])
+			)
+		end
 		local startCF = entries[1].Model.Start.CFrame + Vector3.new(0, Runner.LIFT, 0)
 		local track1Len, totalLen = 0, 0
 		for i = 2, #wps do
@@ -7782,9 +8087,9 @@ local SPAWN_LOCATION_SIZE = Vector3.new(12, 1, 12)
 -- Spawn scatter (WORLD_REDESIGN_SPEC 4, lead's choice under owner 2026-11-26, proposed): spacing, rings { radius, spots }, and the
 -- spawn disc's radius less an avatar's half width (1.5) that every spot keeps inside
 -- The wider floor (design doc 4.43, WORLD_REDESIGN_SPEC 4 "Plaza size", proposed): world edges, growth part count, tree pit (x, z size)
-local SPAWN_FLOOR_REACH = { West = -94, East = 131.6, North = 132, South = -119 }
-local SPAWN_FLOOR_PARTS = 4 -- east, south, and the north side in two either side of the tree pit
-local SPAWN_SAKURA_PIT = Vector2.new(24, 22) -- x 68 to 92, z 110 to 132
+-- (SPAWN_FLOOR_REACH, SPAWN_FLOOR_PARTS and SPAWN_SAKURA_PIT retired 2026-11-30 with the square floor, its growth parts and the
+-- Great Sakura's pit: Sakura Dojo Hub items 7 and 9, WRS 4.5 Ground; the plateau is HubTests.hub_layout's)
+local SPAWN_HUB_DRAFT = require(script.Parent.HubDraft) -- Sakura Dojo Hub draft 2 (owner 2026-11-30, WRS 4.5)
 local SPAWN_SCATTER = { Spacing = 3.5, Rings = { { 4, 6 }, { 8, 12 } }, Disc = 9.5 - 1.5 }
 local SPAWN_GEOM_TOL = 0.5 -- studs: footprints match the spec within this
 local SPAWN_TOP_TOL = 0.1 -- studs: tops match the spec within this
@@ -7793,7 +8098,7 @@ local SPAWN_OVERLAP_TOL = 0.05 -- studs of footprint overlap ignored (edges that
 local SPAWN_MIDDLE = 8 -- studs (horizontal) the SpawnLocation may be from the area centre
 local SPAWN_AT_SPAWN = 4 -- studs (horizontal) the avatar may be from WalkSpawnCFrame
 local SPAWN_FACING = 0.9 -- walk spawn look . direction to the pad centre (flat)
-local SPAWN_L5_TRACK_GAP = 2 -- studs: L5's moved pieces from any track part (WORLD_REDESIGN_SPEC 4 "Plaza size", 4.3)
+local SPAWN_L5_TRACK_GAP = 2 -- studs: the hub's pieces from any track part (WORLD_REDESIGN_SPEC 4.5: "Nothing of the hub ... within 2 studs of any road")
 local SPAWN_STAND_MIN, SPAWN_STAND_MAX = 1.5, 5 -- root height above the floor top while standing
 -- Anime town plaza (docs/WORLD_REDESIGN_SPEC.md section 4, owner 2026-10-28). Names are the test contract:
 --   SpawnArea.StartGate (Model, the torii) over SpawnArea.StartPad; stalls SpawnArea.ShopStall / Marketplace
@@ -7824,7 +8129,10 @@ local SPAWN_PLAZA = {
 		-- the summon altar replaces SidekickStall and keeps its prompt (design doc 4.36, SIDEKICK_SPEC "Summon altar")
 		-- design doc 4.45 (owner 2026-11-17): its prompt reads "Summon"; the Team altar opens Team Setup
 		{ Name = "SidekickAltar", Prompt = "OpenSidekicks", Action = "Summon" },
-		{ Name = "TeamAltar", Prompt = "OpenTeam", Action = "Team" },
+		{ Name = "TeamAltar", Prompt = "OpenTeam", Action = "Team" }, -- the Team merchant stall since 2026-11-30 (item 6)
+		-- Sakura Dojo Hub item 6 (owner 2026-11-30): the Items stall (opens the Market's Potions tab) and the Quests board
+		{ Name = "ItemsStall", Prompt = "OpenItems", Action = "Items" },
+		{ Name = "QuestsBoard", Prompt = "OpenQuests", Action = "Quests" },
 	},
 	-- Spawn showpiece (design doc 4.43, owner 2026-11-11, draft C "Terrace, wide court"; WORLD_REDESIGN_SPEC section 4).
 	-- World (x, z) at the floor: judged within POS_TOL studs (footprint centre) and FACE_TOL degrees.
@@ -7835,28 +8143,52 @@ local SPAWN_PLAZA = {
 	-- the ring of radius 84 round the spawn, one slot every 45 degrees from the gate's angle (build_plaza.py ring_spot);
 	-- the Index, the Team altar and the boss gate stand as the fuller layout (owner 2026-11-25, WORLD_REDESIGN_SPEC 4.2);
 	-- every front faces the spawn (Front = false: the Best Roll pedestal is round)
+	-- Sakura Dojo Hub draft 2 (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" items 1, 5, 6, 8; WORLD_REDESIGN_SPEC 4.5,
+	-- assets/hub_draft/report.md "Positions (draft 2)"). Replaces the ring of 84, hub layout H1's spots (Shop (-27.2, -79.5),
+	-- Market (3.1, -83.9), Index (35.7, -76.1), Best Roll (83.9, 3.1), altar (57.2, 61.6), Team (-35.0, 76.4), boss gate S4
+	-- (2.5, 94.8), World Portal (-70.51, 2.70)) and L5's slot 1. Tol: the gates stand on their terraces (not redrafted: within
+	-- the terrace's half depth of its centre).
 	RING = {
-		-- hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4): Shop, Market and Index in one cluster round the Market; the
-		-- Potions stall is removed. Was Shop (-83.9, -3.1), Potions (-57.2, -61.6), Index (76.7, -34.2).
-		{ Name = "ShopStall", At = Vector2.new(-27.2, -79.5), Front = true },
-		{ Name = "Marketplace", At = Vector2.new(3.1, -83.9), Front = true },
-		{ Name = "IndexBoard", At = Vector2.new(35.7, -76.1), Front = true },
-		{ Name = "BestRoll", At = Vector2.new(83.9, 3.1), Front = false },
-		{ Name = "SidekickAltar", At = Vector2.new(57.2, 61.6), Front = true },
-		{ Name = "TeamAltar", At = Vector2.new(-35.0, 76.4), Front = true }, -- was the slot before the gate axis (4.45)
-		{ Name = "BossGate", At = Vector2.new(2.5, 94.8), Front = true }, -- spot S4
-		-- the World Portal on the player's right, facing the spawn (owner 2026-11-30, hub layout H1, WORLD_REDESIGN_SPEC 4.4;
-		-- design doc 4.43 "Hub layout H1" 1, 4.47); was L5's (-40, 110) (4.3), before that hub-local (194, -176)
-		-- moved after the lead's Studio check (4.4 table, 2026-11-30): (-70.51, 2.70), front (0.9993, -0.0383); was (-71.4, 18.6)
-		{ Name = "WorldGate", At = Vector2.new(-70.51, 2.70), Front = true },
+		{ Name = "ShopStall", At = SPAWN_HUB_DRAFT.Pieces.Shop.At, Front = true },
+		{ Name = "Marketplace", At = SPAWN_HUB_DRAFT.Pieces.Market.At, Front = true },
+		{ Name = "IndexBoard", At = SPAWN_HUB_DRAFT.Pieces.Index.At, Front = true },
+		{ Name = "BestRoll", At = SPAWN_HUB_DRAFT.Pieces.BestRoll.At, Front = false },
+		{ Name = "SidekickAltar", At = SPAWN_HUB_DRAFT.Pieces.AltarCourt.At, Front = true },
+		{ Name = "TeamAltar", At = SPAWN_HUB_DRAFT.Pieces.Team.At, Front = true },
+		{ Name = "ItemsStall", At = SPAWN_HUB_DRAFT.Pieces.Items.At, Front = true },
+		{ Name = "QuestsBoard", At = SPAWN_HUB_DRAFT.Pieces.Quests.At, Front = true },
+		-- remodel draft 4 (owner 2026-12-02, design doc 4.43 item 13, WRS 4.5 "Remodel draft 4"): the Boss Gate at B1, its box
+		-- within the terrace's reach (Tol) and its pivot within the draft's 1 stud (Exact)
+		{
+			Name = "BossGate",
+			At = SPAWN_HUB_DRAFT.Pieces.BossTerrace.At,
+			Front = true,
+			Tol = 15 + 2.5,
+			Exact = SPAWN_HUB_DRAFT.Pieces.BossTerrace.DistTol,
+		},
+		-- remodel draft 4: the World Portal on its terrace's centre on the Boss terrace's old spot, facing the spawn (Turn 0;
+		-- was draft 3's candidate A, turned 30 degrees left); its pivot within the draft's 1 stud (Exact)
+		{
+			Name = "WorldGate",
+			At = SPAWN_HUB_DRAFT.Pieces.WorldPortal.At,
+			Front = true,
+			Turn = SPAWN_HUB_DRAFT.Pieces.WorldPortal.Turn,
+			Exact = SPAWN_HUB_DRAFT.Pieces.WorldPortal.DistTol,
+		},
 	},
-	-- the Saitamo pedestal at L5 slot 1, on the deck's right-hand bastion (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal
-	-- slots" row 1; design doc 4.43 "Balcony prow" 3). Was (-16.5, 4.4) on the middle step (4.2's statue, section 4 Saitamo spot).
-	EXCLUSIVE_XZ = Vector2.new(-23.7, 0.9),
-	SLOT_FLOOR = 3.4, -- 4.3 "Pedestal slots": the slots' floor y (was the middle step's top, 2.6)
+	-- the Saitamo spot: gamepass pedestal 1, the left one seen from the spawn (item 3, B2), 11 from the row's centre, facing the
+	-- spawn ("Face the spawn", owner 2026-11-30); was L5 slot 1 (-23.7, 0.9) facing the path
+	EXCLUSIVE_XZ = (function()
+		local row = SPAWN_HUB_DRAFT.Pieces.Pedestals.At
+		local view = row.Unit
+		return row - Vector2.new(-view.Y, view.X) * (SPAWN_HUB_DRAFT.Pedestal.Across + SPAWN_HUB_DRAFT.Pedestal.Gap)
+	end)(),
+	-- the feet on the pedestal's top: the floor (y 1) plus the plinth, 2.5 tall (assets/hub_pieces/boards/README.md, proposed);
+	-- was the L5 slot floor 3.4 plus 2.6
+	EXCLUSIVE_Y = SPAWN_HUB_DRAFT.FloorTop + 2.5,
 	TERRACE = { 26, 20, 14 }, -- step radii bottom up
 	TERRACE_STEP = 0.8, -- studs tall
-	SENSEI_XZ = Vector2.new(-80.0, 57.9),
+	SENSEI_XZ = SPAWN_HUB_DRAFT.Pieces.Sensei.At, -- flanking the gate's right end (draft 2); was (-80.0, 57.9)
 	SENSEI_FACE_MIN = 0.5, -- "facing the path": front within 60 degrees of the direction to the path axis
 }
 
@@ -7997,60 +8329,15 @@ function Scenarios.spawn_area()
 		check(checks, "spawn_scatter_on_disc", farthest, SPAWN_SCATTER.Disc, farthest <= SPAWN_SCATTER.Disc + 0.01)
 		check(checks, "spawn_scatter_faces_as_walk_spawn", sameFrame and 1 or 0, 1, sameFrame)
 	end
-	-- The wider floor (design doc 4.43 "Wider floor", WORLD_REDESIGN_SPEC 4 "Plaza size", lead's choice under owner 2026-11-26,
-	-- proposed): the west edge stays, the east, north and south edges move out; nothing approved moves. FloorRects are world
-	-- (x, z) boxes of the growth parts; with the approved Floor they cover the whole reach but the Great Sakura's tree pit.
-	local reach = A.FLOOR_REACH
-	local reachOk = type(reach) == "table"
-		and reach.West == SPAWN_FLOOR_REACH.West
-		and reach.East == SPAWN_FLOOR_REACH.East
-		and reach.North == SPAWN_FLOOR_REACH.North
-		and reach.South == SPAWN_FLOOR_REACH.South
-	check(checks, "spawn_floor_reach", reachOk and 1 or 0, 1, reachOk)
-	local rects = type(A.FloorRects) == "function" and A.FloorRects() or {}
-	check(checks, "spawn_floor_growth_parts", #rects, SPAWN_FLOOR_PARTS, #rects == SPAWN_FLOOR_PARTS)
-	local covered, apart, insideReach = 188 * 220, true, true
-	for i, r in rects do
-		covered += (r.Max.X - r.Min.X) * (r.Max.Y - r.Min.Y)
-		insideReach = insideReach
-			and r.Min.X >= SPAWN_FLOOR_REACH.West - 0.01
-			and r.Max.X <= SPAWN_FLOOR_REACH.East + 0.01
-			and r.Min.Y >= SPAWN_FLOOR_REACH.South - 0.01
-			and r.Max.Y <= SPAWN_FLOOR_REACH.North + 0.01
-		-- none overlaps the approved floor (x +-94, z +-110) or another growth part
-		for j, o in rects do
-			if
-				j ~= i
-				and r.Min.X < o.Max.X - 0.01
-				and o.Min.X < r.Max.X - 0.01
-				and r.Min.Y < o.Max.Y - 0.01
-				and o.Min.Y < r.Max.Y - 0.01
-			then
-				apart = false
-			end
-		end
-		if r.Min.X < 93.99 and r.Max.X > -93.99 and r.Min.Y < 109.99 and r.Max.Y > -109.99 then
-			apart = false
-		end
-	end
-	local reachArea = (SPAWN_FLOOR_REACH.East - SPAWN_FLOOR_REACH.West)
-		* (SPAWN_FLOOR_REACH.North - SPAWN_FLOOR_REACH.South)
-	local wantArea = reachArea - SPAWN_SAKURA_PIT.X * SPAWN_SAKURA_PIT.Y
-	check(checks, "spawn_floor_covers_reach", covered, wantArea, math.abs(covered - wantArea) <= 0.5 and insideReach)
-	check(checks, "spawn_floor_parts_apart", apart and 1 or 0, 1, apart)
-	-- the Great Sakura (approved (80, 118), trunk radius 3.2) stands in open ground: no floor part under its trunk
-	local trunkClear = true
-	for _, r in rects do
-		if 80 + 3.2 > r.Min.X and 80 - 3.2 < r.Max.X and 118 + 3.2 > r.Min.Y and 118 - 3.2 < r.Max.Y then
-			trunkClear = false
-		end
-	end
-	check(checks, "spawn_floor_sakura_pit", trunkClear and 1 or 0, 1, trunkClear and #rects > 0)
-	-- The boss gate (owner 2026-11-26): on in World 2 at spot S4, off in World 1 (WORLD_REDESIGN_SPEC 4.2)
+	-- spawn_floor_reach, spawn_floor_growth_parts, spawn_floor_covers_reach, spawn_floor_parts_apart and spawn_floor_sakura_pit
+	-- retired 2026-11-30: the square floor, its growth parts and the Great Sakura's pit are replaced by one paved plateau (Sakura
+	-- Dojo Hub items 7 and 9, WRS 4.5 Ground); the plateau's checks are HubTests.hub_layout's (hub_plateau_walkable,
+	-- hub_floor_inside_rim, hub_no_floor_rects, hub_no_sakura_pit).
+	-- The boss gate: built in both worlds on the ahead-left terrace (Sakura Dojo Hub item 8, owner 2026-11-30; was on in World 2
+	-- only at spot S4, owner 2026-11-26)
 	local GateSwitch = sharedModule("BossGateConfig")
-	local worldId = sharedModule("WorldConfig") and sharedModule("WorldConfig").Id or 1
-	local gateShipped = GateSwitch ~= nil and GateSwitch.LIVE == (worldId == 2)
-	check(checks, "spawn_boss_gate_on_in_world2_only", gateShipped and 1 or 0, 1, gateShipped)
+	local gateShipped = GateSwitch ~= nil and GateSwitch.LIVE == true
+	check(checks, "spawn_boss_gate_on_in_both_worlds", gateShipped and 1 or 0, 1, gateShipped)
 	local serviceOk = RunnerService ~= nil
 		and RaceService ~= nil
 		and PlayerData ~= nil
@@ -8082,10 +8369,17 @@ function Scenarios.spawn_area()
 		return result("spawn_area", checks, metrics)
 	end
 	local base = startPart.CFrame
-	local floor = area:FindFirstChild("Floor")
+	-- The plaza floor is the Floor* parts together (Sakura Dojo Hub, WRS 4.5 Ground: one paved plateau plus collision stand-ins,
+	-- contract "Floor*"); was one part named Floor. Every floor check below reads the union.
+	local floors = {}
+	for _, d in area:GetChildren() do
+		if d:IsA("BasePart") and string.sub(d.Name, 1, 5) == "Floor" then
+			table.insert(floors, d)
+		end
+	end
 	local spawn = area:FindFirstChild("Spawn")
 	local pad = area:FindFirstChild("StartPad")
-	local floorOk = floor ~= nil and floor:IsA("BasePart")
+	local floorOk = #floors > 0
 	local spawnOk = spawn ~= nil and spawn:IsA("SpawnLocation")
 	local padOk = pad ~= nil and pad:IsA("BasePart")
 	check(checks, "spawn_floor_exists", floorOk and 1 or 0, 1, floorOk)
@@ -8099,23 +8393,116 @@ function Scenarios.spawn_area()
 	-- (spawn_edges_exist, spawn_edges_low_and_anchored, spawn_edges_cover_three_outer_sides,
 	-- spawn_near_curb_open_at_pad, spawn_no_edge_on_pad_side, spawn_no_edge_inside_floor), which walled the IVS floor
 	-- on its open sides (the Dojo plots that stood there are removed, design doc 4.43).
-	local plazaCentre = floorOk and Vector3.new(floor.Position.X, 0, floor.Position.Z) or Vector3.zero
-	-- true if a world position lies over the plaza floor (in the floor's own space)
-	local function onPlaza(pos)
-		if not floorOk then
-			return false
+	-- the plaza centre: SpawnArea.CENTRE in the hub frame (the spawn; the plateau itself is off-centre round it, L2)
+	local centreLocal = A.CENTRE or Vector2.new(118, -80)
+	local centreWorld = A.Base and A.Base(base):PointToWorldSpace(Vector3.new(centreLocal.X, 0, centreLocal.Y))
+		or (base * CFrame.new(centreLocal.X, 0, centreLocal.Y)).Position
+	local plazaCentre = Vector3.new(centreWorld.X, 0, centreWorld.Z)
+	-- The walkable area (remodel draft 3, owner 2026-12-02, design doc 4.43 items 7, 9 and 12: the bricks pave the paths and
+	-- plazas, grass lies between, the court and the pond are cut out): the grass Floor* strips, the spawn's Terrace* steps and
+	-- Spawn, the HubPaths paving (Path*, Plaza*, Poly*, Ring*), the HubTerraces' parts and the court's CourtFloor.
+	local walkables = table.clone(floors)
+	for _, d in area:GetChildren() do
+		if d:IsA("BasePart") and (string.sub(d.Name, 1, 7) == "Terrace" or d.Name == "Spawn") then
+			table.insert(walkables, d)
 		end
-		local l = floor.CFrame:PointToObjectSpace(pos)
-		return math.abs(l.X) <= floor.Size.X / 2 and math.abs(l.Z) <= floor.Size.Z / 2
+	end
+	local hubPaths = area:FindFirstChild("HubPaths")
+	local isPaving = {}
+	for _, d in hubPaths and hubPaths:GetDescendants() or {} do
+		if d:IsA("BasePart") then
+			for _, prefix in { "Path", "Plaza", "Poly", "Ring" } do
+				if string.sub(d.Name, 1, #prefix) == prefix then
+					table.insert(walkables, d)
+					isPaving[d] = true
+					break
+				end
+			end
+		end
+	end
+	local hubTerraces = area:FindFirstChild("HubTerraces")
+	for _, d in hubTerraces and hubTerraces:GetDescendants() or {} do
+		if d:IsA("BasePart") then
+			table.insert(walkables, d)
+		end
+	end
+	local court = area:FindFirstChild("AltarCourt")
+	for _, d in court and court:GetDescendants() or {} do
+		if d:IsA("BasePart") and d.Name == "CourtFloor" then
+			table.insert(walkables, d)
+		end
+	end
+	-- true if a world position lies over a part in plan: a vertical cylinder by its radius, any other part by its box across
+	-- the two local axes nearest the horizontal
+	local function overPart(f, pos)
+		local l = f.CFrame:PointToObjectSpace(pos)
+		local axes = {
+			{ math.abs(f.CFrame.RightVector.Y), l.X, f.Size.X },
+			{ math.abs(f.CFrame.UpVector.Y), l.Y, f.Size.Y },
+			{ math.abs(f.CFrame.LookVector.Y), l.Z, f.Size.Z },
+		}
+		table.sort(axes, function(a, b)
+			return a[1] > b[1]
+		end) -- axes[1] is the vertical one
+		if f:IsA("Part") and f.Shape == Enum.PartType.Cylinder and math.abs(f.CFrame.RightVector.Y) > 0.99 then
+			return Vector2.new(l.Y, l.Z).Magnitude <= math.min(f.Size.Y, f.Size.Z) / 2
+		end
+		return math.abs(axes[2][2]) <= axes[2][3] / 2 and math.abs(axes[3][2]) <= axes[3][3] / 2
+	end
+	local function onPlaza(pos)
+		for _, f in walkables do
+			if overPart(f, pos) then
+				return true
+			end
+		end
+		return false
 	end
 	if floorOk then
-		local _, _, fTop = spawnLocalBounds(base, floor)
-		check(checks, "spawn_floor_top", fTop, SPAWN_TOP_Y, math.abs(fTop - SPAWN_TOP_Y) <= SPAWN_TOP_TOL)
-		check(checks, "spawn_floor_anchored", floor.Anchored and 1 or 0, 1, floor.Anchored)
-		local stone = SPAWN_PLAZA.STONE[floor.Material] == true
-		check(checks, "spawn_floor_stone_paving", stone and 1 or 0, 1, stone)
-		local collide = floor.CanCollide
+		-- every Floor* part: top at TOP_Y, anchored, walkable (the plateau's top; its terraces and the court are their own parts).
+		-- The Floor* parts are the grass between the paths since remodel draft 3 (design doc 4.43 item 12, 2026-12-02: "the
+		-- bricks now pave the paths, plazas, court approach and court walk; grass ... between"), so spawn_floor_stone_paving
+		-- moved to the spawn plaza's paving below.
+		local worstTop, anchored, collide = 0, true, true
+		for _, f in floors do
+			local _, _, fTop = spawnLocalBounds(base, f)
+			worstTop = math.max(worstTop, math.abs(fTop - SPAWN_TOP_Y))
+			anchored = anchored and f.Anchored
+			collide = collide and f.CanCollide
+		end
+		check(checks, "spawn_floor_top", worstTop, SPAWN_TOP_TOL, worstTop <= SPAWN_TOP_TOL)
+		check(checks, "spawn_floor_anchored", anchored and 1 or 0, 1, anchored)
 		check(checks, "spawn_floor_walkable", collide and 1 or 0, 1, collide)
+	end
+	-- the spawn plaza (WRS 4.5 "Remodel draft 3", "Paths and plazas": "round the spawn terrace (radius 37)"): HubPaths
+	-- Plaza_spawn parts exist, each textured or of stone, and the paving covers a ring at r 31 round the spawn (outside the
+	-- terrace's r 26) at every 15 degrees
+	do
+		-- stone: a stone material, or the paving image (HubPaths lays SmoothPlastic under a stone Texture)
+		local plaza, stone, paving = {}, true, {}
+		for _, d in hubPaths and hubPaths:GetDescendants() or {} do
+			if isPaving[d] then
+				table.insert(paving, d) -- the carpet avenue's Poly meets the plaza ahead: any paving covers the ring
+			end
+			if d:IsA("BasePart") and string.sub(d.Name, 1, 11) == "Plaza_spawn" then
+				table.insert(plaza, d)
+				local textured = d:FindFirstChildOfClass("Texture") ~= nil or d:FindFirstChildOfClass("Decal") ~= nil
+				stone = stone and (textured or SPAWN_PLAZA.STONE[d.Material] == true)
+			end
+		end
+		local covered = 0
+		for a = 0, 345, 15 do
+			local r = math.rad(a)
+			local q = plazaCentre + Vector3.new(math.cos(r) * 31, SPAWN_TOP_Y, math.sin(r) * 31)
+			for _, d in paving do
+				if overPart(d, q) then
+					covered += 1
+					break
+				end
+			end
+		end
+		local paved = #plaza > 0 and stone and covered == 24
+		-- value: bearings covered (of 24); -1 with no Plaza_spawn part or one neither textured nor of stone
+		check(checks, "spawn_floor_stone_paving", (#plaza > 0 and stone) and covered or -1, 24, paved)
 	end
 
 	-- SpawnLocation: the game's only one, Neutral, Duration 0, 12 x 1 x 12, purple, in the middle of the HUB, top at TOP_Y
@@ -8160,7 +8547,10 @@ function Scenarios.spawn_area()
 		check(checks, "spawn_pad_can_touch", pad.CanTouch and 1 or 0, 1, pad.CanTouch)
 		local padPoly = spawnPartPoly(pad)
 		if floorOk then
-			local gapArea = spawnPolySeparation(padPoly, spawnPartPoly(floor))
+			local gapArea = math.huge
+			for _, f in floors do
+				gapArea = math.min(gapArea, spawnPolySeparation(padPoly, spawnPartPoly(f)))
+			end
 			check(checks, "spawn_pad_touches_area", gapArea, SPAWN_TOUCH_GAP, gapArea <= SPAWN_TOUCH_GAP)
 		end
 	end
@@ -8184,10 +8574,24 @@ function Scenarios.spawn_area()
 		end
 		check(checks, "spawn_start_gate_anchored", anchoredGate and 1 or 0, 1, anchoredGate)
 		if padOk then
-			-- the pad's centre is inside the gate's footprint: walking through the gate is walking onto the pad
-			local l = gateCF:PointToObjectSpace(pad.Position)
-			local under = math.abs(l.X) <= gateSize.X / 2 and math.abs(l.Z) <= gateSize.Z / 2
-			check(checks, "spawn_pad_under_start_gate", under and 1 or 0, 1, under)
+			-- walking through the gate is walking onto the pad: the Race Start gate stands "just before the pad" (WRS 4.5 table)
+			-- with the pad "right behind the opening" and "the gate and pad touch by design" (approved draft 2,
+			-- assets/hub_draft/report.md; the gate moved 15 toward the spawn, owner 2026-11-30). Was the pad's centre inside the
+			-- gate's footprint (the torii over the pad). So: the pad's centre within the gate's width across, beyond the gate's
+			-- centre seen from the spawn, and the pad's footprint within SPAWN_TOUCH_GAP of the gate's box.
+			local gateAt = Vector2.new(gateCF.Position.X, gateCF.Position.Z)
+			local path = (gateAt - Vector2.new(plazaCentre.X, plazaCentre.Z)).Unit -- from the spawn through the gate
+			local toPad = Vector2.new(pad.Position.X, pad.Position.Z) - gateAt
+			local rx = Vector2.new(gateCF.RightVector.X, gateCF.RightVector.Z)
+			local lz = Vector2.new(gateCF.LookVector.X, gateCF.LookVector.Z)
+			-- the gate's width: its box's horizontal side most across the path
+			local width = math.abs(rx.Unit:Dot(path)) < math.abs(lz.Unit:Dot(path)) and gateSize.X or gateSize.Z
+			local beyond = toPad:Dot(path) > 0
+			local acrossOk = math.abs(toPad:Dot(Vector2.new(-path.Y, path.X))) <= width / 2
+			local touchGap =
+				spawnPolySeparation(spawnPartPoly(pad), spawnPartPoly({ CFrame = gateCF, Size = gateSize }))
+			local touches = beyond and acrossOk and touchGap <= SPAWN_TOUCH_GAP
+			check(checks, "spawn_pad_under_start_gate", touchGap, SPAWN_TOUCH_GAP, touches)
 			-- and the opening is free: no colliding gate part in the avatar-sized box standing on the pad centre
 			local params = OverlapParams.new()
 			params.FilterType = Enum.RaycastFilterType.Include
@@ -8292,12 +8696,13 @@ function Scenarios.spawn_area()
 	local function degBetween(a, b)
 		return math.deg(math.acos(math.clamp(a:Dot(b.Unit), -1, 1)))
 	end
-	local function placed(name, at, want)
+	local function placed(name, at, want, tol)
 		local err = at and (at - want).Magnitude or -1
-		check(checks, "plaza_" .. name .. "_at_showpiece_spot", err, W.POS_TOL, at ~= nil and err <= W.POS_TOL)
+		tol = tol or W.POS_TOL
+		check(checks, "plaza_" .. name .. "_at_showpiece_spot", err, tol, at ~= nil and err <= tol)
 	end
 	local function faces(name, front, want)
-		local deg = front and degBetween(front, want) or -1
+		local deg = front and want and degBetween(front, want) or -1
 		check(checks, "plaza_" .. name .. "_faces_spawn", deg, W.FACE_TOL, front ~= nil and deg <= W.FACE_TOL)
 	end
 
@@ -8310,9 +8715,15 @@ function Scenarios.spawn_area()
 			check(checks, "plaza_boss_gate_off_absent", model and 1 or 0, 0, model == nil)
 			continue
 		end
-		placed(e.Name, centreOf(model), e.At)
+		placed(e.Name, centreOf(model), e.At, e.Tol)
+		if e.Exact then
+			-- the pivot (the model's root on its spot) within the draft's DistTol (remodel draft 4)
+			local pivot = model and model:IsA("Model") and model:GetPivot().Position
+			local err = pivot and (Vector2.new(pivot.X, pivot.Z) - e.At).Magnitude or -1
+			check(checks, "plaza_" .. e.Name .. "_at_draft_spot", err, e.Exact, pivot ~= nil and err <= e.Exact)
+		end
 		if e.Front then
-			faces(e.Name, frontOf(model), (W.SPAWN_XZ - e.At).Unit)
+			faces(e.Name, frontOf(model), SPAWN_HUB_DRAFT.Turned((W.SPAWN_XZ - e.At).Unit, e.Turn))
 		end
 	end
 	local noStall = area:FindFirstChild("SidekickStall") == nil
@@ -8338,8 +8749,8 @@ function Scenarios.spawn_area()
 	end
 
 	-- The exclusive pedestal is client display (Client/PlazaSkyLoop) placed from Shared/PlazaAssets Exclusive, on L5 slot 1
-	-- facing the spawn (WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29; was the terrace's middle step); no Legends remain (design doc
-	-- 4.43; 4.24, owner 2026-11-10)
+	-- (WORLD_REDESIGN_SPEC 4.3, owner 2026-11-29; was the terrace's middle step), facing the path (owner 2026-11-30 "Face the
+	-- path"; was facing the spawn); no Legends remain (design doc 4.43; 4.24, owner 2026-11-10)
 	local PlazaAssets = sharedModule("PlazaAssets")
 	local CharacterCatalog = sharedModule("CharacterCatalog")
 	local legends = PlazaAssets and PlazaAssets.Legends or {}
@@ -8350,13 +8761,12 @@ function Scenarios.spawn_area()
 	local exclusiveAt = typeof(exclusive.Pos) == "Vector3" and Vector2.new(exclusive.Pos.X, exclusive.Pos.Z) or nil
 	placed("exclusive", exclusiveAt, W.EXCLUSIVE_XZ)
 	local front = typeof(exclusive.Face) == "Vector3" and Vector2.new(exclusive.Face.X, exclusive.Face.Z)
-	-- Facing: replaced 2026-11-30 (owner "Face the path", WORLD_REDESIGN_SPEC 4.3 "Pedestal slots" Facing; was "facing the
-	-- spawn"): the statue on slot 1 turns toward the walkway as drafted (draft_spawn_layouts.py ped_face "path"). FACE_TOL kept.
-	local slotFace = (Vector2.new(axis.Y, -axis.X) - axis * 0.55).Unit -- across to the path, 0.55 back toward the spawn
-	local exDeg = front and front.Magnitude > 1e-3 and degBetween(front.Unit, slotFace) or -1
-	check(checks, "plaza_exclusive_faces_path", exDeg, W.FACE_TOL, exDeg >= 0 and exDeg <= W.FACE_TOL)
+	-- Facing: "Face the spawn" (owner 2026-11-30, Sakura Dojo Hub item 3; replaces L5's "Face the path"). FACE_TOL kept.
+	local toSpawn = exclusiveAt and exclusiveAt.Magnitude > 1e-3 and (W.SPAWN_XZ - exclusiveAt).Unit
+	local exDeg = front and toSpawn and front.Magnitude > 1e-3 and degBetween(front.Unit, toSpawn) or -1
+	check(checks, "plaza_exclusive_faces_spawn", exDeg, W.FACE_TOL, exDeg >= 0 and exDeg <= W.FACE_TOL)
 	local exclusiveY = typeof(exclusive.Pos) == "Vector3" and exclusive.Pos.Y or -1
-	local wantExclusiveY = W.SLOT_FLOOR + 2.6 -- the slot's floor (4.3, was the middle step's top) plus the pedestal's height
+	local wantExclusiveY = W.EXCLUSIVE_Y
 	check(
 		checks,
 		"plaza_exclusive_on_terrace",
@@ -8370,7 +8780,8 @@ function Scenarios.spawn_area()
 		if
 			exclusiveAt
 			and type(p.Key) == "string"
-			and string.sub(p.Key, 1, 14) == "LegendPedestal"
+			-- pedestal 1's plain plinth (item 3), or the Saitamo pedestal's own mesh where it was
+			and (string.sub(p.Key, 1, 14) == "LegendPedestal" or string.sub(p.Key, 1, 16) == "GamepassPedestal")
 			and (Vector2.new(p.Pos.X, p.Pos.Z) - exclusiveAt).Magnitude <= W.POS_TOL
 		then
 			onPedestal = true
@@ -8378,7 +8789,8 @@ function Scenarios.spawn_area()
 	end
 	check(checks, "plaza_exclusive_on_pedestal", onPedestal and 1 or 0, 1, onPedestal)
 
-	-- The sensei beside the gate, facing the path (CheckpointConfig.NPC_POS)
+	-- The sensei beside the gate, facing the path (CheckpointConfig.NPC_POS). Since the Sakura Dojo Hub the path is the red
+	-- carpet from the spawn to Race Start, on the same spawn-pad axis (lead's choice, WRS 4.5 (proposed))
 	local npcModel = area:FindFirstChild("CheckpointNpc")
 	local senseiAt = centreOf(npcModel)
 	placed("CheckpointNpc", senseiAt, W.SENSEI_XZ)
@@ -8391,14 +8803,17 @@ function Scenarios.spawn_area()
 	-- IVS constant rects; since 2026-10-30 (spec section 3, coordinates chosen by the world build) with the live parts.
 	if apiOk and floorOk and padOk then
 		local okB, bounds = pcall(A.Bounds, base)
+		-- the world box of a part, or of a list of parts (the Floor* union)
 		local function worldBox(part)
 			local lo, hi = Vector3.new(math.huge, 0, math.huge), Vector3.new(-math.huge, 0, -math.huge)
-			local cf, h = part.CFrame, part.Size / 2
-			for _, x in { -h.X, h.X } do
-				for _, z in { -h.Z, h.Z } do
-					local w = cf:PointToWorldSpace(Vector3.new(x, 0, z))
-					lo = Vector3.new(math.min(lo.X, w.X), 0, math.min(lo.Z, w.Z))
-					hi = Vector3.new(math.max(hi.X, w.X), 0, math.max(hi.Z, w.Z))
+			for _, p in typeof(part) == "Instance" and { part } or part do
+				local cf, h = p.CFrame, p.Size / 2
+				for _, x in { -h.X, h.X } do
+					for _, z in { -h.Z, h.Z } do
+						local w = cf:PointToWorldSpace(Vector3.new(x, 0, z))
+						lo = Vector3.new(math.min(lo.X, w.X), 0, math.min(lo.Z, w.Z))
+						hi = Vector3.new(math.max(hi.X, w.X), 0, math.max(hi.Z, w.Z))
+					end
 				end
 			end
 			return lo, hi
@@ -8414,9 +8829,26 @@ function Scenarios.spawn_area()
 				math.max(math.abs(bLo.X - lo.X), math.abs(bLo.Z - lo.Z), math.abs(bHi.X - hi.X), math.abs(bHi.Z - hi.Z))
 			return math.max(e, math.abs(b.Min.Y - SPAWN_TOP_Y), math.abs(b.Max.Y - SPAWN_TOP_Y))
 		end
-		local eA = okB and type(bounds) == "table" and boxErr(bounds.Area, floor) or math.huge
+		-- the area's box is the plateau's round its rim (Shared/HubLayout.RimAt, x at least Plateau.MinX), sampled every 0.25
+		-- degrees (SpawnArea samples every 3: up to 0.03 inside, hence BOUNDS_RIM_TOL); since remodel draft 3 the grass Floor*
+		-- strips no longer reach the rim everywhere, so they are not the area's box
+		local Layout = sharedModule("HubLayout")
+		local rimParts = nil
+		if Layout and type(Layout.RimAt) == "function" then
+			local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
+			for a = -180, 179.75, 0.25 do
+				local q = Layout.At(a, Layout.RimAt(a))
+				q = Vector2.new(math.max(q.X, Layout.Plateau.MinX), q.Y)
+				lo, hi = lo:Min(q), hi:Max(q)
+			end
+			local mid = (lo + hi) / 2 + centreLocal
+			local frame = (A.Base and A.Base(base) or base) * CFrame.new(mid.X, SPAWN_TOP_Y, mid.Y)
+			rimParts = { { CFrame = frame, Size = Vector3.new(hi.X - lo.X, 0, hi.Y - lo.Y) } }
+		end
+		local BOUNDS_RIM_TOL = 0.05
+		local eA = okB and type(bounds) == "table" and rimParts and boxErr(bounds.Area, rimParts) or math.huge
 		local eP = okB and type(bounds) == "table" and boxErr(bounds.Pad, pad) or math.huge
-		check(checks, "spawn_bounds_area", eA == math.huge and -1 or eA, 0.01, eA <= 0.01)
+		check(checks, "spawn_bounds_area", eA == math.huge and -1 or eA, BOUNDS_RIM_TOL, eA <= BOUNDS_RIM_TOL)
 		check(checks, "spawn_bounds_pad", eP == math.huge and -1 or eP, 0.01, eP <= 0.01)
 	end
 
@@ -8500,7 +8932,22 @@ function Scenarios.spawn_area()
 	-- every gap at least 2.00; 4.3 keeps "the floor edges and every piece at least 2 studs inside them"). Hub layout H1 (owner
 	-- 2026-11-30, WORLD_REDESIGN_SPEC 4.4) adds the outline track along the floor's edges.
 	local movedParts = {}
-	for _, name in { "WorldGate", "Deck", "OutlineTrack" } do
+	-- Sakura Dojo Hub (owner 2026-11-30, WRS 4.5): the L5 deck is gone (item 4); every new piece of the hub keeps the 2 studs too
+	-- (HubTests.hub_road_clearance judges the whole hub against the chain's layout, offline as well)
+	for _, name in
+		{
+			"WorldGate",
+			"OutlineTrack",
+			"PortalTerrace",
+			"BossTerrace",
+			"AltarCourt",
+			"GamepassPedestals",
+			"Leaderboards",
+			"ItemsStall",
+			"QuestsBoard",
+			"TeamAltar",
+		}
+	do
 		local root = area:FindFirstChild(name)
 		check(checks, "spawn_l5_" .. name .. "_present", root and 1 or 0, 1, root ~= nil)
 		for _, d in root and root:GetDescendants() or {} do
@@ -8568,6 +9015,7 @@ function Scenarios.spawn_area()
 	local okSetup = pcall(function()
 		Money.Setup(player)
 		PlayerData.Setup(player)
+		player:SetAttribute("DataLoaded", true) -- as a loaded real player: the StartPad refuses a save still loading (C-03)
 	end)
 	check(checks, "spawn_fake_player_setup", okSetup and 1 or 0, 1, okSetup)
 
@@ -9010,6 +9458,10 @@ function Scenarios.bank()
 		local pad1 = entries[1].Model:FindFirstChild("WinPad", true)
 		local n1, n2 = specs[1].Number, specs[2].Number
 		local C1, C2 = TrackBuilder.CashFor(n1), TrackBuilder.CashFor(n2)
+		-- audit 2026-11-29 T-03: the pads' Cash as the doc's literals (PAYOUT.CASH / PAYOUT.W2_CASH), not CashFor
+		local literalCash = sharedModule("WorldConfig").Id == 2 and PAYOUT.W2_CASH or PAYOUT.CASH
+		check(checks, "bank_cash_literal_1", C1, literalCash[n1] or -1, C1 == literalCash[n1])
+		check(checks, "bank_cash_literal_2", C2, literalCash[n2] or -1, C2 == literalCash[n2])
 
 		-- MoneyService.Quote: floor(Cash * MoneyMulti), no cooldown, pays nothing
 		local pq = newTestPlayer(cleanup, "ServerTestBankQuote")
@@ -9038,6 +9490,11 @@ function Scenarios.bank()
 		local qm = call0(api.Money.Quote, pm, pad1)
 		local wantM = math.floor(C1 * multi)
 		check(checks, "quote_uses_money_multi", num(qm), wantM, multi > 1 and qm == wantM)
+		-- audit 2026-11-29 T-03: two Index points in Money give x1.2. NOT in the design doc or a spec: GachaConfig.PER_POINT.Money
+		-- = 0.1 is pinned here as a literal (gap for the owner: the Money stat point's size is undocumented).
+		check(checks, "money_multi_two_points_literal", multi, 1.2, math.abs(multi - 1.2) < 1e-9)
+		local wantLiteral = literalCash[n1] and math.floor(literalCash[n1] * 1.2) or -1
+		check(checks, "quote_money_multi_literal", num(qm), wantLiteral, qm == wantLiteral)
 
 		-- A winning NPC-mode run (fast player, slow NPCs) on both tracks
 		local route = api.RaceService.BuildRoute(entries)
@@ -9086,6 +9543,15 @@ function Scenarios.bank()
 		local Checkpoint = sharedModule("CheckpointConfig")
 		local W1 = math.floor(C1 * Checkpoint.Bonus(0))
 		local W2 = math.floor(C2 * Checkpoint.Bonus(1))
+		-- audit 2026-11-29 T-03: CheckpointConfig.Bonus against the doc's literal (design doc 4.15, PAYOUT.BONUS)
+		for k = 0, 22 do
+			local got = Checkpoint.Bonus(k)
+			check(checks, "bank_bonus_literal_" .. k, got, PAYOUT.BONUS[k], math.abs(got - PAYOUT.BONUS[k]) < 1e-9)
+		end
+		local literalPaid1 = literalCash[n1] and math.floor(literalCash[n1] * PAYOUT.BONUS[0]) or -1
+		local literalPaid2 = literalCash[n2] and math.floor(literalCash[n2] * PAYOUT.BONUS[1]) or -1
+		check(checks, "bank_paid_literal_1", W1, literalPaid1, W1 == literalPaid1)
+		check(checks, "bank_paid_literal_2", W2, literalPaid2, W2 == literalPaid2)
 		local e1 = res1.Event
 		check(checks, "bank_result_banked_field", num(e1.Banked), W1, e1.Banked == W1)
 		check(checks, "bank_result_unbanked_field", num(e1.Unbanked), 0, e1.Unbanked == nil)
@@ -10689,7 +11155,7 @@ function Scenarios.roll_anim()
 		end
 		check(checks, "roll_anim_remotes_exist", #remotesBad, table.concat(remotesBad, ","), #remotesBad == 0)
 
-		-- GachaService.Roll returns (id, isNew, turboMulti, emphasized); an emphasized roll calls
+		-- GachaService.Roll returns (id, isNew, turboMulti, emphasized, soldFor, luck, sold); an emphasized roll calls
 		-- GachaService.Announce(player, id, rolls) (which fires Remotes.RollAnnounce:FireAllClients). Fake players can
 		-- not receive remotes, so the announcement is observed by swapping GachaService.Announce for a spy.
 		local announceOk = type(originalAnnounce) == "function"
@@ -10704,8 +11170,15 @@ function Scenarios.roll_anim()
 		local packed = table.pack(pcall(GachaService.Roll, r1, secret))
 		local okR1 = packed[1] == true
 		-- Owner, 2026-10-13 (docs/ROLL_ANIMATION_SPEC.md `RollResult` bullet): a 6th value, luck, was added (was 5).
-		local sixOk = okR1 and packed.n == 7 and type(packed[7]) == "number" and packed[7] == GachaService.Luck(r1)
-		check(checks, "service_roll_returns_six_values", okR1 and packed.n - 1 or -1, 6, sixOk)
+		-- Owner, 2026-11-30, "count only what's paid" (docs/BAG_AND_AUTOSELL_SPEC.md: "its eighth value `sold` ... mark
+		-- an auto-sold roll even when it paid $0"): Roll's 7th value `sold` is that remote value, true only when auto
+		-- sell took the roll. r1 has auto sell off (Setup alone, no save), so it is false here.
+		local sevenOk = okR1
+			and packed.n == 8
+			and type(packed[7]) == "number"
+			and packed[7] == GachaService.Luck(r1)
+			and packed[8] == false
+		check(checks, "service_roll_returns_seven_values", okR1 and packed.n - 1 or -1, 7, sevenOk)
 		local first = okR1 and packed[2] == rarestId and packed[3] == true and packed[4] == 1 and packed[5] == true
 		check(checks, "service_roll_new_secret_emphasized", first and 1 or 0, 1, first)
 		local ann1 = #calls == 1
@@ -10750,19 +11223,37 @@ function Scenarios.roll_anim()
 		check(checks, "service_roll_new_but_common_not_emphasized", hatch and 1 or 0, 1, hatch)
 		check(checks, "announce_not_on_common_new_roll", #calls - before, 0, #calls == before)
 
+		-- Roll's 7th value is true when auto sell takes the roll (docs/BAG_AND_AUTOSELL_SPEC.md, owner 2026-11-30):
+		-- auto sell on at N = 1 sells the catch-all, which adds no copy.
+		local r4 = newTestPlayer(cleanup, "ServerTestRollAnimP4")
+		local Money = serverModule("MoneyService")
+		if Money and type(Money.Setup) == "function" then
+			Money.Setup(r4)
+		end
+		GachaService.Setup(r4)
+		local sellSet = GachaService.SetAutoSell(r4, true, 1)
+		local soldPacked = table.pack(pcall(GachaService.Roll, r4, seqRoller({ 0.99 })))
+		local soldOk = sellSet == true
+			and soldPacked[1] == true
+			and soldPacked.n == 8
+			and soldPacked[2] == catchAllId
+			and soldPacked[3] == false
+			and soldPacked[8] == true
+		check(checks, "service_roll_seventh_true_when_auto_sold", soldOk and 1 or 0, 1, soldOk)
+
 		-- Seeded rolls: the flag always equals IsEmphasized(id, owned before the roll); one announce per flag
 		if type(GachaConfig.IsEmphasized) == "function" then
 			local r3 = newTestPlayer(cleanup, "ServerTestRollAnimP3")
 			GachaService.Setup(r3)
 			before = #calls
-			-- The first draw hits the rarest, so the run always holds an emphasized roll: 4.40 makes them too rare to
-			-- count on from a seed.
+			-- The first roll hits the rarest, so the run always holds an emphasized roll: 4.40 makes them too rare to
+			-- count on from a seed. Every draw of that roll is 0, not only its first: GachaConfig.Hits draws a chance
+			-- finer than DRAW_STEP in several stages (rules audit CORE-07), and each stage must hit.
 			local seeded = Random.new(ROLL_ANIM_SERVICE_SEED)
-			local firstDraw = true
+			local firstRoll = true
 			local rng = {
 				NextNumber = function(_self)
-					if firstDraw then
-						firstDraw = false
+					if firstRoll then
 						return 0
 					end
 					return seeded:NextNumber()
@@ -10775,6 +11266,7 @@ function Scenarios.roll_anim()
 					table.insert(ownedBefore, v.Name)
 				end
 				local okS, id, _, _, e = pcall(GachaService.Roll, r3, rng)
+				firstRoll = false
 				if not okS then
 					rollErr += 1
 				else
@@ -12431,10 +12923,12 @@ Scenarios.gifting = require(script.Parent.GiftTests).gifting
 Scenarios.gift_mailbox = require(script.Parent.GiftTests).gift_mailbox
 Scenarios.slot_items = require(script.Parent.SlotItemTests).slot_items -- design doc 4.13 per-slot aura / trail (u4)
 Scenarios.gems = require(script.Parent.GemTests).gems -- design doc 4.35, docs/SIDEKICK_SPEC.md "Gems"
+Scenarios.npc_weather_cap = require(script.Parent.GemTests).npc_weather_cap -- design doc 4.49 "Night Race cap" (CORE-02, ECON-02)
 Scenarios.sidekicks = require(script.Parent.SidekickTests).sidekicks -- design doc 4.36, docs/SIDEKICK_SPEC.md
 Scenarios.sidekick_rotation = require(script.Parent.SidekickRotationTests).sidekick_rotation -- design doc 4.36 rotation
 Scenarios.sidekick_follow = require(script.Parent.SidekickFollowTests).sidekick_follow -- design doc 4.36, SIDEKICK_SPEC "Display"
 Scenarios.sidekick_pity = require(script.Parent.SidekickPityTests).sidekick_pity -- design doc 4.36 "Summon pity"
+Scenarios.sidekick_pity_odds = require(script.Parent.SidekickPityTests).sidekick_pity_odds -- design doc 6 "Pity odds on every surface"
 Scenarios.sidekick_tutorial = require(script.Parent.SidekickTutorialTests).sidekick_tutorial -- design doc 4.36 free summon
 Scenarios.relics = require(script.Parent.RelicTests).relics -- design doc 4.38, docs/RELIC_SPEC.md
 Scenarios.boss_arena = require(script.Parent.BossArenaTests).boss_arena -- design doc 4.37, docs/BOSS_EVENT_SPEC.md "Arena"
@@ -12480,6 +12974,12 @@ Scenarios.track_fx = require(script.Parent.TrackFxTests).track_fx
 Scenarios.harness_save = require(script.Parent.HarnessSaveTests).harness_save -- design doc 4.24 "Harness saves"
 -- docs/OWNER_QUESTIONS.md "2026-11-24 w2-cast in game" item 1 (proposed): another world's models load on demand (Server/CharacterModelService)
 Scenarios.character_models = require(script.Parent.CharacterModelTests).character_models
+-- Saved-data audit 2026-11-29 (D-01 to D-08, D-11): session-locked saves through UpdateAsync (design doc section 3).
+-- save_close and save_records drive lune mock seams: offline only, the Studio harness reports them as SKIP
+-- (TestConfig.OfflineOnly).
+Scenarios.save_close = require(script.Parent.SaveCloseTests).save_close
+Scenarios.save_records = require(script.Parent.SaveCloseTests).save_records
+Scenarios.gift_stale_pending = require(script.Parent.GiftTests).gift_stale_pending
 -- docs/WORLDS_SPEC.md section 1: on-demand cruise speed probe for RaceConfig.MAX_CRUISE (TestConfig.OnDemand)
 Scenarios.speed_probe = require(script.Parent.SpeedProbeTests).speed_probe
 -- docs/PANEL_ART_GIFTING_SPEC.md: cosmetic effects on the runner, no mass/controls change, equip preserved
@@ -12487,6 +12987,31 @@ Scenarios.runner_effects = require(script.Parent.RunnerEffectTests).make({
 	newFakeCharacter = newFakeCharacter,
 	clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
 })
+-- Lifecycle and concurrency audits 2026-11-29 (LC-03..LC-10, C-03, C-04, C-08, C-09), red first: failures stay isolated, nobody
+-- is left frozen or invisible, per-player state is released. No new local here.
+do
+	local lifecycle = require(script.Parent.LifecycleAuditTests).make({
+		newFakeCharacter = newFakeCharacter,
+		clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
+	})
+	Scenarios.player_tables_released_on_leave = lifecycle.player_tables_released_on_leave -- LC-03
+	Scenarios.runner_state_stays_forgotten = lifecycle.runner_state_stays_forgotten -- C-08
+	Scenarios.load_apply_error_fails_cleanly = lifecycle.load_apply_error_fails_cleanly -- LC-04
+	Scenarios.late_track_error_releases_hold = lifecycle.late_track_error_releases_hold -- LC-05
+	Scenarios.boot_isolates_failed_step = lifecycle.boot_isolates_failed_step -- LC-06
+	Scenarios.boss_tick_isolates_member_error = lifecycle.boss_tick_isolates_member_error -- LC-07
+	Scenarios.auto_roll_survives_roll_error = lifecycle.auto_roll_survives_roll_error -- LC-08
+	Scenarios.shop_state_kept_until_leave_save = lifecycle.shop_state_kept_until_leave_save -- LC-09 / C-10
+	Scenarios.failed_start_puts_avatar_back = lifecycle.failed_start_puts_avatar_back -- LC-10
+	Scenarios.pad_start_waits_for_load = lifecycle.pad_start_waits_for_load -- C-03
+	Scenarios.run_end_restores_slot1 = lifecycle.run_end_restores_slot1 -- C-04
+	Scenarios.showdown_survives_previous_run = lifecycle.showdown_survives_previous_run -- C-09
+end
+-- audit 2026-11-29 T-01 (docs/audit/2026-11-29/tests.md): every remote handler called with a loading player and junk
+-- arguments (offline; Studio checks the remotes exist). No new chunk-level local.
+do
+	Scenarios.remote_guards = require(script.Parent.RemoteGuardTests).remote_guards
+end
 -- Audit fixes 2026-11-20 (commit c80e4de, design doc 4.2 and 4.3): kept rolls fill empty Team slots; Auto restarts after
 -- an exhausted run. No new local here.
 do
@@ -12496,6 +13021,27 @@ do
 	})
 	Scenarios.team_fill = auditFix.team_fill
 	Scenarios.auto_restart = auditFix.auto_restart
+end
+-- Security audit 2026-11-29 (full-audit fa-sec), S-01 to S-15 less S-05, S-10, S-14 (in BossEventTests and GiftTests), plus
+-- U05's server side; rulings 2026-11-30. The server refuses what an exploiter's client sends. Red first. No new local here.
+do
+	local security = require(script.Parent.SecurityAuditTests).make({
+		newFakeCharacter = newFakeCharacter,
+		clearSpawnOfRealPlayers = clearSpawnOfRealPlayers,
+	})
+	Scenarios.passes_finished_signal_needs_ownership = security.passes_finished_signal_needs_ownership
+	Scenarios.equip_mid_run_keeps_slot_cruise = security.equip_mid_run_keeps_slot_cruise
+	Scenarios.boss_gear_locked_in_event = security.boss_gear_locked_in_event
+	Scenarios.gift_forged_cancel_keeps_route = security.gift_forged_cancel_keeps_route
+	Scenarios.gift_pending_prepare_no_write = security.gift_pending_prepare_no_write
+	Scenarios.bag_sell_many_refuses_dictionary = security.bag_sell_many_refuses_dictionary
+	Scenarios.duel_target_free_while_picking = security.duel_target_free_while_picking
+	Scenarios.duel_countdown_forfeit_no_win = security.duel_countdown_forfeit_no_win -- S-09, design doc 4.49
+	Scenarios.duel_pick_cancel = security.duel_pick_cancel -- U05 (server side), design doc 4.49
+	Scenarios.duel_held_target_and_target_left = security.duel_held_target_and_target_left -- design doc 4.49 (owner 2026-11-30)
+	Scenarios.harness_scripts_guard_studio = security.harness_scripts_guard_studio
+	Scenarios.boss_dodge_huge_index_refused = security.boss_dodge_huge_index_refused
+	Scenarios.auto_toggle_burst_limited = security.auto_toggle_burst_limited
 end
 -- docs/WORLD_REDESIGN_SPEC.md sections 1, 2 and 7: the placeholder anime runner and the car scrap list
 Scenarios.runner = require(script.Parent.RunnerTests).runner
@@ -12511,6 +13057,27 @@ Scenarios.world2_sendback = require(script.Parent.World2SendBackTests).world2_se
 Scenarios.admin_rank = require(script.Parent.AdminRankTests).admin_rank
 -- the spawn pieces' code: nothing new before their upload, each piece once after it
 Scenarios.plaza_pieces = require(script.Parent.PlazaPiecesTests).plaza_pieces
+-- the Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5 "Tests"): red until the
+-- build lands (contract: docs/HUB_BUILD_CONTRACT.md)
+do
+	local hub = require(script.Parent.HubTests)
+	Scenarios.hub_layout = hub.hub_layout
+	Scenarios.hub_leaderboards = hub.hub_leaderboards
+	Scenarios.hub_pedestals = hub.hub_pedestals
+	Scenarios.hub_altar_court = hub.hub_altar_court
+	Scenarios.hub_altar_eligibility = hub.hub_altar_eligibility
+	Scenarios.hub_boss_gate_eligibility = hub.hub_boss_gate_eligibility
+	Scenarios.hub_items_prompt = hub.hub_items_prompt
+	Scenarios.hub_quests_prompt = hub.hub_quests_prompt
+	Scenarios.hub_road_clearance = hub.hub_road_clearance
+	Scenarios.hub_rim_natural = hub.hub_rim_natural
+	Scenarios.hub_lights = hub.hub_lights -- WRS 4.5 "Budgets": 24 lights within 256 of the spawn
+	Scenarios.hub_dressing = hub.hub_dressing -- design doc 4.43 items 7, 9: the dressing kit's copies
+	-- remodel draft 3 (owner 2026-12-02, design doc 4.43 item 12, WRS 4.5 "Remodel draft 3"; red until the build lands)
+	Scenarios.hub_paths = hub.hub_paths -- stone paths: every front paved and connected, the World Portal's 12-wide road
+	Scenarios.hub_terraces = hub.hub_terraces -- planted terraces: wall faces and stairs
+	Scenarios.hub_altar_gates = hub.hub_altar_gates -- the gate ring round the Summon altar court
+end
 -- docs/WORLD_REDESIGN_SPEC.md sections 3, 5 and 7: the world layout (Dojos removed, design doc 4.43)
 do
 	local world = require(script.Parent.WorldTests).make({
@@ -12531,5 +13098,25 @@ do
 		polySeparation = spawnPolySeparation,
 	})
 end
+
+-- Rules audit 2026-11-29 (docs/audit/2026-11-29/rules.md), kinds e and f: red until the fixes land.
+do
+	local rulesAudit = require(script.Parent.RulesAuditTests).make({})
+	Scenarios.rules_audit_names = rulesAudit.rules_audit_names -- CORE-03, SIDE-02, CORE-04
+	Scenarios.rules_audit_arith = rulesAudit.rules_audit_arith -- CORE-06/07/08, ECON-08/11/15, SIDE-04, W2-03/04
+	Scenarios.rules_audit_boss = rulesAudit.rules_audit_boss -- BOSS-01, BOSS-02
+end
+
+-- Exact big Money and Gems, a prototype behind Shared/BigMoney.LIVE = false (docs/BIG_MONEY_DESIGN.md).
+do
+	local bigMoney = require(script.Parent.BigMoneyTests)
+	Scenarios.bigmoney = bigMoney.bigmoney
+	Scenarios.bigmoney_service = bigMoney.bigmoney_service
+	Scenarios.bigmoney_live = bigMoney.bigmoney_live -- rules_audit_arith with LIVE forced on
+end
+
+-- The Summon altar's motion and the hub's stall motions (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 9; offline:
+-- tools/lune/altar_motion_test, since the server mock mounts no src/client)
+Scenarios.altar_motion = require(script.Parent.AltarMotionTests).altar_motion
 
 return Scenarios

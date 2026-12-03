@@ -114,6 +114,8 @@ local panel = make("Frame", "Panel", root, {
 corner(panel, 16)
 stroke(panel, OUTLINE, 4)
 PanelSwitch.Register("Backpack", panel)
+-- Back (gamepad B, Escape): the item menu, sale question or picker opened from a tile closes first, then the page.
+PanelSwitch.SetBack("Backpack", ItemMenu.Back)
 
 -- Header: the Index frame's logo, title and art close (PanelFrame.Attach lays them out).
 local header = make("Frame", "Header", panel, { BackgroundTransparency = 1 })
@@ -465,8 +467,8 @@ sellSpares.Activated:Connect(function()
 				"Are you sure you want to sell %d %s for $%s?",
 				n,
 				n == 1 and "copy of " .. spec.Name or "copies of " .. spec.Name,
-				HudFormat.Short(n * price)
-			)
+				HudFormat.Short(BagConfig.Payout(n * price, player:GetAttribute(BagConfig.ROOM_ATTRIBUTE)))
+			) -- what would be paid: $0 at the Money cap (owner 2026-11-30, design doc 4.41)
 		end,
 	}, function(n)
 		local ok = ItemMenu.Ask("SellSpares", sellSpares, "MoneyBig", chosenCharacter, n)
@@ -501,8 +503,9 @@ end
 local function characterTile(spec, order)
 	local data = player:FindFirstChild("GachaData")
 	local entry = data and data:FindFirstChild(spec.Id)
-	local copies = entry and entry:GetAttribute("Copies") or 1
-	local b = RosterCard.new(grid, spec, order, g, spec.Id == chosenCharacter, copies > 1 and count(copies) or nil)
+	-- Design doc 4.22 (U15): the badge counts total owned, the spares (Copies, Server/GachaService) plus the first
+	local spares = entry and entry:GetAttribute("Copies") or 0
+	local b = RosterCard.new(grid, spec, order, g, spec.Id == chosenCharacter, spares >= 1 and count(spares + 1) or nil)
 	table.insert(shownTiles, b)
 	local worn = gearOf[spec.Id]
 	if worn then
@@ -721,6 +724,7 @@ local function drawMassBar()
 		spares += copies
 		money += copies * (spec and BagConfig.SELL_PRICE[spec.Rarity] or 0)
 	end
+	money = BagConfig.Payout(money, player:GetAttribute(BagConfig.ROOM_ATTRIBUTE)) -- what would be paid (owner 2026-11-30)
 	massGo.Text = string.format("Sell %d spare%s +$%s", spares, spares == 1 and "" or "s", HudFormat.Short(money))
 	massGo.Active = spares > 0
 	g.Button(massGo, spares > 0 and "Danger" or "Idle")
@@ -994,6 +998,12 @@ massSell.Activated:Connect(function()
 	UiFeedback.Play("TabSwitch")
 	render()
 end)
+-- The room under the Money cap moved (the server's MoneyRoom): the bar shows what would be paid now.
+player:GetAttributeChangedSignal(BagConfig.ROOM_ATTRIBUTE):Connect(function()
+	if selecting then
+		drawMassBar()
+	end
+end)
 massCancel.Activated:Connect(function()
 	leaveSelect()
 	render()
@@ -1086,8 +1096,18 @@ task.spawn(function()
 			renderSoon()
 		end
 	end
-	data.ChildAdded:Connect(changed)
+	-- A duplicate roll changes only the entry's Copies (Server/GachaService): the open grid redraws its badge too.
+	local function watchCopies(entry)
+		entry:GetAttributeChangedSignal("Copies"):Connect(changed)
+	end
+	data.ChildAdded:Connect(function(entry)
+		watchCopies(entry)
+		changed()
+	end)
 	data.ChildRemoved:Connect(changed)
+	for _, entry in data:GetChildren() do
+		watchCopies(entry)
+	end
 	-- The models load in the background: redraw an open grid once they arrive.
 	local models = ReplicatedStorage:WaitForChild("CharacterModels")
 	if models:GetAttribute("Ready") ~= true then

@@ -230,7 +230,8 @@ UiSpec.Guis = {
 				Text = "PLAYER PROFILE",
 			},
 			{
-				-- Session-local mute: every Sound's Volume goes to 0 (new ones too); label "OFF" while muted
+				-- Session-local mute: every Sound's effective volume (Volume times its SoundGroup chain) goes to 0, new
+				-- ones too, with no whole-game DescendantAdded hook (lead 2026-11-30, PERF-08); label "OFF" while muted
 				Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
 				Does = "local",
 				Effect = "mute",
@@ -515,7 +516,12 @@ UiSpec.Rebirth = {
 		"Please wait",
 		"Data not loaded",
 		"Stats not ready",
+		"Travelling", -- W2-02: a travelling player (Server/WorldTravel's freeze); shown as is
 	},
+	-- What the rebirth_travelling_reply_readable click's Prepare.Before saw of ButtonLabel: every Text it took from before the
+	-- click (the reply reverts to ButtonText 2.5 s after the answer, often before an After runs past Waits.ClickSettle).
+	-- Texts = { string }; Missing = true when the label was not found.
+	ReplyWatch = {},
 	-- TextColor3 / BackgroundColor3 families (0..1 channels): gold = the 4.42 heading colour (AnimeSkin Section role,
 	-- UI audit G11, c56aaf3; were red, yellow, purple); green = the 4.42 met bar fill; ink and vermilion = the 4.46
 	-- headings and met bar fill.
@@ -1361,7 +1367,9 @@ UiSpec.PhoneViewsHidden = { "MarketUi/Backdrop/Panel/Detail" }
 -- the "Loading next track" notice), SidekickAltarLock (cb67aab, the plaza altar's lock BillboardGui, made once the plaza
 -- streams in) and BossVfxScreen (60657fc, BossVfx's screen-edge flashes, made on the first boss attack). StaminaBar
 -- (Client/StaminaBar attach: one BillboardGui per visible runner, parented to PlayerGui while it runs) and SummonFx
--- (Client/SummonAltarFx build: the altar ring/beam ScreenGui, made on the first summon reveal).
+-- (Client/SummonAltarFx build: the altar ring/beam ScreenGui, made on the first summon reveal). ReadOnlyNotice
+-- (Client/ReadOnlyNotice, D-09, design doc 7 "Read-only session"): exists only while DataReadOnly is set, built at once
+-- and kept until the player leaves; judged by ui_data_read_only_notice_shown (UiSpec.ReadOnlyNotice).
 UiSpec.TransientGuis = {
 	LoadingScreen = true,
 	ArrivalReveal = true,
@@ -1372,6 +1380,17 @@ UiSpec.TransientGuis = {
 	BossVfxScreen = true,
 	StaminaBar = true,
 	SummonFx = true,
+	ReadOnlyNotice = true,
+}
+
+-- The read-only session notice (Client/ReadOnlyNotice; docs/GAME_DESIGN_REQUIREMENTS.md 7 "Read-only session", D-09,
+-- owner 2026-11-30): ScreenGui `Gui` only while DataReadOnly is true, over every panel and popup (DisplayOrder 63; the
+-- boss rewards popup is 62), display only. Text is the wording **proposed** in the design doc.
+UiSpec.ReadOnlyNotice = {
+	Gui = "ReadOnlyNotice",
+	DisplayOrder = 63,
+	Message = "Plate/Message",
+	Text = "This server runs an older version. Your progress here will not be saved. Rejoin to play on the latest version.",
 }
 
 UiSpec.IgnoreGuis = {
@@ -1464,7 +1483,8 @@ UiSpec.Waits = {
 	LoadingScreen = 95, -- s: LoadingScreen must be gone by then (its own safety limit is 90 s, design doc 4.24)
 	HudSettle = 2.5, -- HUD counters must reach the server value within this
 	-- s: a panel's open motion (scale 0.9 -> 1, 0.2 s, one preset for every panel, UI audit A29) and its tile cascade
-	-- (about 0.55 s) have settled; setPanels waits this after opening a panel unless motion is reduced (HUD spec section 10)
+	-- (about 0.55 s), or a handscroll panel's unroll (0.45 s) and ink-in (0.15 s), have settled; setPanels and its restore
+	-- wait this after (re)opening any panel unless motion is reduced (HUD spec section 10)
 	PanelMotion = 0.65,
 	-- s: a closed panel plays its close motion (0.12 s, every panel; design doc 4.20) at most this long before Visible
 	-- must be false
@@ -1601,7 +1621,13 @@ UiSpec.ServerSetup = {
 		Id = "sidekick_pity_due",
 		When = "before click sidekicks_details_guaranteed, after 'spy'",
 		What = "sidekick_states with SidekickPity at PityCount - 1 (the Mythic is due). 'restore' (or restore:sidekick_states) "
-			.. "puts it back.",
+			.. "puts it back. Player attribute UiTestPityBefore = '<mythic>:<legendary>' holds the counts it found.",
+	},
+	{
+		Id = "sidekick_legendary_due",
+		When = "before clicks sidekicks_details_legendary_due and sidekicks_featured_legendary_due, after 'spy'",
+		What = "sidekick_states with SidekickPity 0 and SidekickLegendaryPity at LegendaryPityCount - 1 (the Legendary is "
+			.. "due). UiTestPityBefore as sidekick_pity_due. 'restore' (or restore:sidekick_states) puts it back.",
 	},
 	{
 		Id = "sidekick_big_reveal",
@@ -1726,7 +1752,8 @@ Prepare:
  AttrNot        { [attribute] = value } the LocalPlayer must NOT have before the click, else state_missing
  Showcase       required showcase state before the click (true = open); never forced
  SoundProbe     the harness creates its own Sound (Volume UiSpec.Settings.ProbeVolume) before the click and
-                destroys it after the checks
+                destroys it after the checks; before a click that mutes (LabelIs "ON") UiFeedbackChecks also makes
+                the sound_fixtures_* Sounds and records pre-mute volumes (removed after sound_fixtures_restored)
  TargetActive   the target's Active before the click (true / false), else state_missing: a disabled-button click is
                 never sent to a button that turned out enabled, and the other way round
  Intercept      a RemoteFunction that must be intercepted (ServerSetup progression_spy) before the click is published,
@@ -2293,7 +2320,19 @@ UiSpec.Clicks = {
 		Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
 		Prepare = { Open = { "RacerSettings/Panel" }, Showcase = false, SoundProbe = true, LabelIs = "ON" },
 		NeedSetup = { "spy" },
-		Expect = { Remote = false, After = { "sound_label_off", "sound_probe_muted", "cue_sounds_muted" } },
+		-- sound_fixtures_muted, stream_hook_cheap_muted, mute_no_game_hook: lead 2026-11-30 (PERF-08), see UiFeedbackChecks
+		-- and UiPerfAuditUi
+		Expect = {
+			Remote = false,
+			After = {
+				"sound_label_off",
+				"sound_probe_muted",
+				"cue_sounds_muted",
+				"sound_fixtures_muted",
+				"mute_no_game_hook",
+				"stream_hook_cheap_muted",
+			},
+		},
 	},
 	{
 		Id = "sound_on",
@@ -2301,7 +2340,10 @@ UiSpec.Clicks = {
 		Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
 		Prepare = { Open = { "RacerSettings/Panel" }, Showcase = false, SoundProbe = true, LabelIs = "OFF" },
 		NeedSetup = { "spy" },
-		Expect = { Remote = false, After = { "sound_label_on", "sound_probe_restored", "cue_sounds_restored" } },
+		Expect = {
+			Remote = false,
+			After = { "sound_label_on", "sound_probe_restored", "cue_sounds_restored", "sound_fixtures_restored" },
+		},
 	},
 	{
 		Id = "effects_reduce_on",
@@ -2924,6 +2966,50 @@ table.insert(UiSpec.Clicks, {
 	NeedSetup = { "rebirth_eligible", "spy", "progression_spy" },
 	Expect = { Remote = { Name = "Rebirth", Arg = "none" }, After = { "rebirth_not_optimistic" } },
 })
+-- W2-02 (fa-econ2; WORLD2_SPEC "Undecided arrival"): a travelling player's rebirth is refused with "Travelling"
+-- (RebirthService.Rebirth). The intercepted Rebirth answers that (ServerSetup rebirth_reply_travelling) and the button's
+-- label must show it as readable text that UiSpec.Rebirth.ButtonReplies allows.
+table.insert(UiSpec.ServerSetup, {
+	Id = "rebirth_reply_travelling",
+	What = 'The intercepted Rebirth RemoteFunction answers false, "Travelling" (RebirthService.Rebirth\'s reply to a '
+		.. "travelling player) instead of the made-up reply. Gone on restore (with the spy folder).",
+	When = "after 'rebirth_eligible', 'spy' and 'progression_spy', before the rebirth_travelling_reply_readable click; "
+		.. "restore after",
+})
+-- The reply shows for 2.5 s only (RacerUiController), so this notes every ButtonLabel Text from before the click on.
+local function watchRebirthReply()
+	local watch = UiSpec.Rebirth.ReplyWatch
+	table.clear(watch)
+	watch.Texts = {}
+	local node = game:GetService("Players").LocalPlayer:FindFirstChild("PlayerGui")
+	for piece in string.gmatch(UiSpec.Rebirth.Button, "[^/]+") do
+		node = node and node:FindFirstChild(piece)
+	end
+	local label = node and node:FindFirstChild(UiSpec.Rebirth.ButtonLabel, true)
+	if not (label and label:IsA("TextLabel")) then
+		watch.Missing = true
+		return nil
+	end
+	local connection = label:GetPropertyChangedSignal("Text"):Connect(function()
+		table.insert(watch.Texts, label.Text)
+	end)
+	return function()
+		connection:Disconnect()
+	end
+end
+local rebirthTravellingPrepare = rebirthPrepare(true)
+rebirthTravellingPrepare.Before = watchRebirthReply
+table.insert(UiSpec.Clicks, {
+	Id = "rebirth_travelling_reply_readable",
+	Gui = "RacerRebirth",
+	Path = "Panel/Face/RebirthButton/Face",
+	Prepare = rebirthTravellingPrepare,
+	NeedSetup = { "rebirth_eligible", "spy", "progression_spy", "rebirth_reply_travelling" },
+	Expect = {
+		Remote = { Name = "Rebirth", Arg = "none" },
+		After = { "rebirth_not_optimistic", "rebirth_travelling_reply_shown" },
+	},
+})
 
 ---------------------------------------------------------------------------------------------------------------
 -- Daily rewards and quests share one PanelSwitch panel. Their persistent entry
@@ -3381,6 +3467,8 @@ UiSpec.Duel = {
 		Declined = "DUEL DECLINED",
 		InviteTimeout = "NO ANSWER",
 		PickTimeout = "DUEL CANCELLED",
+		-- The opponent left an invite, a countdown or a race: the toast stays (design doc 4.49, owner 2026-11-30). A target
+		-- leaving while being picked is Reason "TargetLeft": no toast (UiSpec.Duel.QuietReasons, ui_duel_pick_target_left_quiet).
 		Left = "OPPONENT LEFT",
 		NotOnFoot = "PLAYER IS RACING",
 		Busy = "PLAYER IS BUSY",
@@ -3388,6 +3476,9 @@ UiSpec.Duel = {
 		NotLoaded = "PLAYER NOT READY",
 	},
 	CancelDefault = "DUEL CANCELLED", -- any other Reason
+	-- Cancelled reasons that close the duel panels with no toast (design doc 4.49, owner 2026-11-30: a target who leaves
+	-- while being picked cancels the request quietly).
+	QuietReasons = { TargetLeft = true },
 	ToastSeconds = 3, -- the Toast hides this long after a Result / Cancelled
 	ShowGrace = 0.3, -- s after a message for the UI to show its state
 	Grace = 0.75, -- s around the "about 1 s" / "3 s" hide times
@@ -3446,6 +3537,12 @@ do
 		})
 		table.insert(UiSpec.Duel.FixtureChecks, { Setup = id, Scenario = "ui_duel" })
 	end
+	-- Not a ui_duel fixture (ui_duel would wait for a toast): UiAuditUi ui_duel_pick_target_left_quiet runs it itself.
+	table.insert(UiSpec.ServerSetup, {
+		Id = "duel_pick_target_left",
+		When = "requested by UiAuditUi ui_duel_pick_target_left_quiet",
+		What = "Fires Remotes.Duel at the test client only (0.6 s apart): PickTrack, then Cancelled { Reason = 'TargetLeft' }.",
+	})
 	-- With the real Track buttons present (a script can not create them), the generic geometry rules again
 	table.insert(UiSpec.Duel.FixtureChecks, { Setup = "duel_pick", Scenario = "ui_inventory" })
 	table.insert(UiSpec.Duel.FixtureChecks, { Setup = "duel_pick", Scenario = "ui_layout" })
@@ -3464,11 +3561,13 @@ duelClick({
 	NeedSetup = { "spy", "duel_pick" },
 	Expect = { Panels = { ["DuelUi/PickPanel"] = false }, Remote = { Name = "Duel", Args = { "Pick", 2 } } },
 })
+-- U05 (design doc 4.49, owner 2026-11-30, approved as recommended): "Closing the track picker without a pick (X, Escape or
+-- another panel) cancels the request at once". Was Remote = false; the close now sends the Duel "Cancel" action.
 duelClick({
 	Id = "duel_pick_close",
 	Path = "PickPanel/Close",
 	NeedSetup = { "spy", "duel_pick" },
-	Expect = { Panels = { ["DuelUi/PickPanel"] = false }, Remote = false },
+	Expect = { Panels = { ["DuelUi/PickPanel"] = false }, Remote = { Name = "Duel", Args = { "Cancel" } } },
 })
 duelClick({
 	Id = "duel_accept",
@@ -3489,7 +3588,11 @@ duelClick({
 	Path = "Grid/Index",
 	Prepare = only("DuelUi/PickPanel"),
 	NeedSetup = { "spy" },
-	Expect = { Panels = { ["RacerIndex/Panel"] = true, ["DuelUi/PickPanel"] = false }, Remote = false },
+	-- U05 (design doc 4.49): another panel closing the picker cancels the request too (was Remote = false)
+	Expect = {
+		Panels = { ["RacerIndex/Panel"] = true, ["DuelUi/PickPanel"] = false },
+		Remote = { Name = "Duel", Args = { "Cancel" } },
+	},
 })
 duelClick({
 	Id = "open_settings_while_duel_invite_open",
@@ -3506,7 +3609,11 @@ for _, panel in { "PickPanel", "InvitePanel" } do
 		Manual = ESCAPE_MANUAL,
 		Prepare = only("DuelUi/" .. panel),
 		NeedSetup = { "spy" },
-		Expect = { Panels = { ["DuelUi/" .. panel] = false }, Remote = false },
+		-- U05 (design doc 4.49): Escape on the picker cancels the request (was Remote = false); the invite is unchanged
+		Expect = {
+			Panels = { ["DuelUi/" .. panel] = false },
+			Remote = panel == "PickPanel" and { Name = "Duel", Args = { "Cancel" } } or false,
+		},
 	})
 end
 -- Owner-approved 2026-10-20 contracts. Existing limits and click contracts above stay intact.
@@ -4393,8 +4500,39 @@ table.insert(UiSpec.Clicks, {
 	Path = "Canvas/Chances",
 	Prepare = only(SIDEKICKS),
 	NeedSetup = { "spy", "sidekick_pity_due" },
-	Expect = { Panels = { [SIDEKICKS] = true }, Remote = false, After = { "sidekicks_details_guaranteed" } },
+	Expect = {
+		Panels = { [SIDEKICKS] = true },
+		Remote = false,
+		After = { "sidekicks_details_guaranteed", "sidekicks_pity_odds_details_mythic" },
+	},
 })
+-- Pity odds on every surface (design doc 6, owner 2026-11-30, "Both show pity odds"): with a tier due the summon page's
+-- rates, Details and the Featured Banner all read the odds the next summon rolls at (SidekickConfig.ShownOdds). Each After
+-- puts the pity counts back to what the fixture found.
+for id, click in
+	{
+		sidekicks_details_legendary_due = {
+			"Chances",
+			"sidekick_legendary_due",
+			{ "sidekicks_details_guaranteed_legendary", "sidekicks_pity_odds_details_legendary" },
+		},
+		sidekicks_featured_mythic_due = { "Banner1", "sidekick_pity_due", { "sidekicks_pity_odds_featured_mythic" } },
+		sidekicks_featured_legendary_due = {
+			"Banner1",
+			"sidekick_legendary_due",
+			{ "sidekicks_pity_odds_featured_legendary" },
+		},
+	}
+do
+	table.insert(UiSpec.Clicks, {
+		Id = id,
+		Gui = "RacerSidekicks",
+		Path = "Canvas/" .. click[1],
+		Prepare = only(SIDEKICKS),
+		NeedSetup = { "spy", click[2] },
+		Expect = { Panels = { [SIDEKICKS] = true }, Remote = false, After = click[3] },
+	})
+end
 table.insert(UiSpec.Clicks, {
 	Id = "sidekicks_autosell_open",
 	Gui = "RacerSidekicks",
@@ -5241,6 +5379,52 @@ if require(game:GetService("ReplicatedStorage").Shared.WorldConfig).Id == 2 then
 			Expect = { Remote = false, After = { "world2_welcome_closed" } },
 		})
 	end
+end
+
+-- UI audit 2026-11-29 (Client/UiTest/UiAuditUi): clicks judged by its After conditions.
+-- U16: a refused BuyUpgrade (the progression_spy proxy answers false, "money") gives the tile its Active back.
+table.insert(UiSpec.Clicks, {
+	Id = "ui_upgrade_refused_tile_recovers",
+	Gui = "RacerUpgrades",
+	Path = "Panel/Canvas/TreeWorld/money_1",
+	Prepare = only("RacerUpgrades/Panel"),
+	NeedSetup = { "on_foot", "auto_roll_off", "progression_buyable", "spy", "progression_spy" },
+	Expect = {
+		Remote = { Name = "BuyUpgrade", Arg = "upgrade_id" },
+		After = { "progression_not_optimistic", "upgrade_refused_tile_recovers" },
+	},
+})
+-- U17: the Settings footer counts the shown tab's lines.
+table.insert(UiSpec.Clicks, {
+	Id = "ui_settings_footer_follows_tab",
+	Gui = "RacerSettings",
+	Path = "Panel/Face/Header/Face/CategoryTabs/ProfileTab",
+	Prepare = only("RacerSettings/Panel"),
+	Expect = {
+		Panels = { ["RacerSettings/Panel"] = true },
+		Remote = false,
+		After = { "settings_profile_category", "settings_footer_follows_tab" },
+	},
+})
+
+-- Lifecycle audit 2026-11-29 (Client/UiTest/LifecycleUiAuditTests, LC-11): its click, right after shop_redeem_invalid_code,
+-- with the Shop prepared alone (only) plus the module's own Prepare fields.
+do
+	local click = table.clone(require(script.Parent:WaitForChild("LifecycleUiAuditTests")).Click)
+	local prep = only("ShopUi/Backdrop")
+	for key, value in click.Prepare do
+		if key ~= "Open" then
+			prep[key] = value
+		end
+	end
+	click.Prepare = prep
+	local at = #UiSpec.Clicks + 1
+	for i, c in UiSpec.Clicks do
+		if c.Id == "shop_redeem_invalid_code" then
+			at = i + 1
+		end
+	end
+	table.insert(UiSpec.Clicks, at, click)
 end
 
 return UiSpec

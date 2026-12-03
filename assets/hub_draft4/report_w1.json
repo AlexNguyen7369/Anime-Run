@@ -1,0 +1,2777 @@
+{
+	"world": 1,
+	"runs": {
+		"B1_L1": {
+			"boss": "B1",
+			"boards": "L1",
+			"positions": {
+				"WorldPortalTerrace": {
+					"Pos": [
+						-13.88,
+						111.14
+					],
+					"RightAhead": [
+						-72.0,
+						85.8
+					],
+					"Polar": [
+						-40.0,
+						112.0
+					],
+					"Yaw": 0.0,
+					"Front": [
+						0.124,
+						-0.9923
+					]
+				},
+				"BossTerrace": {
+					"Pos": [
+						136.3,
+						7.17
+					],
+					"RightAhead": [
+						-98.0,
+						-95.0
+					],
+					"Polar": [
+						-134.1,
+						136.5
+					],
+					"Yaw": 0.0,
+					"Front": [
+						-0.9986,
+						-0.0525
+					]
+				},
+				"Leaderboards": {
+					"Pos": [
+						7.64,
+						-129.91
+					],
+					"RightAhead": [
+						90.0,
+						-94.0
+					],
+					"Polar": [
+						136.2,
+						130.1
+					],
+					"Yaw": 0.0,
+					"Front": [
+						-0.0587,
+						0.9983
+					]
+				}
+			},
+			"space": {
+				"boss": {
+					"rim": 11.2,
+					"lane": 4.9,
+					"road": 35.7,
+					"court": 21.8,
+					"shop": 7.0,
+					"market": 48.8,
+					"index": 73.8,
+					"items": 138.9,
+					"team": 149.5,
+					"quests": 161.8,
+					"peds": 160.2,
+					"world": 139.2,
+					"boards": 146.3,
+					"on_paths": [
+						"boss road",
+						"shop - boss",
+						"boss - court gate 090"
+					]
+				},
+				"world": {
+					"rim": 30.7,
+					"lane": 23.1,
+					"road": 66.6,
+					"court": 120.0,
+					"shop": 129.9,
+					"market": 98.2,
+					"index": 43.9,
+					"items": 194.1,
+					"team": 169.5,
+					"quests": 147.9,
+					"peds": 120.0,
+					"boss": 139.2,
+					"boards": 216.5,
+					"on_paths": [
+						"portal (the Boss Gate's road)",
+						"best roll - portal"
+					]
+				},
+				"boards": {
+					"rim": 12.3,
+					"lane": 5.7,
+					"road": 42.7,
+					"court": 9.6,
+					"shop": 187.0,
+					"market": 215.0,
+					"index": 197.0,
+					"items": 5.9,
+					"team": 25.6,
+					"quests": 57.6,
+					"peds": 80.6,
+					"world": 216.5,
+					"boss": 146.3,
+					"on_paths": [
+						"items - court gate 270 (closed by the Leaderboards)"
+					]
+				}
+			},
+			"reach": {
+				"spawn": true,
+				"carpet avenue": true,
+				"race plaza": true,
+				"portal (the Boss Gate's road)": true,
+				"portal stair foot": true,
+				"best roll - portal": true,
+				"left street": true,
+				"index": true,
+				"market": true,
+				"shop": true,
+				"right street": true,
+				"peds": true,
+				"quests": true,
+				"team": true,
+				"items": true,
+				"court approach": true,
+				"court walk": true,
+				"court walk link (gate 090 side)": true,
+				"court walk link (gate 270 side)": true,
+				"boss road": true,
+				"boss stair foot": true,
+				"shop - boss": true,
+				"boss - court gate 090": true,
+				"gate 090": true,
+				"items - court gate 270 (closed by the Leaderboards) part 1": true,
+				"boards": true,
+				"items - boards": true,
+				"gate 270": true,
+				"koi bridge": true
+			},
+			"join_view": {
+				"Race Start gate": {
+					"in_frame_pct": 100,
+					"seen_pct": 93,
+					"cover": {
+						"K_StoneLanternA_Body.001": 2,
+						"K_StoneLanternA_Body.005": 2,
+						"K_StoneLanternA_Body.004": 2
+					},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 224.6
+				},
+				"Boss Gate": {
+					"in_frame_pct": 0,
+					"seen_pct": 0,
+					"cover": {},
+					"mesh_vertices_in_frame_pct": 0.0,
+					"mesh_margin_px": -234.9
+				},
+				"World Portal": {
+					"in_frame_pct": 100,
+					"seen_pct": 99,
+					"cover": {
+						"P_world_terrace_Body": 1
+					},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 84.4
+				}
+			},
+			"sightlines": {
+				"index": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": -0.82
+				},
+				"market": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 8.61
+				},
+				"shop": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 1.49
+				},
+				"peds": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 1.53
+				},
+				"quests": {
+					"join": {
+						"clear": "8/9",
+						"blockers": {
+							"P_peds_GamepassWall_Body": 1
+						}
+					},
+					"spawn": {
+						"clear": "8/9",
+						"blockers": {
+							"P_peds_GamepassWall_Body": 1
+						}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 11.09
+				},
+				"team": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": -0.63
+				},
+				"items": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 0.02
+				},
+				"boards": {
+					"join": {
+						"clear": "1/9",
+						"blockers": {
+							"P_items_Body": 3,
+							"P_items_Glow_pot_p": 1,
+							"P_items_Glow_pot_o": 1,
+							"AltarGates_Sakura": 3
+						}
+					},
+					"spawn": {
+						"clear": "3/9",
+						"blockers": {
+							"P_items_Body": 5,
+							"AltarGates_Sakura": 1
+						}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 0.05
+				},
+				"boss": {
+					"join": {
+						"clear": "8/9",
+						"blockers": {
+							"AltarGates_Sakura": 1
+						}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 0.98
+				},
+				"world": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "7/9",
+						"blockers": {
+							"K_SakuraTreeB_Body.003": 2
+						}
+					},
+					"join_in_frame": true,
+					"join_frame_x": 0.2
+				}
+			},
+			"dressing_inside": {
+				"StoneLanternA": 8,
+				"SakuraTreeA": 4,
+				"SakuraBushFar": 25,
+				"SakuraTreeB": 5,
+				"FlowerBed": 4,
+				"SakuraBushA": 13,
+				"RockSetB": 4,
+				"RockSetA": 7
+			},
+			"dressing_outside": {
+				"SakuraTreeB": 15,
+				"X_Shrub": 53,
+				"SakuraTreeC": 4,
+				"SakuraTreeA": 14,
+				"RockSetC": 3,
+				"RidgeTorii": 6
+			},
+			"info": {
+				"steps": [
+					{
+						"terrace": [
+							119.0,
+							131.0
+						],
+						"steps": 12,
+						"toward": 97
+					},
+					{
+						"terrace": [
+							79.0,
+							129.0
+						],
+						"steps": 9,
+						"toward": 82
+					},
+					{
+						"terrace": [
+							-8.0,
+							145.0
+						],
+						"steps": 7,
+						"toward": 112
+					}
+				],
+				"gates": "final",
+				"dressing": {
+					"StoneLanternA": 8,
+					"SakuraTreeA": 18,
+					"SakuraBushFar": 25,
+					"SakuraTreeB": 20,
+					"FlowerBed": 4,
+					"SakuraBushA": 13,
+					"RockSetB": 4,
+					"RockSetA": 7,
+					"X_Shrub": 53,
+					"SakuraTreeC": 4,
+					"RockSetC": 3,
+					"RidgeTorii": 6
+				},
+				"garden_trees": 5,
+				"ring_trees": 33,
+				"ring_rocks": 3,
+				"beds_extra": 4,
+				"rocks": 8,
+				"petals": 636
+			},
+			"terraces": 4,
+			"tris": {
+				"pieces": 43117,
+				"court": 23038,
+				"gates": 11518,
+				"ground": 35082,
+				"paving": 14764,
+				"kerbs": 13476,
+				"walls": 808,
+				"water": 4952,
+				"trees": 7264,
+				"bushes": 6660,
+				"rocks": 1200,
+				"lanterns": 2368,
+				"benches": 0,
+				"beds": 1840,
+				"petals": 636,
+				"ring": 37832,
+				"draft2_kept": {
+					"Ctx_Ground": 8,
+					"Ctx_Roads": 36432,
+					"Ctx_StartLine": 12,
+					"T_Terrain": 72692,
+					"H_Spawn": 592,
+					"H_SpawnRim": 192,
+					"H_Carpet": 148,
+					"P_isl": 1296,
+					"P_drones": 496,
+					"P_race": 448,
+					"P_pad": 12,
+					"P_sensei": 132,
+					"P_best": 348,
+					"P_railing": 5472,
+					"P_lane": 720,
+					"T_Bank": 840,
+					"P_waterfalls": 384,
+					"Ctx_Player": 72
+				},
+				"scene_total": 324851,
+				"scene_total_without_roads": 288327
+			},
+			"clearance": {
+				"pieces": {
+					"w1": 3.7,
+					"w2": 3.7,
+					"at": [
+						-92.3,
+						54.6
+					]
+				},
+				"court": {
+					"w1": 38.2,
+					"w2": 124.0,
+					"at": [
+						105.4,
+						-139.8
+					]
+				},
+				"gates": {
+					"w1": 31.0,
+					"w2": 107.6,
+					"at": [
+						70.2,
+						-147.0
+					]
+				},
+				"ground": {
+					"w1": 2.0,
+					"w2": 2.0,
+					"at": [
+						-94.0,
+						-0.2
+					]
+				},
+				"paving": {
+					"w1": 3.0,
+					"w2": 3.0,
+					"at": [
+						-93.0,
+						40.0
+					]
+				},
+				"kerbs": {
+					"w1": 2.5,
+					"w2": 2.5,
+					"at": [
+						-93.5,
+						64.2
+					]
+				},
+				"walls": {
+					"w1": 30.7,
+					"w2": 98.2,
+					"at": [
+						118.1,
+						157.3
+					]
+				},
+				"water": {
+					"w1": 18.3,
+					"w2": 18.3,
+					"at": [
+						-77.7,
+						13.6
+					]
+				},
+				"trees": {
+					"w1": 32.1,
+					"w2": 53.8,
+					"at": [
+						52.6,
+						-145.9
+					]
+				},
+				"bushes": {
+					"w1": 4.6,
+					"w2": 4.6,
+					"at": [
+						-91.4,
+						-44.8
+					]
+				},
+				"rocks": {
+					"w1": 10.1,
+					"w2": 10.1,
+					"at": [
+						-85.9,
+						79.9
+					]
+				},
+				"lanterns": {
+					"w1": 22.7,
+					"w2": 22.7,
+					"at": [
+						-73.3,
+						52.1
+					]
+				},
+				"beds": {
+					"w1": 17.8,
+					"w2": 17.8,
+					"at": [
+						-78.2,
+						-8.8
+					]
+				},
+				"petals": {
+					"w1": 3.9,
+					"w2": 3.9,
+					"at": [
+						-92.6,
+						82.0
+					]
+				},
+				"ring": {
+					"w1": 4.4,
+					"w2": 5.4,
+					"at": [
+						-12.8,
+						-173.6
+					]
+				}
+			},
+			"ground": {
+				"max_slope": 57.8,
+				"mound_max": 4.3
+			},
+			"zones": {
+				"index": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						60.9,
+						70.2
+					],
+					[
+						69.5,
+						83.6
+					],
+					[
+						47.7,
+						97.8
+					],
+					[
+						39.0,
+						84.3
+					]
+				],
+				"market": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						112.2,
+						74.5
+					],
+					[
+						124.6,
+						84.6
+					],
+					[
+						108.2,
+						104.7
+					],
+					[
+						95.8,
+						94.6
+					]
+				],
+				"shop": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						130.3,
+						33.9
+					],
+					[
+						145.3,
+						39.4
+					],
+					[
+						136.4,
+						63.8
+					],
+					[
+						121.3,
+						58.3
+					]
+				],
+				"peds": [
+					[
+						-66.3,
+						-30.4
+					],
+					[
+						-49.2,
+						-53.9
+					],
+					[
+						-40.3,
+						-47.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-57.4,
+						-24.0
+					]
+				],
+				"quests": [
+					[
+						-58.7,
+						-62.4
+					],
+					[
+						-40.9,
+						-75.3
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-52.9,
+						-54.3
+					]
+				],
+				"team": [
+					[
+						-40.4,
+						-94.6
+					],
+					[
+						-15.4,
+						-101.7
+					],
+					[
+						-11.0,
+						-86.3
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-36.0,
+						-79.2
+					]
+				],
+				"items": [
+					[
+						-9.1,
+						-104.4
+					],
+					[
+						-8.6,
+						-120.4
+					],
+					[
+						17.4,
+						-119.4
+					],
+					[
+						16.8,
+						-103.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					]
+				],
+				"boards": [
+					[
+						-16.1,
+						-127.3
+					],
+					[
+						-15.6,
+						-135.3
+					],
+					[
+						31.3,
+						-132.5
+					],
+					[
+						30.9,
+						-124.5
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					]
+				],
+				"boards (draft 3 spot)": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						48.0,
+						59.8
+					],
+					[
+						50.8,
+						67.3
+					],
+					[
+						6.9,
+						84.1
+					],
+					[
+						4.1,
+						76.6
+					]
+				],
+				"left row": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						130.3,
+						33.9
+					],
+					[
+						145.3,
+						39.4
+					],
+					[
+						136.4,
+						63.8
+					],
+					[
+						124.6,
+						84.6
+					],
+					[
+						108.2,
+						104.7
+					],
+					[
+						47.7,
+						97.8
+					],
+					[
+						6.9,
+						84.1
+					],
+					[
+						4.1,
+						76.6
+					]
+				],
+				"right row": [
+					[
+						-66.3,
+						-30.4
+					],
+					[
+						-58.7,
+						-62.4
+					],
+					[
+						-40.4,
+						-94.6
+					],
+					[
+						-8.6,
+						-120.4
+					],
+					[
+						17.4,
+						-119.4
+					],
+					[
+						16.8,
+						-103.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-57.4,
+						-24.0
+					]
+				],
+				"boss": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						152.3,
+						-12.0
+					],
+					[
+						150.2,
+						27.9
+					],
+					[
+						120.3,
+						26.4
+					]
+				],
+				"world": [
+					[
+						-34.6,
+						123.7
+					],
+					[
+						-30.9,
+						93.9
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						3.1,
+						128.4
+					]
+				]
+			},
+			"notes": []
+		},
+		"B2_L1": {
+			"boss": "B2",
+			"boards": "L1",
+			"positions": {
+				"WorldPortalTerrace": {
+					"Pos": [
+						-13.88,
+						111.14
+					],
+					"RightAhead": [
+						-72.0,
+						85.8
+					],
+					"Polar": [
+						-40.0,
+						112.0
+					],
+					"Yaw": 0.0,
+					"Front": [
+						0.124,
+						-0.9923
+					]
+				},
+				"BossTerrace": {
+					"Pos": [
+						133.63,
+						12.38
+					],
+					"RightAhead": [
+						-100.0,
+						-89.5
+					],
+					"Polar": [
+						-131.8,
+						134.2
+					],
+					"Yaw": 90.0,
+					"Front": [
+						0.0922,
+						-0.9957
+					]
+				},
+				"Leaderboards": {
+					"Pos": [
+						7.64,
+						-129.91
+					],
+					"RightAhead": [
+						90.0,
+						-94.0
+					],
+					"Polar": [
+						136.2,
+						130.1
+					],
+					"Yaw": 0.0,
+					"Front": [
+						-0.0587,
+						0.9983
+					]
+				}
+			},
+			"space": {
+				"boss": {
+					"rim": 10.2,
+					"lane": 5.5,
+					"road": 35.8,
+					"court": 18.5,
+					"shop": 6.7,
+					"market": 48.8,
+					"index": 68.2,
+					"items": 139.5,
+					"team": 150.4,
+					"quests": 162.8,
+					"peds": 161.3,
+					"world": 133.9,
+					"boards": 146.7,
+					"on_paths": [
+						"boss road",
+						"shop - boss"
+					]
+				},
+				"world": {
+					"rim": 30.7,
+					"lane": 23.1,
+					"road": 66.6,
+					"court": 120.0,
+					"shop": 129.9,
+					"market": 98.2,
+					"index": 43.9,
+					"items": 194.1,
+					"team": 169.5,
+					"quests": 147.9,
+					"peds": 120.0,
+					"boss": 133.9,
+					"boards": 216.5,
+					"on_paths": [
+						"portal (the Boss Gate's road)",
+						"best roll - portal"
+					]
+				},
+				"boards": {
+					"rim": 12.3,
+					"lane": 5.7,
+					"road": 42.7,
+					"court": 9.6,
+					"shop": 187.0,
+					"market": 215.0,
+					"index": 197.0,
+					"items": 5.9,
+					"team": 25.6,
+					"quests": 57.6,
+					"peds": 80.6,
+					"world": 216.5,
+					"boss": 146.7,
+					"on_paths": [
+						"items - court gate 270 (closed by the Leaderboards)"
+					]
+				}
+			},
+			"reach": {
+				"spawn": true,
+				"carpet avenue": true,
+				"race plaza": true,
+				"portal (the Boss Gate's road)": true,
+				"portal stair foot": true,
+				"best roll - portal": true,
+				"left street": true,
+				"index": true,
+				"market": true,
+				"shop": true,
+				"right street": true,
+				"peds": true,
+				"quests": true,
+				"team": true,
+				"items": true,
+				"court approach": true,
+				"court walk": true,
+				"boss road": true,
+				"boss stair foot": true,
+				"shop - boss": true,
+				"boss - court gate 090": true,
+				"gate 090": true,
+				"items - court gate 270 (closed by the Leaderboards) part 1": true,
+				"items - court gate 270 (closed by the Leaderboards) part 2": true,
+				"boards": true,
+				"items - boards": true,
+				"gate 270": true,
+				"koi bridge": true
+			},
+			"join_view": {
+				"Race Start gate": {
+					"in_frame_pct": 100,
+					"seen_pct": 93,
+					"cover": {
+						"K_StoneLanternA_Body.002": 2,
+						"K_StoneLanternA_Body.006": 2,
+						"K_StoneLanternA_Body.005": 2
+					},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 224.6
+				},
+				"Boss Gate": {
+					"in_frame_pct": 0,
+					"seen_pct": 0,
+					"cover": {},
+					"mesh_vertices_in_frame_pct": 0.0,
+					"mesh_margin_px": -300.5
+				},
+				"World Portal": {
+					"in_frame_pct": 100,
+					"seen_pct": 99,
+					"cover": {
+						"P_world_terrace_Body": 1
+					},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 84.4
+				}
+			},
+			"sightlines": {
+				"index": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": -0.82
+				},
+				"market": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 8.61
+				},
+				"shop": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 1.49
+				},
+				"peds": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 1.53
+				},
+				"quests": {
+					"join": {
+						"clear": "8/9",
+						"blockers": {
+							"P_peds_GamepassWall_Body": 1
+						}
+					},
+					"spawn": {
+						"clear": "8/9",
+						"blockers": {
+							"P_peds_GamepassWall_Body": 1
+						}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 11.09
+				},
+				"team": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": -0.63
+				},
+				"items": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 0.02
+				},
+				"boards": {
+					"join": {
+						"clear": "1/9",
+						"blockers": {
+							"P_items_Body": 3,
+							"P_items_Glow_pot_p": 1,
+							"P_items_Glow_pot_o": 1,
+							"AltarGates_Sakura": 3
+						}
+					},
+					"spawn": {
+						"clear": "3/9",
+						"blockers": {
+							"P_items_Body": 5,
+							"AltarGates_Sakura": 1
+						}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 0.05
+				},
+				"boss": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 1.02
+				},
+				"world": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "7/9",
+						"blockers": {
+							"K_SakuraTreeB_Body.002": 2
+						}
+					},
+					"join_in_frame": true,
+					"join_frame_x": 0.2
+				}
+			},
+			"dressing_inside": {
+				"StoneLanternA": 9,
+				"X_Bench": 2,
+				"SakuraTreeA": 5,
+				"SakuraBushFar": 23,
+				"SakuraTreeB": 4,
+				"FlowerBed": 4,
+				"SakuraBushA": 13,
+				"RockSetB": 5,
+				"RockSetA": 6
+			},
+			"dressing_outside": {
+				"SakuraTreeB": 11,
+				"X_Shrub": 42,
+				"SakuraTreeA": 16,
+				"SakuraTreeC": 4,
+				"RockSetC": 3,
+				"RidgeTorii": 6
+			},
+			"info": {
+				"steps": [
+					{
+						"terrace": [
+							99.0,
+							132.0
+						],
+						"steps": 12,
+						"toward": 82
+					},
+					{
+						"terrace": [
+							136.0,
+							111.0
+						],
+						"steps": 9,
+						"toward": 0
+					},
+					{
+						"terrace": [
+							-9.0,
+							144.0
+						],
+						"steps": 7,
+						"toward": 105
+					}
+				],
+				"gates": "final",
+				"dressing": {
+					"StoneLanternA": 9,
+					"X_Bench": 2,
+					"SakuraTreeA": 21,
+					"SakuraBushFar": 23,
+					"SakuraTreeB": 15,
+					"FlowerBed": 4,
+					"SakuraBushA": 13,
+					"RockSetB": 5,
+					"RockSetA": 6,
+					"X_Shrub": 42,
+					"SakuraTreeC": 4,
+					"RockSetC": 3,
+					"RidgeTorii": 6
+				},
+				"garden_trees": 3,
+				"ring_trees": 31,
+				"ring_rocks": 3,
+				"beds_extra": 4,
+				"rocks": 8,
+				"petals": 599
+			},
+			"terraces": 4,
+			"tris": {
+				"pieces": 43117,
+				"court": 23038,
+				"gates": 11518,
+				"ground": 35082,
+				"paving": 15028,
+				"kerbs": 13668,
+				"walls": 812,
+				"water": 4952,
+				"trees": 7424,
+				"bushes": 6460,
+				"rocks": 1280,
+				"lanterns": 2664,
+				"benches": 96,
+				"beds": 1840,
+				"petals": 599,
+				"ring": 34920,
+				"draft2_kept": {
+					"Ctx_Ground": 8,
+					"Ctx_Roads": 36432,
+					"Ctx_StartLine": 12,
+					"T_Terrain": 72692,
+					"H_Spawn": 592,
+					"H_SpawnRim": 192,
+					"H_Carpet": 148,
+					"P_isl": 1296,
+					"P_drones": 496,
+					"P_race": 448,
+					"P_pad": 12,
+					"P_sensei": 132,
+					"P_best": 348,
+					"P_railing": 5472,
+					"P_lane": 720,
+					"T_Bank": 840,
+					"P_waterfalls": 384,
+					"Ctx_Player": 72
+				},
+				"scene_total": 322794,
+				"scene_total_without_roads": 286270
+			},
+			"clearance": {
+				"pieces": {
+					"w1": 3.7,
+					"w2": 3.7,
+					"at": [
+						-92.3,
+						54.6
+					]
+				},
+				"court": {
+					"w1": 38.2,
+					"w2": 124.0,
+					"at": [
+						105.4,
+						-139.8
+					]
+				},
+				"gates": {
+					"w1": 31.0,
+					"w2": 107.6,
+					"at": [
+						70.2,
+						-147.0
+					]
+				},
+				"ground": {
+					"w1": 2.0,
+					"w2": 2.0,
+					"at": [
+						-94.0,
+						-0.2
+					]
+				},
+				"paving": {
+					"w1": 3.0,
+					"w2": 3.0,
+					"at": [
+						-93.0,
+						40.0
+					]
+				},
+				"kerbs": {
+					"w1": 2.5,
+					"w2": 2.5,
+					"at": [
+						-93.5,
+						64.2
+					]
+				},
+				"walls": {
+					"w1": 29.1,
+					"w2": 96.6,
+					"at": [
+						158.9,
+						108.5
+					]
+				},
+				"water": {
+					"w1": 18.3,
+					"w2": 18.3,
+					"at": [
+						-77.7,
+						13.6
+					]
+				},
+				"trees": {
+					"w1": 32.6,
+					"w2": 53.8,
+					"at": [
+						155.4,
+						-30.9
+					]
+				},
+				"bushes": {
+					"w1": 5.3,
+					"w2": 5.3,
+					"at": [
+						-90.7,
+						-53.0
+					]
+				},
+				"rocks": {
+					"w1": 17.8,
+					"w2": 17.8,
+					"at": [
+						-78.2,
+						9.9
+					]
+				},
+				"lanterns": {
+					"w1": 22.7,
+					"w2": 22.7,
+					"at": [
+						-73.3,
+						52.1
+					]
+				},
+				"benches": {
+					"w1": 62.3,
+					"w2": 96.6,
+					"at": [
+						125.7,
+						-23.9
+					]
+				},
+				"beds": {
+					"w1": 15.7,
+					"w2": 15.7,
+					"at": [
+						-80.3,
+						29.6
+					]
+				},
+				"petals": {
+					"w1": 3.0,
+					"w2": 3.0,
+					"at": [
+						-93.0,
+						76.8
+					]
+				},
+				"ring": {
+					"w1": 4.6,
+					"w2": 10.7,
+					"at": [
+						78.7,
+						-173.4
+					]
+				}
+			},
+			"ground": {
+				"max_slope": 57.8,
+				"mound_max": 4.3
+			},
+			"zones": {
+				"index": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						60.9,
+						70.2
+					],
+					[
+						69.5,
+						83.6
+					],
+					[
+						47.7,
+						97.8
+					],
+					[
+						39.0,
+						84.3
+					]
+				],
+				"market": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						112.2,
+						74.5
+					],
+					[
+						124.6,
+						84.6
+					],
+					[
+						108.2,
+						104.7
+					],
+					[
+						95.8,
+						94.6
+					]
+				],
+				"shop": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						130.3,
+						33.9
+					],
+					[
+						145.3,
+						39.4
+					],
+					[
+						136.4,
+						63.8
+					],
+					[
+						121.3,
+						58.3
+					]
+				],
+				"peds": [
+					[
+						-66.3,
+						-30.4
+					],
+					[
+						-49.2,
+						-53.9
+					],
+					[
+						-40.3,
+						-47.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-57.4,
+						-24.0
+					]
+				],
+				"quests": [
+					[
+						-58.7,
+						-62.4
+					],
+					[
+						-40.9,
+						-75.3
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-52.9,
+						-54.3
+					]
+				],
+				"team": [
+					[
+						-40.4,
+						-94.6
+					],
+					[
+						-15.4,
+						-101.7
+					],
+					[
+						-11.0,
+						-86.3
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-36.0,
+						-79.2
+					]
+				],
+				"items": [
+					[
+						-9.1,
+						-104.4
+					],
+					[
+						-8.6,
+						-120.4
+					],
+					[
+						17.4,
+						-119.4
+					],
+					[
+						16.8,
+						-103.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					]
+				],
+				"boards": [
+					[
+						-16.1,
+						-127.3
+					],
+					[
+						-15.6,
+						-135.3
+					],
+					[
+						31.3,
+						-132.5
+					],
+					[
+						30.9,
+						-124.5
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					]
+				],
+				"boards (draft 3 spot)": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						48.0,
+						59.8
+					],
+					[
+						50.8,
+						67.3
+					],
+					[
+						6.9,
+						84.1
+					],
+					[
+						4.1,
+						76.6
+					]
+				],
+				"left row": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						130.3,
+						33.9
+					],
+					[
+						145.3,
+						39.4
+					],
+					[
+						136.4,
+						63.8
+					],
+					[
+						124.6,
+						84.6
+					],
+					[
+						108.2,
+						104.7
+					],
+					[
+						47.7,
+						97.8
+					],
+					[
+						6.9,
+						84.1
+					],
+					[
+						4.1,
+						76.6
+					]
+				],
+				"right row": [
+					[
+						-66.3,
+						-30.4
+					],
+					[
+						-58.7,
+						-62.4
+					],
+					[
+						-40.4,
+						-94.6
+					],
+					[
+						-8.6,
+						-120.4
+					],
+					[
+						17.4,
+						-119.4
+					],
+					[
+						16.8,
+						-103.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-57.4,
+						-24.0
+					]
+				],
+				"boss": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						125.8,
+						-11.4
+					],
+					[
+						145.7,
+						-9.6
+					],
+					[
+						152.2,
+						29.2
+					],
+					[
+						112.3,
+						25.5
+					]
+				]
+			},
+			"notes": []
+		},
+		"B1_L2": {
+			"boss": "B1",
+			"boards": "L2",
+			"positions": {
+				"WorldPortalTerrace": {
+					"Pos": [
+						-13.88,
+						111.14
+					],
+					"RightAhead": [
+						-72.0,
+						85.8
+					],
+					"Polar": [
+						-40.0,
+						112.0
+					],
+					"Yaw": 0.0,
+					"Front": [
+						0.124,
+						-0.9923
+					]
+				},
+				"BossTerrace": {
+					"Pos": [
+						136.3,
+						7.17
+					],
+					"RightAhead": [
+						-98.0,
+						-95.0
+					],
+					"Polar": [
+						-134.1,
+						136.5
+					],
+					"Yaw": 0.0,
+					"Front": [
+						-0.9986,
+						-0.0525
+					]
+				},
+				"Leaderboards": {
+					"Pos": [
+						20.96,
+						-136.14
+					],
+					"RightAhead": [
+						85.5,
+						-108.0
+					],
+					"Polar": [
+						141.6,
+						137.7
+					],
+					"Yaw": -10.0,
+					"Front": [
+						0.0218,
+						0.9998
+					]
+				}
+			},
+			"space": {
+				"boss": {
+					"rim": 11.2,
+					"lane": 4.9,
+					"road": 35.7,
+					"court": 21.8,
+					"shop": 7.0,
+					"market": 48.8,
+					"index": 73.8,
+					"items": 138.9,
+					"team": 149.5,
+					"quests": 161.8,
+					"peds": 160.2,
+					"world": 139.2,
+					"boards": 146.1,
+					"on_paths": [
+						"boss road",
+						"shop - boss",
+						"boss - court gate 090"
+					]
+				},
+				"world": {
+					"rim": 30.7,
+					"lane": 23.1,
+					"road": 66.6,
+					"court": 120.0,
+					"shop": 129.9,
+					"market": 98.2,
+					"index": 43.9,
+					"items": 194.1,
+					"team": 169.5,
+					"quests": 147.9,
+					"peds": 120.0,
+					"boss": 139.2,
+					"boards": 221.6,
+					"on_paths": [
+						"portal (the Boss Gate's road)",
+						"best roll - portal"
+					]
+				},
+				"boards": {
+					"rim": 11.1,
+					"lane": 4.4,
+					"road": 37.3,
+					"court": 3.4,
+					"shop": 187.3,
+					"market": 217.9,
+					"index": 203.5,
+					"items": 11.5,
+					"team": 32.6,
+					"quests": 68.2,
+					"peds": 90.7,
+					"world": 221.6,
+					"boss": 146.1,
+					"on_paths": [
+						"items - court gate 270 (closed by the Leaderboards)",
+						"gate 270"
+					]
+				}
+			},
+			"reach": {
+				"spawn": true,
+				"carpet avenue": true,
+				"race plaza": true,
+				"portal (the Boss Gate's road)": true,
+				"portal stair foot": true,
+				"best roll - portal": true,
+				"left street": true,
+				"index": true,
+				"market": true,
+				"shop": true,
+				"right street": true,
+				"peds": true,
+				"quests": true,
+				"team": true,
+				"items": true,
+				"court approach": true,
+				"court walk": true,
+				"boss road": true,
+				"boss stair foot": true,
+				"shop - boss": true,
+				"boss - court gate 090": true,
+				"gate 090": true,
+				"items - court gate 270 (closed by the Leaderboards) part 1": true,
+				"boards": true,
+				"items - boards": true,
+				"gate 270": true,
+				"koi bridge": true
+			},
+			"join_view": {
+				"Race Start gate": {
+					"in_frame_pct": 100,
+					"seen_pct": 93,
+					"cover": {
+						"K_StoneLanternA_Body.001": 2,
+						"K_StoneLanternA_Body.005": 2,
+						"K_StoneLanternA_Body.004": 2
+					},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 224.6
+				},
+				"Boss Gate": {
+					"in_frame_pct": 0,
+					"seen_pct": 0,
+					"cover": {},
+					"mesh_vertices_in_frame_pct": 0.0,
+					"mesh_margin_px": -234.9
+				},
+				"World Portal": {
+					"in_frame_pct": 100,
+					"seen_pct": 99,
+					"cover": {
+						"P_world_terrace_Body": 1
+					},
+					"mesh_vertices_in_frame_pct": 100.0,
+					"mesh_margin_px": 84.4
+				}
+			},
+			"sightlines": {
+				"index": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": -0.82
+				},
+				"market": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 8.61
+				},
+				"shop": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 1.49
+				},
+				"peds": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 1.53
+				},
+				"quests": {
+					"join": {
+						"clear": "8/9",
+						"blockers": {
+							"P_peds_GamepassWall_Body": 1
+						}
+					},
+					"spawn": {
+						"clear": "8/9",
+						"blockers": {
+							"P_peds_GamepassWall_Body": 1
+						}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 11.09
+				},
+				"team": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": -0.63
+				},
+				"items": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 0.02
+				},
+				"boards": {
+					"join": {
+						"clear": "3/9",
+						"blockers": {
+							"P_items_Body": 3,
+							"AltarGates_Sakura": 3
+						}
+					},
+					"spawn": {
+						"clear": "4/9",
+						"blockers": {
+							"P_items_Body": 3,
+							"AltarGates_Sakura": 2
+						}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 0.14
+				},
+				"boss": {
+					"join": {
+						"clear": "8/9",
+						"blockers": {
+							"AltarGates_Sakura": 1
+						}
+					},
+					"spawn": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"join_in_frame": false,
+					"join_frame_x": 0.98
+				},
+				"world": {
+					"join": {
+						"clear": "9/9",
+						"blockers": {}
+					},
+					"spawn": {
+						"clear": "7/9",
+						"blockers": {
+							"K_SakuraTreeB_Body.001": 2
+						}
+					},
+					"join_in_frame": true,
+					"join_frame_x": 0.2
+				}
+			},
+			"dressing_inside": {
+				"StoneLanternA": 8,
+				"X_Bench": 1,
+				"SakuraTreeA": 5,
+				"SakuraBushFar": 22,
+				"SakuraTreeB": 3,
+				"FlowerBed": 4,
+				"SakuraBushA": 13,
+				"RockSetA": 6,
+				"RockSetB": 4
+			},
+			"dressing_outside": {
+				"SakuraTreeC": 4,
+				"SakuraTreeA": 14,
+				"X_Shrub": 39,
+				"SakuraTreeB": 13,
+				"RockSetC": 2,
+				"RockSetB": 1,
+				"RidgeTorii": 6
+			},
+			"info": {
+				"steps": [
+					{
+						"terrace": [
+							99.0,
+							132.0
+						],
+						"steps": 12,
+						"toward": 82
+					},
+					{
+						"terrace": [
+							136.0,
+							111.0
+						],
+						"steps": 9,
+						"toward": 0
+					},
+					{
+						"terrace": [
+							-9.0,
+							144.0
+						],
+						"steps": 7,
+						"toward": 105
+					}
+				],
+				"gates": "final",
+				"dressing": {
+					"StoneLanternA": 8,
+					"X_Bench": 1,
+					"SakuraTreeA": 19,
+					"SakuraBushFar": 22,
+					"SakuraTreeB": 16,
+					"FlowerBed": 4,
+					"SakuraBushA": 13,
+					"RockSetA": 6,
+					"RockSetB": 5,
+					"SakuraTreeC": 4,
+					"X_Shrub": 39,
+					"RockSetC": 2,
+					"RidgeTorii": 6
+				},
+				"garden_trees": 2,
+				"ring_trees": 31,
+				"ring_rocks": 3,
+				"beds_extra": 4,
+				"rocks": 8,
+				"petals": 621
+			},
+			"terraces": 4,
+			"tris": {
+				"pieces": 43117,
+				"court": 23038,
+				"gates": 11518,
+				"ground": 35082,
+				"paving": 14922,
+				"kerbs": 13644,
+				"walls": 812,
+				"water": 4952,
+				"trees": 6688,
+				"bushes": 6360,
+				"rocks": 1120,
+				"lanterns": 2368,
+				"benches": 48,
+				"beds": 1840,
+				"petals": 621,
+				"ring": 34040,
+				"draft2_kept": {
+					"Ctx_Ground": 8,
+					"Ctx_Roads": 36432,
+					"Ctx_StartLine": 12,
+					"T_Terrain": 72692,
+					"H_Spawn": 592,
+					"H_SpawnRim": 192,
+					"H_Carpet": 148,
+					"P_isl": 1296,
+					"P_drones": 496,
+					"P_race": 448,
+					"P_pad": 12,
+					"P_sensei": 132,
+					"P_best": 348,
+					"P_railing": 5472,
+					"P_lane": 720,
+					"T_Bank": 840,
+					"P_waterfalls": 384,
+					"Ctx_Player": 72
+				},
+				"scene_total": 320466,
+				"scene_total_without_roads": 283942
+			},
+			"clearance": {
+				"pieces": {
+					"w1": 3.7,
+					"w2": 3.7,
+					"at": [
+						-92.3,
+						54.6
+					]
+				},
+				"court": {
+					"w1": 38.2,
+					"w2": 124.0,
+					"at": [
+						105.4,
+						-139.8
+					]
+				},
+				"gates": {
+					"w1": 31.0,
+					"w2": 107.6,
+					"at": [
+						70.2,
+						-147.0
+					]
+				},
+				"ground": {
+					"w1": 2.0,
+					"w2": 2.0,
+					"at": [
+						-94.0,
+						-0.2
+					]
+				},
+				"paving": {
+					"w1": 3.0,
+					"w2": 3.0,
+					"at": [
+						-93.0,
+						40.0
+					]
+				},
+				"kerbs": {
+					"w1": 2.7,
+					"w2": 2.7,
+					"at": [
+						-93.3,
+						31.6
+					]
+				},
+				"walls": {
+					"w1": 29.1,
+					"w2": 96.6,
+					"at": [
+						158.9,
+						108.5
+					]
+				},
+				"water": {
+					"w1": 18.3,
+					"w2": 18.3,
+					"at": [
+						-77.7,
+						13.6
+					]
+				},
+				"trees": {
+					"w1": 32.6,
+					"w2": 53.8,
+					"at": [
+						155.4,
+						-30.9
+					]
+				},
+				"bushes": {
+					"w1": 4.8,
+					"w2": 4.8,
+					"at": [
+						-91.2,
+						-56.6
+					]
+				},
+				"rocks": {
+					"w1": 16.3,
+					"w2": 16.3,
+					"at": [
+						-81.1,
+						86.6
+					]
+				},
+				"lanterns": {
+					"w1": 22.7,
+					"w2": 22.7,
+					"at": [
+						-73.3,
+						52.1
+					]
+				},
+				"benches": {
+					"w1": 96.6,
+					"w2": 96.6,
+					"at": [
+						-0.8,
+						96.2
+					]
+				},
+				"beds": {
+					"w1": 17.5,
+					"w2": 17.5,
+					"at": [
+						-78.5,
+						-73.1
+					]
+				},
+				"petals": {
+					"w1": 3.0,
+					"w2": 3.0,
+					"at": [
+						-93.0,
+						76.8
+					]
+				},
+				"ring": {
+					"w1": 4.2,
+					"w2": 8.3,
+					"at": [
+						-14.2,
+						195.4
+					]
+				}
+			},
+			"ground": {
+				"max_slope": 57.8,
+				"mound_max": 4.3
+			},
+			"zones": {
+				"index": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						60.9,
+						70.2
+					],
+					[
+						69.5,
+						83.6
+					],
+					[
+						47.7,
+						97.8
+					],
+					[
+						39.0,
+						84.3
+					]
+				],
+				"market": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						112.2,
+						74.5
+					],
+					[
+						124.6,
+						84.6
+					],
+					[
+						108.2,
+						104.7
+					],
+					[
+						95.8,
+						94.6
+					]
+				],
+				"shop": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						130.3,
+						33.9
+					],
+					[
+						145.3,
+						39.4
+					],
+					[
+						136.4,
+						63.8
+					],
+					[
+						121.3,
+						58.3
+					]
+				],
+				"peds": [
+					[
+						-66.3,
+						-30.4
+					],
+					[
+						-49.2,
+						-53.9
+					],
+					[
+						-40.3,
+						-47.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-57.4,
+						-24.0
+					]
+				],
+				"quests": [
+					[
+						-58.7,
+						-62.4
+					],
+					[
+						-40.9,
+						-75.3
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-52.9,
+						-54.3
+					]
+				],
+				"team": [
+					[
+						-40.4,
+						-94.6
+					],
+					[
+						-15.4,
+						-101.7
+					],
+					[
+						-11.0,
+						-86.3
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-36.0,
+						-79.2
+					]
+				],
+				"items": [
+					[
+						-9.1,
+						-104.4
+					],
+					[
+						-8.6,
+						-120.4
+					],
+					[
+						17.4,
+						-119.4
+					],
+					[
+						16.8,
+						-103.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					]
+				],
+				"boards": [
+					[
+						-2.6,
+						-139.6
+					],
+					[
+						44.4,
+						-140.7
+					],
+					[
+						44.5,
+						-132.7
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					]
+				],
+				"boards (draft 3 spot)": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						48.0,
+						59.8
+					],
+					[
+						50.8,
+						67.3
+					],
+					[
+						6.9,
+						84.1
+					],
+					[
+						4.1,
+						76.6
+					]
+				],
+				"left row": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						130.3,
+						33.9
+					],
+					[
+						145.3,
+						39.4
+					],
+					[
+						136.4,
+						63.8
+					],
+					[
+						124.6,
+						84.6
+					],
+					[
+						108.2,
+						104.7
+					],
+					[
+						47.7,
+						97.8
+					],
+					[
+						6.9,
+						84.1
+					],
+					[
+						4.1,
+						76.6
+					]
+				],
+				"right row": [
+					[
+						-66.3,
+						-30.4
+					],
+					[
+						-58.7,
+						-62.4
+					],
+					[
+						-40.4,
+						-94.6
+					],
+					[
+						-8.6,
+						-120.4
+					],
+					[
+						17.4,
+						-119.4
+					],
+					[
+						16.8,
+						-103.4
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						0.0,
+						0.0
+					],
+					[
+						-57.4,
+						-24.0
+					]
+				],
+				"boss": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						9.2,
+						-8.5
+					],
+					[
+						152.3,
+						-12.0
+					],
+					[
+						150.2,
+						27.9
+					],
+					[
+						120.3,
+						26.4
+					]
+				]
+			},
+			"notes": []
+		}
+	},
+	"draft3": {
+		"dressing_inside": {
+			"StoneLanternA": 21,
+			"X_Bench": 24,
+			"StoneLanternB": 12,
+			"FlowerBed": 20,
+			"SakuraTreeC": 19,
+			"SakuraBushC": 25,
+			"X_Shrub": 84,
+			"SakuraBushB": 32,
+			"SakuraBushA": 33,
+			"SakuraTreeA": 26,
+			"SakuraTreeB": 25,
+			"SakuraBushFar": 31,
+			"RockSetB": 11,
+			"X_Moss": 72,
+			"RockSetA": 19,
+			"RockSetC": 9
+		},
+		"dressing_outside": {
+			"SakuraTreeC": 5,
+			"X_Shrub": 77,
+			"SakuraTreeB": 23,
+			"SakuraTreeA": 18,
+			"RockSetB": 2,
+			"RidgeTorii": 6
+		},
+		"terraces": 12,
+		"tris": {
+			"pieces": 43117,
+			"court": 23038,
+			"gates": 11518,
+			"ground": 35082,
+			"paving": 15532,
+			"kerbs": 14424,
+			"walls": 2380,
+			"water": 4952,
+			"trees": 60544,
+			"bushes": 53900,
+			"rocks": 7168,
+			"lanterns": 8664,
+			"benches": 1152,
+			"beds": 9200,
+			"petals": 2853,
+			"ring": 51736,
+			"draft2_kept": {
+				"Ctx_Ground": 8,
+				"Ctx_Roads": 36432,
+				"Ctx_StartLine": 12,
+				"T_Terrain": 72692,
+				"H_Spawn": 592,
+				"H_SpawnRim": 192,
+				"H_Carpet": 148,
+				"P_isl": 1296,
+				"P_drones": 496,
+				"P_race": 448,
+				"P_pad": 12,
+				"P_sensei": 132,
+				"P_best": 348,
+				"P_railing": 5472,
+				"P_lane": 720,
+				"T_Bank": 840,
+				"P_waterfalls": 384,
+				"Ctx_Player": 72
+			},
+			"scene_total": 465556,
+			"scene_total_without_roads": 429032
+		}
+	}
+}

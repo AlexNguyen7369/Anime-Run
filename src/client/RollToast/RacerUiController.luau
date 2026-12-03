@@ -378,6 +378,12 @@ for order, spec in profileRows do
 	profileLabels[row] = { name, value }
 end
 
+local SETTINGS_KEYS = { "Sound", "Effects", "Auto", "TrackCamera", "AutoSell" } -- the Settings tab's rows, in order
+-- The footer plate's count line for the shown tab.
+local function settingsFooterText(showSettings)
+	return showSettings and (#SETTINGS_KEYS .. " SETTINGS") or (#profileRows .. " PROFILE LINES")
+end
+
 local settingsCategory = "Settings"
 local function setSettingsCategory(category)
 	settingsCategory = category == "Profile" and "Profile" or "Settings"
@@ -391,6 +397,10 @@ local function setSettingsCategory(category)
 	settingsTabLit(showSettings)
 	profileTabLit(not showSettings)
 	settings.Gui:SetAttribute("Category", settingsCategory)
+	local footer = settings.Panel:FindFirstChild("AnimeFooterLine") -- placed by the layout pass; the text follows the tab
+	if footer then
+		footer.Text = settingsFooterText(showSettings)
+	end
 end
 settingsTab.Activated:Connect(function()
 	setSettingsCategory("Settings")
@@ -552,6 +562,10 @@ local function refreshRebirth()
 	rebirth.RebirthButton.Active = active
 	label(rebirth.RebirthButton, rebirthReply or (maxed and "MAX" or "REBIRTH"))
 	AnimeSkin.Button(rebirth.RebirthButton, active and "Go" or "Idle")
+	local footer = rebirth.Panel:FindFirstChild("AnimeFooterLine") -- placed by the layout pass; the level follows here
+	if footer then
+		footer.Text = string.format("REBIRTH LEVEL %d", level)
+	end
 end
 rebirth.RebirthButton.Activated:Connect(function()
 	if not rebirth.RebirthButton.Active or rebirthBusy then
@@ -605,7 +619,10 @@ local function refreshAutoSellRow()
 end
 player:GetAttributeChangedSignal("AutoSell"):Connect(refreshAutoSellRow)
 refreshAutoSellRow()
-settings.AutoSellToggle.Activated:Connect(require(script.Parent.Parent:WaitForChild("RollOptions")).OpenAutoSell)
+local RollOptions = require(script.Parent.Parent:WaitForChild("RollOptions"))
+settings.AutoSellToggle.Activated:Connect(RollOptions.OpenAutoSell)
+-- Back (gamepad B, Escape): the Auto Sell popup opened from Settings closes first, then the page.
+PanelSwitch.SetBack("Settings", RollOptions.Back)
 settings.TrackCameraToggle.Activated:Connect(function()
 	player:SetAttribute("TrackCamera", player:GetAttribute("TrackCamera") == false)
 	refreshTrackCamera()
@@ -697,7 +714,8 @@ hud.Rebirth.Activated:Connect(function()
 end)
 UserInputService.InputBegan:Connect(function(input, consumed)
 	if not consumed and input.KeyCode == Enum.KeyCode.Escape then
-		for _, name in ipairs({ "Index", "Stats", "Settings", "Rebirth" }) do
+		-- Settings is left to PanelSwitch's Escape, which goes through Back so its Auto Sell popup closes first.
+		for _, name in ipairs({ "Index", "Stats", "Rebirth" }) do
 			PanelSwitch.Close(name)
 		end
 	end
@@ -1224,7 +1242,7 @@ indexFrame(settings, HudIcons.Settings.Image, function(g)
 	local u = g.u
 	local left, width = 56 + u(SPACE.Inset), g.W - 112 - 2 * u(SPACE.Inset)
 	local showSettings = settings.Gui:GetAttribute("Category") ~= "Profile" -- fit() sets the rows Visible again
-	local keys = { "Sound", "Effects", "Auto", "TrackCamera", "AutoSell" }
+	local keys = SETTINGS_KEYS
 	local gap = u(SPACE.Gap)
 	local rowH = math.floor((g.Height - (#keys - 1) * gap) / #keys)
 	local toggleH = math.min(u(SPACE.ButtonSmall), rowH - u(SPACE.Inner))
@@ -1250,7 +1268,7 @@ indexFrame(settings, HudIcons.Settings.Image, function(g)
 			g.Role(caption, "Caption", true) -- fits "OFF" inside the knob
 		end
 	end
-	footerLine(settings, g, showSettings and (#keys .. " SETTINGS") or (#profileRows .. " PROFILE LINES"))
+	footerLine(settings, g, settingsFooterText(showSettings))
 	-- PLAYER PROFILE (4.46 settings_profile frame): six cards in two columns of three, 12 px apart; each the name
 	-- over its value.
 	place(profileHost, left, g.Top, width, g.Height)
@@ -1509,35 +1527,11 @@ RunService.Heartbeat:Connect(function(dt)
 	local position = wrapper.Position
 	wrapper.Position = UDim2.new(0.5, 0, position.Y.Scale, position.Y.Offset)
 end)
--- Session-local audio preference: preserve authored volumes and mute new sounds too.
-local muted = false
-local volumes = setmetatable({}, { __mode = "k" })
-local function applySound(sound)
-	if sound:IsA("Sound") then
-		if volumes[sound] == nil then
-			volumes[sound] = sound.Volume
-		end
-		sound.Volume = muted and 0 or volumes[sound]
-	end
-end
-local addedHook = nil -- game.DescendantAdded, connected only while muted
+-- Session-local audio preference (Client/SoundMute: through SoundGroups, no whole-game hook; lead 2026-11-30, PERF-08)
+local SoundMute = require(client.SoundMute)
 settings.SoundToggle.Activated:Connect(function()
-	muted = not muted
-	if muted then
-		addedHook = game.DescendantAdded:Connect(applySound)
-		for _, descendant in ipairs(game:GetDescendants()) do
-			applySound(descendant)
-		end
-	else
-		addedHook:Disconnect()
-		addedHook = nil
-		for sound, volume in volumes do -- only sounds muted this session hold a stored volume
-			if sound.Parent then
-				sound.Volume = volume
-			end
-		end
-	end
-	switch(settings.SoundToggle, not muted)
+	SoundMute.Set(not SoundMute.IsMuted())
+	switch(settings.SoundToggle, not SoundMute.IsMuted())
 	UiFeedback.Play("Toggle")
 end)
 settings.EffectsToggle.Activated:Connect(function()

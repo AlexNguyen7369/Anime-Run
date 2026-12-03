@@ -379,8 +379,9 @@ local function configureParticles()
 	end
 end
 
--- Audio: SoundGroup "Ambience" (Volume 1) with two sub-groups A / B that crossfade; the Sounds keep Volume 1 so the
--- Settings SOUND toggle (RacerUiController, Sound.Volume) still mutes them
+-- Audio: SoundGroup "Ambience" (Volume 1) with two sub-groups A / B that crossfade. The Settings SOUND toggle
+-- (Client/SoundMute) zeroes the top group Ambience, never A / B, so the crossfade may write them while muted; the
+-- one-shots carry Ambience too, so a Sound made in Workspace while muted is silent with no hook.
 local ambience = SoundService:FindFirstChild("Ambience") or Instance.new("SoundGroup")
 ambience.Name = "Ambience"
 ambience.Volume = 1
@@ -664,44 +665,60 @@ end
 CollectionService:GetInstanceAddedSignal(EFFECT_TAG):Connect(applyEffect)
 
 -- Tunnel light strips (spec 3.5; tag TunnelLight = Shared/Tunnel.LIGHT_TAG, attribute Index): REDUCED EFFECTS hides
--- every second strip and stops the flicker; otherwise one strip in FLICKER_EVERY flickers while near the camera
+-- every second lit strip (by Lit) and every second unlit one (by Index) and stops the flicker; otherwise one lit strip (attribute Lit, the ones holding a SurfaceLight,
+-- Shared/Tunnel.LIGHT_STRIDE) in FLICKER_EVERY flickers while near the camera. PERF-06: the flicker steps FLICKER_HZ
+-- times a second over those strips only and writes a property only when a strip goes dark or comes back
 local LIGHT_TAG = "TunnelLight"
-local FLICKER_EVERY = 11 -- placeholder: "a few lights flicker"
+local FLICKER_EVERY = 4 -- placeholder: "a few lights flicker" (with a light on every 3rd strip, about 1 strip in 12)
 local FLICKER_DISTANCE = 300 -- placeholder: studs from the camera
-local flickers = {} -- strip -> its SurfaceLight's server Brightness
+local FLICKER_HZ = 20 -- placeholder: the noise below moves about 7 steps a second
+local flickers = {} -- strip -> { Light, Brightness (the server's), Seed, Dark }
 local function applyLight(strip)
 	local index = strip:GetAttribute("Index")
 	local light = strip:FindFirstChildOfClass("SurfaceLight")
 	if type(index) ~= "number" then
 		return
 	end
-	if light and index % FLICKER_EVERY == 0 and not flickers[strip] then
-		flickers[strip] = light.Brightness
+	local lit = strip:GetAttribute("Lit")
+	if light and type(lit) == "number" and lit % FLICKER_EVERY == 0 and not flickers[strip] then
+		flickers[strip] = { Light = light, Brightness = light.Brightness, Seed = index * 0.37, Dark = false }
 	end
-	local off = reduced() and index % 2 == 0
+	-- REDUCED EFFECTS halves the real lights (spec 3.5): only every LIGHT_STRIDE-th row is lit and side strips also
+	-- advance Index, so the lit strips can all share one Index parity; hide them by their own count, Lit, instead.
+	-- Unlit Neon strips keep hiding every second Index, as before
+	local key = if type(lit) == "number" then lit else index
+	local off = reduced() and key % 2 == 0
 	strip.LocalTransparencyModifier = off and 1 or 0
+	local f = flickers[strip]
+	if f then
+		f.Dark = false
+	end
 	if light then
 		light.Enabled = not off
-		light.Brightness = flickers[strip] or light.Brightness
+		light.Brightness = f and f.Brightness or light.Brightness
 	end
 end
 CollectionService:GetInstanceAddedSignal(LIGHT_TAG):Connect(applyLight)
 CollectionService:GetInstanceRemovedSignal(LIGHT_TAG):Connect(function(strip)
 	flickers[strip] = nil
 end)
-RunService.Heartbeat:Connect(function()
-	local camera = Workspace.CurrentCamera
-	if reduced() or not camera or next(flickers) == nil then
-		return
-	end
-	local eye, t = camera.CFrame.Position, os.clock()
-	for strip, brightness in flickers do
-		local light = strip:FindFirstChildOfClass("SurfaceLight")
-		if light and (strip.Position - eye).Magnitude < FLICKER_DISTANCE then
-			-- short dark stutters: noise below the threshold blanks the strip
-			local dark = math.noise(t * 7, strip:GetAttribute("Index") * 0.37) < -0.25
-			light.Brightness = dark and brightness * 0.1 or brightness
-			strip.LocalTransparencyModifier = dark and 0.6 or 0
+task.spawn(function()
+	while true do
+		task.wait(1 / FLICKER_HZ)
+		local camera = Workspace.CurrentCamera
+		if not reduced() and camera and next(flickers) ~= nil then
+			local eye, t = camera.CFrame.Position, os.clock()
+			for strip, f in flickers do
+				if (strip.Position - eye).Magnitude < FLICKER_DISTANCE then
+					-- short dark stutters: noise below the threshold blanks the strip
+					local dark = math.noise(t * 7, f.Seed) < -0.25
+					if dark ~= f.Dark then
+						f.Dark = dark
+						f.Light.Brightness = dark and f.Brightness * 0.1 or f.Brightness
+						strip.LocalTransparencyModifier = dark and 0.6 or 0
+					end
+				end
+			end
 		end
 	end
 end)

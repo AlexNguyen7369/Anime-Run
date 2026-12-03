@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BigMoney = require(Shared.BigMoney)
 local MarketConfig = require(Shared.MarketConfig)
 local MoneyService = require(script.Parent.MoneyService)
 local BoostService = require(script.Parent.BoostService)
@@ -80,11 +81,17 @@ function MarketService.Purchase(player, kind, id)
 	if copies >= MarketConfig.MAX_COPIES then
 		return false, "Max copies owned"
 	end
-	local money = MoneyService.Setup(player)
-	if money.Value < item.Price then
-		return false, "Not enough money"
+	if BigMoney.LIVE then
+		if MoneyService.Spend(player, item.Price) == nil then -- exact past 2^53 (docs/BIG_MONEY_DESIGN.md)
+			return false, "Not enough money"
+		end
+	else
+		local money = MoneyService.Setup(player)
+		if money.Value < item.Price then
+			return false, "Not enough money"
+		end
+		money.Value -= item.Price
 	end
-	money.Value -= item.Price
 	setCopies(player, kind, id, copies + 1)
 	return true, string.format("Purchased %s • Owned x%d", item.Name, copies + 1)
 end
@@ -138,8 +145,11 @@ end
 
 -- A remote call before this player's save loaded is refused: the load would overwrite what it changed. A failed load
 -- (Studio without API access) plays on unsaved.
+-- Server/WorldTravel's freeze (Travelling; docs/WORLD2_SPEC.md "Undecided arrival", W2-02) is refused too: a frozen
+-- player gains nothing.
 local function loading(player)
 	return player:GetAttribute("DataLoaded") ~= true and player:GetAttribute("DataFailed") ~= true
+		or player:GetAttribute("Travelling") == true
 end
 
 function MarketService.Start()

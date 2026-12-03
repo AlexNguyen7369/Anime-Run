@@ -48,7 +48,10 @@ Catalogue: `Shared/MonetizationConfig.Gamepasses`. `GamepassId` 0 keeps a pass v
 ## Restricted players
 
 - `Server/PassService` reads `PolicyService:GetPolicyInfoForPlayerAsync` at join and sets `PaidRandomRestricted`. A failed read counts as restricted until a retry succeeds.
-- Restricted players cannot buy Lucky, ULTRA Lucky or luck potions: the button shows a message and never prompts. VIP's Luck part is off for them. Their free rolls are unchanged.
+- Restricted players cannot buy Lucky, ULTRA Lucky or luck potions: the button shows a message and never prompts.
+- Gifts follow the same rule (ECON-06) (owner 2026-11-30, approved as recommended): for a paid-luck product (`MonetizationConfig.PaidLuck`) a restricted
+  buyer's Gift button shows the same message and never prompts, the server refuses `GiftService.Prepare` with "Not
+  available on your account", and a paid-luck gift to a restricted recipient is refused the same way. VIP's Luck part is off for them. Their free rolls are unchanged.
 - Server Luck stays unsold until it is built.
 
 ## Saitamo
@@ -56,7 +59,7 @@ Catalogue: `Shared/MonetizationConfig.Gamepasses`. `GamepassId` 0 keeps a pass v
 - Catalog id `punch_hero`, display name Saitamo. The real name appears in no display name, id, pass name, icon or asset name (design doc 5). Parody row: `CHARACTER_GACHA_SPEC`.
 - `Rollable = false`, built in like the starters, not from `Shared/Characters`. `BaseCruise = 350` (owner), Balanced, Rarity Mythic (proposed), `Stamina = 6` s (proposed; owner 2026-11-20, was the Mythic 27).
 - Owned as a `GachaData` entry from the first grant. The grant ignores the bag cap. The entry takes 1 space. A refunded pass ends its effects at the next join; the runner stays in the save (shortcut, see `GachaService.GrantExclusive`).
-- Pedestal at the summon wing's gate end (owner 2026-11-10; replaces the 2 Legends; its place is slot 1 of the L5 deck since owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3, and it stays hidden behind `PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`), client-only, showing the model, a header with rarity and hero name, and a prompt that opens the pass and shows 350 studs/s (design doc 4.24, WORLD_REDESIGN_SPEC 7).
+- Pedestal at the summon wing's gate end (owner 2026-11-10; replaces the 2 Legends; its place is slot 1 of the L5 deck since owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3, and it stays hidden behind `PlazaPieces.EXCLUSIVE_PEDESTAL_LIVE = false`; from the Sakura Dojo Hub build, owner 2026-11-30, its place is pedestal 1 of the 3 gamepass pedestals on the hub's right, no figures and no lotus bud, facing the spawn (owner "Face the spawn"), still hidden, WORLD_REDESIGN_SPEC 4.5), client-only, showing the model, a header with rarity and hero name, and a prompt that opens the pass and shows 350 studs/s (design doc 4.24, WORLD_REDESIGN_SPEC 7).
 
 ## Going live
 

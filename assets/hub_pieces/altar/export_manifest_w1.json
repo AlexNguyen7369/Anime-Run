@@ -1,0 +1,986 @@
+{
+	"world": "w1",
+	"frame": "court origin = the court centre at plaza level (floor top); Roblox CFrame = CFrame.new(x, z, -y) of the Blender point; meshes are Y-up GLBs about their pivot",
+	"court_floor_y": -4.0,
+	"sheets": [
+		"tools/blender/hub/altar/motion/altar_w1_surge.json",
+		"tools/blender/hub/altar/motion/altar_w1_summon.json"
+	],
+	"pieces": {
+		"AltarGreatLotusBody": {
+			"mesh": "AltarGreatLotusBody",
+			"set": "altar_split",
+			"pivot": [
+				0,
+				-4.0,
+				0
+			],
+			"moving": false,
+			"cut": false,
+			"note": "the approved AltarGreatLotus (open look) less its moving pieces; shapes unchanged",
+			"tris": 8700,
+			"parts": [
+				"Body",
+				"Glow_g_cyan",
+				"Glow_g_gold",
+				"Glow_g_pink"
+			],
+			"hash": "3c38113f0f8a2c80"
+		},
+		"AltarGreatLotusPetal01": {
+			"mesh": "AltarGreatLotusPetal01",
+			"set": "altar_split",
+			"sheet_piece": "Petal01",
+			"pivot": [
+				10.7017,
+				-1.7,
+				-8.0643
+			],
+			"hinge_axis": [
+				-0.6018,
+				0.0,
+				-0.7986
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 114,
+			"parts": [
+				"Body"
+			],
+			"hash": "4c7c37a76554e37b"
+		},
+		"AltarGreatLotusPetal02": {
+			"mesh": "AltarGreatLotusPetal02",
+			"set": "altar_split",
+			"sheet_piece": "Petal02",
+			"pivot": [
+				-10.7017,
+				-1.7,
+				-8.0643
+			],
+			"hinge_axis": [
+				-0.6018,
+				0.0,
+				0.7986
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 114,
+			"parts": [
+				"Body"
+			],
+			"hash": "1ea7efd6578f5e7f"
+		},
+		"AltarGreatLotusPetal03": {
+			"mesh": "AltarGreatLotusPetal03",
+			"set": "altar_split",
+			"sheet_piece": "Petal03",
+			"pivot": [
+				4.5254,
+				-1.7,
+				-13.1427
+			],
+			"hinge_axis": [
+				-0.9455,
+				0.0,
+				-0.3256
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 114,
+			"parts": [
+				"Body"
+			],
+			"hash": "bf33b42a2e2cab53"
+		},
+		"AltarGreatLotusPetal04": {
+			"mesh": "AltarGreatLotusPetal04",
+			"set": "altar_split",
+			"sheet_piece": "Petal04",
+			"pivot": [
+				-4.5254,
+				-1.7,
+				-13.1427
+			],
+			"hinge_axis": [
+				-0.9455,
+				0.0,
+				0.3256
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 114,
+			"parts": [
+				"Body"
+			],
+			"hash": "a0ed1eae32443644"
+		},
+		"AltarGreatLotusPetal05": {
+			"mesh": "AltarGreatLotusPetal05",
+			"set": "altar_split",
+			"sheet_piece": "Petal05",
+			"pivot": [
+				10.7246,
+				-0.8,
+				-8.6846
+			],
+			"hinge_axis": [
+				-0.6293,
+				0.0,
+				-0.7771
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 114,
+			"parts": [
+				"Body"
+			],
+			"hash": "68eae204db4be60d"
+		},
+		"AltarGreatLotusPetal06": {
+			"mesh": "AltarGreatLotusPetal06",
+			"set": "altar_split",
+			"sheet_piece": "Petal06",
+			"pivot": [
+				-10.7246,
+				-0.8,
+				-8.6846
+			],
+			"hinge_axis": [
+				-0.6293,
+				0.0,
+				0.7771
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 114,
+			"parts": [
+				"Body"
+			],
+			"hash": "8c265281160c9112"
+		},
+		"AltarGreatLotusPetal07": {
+			"mesh": "AltarGreatLotusPetal07",
+			"set": "altar_split",
+			"sheet_piece": "Petal07",
+			"pivot": [
+				4.6065,
+				-0.8,
+				-13.0085
+			],
+			"hinge_axis": [
+				-0.9426,
+				0.0,
+				-0.3338
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 114,
+			"parts": [
+				"Body"
+			],
+			"hash": "bc8c70129f78bf0d"
+		},
+		"AltarGreatLotusPetal08": {
+			"mesh": "AltarGreatLotusPetal08",
+			"set": "altar_split",
+			"sheet_piece": "Petal08",
+			"pivot": [
+				-4.6065,
+				-0.8,
+				-13.0085
+			],
+			"hinge_axis": [
+				-0.9426,
+				0.0,
+				0.3338
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 114,
+			"parts": [
+				"Body"
+			],
+			"hash": "bc81fa7fa75c25d8"
+		},
+		"AltarGreatLotusPetal09": {
+			"mesh": "AltarGreatLotusPetal09",
+			"set": "altar_split",
+			"sheet_piece": "Petal09",
+			"pivot": [
+				9.6443,
+				-0.8,
+				-3.3208
+			],
+			"hinge_axis": [
+				-0.3256,
+				0.0,
+				-0.9455
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 162,
+			"parts": [
+				"Body"
+			],
+			"hash": "738e17ee84c82092"
+		},
+		"AltarGreatLotusPetal10": {
+			"mesh": "AltarGreatLotusPetal10",
+			"set": "altar_split",
+			"sheet_piece": "Petal10",
+			"pivot": [
+				-9.6443,
+				-0.8,
+				-3.3208
+			],
+			"hinge_axis": [
+				-0.3256,
+				0.0,
+				0.9455
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 162,
+			"parts": [
+				"Body"
+			],
+			"hash": "fcd297790a9a77ae"
+		},
+		"AltarGreatLotusPetal11": {
+			"mesh": "AltarGreatLotusPetal11",
+			"set": "altar_split",
+			"sheet_piece": "Petal11",
+			"pivot": [
+				6.9976,
+				-0.8,
+				-9.9937
+			],
+			"hinge_axis": [
+				-0.8192,
+				0.0,
+				-0.5736
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 162,
+			"parts": [
+				"Body"
+			],
+			"hash": "b4709e4e68e093e1"
+		},
+		"AltarGreatLotusPetal12": {
+			"mesh": "AltarGreatLotusPetal12",
+			"set": "altar_split",
+			"sheet_piece": "Petal12",
+			"pivot": [
+				-6.9976,
+				-0.8,
+				-9.9937
+			],
+			"hinge_axis": [
+				-0.8192,
+				0.0,
+				0.5736
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 162,
+			"parts": [
+				"Body"
+			],
+			"hash": "0a99856fd0f5aecb"
+		},
+		"AltarGreatLotusPetal13": {
+			"mesh": "AltarGreatLotusPetal13",
+			"set": "altar_split",
+			"sheet_piece": "Petal13",
+			"pivot": [
+				0.0,
+				-0.8,
+				-10.4
+			],
+			"hinge_axis": [
+				-1.0,
+				0.0,
+				-0.0
+			],
+			"moving": true,
+			"cut": true,
+			"note": "cut from the approved altar mesh; turns about its root (hinge axis) per the sheet",
+			"tris": 162,
+			"parts": [
+				"Body"
+			],
+			"hash": "e827cf65d5a7c67f"
+		},
+		"CourtBody": {
+			"mesh": "CourtBody",
+			"set": "altar_court",
+			"pivot": [
+				0,
+				0,
+				0
+			],
+			"moving": false,
+			"cut": false,
+			"tris": 3818,
+			"parts": [
+				"Body",
+				"Glow_LanternLight"
+			],
+			"hash": "007b6d1f673916ce"
+		},
+		"CourtDressing": {
+			"mesh": "CourtDressing",
+			"set": "altar_court",
+			"pivot": [
+				0,
+				0,
+				0
+			],
+			"moving": false,
+			"cut": false,
+			"tris": 5288,
+			"parts": [
+				"Body",
+				"Glow_CrystalBlue",
+				"Glow_CrystalLilac",
+				"Glow_LanternLight"
+			],
+			"hash": "8732047b9f8afd02"
+		},
+		"RingA": {
+			"mesh": "CourtRingA",
+			"set": "altar_court",
+			"sheet_piece": "RingA",
+			"pivot": [
+				0,
+				28.0,
+				-2.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 970,
+			"parts": [
+				"Body",
+				"Glow_RingLight"
+			],
+			"hash": "bb173990b2dc128e"
+		},
+		"RingB": {
+			"mesh": "CourtRingB",
+			"set": "altar_court",
+			"sheet_piece": "RingB",
+			"pivot": [
+				0,
+				34.5,
+				-2.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 1024,
+			"parts": [
+				"Body",
+				"Glow_RingLight"
+			],
+			"hash": "0cc4d5b2b28fc79f"
+		},
+		"Rune1": {
+			"mesh": "CourtRuneR6",
+			"set": "altar_court",
+			"sheet_piece": "Rune1",
+			"pivot": [
+				0.0,
+				-3.94,
+				26.5
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 316,
+			"parts": [
+				"Glow_Runes",
+				"Glow_RunesSoft"
+			],
+			"hash": "8a3fb7c010935a55"
+		},
+		"Rune2": {
+			"mesh": "CourtRuneR4_5",
+			"set": "altar_court",
+			"sheet_piece": "Rune2",
+			"pivot": [
+				-26.0,
+				-3.94,
+				22.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 316,
+			"parts": [
+				"Glow_Runes",
+				"Glow_RunesSoft"
+			],
+			"hash": "d520c3a296e2469c"
+		},
+		"Rune3": {
+			"mesh": "CourtRuneR4_5",
+			"set": "altar_court",
+			"sheet_piece": "Rune3",
+			"pivot": [
+				26.0,
+				-3.94,
+				22.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 316,
+			"parts": [
+				"Glow_Runes",
+				"Glow_RunesSoft"
+			],
+			"hash": "d520c3a296e2469c"
+		},
+		"RuneHalo": {
+			"mesh": "CourtRuneHalo",
+			"set": "altar_court",
+			"sheet_piece": "RuneHalo",
+			"pivot": [
+				0,
+				-3.94,
+				0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 312,
+			"parts": [
+				"Glow_Runes",
+				"Glow_RunesSoft"
+			],
+			"hash": "480e27695f5acc7b"
+		},
+		"Mote1": {
+			"mesh": "CourtOrbR0_45",
+			"set": "altar_court",
+			"sheet_piece": "Mote1",
+			"pivot": [
+				0.0,
+				7.05,
+				-0.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_MoteLight"
+			],
+			"hash": "c68ceeb9f6fc65f7"
+		},
+		"Mote2": {
+			"mesh": "CourtOrbR0_45",
+			"set": "altar_court",
+			"sheet_piece": "Mote2",
+			"pivot": [
+				0.0,
+				7.05,
+				-0.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_MoteLight"
+			],
+			"hash": "c68ceeb9f6fc65f7"
+		},
+		"Mote3": {
+			"mesh": "CourtOrbR0_45",
+			"set": "altar_court",
+			"sheet_piece": "Mote3",
+			"pivot": [
+				0.0,
+				7.05,
+				-0.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_MoteLight"
+			],
+			"hash": "c68ceeb9f6fc65f7"
+		},
+		"Mote4": {
+			"mesh": "CourtOrbR0_45",
+			"set": "altar_court",
+			"sheet_piece": "Mote4",
+			"pivot": [
+				0.0,
+				7.05,
+				-0.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_MoteLight"
+			],
+			"hash": "c68ceeb9f6fc65f7"
+		},
+		"Mote5": {
+			"mesh": "CourtOrbR0_45",
+			"set": "altar_court",
+			"sheet_piece": "Mote5",
+			"pivot": [
+				0.0,
+				7.05,
+				-0.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_MoteLight"
+			],
+			"hash": "c68ceeb9f6fc65f7"
+		},
+		"Mote6": {
+			"mesh": "CourtOrbR0_45",
+			"set": "altar_court",
+			"sheet_piece": "Mote6",
+			"pivot": [
+				0.0,
+				7.05,
+				-0.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_MoteLight"
+			],
+			"hash": "c68ceeb9f6fc65f7"
+		},
+		"Mote7": {
+			"mesh": "CourtOrbR0_45",
+			"set": "altar_court",
+			"sheet_piece": "Mote7",
+			"pivot": [
+				0.0,
+				7.05,
+				-0.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_MoteLight"
+			],
+			"hash": "c68ceeb9f6fc65f7"
+		},
+		"Mote8": {
+			"mesh": "CourtOrbR0_45",
+			"set": "altar_court",
+			"sheet_piece": "Mote8",
+			"pivot": [
+				0.0,
+				7.05,
+				-0.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_MoteLight"
+			],
+			"hash": "c68ceeb9f6fc65f7"
+		},
+		"Spirit11": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit11",
+			"pivot": [
+				0.0,
+				-3.5,
+				26.5
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"Spirit12": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit12",
+			"pivot": [
+				0.0,
+				-3.5,
+				26.5
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"Spirit13": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit13",
+			"pivot": [
+				0.0,
+				-3.5,
+				26.5
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"Spirit21": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit21",
+			"pivot": [
+				-26.0,
+				-3.5,
+				22.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"Spirit22": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit22",
+			"pivot": [
+				-26.0,
+				-3.5,
+				22.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"Spirit23": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit23",
+			"pivot": [
+				-26.0,
+				-3.5,
+				22.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"Spirit31": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit31",
+			"pivot": [
+				26.0,
+				-3.5,
+				22.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"Spirit32": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit32",
+			"pivot": [
+				26.0,
+				-3.5,
+				22.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"Spirit33": {
+			"mesh": "CourtOrbR0_6",
+			"set": "altar_court",
+			"sheet_piece": "Spirit33",
+			"pivot": [
+				26.0,
+				-3.5,
+				22.0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 36,
+			"parts": [
+				"Glow_RunesSoft"
+			],
+			"hash": "8c5a8e335ec1f640"
+		},
+		"SummonRing": {
+			"mesh": "CourtRuneFlat",
+			"set": "altar_court",
+			"sheet_piece": "SummonRing",
+			"pivot": [
+				0,
+				-3.88,
+				0
+			],
+			"moving": true,
+			"cut": false,
+			"note": "pose (place, turn, size, glow, alpha) from the sheet each frame; the pivot is its rest centre",
+			"tris": 256,
+			"parts": [
+				"Glow_RingLight"
+			],
+			"hash": "01e5970699493d44"
+		}
+	},
+	"fx": {
+		"Fx_PetalStream": {
+			"at": [
+				0.0,
+				6.05,
+				-0.0
+			],
+			"note": "petal stream rising round the Mythic model: pink sakura petals spiralling up (radius 6-11, about 40 alive, 4 s life)"
+		},
+		"Fx_RuneSparkle1": {
+			"at": [
+				0.0,
+				-3.8,
+				26.5
+			],
+			"note": "rune-pulse sparkles: slow rising motes in the rune colour, pulse with the circle's glow (about 6 alive per circle)"
+		},
+		"Fx_RuneSparkle2": {
+			"at": [
+				-26.0,
+				-3.8,
+				22.0
+			],
+			"note": "rune-pulse sparkles: slow rising motes in the rune colour, pulse with the circle's glow (about 6 alive per circle)"
+		},
+		"Fx_RuneSparkle3": {
+			"at": [
+				26.0,
+				-3.8,
+				22.0
+			],
+			"note": "rune-pulse sparkles: slow rising motes in the rune colour, pulse with the circle's glow (about 6 alive per circle)"
+		},
+		"Fx_CrystalGlintL": {
+			"at": [
+				-32.5,
+				7.0,
+				55.0
+			],
+			"note": "slow glints on the crystal tips (2-3 alive)"
+		},
+		"Fx_TreePetalsL": {
+			"at": [
+				-38.8297,
+				12.0,
+				-23.3312
+			],
+			"note": "falling sakura petals under the tree (about 10 alive)"
+		},
+		"Fx_CrystalGlintR": {
+			"at": [
+				32.5,
+				7.0,
+				55.0
+			],
+			"note": "slow glints on the crystal tips (2-3 alive)"
+		},
+		"Fx_TreePetalsR": {
+			"at": [
+				38.8297,
+				12.0,
+				-23.3312
+			],
+			"note": "falling sakura petals under the tree (about 10 alive)"
+		},
+		"Emitter_PetalStream": {
+			"at": [
+				0.0,
+				6.05,
+				-0.0
+			],
+			"box": [
+				12.0,
+				1,
+				-12.0
+			],
+			"rate": 8,
+			"lifetime": 4.0,
+			"size": 0.55,
+			"texture": "sakura petal, pink, spinning",
+			"gate": null,
+			"note": ""
+		},
+		"Emitter_RuneSparkle1": {
+			"at": [
+				0.0,
+				-3.7,
+				26.5
+			],
+			"box": [
+				8.4,
+				0.2,
+				-8.4
+			],
+			"rate": 2,
+			"lifetime": 3.0,
+			"size": 0.3,
+			"texture": "soft four-point glint in the rune colour",
+			"gate": null,
+			"note": ""
+		},
+		"Emitter_RuneSparkle2": {
+			"at": [
+				-26.0,
+				-3.7,
+				22.0
+			],
+			"box": [
+				6.3,
+				0.2,
+				-6.3
+			],
+			"rate": 2,
+			"lifetime": 3.0,
+			"size": 0.3,
+			"texture": "soft four-point glint in the rune colour",
+			"gate": null,
+			"note": ""
+		},
+		"Emitter_RuneSparkle3": {
+			"at": [
+				26.0,
+				-3.7,
+				22.0
+			],
+			"box": [
+				6.3,
+				0.2,
+				-6.3
+			],
+			"rate": 2,
+			"lifetime": 3.0,
+			"size": 0.3,
+			"texture": "soft four-point glint in the rune colour",
+			"gate": null,
+			"note": ""
+		},
+		"Emitter_SurgeBurst": {
+			"at": [
+				0.0,
+				15.05,
+				-0.0
+			],
+			"box": [
+				6,
+				10,
+				-6
+			],
+			"rate": 20,
+			"lifetime": 1.2,
+			"size": 0.35,
+			"texture": "soft four-point glint",
+			"gate": {
+				"by": "flare",
+				"min": 0.5,
+				"soft": 0.2
+			},
+			"note": "only while the flare is up (the release): about 1.5 s of every 5 s"
+		},
+		"Emitter_SummonBurst": {
+			"at": [
+				0.0,
+				15.05,
+				-0.0
+			],
+			"box": [
+				8,
+				12,
+				-8
+			],
+			"rate": 60,
+			"lifetime": 1.0,
+			"size": 0.45,
+			"texture": "soft four-point glint",
+			"gate": {
+				"by": "flash",
+				"min": 0.5,
+				"soft": 0.2
+			},
+			"note": "only during the flash (about 0.5 s): Emit about 30"
+		}
+	}
+}

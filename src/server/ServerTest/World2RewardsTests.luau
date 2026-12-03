@@ -189,11 +189,18 @@ function Tests.world2_rewards()
 		flag("finish_pays_this_world_cash", result and result.Result == "Win" and paid == want, paid, want)
 		want = GemConfig.TrackWin(1) + GemConfig.FirstClear(1)
 		flag("first_clear_gems_paid", gemsPaid == want, gemsPaid, want)
+		-- audit 2026-11-29 T-03: the spec's literals (docs/SIDEKICK_SPEC.md:20: n per win + 10 x n first clear, placeholder;
+		-- docs/WORLD2_SPEC.md:233-235: paid again per world) and the pad Cash table (W2_CASH / W1_CASH above)
+		flag("first_clear_gems_literal", gemsPaid == 11, gemsPaid, 11)
+		local lit = math.floor((WORLD == 2 and W2_CASH or W1_CASH)[1] * gacha.MoneyMulti(p))
+		flag("finish_pays_literal_cash", paid == lit, paid, lit)
 		paid, gemsPaid = win(p, 1)
 		flag("first_clear_gems_once", gemsPaid == GemConfig.TrackWin(1), gemsPaid, GemConfig.TrackWin(1))
+		flag("first_clear_gems_once_literal", gemsPaid == 1, gemsPaid, 1)
 		paid, gemsPaid = win(p, 2)
 		want = GemConfig.TrackWin(2) + GemConfig.FirstClear(2)
 		flag("next_track_first_clear", gemsPaid == want, gemsPaid, want)
+		flag("next_track_first_clear_literal", gemsPaid == 22, gemsPaid, 22)
 
 		flag("saves", data.Save(p, id) == true)
 		local stored = store.data[key]

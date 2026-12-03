@@ -4,6 +4,11 @@
 -- own, no new stand-in, look, touch part, tag or merchant. on_*: with ids filled in (made up, put back after) each piece stands once,
 -- by world and state, the old mesh and sign of its place go, and the stand-in is hidden only by a loaded mesh.
 -- Not covered: loading, how anything looks, walking against the collision parts, the client scripts' wiring.
+-- Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5), updated red before the build:
+-- the Boss Gate is on in both worlds (item 8); the altar shows only its open look, so no locked altar mesh is planned, no lock
+-- spot is built and the look never hides the open altar (item 5; the locked Mythic's colour checks retire with it); the L5
+-- slots and their buds are gone (items 3 and 4: HubTests.hub_pedestals); the torii and its four lanterns are replaced by the
+-- pagoda gate and the dojo dressing (items 1 and 7).
 -- Offline: lune run tools/lune/server_scenarios <1|2> PlazaPiecesTests.plaza_pieces
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -51,17 +56,6 @@ local LIMB_ENDS = {
 	},
 }
 
--- Spawn layout L5 (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal slots"): plaza (x, z) of the four slots, the slots'
--- floor y, and the spot tolerance of plaza_build / spawn_area (2.5)
-local L5_SLOTS =
-	{ Vector2.new(-23.7, 0.9), Vector2.new(-31.1, 7.7), Vector2.new(-38.4, 14.5), Vector2.new(-45.7, 21.3) }
-local L5_SLOT_FLOOR = 3.4
-local L5_POS_TOL = 2.5
--- WORLD_REDESIGN_SPEC 4.3 Facing (owner 2026-11-30 "Face the path"): every slot turns toward the walkway as drafted
--- (draft_spawn_layouts.py ped_face "path": toward the path, 0.55 back toward the spawn); 0.98 as plaza_build's facing checks
-local L5_SLOT_FACE = (Vector2.new(0.6805, 0.7328) - Vector2.new(-84, 78).Unit * 0.55).Unit
-local L5_FACE_MIN = 0.98
-
 -- The Boss Gate's open mesh in parts (owner 2026-11-29 "Swinging doors", design doc 4.48): the static body stands in BossGateOpen's
 -- place, the leaves and the fire move on the client (Client/PortalMotionView)
 local SPLIT = { "BossGateOpenBody", "BossGateLeafL", "BossGateLeafR", "BossGateFireSheet" }
@@ -100,8 +94,17 @@ function Tests.plaza_pieces()
 	for key, row in Pieces.Assets do
 		ids[key] = row.Asset
 	end
+	-- the hub's stall meshes too (Shared/PlazaPieces.HubAssets): the Sakura Dojo Hub's keepers stand on them (PlazaPieces.HubRow)
+	local hubRows = Pieces.HubAssets or {}
+	local hubIds = {}
+	for key, row in hubRows do
+		hubIds[key] = row.Asset
+	end
 	local function fill(n)
 		for _, row in Pieces.Assets do
+			row.Asset = n
+		end
+		for _, row in hubRows do
 			row.Asset = n
 		end
 	end
@@ -124,6 +127,9 @@ function Tests.plaza_pieces()
 		end
 		for key, row in portal do
 			row.Asset = portalIds[key]
+		end
+		for key, row in hubRows do
+			row.Asset = hubIds[key]
 		end
 		WorldConfig.Id, WorldConfig.GATE_OPEN, Boss.LIVE = oldWorld, oldOpen, oldLive
 		Pieces.MERCHANTS_LIVE = oldMerchants
@@ -148,27 +154,8 @@ function Tests.plaza_pieces()
 			local want = name == "CheckpointNpc" and 0.75 or 1
 			flag("merchant_scale_" .. name, row.Scale == want, row.Scale or -1, want)
 		end
-		-- the locked Mythic is not near-black any more; today's altar keeps its look. No contrast limit (owner 2026-11-25, question 31).
-		for world = 1, 2 do
-			WorldConfig.Id = world
-			fill(0)
-			local old = Pieces.LockedLook and Pieces.LockedLook()
-			flag(
-				"locked_look_before_w" .. world,
-				old ~= nil and old.Color == Color3.fromRGB(24, 22, 30) and old.Transparency == 0.25
-			)
-			fill(1)
-			local new = Pieces.LockedLook and Pieces.LockedLook()
-			local approved = world == 1 and Color3.fromRGB(74, 66, 92) or Color3.fromRGB(132, 120, 152) -- owner 2026-11-25
-			flag(
-				"locked_colour_approved_w" .. world,
-				new ~= nil and new.Color == approved,
-				new and tostring(new.Color),
-				tostring(approved)
-			)
-			local dark = new and H.contrast(Color3.fromRGB(24, 22, 30), new.Color) or 0
-			flag("locked_look_not_near_black_w" .. world, dark >= 1.5, dark, 1.5)
-		end
+		-- locked_look_* and locked_colour_approved_* retired 2026-11-30: the altar's locked look is scrapped (Sakura Dojo Hub
+		-- item 5, owner: "you can scrap the locked look for summon altar, players will get denied if ineligible")
 		WorldConfig.Id = oldWorld
 		-- sky_loop_posts retired 2026-11-30: hub layout H1 removes the sky loop and its posts (design doc 4.43 "Hub layout H1" 5)
 		local loop = Pieces.Assets.SkyLoop
@@ -197,8 +184,8 @@ function Tests.plaza_pieces()
 			tostring(Pieces.EXCLUSIVE_PEDESTAL_LIVE),
 			"false"
 		)
-		-- owner 2026-11-26: "Ensure boss gate added to world 2 location, gate A of approved gate blends": on in World 2 only
-		flag("boss_gate_on_in_world2_only", oldLive == (oldWorld == 2), tostring(oldLive), tostring(oldWorld == 2))
+		-- Sakura Dojo Hub item 8 (owner 2026-11-30): built in both worlds (was World 2 only, owner 2026-11-26)
+		flag("boss_gate_on_in_both_worlds", oldLive == true, tostring(oldLive), "true")
 		local gateRows = Pieces.Assets.BossGateClosed and Pieces.Assets.BossGateOpen
 		flag(
 			"boss_gate_uploaded",
@@ -227,6 +214,12 @@ function Tests.plaza_pieces()
 				pedestalShown = pedestalShown or row.Key == "LegendPedestal"
 			end
 			flag(w .. "exclusive_pedestal_follows_switch", pedestalShown == Pieces.EXCLUSIVE_PEDESTAL_LIVE)
+			-- audit 2026-11-29 T-26: the owner's switch itself is pinned (design doc line 342, 4.24 rule; change log line 1140, owner 2026-11-29: hidden from
+			-- the spawn in both worlds "for now"); turning it back on needs the owner and a rule entry first
+			flag(
+				w .. "exclusive_pedestal_hidden_owner_2026_11_29",
+				Pieces.EXCLUSIVE_PEDESTAL_LIVE == false and not pedestalShown
+			)
 			local same = #off.Placed == #todays and #off.Signs == #Layout.Signs
 			for i, row in todays do
 				local got = off.Placed[i]
@@ -316,9 +309,10 @@ function Tests.plaza_pieces()
 				if world == 2 then
 					mine, theirs = theirs, mine
 				end
-				for _, state in { "Locked", "Unlocked" } do
-					local n, row = count(plan.Placed, mine .. state)
-					flag(key .. "altar_" .. state, n == 1 and row.Tag == Pieces.ALTAR_TAGS[state], n, 1)
+				-- the open altar once, no locked one (item 5: the open look always, for every player)
+				for state, want in { Locked = 0, Unlocked = 1 } do
+					local n = count(plan.Placed, mine .. state)
+					flag(key .. "altar_" .. state, n == want, n, want)
 					flag(
 						key .. "no_other_altar_" .. state,
 						count(plan.Placed, theirs .. state) == 0 and plan.Assets[theirs .. state] == nil
@@ -341,10 +335,9 @@ function Tests.plaza_pieces()
 					key .. "no_old_market_sign",
 					count(plan.Placed, "MarketSign") == 0 and plan.Assets.MarketSign == nil
 				)
-				flag(
-					key .. "other_meshes_stay",
-					count(plan.Placed, "HeroTorii") == 1 and count(plan.Placed, "Lantern") == 4
-				)
+				-- the torii and its four lanterns are replaced by the pagoda gate and the carpet's lanterns (Sakura Dojo Hub items 1
+				-- and 7; WRS 4.5 "This replaces" section 4 "Start gate" and "Unchanged"); was other_meshes_stay (1 torii, 4 lanterns)
+				flag(key .. "no_torii", count(plan.Placed, "HeroTorii") == 0, count(plan.Placed, "HeroTorii"), 0)
 				-- four since hub layout H1 removed the POTIONS sign (was signs_stay_five)
 				local potions = 0
 				for _, sign in plan.Signs do
@@ -352,38 +345,27 @@ function Tests.plaza_pieces()
 				end
 				flag(key .. "signs_stay_four", #plan.Signs == #Layout.Signs and #plan.Signs == 4, #plan.Signs, 4)
 				flag(key .. "no_potions_sign", potions == 0, potions, 0)
-				-- Spawn layout L5 (owner 2026-11-29, WORLD_REDESIGN_SPEC 4.3 "Pedestal slots", design doc 4.43 "Balcony prow" 3): all
-				-- four slots are built as sealed lotus buds, slot 1 too while the Saitamo pedestal is hidden. Contract (proposed): one
-				-- placed row whose Key holds "Bud" on each slot, standing on the slot's floor (y 3.4) or over it.
-				for i, slot in L5_SLOTS do
-					local buds, face = 0, -1
-					for _, row in plan.Placed do
-						local on = typeof(row.Pos) == "Vector3"
-							and (Vector2.new(row.Pos.X, row.Pos.Z) - slot).Magnitude <= L5_POS_TOL
-							and row.Pos.Y >= L5_SLOT_FLOOR - 0.1
-						if on and string.find(row.Key, "Bud", 1, true) then
-							buds += 1
-							local f = typeof(row.Face) == "Vector3" and Vector2.new(row.Face.X, row.Face.Z)
-							face = f and f.Magnitude > 1e-3 and f.Unit:Dot(L5_SLOT_FACE) or -1
-						end
-					end
-					flag(key .. "l5_slot" .. i .. "_bud", buds == 1, buds, 1)
-					flag(key .. "l5_slot" .. i .. "_faces_path", face >= L5_FACE_MIN, face, L5_FACE_MIN)
-				end
-				-- a stand-in is hidden only when all its meshes loaded; a half-loaded pair stands nowhere
-				local half = { [mine .. "Locked"] = true, BossGateOpen = true }
+				-- the L5 slots' buds are gone (Sakura Dojo Hub item 3: "the new pedestals carry no lotus bud")
+				local buds = 0
 				for _, row in plan.Placed do
-					if row.Key == mine .. "Locked" or row.Key == "BossGateOpen" then
+					buds += string.find(row.Key, "Bud", 1, true) and 1 or 0
+				end
+				flag(key .. "no_buds", buds == 0, buds, 0)
+				-- a stand-in is hidden only when all its meshes loaded; a half-loaded pair stands nowhere: the Boss Gate's (its
+				-- closed mesh missing). The altar's entries (half_pair_*_Altar*, half_pair_keeps_altar) are retired: its locked
+				-- look is scrapped (design doc 4.43 "Sakura Dojo Hub" item 5, open look only), so it has no pair to load half of.
+				local half = { BossGateOpen = true }
+				for _, row in plan.Placed do
+					if row.Key == "BossGateOpen" then
 						flag(key .. "half_pair_not_placed_" .. row.Key, Pieces.Loaded(row.Needs, half) == false)
 					end
 				end
-				flag(key .. "half_pair_keeps_altar", Pieces.Loaded(plan.Replaces.SidekickAltar, half) == false)
 				flag(key .. "half_pair_keeps_boss_gate", Pieces.Loaded(plan.Replaces.BossGate, half) == false)
 				for name, needs in plan.Replaces do
 					flag(key .. "hides_by_mesh_" .. name, #needs > 0 and Pieces.Loaded(needs, {}) == false)
 				end
 			end
-			flag(w .. "altar_shown_once", Pieces.ALTAR_TAGS.Locked ~= Pieces.ALTAR_TAGS.Unlocked)
+			-- altar_shown_once (two tags, one shown) retired with the locked look (item 5)
 
 			-- The stand-ins of the filled table
 			local on = SpawnArea.Build(CFrame.new())
@@ -393,10 +375,11 @@ function Tests.plaza_pieces()
 				onAltar:GetAttribute("Look") == (world == 1 and "GreatLotus" or "TwinRoof"),
 				tostring(onAltar:GetAttribute("Look"))
 			)
-			flag(w .. "on_lock_spot", find(onAltar, "Attachment", "LockSpot") ~= nil)
+			flag(w .. "on_no_lock_spot", find(onAltar, "Attachment", "LockSpot") == nil) -- item 5: no locked label
 			local spot = find(onAltar, "Attachment", "ModelSpot")
-			local stand = world == 1 and 10.3 or 8.55 -- what the draft's model stands on, studs over the floor
-			local want = 1 + stand + (world == 1 and 17.5 or 25) / 2
+			local stand = world == 1 and 10.3 or 8.55 -- what the draft's model stands on, studs over the altar's base
+			-- the base stands on the court floor, 4 under the plaza (y -3; WRS 4.5 "Summon altar court", the altar README); was y 1
+			local want = (1 - 4) + stand + (world == 1 and 17.5 or 25) / 2
 			flag(
 				w .. "on_model_stands",
 				spot ~= nil and math.abs(spot.WorldCFrame.Position.Y - want) < 0.05,
@@ -474,8 +457,9 @@ function Tests.plaza_pieces()
 						end
 					end
 				end
-				-- four since hub layout H1 removed the Potions keeper (was merchants_on_five)
-				flag(w .. "merchants_on_four", n == 4, n, 4)
+				-- seven: the Sakura Dojo Hub adds the Items, Quests and Team keepers (design doc 4.43 item 9 S1; contract "seven
+				-- rows"); was merchants_on_four (hub layout H1 removed the Potions keeper)
+				flag(w .. "merchants_on_seven", n == 7, n, 7)
 				flag(w .. "merchants_static", loose == 0, loose, 0)
 				-- posed as the draft, standing at the marker, at the row's scale
 				for name, row in H.module(Shared, "PlazaMerchants") do
@@ -692,7 +676,8 @@ function Tests.plaza_pieces()
 			end
 		end
 
-		-- The locked and unlocked altar, one shown
+		-- The altar's look: the open altar shown for every player, whatever their rebirth (Sakura Dojo Hub item 5); the locked
+		-- look's parts, if a row still has them, stay hidden
 		local Look = H.module(Shared, "PlazaPieceLook")
 		flag("look_module", Look ~= nil)
 		if Look and not workspace:FindFirstChild("SpawnArea") then
@@ -704,27 +689,36 @@ function Tests.plaza_pieces()
 					CollectionService:AddTag(part, tag)
 					part.Parent = workspace
 					local light = Instance.new("PointLight")
-					light.Range = 18
 					light.Parent = part
 					table.insert(made, { part, state, name, light })
 				end
 			end
-			for _, locked in { true, false } do
-				Look.Altar(locked)
+			for _, below in { true, false } do -- a player below rebirth 2, and one at it or over
+				-- start from the opposite of what is wanted (the open parts hidden and dark, as an earlier hide leaves them; the
+				-- locked ones shown and lit), so each half of the check is something Look.Altar did
 				for _, m in made do
-					local shown = (m[2] == "Locked") == locked
+					local shown = m[2] ~= "Locked"
+					m[1].Transparency = shown and 1 or 0
+					m[1].CastShadow = not shown
+					m[4].Range = shown and 0 or 18
+					m[4]:SetAttribute("ShownRange", 18) -- the authored range, as PlazaPieceLook.Show keeps it while hidden
+				end
+				if type(Look.Altar) == "function" then
+					Look.Altar(below)
+				end
+				for _, m in made do
+					local shown = m[2] ~= "Locked"
+					local key = ("look_%s_%s_%s"):format(below and "below2" or "from2", m[2], m[3])
+					-- shown: opaque, only the Body casts a shadow; hidden: invisible, no shadow (as before the change)
 					flag(
-						("look_%s_%s_%s"):format(locked and "locked" or "unlocked", m[2], m[3]),
-						m[1].Transparency == (shown and 0 or 1) and m[1].CastShadow == (shown and m[3] == "Body")
+						key,
+						(m[1].Transparency or 0) == (shown and 0 or 1) and m[1].CastShadow == (shown and m[3] == "Body"),
+						("%s shadow %s"):format(tostring(m[1].Transparency), tostring(m[1].CastShadow)),
+						shown and "0, shadow on the Body only" or "1, no shadow"
 					)
 					-- by its range: REDUCED EFFECTS (Client/BiomeEnvironment) owns Enabled and Brightness
 					local range = shown and 18 or 0
-					flag(
-						("look_%s_%s_%s_light"):format(locked and "locked" or "unlocked", m[2], m[3]),
-						m[4].Range == range,
-						m[4].Range,
-						range
-					)
+					flag(key .. "_light", m[4].Range == range, m[4].Range, range)
 				end
 			end
 			for _, m in made do

@@ -13,6 +13,7 @@ local Duel = {}
 local h = nil -- helpers from UiScenarios (Observe)
 local records = {} -- one per Remotes.Duel message: { msg, t, left, prep, shown, samples, probe, done }
 local lastPrep = nil
+local quiet = false -- Duel.SetQuiet
 
 local function shown(path)
 	local o = h.find(path)
@@ -154,7 +155,7 @@ function Duel.Observe(helpers)
 			return
 		end
 		remote.OnClientEvent:Connect(function(msg)
-			if type(msg) ~= "table" then
+			if type(msg) ~= "table" or quiet then
 				return
 			end
 			local rec = { msg = msg, t = os.clock() }
@@ -169,6 +170,12 @@ function Duel.Observe(helpers)
 			task.spawn(sample, rec)
 		end)
 	end)
+end
+
+-- While on, Duel messages are not recorded: a scenario that drives DuelUi through its own fixture (UiAuditUi
+-- ui_duel_invite_not_shown_after_expiry holds an Invite behind a probe page) never becomes ui_duel's latest record.
+function Duel.SetQuiet(on)
+	quiet = on == true
 end
 
 -- UiSpec Count = "duel_tracks": the number of tracks the latest PickTrack message offered (0 before any).

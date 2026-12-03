@@ -1,5 +1,6 @@
 --!nonstrict
--- The floating headers over Race Start, the economy wing (Market included), the Sidekick summon altar and the Team altar (design doc 4.24 Wayfinding, Service headers): client
+-- The floating headers over Race Start, the stalls (Market, Shop, Index, Team, Items, Quests) and the Sidekick summon altar
+-- (design doc 4.24 Wayfinding, Service headers; 4.43 "Sakura Dojo Hub"): client
 -- display only. Each hangs on an attachment in Terrain at a fixed world position, so streaming never hides it. Shown on foot
 -- only, and not up close where the landmark's own sign reads. Sizes and distances are proposed placeholders.
 local Players = game:GetService("Players")
@@ -18,10 +19,15 @@ local HIDE_WITHIN = 20
 local ROW_MAX_DISTANCE = 150
 local ROW_HIDE_WITHIN = 10
 local ROW_SIZE = UDim2.new(11, 60, 4, 24) -- studs plus pixels: grows as you get closer, still reads far away
--- y clears each roof (PlazaAssets: stalls 15.05, Market 17, Index 17.25; altar halo 16.1) by the emblem's half height.
--- (x, z): each front (stall origin + 5 along its face, Market + 5.5, Index and the altar at their origins) on the showpiece
--- ring, design doc 4.43, WORLD_REDESIGN_SPEC 4 (heights proposed). Shop and Index in the Market's cluster and no Potions header
--- since hub layout H1 (owner 2026-11-30, WORLD_REDESIGN_SPEC 4.4).
+-- Sakura Dojo Hub (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" items 1, 5, 6; WRS 4.5): each header over its piece's
+-- front at Shared/HubLayout's spot (world, the spawn at (0, 0)), Front studs toward the spawn and y clearing its roof (heights
+-- proposed); the Items and Quests headers are new ("Yes, both"), the Sidekicks one stands over the sunken court's altar.
+local HubLayout = require(Shared:WaitForChild("HubLayout"))
+local function over(key, front, y)
+	local at = HubLayout.Positions[key]
+	local p = at + (-at).Unit * front
+	return Vector3.new(p.X, y, p.Y)
+end
 local LABELS = {
 	{
 		Key = "RaceStart",
@@ -38,7 +44,7 @@ local LABELS = {
 		Text = "MARKET",
 		Shape = "Gem",
 		Color = Color3.fromRGB(122, 63, 184),
-		At = Vector3.new(2.905, 20, -78.446),
+		At = over("Market", 5.5, 20),
 		Size = ROW_SIZE,
 		MaxDistance = ROW_MAX_DISTANCE,
 		HideWithin = ROW_HIDE_WITHIN,
@@ -48,7 +54,7 @@ local LABELS = {
 		Text = "SIDEKICKS",
 		Shape = "Star",
 		Color = Color3.fromRGB(30, 150, 170),
-		At = Vector3.new(57.158, 21, 61.555), -- the summon altar
+		At = over("AltarCourt", 0, 17), -- the summon altar at the court's centre, on the floor 4 under the plaza
 		Size = ROW_SIZE,
 		MaxDistance = ROW_MAX_DISTANCE,
 		HideWithin = ROW_HIDE_WITHIN,
@@ -58,7 +64,7 @@ local LABELS = {
 		Text = "TEAM",
 		Shape = "Star",
 		Color = Color3.fromRGB(46, 200, 208), -- UiTheme.Dojo.Cyan, the Team page's accent
-		At = Vector3.new(-35, 12, 76.4), -- the Team altar (design doc 4.45), its top tier at about 3.6 plus the emblem
+		At = over("Team", 5, 16), -- the Team stall (item 6)
 		Size = ROW_SIZE,
 		MaxDistance = ROW_MAX_DISTANCE,
 		HideWithin = ROW_HIDE_WITHIN,
@@ -68,7 +74,7 @@ local LABELS = {
 		Text = "SHOP",
 		Shape = "Gem",
 		Color = Color3.fromRGB(40, 110, 220),
-		At = Vector3.new(-25.562, 18, -74.75), -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4)
+		At = over("Shop", 5, 18),
 		Size = ROW_SIZE,
 		MaxDistance = ROW_MAX_DISTANCE,
 		HideWithin = ROW_HIDE_WITHIN,
@@ -78,18 +84,39 @@ local LABELS = {
 		Text = "INDEX",
 		Shape = "Star",
 		Color = Color3.fromRGB(240, 180, 30),
-		At = Vector3.new(35.661, 20, -76.055), -- hub layout H1 (WORLD_REDESIGN_SPEC 4.4)
+		At = over("Index", 0, 20),
+		Size = ROW_SIZE,
+		MaxDistance = ROW_MAX_DISTANCE,
+		HideWithin = ROW_HIDE_WITHIN,
+	},
+	{
+		Key = "Items",
+		Text = HubLayout.Prompts.OpenItems.Header,
+		Shape = "Gem",
+		Color = Color3.fromRGB(150, 60, 170),
+		At = over("Items", 5, 16),
+		Size = ROW_SIZE,
+		MaxDistance = ROW_MAX_DISTANCE,
+		HideWithin = ROW_HIDE_WITHIN,
+	},
+	{
+		Key = "Quests",
+		Text = HubLayout.Prompts.OpenQuests.Header,
+		Shape = "Star",
+		Color = Color3.fromRGB(46, 160, 110),
+		At = over("Quests", 5, 16),
 		Size = ROW_SIZE,
 		MaxDistance = ROW_MAX_DISTANCE,
 		HideWithin = ROW_HIDE_WITHIN,
 	},
 }
 
--- The new altar is taller than today's: its header stands over the crest
+-- The new altar is taller than today's: its header stands over the crest (the court's floor is HubLayout.Court.Sunken under
+-- the plaza)
 local altar = PlazaPieces.Altar()
 for _, spec in LABELS do
 	if altar and spec.Key == "Sidekicks" then
-		spec.At = Vector3.new(spec.At.X, altar.HeaderY, spec.At.Z)
+		spec.At = Vector3.new(spec.At.X, altar.HeaderY - HubLayout.Court.Sunken, spec.At.Z)
 	end
 end
 

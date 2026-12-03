@@ -25,7 +25,11 @@ rate and size taken from the sheets is the artist's number and **proposed** (tun
 - **The approved gate meshes are not edited**; the moving pieces are new and stand round them. The one exception is the Boss
   Gate's open mesh, uploaded again in parts (body, two door leaves, fire) so the doors swing and the fire grows.
 - **Plaza effect budget** (fixed): all three landmarks together at most **81 moving pieces** and **16 particle emitters**.
-  Pieces cut from the existing gate meshes count apart. The picks use 81 pieces and 14 emitters (table below).
+  Pieces cut from the existing gate meshes count apart. The picks use 81 pieces and 14 emitters (table below). The Summon
+  altar's motion (owner 2026-11-30, design doc 4.43 "Sakura Dojo Hub" item 9) is outside this budget: its own budget (30 new
+  moving pieces, 16 cut pieces, 6 emitters, 150 particles per court) and its Reduced Motion / REDUCED EFFECTS behaviour,
+  the same as the portals', were picked by the owner 2026-11-30 (design doc 4.43 item 9; WORLD_REDESIGN_SPEC 4.5 "Altar
+  motion and floor").
   **Proposed**, not ruled: per landmark at most 40 moving pieces, 14 emitters and 400 particles; moved 30 times a second;
   moved only within 300 studs of the camera (today's `BiomeAmbience` distance); no Beam (they vanish past about 500 studs).
 - **Reduced Motion** ("Slow drift"): with Roblox Reduced Motion on, the client plays each sheet's `reduced` block: the still
@@ -89,7 +93,9 @@ look, which is not used.
 - Reduced: periods 4 times longer, no tide, wave or wobble, the 3 outlines hidden, no emitters: 21 pieces, 1.7 studs/s.
 
 ## Race Start: `gyro` "Starter Gyro"
-Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2026-11-29).
+Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2026-11-29). From 2026-11-30 the gyro stays in
+the opening of the hub's pagoda gate (design doc 4.43 "Sakura Dojo Hub" item 1), which replaces the torii; the pagoda's opening must fit the
+rings (outer radius 8.6) with the sheet's motion unchanged (`docs/WORLD_REDESIGN_SPEC.md` 4.5).
 - Pieces (**proposed** values): three nested rings of arc shards in the torii's opening: 8 black lacquer (`Outer`, radius
   8.6, a turn in 16 s), 6 vermilion (`Middle`, 6.6, 12 s the other way), 5 gold (`Inner`, 4.7, 10 s); the outer two with a
   gold inlay; 6 darts (`Dart`, a stream once per 4 s, spinning once a second); one ring of light (`GoRing`).
@@ -107,7 +113,7 @@ Replaces the 14-bar RACE START scanning ring of WORLD_REDESIGN_SPEC 4.1 (owner 2
   doors' meeting edge on a heartbeat (every 4 s, two thumps, **proposed**). The thorns and small stones do not exist yet.
   `gyre3`'s closed shudder of the seal and chains and its horn wisps are not used.
 - The change (owner 2026-11-29, `gyre3` and "Swinging doors"; times **proposed**, seconds since the gate's open attribute
-  turns true; each client times it itself, since the gate opens per player): 0 to 1.05 s the charge: from 0.1 to 1.0 s the 12
+  turns true; each client times it itself, since each client sees the attribute change itself): 0 to 1.05 s the charge: from 0.1 to 1.0 s the 12
   thorns and 8 small stones push out of the doors' seam as a tight upright cluster in front of the seal, growing from nothing
   and trembling, while the seam brightens. 1.2 s the seal breaks: the closed mesh gives way to the open one; one ring of light
   (`ShockRing`) is thrown out to 2.9 times its size and is gone in 0.75 s (it never fills the screen); a burst of 26 sparks

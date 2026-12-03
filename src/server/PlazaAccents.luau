@@ -1,8 +1,8 @@
 --!nonstrict
 -- Cyber accents on the plaza (design doc 4.24 "Dojo with cyber accents", owner 2026-11-10; WORLD_REDESIGN_SPEC 4.1
 -- "Cyber accents"). The plaza keeps its look as built: these parts only sit on top of it and move or hide nothing.
--- Neon trim on the torii and the stall roofs, a small wall screen in each stall and 4 warm-lit drones over the stone
--- lanterns. The holo scanning ring in the RACE START gate is gone: the portal pick gyro replaces it (owner 2026-11-29,
+-- Neon trim on the stall roofs and 4 warm-lit drones over the red carpet (the torii, its lanterns and the wall screens are
+-- gone with the Sakura Dojo Hub, owner 2026-11-30). The holo scanning ring in the RACE START gate is gone: the portal pick gyro replaces it (owner 2026-11-29,
 -- design doc 4.48 and 4.24; built on the client by Client/PortalMotionView). Places come from Shared/PlazaAssets
 -- (read only) and the geometry of tools/blender/plaza/build_plaza.py (hero_torii, stall, market_stall). Every part is anchored,
 -- does not collide, touch or query, and casts no shadow. The drones bob on near clients (Client/BiomeAmbience, tag
@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PlazaAssets"))
+local HubLayout = require(ReplicatedStorage.Shared:WaitForChild("HubLayout"))
 
 local TOP = 1 -- SpawnArea.TOP_Y
 
@@ -23,25 +24,23 @@ local PlazaPieces = require(ReplicatedStorage.Shared.PlazaPieces)
 local ACCENT = Look.Accent or {}
 local GOLD = ACCENT.Gold or Color3.fromRGB(255, 196, 70)
 local AMBER = ACCENT.Amber or Color3.fromRGB(255, 150, 56)
-local PAPER = ACCENT.Paper or Color3.fromRGB(255, 212, 150)
 local PINK = ACCENT.Pink or Color3.fromRGB(255, 120, 180)
-local SCREEN = Color3.fromRGB(34, 26, 34)
 local STEEL = Color3.fromRGB(104, 96, 92) -- warm steel
 local AMBER_LAMP = Color3.fromHex("FFB765") -- the plaza lanterns' glow (PlazaAssets Glow_lamp)
 
--- Stall keys: eave trim (the lower roof's front eave in Blender local y and z, its width) and the wall screen on the
--- back wall's inner face (Blender local x, y, z of its centre, width, height). From build_plaza.py stall/market_stall.
+-- Stall keys: eave trim (the lower roof's front eave in Blender local y and z, its width). From build_plaza.py
+-- stall/market_stall.
 local STALLS = {
-	SHOPStall = { Eave = Vector3.new(14.5, -6.75, 8.85), Screen = { 2.5, 4.3, 6.2, 4, 2.2 }, Color = GOLD },
-	MarketStall = { Eave = Vector3.new(20, -7.2, 8.75), Screen = { 0, 4.4, 6.8, 5, 1.6 }, Color = AMBER },
+	SHOPStall = { Eave = Vector3.new(14.5, -6.75, 8.85), Color = GOLD },
+	MarketStall = { Eave = Vector3.new(20, -7.2, 8.75), Color = AMBER },
 }
--- The same on set B's stalls once they are uploaded (Shared/PlazaPieces): the trim under the sign board or the canopy's front lip, the
--- screen on the inner back wall (kept on set B, owner 2026-11-25; heights and depths measured on the draft meshes, proposed)
+-- The same on set B's stalls once they are uploaded (Shared/PlazaPieces): the trim under the sign board or the canopy's front lip
+-- (owner 2026-11-25; heights and depths measured on the draft meshes, proposed)
 local PIECE_STALLS = {
-	SHOPStall = { Eave = Vector3.new(6.4, -5.95, 10.1), Screen = { 0, 3.55, 6.2, 4, 2.2 }, Color = GOLD },
-	MarketStall = { Eave = Vector3.new(15, -5.5, 8.9), Screen = { 0, 4.4, 6.8, 5, 1.6 }, Color = AMBER },
+	SHOPStall = { Eave = Vector3.new(6.4, -5.95, 10.1), Color = GOLD },
+	MarketStall = { Eave = Vector3.new(15, -5.5, 8.9), Color = AMBER },
 }
-local DRONE_HEIGHTS = { 15, 17, 16, 18 } -- above the floor, one per lantern
+local DRONE_HEIGHTS = { 15, 17, 16, 18 } -- above the floor, one per drone
 
 local PlazaAccents = {}
 
@@ -93,29 +92,11 @@ local function torii(parent, frame)
 	end
 end
 
--- A neon line under the lower roof's front eave, and a lit screen in a neon frame on the back wall.
+-- A neon line under the lower roof's front eave. The wall screens are dropped (Sakura Dojo Hub, owner 2026-11-30: "Keep, toned
+-- to fit", wall screens dropped).
 local function stall(parent, frame, spec)
 	local e = spec.Eave
 	part(parent, "EaveTrim", Vector3.new(e.X, 0.25, 0.25), at(frame, 0, e.Y, e.Z), spec.Color, true)
-	local x, y, z, w, h = table.unpack(spec.Screen)
-	part(parent, "ScreenFrame", Vector3.new(w + 0.4, h + 0.4, 0.1), at(frame, x, y - 0.05, z), spec.Color, true)
-	local face = part(parent, "Screen", Vector3.new(w, h, 0.1), at(frame, x, y - 0.12, z), SCREEN, false)
-	local gui = Instance.new("SurfaceGui")
-	gui.Face = Enum.NormalId.Back -- the frame's +Z, toward the path
-	gui.LightInfluence = 0
-	gui.Parent = face
-	local glow = Instance.new("Frame")
-	glow.BorderSizePixel = 0
-	glow.AnchorPoint = Vector2.new(0.5, 0.5)
-	glow.Position = UDim2.fromScale(0.5, 0.5)
-	glow.Size = UDim2.fromScale(0.9, 0.8)
-	glow.BackgroundColor3 = Color3.new(1, 1, 1)
-	glow.BackgroundTransparency = 0.15
-	glow.Parent = gui
-	local gradient = Instance.new("UIGradient")
-	gradient.Color = ColorSequence.new(PAPER, AMBER)
-	gradient.Rotation = 90
-	gradient.Parent = glow
 end
 
 -- A warm steel disc with a gold rim and an amber lamp under it.
@@ -266,10 +247,13 @@ function PlazaAccents.Build()
 			stall(folder, frameOf(row), PlazaPieces.Ready(key) and PIECE_STALLS[key] or spec)
 		end
 	end
-	for i, row in rows("Lantern") do
-		if DRONE_HEIGHTS[i] then
-			drone(folder, Vector3.new(row.Pos.X, TOP + DRONE_HEIGHTS[i], row.Pos.Z), i)
-		end
+	-- the 4 drones over the red carpet's sides (the torii's lanterns they hung over are gone with it, Sakura Dojo Hub item 1;
+	-- spots proposed)
+	local carpet, path = HubLayout.Positions.Carpet, HubLayout.FACING
+	local across = Vector2.new(-path.Y, path.X)
+	for i, spot in { { -15, -11 }, { -15, 11 }, { 15, -11 }, { 15, 11 } } do
+		local p = carpet + path * spot[1] + across * spot[2]
+		drone(folder, Vector3.new(p.X, TOP + DRONE_HEIGHTS[i], p.Y), i)
 	end
 	if Look.Rift then
 		rift(folder, Look.Rift)

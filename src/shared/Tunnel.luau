@@ -48,7 +48,12 @@ Tunnel.SIDE_LIGHT_HALF = 40
 Tunnel.FLOOR_REACH = 40
 -- placeholders; colour from the Track 7 palette
 Tunnel.LIGHT =
-	{ Size = Vector3.new(2, 0.3, 8), Range = 20, Brightness = 2, Angle = 120, Color = Color3.fromHex("CFE8FF") }
+	{ Size = Vector3.new(2, 0.3, 8), Range = 40, Brightness = 2, Angle = 120, Color = Color3.fromHex("CFE8FF") }
+-- PERF-06 (owner 2026-11-30 budget: at most 24 lights within 256 studs of any road sample, 128 within 1,024): every
+-- strip stays Neon, but only every LIGHT_STRIDE-th ceiling strip (the rows that also carry the side strips) holds a
+-- SurfaceLight, attribute Lit (1, 2, ...). Placeholder: its Range (40, was 20 on every strip) spans the gap to the next
+-- lit strip near the ceiling, as the old row did
+Tunnel.LIGHT_STRIDE = 3 -- placeholder (owner 2026-11-30 light budget above is the rule)
 
 local function colour(c, fallback)
 	if typeof(c) == "Color3" then
@@ -441,6 +446,7 @@ local function newPart(folder, name, size, cf, color, material)
 	p.Material = material
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.CanTouch = false -- PERF-05 (owner 2026-11-30): only WinPads have a Touched listener under a track
 	p.Parent = folder
 	return p
 end
@@ -558,10 +564,10 @@ function Tunnel.Build(model, layout, theme, origin)
 		end
 	end
 	-- Ceiling light strips every LightEvery studs (spec 3.5: Shadows off; the client halves them under REDUCED
-	-- EFFECTS and flickers a few)
+	-- EFFECTS and flickers a few lit ones). Only every LIGHT_STRIDE-th ceiling strip holds a real light (PERF-06)
 	local every = def.LightEvery or 24
 	local lightCol = Tunnel.LIGHT.Color
-	local index, k, row = 0, 1, 0
+	local index, k, row, lit = 0, 1, 0, 0
 	for s = s0 + every / 2, s1 - every / 2, every do
 		while segs[k] and segs[k].To < s do
 			k += 1
@@ -575,14 +581,6 @@ function Tunnel.Build(model, layout, theme, origin)
 			strip.CanCollide, strip.CanTouch = false, false
 			strip.CastShadow = false
 			strip:SetAttribute("Index", index)
-			local light = Instance.new("SurfaceLight")
-			light.Face = Enum.NormalId.Bottom
-			light.Range = Tunnel.LIGHT.Range
-			light.Brightness = Tunnel.LIGHT.Brightness
-			light.Angle = Tunnel.LIGHT.Angle
-			light.Color = lightCol
-			light.Shadows = false
-			light.Parent = strip
 			CollectionService:AddTag(strip, Tunnel.LIGHT_TAG)
 			-- fw8: on every SIDE_LIGHTS-th strip, one more strip over the middle of each wide side
 			row += 1
@@ -599,6 +597,18 @@ function Tunnel.Build(model, layout, theme, origin)
 						CollectionService:AddTag(side, Tunnel.LIGHT_TAG)
 					end
 				end
+			end
+			if row % Tunnel.LIGHT_STRIDE == 0 then
+				lit += 1
+				strip:SetAttribute("Lit", lit)
+				local light = Instance.new("SurfaceLight")
+				light.Face = Enum.NormalId.Bottom
+				light.Range = Tunnel.LIGHT.Range
+				light.Brightness = Tunnel.LIGHT.Brightness
+				light.Angle = Tunnel.LIGHT.Angle
+				light.Color = lightCol
+				light.Shadows = false
+				light.Parent = strip
 			end
 		end
 	end
@@ -633,10 +643,37 @@ function Tunnel.Build(model, layout, theme, origin)
 			block("Portal" .. tag .. "Top", -l - W, r + W, h + C, top)
 		end
 	end
-	local count = 0
+	-- PERF-05 (owner 2026-11-30: at most 3,500 shadow casters within 1,024 studs): under the earth no sun reaches the
+	-- inside and the strips' lights cast no shadows (spec 3.5), so nothing inside casts one: the tunnel's own parts but
+	-- the portals (they stand in the open), and the track's road, walls and supports under the ceiling
+	local count, roofs = 0, {}
 	for _, d in folder:GetDescendants() do
 		if d:IsA("BasePart") then
 			count += 1
+			if not string.match(d.Name, "^Portal") then
+				d.CastShadow = false
+			end
+			if string.match(d.Name, "^Ceiling") then
+				local half = Vector2.new(d.Size.X, d.Size.Z).Magnitude / 2
+				table.insert(roofs, { CFrame = d.CFrame, Half = d.Size / 2, Reach2 = half * half })
+			end
+		end
+	end
+	for _, name in { "Road", "Walls", "Supports" } do
+		local parts = model:FindFirstChild(name)
+		for _, p in parts and parts:GetChildren() or {} do
+			local pos = p.Position
+			for _, roof in roofs do
+				local o = roof.CFrame.Position
+				local dx, dz = pos.X - o.X, pos.Z - o.Z
+				if dx * dx + dz * dz <= roof.Reach2 then
+					local lp = roof.CFrame:PointToObjectSpace(pos)
+					if lp.Y < 0 and math.abs(lp.X) <= roof.Half.X and math.abs(lp.Z) <= roof.Half.Z then
+						p.CastShadow = false
+						break
+					end
+				end
+			end
 		end
 	end
 	folder:SetAttribute("From", s0)

@@ -376,6 +376,27 @@ function SidekickConfig.DueTier(mythicPity, legendaryPity, rows)
 		or nil
 end
 
+-- The odds the next summon actually rolls at, as { [row.Id] = percent } over exactly `rows` (design doc 6 "Pity odds on
+-- every surface", SIDEKICK_SPEC "Shown pity odds", owner 2026-11-30): with a tier due (DueTier) that tier is 100%, split
+-- evenly over its rows (the server pays one of them at random), every other row 0%; otherwise each row's own Odds. The
+-- summon page, Details and the Featured Banner all show this. Pure: `rows` is not changed.
+function SidekickConfig.ShownOdds(rows, mythicPity, legendaryPity)
+	local tier = SidekickConfig.DueTier(mythicPity or 0, legendaryPity or 0, rows)
+	local inTier = 0
+	for _, row in rows do
+		inTier += row.Rarity == tier and 1 or 0
+	end
+	local out = {}
+	for _, row in rows do
+		if tier then
+			out[row.Id] = row.Rarity == tier and 100 / inTier or 0
+		else
+			out[row.Id] = row.Odds or 0
+		end
+	end
+	return out
+end
+
 -- One independent roll over `list`. Pure: reads only its arguments, so no luck source can reach it (design doc 4.36).
 function SidekickConfig.Roll(rng, list)
 	local total = 0

@@ -22,13 +22,25 @@ local PAID_COOLDOWN = 0.25 -- s between presses of the paid remotes
 local COMING_SOON = "Coming soon"
 local RESTRICTED = "Not available on your account"
 
-local state = {} -- [player] = { Receipts = { id, ... }, Codes = { [CODE] = true } }
+-- [player] = { Receipts = { id, ... }, Codes = { [CODE] = true } }. Weak keys (lifecycle audit LC-09 / C-10): a player's
+-- state goes when nothing holds the Player any more, so never before the leave save, which holds it until it has written.
+local state = setmetatable({}, { __mode = "k" })
 local processing = {} -- [purchaseId] = true while a receipt is being granted
 local unsaved = {} -- [purchaseId] = true: granted and recorded in this session, but no save has confirmed it yet
-local lastRedeem = {}
+local lastRedeem = setmetatable({}, { __mode = "k" })
 local saveFn = nil
 local playerSource, promptFn, policyFn = nil, nil, nil
 local creditsInFlight = setmetatable({}, { __mode = "k" }) -- [player] = boss receipts whose save has not finished
+-- [player] = { [purchaseId] = true }: boss credits granted whose save failed. Not spendable until a save holds them,
+-- so one purchase never starts two events (docs/BOSS_EVENT_SPEC.md "A receipt commits a saved BossCredit", BOSS-02).
+local unsavedCredits = setmetatable({}, { __mode = "k" })
+local function unsavedCreditCount(player)
+	local n = 0
+	for _ in unsavedCredits[player] or {} do
+		n += 1
+	end
+	return n
+end
 local lastPaidPress = setmetatable({}, { __mode = "k" })
 
 local function stateFor(player)
@@ -185,6 +197,18 @@ function ShopService.UseBossCredit(player)
 	if credit < 1 then
 		return false, "No boss credit"
 	end
+	if credit - unsavedCreditCount(player) < 1 then
+		-- Only credits no save holds yet: one new save that holds them makes them spendable (Roblox's retry is then
+		-- granted at once); a failed one keeps them waiting.
+		local ok, saved = pcall(save, player)
+		if not (ok and saved) then
+			return false, "Please wait"
+		end
+		for purchaseId in unsavedCredits[player] or {} do
+			unsaved[purchaseId] = nil
+		end
+		unsavedCredits[player] = nil
+	end
 	if #bossEvents().AutoTeam(player) == 0 then
 		return false, "Needs a Sidekick" -- locked out of the event (design doc 4.37), so the credit stays saved
 	end
@@ -205,6 +229,10 @@ local function processBoss(player, purchaseId)
 		return true
 	end)
 	creditsInFlight[player] = creditsInFlight[player] > 1 and creditsInFlight[player] - 1 or nil
+	if unsaved[purchaseId] then
+		unsavedCredits[player] = unsavedCredits[player] or {}
+		unsavedCredits[player][purchaseId] = true
+	end
 	if decision == Enum.ProductPurchaseDecision.PurchaseGranted then
 		ShopService.UseBossCredit(player)
 	end
@@ -253,6 +281,9 @@ function ShopService.ProcessReceipt(info)
 				return Enum.ProductPurchaseDecision.NotProcessedYet
 			end
 			unsaved[purchaseId] = nil
+			if unsavedCredits[player] then
+				unsavedCredits[player][purchaseId] = nil
+			end
 		end
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
@@ -272,7 +303,10 @@ function ShopService.ProcessReceipt(info)
 	end)
 end
 
--- Publishes PaidRandomRestricted. An error or an unclear answer counts as restricted: design doc section 6.
+-- Publishes PaidRandomRestricted. An unclear answer counts as restricted: design doc section 6. A failed read keeps the
+-- last known answer (docs/MONETIZATION_SPEC.md: "A failed read counts as restricted until a retry succeeds"; Server/
+-- PassService owns the join read and its retries): with none yet it counts as restricted, and it never switches a
+-- successful "allowed" off (rules audit ECON-15).
 local function isRestricted(player)
 	local ok, policy = pcall(function()
 		if policyFn then
@@ -280,7 +314,15 @@ local function isRestricted(player)
 		end
 		return PolicyService:GetPolicyInfoForPlayerAsync(player)
 	end)
-	local restricted = not (ok and type(policy) == "table" and policy.ArePaidRandomItemsRestricted == false)
+	if not (ok and type(policy) == "table") then
+		local known = player:GetAttribute("PaidRandomRestricted")
+		if type(known) == "boolean" then
+			return known
+		end
+		player:SetAttribute("PaidRandomRestricted", true)
+		return true
+	end
+	local restricted = policy.ArePaidRandomItemsRestricted ~= false
 	player:SetAttribute("PaidRandomRestricted", restricted)
 	return restricted
 end
@@ -396,15 +438,13 @@ function ShopService.Start()
 	end
 	MarketplaceService.ProcessReceipt = ShopService.ProcessReceipt
 	require(script.Parent.GiftService).Start(remotes)
-	Players.PlayerRemoving:Connect(function(player)
-		lastRedeem[player] = nil
-		-- shortcut: the leave save reads this state, so drop it later instead of racing PlayerData's handler.
-		task.delay(60, function()
-			if not player.Parent then
-				state[player] = nil
-			end
-		end)
-	end)
+	Players.PlayerRemoving:Connect(ShopService.Forget)
+end
+
+-- What a leave does to the player's shop state: the redeem cooldown goes now. Receipts and codes stay for the leave save,
+-- however late it snapshots them (it reads them through Snapshot); the weak `state` table lets them go with the Player.
+function ShopService.Forget(player)
+	lastRedeem[player] = nil
 end
 
 return ShopService

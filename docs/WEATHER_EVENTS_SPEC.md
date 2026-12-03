@@ -1,0 +1,165 @@
+# Weather events
+
+Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing specs"). The design doc
+(`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
+Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
+
+Cited by: `src/shared/WeatherConfig.luau`, `src/server/GachaService.luau`, `src/shared/HudFormat.luau`,
+`src/client/ProgressionUi.client.luau`, `src/server/ServerTest/Phase2Tests.luau`, `src/client/UiTest/UiSpec.luau`,
+`src/client/UiTest/UiProgression.luau`, `src/client/UiTest/UiResponsive.luau`.
+
+Design doc rules:
+
+- DD 3, line 45 (carried over from IVS): "Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only
+  characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner
+  2026-11-03); numbers and the Night Race cap: 4.49 (owner 2026-11-30, approved as recommended)".
+- DD 4.49, lines 996-998 (owner 2026-11-30, approved as recommended): "Weather numbers are the shipped
+  `WeatherConfig` values (a pick every 15 minutes lasting 3 minutes, 5 events at equal chance; Rain Luck x2; Night
+  Race Money x2 and NPC speed x1.25; Gold Rush Money x3; Aurora Luck x1.5 and Money x1.5; **placeholders**), to be
+  written into `docs/WEATHER_EVENTS_SPEC.md` from the code for review (ECON-13)".
+- DD 4.49, lines 999-1001 (CORE-02, ECON-02, owner 2026-11-30, approved as recommended): "weather never lifts an enemy
+  to `MAX_CRUISE` or above (4.13): after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1` (799
+  studs/s, **proposed**), so a team at 800 can still win Track 10 during a Night Race."
+- DD 4.13, line 179: `MAX_CRUISE` is 800 studs/s (fixed; `src/shared/RaceConfig.luau:10`).
+- Change log: 2026-10-28 (line 1260) "weather events carry over with 3 event-only characters (Giyo, Toje, Rojer)";
+  2026-11-03 (line 1281) "event-only characters not rollable, stay in the Index".
+
+## Schedule
+
+- One weather at a time, server-wide. A weather starts every `INTERVAL`, start to start, and lasts `DURATION`
+  (`src/shared/WeatherConfig.luau:5-7`). An expiry does not move the next start (`src/server/WeatherService.luau:72-76`).
+- At each start the server picks one id from `Order` with equal chance (`src/shared/WeatherConfig.luau:8-9`,
+  `src/server/WeatherService.luau:77-79`). Clear is a real pick with its own 3 minutes and no effect.
+- Between weathers the id is `""` (none). The first weather comes one `INTERVAL` after the server starts
+  (`src/server/WeatherService.luau:114`, `:62`).
+- The server ticks once a second, and not while server tests run; one failed tick never ends the loop
+  (`src/server/WeatherService.luau:115-125`).
+- `WeatherService.SetEvent(id, at)` (server and tests only; no remote) sets a weather and restarts the `INTERVAL`
+  from `at`; an unknown id or a bad time is refused and changes nothing (`src/server/WeatherService.luau:51-65`).
+- Replicated as `ReplicatedStorage` attributes `WeatherEvent` (id) and `WeatherEndsAt` (server time)
+  (`src/server/WeatherService.luau:22-24`).
+
+| Number | Value | Where | Status |
+|---|---|---|---|
+| `INTERVAL` | 15 min, start to start | `src/shared/WeatherConfig.luau:6` | **placeholder** (DD 4.49:996) |
+| `DURATION` | 3 min | `src/shared/WeatherConfig.luau:7` | **placeholder** (DD 4.49:996) |
+| Pick | 5 events, equal chance (1 in 5) | `src/shared/WeatherConfig.luau:9` | **placeholder** (DD 4.49:996-997) |
+| Tick | 1 s | `src/server/WeatherService.luau:117` | **proposed** |
+
+## Events
+
+`src/shared/WeatherConfig.luau:11-74`. Multipliers are **placeholders** (DD 4.49:997-998). Names and icons are
+**proposed** (icons are text glyphs until image icons exist, `src/shared/WeatherConfig.luau:10`).
+
+| Id | Name | Luck | Money | NPC speed | Lines |
+|---|---|---|---|---|---|
+| `clear` | CLEAR | x1 | x1 | x1 | `:13` |
+| `rain` | RAIN | x2 | x1 | x1 | `:14-28` |
+| `night` | NIGHT RACE | x1 | x2 | x1.25 | `:29-43` |
+| `gold` | GOLD RUSH | x1 | x3 | x1 | `:44-58` |
+| `aurora` | AURORA | x1.5 | x1.5 | x1 | `:59-73` |
+
+## Effects
+
+- `WeatherService.Multipliers()` gives `{ Luck, Money, NpcSpeed }` of the current weather, all 1 with none
+  (`src/server/WeatherService.luau:46-49`). The server reads them; clients only display.
+- Luck: multiplies `GachaService.Luck`, so every roll in the server uses it (`src/server/GachaService.luau:911-916`).
+  Luck from weather is free.
+- Money: multiplies `GachaService.MoneyMulti` (`src/server/GachaService.luau:903-909`), which scales track pad pay
+  (`src/server/MoneyService.luau:302`, `:314`).
+- NPC speed: at each race start the enemy's speed is multiplied by `NpcSpeed`
+  (`src/server/RaceService.luau:425-428`). After the multiplier the speed is capped at `MAX_CRUISE - 1` = 799
+  studs/s (**proposed**, DD 4.49:999-1001), so weather never lifts an enemy to `MAX_CRUISE`
+  (`src/server/RaceService.luau:429`).
+- A weather change applies to the next roll, the next payout and the next race start.
+
+## Sky
+
+- Each weather but Clear sets `Lighting.ClockTime`, `Brightness`, `OutdoorAmbient` (the event colour lerped 0.6 to
+  white), `Atmosphere` (Color, Density, Haze), `Terrain.Clouds` (Cover, Density, Color) and `Sky.StarCount` from its
+  `Sky` entry (`src/server/WeatherService.luau:25-39`). No uploaded skybox textures.
+- Clear and "none" restore the exact baseline that `WeatherService.Start` saved (`src/server/WeatherService.luau:87-113`).
+  The lighting baseline is applied before the snapshot (`src/server/Main.server.luau:189`, `:204`).
+- Clients mix the weather into the biome look at `WEATHER_MIX` 0.5 (**placeholder**,
+  `src/shared/BiomeEnvironment.luau:23`), never underground and never in the boss arena
+  (`src/client/BiomeEnvironment.client.luau:245-246`; `docs/BIOME_ENVIRONMENT_SPEC.md`).
+
+| Id | ClockTime | Brightness | Look (`Sky`) |
+|---|---|---|---|
+| `rain` | 14 | 1 | grey-blue, dense, hazy; heavy dark cover; no stars |
+| `night` | 0 | 1 | dark violet, thin; light cover; 5,000 stars |
+| `gold` | 17.6 | 3 | deep gold haze; broad thin golden clouds; no stars |
+| `aurora` | 19.3 | 1 | teal-green glow at dusk; violet clouds; 3,000 stars |
+
+All sky values are **proposed** (`src/shared/WeatherConfig.luau:20-27`, `:35-42`, `:50-57`, `:65-72`).
+
+## Event-only characters
+
+- Three event-only characters (DD 3, line 45): Giyo (`ds_water`, `Event = "rain"`), Toje (`jk_night`,
+  `Event = "night"`), Rojer (`sea_gold`, `Event = "gold"`) (`src/shared/Characters/ds_water.luau:14`,
+  `src/shared/Characters/jk_night.luau:14`, `src/shared/Characters/sea_gold.luau:14`).
+- Not rollable for now, in any weather: a character with an `Event` is left out of the roll list
+  (`src/shared/CharacterCatalog.luau:118-120`). Pinned by `weather_event_character_eligibility_*`
+  (`src/server/ServerTest/Phase2Tests.luau:323-325`).
+- Listed in the Index as undiscovered tiles (they are in `CharacterCatalog.All`), and kept in saves that own them
+  (`catalog_saved_ownership_*`, `src/server/ServerTest/Phase2Tests.luau:439`).
+
+## Displayed odds
+
+- `RollResult` carries the roll's luck (without the turbo multi) as its 6th value
+  (`src/server/GachaService.luau:440-447`), for compatibility.
+- The roll toasts, the roll announcement and the Index show the catalog odds, `HudFormat.Odds(Chance)`: a roll
+  during Rain keeps its catalog rarity (`src/client/RollToast/init.client.luau:954`,
+  `src/client/RollAnnounce.client.luau:33`; contract `src/client/UiTest/UiSpec.luau:2877-2882`).
+- `HudFormat.Odds(chance, luck)` divides by a luck above 1 and never shows below "1 in 1"; a missing or invalid luck
+  counts as 1 (`src/shared/HudFormat.luau:81-92`).
+
+## Weather icon
+
+`Client/ProgressionUi` (`RacerProgression/WeatherIcon`), display only. It replaced the old `WeatherBanner`
+(`src/client/UiTest/UiSpec.luau:2604`).
+
+- A 44 x 44 icon button at the bottom right, 8 px from the right and bottom edges; on phones (viewport height <= 500)
+  its right edge is 140 px in. The potion status row sits left of it (`src/client/ProgressionUi.client.luau:86-90`,
+  `:139-145`).
+- Its text is the weather's icon; with no weather it shows the Clear entry (`src/client/ProgressionUi.client.luau:339-344`).
+- A card (200 x 74, above the icon) shows Title (the name, in the event colour), Stats (`WeatherConfig.Describe`:
+  every multiplier that is not 1 as "LUCK x2", "MONEY x2", "NPC SPEED x1.25", joined by " • ", else "NO BONUS") and
+  Time ("<n>s left", empty with no weather) (`src/client/ProgressionUi.client.luau:91-103`, `:345-348`;
+  `src/shared/WeatherConfig.luau:76-86`).
+- Hover shows the card; a tap or click pins or unpins it (`src/client/ProgressionUi.client.luau:104-121`).
+- Refreshed every 0.25 s from the replicated attributes (`src/client/ProgressionUi.client.luau:333-348`).
+
+| Number | Value | Status |
+|---|---|---|
+| Icon size | 44 x 44 px | **proposed** |
+| Edge gap | 8 px | **proposed** |
+| Phone right inset | 140 px (viewport height <= 500) | **proposed** |
+| Card | 200 x 74 px, 6 px above the icon | **proposed** |
+| Refresh | 0.25 s | **proposed** |
+
+## Admin
+
+`/weather <clear|rain|night|gold|aurora|off>` sets the server weather; `off` ends it
+(`src/server/AdminService.luau:449-468`; `docs/ADMIN_COMMANDS_SPEC.md`).
+
+## Tests
+
+- `weather` scenario (`src/server/ServerTest/Phase2Tests.luau:51`): API, exact multipliers per event, Luck and Money
+  reaching gacha and pads, NPC speed at race start, expiry, refused bad input, rolls in every weather, event-only
+  eligibility, schedule numbers (`:442-452`), sky (`:592`).
+- UI: `ui_weather`, the `weather_card_*` clicks, `weather_rain_roll` (`src/client/UiTest/UiProgression.luau:259`,
+  `:433-438`; `src/client/UiTest/UiSpec.luau:2602`).
+- Named by the 2026-11-30 rulings: `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
+  (`src/server/ServerTest/GemTests.luau:404-407`).
+
+## Open
+
+- Fixed (commit c4bc1f5c): CORE-02 / ECON-02. After the weather multiplier the enemy's speed is capped at
+  `RaceConfig.MAX_CRUISE - 1` (799, **proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:428-429`); tests
+  `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
+  (`src/server/ServerTest/GemTests.luau:404-407`).
+- Stale comments, not behaviour: `src/shared/Characters/ds_water.luau:3`, `jk_night.luau:3` and `sea_gold.luau:3`
+  say "rolled only while the ... weather event runs", and `docs/CHARACTER_GACHA_SPEC.md:24` says "rollable only during
+  that weather event". DD 3, line 45: "not rollable for now". The code does not roll them
+  (`src/shared/CharacterCatalog.luau:118`). Still open.

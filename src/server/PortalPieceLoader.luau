@@ -8,6 +8,8 @@ local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local SoundGroups = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundGroups"))
+
 local PortalPieceLoader = {}
 
 local function partName(name) -- without the number Blender adds to a repeated one ("Body.001")
@@ -32,6 +34,7 @@ local function load(folder, key, row)
 		warn("[PortalPieceLoader] " .. key .. " failed to load, the client keeps its stand-in: " .. tostring(asset))
 		return
 	end
+	SoundGroups.Adopt(asset) -- a Sound in an uploaded model is silenced by the SOUND toggle through its group
 	local parts, found = Instance.new("Folder"), {}
 	parts.Name = key
 	for _, d in asset:GetDescendants() do

@@ -1,8 +1,11 @@
 # World 2 cast and Sidekicks
 
 Owner 2026-11-23: design, draw and render every World 2 character and a new Sidekick set; the list is pre-approved
-for drafting. Every name, rarity and id is **proposed** until the owner approves the drafts. Rules: design doc 4.47 and
-section 5. "Based on" names stay in docs and never ship. Drafts only: no upload, no catalog row, no game code.
+for drafting. Status (W2-05, owner 2026-11-30, approved as recommended): the cast is in the game; names and ids are final (owner 2026-11-24, design doc 4.47
+"Cast in game", `WORLD2_SPEC` "Cast in game"). Other numbers stay as `WORLD2_SPEC` marks them. The drafting-time text
+below is history. *Was: "Every name, rarity and id is proposed until the owner approves the drafts. Drafts only: no
+upload, no catalog row, no game code."* Rules: design doc 4.47 and section 5. "Based on" names stay in docs and never
+ship.
 Agreed with the World 2 track session 2026-11-23 (enemies as in `WORLD2_SPEC.md` "Tracks", still proposed).
 
 ## Already drafted (reuse, no new build)

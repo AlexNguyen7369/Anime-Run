@@ -64,12 +64,34 @@ local BOSS = "big_raga"
 local STATS = { "Damage", "AttackSpeed", "Luck", "Money", "Speed", "Stamina" }
 local STAT_COUNT = { Common = 1, Rare = 1, Epic = 2, Legendary = 3, Mythic = 4, Secret = 6 } -- design doc 4.38
 local RARITIES = { "Common", "Rare", "Epic", "Legendary", "Mythic", "Secret" }
-local SOURCE_NAMES = { "sukuna", "gojo", "mahoraga", "sixeyes" } -- section 5; compared with letters only
+-- Section 5 source names, compared with letters only. Stored only as { length, hash } (CatalogTests' djb2 encoding,
+-- owner 2026-10-28: the names never ship, not even in tests).
+local SOURCE_NAME_HASHES = { { 6, 480391554 }, { 4, 2090299606 }, { 8, 963842139 }, { 7, 365765244 } }
 local T0 = 1000000 -- the fake boss clock's start
 local WINDOW = 60 -- s of hits counted in the attack speed checks
 
 local function approx(a, b)
 	return type(a) == "number" and type(b) == "number" and math.abs(a - b) < 1e-6
+end
+
+local function nameHash(text)
+	local x = 5381
+	for i = 1, #text do
+		x = (x * 33 + string.byte(text, i)) % 2147483647
+	end
+	return x
+end
+
+-- True when a SOURCE_NAME_HASHES name is a substring of `letters` (lowercased, letters only).
+local function sourceNameIn(letters)
+	for _, entry in SOURCE_NAME_HASHES do
+		for i = 1, #letters - entry[1] + 1 do
+			if nameHash(string.sub(letters, i, i + entry[1] - 1)) == entry[2] then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 -- A stand-in for Random: hands out `values` in order, then repeats the last. Draws counts the calls.
@@ -210,9 +232,7 @@ function Tests.relics()
 				local letters = string.gsub(string.lower(row.Id .. " " .. row.Name), "%A", "")
 				local clean = catalogTests.realNameIn(string.lower(row.Id)) == nil
 					and catalogTests.realNameIn(string.lower(row.Name)) == nil
-				for _, name in SOURCE_NAMES do
-					clean = clean and string.find(letters, name, 1, true) == nil
-				end
+				clean = clean and not sourceNameIn(letters)
 				flag("no_real_name_" .. label, clean, row.Id .. " " .. row.Name)
 				local count, valid = 0, true
 				for stat, value in row.Bonuses do
@@ -410,6 +430,25 @@ function Tests.relics()
 				local allowed = 5 * math.sqrt(p * (1 - p) / ROLLS) * 100 -- 5 standard deviations
 				flag("distribution_" .. row.Rarity, math.abs(share - row.Odds) < allowed, share, row.Odds)
 			end
+			-- audit 2026-11-29 T-03: Big Raga's odds as the spec's literals (docs/RELIC_SPEC.md:6-13, placeholders per :3),
+			-- not the config's own rows, and the sampled shares against those literals
+			local ODDS = { Common = 55, Rare = 28, Epic = 12, Legendary = 4, Mythic = 0.9, Secret = 0.1 }
+			local literalRows = 0
+			for _, row in rows do
+				local want = ODDS[row.Rarity]
+				literalRows += 1
+				flag("odds_literal_" .. row.Rarity, want ~= nil and row.Odds == want, row.Odds, want or -1)
+				local p = (want or 0) / 100
+				local share = (tally[row.Id] or 0) / ROLLS * 100
+				local allowed = 5 * math.sqrt(p * (1 - p) / ROLLS) * 100
+				flag(
+					"distribution_literal_" .. row.Rarity,
+					want ~= nil and math.abs(share - want) < allowed,
+					share,
+					want or -1
+				)
+			end
+			flag("odds_literal_row_count", literalRows == 6, literalRows, 6)
 
 			-- RELIC_SPEC: luck, potions and pity never change the odds. A worn Luck bonus included.
 			local function sequence(seed)
@@ -666,6 +705,11 @@ function Tests.relics()
 				local count = #bag(p)
 				local price = BagConfig.SELL_PRICE[row.Rarity]
 				flag("sell_price_exists_" .. row.Rarity, type(price) == "number" and price > 0, price, "> 0")
+				-- audit 2026-11-29 T-03: the spec's literal Relic sale price (docs/RELIC_SPEC.md "Selling": "Common 2, Rare 25,
+				-- Epic 100, Legendary 500, Mythic 2,500, Secret 10,000 (**proposed**)"; Common 2 is the owner's ECON-09 / SIDE-03
+				-- ruling of 2026-11-30, was 5)
+				local SELL = { Common = 2, Rare = 25, Epic = 100, Legendary = 500, Mythic = 2500, Secret = 10000 }
+				flag("sell_price_literal_" .. row.Rarity, price == SELL[row.Rarity], price, SELL[row.Rarity] or -1)
 				local done, got = S.Sell(p, entry)
 				paid += price
 				flag("sell_ok_" .. row.Rarity, done == true and got == price, got, price)
@@ -730,9 +774,7 @@ function Tests.relics()
 				local letters = string.gsub(string.lower(chest.Id .. " " .. chest.Name), "%A", "")
 				local clean = catalogTests.realNameIn(string.lower(chest.Id)) == nil
 					and catalogTests.realNameIn(string.lower(chest.Name)) == nil
-				for _, name in SOURCE_NAMES do
-					clean = clean and string.find(letters, name, 1, true) == nil
-				end
+				clean = clean and not sourceNameIn(letters)
 				flag("chest_no_real_name_" .. id, clean, chest.Name)
 				local sum = 0
 				for _, row in chest.Table do

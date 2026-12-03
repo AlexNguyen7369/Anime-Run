@@ -38,11 +38,13 @@ TerrainShape.EMBANK_REACH = 24
 TerrainShape.CRATER_TRIES = 4 -- placeholder: candidate spots per pit before a track gives up on it
 TerrainShape.CLEARANCE = require(script.Parent.BiomeDressing).CLEARANCE -- clear boxes grow by this
 local Tunnel = require(script.Parent.Tunnel)
+local HubTerrain = require(script.Parent.HubTerrain)
 
 local G = TerrainShape.GROUND_TOP
 local M = Enum.Material
 local DEFAULT_MATERIALS = { Corridor = M.Ground, Ridge = M.Grass, Cliff = M.Rock, Bed = M.Sand }
 local DEFAULT_RIDGE = { Shape = "Hills", Height = 12 }
+local HUB_BANK_SLOPE = 2 -- proposed: the hub's bank stays moss up to this slope (rise / run), rock past it
 local FAR = 65535 -- u16 sentinel: not stamped
 local NONE = 255 -- u8 sentinel: no track
 local REC = 10 -- bytes per node: u8 t1, u8 t2, u16 d1*4, u16 d2*4, i16 roadY*8, u16 dc*4
@@ -53,6 +55,7 @@ local WATER_RIDGE = { Shape = "Water" } -- a section with Water but no Ridge dip
 
 local state = nil -- set by Prepare
 local sample -- grid lookup, defined below Prepare (which places craters with it)
+local roadOf -- studs to the nearest road's wall face (sample's tracks), defined above Prepare
 
 local function clamp01(x)
 	return x < 0 and 0 or x > 1 and 1 or x
@@ -271,12 +274,22 @@ local function polyline(pts)
 	return out
 end
 
+-- Studs from the nearest road's wall face, given sample's two nearest tracks and their centre-line distances
+function roadOf(A, dA, B, dB)
+	local halves = state.Halves
+	local d = dA - (halves[A] or 22)
+	if B then
+		d = math.min(d, dB - (halves[B] or 22))
+	end
+	return d
+end
+
 -- entries: { Layout, Origin, Number, Biome } (Main.server's chain entries). clearRoots: Instances (checkpoints,
 -- WinPads, the plaza...) or XZ boxes that get flat ground plus CLEARANCE. plazaRoots: the SpawnArea
 -- (also clear), which set PlazaRadius. Yields while it stamps.
 function TerrainShape.Prepare(entries, clearRoots, plazaRoots)
 	local CELL, STAMP = TerrainShape.CELL, TerrainShape.STAMP
-	local tracks, biomes, last = {}, {}, 0
+	local tracks, biomes, last, halves = {}, {}, 0, {}
 	local lo, hi = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
 	for _, e in entries do
 		local pts = table.create(#e.Layout.Waypoints)
@@ -288,6 +301,7 @@ function TerrainShape.Prepare(entries, clearRoots, plazaRoots)
 		end
 		tracks[e.Number] = pts
 		biomes[e.Number] = e.Biome
+		halves[e.Number] = (e.Layout.Width or 40) / 2 + 2 -- the road's half width plus its wall (TrackBuilder)
 		last = math.max(last, e.Number)
 	end
 	local x0 = math.floor((lo.X - STAMP - CELL) / CELL) * CELL
@@ -516,6 +530,10 @@ function TerrainShape.Prepare(entries, clearRoots, plazaRoots)
 			radius = math.max(radius, p.Magnitude)
 		end
 	end
+	-- the Sakura Dojo Hub's plateau (WRS 4.5 Ground): zone 0 holds to its farthest rim (HubLayout) plus the margin
+	if #plaza > 0 then
+		radius = math.max(radius, HubTerrain.FarRim())
+	end
 	state = {
 		Buf = buf,
 		Low = low,
@@ -528,6 +546,7 @@ function TerrainShape.Prepare(entries, clearRoots, plazaRoots)
 		NX = nx,
 		NZ = nz,
 		Last = last,
+		Halves = halves,
 		Polys = polys,
 		Lengths = lengths,
 		Profiles = profiles,
@@ -683,6 +702,16 @@ function TerrainShape.Prepare(entries, clearRoots, plazaRoots)
 			state.Pits[n] = { Centres = pits, Radius = cr.Radius or 40, Depth = cr.Depth or 8 }
 		end
 	end
+	-- 6. The Sakura Dojo Hub (WRS 4.5 "Mountain ring and outside terrain"): the plateau's ground, its bank and the ring
+	-- (Shared/HubTerrain), with the plaza only
+	if #plaza > 0 then
+		-- the guard past a road's wall face: the corridor terrain_built keeps clear (Width / 2 + CLEARANCE of the centre
+		-- line) less the 2-stud wall, + 1 for the grid's distance and a voxel's reach
+		state.Hub = HubTerrain.Prepare(function(x, z)
+			local A, dA, B, dB = sample(x, z)
+			return roadOf(A, dA, B, dB)
+		end, TerrainShape.CLEARANCE - 2 + 1)
+	end
 end
 
 -- The footprint of the oriented box (cf, size) in XZ: centre, unit right and look axes, half extents
@@ -751,6 +780,48 @@ end
 -- The world box { Min, Max } (Vector2 XZ) the terrain covers
 function TerrainShape.Box()
 	return state and state.Box
+end
+
+-- Does a shaped feature reach into the XZ rectangle [x0, x1] x [z0, z1]: a clear slab or clear box (with the ground
+-- it flattens round it), a pad, a coast hull, a tunnel, a crater or the plaza? Each is tested by the PAD_BUCKET cells
+-- or the circle it is bucketed into, so a true may be loose but a false is exact. Server/TerrainBuilder skips a chunk
+-- past the skirt of every road only when this is false (audit PERF-03).
+function TerrainShape.FeatureIn(x0, z0, x1, z1)
+	local B = TerrainShape.PAD_BUCKET
+	-- a clear box flattens the grid's ground up to CLEARANCE + (SHOULDER - CORRIDOR) past it, read bilinear (+ CELL)
+	local g = TerrainShape.CLEARANCE + TerrainShape.SHOULDER - TerrainShape.CORRIDOR + TerrainShape.CELL
+	for i = math.floor((x0 - g) / B), math.floor((x1 + g) / B) do
+		for j = math.floor((z0 - g) / B), math.floor((z1 + g) / B) do
+			if state.Slabs[i * 65536 + j] then
+				return true
+			end
+		end
+	end
+	for i = math.floor(x0 / B), math.floor(x1 / B) do
+		for j = math.floor(z0 / B), math.floor(z1 / B) do
+			local key = i * 65536 + j
+			if state.Pads and state.Pads[key] or state.Tunnels and state.Tunnels[key] then
+				return true
+			end
+			for _, hulls in state.Hulls or {} do
+				if hulls[key] then
+					return true
+				end
+			end
+		end
+	end
+	local function near(cx, cz, r)
+		local dx, dz = math.max(x0 - cx, 0, cx - x1), math.max(z0 - cz, 0, cz - z1)
+		return dx * dx + dz * dz <= r * r
+	end
+	for _, pits in state.Pits do
+		for _, c in pits.Centres do
+			if near(c.X, c.Y, pits.Radius) then
+				return true
+			end
+		end
+	end
+	return state.PlazaRadius > 0 and near(0, 0, state.PlazaRadius)
 end
 
 -- "x,z;x,z;..." of track n's centre line, one point per POLY_STEP studs (published as BiomeZone_<n>)
@@ -1056,6 +1127,29 @@ function TerrainShape.Column(x, z)
 	end
 	local prof = state.Profiles[n] or {}
 	local mats = prof.Materials or DEFAULT_MATERIALS
+	-- The Sakura Dojo Hub (Shared/HubTerrain): under the plateau its ground rules (flat under the floor, the mossy bank,
+	-- the altar court's dig); past the rim, before the first road, the ring, over the track's own ground capped to the
+	-- ring's slopes (Track 1's inner hills never stand taller or steeper there)
+	if state.Hub and not lo then
+		local kind, hy, hm, cap = HubTerrain.At(state.Hub, x, z, roadOf(A, dA, B, dB))
+		if kind == "Floor" then
+			-- the bank under or by the floor's slabs: no blade through a part; but under remodel draft 3's lawn (cap = "Lawn":
+			-- HubTerrain keeps Grass under and round the grass floor and on the mounds, Ground in the roads' guard band) the
+			-- ground stays Grass so no bare soil shows between the paths (Studio run 4)
+			if hm == M.Grass and cap ~= "Lawn" and bySlab(x, z) then
+				hm = M.Ground
+			end
+			return hy, nil, hm, M.Rock, HUB_BANK_SLOPE, nil, nil
+		elseif kind == "Ring" then
+			y = math.min(y, cap)
+			if hy >= y then
+				if hm == M.Grass and bySlab(x, z) then
+					hm = M.Ground -- as the track's own ridge: no blade grows through a clear slab's edge
+				end
+				return hy, nil, hm, mats.Cliff or DEFAULT_MATERIALS.Cliff, prof.CliffSlope or 0.9, nil, nil
+			end
+		end
+	end
 	local own = sec and sec.Material -- a section's Material is its corridor and ridge material
 	if band == "Corridor" then
 		local m = own or mats.Corridor or DEFAULT_MATERIALS.Corridor
@@ -1127,9 +1221,28 @@ function TerrainShape.Height(x, z)
 	return lo or y
 end
 
--- Zone of (x, z) from the grid: 0 inside the plaza radius, else the nearest track
+-- The nearest centre-line point of any track's polyline to (x, z): its distance and its distance from the origin
+local function nearestLine(x, z)
+	local best, br = math.huge, 0
+	for _, poly in state.Polys do
+		for k = 2, #poly do
+			local a, b = poly[k - 1], poly[k]
+			local d, t = segment(x, z, a.X, a.Y, b.X, b.Y)
+			if d < best then
+				best, br = d, a:Lerp(b, t).Magnitude
+			end
+		end
+	end
+	return best, br
+end
+
+-- Zone of (x, z) from the grid: 0 on the hub's ground within the plaza radius (HubTerrain.InZone0: the plateau, and the
+-- ground before the road past its rim), else the nearest track
 function TerrainShape.Zone(x, z)
-	if x * x + z * z <= state.PlazaRadius * state.PlazaRadius then
+	if
+		x * x + z * z <= state.PlazaRadius * state.PlazaRadius
+		and HubTerrain.InZone0(x, z, state.PlazaRadius, nearestLine)
+	then
 		return 0
 	end
 	return (sample(x, z))

@@ -3,6 +3,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local BigMoney = require(ReplicatedStorage.Shared.BigMoney)
 local Config = require(ReplicatedStorage.Shared.BoostConfig)
 
 local BoostService = {}
@@ -117,6 +118,9 @@ function BoostService.Use(player, id)
 	if player:GetAttribute("DataFailed") or not player:GetAttribute("DataLoaded") then
 		return false, "Data not loaded"
 	end
+	if player:GetAttribute("Travelling") == true then
+		return false, "Travelling" -- Server/WorldTravel's freeze (W2-02): a frozen player gains nothing
+	end
 	BoostService.Setup(player)
 	local key = "Boost_" .. item.Id
 	local count = cleanCount(player:GetAttribute(key))
@@ -139,6 +143,9 @@ function BoostService.Purchase(player, id)
 	if player:GetAttribute("DataFailed") or not player:GetAttribute("DataLoaded") then
 		return false, "Data not loaded"
 	end
+	if player:GetAttribute("Travelling") == true then
+		return false, "Travelling" -- Server/WorldTravel's freeze (W2-02): a frozen player gains nothing
+	end
 	local at = os.clock()
 	if lastRequest[player] and at - lastRequest[player] < BoostService.REMOTE_COOLDOWN then
 		return false, "Please wait"
@@ -146,10 +153,17 @@ function BoostService.Purchase(player, id)
 	lastRequest[player] = at
 	local stats = player:FindFirstChild("leaderstats")
 	local money = stats and stats:FindFirstChild("Money")
-	if not money or money.Value < item.Price then
-		return false, "Not enough Money"
+	if BigMoney.LIVE then
+		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md); late: MoneyService -> GachaService -> BoostService
+		if not money or require(script.Parent.MoneyService).Spend(player, item.Price) == nil then
+			return false, "Not enough Money"
+		end
+	else
+		if not money or money.Value < item.Price then
+			return false, "Not enough Money"
+		end
+		money.Value -= item.Price
 	end
-	money.Value -= item.Price
 	BoostService.Add(player, item.Id)
 	return true, BoostService.Count(player, item.Id)
 end

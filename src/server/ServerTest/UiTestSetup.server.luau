@@ -6,8 +6,8 @@
 -- Player, then ReplicatedStorage UiTestSetupDone = the same string. On error UiTestSetupError =
 -- "<id>:<nonce>:<message>" is set first, and Done is still set.
 --
--- Ids: snapshot, restore, spy, team_states, team_states_clear, team_full, no_passes, sidekick_states, sidekick_pity_due, sidekick_big_reveal, sidekick_tutorial_ready, sidekick_tutorial:*, sidekick_follow_*, boss_ui_*, relic_states, relic_states_bare, index_states, daily_unclaimed, daily_claimed, checkpoint_locked, checkpoint_open, defeated_states, showdown_start, showdown_win, quest_incomplete, quest_complete, stat_points, no_stat_points, auto_racing, on_foot, lose_event, cash_out_notice, turbo_next,
--- emphasized_next, auto_roll_on, auto_roll_off, run_visual, rebirth_eligible, rebirth_not_eligible, duel_* (every id: UiSpec.ServerSetup), roll_odds_*, weather_* (rain, night, gold, aurora, clear, clear_event, rain_roll).
+-- Ids: snapshot, restore, spy, team_states, team_states_clear, team_full, no_passes, sidekick_states, sidekick_pity_due, sidekick_legendary_due, sidekick_big_reveal, sidekick_tutorial_ready, sidekick_tutorial:*, sidekick_follow_*, boss_ui_*, relic_states, relic_states_bare, index_states, daily_unclaimed, daily_claimed, checkpoint_locked, checkpoint_open, defeated_states, showdown_start, showdown_win, quest_incomplete, quest_complete, stat_points, no_stat_points, auto_racing, on_foot, lose_event, cash_out_notice, turbo_next,
+-- emphasized_next, auto_roll_on, auto_roll_off, run_visual, rebirth_eligible, rebirth_not_eligible, rebirth_reply_travelling, duel_* (every id: UiSpec.ServerSetup), roll_odds_*, weather_* (rain, night, gold, aurora, clear, clear_event, rain_roll).
 -- (Ported from the ServerSetup snippets in Client/UiTest/UiSpec.luau.)
 
 local HttpService = game:GetService("HttpService")
@@ -277,6 +277,10 @@ local function spy()
 		end
 	end
 end
+-- The RequestSetup path (CLIENT_SETUPS) calls setups[id]; runSetup's "spy" special case still matches first.
+function setups.spy()
+	spy()
+end
 
 -- Run once per test session: the baseline is kept until 'restore' (a second snapshot must never overwrite it with
 -- state the tests already changed, e.g. after emphasized_next or turbo_next).
@@ -342,6 +346,7 @@ local function restoreSidekicks(player)
 		sidekickUiClock(0)
 	end
 	unscriptSidekickRolls(player)
+	player:SetAttribute("UiTestPityBefore", nil)
 	local saved = sidekickSnapshots[player]
 	if saved then
 		live("SidekickService").Apply(player, saved.state)
@@ -370,12 +375,31 @@ function setups.sidekick_states(player)
 	player:SetAttribute("RebirthLevel", config.UnlockRebirth)
 end
 
+-- Player attribute UiTestPityBefore = "<mythic>:<legendary>": the counts a pity fixture found, so the pity odds checks
+-- (Client/UiTest/UiSidekicks, design doc 6 "Pity odds on every surface") can put them back through sidekick_ui_pity.
+local function notePityBefore(player, saved)
+	player:SetAttribute("UiTestPityBefore", ("%d:%d"):format(saved.SidekickPity or 0, saved.SidekickLegendaryPity or 0))
+end
+
 -- sidekick_states with the Mythic due on the next summon, so Details shows the guaranteed odds (design doc section 6).
 function setups.sidekick_pity_due(player)
 	setups.sidekick_states(player)
 	local service = live("SidekickService")
 	local saved = service.Snapshot(player)
+	notePityBefore(player, saved)
 	saved.SidekickPity = require(Shared.SidekickConfig).PityCount - 1
+	service.Apply(player, saved)
+end
+
+-- sidekick_states with the Legendary due and the Mythic not (count 0), so every summon surface shows the Legendary pity
+-- odds (design doc 6 "Pity odds on every surface", owner 2026-11-30).
+function setups.sidekick_legendary_due(player)
+	setups.sidekick_states(player)
+	local service = live("SidekickService")
+	local saved = service.Snapshot(player)
+	notePityBefore(player, saved)
+	saved.SidekickPity = 0
+	saved.SidekickLegendaryPity = require(Shared.SidekickConfig).LegendaryPityCount - 1
 	service.Apply(player, saved)
 end
 
@@ -1447,6 +1471,15 @@ function setups.rebirth_not_eligible(player)
 	rebirthMoneyFixture(player, -1)
 end
 
+-- W2-02 (fa-econ2): the intercepted Rebirth answers as the real server does for a travelling player
+-- (RebirthService.Rebirth: false, "Travelling"), so the button's label can be judged on that reply. Needs
+-- 'progression_spy' first; the spy folder (and with it this reply) is gone on 'restore'.
+function setups.rebirth_reply_travelling(_player)
+	local folder = assert(ReplicatedStorage:FindFirstChild("UiTestSpy"), "spy setup required first")
+	assert(folder:GetAttribute("ProgressionIntercepted") == true, "progression_spy required first")
+	folder:SetAttribute("RebirthReply", "Travelling")
+end
+
 function setups.progression_buyable(player)
 	progressionSnapshot(player)
 	live("UpgradeService").Apply(player, { Upgrades = {}, BestTrack = 0, TurboCount = 0 })
@@ -1614,6 +1647,8 @@ do
 		duel_result_draw = { pick(), result("Draw", 12.3, 12.3) },
 		duel_toast_panel = { result("Win", 12.3, 13.1, "Index") },
 		duel_cancel_unknown = { invite, { Type = "Cancelled", Reason = "UiTestUnknownReason" } },
+		-- design doc 4.49 (owner 2026-11-30): the target left while being picked: a quiet close, no toast
+		duel_pick_target_left = { pick(), { Type = "Cancelled", Reason = "TargetLeft" } },
 	}
 	-- UiSpec.Duel.CancelText
 	for _, reason in
@@ -1798,6 +1833,9 @@ local function progressionSpy()
 						return true, "Dodged"
 					end
 					return true
+				end
+				if name == "Rebirth" and type(folder:GetAttribute("RebirthReply")) == "string" then
+					return false, folder:GetAttribute("RebirthReply") -- ServerSetup rebirth_reply_travelling
 				end
 				local text = ...
 				if name == "RedeemCode" and type(text) == "string" and string.sub(text, 1, 7) == "UITEST-" then
@@ -1987,6 +2025,9 @@ local CLIENT_SETUPS = {
 	impact_sounds_report = true,
 	sidekick_states = true,
 	duel_countdown = true, -- ui_boss: the Invite stays through a real Duel message
+	spy = true, -- ui_duel_pick_close_cancels: the click spy (Remotes.Duel "Cancel"); the full 'restore' removes it
+	duel_pick = true, -- ui_duel_pick_close_cancels (design doc 4.49 U05); a Duel fixture, nothing to restore
+	duel_pick_target_left = true, -- ui_duel_pick_target_left_quiet (design doc 4.49, owner 2026-11-30)
 	relic_states = true,
 	bag_full_hit = true, -- ui_bag_full
 	bag_full_sold = true,
@@ -2026,18 +2067,17 @@ setupRequest.OnServerInvoke = function(player, request)
 		-- A faked boss state stands in for a real event, so it gets the late data a real one publishes (design doc 7 "Join size").
 		local lateData = Shared:FindFirstChild("LateData")
 		if lateData and (string.match(request, "^boss_ui_") or string.match(request, "^sidekick_follow_")) then
+			-- With her colosseum C's table (owner 2026-11-30, UiBossMage ui_boss_mage_arena) and Big Raga's arena B (owner
+			-- 2026-11-30). Deliver errors on a name ServerStorage.LateData does not hold, so a missing table fails loudly.
 			require(lateData).Deliver(
 				"BossRagaPoses",
 				"BossMagePoses",
 				"BossKingPoses",
 				"BossKingArena",
-				"SidekickAttacks"
+				"SidekickAttacks",
+				"BossMageArena",
+				"BossRagaArena"
 			)
-			-- Her colosseum C's table (owner 2026-11-30, UiBossMage ui_boss_mage_arena): apart, so a missing table (before the
-			-- mesh build) fails only her arena checks, not every boss_ui_ fixture (Deliver errors on a missing name).
-			pcall(require(lateData).Deliver, "BossMageArena")
-			-- Big Raga's arena B (owner 2026-11-30): apart, since Deliver errors on a name ServerStorage.LateData does not hold yet.
-			pcall(require(lateData).Deliver, "BossRagaArena")
 		end
 		local tutorialStep, tutorialArg = string.match(request, "^sidekick_tutorial:(%a+):(%w+)$")
 		if tutorialStep then
@@ -2172,7 +2212,19 @@ setupRequest.OnServerInvoke = function(player, request)
 		elseif restoreId == "bag_full_sold" then
 			setups.bag_spares_clear(player)
 		elseif restoreId then
-			return -- lose_event, emphasized_next and turbo_next put themselves back
+			-- lose_event, emphasized_next and turbo_next put themselves back. Audit 2026-11-29 T-13: a restore of an id
+			-- no fixture knows (a typo, a renamed setup) is an error, not a silent ok.
+			local base = string.match(restoreId, "^[^:]+")
+			local family = string.match(base, "^boss_")
+				or string.match(base, "^sidekick_")
+				or string.match(base, "^run_visual")
+				or string.match(base, "^duel_")
+				or string.match(base, "^roll_odds_")
+				or string.match(base, "^weather_")
+			if not (setups[base] or CLIENT_SETUPS[base] or family) then
+				error("unknown restore id: " .. restoreId)
+			end
+			return
 		elseif CLIENT_SETUPS[request] then
 			if request == "auto_racing" and before.auto_racing == nil then
 				before.auto_racing = live("RunnerService").IsAutoRacing(player) == true

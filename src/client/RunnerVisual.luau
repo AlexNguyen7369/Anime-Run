@@ -235,8 +235,89 @@ function RunnerVisual.PoseDash(model, root, u, side)
 end
 
 local routes = {} -- RunRoutes folder name -> { Wps, Arc, Closed }
+local indexes = {} -- RunRoutes folder name -> { Folder, ByName, Kids, Dirty, Conns }
 
--- The route's waypoints once every one has replicated, else nil.
+local function disconnectIndex(index)
+	for _, c in index.Conns do
+		c:Disconnect()
+	end
+end
+
+-- The folder's child count, from one copy of its children; the name index waits until the route is complete.
+local function recount(index)
+	index.Kids, index.ByName, index.Dirty = #index.Folder:GetChildren(), nil, false
+end
+
+-- One pass over the folder: name -> first child of that name (FindFirstChild's answer).
+local function nameIndex(index)
+	if not index.ByName then
+		local byName = {}
+		for _, child in index.Folder:GetChildren() do
+			if byName[child.Name] == nil then
+				byName[child.Name] = child
+			end
+		end
+		index.ByName = byName
+	end
+	return index.ByName
+end
+
+-- The folder's lookup state, kept current by its child signals; a new folder of the name starts over.
+local function indexOf(name, folder)
+	local index = indexes[name]
+	if index and index.Folder == folder then
+		if index.Dirty then
+			recount(index)
+		end
+		return index
+	end
+	if index then
+		disconnectIndex(index)
+	end
+	index = { Folder = folder, Conns = {} }
+	recount(index)
+	table.insert(
+		index.Conns,
+		folder.ChildAdded:Connect(function(child)
+			if index.Dirty then
+				return
+			end
+			index.Kids += 1
+			local byName = index.ByName
+			if byName and byName[child.Name] == nil then
+				byName[child.Name] = child
+			end
+		end)
+	)
+	table.insert(
+		index.Conns,
+		folder.ChildRemoved:Connect(function()
+			index.Dirty = true -- rare: recount once on the next lookup so duplicate names resolve as FindFirstChild does
+		end)
+	)
+	indexes[name] = index
+	return index
+end
+
+-- A packed chunk's waypoints (Server/RaceService.routeName: "x,y,z;" each) appended to `wps`; false if malformed.
+local function unpackChunk(text, wps)
+	if type(text) ~= "string" then
+		return false
+	end
+	for x, y, z in string.gmatch(text, "([^,;]+),([^,;]+),([^,;]+);") do
+		local px, py, pz = tonumber(x), tonumber(y), tonumber(z)
+		if not (px and py and pz) then
+			return false
+		end
+		table.insert(wps, Vector3.new(px, py, pz))
+	end
+	return true
+end
+
+-- The route's waypoints once every one has replicated, else nil. Two folder formats (contract RunRoute):
+--   packed (Server/RaceService today): attribute Chunks = k, StringValues "1".."k" of up to 256 waypoints each;
+--   per waypoint (older publishers and test fixtures): one Vector3Value per waypoint named "1".."n".
+-- Both carry Count = n; the children counted are the chunks or the waypoints.
 function RunnerVisual.RouteOf(name)
 	if type(name) ~= "string" then
 		return nil
@@ -248,20 +329,41 @@ function RunnerVisual.RouteOf(name)
 	local root = ReplicatedStorage:FindFirstChild("RunRoutes")
 	local folder = root and root:FindFirstChild(name)
 	local count = folder and folder:GetAttribute("Count")
-	if not (folder and type(count) == "number" and #folder:GetChildren() >= count and count >= 2) then
+	if not (folder and type(count) == "number" and count >= 2) then
 		return nil
 	end
+	local chunks = folder:GetAttribute("Chunks")
+	local packed = type(chunks) == "number" and chunks >= 1
+	local index = indexOf(name, folder)
+	if index.Kids < (packed and chunks or count) then
+		return nil
+	end
+	local byName = nameIndex(index)
 	local wps = table.create(count)
-	for i = 1, count do
-		local v = folder:FindFirstChild(tostring(i))
-		if not v then
+	if packed then
+		for j = 1, chunks do
+			local v = byName[tostring(j)]
+			if not (v and v:IsA("StringValue") and unpackChunk(v.Value, wps)) then
+				return nil
+			end
+		end
+		if #wps ~= count then
 			return nil
 		end
-		wps[i] = v.Value
+	else
+		for i = 1, count do
+			local v = byName[tostring(i)]
+			if not v then
+				return nil
+			end
+			wps[i] = v.Value
+		end
 	end
 	-- Closed: a lap route (design doc 4.37). The folder attribute is set by whoever publishes the route.
 	cached = { Wps = wps, Arc = PathDriver.Arc(wps), Closed = folder:GetAttribute("Closed") == true }
 	routes[name] = cached
+	disconnectIndex(index)
+	indexes[name] = nil
 	return cached
 end
 

@@ -86,26 +86,28 @@ def piece_hash(m):
 
 def export_mesh(m, key, pal_mat, cells):
 	groups = {}
-	for face, fm in zip(m.f, m.fm):
+	cn = getattr(m, "cn", {})  # smooth corner normals by face index (hub dressing puffs; owner 2026-11-30)
+	for i, (face, fm) in enumerate(zip(m.f, m.fm)):
 		name = m.mats[fm]
 		if name in bp.GLOW:
-			groups.setdefault("Glow_" + name, []).append((face, name))
+			groups.setdefault("Glow_" + name, []).append((face, name, i))
 			continue
 		n = 1
 		while True:
 			part = "Body" if n == 1 else "Body%d" % n
-			if sum(len(f) for f, _ in groups.get(part, ())) + len(face) <= VERT_MAX:
+			if sum(len(f) for f, _, _ in groups.get(part, ())) + len(face) <= VERT_MAX:
 				break
 			n += 1
-		groups.setdefault(part, []).append((face, name))
+		groups.setdefault(part, []).append((face, name, i))
 	obs, parts = [], {}
 	for part, faces in groups.items():
-		verts, polys, uvs = [], [], []
-		for face, name in faces:
+		verts, polys, uvs, corner = [], [], [], []
+		for face, name, fi in faces:
 			i = len(verts)
 			verts.extend(tuple(m.v[k]) for k in face)
 			polys.append(tuple(range(i, i + len(face))))
 			uvs.extend([cells.get(name, (0.5, 0.5))] * len(face))
+			corner.append(cn.get(fi))
 		for data in (bpy.data.meshes, bpy.data.objects):  # a name in use becomes "Body.001", in the upload too
 			if part in data:
 				data[part].name = "_used_" + part
@@ -117,6 +119,12 @@ def export_mesh(m, key, pal_mat, cells):
 				layer.data[k].uv = uv
 			me.materials.append(pal_mat)
 		me.update()
+		if any(corner):  # smooth faces keep their corner normals; every other face stays flat
+			normals = []
+			for poly, n in zip(me.polygons, corner):
+				normals.extend([tuple(v) for v in n] if n else [tuple(poly.normal)] * poly.loop_total)
+			me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+			me.normals_split_custom_set(normals)
 		ob = bpy.data.objects.new(part, me)
 		assert ob.name == me.name == part, (ob.name, me.name)
 		bpy.context.scene.collection.objects.link(ob)

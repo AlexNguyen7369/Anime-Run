@@ -408,8 +408,9 @@ local function rollOnce(player, roller, bagLimited)
 	local soldFor = 0
 	local isNew = false
 	if sell then
-		soldFor = BagConfig.SELL_PRICE[spec.Rarity]
-		require(script.Parent.MoneyService).Award(player, soldFor)
+		-- what was paid: the price, or at the cap the room left, possibly $0 (owner 2026-11-30, design doc 4.41)
+		local _, paid = require(script.Parent.MoneyService).Award(player, BagConfig.SELL_PRICE[spec.Rarity])
+		soldFor = paid or 0
 	else
 		isNew = GachaService.Grant(player, id)
 		GachaService.FillTeam(player, id)
@@ -428,6 +429,7 @@ local function rollOnce(player, roller, bagLimited)
 		Turbo = turboMulti,
 		Emphasized = emphasized,
 		SoldFor = soldFor,
+		Sold = sell == true, -- auto sold, even for $0 at the cap (SoldFor is what was paid)
 		Luck = luck,
 		Chance = spec and spec.Chance or 0,
 	}
@@ -443,19 +445,21 @@ local function playRoll(player, roll)
 			roll.Emphasized,
 			roll.SoldFor,
 			roll.Luck,
-			GachaService.RollInterval(player)
+			GachaService.RollInterval(player),
+			roll.Sold
 		)
 	end
 end
 
--- The fifth return value is what auto sell paid for this roll (0 when it was kept).
+-- The fifth return value is what auto sell paid for this roll (0 when it was kept; at the cap $0 or the room left), the
+-- seventh whether auto sell took it.
 function GachaService.Roll(player, roller)
 	local roll = rollOnce(player, roller)
 	if not roll then
 		return nil -- refused (Server/WorldTravel's freeze)
 	end
 	playRoll(player, roll)
-	return roll.Id, roll.IsNew, roll.Turbo, roll.Emphasized, roll.SoldFor, roll.Luck
+	return roll.Id, roll.IsNew, roll.Turbo, roll.Emphasized, roll.SoldFor, roll.Luck, roll.Sold
 end
 
 -- One auto-roll tick: 1 roll plus Extra Roll passes, stopping if the bag fills. The rarest plays the animation; the
@@ -485,7 +489,7 @@ function GachaService.RollTick(player, roller)
 		local others = {}
 		for _, roll in rolls do
 			if roll ~= best then
-				table.insert(others, { Id = roll.Id, IsNew = roll.IsNew, SoldFor = roll.SoldFor })
+				table.insert(others, { Id = roll.Id, IsNew = roll.IsNew, SoldFor = roll.SoldFor, Sold = roll.Sold })
 			end
 		end
 		extraRollsRemote:FireClient(player, others)
@@ -511,7 +515,8 @@ function GachaService.SellSpares(player, id, count)
 	if type(count) ~= "number" or count ~= math.floor(count) or count < 1 or count > copies then
 		return false, "Invalid amount"
 	end
-	if require(script.Parent.MoneyService).Award(player, count * price) == nil then
+	-- a sale: past 2^53 it pays the nearest storable amount, never $0 (owner 2026-11-30, rules audit ECON-08)
+	if require(script.Parent.MoneyService).Award(player, count * price, true) == nil then
 		return false, "Try again"
 	end
 	entry:SetAttribute("Copies", copies - count)
@@ -525,7 +530,19 @@ function GachaService.SellSparesMany(player, ids)
 	if player:GetAttribute("DataLoaded") ~= true or player:GetAttribute("DataFailed") then
 		return false, "Data not loaded"
 	end
-	if type(ids) ~= "table" or #ids > #CharacterCatalog.Everything() then
+	local limit = #CharacterCatalog.Everything()
+	if type(ids) ~= "table" or #ids > limit then
+		return false, "Invalid list"
+	end
+	-- A list only: whole keys 1..n with no gaps and no other keys (a dictionary's `#` is 0). Stops at the first extra key.
+	local entries = 0
+	for k in ids do
+		entries += 1
+		if type(k) ~= "number" or entries > limit then
+			return false, "Invalid list"
+		end
+	end
+	if entries ~= #ids then
 		return false, "Invalid list"
 	end
 	local data = player:FindFirstChild("GachaData")
@@ -548,7 +565,7 @@ function GachaService.SellSparesMany(player, ids)
 	if sold == 0 then
 		return false, "No spares to sell"
 	end
-	if require(script.Parent.MoneyService).Award(player, total) == nil then
+	if require(script.Parent.MoneyService).Award(player, total, true) == nil then -- a sale, as SellSpares
 		return false, "Try again"
 	end
 	for _, entry in rows do
@@ -585,8 +602,17 @@ function GachaService.SetAutoRoll(player, on)
 end
 
 -- Equips the starter or an owned character. Returns true if it is now equipped.
-function GachaService.Equip(player, id)
+-- The single equip is disabled during a run (TEAM_AND_STAMINA_SPEC "Team editor"; the run's cruise is fixed at its start,
+-- design doc 4.13): refused while AutoRacing, except admin /kami (AdminKami, Kami's id) and the admin /equip (`admin`).
+function GachaService.Equip(player, id, admin)
 	if type(id) ~= "string" or not CharacterCatalog.Get(id) or not owns(player, id) then
+		return false
+	end
+	if
+		player:GetAttribute("AutoRacing") == true
+		and admin ~= true
+		and not (id == CharacterCatalog.KAMI_ID and player:GetAttribute("AdminKami") == true)
+	then
 		return false
 	end
 	GachaService.Setup(player)
@@ -812,7 +838,8 @@ end
 -- times the speed multi (Speed points + upgrade tree Speed tiers + rebirth level, active Speed potion, preset team bonus, that slot's
 -- damped aura and trail, that character's Sidekick and Relic), capped at MAX_CRUISE. The character's SpeedMulti never enters it. An id the player does
 -- not own runs as the starter. `stars` (optional) replaces the character's Awakening stars (GachaService.AwakenPreview).
-function GachaService.CruiseFor(player, id, slot, team, stars)
+-- `noCarry` (boss events): a World 1 character's full cruise in World 2, without the x CARRY_CRUISE (design doc 4.47, W2-01).
+function GachaService.CruiseFor(player, id, slot, team, stars, noCarry)
 	slot = slot or 1
 	local spec = type(id) == "string" and owns(player, id) and CharacterCatalog.Get(id) or CharacterCatalog.Get(STARTER)
 	local multi = RaceConfig.SpeedMulti(
@@ -827,7 +854,7 @@ function GachaService.CruiseFor(player, id, slot, team, stars)
 	local gear = require(script.Parent.SidekickService).CruiseMulti(player, spec.Id)
 		* require(script.Parent.RelicService).Multi(player, spec.Id, "Speed")
 		* AwakeningConfig.CruiseMulti(stars or GachaService.Stars(player, spec.Id)) -- World 2 stars (1 in World 1)
-	return RaceConfig.Cruise(spec, multi * gear)
+	return RaceConfig.Cruise(spec, multi * gear, noCarry and 1 or nil)
 end
 
 -- Cruise of the equipped character (EquippedCharacter: RaceService sets it to the active Team slot's character).
@@ -1073,7 +1100,12 @@ function GachaService.StartAutoRoll(player, roller)
 				and player:GetAttribute("Travelling") ~= true
 				and os.clock() >= (rollHoldUntil[player] or 0)
 			then
-				local roll = GachaService.RollTick(player, roller)
+				-- A roll that errors warns and the loop goes on (lifecycle audit LC-08): the thread is the player's only one
+				local okRoll, roll = pcall(GachaService.RollTick, player, roller)
+				if not okRoll then
+					warn("GachaService auto-roll: " .. tostring(roll))
+					continue
+				end
 				if roll then
 					handle.Rolls += 1
 					wait = GachaService.WaitAfter(roll.Id, roll.Emphasized, player)
@@ -1103,8 +1135,11 @@ end
 
 -- A remote call before this player's save loaded is refused: the load would overwrite what it changed. A failed load
 -- (Studio without API access) plays on unsaved.
+-- Server/WorldTravel's freeze (Travelling; docs/WORLD2_SPEC.md "Undecided arrival", W2-02) is refused too: a frozen
+-- player gains nothing.
 local function loading(player)
 	return player:GetAttribute("DataLoaded") ~= true and player:GetAttribute("DataFailed") ~= true
+		or player:GetAttribute("Travelling") == true
 end
 
 -- What Remotes.Awaken does: rate-limited like SellSpares.

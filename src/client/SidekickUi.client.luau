@@ -1,11 +1,14 @@
 --!nonstrict
 -- Imported summon presentation; Anime Run's existing server remotes decide all outcomes.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Config = require(shared:WaitForChild("SidekickConfig"))
 local Monetization = require(shared:WaitForChild("MonetizationConfig"))
 local HudFormat = require(shared:WaitForChild("HudFormat"))
+local OddsFormat = require(shared:WaitForChild("OddsFormat"))
+local WorldLabel = require(shared:WaitForChild("WorldLabel"))
 local SidekickArt = require(shared:WaitForChild("SidekickArt"))
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
@@ -343,21 +346,22 @@ local function freezePlayer(freeze)
 		end
 	end
 end
--- The world's BillboardGuis, kept up to date from one scan at start, so opening never walks the whole workspace.
+-- The world's BillboardGuis (Shared/WorldLabel's tag, set where each is made), kept up to date from the tag's signals,
+-- so opening never walks the whole workspace and no hook runs per instance entering or leaving it (PERF-08).
 local worldLabels = setmetatable({}, { __mode = "k" })
 task.defer(function()
-	workspace.DescendantAdded:Connect(function(label)
+	local tag = WorldLabel.TAG
+	local function add(label)
 		if label:IsA("BillboardGui") then
 			worldLabels[label] = true
 		end
-	end)
-	workspace.DescendantRemoving:Connect(function(label)
+	end
+	CollectionService:GetInstanceAddedSignal(tag):Connect(add)
+	CollectionService:GetInstanceRemovedSignal(tag):Connect(function(label)
 		worldLabels[label] = nil
 	end)
-	for _, label in workspace:GetDescendants() do
-		if label:IsA("BillboardGui") then
-			worldLabels[label] = true
-		end
+	for _, label in CollectionService:GetTagged(tag) do
+		add(label)
 	end
 end)
 local function open()
@@ -367,7 +371,7 @@ local function open()
 	previousCamera = { cf = camera.CFrame, fov = camera.FieldOfView, subject = camera.CameraSubject }
 	opened = true
 	for label in worldLabels do
-		if label.Parent and not (stage and label:IsDescendantOf(stage)) then
+		if label:IsDescendantOf(workspace) and not (stage and label:IsDescendantOf(stage)) then
 			hiddenWorldLabels[label] = label.Enabled
 			label.Enabled = false
 		end
@@ -571,16 +575,37 @@ local function refresh()
 	local seconds =
 		math.max(0, math.floor((rotation.EndsAt or workspace:GetServerTimeNow()) - workspace:GetServerTimeNow()))
 	canvas.Timer.Text = string.format("%02d:%02d", seconds // 60, seconds % 60)
-	local sums = {}
-	for id, odds in rotation.Odds or {} do
+	-- Design doc 6 "Odds format" (U23): the page shows the Details dialog's shares (Shared/OddsFormat, rounded so the
+	-- list sums to exactly 100%), so one outcome reads the same text on both. Design doc 6 "Pity odds on every surface"
+	-- (owner 2026-11-30): they are SidekickConfig.ShownOdds, the odds the next summon rolls at with a pity tier due.
+	local rows = {}
+	local ids = table.clone(rotation.Ids or {})
+	if rotation.SecretId then
+		table.insert(ids, rotation.SecretId)
+	end
+	for _, id in ids do
 		local row = Config.Get(id)
-		if row and (table.find(rotation.Ids or {}, id) or id == rotation.SecretId) then
-			sums[row.Rarity] = (sums[row.Rarity] or 0) + odds
+		if row then
+			local onBanner = table.clone(row)
+			onBanner.Odds = (rotation.Odds or {})[id] or 0
+			table.insert(rows, onBanner)
 		end
+	end
+	local steps = OddsFormat.Shares(
+		Config.ShownOdds(
+			rows,
+			player:GetAttribute("SidekickPity") or 0,
+			player:GetAttribute("SidekickLegendaryPity") or 0
+		)
+	)
+	local sums = {}
+	for id, count in steps do
+		local row = Config.Get(id)
+		sums[row.Rarity] = (sums[row.Rarity] or 0) + count / OddsFormat.UNITS
 	end
 	page.Refresh({
 		Featured = featuredRows[2],
-		FeaturedOdds = featuredRows[2] and (rotation.Odds or {})[featuredRows[2].Id],
+		FeaturedOdds = featuredRows[2] and (steps[featuredRows[2].Id] or 0) / OddsFormat.UNITS,
 		Sums = sums,
 		Unlocked = unlocked,
 		UnlockRebirth = Config.UnlockRebirth,
@@ -854,6 +879,10 @@ ReplicatedStorage:GetAttributeChangedSignal("SidekickRotation"):Connect(renderRo
 player.AttributeChanged:Connect(function(name)
 	if name == "Gems" or name == "RebirthLevel" or name:sub(1, 8) == "Sidekick" then
 		refresh()
+	end
+	-- A pity count moved: an open Details or Featured Banner follows (design doc 6 "Pity odds on every surface")
+	if panels and (name == "SidekickPity" or name == "SidekickLegendaryPity") then
+		panels.Refresh()
 	end
 end)
 task.spawn(function()

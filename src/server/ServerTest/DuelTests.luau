@@ -15,6 +15,18 @@
 -- "PickTimeout", "InviteTimeout", "Declined", "NotOnFoot", "Left".
 -- The players are fakes (a Folder plus an R6 rig given to RunnerService.OnCharacter), as in the auto_toggle scenario.
 -- The duels race the LIVE route (RaceService.GetRoute()); the options.Duel run is tested alone on its own chain.
+--
+-- Rulings 2026-11-30 (docs/audit/2026-11-29/rulings-2026-11-30.md), design doc 4.49, owner approved as recommended:
+--   S-08 "While a requester picks a track, only the requester is busy: the target stays free for other requests and is held
+--        only once the invite is sent". Changed here: duel_request_state_picking_for_both (now the requester only, plus
+--        duel_request_target_free_while_picking), busy_target_asked and busy_target_asks (now accepted). busy_target_asks_requester
+--        stays refused "Busy": B asks A, and A, the requester, is busy while picking.
+--   S-09 "A forfeit before the release (leaving, Stop or Auto off before or during the countdown) ends the duel with no win for
+--        anyone; a forfeit after the release still gives the other player the win". Changed here: duel_forfeit_leave (a leave
+--        in the countdown, was "the other player wins"); new duel_countdown_forfeit (Stop in the countdown). duel_forfeit_stop
+--        and duel_forfeit_death (after the release) stay.
+--   Offline (no live route) this scenario stops at duel_live_route_has_three_tracks: run it in Studio. The same rules are
+--   checked offline by SecurityAuditTests duel_target_free_while_picking, duel_countdown_forfeit_no_win and duel_pick_cancel.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -760,7 +772,9 @@ function Tests.duel()
 		local from = #sent
 		local accepted = service.Request(A.Player, B.Player)
 		flag("duel_request_accepted", accepted == true)
-		flag("duel_request_state_picking_for_both", both(A, B, "Picking"), tostring(state(A)), "Picking")
+		flag("duel_request_state_picking_for_requester", state(A) == "Picking", tostring(state(A)), "Picking")
+		-- S-08 (design doc 4.49): the target is not held before the invite
+		flag("duel_request_target_free_while_picking", state(B) == "None", tostring(state(B)), "None")
 		local asked = msgs(from, A, "PickTrack")
 		local ask = asked[1] or {}
 		flag("duel_pick_track_sent_to_challenger_at_once", #asked == 1, #asked, 1)
@@ -772,12 +786,31 @@ function Tests.duel()
 			choicesText(wantAB)
 		)
 		flag("duel_target_hears_nothing_before_the_pick", #msgs(from, B) == 0, #msgs(from, B), 0)
-		-- in a pending request = busy, for both players and both directions
+		-- in a pending request the requester is busy, both directions
 		refused("busy_requester_asked", C, A, "Busy")
-		refused("busy_target_asked", C, B, "Busy")
 		refused("busy_requester_asks", A, C, "Busy")
-		refused("busy_target_asks", B, C, "Busy")
-		refused("busy_target_asks_requester", B, A, "Busy")
+		refused("busy_target_asks_requester", B, A, "Busy") -- A, the requester, is busy (design doc 4.49, S-08)
+		-- S-08 (design doc 4.49): the target stays free for other requests while A picks. Each accepted side request is
+		-- dropped again by its own requester leaving (a fresh fake), so A's request to B goes on untouched.
+		local function freeTarget(label, requester, target, drop)
+			local before = #sent
+			local took, reason = service.Request(requester.Player, target.Player)
+			flag("duel_free_" .. label, took == true, tostring(reason), "true")
+			if took == true then
+				pcall(service.PlayerLeft, drop.Player)
+			end
+			return before
+		end
+		local X = newFake("FreeAsks", nil, 0)
+		freeTarget("target_asked", X, B, X)
+		discard(X)
+		local Y = newFake("FreeAsked", nil, 0)
+		freeTarget("target_asks", B, Y, Y)
+		if state(B) ~= "None" then
+			pcall(service.PlayerLeft, B.Player, true) -- Y's leave did not end B's own request: drop it, keep B's cooldown
+		end
+		discard(Y)
+		flag("duel_free_side_requests_keep_picking", state(A) == "Picking", tostring(state(A)), "Picking")
 		-- Pick / Respond without a matching pending state
 		local function noRequest(label, fn, f, arg)
 			local done, reason = fn(f.Player, arg)
@@ -787,7 +820,7 @@ function Tests.duel()
 		noRequest("pick_by_stranger", service.Pick, C, 1)
 		noRequest("respond_before_the_pick", service.Respond, B, true)
 		noRequest("respond_by_stranger", service.Respond, C, true)
-		flag("duel_wrong_calls_keep_picking", both(A, B, "Picking"), tostring(state(A)), "Picking")
+		flag("duel_wrong_calls_keep_picking", state(A) == "Picking", tostring(state(A)), "Picking")
 		-- a pick outside the list is rejected and the request stays in Picking
 		for _, bad in
 			{
@@ -801,7 +834,7 @@ function Tests.duel()
 			local picked, reason = service.Pick(A.Player, bad[2])
 			flag(
 				"duel_pick_out_of_list_rejected_" .. bad[1],
-				picked == false and reason == "BadTrack" and both(A, B, "Picking"),
+				picked == false and reason == "BadTrack" and state(A) == "Picking",
 				tostring(reason),
 				"BadTrack"
 			)
@@ -809,17 +842,17 @@ function Tests.duel()
 		local junkKept = true
 		for _, junk in { "1", {}, true, 0 / 0, math.huge } do
 			local okJunk, picked = pcall(service.Pick, A.Player, junk)
-			junkKept = junkKept and okJunk and picked == false and both(A, B, "Picking")
+			junkKept = junkKept and okJunk and picked == false and state(A) == "Picking"
 		end
 		local okNil, pickedNil = pcall(service.Pick, A.Player, nil)
-		flag("duel_pick_junk_rejected", junkKept and okNil and pickedNil == false and both(A, B, "Picking"))
+		flag("duel_pick_junk_rejected", junkKept and okNil and pickedNil == false and state(A) == "Picking")
 		-- validated against a FRESHLY computed list: B's unlock drops to Track 1 after the list was sent
 		B.Player:SetAttribute("BestTrack", 0)
 		local staleTrack = math.min(3, trackCount)
 		local pickedStale, staleReason = service.Pick(A.Player, staleTrack)
 		flag(
 			"duel_pick_validated_against_fresh_list",
-			pickedStale == false and staleReason == "BadTrack" and both(A, B, "Picking"),
+			pickedStale == false and staleReason == "BadTrack" and state(A) == "Picking",
 			tostring(staleReason),
 			"BadTrack"
 		)
@@ -873,7 +906,7 @@ function Tests.duel()
 		-- No pick within PICK_TIMEOUT cancels the request
 		now = t1 + NUMBERS.PICK_TIMEOUT - 0.1
 		service.Tick()
-		flag("duel_pick_not_timed_out_before_15s", both(A, B, "Picking"), tostring(state(A)), "Picking")
+		flag("duel_pick_not_timed_out_before_15s", state(A) == "Picking", tostring(state(A)), "Picking")
 		now = t1 + NUMBERS.PICK_TIMEOUT + 0.1
 		service.Tick()
 		flag("duel_pick_timeout_state_none", both(A, B, "None"), tostring(state(A)), "None")
@@ -943,7 +976,7 @@ function Tests.duel()
 		discard(L1)
 		now += GAP
 		local L2 = newFake("LeftPicking", nil, 0)
-		local leftPicking = service.Request(L2.Player, B.Player) == true and both(L2, B, "Picking")
+		local leftPicking = service.Request(L2.Player, B.Player) == true and state(L2) == "Picking"
 		service.PlayerLeft(L2.Player)
 		flag("duel_leave_while_picking_cleans_state", leftPicking and both(L2, B, "None"), tostring(state(B)), "None")
 		discard(L2)
@@ -1033,7 +1066,8 @@ function Tests.duel()
 			return d.Racing
 		end
 		-- The end of a duel: both on foot at the walk spawn, runners removed, one Result each, DuelWins, no Money.
-		-- `gone` (left or died) is only checked for its runner and its state.
+		-- `gone` (left or died) is only checked for its runner and its state. "NoWin" (S-09, a forfeit before the release):
+		-- no DuelWins, and the player is told the duel ended (a Result that is not "Win", or a Cancelled).
 		local function finish(pre, d, wantA, wantB, gone)
 			local function stands(f)
 				return f == gone or onFoot(f)
@@ -1063,7 +1097,12 @@ function Tests.duel()
 			d.ResultA, d.ResultB = msgs(d.From, d.A, "Result"), msgs(d.From, d.B, "Result")
 			local resultsOk = true
 			for _, side in { { d.A, d.ResultA, wantA }, { d.B, d.ResultB, wantB } } do
-				if side[1] ~= gone then
+				if side[1] ~= gone and side[3] == "NoWin" then
+					local m = side[2][1]
+					local toldEnd = (#side[2] == 1 and m.Result ~= "Win")
+						or (#side[2] == 0 and #msgs(d.From, side[1], "Cancelled") == 1)
+					resultsOk = resultsOk and toldEnd
+				elseif side[1] ~= gone then
 					local m = side[2][1] or {}
 					resultsOk = resultsOk and #side[2] == 1 and m.Result == side[3] and m.Track == d.Number
 				end
@@ -1075,9 +1114,9 @@ function Tests.duel()
 				wantA .. "/" .. wantB
 			)
 			local cancels = 0
-			for _, f in { d.A, d.B } do
-				if f ~= gone then
-					cancels += #msgs(d.From, f, "Cancelled")
+			for _, side in { { d.A, wantA }, { d.B, wantB } } do
+				if side[1] ~= gone and side[2] ~= "NoWin" then
+					cancels += #msgs(d.From, side[1], "Cancelled")
 				end
 			end
 			flag(pre .. "_no_cancelled_message", cancels == 0, cancels, 0)
@@ -1238,7 +1277,15 @@ function Tests.duel()
 			end
 		end
 
-		-- Duel 2, forfeit by Stop Auto during the race: the other player wins
+		-- Duel 2a, forfeit by Stop Auto during the countdown: no win for anyone (S-09, design doc 4.49)
+		local d2a = begin("duel_countdown_forfeit", A, B, 1)
+		if d2a.Ready then
+			flag("duel_countdown_forfeit_still_counting", both(A, B, "Countdown"), tostring(state(A)), "Countdown")
+			stop(B)
+			finish("duel_countdown_forfeit", d2a, "NoWin", "NoWin")
+		end
+
+		-- Duel 2, forfeit by Stop Auto during the race: the other player wins (after the release, design doc 4.49)
 		local d2 = begin("duel_forfeit_stop", A, B, 1)
 		if d2.Ready and release("duel_forfeit_stop", d2) then
 			frames(1)
@@ -1306,12 +1353,12 @@ function Tests.duel()
 			finish("duel_same_step", d4, wantA, wantB)
 		end
 
-		-- Duel 5, forfeit by leaving during the countdown: the other player wins
+		-- Duel 5, forfeit by leaving during the countdown: no win for anyone (S-09, design doc 4.49; was "the other player wins")
 		local L3 = newFake("LeftCountdown", nil, 0)
 		local d5 = begin("duel_forfeit_leave", L3, B, 1)
 		if d5.Ready then
 			service.PlayerLeft(L3.Player)
-			finish("duel_forfeit_leave", d5, "Lose", "Win", L3)
+			finish("duel_forfeit_leave", d5, "NoWin", "NoWin", L3)
 		end
 		discard(L3)
 

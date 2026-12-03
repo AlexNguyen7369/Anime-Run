@@ -20,7 +20,7 @@ local ATTRIBUTE = "BossArenaPreview"
 local BossCatalog = require(Shared:WaitForChild("BossCatalog"))
 
 -- Design doc 7 "Join size": a boss's meshes and images start loading when its poses arrive (2 minutes ahead) or its event starts,
--- not at the teleport, and not at the 30-minute announcement.
+-- not at the teleport, and not at the hourly announcement.
 local preloaded = {}
 local function preload(id)
 	if id == nil or preloaded[id] then

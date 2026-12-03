@@ -155,12 +155,16 @@ Numbers are **proposed** unless the design doc fixes them. Plan of record:
   release save and a kick. If every release save failed, the kick leaves the session lock until `LOCK_TIMEOUT`
   (120 s): the next join waits for it. An admin check that fails ("unknown") is asked again up to `ADMIN_RECHECKS`
   times, then the player counts as no admin.
+- Undecided arrival (W2-02) (owner 2026-11-30, approved as recommended): until the arrival check has decided (the save still loading, a rank lookup
+  running, or an "unknown" admin check being asked again), the player is frozen as a travelling player (`Travelling`
+  on): no rolls, no runs, no Money or Gems, nothing that adds progress. A player who may stay is then unfrozen; one
+  who may not is sent back with nothing earned in World 2.
 - Group rank lookups (`AdminService`, docs/BUGS.md admin-ranklookup-yield): a lookup that failed every try holds for
   `RANK_RETRY_AFTER` (placeholder 5 s, kept below `ADMIN_RECHECK` so each recheck asks again); checks in that time
   answer "unknown" at once. Checks at the same time share one lookup and wait for it at most `RANK_LOOK_TIMEOUT`
   (placeholder 10 s), then answer "unknown". Unknown is never an admin.
 ### Gate
-- `SpawnArea.WorldGate`, hub-local (194, -176) on the plaza's south-east corner, facing the spawn (moved by the owner's spawn L5, owner 2026-11-29: hub-local (78, 30), plaza (-40, 110) on the north edge beside the boss gate, `docs/WORLD_REDESIGN_SPEC.md` 4.3; moved again by the owner's hub layout H1, owner 2026-11-30: hub-local (47.49, -77.30), plaza (-70.51, 2.70) on the right of the spawn facing, `docs/WORLD_REDESIGN_SPEC.md` 4.4): draft B, the
+- `SpawnArea.WorldGate`, hub-local (194, -176) on the plaza's south-east corner, facing the spawn (moved by the owner's spawn L5, owner 2026-11-29: hub-local (78, 30), plaza (-40, 110) on the north edge beside the boss gate, `docs/WORLD_REDESIGN_SPEC.md` 4.3; moved again by the owner's hub layout H1, owner 2026-11-30: hub-local (47.49, -77.30), plaza (-70.51, 2.70) on the right of the spawn facing, `docs/WORLD_REDESIGN_SPEC.md` 4.4; replaced 2026-11-30 by design doc 4.43 "Sakura Dojo Hub" items 1 and 11: the ahead-right terrace, `docs/WORLD_REDESIGN_SPEC.md` 4.5; replaced 2026-12-02 by item 12: the ahead-left terrace beside the Boss Gate, world (43.5, 120.4), WORLD_REDESIGN_SPEC 4.5 "Remodel draft 3"; replaced 2026-12-02 by item 13: the Boss Gate's old spot, world (-13.88, 111.14), whole in the join view, WORLD_REDESIGN_SPEC 4.5 "Remodel draft 4"): draft B, the
   shrine gatehouse (owner 2026-11-25; `docs/WORLD_REDESIGN_SPEC.md` 4.2 has its look, label and touch box). In World 1 it is locked:
   its locked mesh (barred doors, chain, padlock), an invisible barrier, "WORLD 2 / COMING SOON"; touching the barrier shows "COMING
   SOON". Open but not qualified: "Beat Track 10" / "Reach Rebirth 5" (TeamToast, `RunEvent { Kind = "WorldGate" }`).
@@ -319,7 +323,7 @@ written before the swap.
   12 fill rows of "A with 12", the drops of question 32) change together in one commit, so the old mesh never stands in the new box.
   With its placements it leaves the "No spot at the approved scale" list below. Not covered by these words: the kaiju's overlaps with
   other tracks' props (still **Open**), the vans' own spots, Studio checks, place saves and publishing.
-- Spawn pieces (owner 2026-11-25, WORLD_REDESIGN_SPEC 4.2): gate, boss gate, stalls and merchants are World 1's; the Summon altar is draft A here and draft B in World 1.
+- Spawn pieces (owner 2026-11-25, WORLD_REDESIGN_SPEC 4.2): gate, boss gate, stalls and merchants are World 1's; the Summon altar is draft A here and draft B in World 1. (Layout and stall looks replaced 2026-11-30 by design doc 4.43 "Sakura Dojo Hub" item 11: World 1's Sakura Dojo Hub in the Rift Shrine look, with an expanded TwinRoof court; WORLD_REDESIGN_SPEC 4.5.)
 - Ground ownership (owner 2026-11-25, the overlap question): where two tracks' scenery meets, a spot belongs to the track
   whose road (nearest centre line) is nearest; other tracks' props there are moved or removed. Before any frozen track
   changes, a full count (props and heroes per track) goes to the owner; the freezes and the re-export hold stand until
@@ -434,8 +438,9 @@ proposed.**
 - Only the track the camera is in runs (`BiomeEnvironment.ZoneAt` at the camera focus); a zone change tears the old one
   down. REDUCED EFFECTS (`ReduceEffects`, BIOME_ENVIRONMENT_SPEC 8) turns all of it off; lamp brightness is then left to
   `Client/BiomeEnvironment`.
-- Anchors: a named placed prop (its draft key, read from the `Placed_<i>` model: the mesh child's name, the fallback parts'
-  name or the lane C `Mesh` attribute; `Offset` is a point of its box, -1..1 per axis) or a track-local spot (`At` along
+- Anchors: a named placed prop (its draft key, read from the `Placed_<i>` prop: the mesh child's name, the fallback parts'
+  name or the lane C `Mesh` attribute; a `Placed_<i>` prop of one part is a bare part, not a Model, with its mesh's or
+  part's name in attribute `PartName` (owner 2026-11-30, performance budgets (design doc 7); BIOME_ENVIRONMENT_SPEC 8); `Offset` is a point of its box, -1..1 per axis) or a track-local spot (`At` along
   the centre line, `Side`, `Lateral`, `Height`, from `TrackBuilder.Layout`). Never a world position, so the effects follow
   the re-laid tracks. A track's origin is computed on the client from the chain as Main.server builds it
   (`TrackBuilder.CHAIN_ORIGIN`, `Layout`, `EndCFrame`; `TrackFxPlan.ChainOrigins`), never read from a streamed part: with

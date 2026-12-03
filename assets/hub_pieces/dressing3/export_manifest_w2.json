@@ -1,0 +1,160 @@
+{
+ "Set": "dressing3",
+ "World": 2,
+ "Source": "tools/blender/hub/dressing3/export_dressing3.py through tools/blender/plaza/piece_export.run (generated; do not edit)",
+ "Frame": "Size / Center / Fx 'At' are studs in the piece's own frame as piece_export writes Parts Center: x right, y up, z = Blender -y (the front faces -z). The Open Cloud GLB import recentres each MeshPart on its box and turns the model 180 degrees about Y (Server/PlazaDressing IMPORT_TURN), as for every plaza piece.",
+ "Folder": "build/hub/pieces/dressing3_w1",
+ "Tris": 858,
+ "TrisToUpload": 0,
+ "Upload": [],
+ "Pieces": {
+  "HubBench": {
+   "File": "build/hub/pieces/dressing3_w1/HubBench.glb",
+   "Upload": false,
+   "Tris": 72,
+   "Size": [
+    5.0,
+    2.35,
+    1.7
+   ],
+   "Hash": "560f1b89e0e7bb2f",
+   "Parts": {
+    "Body": {
+     "Tris": 72,
+     "Corners": 144,
+     "Size": [
+      5.0,
+      2.35,
+      1.7
+     ],
+     "Center": [
+      0.0,
+      1.175,
+      -0.05
+     ],
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "h_stone2": "#BE988E",
+    "h_wood": "#8A5A2B",
+    "h_wood2": "#68421F"
+   },
+   "Kit": true,
+   "Fx": [],
+   "Moving": []
+  },
+  "KoiFish": {
+   "File": "build/hub/pieces/dressing3_w1/KoiFish.glb",
+   "Upload": false,
+   "Tris": 48,
+   "Size": [
+    1.24,
+    0.42,
+    1.83
+   ],
+   "Hash": "806f8c8fa9ed548f",
+   "Parts": {
+    "Body": {
+     "Tris": 48,
+     "Corners": 132,
+     "Size": [
+      1.24,
+      0.416,
+      1.827
+     ],
+     "Center": [
+      0.0,
+      0.132,
+      -0.336
+     ],
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "h_koi": "#F2782A",
+    "h_koi2": "#D85A1E",
+    "h_white": "#F7F3EF"
+   },
+   "Kit": true,
+   "Fx": [],
+   "Moving": []
+  },
+  "LilyPad": {
+   "File": "build/hub/pieces/dressing3_w1/LilyPad.glb",
+   "Upload": false,
+   "Tris": 98,
+   "Size": [
+    1.73,
+    0.42,
+    1.8
+   ],
+   "Hash": "43caec32900ca731",
+   "Parts": {
+    "Body": {
+     "Tris": 98,
+     "Corners": 190,
+     "Size": [
+      1.726,
+      0.42,
+      1.799
+     ],
+     "Center": [
+      0.009,
+      0.21,
+      -0.0
+     ],
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "h_fly": "#FFD860",
+    "h_lily": "#5FA048",
+    "h_lily2": "#4C8A3B",
+    "h_pink": "#F7A8C8",
+    "h_pink3": "#F9C6DA"
+   },
+   "Kit": true,
+   "Fx": [],
+   "Moving": []
+  },
+  "PondBridge": {
+   "File": "build/hub/pieces/dressing3_w1/PondBridge.glb",
+   "Upload": false,
+   "Tris": 640,
+   "Size": [
+    5.9,
+    3.95,
+    22.7
+   ],
+   "Hash": "2ed66f67ab9e7830",
+   "Parts": {
+    "Body": {
+     "Tris": 640,
+     "Corners": 1280,
+     "Size": [
+      5.9,
+      3.95,
+      22.7
+     ],
+     "Center": [
+      0.0,
+      1.975,
+      -0.0
+     ],
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "h_black": "#2A2628",
+    "h_gold": "#F2B53A",
+    "h_red": "#C8202A",
+    "h_red2": "#9C1820",
+    "h_wood": "#8A5A2B"
+   },
+   "Kit": true,
+   "Fx": [],
+   "Moving": []
+  }
+ }
+}

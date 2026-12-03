@@ -38,7 +38,9 @@ end
 function Tests.world2_lighting()
 	local r, flag = H.report("world2_lighting")
 	if require(Shared.WorldConfig).Id ~= 2 then
-		flag("world2_only", true)
+		-- audit 2026-11-29 T-11: no literal-true pass in World 1; the harness reports it as SKIP there
+		-- (TestConfig.World2Only), and a direct World 1 call has no check, which the harness fails (T-09)
+		r.metrics.not_run = "World 1: World 2's lighting only"
 		return r
 	end
 	local Themes = require(Shared.BiomeThemes)

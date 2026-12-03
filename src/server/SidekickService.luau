@@ -145,6 +145,8 @@ local function summon(player, current, count, cost)
 		MoneyService.AddGems(player, soldValue)
 	end
 	publish(player)
+	-- the Summon altar's 2 s moment for everyone near the court (design doc 4.43 "Sakura Dojo Hub" item 9), display only
+	pcall(require(script.Parent.AltarBroadcast).Summoned, player)
 	return true, results
 end
 
@@ -251,6 +253,11 @@ end
 
 -- Puts `entry` on `characterId` (nil takes off whatever it wears). A character wears one entry, an entry sits on one character.
 function SidekickService.Equip(player, characterId, entry)
+	-- Design doc 4.37 "Gear in an event" (S-03): refused, unequips too, from the event team's lock until the leave.
+	-- late: BossEventService -> SidekickService
+	if require(script.Parent.BossEventService).TeamLocked(player) then
+		return false, "Gear is locked in the boss event"
+	end
 	if type(characterId) ~= "string" or not CharacterCatalog.Get(characterId) then
 		return false, "Unknown character"
 	end
@@ -434,6 +441,9 @@ local function bind(remotes, name, fn)
 		if player:GetAttribute("DataLoaded") ~= true then
 			return false, "Data not loaded"
 		end
+		if player:GetAttribute("Travelling") == true then
+			return false, "Travelling" -- Server/WorldTravel's freeze (W2-02): a frozen player gains nothing
+		end
 		local at = os.clock()
 		if lastRequest[player] and at - lastRequest[player] < SidekickService.REMOTE_COOLDOWN then
 			return false, "Please wait"
@@ -452,11 +462,15 @@ function SidekickService.Start()
 	bind(remotes, "SidekickSell", SidekickService.Sell)
 	bind(remotes, "SidekickAutoSell", SidekickService.SetAutoSell)
 	bind(remotes, "SidekickEquip", SidekickService.Equip)
+	pcall(require(script.Parent.AltarBroadcast).Start) -- Remotes.AltarSummoned (server to client, display only)
 	publishRotation()
 	task.spawn(function()
 		while true do
 			task.wait(1)
-			publishRotation() -- an unchanged value replicates nothing
+			local ok, err = pcall(publishRotation) -- an unchanged value replicates nothing; a failure never freezes it (LC-08)
+			if not ok then
+				warn("SidekickService rotation: " .. tostring(err))
+			end
 		end
 	end)
 end

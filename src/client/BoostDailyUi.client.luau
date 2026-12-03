@@ -529,12 +529,28 @@ local function placeDaily(rect)
 end
 anime.OnDaily = placeDaily
 
+-- The streak as the server's DailyClaim reads it (Server/DailyLoginService): the saved DailyStreak counts only while
+-- DailyLast is today or yesterday; after a missed day the next claim restarts at Day 1, so no day shows sealed.
+-- Returns the sealed day count, whether today is claimed, and the day the next claim pays.
+local function dailyState()
+	local days = #dailyConfig.Rewards
+	local streak = math.clamp(player:GetAttribute("DailyStreak") or 0, 0, days)
+	local last = player:GetAttribute("DailyLast") or -1
+	local today = math.floor(os.time() / 86400)
+	local claimedToday = last == today
+	-- a missed day restarts at Day 1, and so does the day after Day 7 (design doc 4.46, ECON-01): no card sealed yet
+	if not claimedToday and (last ~= today - 1 or streak >= days) then
+		streak = 0
+	end
+	return streak, claimedToday, math.min(streak + 1, days)
+end
+
 -- The count line on the frame's footer plate: the day and the time to the next reward.
 local function dailyFooter()
 	local days = #dailyConfig.Rewards
-	local streak = math.clamp(player:GetAttribute("DailyStreak") or 0, 0, days)
-	if (player:GetAttribute("DailyLast") or -1) ~= math.floor(os.time() / 86400) then
-		return string.format("DAY %d OF %d · CLAIM TODAY'S REWARD!", math.min(streak + 1, days), days)
+	local streak, claimedToday, nextDay = dailyState()
+	if not claimedToday then
+		return string.format("DAY %d OF %d · CLAIM TODAY'S REWARD!", nextDay, days)
 	end
 	local remaining = 86400 - (os.time() % 86400)
 	return string.format(
@@ -561,9 +577,7 @@ local function showDaily()
 	title.Text = "DAILY REWARDS • 7 DAYS"
 	clearContent()
 	content:FindFirstChildOfClass("UIListLayout"):Destroy() -- placeDaily sets every rect; Quests make a new one
-	local streak = math.clamp(player:GetAttribute("DailyStreak") or 0, 0, 7)
-	local last = player:GetAttribute("DailyLast") or -1
-	local claimedToday = last == math.floor(os.time() / 86400)
+	local streak, claimedToday, nextDay = dailyState()
 	local area = make("Frame", "RewardCards", content, { BackgroundTransparency = 1 })
 	for day, reward in ipairs(dailyConfig.Rewards) do
 		dailyCard(area, day, reward, day <= streak, day == #dailyConfig.Rewards)
@@ -573,7 +587,7 @@ local function showDaily()
 		content,
 		UDim2.new(),
 		UDim2.new(),
-		claimedToday and "CLAIMED TODAY" or "CLAIM DAY " .. tostring(math.min(streak + 1, 7))
+		claimedToday and "CLAIMED TODAY" or "CLAIM DAY " .. tostring(nextDay)
 	)
 	claim.Active = not claimedToday
 	anime.Button(claim, claim.Active and "Go" or "Idle")
@@ -593,7 +607,7 @@ local function showDaily()
 		claim.Edge.Color = PALETTE.Speed
 		stopClaimPulse = UiMotion.Pulse(claim.Edge, { Transparency = 0.75 }, 0.7)
 		-- Today's tile: the same glow, so the prize waiting now is plain to see.
-		local today = area:FindFirstChild("Day" .. math.min(streak + 1, 7))
+		local today = area:FindFirstChild("Day" .. nextDay)
 		if today then
 			-- Today glows vermilion (design doc 4.46)
 			local verm = AnimeSkin.Dojo.Colors.Verm
@@ -642,7 +656,9 @@ local function rewardName(quest)
 	return boost and boost.Name or quest.Reward
 end
 
+local selectedQuestId = nil -- the row the detail shows; a redraw keeps it
 local function selectQuest(quest, current, weekly)
+	selectedQuestId = quest.Id
 	for id, refs in questRows do
 		refs.Edge.Color = id == quest.Id and Color3.new(1, 1, 1) or TILE_BLUE
 	end
@@ -752,7 +768,7 @@ local function showQuests()
 		anime:Row(row, state, current / math.max(1, quest.Target))
 		ready += state == "Ready" and 1 or 0
 		claimedCount += done and 1 or 0
-		if not selectedQuest then
+		if not selectedQuest or quest.Id == selectedQuestId then
 			selectedQuest, selectedCurrent = quest, current
 		end
 		row.Activated:Connect(function()
@@ -780,6 +796,23 @@ local function showQuests()
 	if opening then
 		cascade(rows, "Selection")
 	end
+end
+
+-- An open Quests view follows the server's quest attributes (a race finishing a quest, a claim), as the HUD badge does.
+local questRedraw = false
+for _, name in { "QuestDailyProgress", "QuestWeeklyProgress", "QuestDailyClaimed", "QuestWeeklyClaimed" } do
+	player:GetAttributeChangedSignal(name):Connect(function()
+		if questRedraw or view ~= "Quests" or not PanelSwitch.IsOpen("Daily") then
+			return
+		end
+		questRedraw = true
+		task.defer(function() -- progress and claimed often change together: one redraw
+			questRedraw = false
+			if view == "Quests" and PanelSwitch.IsOpen("Daily") then
+				showQuests()
+			end
+		end)
+	end)
 end
 
 dailyQuestTab.Activated:Connect(function()
@@ -838,7 +871,8 @@ local function dailyHeld()
 	return unknown or (newPlayer and not firstRunEnded)
 end
 
-local autoShownDay = nil
+-- The UTC day the popup last auto-opened, kept on the ScreenGui (-1 before the first) so a UI test can re-arm it.
+screen:SetAttribute("AutoShownDay", -1)
 task.spawn(function()
 	while screen.Parent do
 		task.wait(1)
@@ -848,9 +882,17 @@ task.spawn(function()
 		if view == "Daily" and backdrop.Visible then
 			anime:Footer(dailyFooter())
 		end
-		-- Auto-open once per UTC day: after the player closes it, only the button reopens it.
-		if last ~= today and autoShownDay ~= today and not backdrop.Visible and not held then
-			autoShownDay = today
+		-- Auto-open once per UTC day: after the player closes it, only the button reopens it. It waits while any panel
+		-- or dimming popup is open, so it never closes the player's page.
+		local autoShownDay = screen:GetAttribute("AutoShownDay")
+		if
+			last ~= today
+			and autoShownDay ~= today
+			and not backdrop.Visible
+			and not held
+			and not PanelSwitch.Dimmed()
+		then
+			screen:SetAttribute("AutoShownDay", today)
 			showDaily()
 		end
 	end

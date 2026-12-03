@@ -604,6 +604,61 @@ function Tests.make()
 			flag("pick_random_both_raga", seen[RAGA] == true)
 			flag("pick_random_both_mage", seen[MAGE] == true)
 			eq("pick_random_only_known_ids", unknown, nil)
+
+			-- The hourly event's boss comes from the hour alone, so every server runs the same one (owner 2026-12-03,
+			-- BOSS_EVENT_SPEC "Scheduler"): BossCatalog.ForMark(at), and the real hook given a mark returns it.
+			local BossCatalog = require(ReplicatedStorage.Shared.BossCatalog)
+			eq("for_mark_exists", type(BossCatalog.ForMark), "function")
+			if type(BossCatalog.ForMark) == "function" then
+				local HOUR = Cfg.IntervalSeconds
+				local hourSeen, hourUnknown, sameHour, repeatable, hookMatches = {}, nil, true, true, true
+				local wasHour = ReplicatedStorage:GetAttribute("ServerTestRunning")
+				local okHour, errHour = pcall(function()
+					ReplicatedStorage:SetAttribute("ServerTestRunning", false)
+					for n = 1, 300 do
+						local mark = (500000 + n) * HOUR
+						local id = BossCatalog.ForMark(mark)
+						hourSeen[id] = true
+						if BossCatalog.Get(id).Id ~= id then
+							hourUnknown = id
+						end
+						sameHour = sameHour
+							and BossCatalog.ForMark(mark + HOUR / 2) == id
+							and BossCatalog.ForMark(mark + HOUR - 1) == id
+						repeatable = repeatable and BossCatalog.ForMark(mark) == id
+						hookMatches = hookMatches and realHooks.PickBoss(mark) == id
+					end
+					S.Hooks.PickBoss = realHooks.PickBoss
+					S.Reset(T0)
+					local nextAt = S.State().NextAt
+					eq(
+						"hour_next_boss_from_mark",
+						ReplicatedStorage:GetAttribute("BossEventNextBoss"),
+						BossCatalog.ForMark(nextAt)
+					)
+				end)
+				ReplicatedStorage:SetAttribute("ServerTestRunning", wasHour)
+				S.Reset(T0)
+				flag("hour_pick_ran", okHour, okHour and 1 or tostring(errHour))
+				flag("hour_pick_same_all_hour", sameHour)
+				flag("hour_pick_repeatable", repeatable)
+				flag("hour_pick_hook_uses_mark", hookMatches)
+				eq("hour_pick_only_known_ids", hourUnknown, nil)
+				for _, id in BossCatalog.Order do
+					flag("hour_pick_reaches_" .. id, hourSeen[id] == true)
+				end
+				-- A hitch past whole marks starts the boss of the hour it lands in, not the one announced for the missed mark.
+				local first = (math.floor(T0 / HOUR) + 1) * HOUR
+				S.Hooks.PickBoss = function(at)
+					return at == first + 2 * HOUR and MAGE or RAGA
+				end
+				S.Reset(T0)
+				S.Advance(first + 2.5 * HOUR)
+				eq("hitch_starts_hour_boss", S.State().Boss, MAGE)
+				eq("hitch_next_on_hour", S.State().NextAt, first + 3 * HOUR)
+				S.Hooks.PickBoss = realHooks.PickBoss
+				S.Reset(T0)
+			end
 		end)
 
 		-- Costs (owner 2026-11-11): every slot in run.Line, x VulnerableMulti once Vulnerable, Kami untouched.
@@ -789,6 +844,43 @@ function Tests.make()
 			eq("golem_hit_her_state_hp_untouched", S.State().Hp, herHp)
 			near("golem_hit_counts_in_damage", S.DamageOf(p), damage + (dealt or 0))
 			near("golem_hit_not_in_stage_damage", S.StageDamageOf(p, 1), stageDamage)
+		end)
+
+		-- S-10 (BOSS_EVENT_SPEC 1:00-3:00 row, owner 2026-11-30; fix b466bd2a): a leave before 3:00 sets her HP to the remaining
+		-- players' max HP minus the remaining players' own damage to her (StageDamage[1]). Hits on the Stone Golem are not her
+		-- HP, so they never count in that sum: here both the leaver and the stayer hit her and then the golem.
+		golemSection("golem_leave_boss_damage_only", function()
+			local stayer, leaver = fighter(), fighter()
+			begin(MAGE)
+			S.Join(stayer)
+			S.Join(leaver)
+			to(FIGHT)
+			local herStayer, herLeaver = S.RecordHit(stayer), S.RecordHit(leaver)
+			flag("test_golem_leave_her_hits", herStayer > 0 and herLeaver > 0, herStayer, herLeaver)
+			-- Every move of hers before the slot passes in the wait; the golem rises with both still in.
+			for _, p in { stayer, leaver } do
+				log.Runs[p].Waiting = true
+			end
+			to(FIGHT + SLOT + 0.05)
+			for _, p in { stayer, leaver } do
+				log.Runs[p].Waiting = false
+			end
+			local ms = minionAttribute("BossMinionStart") or T0 + FIGHT + SLOT
+			flag(
+				"test_golem_leave_golem_up",
+				minionAttribute("BossMinionHp") == 2 * GOLEM_HP,
+				minionAttribute("BossMinionHp")
+			)
+			to(ms - T0 + 1) -- before its first attack
+			local golemStayer, golemLeaver = S.RecordHit(stayer), S.RecordHit(leaver)
+			flag("test_golem_leave_golem_hits", golemStayer > 0 and golemLeaver > 0, golemStayer, golemLeaver)
+			local own = S.StageDamageOf(stayer, 1)
+			near("test_golem_leave_stage_damage_is_her_hits", own, herStayer)
+			flag("test_golem_leave_damage_has_golem", S.DamageOf(stayer) > own, S.DamageOf(stayer), own)
+			flag("test_golem_leave_before_close", ms - T0 + 1 < Cfg.JoinSeconds, ms - T0 + 1, Cfg.JoinSeconds)
+			S.Leave(leaver, "Left")
+			eq("golem_leave_max", S.State().MaxHp, Cfg.HpPerPlayer)
+			near("golem_leave_hp_boss_damage_only", S.State().Hp, Cfg.HpPerPlayer - own)
 		end)
 
 		golemSection("golem_pauses_her", function()
@@ -1087,7 +1179,10 @@ function Tests.make()
 			to(M - Osu.OpenSeconds - T0 + 0.01)
 			local _, openWhy = S.Osu(p, 2, 2, clock)
 			flag("osu_open_from_open_seconds", openWhy ~= "No circles", openWhy)
-			eq("osu_future_stamp_refused", pressAt(1, beat(1), beat(1) - 0.1), false)
+			-- S-05 (docs/BOSS_EVENT_SPEC.md "Dodge bar" Trust, owner 2026-11-30, approved as recommended): a rhythm click is judged
+			-- by its arrival, not by the client's stamp. Was osu_future_stamp_refused (false): a click arriving 0.1 s before its
+			-- beat, inside Tolerance, counts whatever stamp it carries.
+			eq("osu_on_beat_arrival_counts_whatever_the_stamp", pressAt(1, beat(1) + 5, beat(1) - 0.1), true)
 			p, run, M, beat, pressAt = osuFresh()
 			eq("osu_late_stamp_refused", pressAt(1, beat(1), beat(1) + 0.52), false)
 			eq("osu_late_stamp_spends_circle", pressAt(1, clock), false)
@@ -1150,6 +1245,25 @@ function Tests.make()
 			spareUntil(run, fall + CYCLE + 1.5)
 			local ms2 = minionAttribute("BossMinionStart")
 			flag("osu_second_golem_up", type(ms2) == "number" and ms2 ~= ms, ms2, ms)
+			-- S-05 (docs/BOSS_EVENT_SPEC.md "Dodge bar", Trust, owner 2026-11-30, approved as recommended): "the server judges a
+			-- Dodge press, and each rhythm circle click, by its own arrival time, not by a client stamp ... a late press is a miss."
+			-- The replayed stamps prove nothing now; what is refused is a click arriving off every beat of the new golem's attack
+			-- (farther than Tolerance plus the largest allowance, 0.25 s, plus 0.03 s slack): 0.15 s before the hit, after the last
+			-- beat's widest window and before the move lands.
+			local M2 = (ms2 or 0) + golemTau(1)
+			local rows2 = Osu.Circles(p:GetAttribute("UserId"), ms2 or 0, 1)
+			local arrive = M2 - 0.15
+			local offBy = math.huge
+			for c = 1, 3 do
+				offBy = math.min(offBy, math.abs(arrive - (M2 - rows2[c].Lead)))
+			end
+			flag(
+				"osu_replay_arrival_off_every_beat",
+				offBy > Osu.Tolerance + 0.28 and arrive < M2,
+				offBy,
+				Osu.Tolerance + 0.28
+			)
+			to(arrive - T0)
 			replayed = 0
 			for c = 1, 3 do
 				replayed += S.Osu(p, 1, c, old[c]) == true and 1 or 0

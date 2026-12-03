@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BigMoney = require(Shared.BigMoney)
 local UpgradeTree = require(Shared.UpgradeTree)
 local UpgradeConfig = require(Shared.UpgradeConfig)
 
@@ -52,7 +53,7 @@ local function moneyValue(player)
 	end
 	local money = stats:FindFirstChild("Money")
 	if not money then
-		money = Instance.new("IntValue")
+		money = Instance.new("NumberValue") -- as MoneyService.Setup: an IntValue tops out at about 9.2e18
 		money.Name = "Money"
 		money.Value = 0
 		money.Parent = stats
@@ -190,8 +191,15 @@ function UpgradeService.Buy(player, tileId)
 	if not ok then
 		return false, reason
 	end
-	local money = moneyValue(player)
-	money.Value -= UpgradeTree.Price(tileId)
+	if BigMoney.LIVE then
+		-- exact past 2^53 (docs/BIG_MONEY_DESIGN.md); late: MoneyService -> GachaService -> UpgradeService
+		if require(script.Parent.MoneyService).Spend(player, UpgradeTree.Price(tileId)) == nil then
+			return false, "money"
+		end
+	else
+		local money = moneyValue(player)
+		money.Value -= UpgradeTree.Price(tileId)
+	end
 	local entry = Instance.new("StringValue")
 	entry.Name = tileId
 	entry.Value = tileId
@@ -264,8 +272,11 @@ end
 -- Creates Remotes.BuyUpgrade and keeps UpgradesBuyable current.
 -- A remote call before this player's save loaded is refused: the load would overwrite what it changed. A failed load
 -- (Studio without API access) plays on unsaved.
+-- Server/WorldTravel's freeze (Travelling; docs/WORLD2_SPEC.md "Undecided arrival", W2-02) is refused too: a frozen
+-- player gains nothing.
 local function loading(player)
 	return player:GetAttribute("DataLoaded") ~= true and player:GetAttribute("DataFailed") ~= true
+		or player:GetAttribute("Travelling") == true
 end
 
 function UpgradeService.Start()

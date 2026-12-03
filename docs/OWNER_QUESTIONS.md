@@ -95,7 +95,6 @@ Answered by the owner 2026-11-11: use Big Raga's rules as proposed defaults for 
 10. Load at join: her pose data (269 KB) loads at join, like Big Raga's today, against section 7 "Join size". The fix rides on the unmerged lazy-data branch. Merge that next, or accept for now?
 11. Gamepad players cannot press the rhythm circles (click or tap only), so they always take the golem slam. Add a gamepad path?
 
-
 ## 2026-11-11 boss-mage-2: defaults taken for the Stone Golem miniboss and the cards (all proposed, change any)
 1. Golem HP is a flat 1,000, not per player. Her HP is 7,500 per player, so the golem falls in a few seconds with a full arena. Flat, or 1,000 per player?
 2. The golem attacks every 5 s, slam then sweep.
@@ -118,7 +117,6 @@ Answered by the owner 2026-11-12: golem HP is 1,000 per player; the rhythm is sl
 Answered by the owner 2026-11-12: boss data loads per boss on announcement (the lazy-load recommendation); the Bosses button moves up next to Roblox's headphone icon. The Studio-only edit hiding the button while the Sidekicks panel is open was not committed: the new position should clear the panel headers; check after the move.
 Superseded 2026-11-12, same day: the Bosses button is not next to Roblox's headphone icon; it sits in a second left column with the Team button (design doc 4.40). Boss data is sent 2 minutes before a boss's event, not at the announcement, and removed after the event (section 7).
 Answered by the owner 2026-11-12: Team icon N3, upload allowed (image 89758623094700, ledger `tools/blender/hud_icon_assets.json`).
-
 
 ## 2026-11-11 boss-king: proposed values for The Golden King (all proposed, change any)
 1. Size: 8 x a character (about 44 studs), standing on a gold mound, arms folded, no hover.
@@ -253,6 +251,9 @@ In the World 2 place the server harness reports these as SKIP with a reason, cou
    (World 1 77/77, World 2 77/77); its Studio run in both places is still owed.
 4. Narrowed to World 1 inside scenarios that still run in World 2: `npc` holds enemy names to World 1's cast (World 2's
    enemies are still proposed); `weather` expects event-only characters in World 1 only (World 2 has none specified).
+5. `assets_ip`: now in `TestConfig.World1Only` (2026-11-30, audit PERF-15). It checks World 1's ten theme modules
+   only, and World 2 ships only `Speedway` and `Snow` of them (`globIgnorePaths` in `world2.project.json`). World 2's
+   ledgers are not checked in Studio; no World 2 scenario yet.
 
 ## 2026-11-24 roll_anim in World 2: emphasized roll across worlds (open; the game runs the rule as written)
 1. Design doc 4.40 says a roll gets the big popup when it is undiscovered and at least 100 times rarer than the
@@ -352,6 +353,149 @@ In the World 2 place the server harness reports these as SKIP with a reason, cou
 38. Answered (owner 2026-11-26, "Approve 1-4", item 2, design log fe810a44: the largest size that fits; placed at radius 210, about 400 studs ahead of the 0.9 camera, before the finish (at radius 500 beyond the finish no run camera could see it)). Asked by agent-3, 2026-11-26, World 2 re-fit round 2. Track 10 HellGate's Abyss (the black dome beyond the finish, sized "as big as the loop allows", 800 to 2,600 radius) was never in the game Draft: on the approved and the wide layout alike it meets another road at every allowed radius and the export drops it. Options: allow a smaller floor than 800 or a flatter dome that fits its own ground (renders first), or leave it out.
 39. Withdrawn (2026-11-27, agent-2 Studio pictures): the plaza placement already turns its pieces back for the import (SkyLoop at yaw 180), so in game they face as drafted; nothing to decide. Was: the 14 spawn pieces went through the same Open Cloud GLB import that turns meshes 180 degrees about Y (SkyLoop measured by agent-2), so in game they face the other way from their Blender drafts. You approved them as seen in Studio, so they are unchanged (World 2 track props are now corrected in placement, WORLD2_SPEC "Blender first"). Keep the plaza as seen, or turn it to match the drafts?
 
+## 2026-11-29 full-audit: items that need your rule (audit of main a1e72285)
+- D-09: when a save is newer than this server's build (for example the two places published at different times), the player plays read-only and nothing tells them. Should they see a notice, and what should it say? (`PlayerData.luau:288-292`)
+  Answered 2026-11-30: a notice shown for the whole read-only session (wording proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Read-only session".
+- D-10: when the save store cannot be opened at all, the player is flagged DataFailed but keeps playing unsaved, while a failed load kicks. Should this case kick too? (`PlayerData.luau:187-191`)
+  Answered 2026-11-30: kick like a failed load (`PlayerData.FAIL_KICK`), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "No save store".
+- S-05: Dodge and Osu presses in the boss event accept the client's own time stamp, so a script can dodge perfectly and late presses count. The spec accepts client timing today. Keep it, or judge timing on the server? (`BossEventService.luau:890, 938`)
+  Answered 2026-11-30: judge Dodge presses and rhythm clicks on the server's arrival time with a latency allowance (proposed), recorded in docs/BOSS_EVENT_SPEC.md "Dodge bar" (Trust).
+- S-09: DuelWins can be traded by forfeiting on purpose. Fixing it changes a DUEL_SPEC rule. Keep as is, or stop forfeits from counting? (`DuelService.luau`)
+  Answered 2026-11-30: a forfeit before the release ends the duel with no win, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49 (DUEL_SPEC is not in the repo).
+- `docs/SAVE_SPEC.md` and `docs/LEADERBOARD_SPEC.md` are cited by the code but do not exist. Should I write them from the code as it is, for you to approve?
+  Answered 2026-11-30: write them from the code for review (follow-up task), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Missing specs".
+
+## 2026-11-29 full-audit: rules contradictions, rules with no code, and behaviour with no rule
+From docs/audit/2026-11-29/rules.md (each item has both sides quoted with file:line). For each: which side is right, or the rule to write.
+- CORE-05: Gameplay and economy tables cite 24 spec files that are not in the repo
+  Answered 2026-11-30: write the missing specs from the code for review; the citations stay (follow-up task), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Missing specs".
+- CORE-09: Design doc cites a cruise cap and a damping function that do not exist
+  Answered 2026-11-30: the code is right: `MAX_CRUISE` is the only cap, no damping, no `MAX_CRUISE_TOTAL_MULTI`, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.5 and 4.8, docs/TEAM_AND_STAMINA_SPEC.md "Runner categories" and "Series and preset bonus", docs/CHARACTER_GACHA_SPEC.md catalog table.
+- CORE-10: Design doc says the chain loops to Track 1 and also to the checkpoint
+  Answered 2026-11-30: the run loops to the checkpoint track, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 3 (track chain row).
+- ECON-01: Daily login streak stays on Day 7: an unbroken streak gets the guaranteed rarest unowned character every day from day 7 on
+  Answered 2026-11-30: after Day 7 the streak starts again at Day 1, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily rewards".
+- ECON-03: Every track win gives a free potion; no rule lists track wins as a potion source
+  Answered 2026-11-30: keep the tier I potion per track win and write it as a rule, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion sources".
+- ECON-05: Potions are sold for Money in the Market ($5,000 / $10,000 / $20,000); the design doc's source list does not include it
+  Answered 2026-11-30: keep Market potions for Money at $5,000 / $10,000 / $20,000 (proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion sources".
+- ECON-06: A restricted player is prompted for luck potions through Gift; neither client nor server checks the policy there
+  Answered 2026-11-30: refuse paid-luck gifts from or to a restricted player, recorded in docs/MONETIZATION_SPEC.md "Restricted players".
+- ECON-09: RELIC_SPEC quotes `BagConfig.SELL_PRICE` Common as 5; BAG_AND_AUTOSELL_SPEC and the code say 2
+  Answered 2026-11-30: RELIC_SPEC follows the code: Common 2 (still proposed), recorded in docs/RELIC_SPEC.md "Selling".
+- ECON-10: Inventory branch: the design doc marks 50 per tier as proposed, the spec and the code mark it owner
+  Answered 2026-11-30: 50 per tier is the owner's fixed value, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.41.
+- ECON-13: Duels and weather ship with numbers that have no rule in this repo: the specs the code cites are absent
+  Answered 2026-11-30: duel and weather numbers are the shipped values, to be written into DUEL_SPEC and WEATHER_EVENTS_SPEC from the code for review, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49.
+- ECON-14: TEAM_AND_STAMINA_SPEC says the Stamina pack has ProductId 0; the config has a live id
+  Answered 2026-11-30: the live ProductId is right, recorded in docs/TEAM_AND_STAMINA_SPEC.md "Stamina potion".
+- SIDE-03: Relic Common sell price: RELIC_SPEC says 5, code pays 2 (BAG spec says 2)
+  Answered 2026-11-30: Common 2 as the code pays (still proposed), recorded in docs/RELIC_SPEC.md "Selling".
+- SIDE-05: SIDEKICK_SPEC contradicts itself and section 6 on "exactly 100%"
+  Answered 2026-11-30: section 6 wins: Details sums to exactly 100%, recorded in docs/SIDEKICK_SPEC.md (galaxy screen line).
+- BOSS-04: Phase 2 adds 2:06 to the event timer in the spec and code; the design doc says 2 minutes
+  Answered 2026-11-30: the code is right: the 6 s scream plus 2 fresh minutes, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.37 (event timing and Phase 2).
+- BOSS-05: BOSS_EVENT_SPEC gives the Golden King's locked FOV as 60 in one place and 80 in another
+  Answered 2026-11-30: 80 in the Golden King's arena, recorded in docs/BOSS_EVENT_SPEC.md "Run rules" (Camera).
+- BOSS-06: Design doc says the popup gives 3 minutes to teleport; spec and code close the invite popup after 3 seconds
+  Answered 2026-11-30: the invite shows 3 s and teleporting stays open 3 minutes, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.37 (first timing bullet).
+- W2-01: Boss events in World 2: a carried World 1 team hits weaker and runs at x0.1, while the rule says boss events run "unchanged"
+  Answered 2026-11-30: boss events ignore the x0.1 carry (full cruise for damage and laps), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.47 "Boss events in World 2".
+- W2-02: An arrival that may not enter World 2 plays there unfrozen until the arrival check decides, and keeps what it earned
+  Answered 2026-11-30: an undecided arrival is frozen and earns nothing, recorded in docs/WORLD2_SPEC.md "Travel" (Undecided arrival).
+- W2-05: WORLD2_CAST.md still says the cast is drafts with no game code and every name, rarity and id proposed; the design doc and the code have it in game with names and ids final
+  Answered 2026-11-30: the cast is in game with final names and ids, recorded in docs/WORLD2_CAST.md header.
+- W2-06: "A per-world cruise table" (design doc) has no code: one rarity table serves both worlds, with a x0.1 carry factor
+  Answered 2026-11-30: one rarity table plus the per-world carry factor, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.47 "Speed".
+- W2-07: Design doc 4.47 calls the Eternal cruise 780 both "proposed" and owner-approved; the code comments say "proposed" for all four Eternal numbers
+  Answered 2026-11-30: the Eternal numbers are fixed (owner-approved 2026-11-24); code comments to be corrected, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.47 "Speed" and "Cast in game".
+
+## 2026-11-29 full-audit: code differs from a fixed rule (kind a)
+The rule is fixed, but the code may carry a later decision of yours that never reached the doc. A red test asserting the doc is written for each; no code changes until you say the doc or the code is right. (CORE-01, mid-run Equip, is fixed as exploit S-02.)
+- CORE-02: Night Race makes the Track 10 enemy faster than the cruise cap
+  Answered 2026-11-30: the cap holds: after weather an enemy is capped at `MAX_CRUISE - 1` (799, proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49 "Night Race cap".
+- CORE-11: Save version and field list in section 7 differ from the save code
+  Answered 2026-11-30: the save code is right (VERSION 19, `Cars`, no `Speed`), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Save".
+- ECON-02: Night Race multiplies NPC speed by 1.25: the Track 10 enemy runs at 974 studs/s, above MAX_CRUISE (800)
+  Answered 2026-11-30: same as CORE-02: capped at `MAX_CRUISE - 1` (799, proposed), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49 "Night Race cap".
+- ECON-04: Potion numbers: design doc x1.5 for 15 minutes (Stamina) and x1.25 (Speed); code has 3 tiers x1.25 / x1.5 / x2 lasting 60 s
+  Answered 2026-11-30: the code is right: tiers x1.25 / x1.5 / x2 for 60 s (placeholders), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.7 "Potion tiers" and 4.13, docs/TEAM_AND_STAMINA_SPEC.md "Stamina potion".
+- SIDE-01: The rotation's Mythic never rotates: 4 listed Mythics (2 per world) can never be summoned
+  Answered 2026-11-30: the code is right: the featured Mythic fills every slot, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.36 "Summon pool rotation" and docs/SIDEKICK_SPEC.md "Rotation".
+- BOSS-03: A death (or avatar reset) takes the player out of the event; the design doc allows only the leave option
+  Answered 2026-11-30: the code is right: a death or reset counts as the leave option, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.37 (leave bullet) and docs/BOSS_EVENT_SPEC.md "Flow".
+
+## 2026-11-29 full-audit: security items that need your rule
+- S-03: during a boss event a player can move their best Sidekick and Relic onto each team slot just before that slot hits (test: slot 2's hit goes from 6.25 to 36.66). No rule covers gear changes mid-event. Lock gear for the event, or allow it?
+  Answered 2026-11-30: lock Sidekick and Relic equips once the event team locks, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.37 "Gear in an event".
+- S-10: a player who leaves before teleporting closes takes 7,500 off both the boss's HP and the damage total, but the damage they did stays (BOSS_EVENT_SPEC, proposed). Keep it, or give back their own damage instead?
+  Answered 2026-11-30: a leaver before 3:00 takes back their own damage, recorded in docs/BOSS_EVENT_SPEC.md "Flow" (1:00-3:00 row).
+- S-14: a paid gift receipt that arrives late cannot be matched to its prompt (a receipt carries only ProductId and PurchaseId). Pick a design: one pending gift per buyer at a time, or refund-by-grant to the buyer?
+  Answered 2026-11-30: one unresolved gift per product per buyer (the 2026-11-29 D-05 design), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.13 (`/newplayer` gift line).
+
+## 2026-11-29 full-audit: UI items that need your rule
+- Day 7 (also ECON-01): the design doc says "Daily rewards: 7 days; claimed days get a seal; today glows vermilion" and says nothing about after Day 7. Today an unbroken streak pays Day 7 (World 2: rarest unowned character up to Legendary) every day from then on. Should the streak loop back to Day 1 after Day 7, stay on Day 7, or something else?
+  Answered 2026-11-30: loop back to Day 1 after Day 7, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily rewards".
+- U05: closing the duel track picker sends no cancel, so the other player sees "PLAYER IS BUSY" for 15 s and later a stray toast. The existing test expects closing to send nothing. Should closing the picker cancel the duel?
+  Answered 2026-11-30: closing the picker cancels the request, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49.
+- U15: the Backpack copies badge — should it count total owned or spares only?
+  Answered 2026-11-30: total owned (spares + 1), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.22.
+- U23: no rule on how roll odds are written (for example "1 in 50,000" or "0.002%"). Which format?
+  Answered 2026-11-30: a percentage through one shared formatter at Details' precision, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 6 "Odds format".
+
+## 2026-11-29 full-audit: World 2 ids that keep words of the real names (CORE-04)
+34 World 2 ids start with or contain a word of the real source name (character ids `kaiju_*`, `punch_*`, `solo_*`, `saw_*`, `dan_granny`; series ids `kaiju`, `punch`, `solo`, `saw`). Design doc section 5 keeps real names out of ids, and renaming a saved id is forbidden without you. Keep them, or rename them with a save migration?
+  Answered 2026-11-30: keep the ids, no rename and no migration, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 5 "World 2 ids kept".
+
+## 2026-11-29 full-audit: duel busy state (S-08)
+While player A picks a track for a duel against B, B shows as "Busy" to everyone else, so repeated requests can keep B busy, or spam invites. Existing duel tests expect "busy for both players" while picking, and docs/DUEL_SPEC.md (cited by the code) is not in the repo. Should a player being picked against stay free for other invites until the duel is sent, or stay busy as today?
+  Answered 2026-11-30: B stays free until the invite is sent, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.49.
+
+## 2026-11-29 full-audit: from the rules audit of the security fixes
+- Admin equips mid-run: TEAM_AND_STAMINA_SPEC.md:211-213 says the single equip "(Index, roll toast, /kami)" is "Disabled during a run", while design doc 4.13 (line 188-190) gives /kami no run limit, and `/equip` is in no doc. The fix refuses the player's Equip mid-run and leaves /kami and /equip working mid-run, as before. Should the admin commands also be refused mid-run?
+  Answered 2026-11-30: `/kami` and `/equip` keep working mid-run (admin test tools); only the player's own equip is refused, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.13 and docs/TEAM_AND_STAMINA_SPEC.md "Team editor".
+- Gift spec: the only gift rules are design doc lines 193 and 341 ("a paid gift is not lost or paid twice"). The fix adds a `Released` flag in the GiftRoutes_v1 store (a closed, unpaid prompt lets the buyer start a new gift and a late receipt still routes). Should a gift spec be written (pending, Released, the 600 s timeout, receipts) for you to approve? (Joins the missing-spec question above.)
+  Answered 2026-11-30: write `docs/GIFT_SPEC.md` from the code for review (follow-up task), recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Missing specs".
+
+## 2026-11-29 full-audit: performance budgets to approve (all proposed; tests in orch/full-audit/fa-perf)
+Today's value in brackets. Approve, change or drop each:
+- Route lookup scaling ratio ≤ 3 and a partial lookup ≤ 2 ms for 200 calls [4.63; 11.3 ms]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
+- Late track build yields at least once per 200 props, no stall over 0.1 s [0 yields; 3-22 s stretches offline]. Design doc 4.25 says late tracks build "one per frame": does that mean a whole track in one frame, or one track at a time with yields inside?
+  Answered 2026-11-30: approved budget; "one per frame" means one track at a time with yields inside, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.25 and section 7 "Performance budgets".
+- Terrain: no chunks past the skirt [225 World 1, 36 World 2]; no step over 0.05 s; whole build ≤ 45 s (BIOME_ENVIRONMENT_SPEC:145)
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets" and docs/BIOME_ENVIRONMENT_SPEC.md 3 "Budget".
+- No one-part Model wrappers [up to 4,169 per track]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
+- CanTouch only on WinPads [479-4,463 per track]; no shadows from flat road slabs [112-1,405]; ≤ 3,500 shadow casters within 1,024 studs [4,980 World 1]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
+- Lights ≤ 24 within 256 studs, ≤ 128 within 1,024 [73 / 482 World 1]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
+- World 2 edge haze ≤ 3 layers under REDUCED EFFECTS [9]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
+- Streaming hook cost ≤ 1.5x plus 1 ms; a far runner posed ≤ 2 times [every frame today]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
+- Race route ≤ 1 + n/256 instances per client [8,549]
+  Answered 2026-11-30: approved budget, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
+- Runner particles ≤ 400 (WORLD2_SPEC:519) [585]; idle duel tick ≤ 16 KB [~935 KB]; theme payload ≤ 64 KB [961 / 185 KB]
+  Answered 2026-11-30: approved budgets, recorded in docs/GAME_DESIGN_REQUIREMENTS.md section 7 "Performance budgets".
+
+## 2026-11-29 full-audit: from the test-suite work
+- The Money stat point (+10% Money per point, pinned as 1.2 at 2 points in the new test) is in no doc. Write the rule, or tell me the right value?
+  Answered 2026-11-30: write the rule at the shipped +10% per point (placeholder), recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.14 "Money stat point".
+- Relic Common sell price: RELIC_SPEC.md:60 says 5, the code pays 2 (the 2026-11-20 change to 2 was for characters). Same as SIDE-03 / ECON-09 above; the new literal test `sell_price_literal_Common` stays red until you rule.
+  Answered 2026-11-30: Common 2 as the code pays (still proposed), recorded in docs/RELIC_SPEC.md "Selling".
+- Paid boss spawn refusal text: BOSS_EVENT_SPEC.md:203 only says a restricted player sees "an error"; the new UI test pins today's sentence "Paid spawns are not available on your account". Keep that exact wording as the rule?
+  Answered 2026-11-30: keep "Paid spawns are not available on your account" as the exact wording, recorded in docs/BOSS_EVENT_SPEC.md "Paid spawn".
+
+## 2026-11-29 full-audit: new save bookkeeping field (blocks landing the saved-data fixes, orch/full-audit/fa-data 676613cb)
+The fix for stale-server overwrites (D-03) adds a top-level saved field `SessionSeq` and a `Lock.Seq` key; save VERSION stays 19. It is additive: old saves read it as 0, old-build servers keep it. Design doc section 7 (line 1067) is the only list of save fields and is stale (it says VERSION 1 and does not list `Lock`). Bumping VERSION would make old-build servers go read-only during a rollout. Which do you want: (a) record `SessionSeq` / `Lock.Seq` in section 7 with no VERSION bump, (b) the same with a VERSION bump, or (c) rule that lock bookkeeping is not a "saved field"? I recommend (a). Section 7 also needs refreshing to today's VERSION and fields either way.
+  Answered 2026-11-29: option (a), recorded in design doc section 7.
+
+## 2026-11-29 full-audit: gift routing fix needs your pick (orch/full-audit/fa-gift fe05fe8c; ties to S-14 above)
+A Roblox receipt names only the product, so to make a late receipt reach the right person (D-05) the fix keeps unresolved gifts in an `Open` list and refuses a NEW gift of the same product to a DIFFERENT recipient with the existing message "Finish your pending gift first". Same product to the same recipient still works. Downside: if the old prompt is lost and never reports closing, that buyer cannot gift that product to someone else until the entry expires (RECEIPT_DAYS, 90 days). Accept this ("one unresolved gift per product per buyer"), shorten the expiry, or choose another design? Branch held until you rule.
+  Answered 2026-11-29: accept, recorded in design doc line 193.
+
 ## 2026-11-29 blender-redo: the approval page's decisions (https://claude.ai/artifact/CaPY2cgKpvXSxBTGN5P5ss)
 Owner's line 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3; spawn L5; budgets yes", plus four follow-ups. Recorded in design doc 4.37, 4.43, 4.48 and the change log; specs BOSS_EVENT_SPEC, WORLD_REDESIGN_SPEC 4.3, PORTAL_MOTION_SPEC.
 1. Portals: pick per portal.
@@ -393,6 +537,14 @@ Owner's line 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3;
 19. Spawn: turn the Boss Gate about 5 degrees to L3's spot.
     Not answered; the Boss Gate stays at S4.
 
+## 2026-11-30 blender-redo: Elf Mage arena lights under REDUCED EFFECTS
+You ruled "arena glow follows REDUCED EFFECTS". The draft calls glow the unlit glow pieces and baked light pools. Her arena also has 9 real lights (8 torches and a pool spot). Built for now with the narrower reading: glow pieces and pools turn off, the real lights stay on (they still dim with her strike). Should REDUCED EFFECTS also switch the real lights off?
+  Answered 2026-11-30: yes, with REDUCED EFFECTS on her 9 real lights are off too, recorded in docs/GAME_DESIGN_REQUIREMENTS.md change log 2026-11-30 and 4.37 "Her colosseum, C".
+
+## 2026-11-30: Exact big Money and Gems design (needs owner approval before any save change)
+Design: `docs/BIG_MONEY_DESIGN.md` on branch `orch/full-audit/fa-bigmoney` (0d39cb1b). Exact base-10^7 values in memory, saved as extra text fields `MoneyExact` / `GemsExact` next to the old numbers (additive, no version bump). Prototype is behind `BigMoney.LIVE = false`; offline bigmoney 25/0, bigmoney_service 45/0, LIVE forced on 126/0. Question: approve the format so the flag can be turned on and checked in Studio?
+  Answered 2026-11-30 (owner): the format is approved and `BigMoney.LIVE` is on, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.41 "Huge balances", section 7 and the change log.
+
 ## 2026-11-30 Mage arena C: banner and motif images (rules-auditor, needs owner)
 - `Image_motif` and `Image_banner` (uploaded and Approved, ids in `tools/blender/arena/mage_c_assets.json`, not signed) draw the
   pale onion-head ornament round an eye that `docs/char_evidence/boss_mage.md` "Room look" takes from the owner's references of
@@ -403,7 +555,78 @@ Owner's line 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3;
   Answered, owner 2026-11-30: "Use them as they are" (a). Both signed `2026-11-30 owner`, ids in the table, no re-upload;
   recorded in design doc 4.37 (her colosseum C).
 
+## 2026-11-30 full-audit: exact big Money, what a sale reports (orch/full-audit/fa-bigmoney)
+- Proposed by the lead (design doc 4.41, BIG_MONEY_DESIGN "Where it stands"): every payout reports and counts what was
+  actually paid, not its price. At the 1e30 cap an auto-sold roll's `SoldFor` is $0 (or the room left), a Relic sale
+  returns what was paid, and MONEY EARNED adds only what was paid; with exact Money off, past 2^53 MONEY EARNED adds the
+  rounded rise. Below the cap nothing changes. Built and tested on the branch; please approve or reject.
+- Answered 2026-11-30 (owner): "Count only what's paid". Roll results, MONEY EARNED and the Backpack sale dialog and
+  mass-sell bar show the real payout, $0 at the cap. Recorded in design doc 4.41.
+
+## 2026-11-30 fa-bigmoney: sale preview in the rollback mode (nothing blocked)
+With exact Money on (the shipped setting), the Backpack sale preview is exact. Only with exact Money switched off (rollback), past 2^53 below the cap, the preview shows the list price while the sale pays the nearest storable amount. Recorded as a proposed exception in BAG_AND_AUTOSELL_SPEC. Should the rollback mode also preview the rounded payout? (Recommended: no; it is a fallback mode only.)
+
+## 2026-11-30 full-audit: boss rejoin before 3:00, and a sale $1 under the cap (rules-auditor, needs owner)
+1. Boss rejoin (BOSS_EVENT_SPEC 1:00-3:00 row; rules audit BOSS-01 found no rejoin rule). The spec says "a joiner adds
+   7,500 to both max and current HP". fa-rules' BOSS-01 fix (already on this branch before the merge) closes a heal
+   exploit: a rejoin gives back only what the same player's leave took. With S-10 (a leave gives back the leaver's own
+   damage) merged from fa-duelboss (987ebfb4), the branch now does: a rejoin adds 7,500 to max HP and undoes exactly the
+   current-HP change of that player's leave (which lowers HP if the leave raised it), never below 1 and never a defeat;
+   the rejoiner's earlier boss damage still counts as their own in a later leave's S-10 sum, but their reward damage
+   (the 5% share) restarts at 0. Pinned by BossEventTests `leave_rejoin_combined`. Recommended: (a) approve as built
+   and write it into the 1:00-3:00 row. Other options: (b) a rejoin is a plain join (+7,500 to both; the heal exploit
+   reopens); (c) as (a), and the rejoiner's earlier damage also counts toward their reward share.
+2. A sale with exact Money on, $1 under the cap (design doc 4.41 "Huge balances"). "With exact Money on, every sale below
+   the cap pays exactly" and "at the cap ... pays whatever fits" disagree for a balance less than one price under the
+   cap. The code (fa-bigmoney) pays what fits ($1 for a $2 Common) and stops at the cap; RulesAuditTests `bag_sale_huge`
+   pins that. Recommended: (a) a sale that would cross the cap pays what fits, as built (the cap never breaks).
+
+## 2026-11-30 fa-specs: questions found while writing specs from code
+Found while writing the 25 specs from the code (CORE-05, 1b9e80da). Code gaps against rulings already made are not
+listed here; those fixes are landing on other branches. Each item names its spec and the code it is about.
+- Admin mid-run equip (ADMIN_COMMANDS_SPEC; `src/server/GachaService.luau:613-624`): mid-run `/kami` and `/equip` set only `EquippedCharacter` and never write `Team` slot 1, but TEAM_AND_STAMINA_SPEC "Team editor" says they "also equip on slot 1". Must they write slot 1? Recommended: yes, write slot 1, and keep the run's cruise snapshot as it is.
+- Enemy corner slowing (NPC_RACER_SPEC; `src/shared/NpcRacer.luau:16-18`, `:50-53`): enemies slow in tight curves, but NPC_RIVAL_SPEC says they "run the whole track at their speed". Keep the corner limit? Recommended: keep it and fix the NPC_RIVAL_SPEC wording (the race result uses the enemy's known time either way).
+- Loss order (NPC_RACER_SPEC; `src/server/RaceService.luau:532-540`, `src/client/NpcRacerView.client.luau:399-414`): the code resets at once and shows the loser screen as an overlay afterwards; NPC_RIVAL_SPEC says the loss "plays out to the finish" first. Recommended: the code order, and fix the NPC_RIVAL_SPEC wording.
+- Unused test option (NPC_RACER_SPEC; `src/server/RaceService.luau:170`): `options.LoseScreenSeconds` is never read. Recommended: remove it.
+- Best Roll pedestal source (LEADERBOARD_SPEC; `src/server/LeaderboardService.luau:89-97`, `:202-206`): DD 4.16 says "the server's best roll". The pedestal shows the rarest character any player ever owned in any server, including characters granted without a roll. Which reading?
+- Pedestal store write (LEADERBOARD_SPEC; `src/server/Main.server.luau:385`, `src/server/LeaderboardService.luau:264-293`): DD 4.16 says "Board data stores are left untouched", but `LB_RarestCar_v1` is still written to feed the pedestal. Recommended: allow writing the one store the pedestal needs.
+- Market pill letter (HUD_LAYOUT_SPEC; `src/client/HudChrome.client.luau:257`): DD 4.40 says "Its key letter M stays". The M key works, but no letter is drawn on the pill, as on Daily. Should the pill show the M?
+- Counters going down (HUD_LAYOUT_SPEC; `src/shared/HudFormat.luau:116-118`): DD 4.20 says counters "count up / down over ~0.3 s". The code counts up but snaps down. Recommended: count down too, as the DD says.
+- Dim on every panel (HUD_LAYOUT_SPEC; `src/client/HudChrome.client.luau:598`, `src/client/ItemMenu.luau:85-88`): DD 4.42 says "every panel and popup without exception". The dim is off on the full-screen Summon page, and ItemMenu uses its own 45% scrim. Recommended: exempt the full-screen Summon page, and move ItemMenu to `PanelDim`.
+- Tablet HUD shrink (HUD_LAYOUT_SPEC; `src/client/HudChrome.client.luau:512-518`): DD 4.27 says "Phone and tablet HUDs shrink", but the code shrinks only at viewport height 500 or less. Is that the rule?
+- Quest detail card on phones (QUESTS_SPEC; `src/client/BoostDailyUi.client.luau:348`): the card is hidden on phones, against DD 4.42 "Same footprint and proportions as the Index". Allowed?
+- Unknown ids in equipped lists (SAVE_SPEC; `src/server/GachaService.luau:1014`, `src/shared/MarketConfig.luau:135-136`): `Team` and `SlotItems` drop ids this build does not know, so a rollback unequips them (ownership stays). Does DD 7 "Unknown ids are kept" cover equipped lists? Recommended: yes, keep them in the save and skip them only at use.
+- `OfflineAt` (SAVE_SPEC, OFFLINE_DOUBLE_SPEC; `src/server/PlayerData.luau:588`): written on every save and read nowhere, since the offline double is retired. DD 7 lists it. Recommended: keep it (harmless) until a save cleanup.
+- Released gift (GIFT_SPEC; `src/server/GiftService.luau:175`, `:186`, `:267-283`): a `Released` pending gift is replaced without joining `Open`, so a late receipt could reach a new gift's recipient. This goes against DD 4.13 "A receipt always reaches the recipient chosen". Recommended: a `Released` gift joins `Open`, like a timed-out one.
+- MONETIZATION_SPEC header (SHOP_PURCHASES_SPEC, GAMEPASS_SHOP_SPEC; `docs/MONETIZATION_SPEC.md:4`): it still says it "Replaces `GAMEPASS_SHOP_SPEC` and `SHOP_PURCHASES_SPEC`". Recommended: change it to name them as child specs, with MONETIZATION_SPEC winning on overlap.
+- Pack sizes (SHOP_PURCHASES_SPEC; `src/server/ServerTest/ShopPurchaseTests.luau:18-23`): pack 5 and bundle 10 have no ruling, but the test calls them "fixed". The Stamina pack is not pinned. Fixed or proposed?
+- Offline double leftovers (OFFLINE_DOUBLE_SPEC; `src/shared/MonetizationConfig.luau:141-143`, `src/server/ShopService.luau:171-175`): the comment says to create a 19 R$ product; if an id were set, the Robux would be taken and nothing granted. Recommended: change the comment to "retired, do not put on sale" (or remove the entry).
+- `PaidRandomRestricted` owner (GAMEPASS_SHOP_SPEC; `src/server/ShopService.luau:277-288`, `:394-398`, `src/server/PassService.luau:72-107`): both ShopService and PassService write it, and a failed read in ShopService keeps the player restricted until rejoin. MONETIZATION_SPEC names only PassService. Recommended: PassService alone writes it, with its retry.
+- Upgrade branches not in the DD (UPGRADE_TREE_SPEC; `src/shared/UpgradeConfig.luau:2`, `:10`): Luck, Roll Speed, Turbo, Walkspeed, `BASE_PRICE` 150, the weights and the tier gate have owner dates only in code comments. Recommended: record them in the DD as they ship.
+- Change log "waiting on the owner" (UPGRADE_TREE_SPEC, REBIRTH_SPEC; DD change log line 1346): it lists the "Speed III BestTrack 2 gate", "early tier prices" and the "rebirth luck table" as waiting, while DD 4.14 calls the luck table "unchanged". Recommended: keep the shipped values and close those entries.
+- Roll Speed III-V (UPGRADE_TREE_SPEC; `src/shared/UpgradeTree.luau:166`): they cost Money but do nothing, because the 2 s floor (DD 4.39) is reached after tier II. Meant? Recommended: re-spread the tiers so each one counts, or remove III-V.
+- Rebirth refusals (REBIRTH_SPEC; `src/server/RebirthService.luau:64-69`): refusing a rebirth while Auto is on or after a failed load has no DD rule. Recommended: write both as rules (shipped).
+- `POINTS_PER_REBIRTH` marker (REBIRTH_SPEC; `src/shared/RebirthConfig.luau:19`): the code calls it a placeholder; DD 4.14 fixes "+1 stat point". Recommended: fix the comment.
+- Checkpoint bonus on the exhaustion share (CHECKPOINT_SPEC; `src/server/RaceService.luau:678`): the bonus also multiplies the exhaustion payout, and no DD rule covers it (WORLD2_SPEC:224 assumes it). Recommended: write it as a rule (shipped).
+- CanTouch scope (RENDERING_SPEC; `src/server/RunnerService.luau:610-622`, `src/server/WorldTravel.luau:411-420`): spawn pads and world gates need touch but are not WinPads. Recommended: the DD 7 "CanTouch only on WinPads" rule covers track parts only.
+- Dressing lights in the budget (BIOME_DRESSING_SPEC; `src/shared/BiomeDressing.luau:249-255`, `:591-597`, `:743`): landmark glows, gate lights and up to 48 lamps per World 2 track are not counted against the 24 / 256 budget. Recommended: count them, under the same budget.
+- Baked-mesh path (BIOME_DRESSING_SPEC; `src/client/BiomeMeshes.client.luau`, `src/shared/BiomeMeshCodec.luau`): it is unused but still sent to every client (T-21). Keep it or remove it?
+- Two turbo counters (SPAWN_AND_ROLLS_SPEC; `src/shared/GachaConfig.luau:104-111`, `src/server/UpgradeService.luau:156-170`): `IsTurbo` counts by `Rolls`, while live rolls use `TurboCount`. Recommended: `TurboCount` is the rule; make `IsTurbo` use it.
+- Panel art and gifting scope (PANEL_ART_GIFTING_SPEC; `src/server/ServerTest/RunnerEffectTests.luau:2-4`): the name covers only runner auras and trails. Market art lives in DD 4.46 and gifting in GIFT_SPEC. Confirm, or rename the citation?
+- "???" on undiscovered cards (CAR_EXPANSION_SPEC; `src/client/RollToast/Ui/RacerComponents.luau:346`): an undiscovered Index card shows "???" as its name, which DD 4.22 does not list. Recommended: allow it (it reveals nothing).
+- Speed probe method (WORLDS_SPEC; `src/server/ServerTest/SpeedProbeTests.luau:2-5`): "minus 10 %, kept within 700 .. 800" is only in code comments. Write it into DD 4.13, or keep it a dev note?
+- Stale comments (several specs): `src/server/GachaService.luau:376-377` "x5" (DD x30); `src/shared/NpcConfig.luau:15`; `src/server/ServerTest/RaceProgressTests.luau:2-3` ("private", VERSION 11); `src/shared/Characters/ds_water.luau:3`, `jk_night.luau:3`, `sea_gold.luau:3` and `docs/CHARACTER_GACHA_SPEC.md:24` ("rolled only while" the weather runs; DD says not rollable); `src/shared/UpgradeConfig.luau:109`; `src/client/UiTest/UiSpec.luau:70` (0.92); `src/shared/VfxArea.luau:21`; `src/client/VfxShowcase.client.luau:14`; the `src/server/RunnerService.luau:5-8` Auto Race header; `ShopPurchaseTests.luau:644` `shop_save_version_10`. Recommended: fix the wording in one cleanup commit (no behaviour change).
+
+## 2026-11-30 fa-docs2: join camera and the first-join Reveal
+- Which goes first on a first join (GAME_DESIGN_REQUIREMENTS 4.12 "Join camera" vs 4.24 "Reveal"; `docs/CAMERA_SPEC.md:15`): 4.12 says "on joining either world the camera starts behind the player facing Race Start", and 4.24 says "on a player's first join, a skippable camera sweep of about 5 s ... down to the spawn". Neither says which goes first. The code skips the join camera while the Reveal plays, and the Reveal ends at the same view (`src/client/JoinCamera.client.luau:7-8`, `:55`). Recommended: write the Reveal-first order ("on a first join the Reveal (4.24) plays first") into 4.12 and CAMERA_SPEC.
+
+## 2026-11-30 fa-econ2: character odds precision
+- Two precisions in one formatter (DD 6 "Odds format", U23; `docs/HUD_LAYOUT_SPEC.md` Open; `src/shared/OddsFormat.luau:69-78`, `src/client/RollOptions.luau:288`): the character roll Details now writes odds through `OddsFormat.Significant` (3 significant digits however small, today's text), while Sidekick surfaces use `OddsFormat.Text` (4 decimals). Sidekick precision on characters would show rare characters (odds down to ~1e-19 %) as "0.00%". Does one module with two precisions meet "one shared formatter at Details' precision"? Recommended: yes, each list keeps its own Details' precision, and every surface that lists the same outcome uses the same function.
+- Character list sum (same files; `src/shared/GachaConfig.luau:103-121`): `OddsPercents` gives row 1 the remainder so the numbers sum to 100, but the shown text rounds row 1 again to 3 significant digits, so the shown list may not add up to exactly 100% (DD 6 "a list is rounded so it sums to exactly 100%"). Not checked by a run. Recommended: show row 1's remainder at the precision of the smallest row, or round the list by largest remainder at its own precision.
+
 ## 2026-11-30 hub layout H1: readings taken under the owner's pre-approval (design doc 4.43 "Hub layout H1")
+Superseded 2026-11-30 by the owner's Sakura Dojo Hub (design doc 4.43 "Sakura Dojo Hub"): the layout below is replaced,
+so these readings are closed; the readings that still matter are answered there.
 Taken as recommended so the work could go on while the owner slept; each can be changed.
 - "The outline of the spawn location (which is just a square)": read as the paved plaza floor's outline (the visible square the player spawns on), inset 5 studs and round the Great Sakura's tree pit. The SpawnLocation itself is a 12-stud square hidden under the round spawn disc, too small for a loop. On the west side the strip runs about 6 studs from Track 1's road and passes under the Race Start torii. Recommended: keep the floor outline.
 - The pedestal row on the deck's right now stands between the spawn and the World Portal, and its buds hide about a fifth of the portal's lower-left from the join camera. L5 said "the left side stays open to the gates". Recommended: keep the row where the owner fixed it (2026-11-29). Alternative: mirror the bastions to the left.
@@ -413,3 +636,51 @@ Taken as recommended so the work could go on while the owner slept; each can be 
 - (Added after the lead's Studio check, 2026-11-30.) World 2: the Boss Gate guide Gojio's name tag is cut off at the left edge of the join view. Turning the join camera 8 degrees left loses part of the World Portal (93/121), and mirroring the guide's offset puts the tag on the TEAM header. Options: (a) leave it (recommended: the guide is found by walking up to the gate); (b) hide the tag at the join (MaxDistance 90); (c) move the guide. The Boss Gate does not move.
 - (Same check.) The World Portal moved again to (-70.51, 2.70) and its slab ring from radius 22.5 to 20.3 so its shards stay over the floor with a player near: there is no spot on the right that keeps the full slab ring inside the floor and the portal whole in the join view. Recommended: keep. Alternative: shorten the deck's bastion row, which would let the portal sit further east.
 
+## 2026-12-01 Sakura Dojo Hub: World Portal clearance to the red carpet (design doc 4.43 "Sakura Dojo Hub", WORLD_REDESIGN_SPEC 4.5)
+Superseded 2026-12-02 by the owner's remodel draft 3 (design doc 4.43 "Sakura Dojo Hub" item 12): the World Portal moves
+ahead-left beside the Boss Gate, far from the red carpet, so this question is moot.
+- The World Portal stands 3.45 studs from the red carpet (was a proposed 5 from the path in hub layout H1, WORLD_REDESIGN_SPEC 4.4). Option A keeps it clear of roads by 3.5 and whole in the join view. Recommended: accept.
+
+## 2026-12-02 Sakura Dojo Hub remodel draft 3 (Blender drafts only, design doc 4.24; nothing in game changes)
+Owner, verbatim: "populate the terrain with roads and pavement, it looks too barren and flat. Move the world gate towrads the
+gate altar area (but away from it), draft this for me. Spawn altar should ghave gates around it and lobby terrain all over
+should just in general be more aesthetic and detailed. Show me a full blender remodel". Answers the same day: World Portal
+"Draft both, I'll pick"; roads "Stone paths between pieces".
+- World Portal spot: candidate A beside the Boss Gate (ahead-left) or B beside the Summon altar court (behind-right). Either one
+  changes design doc 4.43 "Hub layout H1" ("the world gate on the right"); the pick is recorded there with its date.
+- Gates round the Summon altar court, stone paths and richer terrain: approve the draft 3 renders before any modelling for Studio.
+- Answered 2026-12-02 (owner, review page https://claude.ai/artifact/7aXB7MLAtkv9Dx4dGUBk2j), verbatim: "go with A, approved all,
+  just make sure there is a road path to World Gate as well". Candidate A (ahead-left beside the Boss Gate, out of the join view)
+  with its own paved road from the spawn plaza; paths, gardens and altar gates approved as drawn. Recorded in design doc 4.43
+  "Sakura Dojo Hub" item 12 and WORLD_REDESIGN_SPEC 4.5 "Remodel draft 3".
+
+## 2026-12-02 altar gate wall vs runner lane (design doc 4.43 "Sakura Dojo Hub" items 10 and 12, WORLD_REDESIGN_SPEC 4.5 "Remodel draft 3")
+The runner lane (item 10, round the whole lobby) crosses the new gate ring behind the Summon altar court. The approved draft
+drew the wall with 9-wide gaps at court bearings 130 and 230, which the lane's strip does not fit through. Lead's fix
+(2026-12-02, **proposed**, built): the wall, coping, neon line and red rail are open wherever the lane's centre comes within
+3.5 studs of the wall's centreline, at bearings 124.7-149.5 and 199.8-250.0 (they take in the 130 and 230 gaps; the gaps at
+55 and 305 stay); each opening ends with a lantern pier; the 090 and 270 ring trees moved off the lane to court-local
+(67.9, -15.0) and (-65.3, -15.1); the wall drops to 1,790 triangles (10,445 per world placed). Facts:
+`assets/hub_pieces/altar_gates/notes.md` "Runner lane openings".
+- (A, recommended) Keep the lane openings as built.
+- (B) Keep the drawn 9-wide gaps; the lane detours inside the wall (over the court walk).
+- (C) The lane detours outside the ring.
+
+**Answered 2026-12-02** (owner, verbatim: "keep the lane openings, finish end to end"): A. Recorded in the design doc 4.43 "Sakura Dojo Hub" item 12 and its change log, and WORLD_REDESIGN_SPEC 4.5 "Runner lane openings". No build change: the openings are already built.
+
+## 2026-12-02 Boss Gate look below rebirth 2 (Studio run 3; design doc 4.43 item 9)
+- `BossGateConfig.IsOpen` (`src/shared/BossGateConfig.luau:54`) shows the Boss Gate's open look from `HudFromRebirth` (rebirth 1); the
+  UI test `ui_boss_gate` `below_rebirth_doors` expects closed doors at rebirth 1. The rules say the gate is "open to anybody" and
+  its prompt denies players below rebirth 2, but not which look a rebirth-1 player sees. Options: A (recommended) keep the open
+  look for everyone ("open to anybody") and change the test; B closed doors below rebirth 2.
+
+**Answered 2026-12-02** (owner, verbatim: "boss gate open for everyone"): A, read as every rebirth including 0 (the look no longer checks rebirth; an event must still be running). Recorded in the design doc 4.43 "Sakura Dojo Hub" item 8 and the change log; `BossGateConfig.IsOpen` and the tests follow.
+
+## 2026-12-02 Sakura Dojo Hub remodel draft 4 (design doc 4.43 "Sakura Dojo Hub" items 12 and 13)
+Owner request, verbatim: "remove thesmall trees in between the okayers spawnpoint and thethe right and left merchant stallls so they hard visible, move the leaderaboards behind the character spawn point. should be to the right of the spawnaltar and along the paving of the road (closes off one of the roads). Replace Boss Gate location with world gate and then have boss gate shoft alll the way down to the left of the shop merchant. Remove as much visual clutter and detail, the detail of the roads are good but too muhc trees, can minimize them and make them smaller", then "only have bigger sakura trees on the very outside of the spawnlocation".
+Lead's reading (being drafted in Blender, `assets/hub_draft4/`, for the owner's approval before rules or build): stalls clear of trees from the spawn; Leaderboards behind the spawn, right of the Summon altar court, across one paved road; the World Portal on the Boss terrace's spot; the Boss Gate in the far back-left past the Shop (candidates B1/B2); far fewer and smaller interior trees and decorations, paving kept, big sakura only on the plateau's rim and hillside.
+- Asked on the review page https://claude.ai/artifact/EuagHVGUtRrTNkw77TRbvA ("Sakura Hub Draft 4"): Boss Gate B1 (behind the Shop, in line with the left row; the literal "left of the Shop" does not fit) or B2 (the nearest fit, turned 90 degrees); Leaderboards L1 or L2; the World Portal is whole in the join view on the Boss spot, where item 12 said out of it.
+
+**Answered 2026-12-02** (owner, verbatim: "B1, L1, keep in view, approved"): B1, L1, the World Portal whole in the join view, the rest of the draft as drawn. The Leaderboards' lower half standing behind the Items stall from the spawn is accepted with L1. Recorded in the design doc 4.43 "Sakura Dojo Hub" item 13 and its change log, WORLD_REDESIGN_SPEC 4.5 "Remodel draft 4" and HUB_BUILD_CONTRACT "Remodel draft 4".
+- Asked 2026-12-02 (found while writing the rules): item 9's ridge "dips behind the Boss Gate with peaks either side" and has "open gaps at Race Start and the terraces". Draft 4 keeps the ridge as drawn, so the dip now lies behind the World Portal and nothing in the ridge changes at B1's corner. Options: (a) keep the ridge as drawn (the dip behind the World Portal; the approved renders show this); (b) move the dip and a gap to behind the Boss Gate at B1. The rules record the ridge as drawn. **Answered 2026-12-02** (owner, verbatim: "a, keep the dip"): (a), the ridge as drawn, the dip behind the World Portal.
+- Asked 2026-12-02 after the build (rules audit): the drafted Items to gate 270 path only clipped the boards' far end. Options: as built (path into the boards' middle, lawn beyond), slide the boards about 20 studs onto the old line, or the boards beside an open road. **Answered 2026-12-02** (owner): "As built".
