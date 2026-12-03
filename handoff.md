@@ -1,6 +1,6 @@
 ## RESUME HERE (2026-12-03, lead): boss hourly + universal DONE (0e6b805a rules, 10b373ac code), Studio check owed
 - Owner: boss every hour on the UTC hour, same boss on every server; summon banner rotates :00/:30 per world. Summon code was already correct (floor(os.time()/1800), per-world Lists); docs now say so. Boss: IntervalSeconds 3600, markAfter grid, BossCatalog.ForMark hour seed, hitch runs the hour's boss. Offline 144/red 0; boss_event times out offline as before (Studio only).
-- Open owner questions: (1) paid event running at the hour makes that server skip the shared boss (kept as built, marked open in DD change log + BOSS_EVENT_SPEC "Scheduler"); (2) featured Mythic is pinned every slot (rule 2026-11-30), so the banner centre never changes: is that what the owner wanted from "proper rotations"? (3) guide line now reads "every 60 minutes ... picked at random": reword to "every hour"?
+- Owner answered 2026-12-03 (b5a029be, 9768529e): Mythic stays pinned; paid event at the hour skips it; guide line now "every hour, on the hour, with the same boss on every server".
 - Studio: boss_event, ui_boss_paid both worlds (BossEventNextAt % 3600 == 0, "Next event in" counts to the hour), plus the draft 4 list below.
 
 ## RESUME HERE (2026-12-02 late, lead): draft 4 BUILT (c0e57c0b), Studio check owed
