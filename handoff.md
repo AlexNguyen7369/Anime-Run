@@ -1,3 +1,10 @@
+## RESUME HERE (2026-12-04, lead): summon banner now really rotates (75a7de97 rules, 2ac55e24 code), on feature/alex/after-pr37
+- Owner found the banner showed the same 5 every slot (each world has exactly 2 Legendaries + 2 Rares, all drawn; Mythic pinned).
+- Owner chose: 1 Mythic/1 Legendary/1 Rare per slot; Mythic unpinned, never back-to-back; banner Legendary/Rare roll at tier odds (2%/24%, Commons unchanged); stage right spot = the Rare.
+- PROPOSED, owner to confirm: the no-repeat rule also for the Legendary and the Rare (with 2 each they strictly alternate).
+- Offline: sidekick_rotation 419, sidekick_pity 202, world2_cast 128, sidekicks 361, all 0 fail both worlds; suite 144/0 red (floors lowered for per-id fan-out). Rules audit fixes applied.
+- OWED: Studio check both worlds (Studio MCP was disconnected) incl. UI stage (Rare aura tint); then PR. Do not save places before the Studio check.
+
 ## RESUME HERE (2026-12-03, lead): PR #37 MERGED (cd519a28)
 - Draft 4 and the hourly universal boss timer are on main. Working branch now feature/alex/after-pr37 (same tree as main, so Rojo was not disturbed). Owner: save both places from Studio and publish.
 

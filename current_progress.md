@@ -476,8 +476,10 @@
 473. 2026-12-03 — Alex Nguyen — Recorded the owner's answers (b5a029be) and reworded the Boss Guide When line to "every hour, on the hour, with the same boss on every server" (9768529e): featured Mythic stays pinned, a paid event at the hour skips it; boss_guide green both worlds, offline suite 144 targets red 0.
 474. 2026-12-03 — Alex Nguyen — Studio-verified the hourly universal boss and draft 4 in both worlds: 22/22 server targets (boss_event, boss_mage_event, boss_king_event, boss_guide, boss_paid, sidekick_rotation, late_data, 12 hub_*, spawn_area, plaza_build, plaza_pieces), ui_boss_paid and ui_boss_gate green; both worlds give the same boss for the same hour; nothing saved.
 475. 2026-12-03 — Alex Nguyen — Merged PR #37 into main (cd519a28): Sakura Dojo Hub remodel draft 4 and the hourly universal boss timer, both Studio-green in both worlds.
+476. 2026-12-04 — Alex Nguyen — Recorded the owner's summon rotation rules (75a7de97): 1 Mythic, 1 Legendary, 1 Rare per slot, Mythic unpinned and never repeated back to back, banner Legendary and Rare at tier odds (2%/24%), Rare on the stage's right.
+477. 2026-12-04 — Alex Nguyen — Made the summon banner really rotate in both worlds (2ac55e24): stateless no-repeat draw per tier, tier odds on the banner, FeaturedMythics removed, Rare on the stage with a tinted spare aura; tests red first, offline suite 144 targets red 0, rules audit fixes applied.
 
 ## What's next
-**Owner saves both places from the synced Studio windows (World 1 and World 2) so the published places carry the merged hub and hourly boss timer, then publishes.**
+**Studio-check the new summon rotation in both worlds (Scenarios.sidekick_rotation, sidekick_pity, world2_cast, sidekicks, and the UI summon stage with the Rare on the right), then ask the owner to confirm the proposed no-repeat rule for the Legendary and the Rare.**
 
-**Why this is next:** the merged scripts only reach players once the places are saved and published; nothing else is queued on the hub or the boss timer.
+**Why this is next:** the rotation is only offline-green; the stage's Rare aura and the owner-pending Legendary/Rare rule must be settled before the places are saved and published.
