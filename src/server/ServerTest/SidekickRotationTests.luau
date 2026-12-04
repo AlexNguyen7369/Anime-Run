@@ -4,7 +4,9 @@
 -- other values are proposed: tune them here and in the spec together. Names are read from config.
 -- Contract these tests assume beyond the brief (implementer: report a change, do not loosen):
 --   Server/SidekickRotation (server only; a client learns only the current slot's Secret, never a future one) reads SidekickArt at call time, so a row losing its Model leaves the rotation.
---     A tier with too few rows that have a Model holds the ones it has.
+--     A tier with too few rows that have a Model holds the ones it has. A drawn tier never repeats the previous slot's pick
+--     when it has 2 or more rows with a Model (owner 2026-12-04); the banner's Legendary and Rare roll at their tier's
+--     total listed odds over the rows with a Model (owner 2026-12-04).
 --   Rotation.Odds maps only in-rotation ids.
 --   Every function takes the world last (default: this place's); the service rolls the place's.
 --   Rotation.Public(slot) has exactly: Ids (array), SecretChoices (array of { Name, Odds }), SecretId (the slot's
@@ -27,7 +29,7 @@ local SLOT0 = 1000000 -- far from today, so the live slot cannot pass by acciden
 local SLOTS = 200
 local GRID = 120000 -- finer than the 0.001% band, so the sweep always lands in a Secret's band
 local GRID_SLACK = 0.002 -- percent: one grid step per row boundary
-local TIER_SIZE = { Mythic = 1, Legendary = 2, Rare = 2 }
+local TIER_SIZE = { Mythic = 1, Legendary = 1, Rare = 1 } -- owner 2026-12-04 (was 2 Legendaries, 2 Rares)
 
 -- id, rarity, odds, Movement, Cruise, Stamina, Damage, SellGems
 local POOL = {
@@ -124,14 +126,21 @@ function Tests.sidekick_rotation()
 	flag("rotation_module_not_replicated", ReplicatedStorage:FindFirstChild("SidekickRotation", true) == nil)
 
 	-- The same rules on each world's own list, in any place; World 2's checks carry the w2_ prefix.
-	local function worldRules(world, pool, prefix, featured)
+	local function worldRules(world, pool, prefix)
 		local list = Cfg.Lists[world]
 		local byRarity, secretIds, secretNames = rowsOf(world)
-		local rares, common, otherMythics = byRarity.Rare, byRarity.Common[1], {}
-		for _, id in byRarity.Mythic do
-			if id ~= featured then
-				table.insert(otherMythics, id)
+		local rares, common, mythics = byRarity.Rare, byRarity.Common[1], byRarity.Mythic
+		-- Owner 2026-12-04: the banner's Legendary and Rare roll at their tier's total listed odds (rows with a Model).
+		local function shouldOdds(id)
+			local row = Cfg.Get(id)
+			if row.Rarity ~= "Legendary" and row.Rarity ~= "Rare" then
+				return row.Odds
 			end
+			local sum = 0
+			for _, other in byRarity[row.Rarity] do
+				sum += (Art[other] and Art[other].Model) and listed(other) or 0
+			end
+			return sum
 		end
 
 		section(prefix .. "pool", function()
@@ -177,7 +186,8 @@ function Tests.sidekick_rotation()
 			end
 
 			local first = H.copy(Rotation.For(SLOT0, world))
-			local seen, featuredEverySlot, secretChanges = {}, true, 0
+			local seen, secretChanges = {}, 0
+			local repeats = { Mythic = 0, Legendary = 0, Rare = 0 }
 			local countsOk, ranksOk, commonsOk, noRaga, oddsKeysOk, oddsSumOk, keepOk, commonOk =
 				true, true, true, true, true, true, true, true
 			local publicSecretOk, publicSecretChoice = true, true
@@ -207,10 +217,12 @@ function Tests.sidekick_rotation()
 				local inRotation = members(rotation)
 				table.insert(inRotation, secret)
 				noRaga = noRaga and table.find(inRotation, "side_raga") == nil
-				-- Owner 2026-11-12 (c4580fb, SIDEKICK_SPEC "Igriz is the featured Mythic"): the same Mythic in every slot.
-				featuredEverySlot = featuredEverySlot and rotation.Mythic[1] == featured
 				if previous then
 					secretChanges += previous.Secret ~= secret and 1 or 0
+					-- Owner 2026-12-04: a drawn tier never shows the previous slot's pick.
+					for tier in repeats do
+						repeats[tier] += previous[tier][1] == rotation[tier][1] and 1 or 0
+					end
 				end
 				previous = rotation
 
@@ -222,12 +234,16 @@ function Tests.sidekick_rotation()
 				end
 				oddsKeysOk = oddsKeysOk and H.same(keys, setOf(inRotation))
 				oddsSumOk = oddsSumOk and near(sum, 100)
-				local extra = (100 - listedSum(inRotation)) / #byRarity.Common
+				local special = 0
+				for _, id in inRotation do
+					special += Cfg.Get(id).Rarity ~= "Common" and shouldOdds(id) or 0
+				end
+				local extra = (100 - special - listedSum(byRarity.Common)) / #byRarity.Common
 				for _, id in inRotation do
 					if Cfg.Get(id).Rarity == "Common" then
 						commonOk = commonOk and near(odds[id], listed(id) + extra)
 					else
-						keepOk = keepOk and near(odds[id], listed(id))
+						keepOk = keepOk and near(odds[id], shouldOdds(id))
 					end
 				end
 				commonOk = commonOk and near(odds[rotation.Common[1]], 24.5, 0.01) -- with today's art and rates
@@ -265,17 +281,33 @@ function Tests.sidekick_rotation()
 			flag(prefix .. "commons_all_in", commonsOk)
 			flag(prefix .. "raga_never_in_rotation", noRaga)
 			for _, want in pool do
-				-- The other Mythics never rotate in while the featured one has its model (c4580fb).
-				if want[2] ~= "Common" and want[2] ~= "Mythic" then
+				-- Owner 2026-12-04: every Mythic rotates in (was the featured one only, c4580fb).
+				if want[2] ~= "Common" then
 					flag(prefix .. "seen_over_200_slots_" .. want[1], seen[want[1]] == true)
 				end
 			end
-			flag(prefix .. "featured_mythic_every_slot", featuredEverySlot, featured)
+			for tier, count in repeats do
+				flag(prefix .. "never_repeats_" .. string.lower(tier), count == 0, count, 0)
+			end
 			flag(prefix .. "secret_really_rotates", secretChanges >= 20, secretChanges, 20)
 
 			flag(prefix .. "odds_keys_are_the_rotation", oddsKeysOk)
 			flag(prefix .. "odds_sum_100", oddsSumOk)
-			flag(prefix .. "odds_keep_listed", keepOk)
+			flag(prefix .. "odds_keep_listed_banner_tier_total", keepOk)
+			local legendary = Rotation.For(SLOT0, world).Legendary[1]
+			flag(
+				prefix .. "banner_legendary_two_percent",
+				near(Rotation.Odds(SLOT0, world)[legendary], 2),
+				Rotation.Odds(SLOT0, world)[legendary],
+				2
+			)
+			local rare = Rotation.For(SLOT0, world).Rare[1]
+			flag(
+				prefix .. "banner_rare_24_percent",
+				near(Rotation.Odds(SLOT0, world)[rare], 24),
+				Rotation.Odds(SLOT0, world)[rare],
+				24
+			)
 			flag(prefix .. "odds_remainder_on_commons", commonOk)
 
 			flag(prefix .. "public_keys_exact", publicKeysOk)
@@ -355,31 +387,29 @@ function Tests.sidekick_rotation()
 				end
 				return near(sum, 100)
 			end
-			without({ otherMythics[1] }, function()
+			-- Two Mythics left: they alternate, never the same twice running (owner 2026-12-04).
+			without({ mythics[1] }, function()
+				local last
 				flag(
-					prefix .. "no_model_mythic_out",
+					prefix .. "no_model_mythic_out_others_alternate",
 					everySlot(function(_, rotation, odds)
-						return rotation.Mythic[1] ~= otherMythics[1]
+						local ok = rotation.Mythic[1] ~= mythics[1]
+							and rotation.Mythic[1] ~= last
 							and #rotation.Mythic == 1
-							and odds[otherMythics[1]] == nil
+							and odds[mythics[1]] == nil
 							and sums100(odds)
+						last = rotation.Mythic[1]
+						return ok
 					end)
 				)
 			end)
-			-- The featured Mythic has its Model in every slot above, so only without it does a Mythic without a Model matter.
-			without({ featured }, function()
-				local drawn = {}
-				flag(prefix .. "no_model_featured_draws_the_others", everySlot(function(_, rotation, odds)
-					drawn[rotation.Mythic[1]] = true
-					return #rotation.Mythic == 1 and odds[featured] == nil and sums100(odds)
-				end) and H.same(drawn, setOf(otherMythics)))
-			end)
-			without({ featured, otherMythics[1] }, function()
+			without({ mythics[1], mythics[2] }, function()
 				flag(
 					prefix .. "no_model_mythic_never_drawn",
 					everySlot(function(_, rotation, odds)
-						return H.same(rotation.Mythic, { otherMythics[2] })
-							and odds[otherMythics[1]] == nil
+						return H.same(rotation.Mythic, { mythics[3] })
+							and odds[mythics[1]] == nil
+							and odds[mythics[2]] == nil
 							and sums100(odds)
 					end)
 				)
@@ -388,13 +418,15 @@ function Tests.sidekick_rotation()
 				flag(
 					prefix .. "no_model_rare_out",
 					everySlot(function(_, rotation, odds)
+						local special = 0
+						for id, percent in odds do
+							special += Cfg.Get(id).Rarity ~= "Common" and percent or 0
+						end
 						return H.same(rotation.Rare, { rares[2] })
 							and odds[rares[1]] == nil
+							and near(odds[rares[2]], listed(rares[2])) -- the tier's total is the one row left
 							and sums100(odds)
-							and near(
-								odds[common],
-								listed(common) + (100 - listedSum(members(rotation)) - listed(rotation.Secret)) / 3
-							)
+							and near(odds[common], listed(common) + (100 - special - listedSum(byRarity.Common)) / 3)
 					end)
 				)
 				flag(
@@ -412,8 +444,8 @@ function Tests.sidekick_rotation()
 			end)
 		end)
 	end
-	worldRules(1, POOL, "", "side_knight")
-	worldRules(2, POOL2, "w2_", "side_general")
+	worldRules(1, POOL, "")
+	worldRules(2, POOL2, "w2_")
 
 	section("service", function()
 		local Rotation = require(Server.SidekickRotation)
@@ -491,8 +523,7 @@ function Tests.sidekick_rotation()
 			end
 		end
 
-		-- Judged by the slot when the request arrives, up to the last moment of it. The Mythic is fixed (c4580fb) and
-		-- both Legendaries and both Rares are always drawn, so the Secret is the tier that changes at a slot edge.
+		-- Judged by the slot when the request arrives, up to the last moment of it: the Secret and (owner 2026-12-04) the Mythic.
 		local edge
 		for slot = SLOT0, SLOT0 + SLOTS - 2 do
 			if Rotation.For(slot).Secret ~= Rotation.For(slot + 1).Secret then
@@ -510,6 +541,10 @@ function Tests.sidekick_rotation()
 			at(endsAt)
 			local early = sweep(GRID)
 			flag("first_moment_new_secret", early[after] ~= nil and early[before] == nil)
+			local oldMythic, newMythic = Rotation.For(edge).Mythic[1], Rotation.For(edge + 1).Mythic[1]
+			flag("mythic_changes_at_the_edge", oldMythic ~= newMythic, oldMythic, newMythic)
+			flag("last_moment_old_mythic", late[oldMythic] ~= nil and late[newMythic] == nil)
+			flag("first_moment_new_mythic", early[newMythic] ~= nil and early[oldMythic] == nil)
 		end
 
 		-- Details (SIDEKICK_SPEC "Panels", owner 2026-11-20) lists every Sidekick of the current slot at its own rate from

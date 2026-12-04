@@ -4,10 +4,6 @@
 local WorldConfig = require(script.Parent.WorldConfig)
 
 local SidekickConfig = {}
--- The Mythic of every slot, by world (design doc 4.47: each world has its own set and rotation)
-SidekickConfig.FeaturedMythics = { [1] = "side_knight", [2] = "side_general" }
-SidekickConfig.FeaturedMythic = SidekickConfig.FeaturedMythics[WorldConfig.Id]
-
 SidekickConfig.SummonCost = 50
 SidekickConfig.TenCost = 500
 SidekickConfig.BagSize = 50
