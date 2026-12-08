@@ -13,7 +13,7 @@
 --     inside the circle with a Trim.Gold stroke, no glow; the team ring (the circle's own UIStroke) keeps its colours.
 --   * Team bonus plate (TeamOverlay/Bonus) and InfoCard: with Trim.TeamPlates (spec Q2) Trim.Lacquer and a Trim.Gold
 --     rim; without it Palette.TeamPlate as before.
---   * Turbo: RacerHud/Turbo/Face is Trim.Lacquer (its gradient too), its border UIStroke Trim.Gold at Trim.RimThickness,
+--   * Turbo: RacerHud/Turbo/Face is Trim.Lacquer (no enabled UIGradient over it), its border UIStroke Trim.Gold at Trim.RimThickness,
 --     with a glow; TurboFill carries a "NeonFill" UIGradient Trim.FillFrom to Trim.FillTo on a white fill.
 --   * Count badges (HudChrome "Badge" labels): Trim.Alert, white text.
 --   * Glows exist only for the five pills and the Turbo bar, exactly one each.
@@ -205,11 +205,12 @@ function Module.Build(h)
 			-- Turbo bar: lacquer track, gold rim, glow; gold to vermilion fill.
 			h.check(res, "turbo_face_exists", face ~= nil, true, face ~= nil)
 			if face then
-				local gradient = face:FindFirstChildOfClass("UIGradient")
-				local keys = gradient and gradient.Color.Keypoints or {}
+				-- a UIGradient multiplies the fill colour, so no gradient may draw over the lacquer
 				local lacquer = same(face.BackgroundColor3, Trim.Lacquer)
-				for _, k in keys do
-					lacquer = lacquer and same(k.Value, Trim.Lacquer)
+				for _, g in face:GetChildren() do
+					if g:IsA("UIGradient") and g.Enabled then
+						lacquer = false
+					end
 				end
 				h.check(res, "turbo_track_lacquer", tostring(face.BackgroundColor3), tostring(Trim.Lacquer), lacquer)
 				local rim = face:FindFirstChildOfClass("UIStroke")

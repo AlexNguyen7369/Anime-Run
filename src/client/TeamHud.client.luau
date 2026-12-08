@@ -27,6 +27,7 @@ local Palette = UiTheme.Palette
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
+local NeonTrim = require(script.Parent:WaitForChild("NeonTrim"))
 
 local SLOTS = StaminaConfig.TEAM_SIZE -- 3 in both worlds (design doc 4.2, 4.47)
 local CIRCLE = 52 -- px (placeholder)
@@ -49,6 +50,12 @@ local ACTIVE_SCALE = 1.18 -- placeholders
 local TIRED_SCALE = 0.88
 local GOLD = Palette.Gold
 local DIM = Palette.TeamDim
+-- Design doc 4.46 "Neon dojo trim" (owner 2026-12-08): the circles' face is lacquer with a thin gold rim inside the team
+-- ring (no glow); the ring keeps its colours; a tired runner's face stays TeamTired. The bonus plate and the info card
+-- take the same lacquer and rim while UiTheme.Trim.TeamPlates is on (spec Q2, proposed).
+local FACE = UiTheme.Trim.Lacquer
+local TRIM_PLATES = UiTheme.Trim.TeamPlates == true
+local RIM_Z = 6 -- under the head art (7), which breaks out of the circle over the ring as before
 local RING = Palette.TeamRing
 local GREY = Palette.TeamGrey
 local CATEGORY_COLORS = {
@@ -128,6 +135,10 @@ local badge = text(overlay, "Bonus", {
 })
 make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, badge)
 make("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, badge)
+if TRIM_PLATES then
+	NeonTrim.Lacquer(badge, true) -- keeps its 0.3 see-through
+	NeonTrim.Rim(badge) -- a border stroke; the text outline stays its first UIStroke
+end
 
 local marker = text(overlay, "Marker", {
 	AnchorPoint = Vector2.new(0.5, 1),
@@ -185,6 +196,13 @@ local card = make("Frame", {
 }, overlay)
 make("UICorner", { CornerRadius = UDim.new(0, 10) }, card)
 local cardStroke = make("UIStroke", { Thickness = 2, Color = RING, Transparency = 0.2 }, card)
+if TRIM_PLATES then
+	NeonTrim.Lacquer(card, true)
+	-- the card's own edge stroke turns into the gold rim (the category still shows on its Category chip)
+	cardStroke.Color = UiTheme.Trim.Gold
+	cardStroke.Thickness = UiTheme.Trim.RimThickness
+	cardStroke.Transparency = 0
+end
 make("UIPadding", {
 	PaddingLeft = UDim.new(0, 10),
 	PaddingRight = UDim.new(0, 10),
@@ -290,7 +308,9 @@ local function showCard(slot)
 	local category = spec.Category or "Balanced"
 	cardName.Text = spec.Name or spec.Id
 	chip.BackgroundColor3 = CATEGORY_COLORS[category] or CATEGORY_COLORS.Balanced
-	cardStroke.Color = chip.BackgroundColor3
+	if not TRIM_PLATES then
+		cardStroke.Color = chip.BackgroundColor3
+	end
 	chipText.Text = string.upper(category)
 	effect.Text = factor(RaceConfig.CATEGORY_SPEED[category] or 1)
 		.. " speed · "
@@ -374,11 +394,12 @@ for slot = 1, SLOTS do
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, (slot - 2) * SPACING, 0.5, 0),
 		Size = UDim2.fromOffset(CIRCLE, CIRCLE),
-		BackgroundColor3 = DIM,
+		BackgroundColor3 = FACE,
 		BorderSizePixel = 0,
 		ZIndex = 5,
 	}, row)
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, c)
+	NeonTrim.InnerRim(c, RIM_Z)
 	local glow = make("Frame", { -- behind the circle; pulses on the active runner
 		Name = "Glow",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -578,7 +599,7 @@ local function render()
 					ImageTransparency = tired and 0.45 or 0,
 				})
 			end
-			tween(circle.Frame, 0.35, { BackgroundColor3 = tired and Palette.TeamTired or DIM })
+			tween(circle.Frame, 0.35, { BackgroundColor3 = tired and Palette.TeamTired or FACE })
 			if not active then
 				tween(circle.Glow, 0.25, { BackgroundTransparency = 1 })
 				tween(circle.Scale, 0.35, { Scale = tired and TIRED_SCALE or 1 }, Enum.EasingStyle.Quint)

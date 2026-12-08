@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WorldConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WorldConfig"))
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
+local NeonTrim = require(script.Parent:WaitForChild("NeonTrim"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -29,17 +30,17 @@ label.Position = UDim2.new(1, -14, 0, 55)
 label.Size = UDim2.fromOffset(84, HEIGHT)
 label.Text = "World " .. WorldConfig.Id
 label.TextScaled = true
--- Design doc 4.46 "HUD look": the 4.40 look of its sibling pills,
--- a dark round pill with white outlined Fredoka (Client/HudChrome PILL_COLOR, PILL_TRANSPARENCY, outline 1.5).
-label.BackgroundColor3 = Color3.fromRGB(18, 18, 21)
-label.BackgroundTransparency = 0.12
+-- Design doc 4.46 "HUD look" and "Neon dojo trim": the look of its sibling pills, a lacquer round pill with a gold rim
+-- and glow (Client/NeonTrim, as HudChrome's pills) and white outlined Fredoka (outline 1.5).
 label.BorderSizePixel = 0
 label.Font = UiTheme.Font
 label.TextColor3 = Color3.new(1, 1, 1)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(1, 0)
 corner.Parent = label
-UiTheme.Stroke(label, 1.5, UiTheme.Outline)
+UiTheme.Stroke(label, 1.5, UiTheme.Outline) -- first: the text outline stays the label's first UIStroke
+NeonTrim.Lacquer(label)
+NeonTrim.Rim(label)
 local fit = Instance.new("UITextSizeConstraint")
 fit.MaxTextSize = 18
 fit.Parent = label
@@ -48,6 +49,7 @@ pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 3), UDim.new(0, 3)
 pad.Parent = label
 label.Parent = root
 root.Parent = playerGui
+NeonTrim.Glow(label)
 
 -- Follows HudChrome: under TopRight's bottom, across ShopColumn's width (their UIScales shrink both on phones).
 local hud = playerGui:WaitForChild("HudChrome")

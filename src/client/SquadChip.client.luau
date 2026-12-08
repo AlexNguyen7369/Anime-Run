@@ -2,8 +2,8 @@
 -- Squad Bonus on the HUD (design doc 4.50, docs/SQUAD_BONUS_SPEC.md section 4), display only: the server keeps the
 -- friend count on the player (SquadFriends, Server/SquadService) and GachaConfig.SquadLuck gives the percent.
 -- * Chip: "SQUAD" (white) "+N%" (UiTheme.Palette.Gold) after the HudIcons.Squad icon (art approved 2026-12-08), in the
---   old HUD's dark round pill (design doc 4.46 "HUD look", the look of HudChrome's pills and
---   WorldHud's label), scaled with the Turbo bar, hidden while N is 0. Spot (proposed, SQUAD_BONUS_SPEC 4): level with
+--   old HUD's round pill in the Neon dojo trim (design doc 4.46 "HUD look" and "Neon dojo trim": lacquer, gold rim,
+--   glow; Client/NeonTrim, the look of HudChrome's pills and WorldHud's label), scaled with the Turbo bar, hidden while N is 0. Spot (proposed, SQUAD_BONUS_SPEC 4): level with
 --   the Turbo bar on its right, past anything there; else on its left; else above the team row, centred; always within
 --   NEAR px of the bar and clear of the team row (TeamHud sits in the retired Level bar's place over the bar), the
 --   read-outs, the Auto / Upgrade pair, the weather / potion strip and every touch button. It is its own ScreenGui: no
@@ -19,6 +19,7 @@ local GachaConfig = require(shared:WaitForChild("GachaConfig"))
 local UiTheme = require(shared:WaitForChild("UiTheme"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local HudIcons = require(script.Parent:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("HudIcons"))
+local NeonTrim = require(script.Parent:WaitForChild("NeonTrim"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -29,9 +30,6 @@ local RECHECK = 0.2 -- s between spot checks: the team row's active circle grows
 local HEIGHT = 22 -- px at full size (proposed)
 local TURBO_HEIGHT = 32 -- the Turbo bar's full-size height (RacerHud), so the chip scales with it
 local PAD = 10 -- px of pill either side of the content (proposed)
--- Design doc 4.46 "HUD look": HudChrome's pill (PILL_COLOR, PILL_TRANSPARENCY), as WorldHud copies it.
-local PILL_COLOR = Color3.fromRGB(18, 18, 21)
-local PILL_TRANSPARENCY = 0.12
 
 local root = Instance.new("ScreenGui")
 root.Name = "SquadChip"
@@ -42,13 +40,13 @@ root.DisplayOrder = 1
 local chip = Instance.new("Frame")
 chip.Name = "Chip"
 chip.AnchorPoint = Vector2.new(0, 0)
-chip.BackgroundColor3 = PILL_COLOR
-chip.BackgroundTransparency = PILL_TRANSPARENCY
 chip.BorderSizePixel = 0
 chip.Visible = false
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(1, 0)
-corner.Parent = chip -- no border: the old pills have none, only their text is outlined
+corner.Parent = chip
+NeonTrim.Lacquer(chip) -- HudChrome's pills' lacquer and gold rim (design doc 4.46 "Neon dojo trim")
+NeonTrim.Rim(chip)
 
 -- The approved icon (owner 2026-12-08), one constant: HudIcons.Squad. While its id is empty the icon is hidden and the
 -- text starts where it would have been, so no blank gap shows.
@@ -80,6 +78,7 @@ percentLabel.Parent = chip
 
 chip.Parent = root
 root.Parent = playerGui
+NeonTrim.Glow(chip)
 
 local function friends()
 	local n = player:GetAttribute("SquadFriends")

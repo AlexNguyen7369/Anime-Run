@@ -70,6 +70,12 @@ UiTheme.Trim = {
 	Glow = Color3.fromRGB(232, 190, 96), -- soft neon edge on the pills and the Turbo bar only
 	GlowTransparency = 0.55,
 	GlowSize = 6,
+	-- The glow image: a stand-in, the soft round light already uploaded for the summon reveal
+	-- (vfx/summon_reveal/assets.json "Glow"), 9-sliced so it hugs the shape's edge; a purpose-drawn neon edge may replace it.
+	GlowImage = "rbxassetid://87567001235917",
+	GlowImageSize = 256, -- px of that image; its centre is the slice point
+	-- Spec Q2 (proposed): the team bonus plate and the info card take the circles' lacquer and rim. false = dark as before.
+	TeamPlates = true,
 	FillFrom = Color3.fromRGB(255, 214, 90), -- Turbo fill, gold to vermilion
 	FillTo = Color3.fromRGB(200, 48, 44),
 	Alert = Color3.fromRGB(255, 122, 168), -- count badges, sakura pink

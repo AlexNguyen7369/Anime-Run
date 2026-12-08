@@ -14,6 +14,7 @@ local Icons = require(client:WaitForChild("RollToast"):WaitForChild("Ui"):WaitFo
 local UiTheme = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("UiTheme"))
 local UiFeedback = require(client:WaitForChild("UiFeedback"))
 local UiMotion = require(client:WaitForChild("UiMotion"))
+local NeonTrim = require(client:WaitForChild("NeonTrim"))
 local QuestConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("QuestConfig"))
 local SidekickConfig =
 	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("SidekickConfig"))
@@ -40,7 +41,8 @@ task.spawn(function()
 	end
 end)
 
-local RED = UiTheme.Palette.Danger
+-- Count badges: sakura pink (design doc 4.46 "Neon dojo trim", owner 2026-12-08).
+local ALERT = UiTheme.Trim.Alert
 -- Design doc 4.40: no tile frame, the Tab tilt icon with its label under it. Sizes are proposed.
 local ICON = 72 -- px, square
 local LABEL = 22 -- px, the label band under the icon
@@ -83,7 +85,7 @@ local function badge(parent)
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(12, 8), -- the icon's top-left corner (design doc 4.40)
 		Size = UDim2.fromOffset(26, 26),
-		BackgroundColor3 = RED,
+		BackgroundColor3 = ALERT,
 		Font = UiTheme.Font,
 		TextSize = 16,
 		TextColor3 = Color3.new(1, 1, 1),
@@ -294,20 +296,21 @@ make("UIListLayout", "Layout", bar, {
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	Padding = UDim.new(0, 8),
 })
-local PILL_COLOR = Color3.fromRGB(18, 18, 21)
-local PILL_TRANSPARENCY = 0.12 -- placeholder: nearly solid, so the see-through world signs do not read as HUD
+-- Design doc 4.46 "Neon dojo trim" (owner 2026-12-08): lacquer, a thin gold rim and a soft glow behind (Client/NeonTrim).
+-- Nearly solid, so the see-through world signs do not read as HUD.
 local DAILY_WIDTH = 146 -- px, placeholder: fits "23:59:59", so the countdown never resizes the row
 local function pill(name, order, caption)
 	local b = make("TextButton", name, bar, {
 		LayoutOrder = order,
 		Size = UDim2.fromOffset(caption and 0 or 44, 44),
 		AutomaticSize = caption and Enum.AutomaticSize.X or Enum.AutomaticSize.None,
-		BackgroundColor3 = PILL_COLOR,
-		BackgroundTransparency = PILL_TRANSPARENCY,
 		Text = "",
 		AutoButtonColor = false,
 	})
 	make("UICorner", "Corner", b, { CornerRadius = UDim.new(1, 0) })
+	NeonTrim.Lacquer(b)
+	NeonTrim.Rim(b)
+	NeonTrim.Glow(b)
 	icon(name, b, {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = caption and UDim2.new(0, 12, 0.5, 0) or UDim2.new(0.5, -13, 0.5, 0),

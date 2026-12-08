@@ -1581,6 +1581,9 @@ end
 hud.Turbo.ClipsDescendants = true
 hud.TurboFill.ZIndex = 2
 hud.TurboLabel.ZIndex = 5
+-- Design doc 4.46 "Neon dojo trim" (owner 2026-12-08): Ui/RacerHud bakes the old track and fill colours, so they are
+-- recoloured here from UiTheme.Trim: lacquer track, gold rim, glow, gold to vermilion fill (Client/NeonTrim).
+require(client.NeonTrim).Turbo(hud.Turbo, hud.TurboFill)
 
 playerGui:SetAttribute("RacerUiReady", true)
 
