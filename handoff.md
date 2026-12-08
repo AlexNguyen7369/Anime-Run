@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-08, agent 2): Index cover check on feature/alex/fix-panels-4 (from ecdd2392)
+- The 3 phone fails (Index x Money/Turbo/Weather, surface transparency 1.00) were the wrong node: IndexAnimeStyle clears RacerIndex/Panel/Face (transparent(face)), and the drawn paper is RacerIndex/Panel/Handscroll/Paper (DojoHandscroll, full size, opaque at rest). panelCoverProblem now judges Handscroll/Paper when a panel has one (UiSpec.PanelCoversReadouts.ScrollPaper), same rules; nothing exempted. Offline red 0 (W1 75 / 7643, W2 77 / 7956). Studio owed (lead): ui_layout phone + desktop.
+
 ## RESUME HERE (2026-12-08, agent 2): phone covers keep the surface check, feature/alex/fix-panels-3 (from e668917b)
 - Rules audit fix: K.panelOverPhoneHud runs panelCoverProblem (opaque surface over the whole overlap) after drawsAbove; WeatherIcon in UiSpec.PhoneBand.Covers marked pending owner (OWNER_QUESTIONS 2026-12-08). Offline red 0 (W1 75 / 7643, W2 77 / 7956).
 - Potion bottles (RacerProgression/PotionStatus, DisplayOrder 1) overlap the phone band when a potion is active: on 750x381 their right edge is x 558, bottom y 373, 64x74 each, growing left; band x 137..612, y 66..373. Not in Covers (reported to the lead); ui_layout does not activate a potion, so it was never judged.
