@@ -4013,8 +4013,10 @@ function K.panelOverSecondColumn(a, b)
 end
 
 -- Design doc 4.42 phone band (owner 2026-12-08, UiSpec.PhoneBand): on a phone viewport an open panel may draw over the
--- HUD inside the band (Race anchor, TURBO, Money, weather). nil when the pair is not one of these.
-function K.panelOverPhoneHud(a, b, vp)
+-- HUD inside the band (Race anchor, TURBO, Money, weather). Only the permission to overlap is new: the panel must still
+-- hide that HUD, drawn above it with its opaque surface over the whole overlap (panelCoverProblem, the read-out rule).
+-- ra, rb: the pair's clipped rects; rectOf: the viewport's rect provider. nil when the pair is not one of these.
+function K.panelOverPhoneHud(a, b, vp, ra, rb, rectOf)
 	if not (vp and vp.Y <= UiSpec.PhoneBand.PhoneMaxHeight) then
 		return nil
 	end
@@ -4027,7 +4029,11 @@ function K.panelOverPhoneHud(a, b, vp)
 					return false, "missing panel or HUD part"
 				end
 				local ok, why = K.drawsAbove(panel, hud)
-				return ok, not ok and ("panel not above the HUD on a phone: " .. why) or nil
+				if not ok then
+					return false, "panel not above the HUD on a phone: " .. why
+				end
+				local problem = panelCoverProblem(panelPath, hudPath, ra and rb and intersection(ra, rb), rectOf)
+				return problem == nil, problem
 			end
 		end
 	end
@@ -4047,7 +4053,7 @@ local function overlapAllowed(a, b, ra, rb, rectOf, vp)
 	if second ~= nil then
 		return second, secondWhy
 	end
-	local phone, phoneWhy = K.panelOverPhoneHud(a, b, vp)
+	local phone, phoneWhy = K.panelOverPhoneHud(a, b, vp, ra, rb, rectOf)
 	if phone ~= nil then
 		return phone, phoneWhy
 	end

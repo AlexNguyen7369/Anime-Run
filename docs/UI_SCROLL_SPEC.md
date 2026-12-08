@@ -37,7 +37,8 @@ The frame keeps the phone units (650 x 420) and its aspect, so a taller band dra
 landscape phone about 1.8x). Desktop and tablets (taller than 500) are unchanged. Tests: `Scenarios.fix_pass`
 (offline, `src/server/ServerTest/FixPassTests.luau`) and the Studio UI scenario `ui_fix_pass`.
 - What an open panel may cover on a phone: only the HUD inside the band, that is the Race anchor, the TURBO bar, the Money
-  read-out and the weather icon (`UiSpec.PhoneBand.Covers`), and only drawn above them. Every other overlap still fails
+  read-out and the weather icon (`UiSpec.PhoneBand.Covers`; the weather icon is pending the owner, OWNER_QUESTIONS
+  2026-12-08), and only when it hides them: drawn above, its opaque surface over the whole overlap (the read-out rule). Every other overlap still fails
   `ui_layout`, and desktop checks are unchanged. `ui_layout` judges phone panels against this band (top inset + 8,
   bottom - 8) and its layout model (`UiShopMarket.Band`) uses the same rect.
 
