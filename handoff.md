@@ -1,3 +1,77 @@
+## RESUME HERE (2026-12-08 ~11:05, lead nightly run): Neon dojo trim + UI fix pass all green, draft PR #40
+
+- Branch feature/alex/neon-dojo-trim holds the trim plus every fix branch (fix-theme, fix-panels..-4, fix-hud..-5).
+- Studio is green on the final head in W1 (desktop and iPhone 17 Pro) and on the trim scenarios in W2. The offline suite is red 0 in both worlds.
+- Waiting on the owner:
+  - six OWNER_QUESTIONS from 2026-12-08: run lane, compact roll, Seconds move, green Rebirth fill (UiTheme.Rebirth.MetFillGreen=false), Server Luck gift pills, phone band over the weather icon and potions;
+  - image uploads and badge ids.
+- Review page: https://claude.ai/artifact/Js9beJ79DAUkidW77YgE6K. Report: nightly-report.md.
+
+## RESUME HERE (2026-12-08, agent 2): Index cover check on feature/alex/fix-panels-4 (from ecdd2392)
+- The 3 phone fails (Index x Money/Turbo/Weather, surface transparency 1.00) were the wrong node: IndexAnimeStyle clears RacerIndex/Panel/Face (transparent(face)), and the drawn paper is RacerIndex/Panel/Handscroll/Paper (DojoHandscroll, full size, opaque at rest). panelCoverProblem now judges Handscroll/Paper when a panel has one (UiSpec.PanelCoversReadouts.ScrollPaper), same rules; nothing exempted. Offline red 0 (W1 75 / 7643, W2 77 / 7956). Studio owed (lead): ui_layout phone + desktop.
+
+## RESUME HERE (2026-12-08, agent 2): phone covers keep the surface check, feature/alex/fix-panels-3 (from e668917b)
+- Rules audit fix: K.panelOverPhoneHud runs panelCoverProblem (opaque surface over the whole overlap) after drawsAbove; WeatherIcon in UiSpec.PhoneBand.Covers marked pending owner (OWNER_QUESTIONS 2026-12-08). Offline red 0 (W1 75 / 7643, W2 77 / 7956).
+- Potion bottles (RacerProgression/PotionStatus, DisplayOrder 1) overlap the phone band when a potion is active: on 750x381 their right edge is x 558, bottom y 373, 64x74 each, growing left; band x 137..612, y 66..373. Not in Covers (reported to the lead); ui_layout does not activate a potion, so it was never judged.
+
+## RESUME HERE (2026-12-08, agent 2): ui_layout phone band on feature/alex/fix-panels-2 (from neon-dojo-trim 2bc9515d)
+- 42d4640a: the layout model's band (UiShopMarket.Band) and ui_layout's band checks use the DD 4.42 phone band (inset + 8 .. bottom - 8, viewport height <= 500); no_overlap exempts, on phones only and only with the panel drawn above, UiSpec.PhoneBand.Covers (Race anchor, TURBO, Money, weather icon). Desktop checks unchanged. UiResponsive Rebirth row now places WarningTitle/Text after the plate's tint bar (agent 1's runtime offset; told agent 1).
+- Index Equip model mismatch (59x8 vs 108x15) is the same stale band (ratio 1.83 = 307/168); expected to clear, not separately changed.
+- Offline red 0 (W1 75 / 7643, W2 77 / 7956). Studio owed (lead): ui_layout on iPhone 17 Pro and desktop.
+## RESUME HERE (2026-12-08, agent 1): fix-hud-5 (from neon-dojo-trim 2bc9515d)
+- MetFillGreen flag (UiTheme.Rebirth, default false, lead proposal awaiting owner); ui_fix_rebirth_bar check renamed rebirth_fill_met and follows the flag; ui_rebirth untouched. Phone Rebirth: REBIRTH beside requirements when too short to stack (code + UiResponsive model). The WARNING model row is agent 2's (fix-panels-2), not mine.
+
+## RESUME HERE (2026-12-08, agent 1): fix-hud-4 (from neon-dojo-trim 98d64e44)
+- c2282280: phone Rebirth in two columns under the warning, no scroll list (RebirthMiddle removed); UiResponsive model synced (phone Rebirth, floorBox footer, Stats rows, profile cards). Studio rerun owed (lead): ui_fix_rebirth_clip and ui_responsive on the phone.
+
+## RESUME HERE (2026-12-08, agent 1): fix-hud-3 (from neon-dojo-trim 60217d13)
+- 37dd21f9 tests: ui_fix_text_floor reads a scaled text's MinTextSize as screen px (the lead's TextFits data shows Roblox clamps scaled text post-UIScale); ui_fix_rebirth_bar Needs a new rebirth_fill fixture (UiTestSetup, CLIENT_SETUPS, RESTORE_AFTER).
+- ac579ade code: role/tabs/Points/floorText write scaled limits in px; floorBox grows the footer line; Stats rows and profile cards grow to 13 px; RaceProgressMap lane rounding.
+- Open: phone Rebirth "cut by RebirthMiddle" (PointRewardCaption, RequirementsTitle, BarText) may be content scrolled below the fold of the phone scroll list, not overflow; needs the lead's Studio rerun with RebirthMiddle AbsoluteSize / CanvasSize. Studio runs are the lead's.
+
+## RESUME HERE (2026-12-08, agent 1): ui_fix_rebirth_bar race fixed on feature/alex/fix-hud-2 (from neon-dojo-trim a1be7937)
+- 2e71ce6e: the test drives unmet / met with a local RebirthLevel (a level costing > 2 x Money, then one costing <= Money / 2), never a Money write (the income tick replicated Money back in ~0.1 s). Colour checks unchanged; rebirth_unmet_held / rebirth_met_held added. RacerUiController untouched (lead editing it). Studio rerun owed (lead). The run lane, roll limits, Seconds move and green fill await the owner (OWNER_QUESTIONS), not owner-approved.
+
+## RESUME HERE (2026-12-08, agent 1): UI fix pass BUILT on feature/alex/fix-hud (from neon-hud 47816793), Studio owed
+- Red first: 7edd4ca5 and 8b77afb8 add UiFixHud (ui_fix_text_floor, ui_fix_rebirth_clip, ui_fix_quest_in_progress, ui_fix_run_lane, ui_fix_team_seconds, ui_fix_rebirth_bar), registered in UiScenarios.
+- c1d68c21: RacerUiController floors every text in Rebirth/Stats/Settings to 13 screen px (phones had 10 px via AnimeSkin PHONE_SCALE; desktop showed ~8 px too); WARNING title starts past the plate's tint bar; quests say IN PROGRESS (QUESTS_SPEC fixed); generated Racer* headers no longer point at the missing gen_atlas.py.
+- 7be07ac8: RaceProgressMap right lane (under World label + 8, left of column - 8, out of centre third, above Turbo - 8, UIScale shrink >= 0.4); RollToast compact roll bottom <= 30 % on phones and left of the card; TeamHud Seconds at the circle's left middle with a lift guard off Turbo/Auto; Rebirth fill Money green when eligible. HUD_LAYOUT_SPEC 5 "Run lane" (proposed). These four are lead proposals awaiting the owner (docs/OWNER_QUESTIONS.md "2026-12-08 UI fix pass: lead proposals awaiting the owner"), not rules.
+- Offline red 0 W1 73 / 7587, W2 75 / 7900; registration 579 pass / 50 fail (pre-existing); selene 0 errors / 19 warnings. Studio not run (lead).
+- Risk to watch in Studio: the 13 px floor can make Stats/Settings phone texts overflow their boxes; the map card at 0.4 scale on very narrow screens.
+
+## RESUME HERE (2026-12-08, agent 1): Neon dojo HUD recolour BUILT on feature/alex/neon-hud (from neon-dojo-trim 31320f35), Studio owed
+- afadfb39 red: ui_neon_trim (UiNeonTrim, in UiScenarios); ui_hud_look_by_world and ui_squad_chip now expect UiTheme.Trim colours (same checks, the rule changed 2026-12-08).
+- 9fe431c3 code: Client/NeonTrim (Lacquer, Rim = NeonRim UIStroke, InnerRim = see-through inset frame for the circles, Glow = NeonGlow ImageLabel under the shape's top frame in its ScreenGui, Turbo). Applied in HudChrome (pills, Trim.Alert badges), WorldHud, SquadChip, TeamHud (circles, Bonus + InfoCard behind Trim.TeamPlates = spec Q2 switch), RacerUiController (runtime recolour of the baked Turbo bar; generated file untouched). New tokens Trim.GlowImage (stand-in: summon reveal glow 87567001235917, 9-sliced), GlowImageSize, TeamPlates. Spec section 4.
+- Offline red 0 W1 73 / 7587, W2 75 / 7900 (identical to base 31320f35); registration 50 fails pre-existing; selene 0 errors / 19 warnings.
+- Studio to judge: glow look of the stand-in image; World label and bonus plate carry two UIStrokes (Contextual text + Border rim); circles' inner rim under the head art.
+
+## RESUME HERE (2026-12-08, agent 2): UI fix pass on feature/alex/fix-panels (from neon-upgrades 2f7acdb2)
+- Owner picks today: "Taller band on phones" and "Remove the pills" (e5dafbbb: DD 4.42 Panel size and change log, UI_SCROLL_SPEC "Phone band" proposed, HUD_LAYOUT_SPEC 6, GAMEPASS_SHOP_SPEC). Red tests 2ab46062 (FixPassTests.fix_pass offline; UI scenario ui_fix_pass). Code a0cb2231.
+- 1 Shared/PanelBandMath: phones (height <= 500) band inset+8 .. bottom-8; desktop identical. Index kanji placed in frame units (TextBounds / UIScale).
+- 2 Index Sidekick/Relic tiles are TextButtons: restyleTile now takes them (paper card, rarity Tint off, ink name = UiTheme.Owned.CardText). Shop cream cards: the open cascade faded the cards to 1 just before DojoHandscroll saved rest values, then the handscroll restored 1 (Saitamo, the 10th card, finished after the restore); DojoHandscroll now saves UiMotion.Resting. OWNED pill uses UiTheme.Owned.
+- Relics relic_finger (104879331110597) and relic_world_core (90225252879253) show no art: ids match tools/blender/relic_art_assets.json and the PNG hashes, so the assets fail on Roblox (moderation/pending?). Needs a Studio/dashboard check or re-upload (agent 3); no code cause.
+- 3 MonetizationConfig.ShowsGift: Gift pills only on potion packs and the bundle. 4 PanelSwitch.CloseAll + OnChange: Bosses and panels switch. 5 Bosses strip cards two rows (pill was 126 units tall in a 101 card); reward count under the art. 6 second column hidden while Upgrades is open (DD 4.33).
+- Offline: fix_pass 17/0 both worlds; suite W1 75 / 7643, W2 77 / 7956, red 0; selene 19 warnings. Studio owed (lead): ui_fix_pass on desktop and a phone, plus ui_bosses / ui_boss_paid / ui_shop regressions.
+
+## RESUME HERE (2026-12-08, agent 2): Upgrades tree recoloured ink and gold (feature/alex/neon-upgrades, from 31320f35)
+- Owner 2026-12-08 "neon dojo trim" (DD 4.46). Commits: 1bf9bba2 spec mapping (UPGRADE_TREE_SPEC 5 "Colours"), 10f2eb5c red tests, 16f2a858 code.
+- Shared/UpgradeTreeLook holds every tree colour from UiTheme tokens (navy -> Trim.Ink/InkDeep, cyan -> Trim.Gold); UpgradeTreeView has no colour literal left and repaints the generated chrome's cyan + face and navy shadows at bind (RacerUpgrades.luau is generated and its ui/specs source is not in the repo).
+- Offline: upgrade_tree_look 39/0 both worlds; suite 150 targets, red only write_hub_registry (build/hub/pieces not in the worktree).
+- Studio owed (lead): ui_upgrades_trim (drawn colours per state, layout positions, full screen) and ui_upgrades.
+- Not in this scope: HudButtonStyle.Upgrades (the HUD button, cyan) and other HUD cyans belong to the HUD recolour step.
+
+## RESUME HERE (2026-12-08, agent-3): Neon dojo trim gold-plinth HUD icon drafts DONE, approved by the owner 2026-12-08, upload pending
+- Owner picked reskin option B "neon dojo trim" (rules 31320f35). Branch feature/alex/neon-plinth-art from feature/alex/neon-dojo-trim. Drafts only: no src change, no Studio, no uploads.
+- 11 icons (Index, Items, Rebirth, Quests, Shop, Boss, Team_N3, AutoPlay, Upgrade, Stats, Gem = Summon) in assets/ui/hud_neon_plinth/drafts/ with sheet_neon_plinth.png and README.md; script tools/hud_plinth_art/render_plinths.py. Only the tab pixels are repainted gold, so the objects are unchanged. The pill icons (Daily, Market, Settings) are not redrawn.
+- Approved by the owner 2026-12-08 ("approve plinths as is, keep Nunito"). Next: upload pending (owner or an allowed tool), then point HudIcons at the new ids (spec section 3 step 1). Flag: Upgrade's yellow arrow on gold has the lowest contrast.
+
+## RESUME HERE (2026-12-08, agent-3): UI fix pass DONE on feature/alex/fix-theme (2d065f3d), Studio check owed
+- Owner: "start the fix pass too". Bugs against written rules; no rule change. Branch from feature/alex/neon-dojo-trim.
+- Done: tooltip and VS banner fonts on the 4.46 kit (UiTheme.Scroll); code-built strokes on UiTheme.Outline (tagged "theme: own outline" where deliberate; generated Racer* left to agent 1); off-token radii onto S/M/L; UiTheme.SnapRadius deterministic (ties round up); Portal/Altar/HubPiece views read UiMotion.ReducedMotion / ReduceEffects (behaviour unchanged: the owner's split of the two switches); Starter Pick and Gift picker take gamepad focus through PopupFocus, SlotPicker selects SLOT 1.
+- Check: tools/lune/ui_theme_check (red first, 53 fails; now 684 pass), in the offline suite. Full suite: both worlds red 0 (148 targets); stylua, selene (19 warnings, none new) green. One red, environmental: write_hub_registry --check needs build/hub/pieces exports this worktree lacks.
+- Answered 2026-12-08 (owner, "approve plinths as is, keep Nunito"): Team Select keeps Nunito (docs/OWNER_QUESTIONS.md 2026-12-08); TeamUi untouched.
+- Owed: Studio check (gamepad focus in the three pickers, tooltip and VS banner look, stroke colour on stamina bars).
+
 ## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds
 - Run on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges), Rojo served from /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). No place saved.
 - Both worlds: squad 54, badges 64 (W1) / 65 (W2), race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 + iPhone 17 Pro 46, ui_sidekicks 213; W1 sidekick_rotation 419, sidekick_pity 202, sidekicks 361; W2 same + world2_cast 128.

@@ -3,7 +3,7 @@
 -- viewport only (phones: run it again under the Device Simulator).
 -- ui_squad_chip: Client/SquadChip's SquadChip/Chip is hidden at SquadFriends 0, and at 2 shows "SQUAD" (white) then
 --   "+20%" (UiTheme.Palette.Gold, the approved art of 2026-12-08), both outlined, in the old HUD's dark round pill
---   (design doc 4.46 "HUD look"); its Icon (an ImageLabel) shows HudIcons.Squad, hidden with no gap while that id is
+--   (design doc 4.46 "HUD look", in the "Neon dojo trim" lacquer of 2026-12-08); its Icon (an ImageLabel) shows HudIcons.Squad, hidden with no gap while that id is
 --   empty. The chip is near RacerHud/Turbo (within NEAR px) without touching it, on screen and clear of the Speed /
 --   Money / Gems read-outs, the Auto / Upgrade pair, TeamHud's team row (portraits with their glow, arcs and seconds,
 --   bonus badge, marker, card: every visible descendant), every
@@ -14,7 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 
-local PILL = Color3.fromRGB(18, 18, 21) -- Client/HudChrome PILL_COLOR, at BackgroundTransparency 0.12
+local PILL = UiTheme.Trim.Lacquer -- 4.46 "Neon dojo trim" (owner 2026-12-08): the pills' lacquer
 local WHITE = UiTheme.Palette.White
 local GOLD = UiTheme.Palette.Gold -- the HUD gold of the approved chip art (owner 2026-12-08)
 local Icons = require(script.Parent.Parent:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("HudIcons"))

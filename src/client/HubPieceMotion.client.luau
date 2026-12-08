@@ -10,15 +10,13 @@
 --     Reduced Motion and under REDUCED EFFECTS (S4). Pedestal hoops: spin slowly; Reduced Motion a slow drift (period x4),
 --     REDUCED EFFECTS keeps them turning (the general altar and portal rule; no rule names them).
 --   - Moved 30 times a second, only within 300 studs of the camera (proposed, as the portals).
-local GuiService = game:GetService("GuiService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local M = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AltarMotion"))
+local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 
-local player = Players.LocalPlayer
 local POLL = 2 -- s between looks for the pieces
 local ROOTS = { "SpawnArea", "PlazaDressing" } -- where the hub build stands its pieces
 
@@ -62,8 +60,8 @@ end
 
 local function settings()
 	return {
-		reducedMotion = GuiService.ReducedMotionEnabled == true,
-		reduceEffects = player:GetAttribute("ReduceEffects") == true,
+		reducedMotion = UiMotion.ReducedMotion(), -- both switches from Client/UiMotion, treated apart here
+		reduceEffects = UiMotion.ReduceEffects(),
 	}
 end
 

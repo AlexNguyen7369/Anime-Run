@@ -221,7 +221,7 @@ function Dojo.Seal(button, caption)
 		})
 	inner.ZIndex = button.ZIndex
 	if not inner:FindFirstChild("Corner") then
-		make("UICorner", "Corner", inner, { CornerRadius = UDim.new(0, 4) })
+		make("UICorner", "Corner", inner, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 	end
 	local ring = inner:FindFirstChildOfClass("UIStroke") or make("UIStroke", "Ring", inner, {})
 	ring.Color, ring.Thickness, ring.Transparency = C.SealText, 2, 0.6
@@ -274,11 +274,11 @@ function Dojo.Tab(face, captions)
 		if on then
 			Dojo.Fill(plate, C.Brush)
 			rim.Color = C.VermDeep
-			corner.CornerRadius = UDim.new(0, 14)
+			corner.CornerRadius = UDim.new(0, UiTheme.Radius.L)
 		else
 			Dojo.Fill(plate, C.TabTop, C.TabBottom)
 			rim.Color = C.Rim
-			corner.CornerRadius = UDim.new(0, 4)
+			corner.CornerRadius = UDim.new(0, UiTheme.Radius.S)
 		end
 		for _, label in captions do
 			label:SetAttribute("DojoTextColor", on and C.Cream or C.Ink)
@@ -354,7 +354,14 @@ function Dojo.Heading(title)
 		kanji.Text = table.concat(glyphs, "\n")
 		sub.Text = words and words[2] or ""
 		kanji.ZIndex, sub.ZIndex = title.ZIndex, title.ZIndex
-		local x = title.Position.X.Offset + math.min(title.TextBounds.X, title.AbsoluteSize.X) + px(8)
+		-- TextBounds and AbsoluteSize are screen pixels; the frame's units are scaled (a phone draws them smaller), so the
+		-- text's width is turned back into units first, or the kanji landed inside a phone's title (fix pass, 2026-12-08)
+		local units = title.Size.Y.Offset > 0
+				and title.AbsoluteSize.Y > 0
+				and title.AbsoluteSize.Y / title.Size.Y.Offset
+			or 1
+		local textW = math.min(title.TextBounds.X, title.AbsoluteSize.X) / units
+		local x = title.Position.X.Offset + textW + px(8)
 		local y = title.Position.Y.Offset
 		local subX = x + px(42)
 		-- Decoration only: each shows when it ends before the close (92 in from the right edge, 120 with its margin);
@@ -617,7 +624,9 @@ function Style.Apply(gui)
 	local function restyleTile(tile)
 		if
 			styled[tile]
-			or not tile:IsA("Frame")
+			-- Sidekick and Relic tiles are TextButtons (fix pass, owner 2026-12-08): they take the paper card too, or their
+			-- ink names sat on the dark rarity card
+			or not (tile:IsA("Frame") or tile:IsA("GuiButton"))
 			or not tile:FindFirstChild("Art")
 			or not tile:FindFirstChild("CharacterName")
 		then
@@ -638,6 +647,11 @@ function Style.Apply(gui)
 		local shade = tile:FindFirstChild("Shade")
 		if shade then
 			shade.Visible = false
+		end
+		-- Components.CardFace's rarity Tint would darken the paper (TintCard keeps recolouring it): off for good
+		local rarityTint = tile:FindFirstChild("Tint")
+		if rarityTint and rarityTint:IsA("UIGradient") then
+			rarityTint.Enabled = false
 		end
 		Dojo.Fill(tile, C.CardTop, C.CardBottom)
 		Dojo.Rim(tile, C.Rim, 2)
@@ -675,6 +689,7 @@ function Style.Apply(gui)
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.TextScaled = true
 		Dojo.Text(name, "Item")
+		name.TextColor3 = UiTheme.Owned.CardText -- an owned name on the paper card (UiTheme.Owned, fix pass)
 		local info = tile:FindFirstChild("Info")
 		if info then
 			info.Position = UDim2.new(0, 8, 0.55, 30)
@@ -697,7 +712,7 @@ function Style.Apply(gui)
 			equip.Size = UDim2.new(1, -16, 0, 20)
 			for _, c in equip:GetChildren() do
 				if c:IsA("UICorner") then
-					c.CornerRadius = UDim.new(0, 4)
+					c.CornerRadius = UDim.new(0, UiTheme.Radius.S)
 				end
 				if c:IsA("TextLabel") then
 					Dojo.Text(c, "Item")
@@ -735,9 +750,21 @@ function Style.Apply(gui)
 			task.defer(restyleTile, tile)
 		end)
 	end
+	-- The Sidekick and Relic pages are siblings of the Gallery: their tiles take the same paper card (fix pass)
+	for _, pageName in { "SidekicksPage", "RelicsPage" } do
+		local page = host and host:FindFirstChild(pageName)
+		if page then
+			for _, tile in page:GetChildren() do
+				restyleTile(tile)
+			end
+			page.ChildAdded:Connect(function(tile)
+				task.defer(restyleTile, tile)
+			end)
+		end
+	end
 	local function styleCard(d)
 		if d:IsA("UICorner") then
-			d.CornerRadius = UDim.new(0, 6)
+			d.CornerRadius = UDim.new(0, UiTheme.Radius.S)
 		end
 		if d:IsA("TextLabel") and d.Name == "CharacterName" then
 			Dojo.Text(d, "Item")

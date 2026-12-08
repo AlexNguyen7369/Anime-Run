@@ -1,6 +1,7 @@
 --!nonstrict
 -- The one UI theme (docs/HUD_LAYOUT_SPEC.md section 8): tokens shared by baked and code-built screens and the
--- server billboards. The spec `theme` block (ui/specs/*.ui.json, ui/tooling/uispec.py) carries the same values.
+-- server billboards. (The generated Racer* screens came from ui/specs/*.ui.json and ui/tooling, which are not in this
+-- repo; their baked colours and sizes are restyled at runtime from these tokens.)
 local UiTheme = {}
 
 UiTheme.Font = Enum.Font.FredokaOne
@@ -59,6 +60,41 @@ UiTheme.Palette = {
 	Sprinter = Color3.fromRGB(255, 110, 70),
 	Balanced = Color3.fromRGB(90, 210, 120),
 	Marathoner = Color3.fromRGB(80, 160, 255),
+}
+
+-- Rebirth requirement bar. MetFillGreen: lead proposal, kept off by the owner 2026-12-08 ("Merge as built"). Off: the fill
+-- stays vermilion when the cost is met (the current rule, design doc 4.46); on: Money green once met.
+UiTheme.Rebirth = { MetFillGreen = false }
+
+-- Design doc 4.46 "Neon dojo trim" (owner 2026-12-08), docs/UI_NEON_TRIM_SPEC.md section 1. Every value **proposed**.
+UiTheme.Trim = {
+	Lacquer = Color3.fromRGB(58, 22, 40), -- pills, team circles, Turbo track
+	LacquerTransparency = 0.1,
+	Gold = Color3.fromRGB(232, 190, 96), -- the thin rim, the plinths
+	RimThickness = 1.5,
+	Glow = Color3.fromRGB(232, 190, 96), -- soft neon edge on the pills and the Turbo bar only
+	GlowTransparency = 0.55,
+	GlowSize = 6,
+	-- The glow image: a stand-in, the soft round light already uploaded for the summon reveal
+	-- (vfx/summon_reveal/assets.json "Glow"), 9-sliced so it hugs the shape's edge; a purpose-drawn neon edge may replace it.
+	GlowImage = "rbxassetid://87567001235917",
+	GlowImageSize = 256, -- px of that image; its centre is the slice point
+	-- Spec Q2 (proposed): the team bonus plate and the info card take the circles' lacquer and rim. false = dark as before.
+	TeamPlates = true,
+	FillFrom = Color3.fromRGB(255, 214, 90), -- Turbo fill, gold to vermilion
+	FillTo = Color3.fromRGB(200, 48, 44),
+	Alert = Color3.fromRGB(255, 122, 168), -- count badges, sakura pink
+	Ink = Color3.fromRGB(22, 18, 24), -- Upgrades tree: in place of navy
+	InkDeep = Color3.fromRGB(12, 10, 14),
+}
+
+-- Owned-state text (UI fix pass, lead 2026-12-08, proposed): an owned item's word or name on its plate. Text on Plate is the
+-- Shop's OWNED pill; CardText on Card is an owned Sidekick or Relic name on the Index paper card. Each pair reads >= 4.5:1.
+UiTheme.Owned = {
+	Plate = Color3.fromRGB(47, 19, 22), -- Dojo ink
+	Text = Color3.fromRGB(255, 243, 216), -- Dojo cream
+	Card = Color3.fromRGB(243, 230, 200), -- the Index paper card's lower half (#F3E6C8)
+	CardText = Color3.fromRGB(46, 30, 22), -- scroll ink (#2E1E16)
 }
 
 -- Sakura Dojo pages (design doc 4.45, owner 2026-11-17): Summon and Team Setup share these, matching
@@ -211,20 +247,23 @@ function UiTheme.Body(gui)
 	return gui
 end
 
--- The nearest token for an authored px radius; scale radii (round pills) are left alone.
-local function snapRadius(px)
+-- The nearest token for an authored px radius; scale radii (round pills) and 24 px or more are left alone. A tie
+-- (10 between 8 and 12, 14 between 12 and 16) rounds up to the larger token, whatever order UiTheme.Radius was built
+-- in (a dictionary has no fixed order). Tested offline by tools/lune/ui_theme_check.
+function UiTheme.SnapRadius(px)
 	if px <= 0 or px >= 24 then
 		return px
 	end
 	local best, bestDiff = px, math.huge
 	for _, token in UiTheme.Radius do
 		local diff = math.abs(token - px)
-		if diff < bestDiff then
+		if diff < bestDiff or (diff == bestDiff and token > best) then
 			best, bestDiff = token, diff
 		end
 	end
 	return best
 end
+local snapRadius = UiTheme.SnapRadius
 
 local function themeOne(object)
 	if object:GetAttribute("AnimeRole") then

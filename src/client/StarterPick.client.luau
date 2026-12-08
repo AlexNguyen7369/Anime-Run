@@ -15,6 +15,7 @@ local ArrivalState = require(script.Parent:WaitForChild("ArrivalState"))
 local Components = require(script.Parent:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("RacerComponents"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local PopupFocus = require(script.Parent:WaitForChild("PopupFocus"))
 
 -- Client/ArrivalFlow's reveal opens the popup by ArrivalRevealDone; if it never does, this many seconds after loading the
 -- popup opens anyway (a player who cannot pick has no team).
@@ -208,15 +209,24 @@ local function refill()
 	end
 end
 
+-- A gamepad's selection starts on the first CHOOSE and stays in the popup while it shows (HUD_LAYOUT_SPEC section 7).
+local focus = PopupFocus.new("StarterPickFocus")
+
 function update()
 	local show = picking
 		or (player:GetAttribute("NeedsStarter") == true and player:GetAttribute("ArrivalRevealDone") == true)
-	if show and not root.Enabled then
+	local opening = show and not root.Enabled
+	if opening then
 		refill()
 		-- Design doc 4.46: the popup unrolls from its centre; Choose is live as soon as it shows (4.20).
 		DojoHandscroll.Open(panel)
 	end
 	root.Enabled = show
+	if opening then
+		focus.Take(panel) -- the top-left button: the first card's CHOOSE
+	elseif not show then
+		focus.Release()
+	end
 end
 
 local function armWatchdog()

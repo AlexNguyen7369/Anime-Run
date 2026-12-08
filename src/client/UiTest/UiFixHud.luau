@@ -1,0 +1,483 @@
+--!nonstrict
+-- UI fix pass (owner 2026-12-08, "start the fix pass too"): bugs against rules already written. The current viewport
+-- only (phones: run again under the Device Simulator; the text floor bites on phones, where AnimeSkin scales tokens).
+-- ui_fix_text_floor (design doc 4.42 "Nothing under 13 px"): with each of RacerRebirth, RacerStats and RacerSettings
+--   open (Settings' PLAYER PROFILE cards judged too), every drawn text reads at 13 px or more on screen: a fixed TextSize
+--   times every UIScale above it; a scaled text's UITextSizeConstraint.MinTextSize as it stands (a scaled text with none
+--   may shrink to anything). Roblox fits scaled text in the drawn box and clamps it there, so that minimum is screen px
+--   already: the lead's Studio run (2026-12-08, Rebirth at UIScale 0.611) had the footer line's 28-unit box at 17.1 px
+--   with MinTextSize 22 and TextFits false, which only a 22 px (not 22 x 0.611) minimum explains.
+-- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its
+--   alignment) lie inside every clipping ancestor; the WARNING title's first letter starts clear of its plate's tint
+--   bar (AnimePlate), which is drawn in the title's own vermilion.
+-- ui_fix_quest_in_progress (design doc 4.42 / 4.46: quests are "ready, in progress and claimed"): a quest with some but
+--   not all progress shows "IN PROGRESS" on its button, never "LOCKED". QuestDailyProgress / QuestDailyClaimed are set
+--   locally (display only; the server decides) and put back.
+-- ui_fix_run_lane (HUD_LAYOUT_SPEC 5 "Run lane", proposed): with RacerHud/RaceMap shown, the card (title row, progress
+--   canvas, TIME / PB) sits in the right lane: top 8 px or more under WorldHud/WorldLabel, right edge 8 px or more left
+--   of HudChrome/ShopColumn, left edge out of the centre third (>= 2/3 of the screen width), bottom 8 px or more above
+--   the Turbo bar; it never touches the World label, the top-right pills or the column. The compact roll
+--   (RollToast/Toast): on phones (viewport height 500 or less) its bottom stays within the top 30 % of the screen; with
+--   the card shown its right edge stays 8 px or more left of the card.
+-- ui_fix_team_seconds: every drawn stamina Seconds number of the team row is fully on screen and touches neither the
+--   Turbo bar nor the Auto button (HudChrome AutoSlot), sampled while the active circle grows and bobs.
+-- ui_fix_rebirth_bar (proposed colours): the requirement fill is vermilion (Dojo VermLight to Verm) while the cost is not
+--   met; once it is, Money green (Palette.Money to MoneyDeep) when UiTheme.Rebirth.MetFillGreen is on (lead proposal,
+--   kept off by the owner 2026-12-08), else still vermilion (the current rule). Driven by a local RebirthLevel (a level the Money
+--   cannot pay, then one it can), put back after, over the server's rebirth_fill Money (twice the first cost, so both
+--   exist on any save); the client never writes Money (the server's income tick would race it).
+local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+
+local FLOOR = 13 -- px on screen (design doc 4.42)
+
+local Module = {}
+
+local function drawn(gui)
+	local o = gui
+	while o and o:IsA("GuiObject") do
+		if not o.Visible then
+			return false
+		end
+		o = o.Parent
+	end
+	local root = gui:FindFirstAncestorWhichIsA("LayerCollector")
+	return root == nil or root.Enabled
+end
+local function isText(d)
+	return (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and d.TextTransparency < 1
+end
+-- The product of every UIScale on `gui` and above it.
+local function scaleOf(gui)
+	local scale, o = 1, gui
+	while o and not o:IsA("LayerCollector") do
+		local s = o:FindFirstChildOfClass("UIScale")
+		if s then
+			scale *= s.Scale
+		end
+		o = o.Parent
+	end
+	return scale
+end
+-- The smallest size the text can draw at, in screen px.
+local function screenPx(t)
+	local scale = scaleOf(t)
+	if t.TextScaled then
+		local limit = t:FindFirstChildOfClass("UITextSizeConstraint")
+		return limit and limit.MinTextSize or 1 -- screen px (see the header), not times the UIScales
+	end
+	return t.TextSize * scale
+end
+-- Where the glyphs are drawn: TextBounds placed in the box by the alignment (padding included).
+local function glyphs(t)
+	local pos, size = t.AbsolutePosition, t.AbsoluteSize
+	local pad = t:FindFirstChildOfClass("UIPadding")
+	local scale = scaleOf(t)
+	if pad then
+		local l = pad.PaddingLeft.Scale * size.X + pad.PaddingLeft.Offset * scale
+		local r = pad.PaddingRight.Scale * size.X + pad.PaddingRight.Offset * scale
+		local tp = pad.PaddingTop.Scale * size.Y + pad.PaddingTop.Offset * scale
+		local b = pad.PaddingBottom.Scale * size.Y + pad.PaddingBottom.Offset * scale
+		pos, size = pos + Vector2.new(l, tp), size - Vector2.new(l + r, tp + b)
+	end
+	local bounds = t.TextBounds
+	local x = pos.X
+	if t.TextXAlignment == Enum.TextXAlignment.Center then
+		x = pos.X + (size.X - bounds.X) / 2
+	elseif t.TextXAlignment == Enum.TextXAlignment.Right then
+		x = pos.X + size.X - bounds.X
+	end
+	local y = pos.Y
+	if t.TextYAlignment == Enum.TextYAlignment.Center then
+		y = pos.Y + (size.Y - bounds.Y) / 2
+	elseif t.TextYAlignment == Enum.TextYAlignment.Bottom then
+		y = pos.Y + size.Y - bounds.Y
+	end
+	return Vector2.new(x, y), Vector2.new(x + bounds.X, y + bounds.Y)
+end
+
+function Module.Build(h)
+	local scenarios = {}
+	local player = Players.LocalPlayer
+	local playerGui = player:WaitForChild("PlayerGui")
+	local function list(res, name, wrong)
+		h.check(res, name, #wrong == 0 and "none" or table.concat(wrong, "; "), "none", #wrong == 0)
+	end
+
+	local function floorChecks(res, guiName, tag)
+		local gui = playerGui:FindFirstChild(guiName)
+		local small, count = {}, 0
+		for _, d in gui and gui:GetDescendants() or {} do
+			if isText(d) and drawn(d) and d.AbsoluteSize.X > 0 then
+				count += 1
+				local px = screenPx(d)
+				if px < FLOOR - 0.01 then
+					table.insert(small, ("%s %q %.1fpx"):format(d:GetFullName(), d.Text, px))
+				end
+			end
+		end
+		h.check(res, tag .. "_texts_found", count, ">= 1", count >= 1)
+		list(res, tag .. "_text_13px", small)
+	end
+
+	function scenarios.ui_fix_text_floor(res)
+		for _, name in { "RacerRebirth", "RacerStats", "RacerSettings" } do
+			local restore = h.setPanels({ name .. "/Panel" })
+			task.wait(0.3) -- the layout passes are deferred
+			floorChecks(res, name, name)
+			if name == "RacerSettings" then
+				-- the PLAYER PROFILE tab: its cards are sized by the same layout pass while hidden, so judge them as
+				-- they would draw (the profile host is the only hidden part of their chain)
+				local gui = playerGui:FindFirstChild(name)
+				local host = gui and gui:FindFirstChild("PlayerProfile", true)
+				local small, count = {}, 0
+				for _, d in host and host:GetDescendants() or {} do
+					if isText(d) then
+						count += 1
+						local px = screenPx(d)
+						if px < FLOOR - 0.01 then
+							table.insert(small, ("%s %q %.1fpx"):format(d:GetFullName(), d.Text, px))
+						end
+					end
+				end
+				h.check(res, "RacerSettings_profile_texts_found", count, ">= 1", count >= 1)
+				list(res, "RacerSettings_profile_text_13px", small)
+			end
+			restore()
+		end
+	end
+
+	function scenarios.ui_fix_rebirth_clip(res)
+		local restore = h.setPanels({ "RacerRebirth/Panel" })
+		task.wait(0.3)
+		local gui = playerGui:FindFirstChild("RacerRebirth")
+		local cut = {}
+		for _, d in gui and gui:GetDescendants() or {} do
+			if isText(d) and drawn(d) and d.AbsoluteSize.X > 0 then
+				if not d.TextFits then
+					table.insert(cut, d:GetFullName() .. " does not fit")
+				end
+				local g0, g1 = glyphs(d)
+				local o = d.Parent
+				while o and o:IsA("GuiObject") do
+					if o.ClipsDescendants then
+						local c0, c1 = o.AbsolutePosition, o.AbsolutePosition + o.AbsoluteSize
+						if g0.X < c0.X - 0.5 or g0.Y < c0.Y - 0.5 or g1.X > c1.X + 0.5 or g1.Y > c1.Y + 0.5 then
+							table.insert(cut, ("%s cut by %s"):format(d:GetFullName(), o.Name))
+						end
+					end
+					o = o.Parent
+				end
+			end
+		end
+		list(res, "rebirth_text_unclipped", cut)
+		local warning = gui and gui:FindFirstChild("Warning", true)
+		local title = warning and warning:FindFirstChild("WarningTitle")
+		local bar = warning and warning:FindFirstChild("AnimePlate")
+		h.check(res, "warning_parts", title ~= nil and bar ~= nil, true, title ~= nil and bar ~= nil)
+		if title and bar then
+			local g0 = glyphs(title)
+			local barRight = bar.AbsolutePosition.X + bar.AbsoluteSize.X
+			local clear = g0.X >= barRight + 1
+			h.check(res, "warning_w_clear_of_bar", ("%.1f vs %.1f"):format(g0.X, barRight), ">= bar + 1", clear)
+		end
+		restore()
+	end
+
+	function scenarios.ui_fix_quest_in_progress(res)
+		local QuestConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("QuestConfig"))
+		local PanelSwitch = require(script.Parent.Parent:WaitForChild("PanelSwitch"))
+		local quest = QuestConfig.Daily[1]
+		h.check(res, "quest_target_above_1", quest and quest.Target, "> 1", quest ~= nil and quest.Target > 1)
+		if not quest or quest.Target <= 1 then
+			return
+		end
+		local saved = {
+			QuestDailyProgress = player:GetAttribute("QuestDailyProgress"),
+			QuestDailyClaimed = player:GetAttribute("QuestDailyClaimed"),
+		}
+		local ok, err = pcall(function()
+			player:SetAttribute("QuestDailyProgress", HttpService:JSONEncode({ [quest.Id] = 1 }))
+			player:SetAttribute("QuestDailyClaimed", "{}")
+			PanelSwitch.Action("Quests")
+			task.wait(0.6)
+			local row
+			for _, d in playerGui:GetDescendants() do
+				if d.Name == quest.Id and d:IsA("GuiButton") and d:FindFirstChild("Claim") and drawn(d) then
+					row = d
+				end
+			end
+			h.check(res, "quest_row_shown", row ~= nil, true, row ~= nil)
+			if not row then
+				return
+			end
+			h.check(
+				res,
+				"quest_row_in_progress",
+				row:GetAttribute("AnimeRow"),
+				"Progress",
+				row:GetAttribute("AnimeRow") == "Progress"
+			)
+			local texts = {}
+			for _, d in { row.Claim, table.unpack(row.Claim:GetDescendants()) } do
+				if isText(d) and drawn(d) then
+					table.insert(texts, d.Text)
+				end
+			end
+			local shown = table.concat(texts, " | ")
+			h.check(res, "quest_button_not_locked", shown, "no LOCKED", not string.find(shown, "LOCKED", 1, true))
+			h.check(
+				res,
+				"quest_button_in_progress",
+				shown,
+				"IN PROGRESS",
+				string.find(shown, "IN PROGRESS", 1, true) ~= nil
+			)
+		end)
+		if PanelSwitch.IsOpen("Daily") then
+			PanelSwitch.Close("Daily")
+		end
+		for name, value in saved do
+			player:SetAttribute(name, value)
+		end
+		h.check(res, "ran_without_error", ok and "ok" or tostring(err), "ok", ok)
+	end
+
+	local function rectOf(g)
+		return g.AbsolutePosition, g.AbsolutePosition + g.AbsoluteSize
+	end
+	local function touching(a, b)
+		local a0, a1 = rectOf(a)
+		local b0, b1 = rectOf(b)
+		return not (a1.X <= b0.X or b1.X <= a0.X or a1.Y <= b0.Y or b1.Y <= a0.Y)
+	end
+
+	function scenarios.ui_fix_run_lane(res)
+		local racer = playerGui:WaitForChild("RacerHud", 10)
+		local card = racer and racer:FindFirstChild("RaceMap")
+		local chrome = playerGui:FindFirstChild("HudChrome")
+		local column = chrome and chrome:FindFirstChild("ShopColumn")
+		local top = chrome and chrome:FindFirstChild("TopRight")
+		local world = playerGui:FindFirstChild("WorldHud") and playerGui.WorldHud:FindFirstChild("WorldLabel")
+		local turbo = racer and racer:FindFirstChild("Turbo")
+		local parts = card and column and top and turbo
+		h.check(res, "lane_parts", parts ~= nil, true, parts ~= nil)
+		if not parts then
+			return
+		end
+		local wasShown = card.Visible
+		card.Visible = true -- the card shows during a race; its spot is fitted every frame either way
+		task.wait(0.3)
+		local screen = racer.AbsoluteSize
+		local c0, c1 = rectOf(card)
+		local origin = racer.AbsolutePosition
+		local leftLimit = origin.X + screen.X * 2 / 3
+		local wrong = {}
+		if world and world.Visible then
+			local _, w1 = rectOf(world)
+			if c0.Y < w1.Y + 8 - 0.5 then
+				table.insert(wrong, ("top %.1f above World label bottom %.1f + 8"):format(c0.Y, w1.Y))
+			end
+			if touching(card, world) then
+				table.insert(wrong, "touches the World label")
+			end
+		end
+		if column.Visible and c1.X > column.AbsolutePosition.X - 8 + 0.5 then
+			table.insert(wrong, ("right %.1f past column %.1f - 8"):format(c1.X, column.AbsolutePosition.X))
+		end
+		if c0.X < leftLimit - 0.5 then
+			table.insert(wrong, ("left %.1f inside the centre third (%.1f)"):format(c0.X, leftLimit))
+		end
+		if c1.Y > turbo.AbsolutePosition.Y - 8 + 0.5 then
+			table.insert(wrong, ("bottom %.1f below Turbo top %.1f - 8"):format(c1.Y, turbo.AbsolutePosition.Y))
+		end
+		if touching(card, top) then
+			table.insert(wrong, "touches the top-right pills")
+		end
+		list(res, "map_in_right_lane", wrong)
+
+		local rollGui = playerGui:FindFirstChild("RollToast")
+		local toast = rollGui and rollGui:FindFirstChild("Toast", true)
+		h.check(res, "toast_exists", toast ~= nil, true, toast ~= nil)
+		if toast then
+			local inset = GuiService:GetGuiInset().Y
+			local camera = workspace.CurrentCamera
+			local view = camera and camera.ViewportSize or Vector2.new(1920, 1080)
+			local t0, t1 = rectOf(toast)
+			if view.Y <= 500 then
+				local bottom = t1.Y + inset
+				h.check(
+					res,
+					"toast_top_band",
+					("%.1f of %.1f"):format(bottom, view.Y),
+					"<= 30 %",
+					bottom <= 0.3 * view.Y + 0.5
+				)
+			end
+			h.check(
+				res,
+				"toast_left_of_lane",
+				("%.1f vs %.1f"):format(t1.X, c0.X),
+				"<= card - 8",
+				t1.X <= c0.X - 8 + 0.5
+			)
+			h.check(res, "toast_on_screen", t0.Y + inset >= -0.5, true, t0.Y + inset >= -0.5)
+		end
+		card.Visible = wasShown
+	end
+
+	function scenarios.ui_fix_team_seconds(res)
+		local racer = playerGui:WaitForChild("RacerHud", 10)
+		local row = racer and racer:FindFirstChild("Level") and racer.Level:FindFirstChild("Team")
+		local turbo = racer and racer:FindFirstChild("Turbo")
+		local chrome = playerGui:FindFirstChild("HudChrome")
+		local auto = chrome and chrome:FindFirstChild("AutoSlot")
+		local autoParts = {}
+		for _, d in auto and auto:GetDescendants() or {} do
+			if d:IsA("GuiObject") and d.Name ~= "TouchHit" and drawn(d) and d.AbsoluteSize.X > 0 then
+				if d:IsA("ImageLabel") or d:IsA("ImageButton") then
+					table.insert(autoParts, d)
+				end
+			end
+		end
+		h.check(res, "seconds_parts", row ~= nil and turbo ~= nil, true, row ~= nil and turbo ~= nil)
+		if not (row and turbo) then
+			return
+		end
+		local wrong, seen = {}, 0
+		local screen = racer.AbsoluteSize
+		local origin = racer.AbsolutePosition
+		for _ = 1, 15 do
+			for _, slot in row:GetChildren() do
+				local number = slot:FindFirstChild("Seconds")
+				if number and drawn(number) and number.Text ~= "" then
+					seen += 1
+					local n0, n1 = rectOf(number)
+					if touching(number, turbo) then
+						table.insert(wrong, slot.Name .. " Seconds under the Turbo bar")
+					end
+					for _, part in autoParts do
+						if touching(number, part) then
+							table.insert(wrong, slot.Name .. " Seconds on Auto's " .. part.Name)
+						end
+					end
+					if
+						n0.X < origin.X - 0.5
+						or n0.Y < origin.Y - 0.5
+						or n1.X > origin.X + screen.X + 0.5
+						or n1.Y > origin.Y + screen.Y + 0.5
+					then
+						table.insert(wrong, slot.Name .. " Seconds off screen")
+					end
+				end
+			end
+			task.wait(0.1)
+		end
+		h.check(res, "seconds_shown", seen, ">= 1 (a team member)", seen >= 1)
+		local unique, out = {}, {}
+		for _, w in wrong do
+			if not unique[w] then
+				unique[w] = true
+				table.insert(out, w)
+			end
+		end
+		list(res, "seconds_clear", out)
+	end
+
+	function scenarios.ui_fix_rebirth_bar(res)
+		local RebirthConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+		local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
+		local AnimeSkin = require(script.Parent.Parent:WaitForChild("AnimeSkin"))
+		local money = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Money")
+		h.check(res, "rebirth_money_found", money ~= nil, true, money ~= nil)
+		if not money then
+			return
+		end
+		-- The state is driven by the shown rebirth level (a local RebirthLevel attribute: the server writes it only on a
+		-- rebirth), never by a client Money write: the server's income tick puts the real Money back within about 0.1 s and the
+		-- fill repaints (lead's Studio run 2026-12-08). Unmet: the highest level whose cost is above the Money, met: the
+		-- lowest whose cost the Money covers, both below MAX_LEVEL, each kept clear of the Money by a factor of 2 so the
+		-- income during the wait cannot cross it.
+		-- The server's rebirth_fill (UiScenarios.Needs) puts Money at twice the first rebirth's cost: level 0 is then met
+		-- and the last level unmet on any save. Waited for, as the write replicates.
+		local fixed = 2 * RebirthConfig.Requirements(0).Money
+		local deadline = os.clock() + 5
+		while money.Value < fixed and os.clock() < deadline do
+			task.wait(0.05)
+		end
+		h.check(res, "rebirth_fill_money", money.Value, ">= " .. fixed, money.Value >= fixed)
+		local now = money.Value
+		local unmetLevel, metLevel
+		for level = 0, RebirthConfig.MAX_LEVEL - 1 do
+			local cost = RebirthConfig.Requirements(level).Money
+			if cost > 2 * now then
+				unmetLevel = level -- the last one wins: the biggest gap
+			elseif cost * 2 <= now and metLevel == nil then
+				metLevel = level
+			end
+		end
+		h.check(res, "rebirth_unmet_level", unmetLevel, "a level costing > 2 x Money", unmetLevel ~= nil)
+		h.check(res, "rebirth_met_level", metLevel, "a level costing <= Money / 2", metLevel ~= nil)
+		local before = player:GetAttribute("RebirthLevel")
+		local restore = h.setPanels({ "RacerRebirth/Panel" })
+		local ok, err = pcall(function()
+			local gui = playerGui:FindFirstChild("RacerRebirth")
+			local fill
+			for _, d in gui and gui:GetDescendants() or {} do
+				if d.Name == "Fill" and d:FindFirstChild("DojoFill") then
+					fill = d
+				end
+			end
+			h.check(res, "rebirth_fill_found", fill ~= nil, true, fill ~= nil)
+			if not fill then
+				return
+			end
+			local function colours()
+				local keys = fill.DojoFill.Color.Keypoints
+				return keys[1].Value, keys[#keys].Value
+			end
+			local function same(c, want)
+				return math.abs(c.R - want.R) + math.abs(c.G - want.G) + math.abs(c.B - want.B) < 0.01
+			end
+			local D = AnimeSkin.Dojo.Colors
+			if unmetLevel then
+				player:SetAttribute("RebirthLevel", unmetLevel)
+				task.wait(0.3)
+				local a, b = colours()
+				local still = not RebirthConfig.CanRebirth(unmetLevel, money.Value)
+				h.check(res, "rebirth_unmet_held", still, true, still)
+				local verm = same(a, D.VermLight) and same(b, D.Verm)
+				h.check(res, "rebirth_fill_vermilion_unmet", tostring(a) .. " " .. tostring(b), "VermLight Verm", verm)
+			end
+			if metLevel then
+				player:SetAttribute("RebirthLevel", metLevel)
+				task.wait(0.3)
+				local a, b = colours()
+				local still = RebirthConfig.CanRebirth(metLevel, money.Value)
+				h.check(res, "rebirth_met_held", still, true, still)
+				-- Green only behind UiTheme.Rebirth.MetFillGreen (lead proposal, kept off by the owner 2026-12-08); off, the current
+				-- rule holds: vermilion when met too (ui_rebirth rebirth_bar_fill_green_when_met, design doc 4.46).
+				local greenOn = UiTheme.Rebirth ~= nil and UiTheme.Rebirth.MetFillGreen == true
+				local metOk = if greenOn
+					then same(a, UiTheme.Palette.Money) and same(b, UiTheme.Palette.MoneyDeep)
+					else same(a, D.VermLight) and same(b, D.Verm)
+				h.check(
+					res,
+					"rebirth_fill_met",
+					tostring(a) .. " " .. tostring(b),
+					greenOn and "Money MoneyDeep" or "VermLight Verm",
+					metOk
+				)
+			end
+		end)
+		player:SetAttribute("RebirthLevel", before)
+		restore()
+		h.check(res, "rebirth_bar_ran", ok and "ok" or tostring(err), "ok", ok)
+	end
+
+	return { Scenarios = scenarios }
+end
+
+return Module

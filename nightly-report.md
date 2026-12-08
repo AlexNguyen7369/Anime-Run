@@ -291,3 +291,33 @@
 
 ### Skipped
 - World 2 colours for the Items/Quests/Team stalls (pre-existing: their _W2 rows reuse World 1 meshes; needs an export and upload).
+
+## Nightly run 2026-12-08 ~08:30 → ~11:05
+
+### Blocked (needs you)
+- Six owner questions (docs/OWNER_QUESTIONS.md "2026-12-08 UI fix pass: lead proposals awaiting the owner"): race map lane, compact roll on phones, stamina Seconds move, green Rebirth fill (built, off by default), Server Luck gift pills, phone band covering the weather icon and active potions. They change things DD 4.40/4.46 fix, so they are not decided. State: on feature/alex/neon-dojo-trim, draft PR #40.
+- Merging PR #40: owner-only.
+- Uploads (11 plinth icons, Squad icon), 7 badge ids, Squad Q1/Q2, trim Q1 glow / Q2 plates: owner-only, unchanged.
+
+### Done
+- tmux keep-alive: destroy-unattached/exit-unattached/exit-empty off, lock-after-time 0, live and in ~/.tmux.conf.
+- Neon dojo trim Studio check, W1 and W2, desktop and iPhone 17 Pro: ui_neon_trim 82, ui_hud_look_by_world 20, ui_squad_chip 44/46, ui_upgrades_trim 169, all green. Review page (private): https://claude.ai/artifact/Js9beJ79DAUkidW77YgE6K
+- Integrated fix-theme, fix-panels, fix-panels-2..4, fix-hud, fix-hud-2..5. Final head Studio: ui_layout 893/893 desktop, 884/884 phone; ui_fix_pass 31/32; Rebirth clip/bar/ui_rebirth green desktop and phone; ui_stats, ui_settings_profile, ui_progression_layout, ui_shop, ui_boss_paid green. Offline suite red 0 both worlds.
+- My fixes from Studio: info card NeonRim (b8c135ee), exact float32 backdrop check (a1be7937), Index Sidekick/Relic paper (d0fbf632), text floor no longer ratchets (landed in c9ef95a4).
+- Two rules audits, all findings fixed (c9ef95a4, ff2ebfbb, fix-panels-3, ecdd2392).
+- Draft PR #40 opened.
+
+### Decisions I made for you
+- Kept the five fix-pass layout proposals on the branch marked "awaiting owner" instead of reverting; the green Rebirth fill is behind UiTheme.Rebirth.MetFillGreen=false so current rules hold. Revert: drop the fix-hud hunks / flip the flag.
+- Accepted agent 1's ui_fix_text_floor unit change (MinTextSize read as screen px): measured in Studio that scaled limits are screen px; the 13 px floor is still enforced (auditor agreed).
+- Phone Rebirth became two columns instead of a scroll list (lead layout, recorded in REBIRTH_SPEC as proposed); content and order unchanged.
+- Did not add the potion bottles to the phone-band exemptions; asked you instead.
+
+### Follow-up run (owner said "continue")
+- ui_panels W1 desktop 1194/1194 (it takes about 5 min, not stuck).
+- W2: ui_layout 893/893 desktop and 884/884 phone; phone ui_fix_pass 32, run_lane 8, rebirth_clip 5, rebirth_bar 12, text_floor 10, team_seconds 5, quest_in_progress 8, all green.
+- Studio reconnected with new ids (W1 253e8126..., W2 dbcf5df7...); Rojo still on feature/alex/neon-dojo-trim.
+
+### Skipped / not run
+- A phone screenshot of the new Rebirth layout (the harness opens and closes the panel too fast to capture).
+- My floor fix was swept into the doc subagent's commit c9ef95a4 rather than its own commit (pushed history, not rewritten).

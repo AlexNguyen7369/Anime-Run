@@ -201,7 +201,7 @@ function Skin.Button(button, tone)
 	button:SetAttribute("DojoTextColor", look[5])
 	local corner = button:FindFirstChildOfClass("UICorner") or child(button, "UICorner", "Corner")
 	local function style()
-		corner.CornerRadius = UDim.new(0, 6) -- UiTheme.Apply snaps new corners to 8: set again after it
+		corner.CornerRadius = UDim.new(0, UiTheme.Radius.S) -- the S token (HUD_LAYOUT_SPEC 8), set again after UiTheme.Apply
 		if button:IsA("TextButton") then
 			Dojo.Text(button, "Item")
 		end

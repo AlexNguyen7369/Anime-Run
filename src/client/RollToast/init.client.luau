@@ -42,6 +42,8 @@ local Dojo = require(script.Parent:WaitForChild("AnimeSkin")).Dojo
 
 local A = RollAnimConfig
 local COMPACT_TEXT_BAND = 20 -- px each for the odds and the name under the compact figure
+local COMPACT_PHONE_BAND = 0.3 -- phones: the roll's bottom within this share of the screen height (proposed, lead 2026-12-08)
+local COMPACT_LANE_GAP = 8 -- px between the roll and the race map's lane (proposed)
 local SWAP_POP = 0.85 -- a cycle swap grows from this scale to 1x
 local SWAP_POP_TIME = 0.16 -- s, at most
 local LAND_RISE = 0.35 -- share of LAND spent growing to LAND_POP; the rest settles while the text appears
@@ -1451,11 +1453,27 @@ local function fitCompact()
 		local levelTop = level.AbsolutePosition.Y + GuiService:GetGuiInset().Y
 		figure = math.min(figure, math.floor(levelTop - A.COMPACT_GAP - toastTop - bands))
 	end
+	-- Phones (UI fix pass 2026-12-08, HUD_LAYOUT_SPEC 5 "Run lane", proposed): the whole roll stays in the top band, its
+	-- bottom within COMPACT_PHONE_BAND of the screen height, so it never sits over the runner; the figure shrinks to fit.
+	local viewport = camera and camera.ViewportSize or Vector2.zero
+	if viewport.Y > 0 and viewport.Y <= 500 then
+		figure = math.min(figure, math.floor(COMPACT_PHONE_BAND * viewport.Y) - toastTop - bands)
+	end
+	figure = math.max(0, figure)
 	local total = bands + figure
+	-- Clear of the right lane: while RacerHud/RaceMap shows, the roll's right edge stays COMPACT_LANE_GAP left of it.
+	local minW, maxW = A.COMPACT_MIN, A.COMPACT_MAX
+	local map = racerHud and racerHud:FindFirstChild("RaceMap")
+	if map and map.Visible and map.AbsoluteSize.X > 0 then
+		local centre = gui.AbsolutePosition.X + gui.AbsoluteSize.X / 2
+		local room = math.max(0, 2 * (map.AbsolutePosition.X - COMPACT_LANE_GAP - centre))
+		maxW = math.min(maxW, room)
+		minW = math.min(minW, maxW)
+	end
 	toast.Position = UDim2.new(0.5, 0, 0, toastTop)
 	toast.Size = UDim2.new(A.COMPACT_WIDTH, 0, 0, total)
-	toastSize.MinSize = Vector2.new(A.COMPACT_MIN, total)
-	toastSize.MaxSize = Vector2.new(A.COMPACT_MAX, total)
+	toastSize.MinSize = Vector2.new(minW, total)
+	toastSize.MaxSize = Vector2.new(maxW, total)
 	local top = 0
 	local share = figure / total
 	local band = COMPACT_TEXT_BAND / total
@@ -1553,6 +1571,16 @@ UiTheme.Apply(showcase)
 -- Last: this can yield, and a roll may arrive meanwhile
 local hud = playerGui:WaitForChild("RacerHud")
 hud:WaitForChild("Level"):GetPropertyChangedSignal("AbsolutePosition"):Connect(fitCompact)
+-- The race map's lane: the roll keeps left of the card while it shows (it appears and moves with a race).
+task.spawn(function()
+	local map = hud:WaitForChild("RaceMap", 30)
+	if map then
+		for _, property in { "Visible", "AbsolutePosition", "AbsoluteSize" } do
+			map:GetPropertyChangedSignal(property):Connect(fitCompact)
+		end
+		fitCompact()
+	end
+end)
 task.spawn(function()
 	local row = playerGui:WaitForChild("HudChrome"):WaitForChild("TopRight")
 	-- Daily's countdown changes its width; the position settles after the size, so follow both

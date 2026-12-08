@@ -513,6 +513,14 @@ function PanelSwitch.Close(name)
 	end
 end
 
+-- Closes every registered panel (each through Close, so close guards still hold): a popup outside the switch that opens
+-- in their place (Bosses, fix pass, lead 2026-12-08, proposed) switches rather than stacks.
+function PanelSwitch.CloseAll()
+	for name in panels do
+		PanelSwitch.Close(name)
+	end
+end
+
 -- Escape backs out of any open registered page (RacerUiController and ProgressionUi also close their own panels on it;
 -- Close runs once either way).
 UserInputService.InputBegan:Connect(function(input, consumed)

@@ -12961,6 +12961,9 @@ Scenarios.catalog = require(script.Parent.CatalogTests).catalog
 Scenarios.world2_cast = require(script.Parent.World2CastTests).world2_cast
 Scenarios.world2_welcome = require(script.Parent.World2WelcomeTests).world2_welcome -- WORLD2_SPEC "Welcome"
 Scenarios.badges = require(script.Parent.BadgeTests).badges -- design doc 4.51, docs/BADGES_SPEC.md
+-- design doc 4.46 "neon dojo trim" (2026-12-08), UPGRADE_TREE_SPEC section 5 "Colours"
+Scenarios.upgrade_tree_look = require(script.Parent.UpgradeLookTests).upgrade_tree_look
+Scenarios.fix_pass = require(script.Parent.FixPassTests).fix_pass -- the UI fix pass (started by the owner 2026-12-08), offline half
 Scenarios.boss_guide = require(script.Parent.BossGuideTests).boss_guide -- docs/BOSS_GUIDE_SPEC.md
 Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- design doc 4.47 Team of 3 in World 2 and its migration
 -- deliverables w2-summon, w2-boss: Summon gives this place's Sidekick set with shared pity; boss models are in the place

@@ -684,3 +684,71 @@ Lead's reading (being drafted in Blender, `assets/hub_draft4/`, for the owner's 
 **Answered 2026-12-02** (owner, verbatim: "B1, L1, keep in view, approved"): B1, L1, the World Portal whole in the join view, the rest of the draft as drawn. The Leaderboards' lower half standing behind the Items stall from the spawn is accepted with L1. Recorded in the design doc 4.43 "Sakura Dojo Hub" item 13 and its change log, WORLD_REDESIGN_SPEC 4.5 "Remodel draft 4" and HUB_BUILD_CONTRACT "Remodel draft 4".
 - Asked 2026-12-02 (found while writing the rules): item 9's ridge "dips behind the Boss Gate with peaks either side" and has "open gaps at Race Start and the terraces". Draft 4 keeps the ridge as drawn, so the dip now lies behind the World Portal and nothing in the ridge changes at B1's corner. Options: (a) keep the ridge as drawn (the dip behind the World Portal; the approved renders show this); (b) move the dip and a gap to behind the Boss Gate at B1. The rules record the ridge as drawn. **Answered 2026-12-02** (owner, verbatim: "a, keep the dip"): (a), the ridge as drawn, the dip behind the World Portal.
 - Asked 2026-12-02 after the build (rules audit): the drafted Items to gate 270 path only clipped the boards' far end. Options: as built (path into the boards' middle, lawn beyond), slide the boards about 20 studs onto the old line, or the boards beside an open road. **Answered 2026-12-02** (owner): "As built".
+
+## 2026-12-08 Team Select fonts: Nunito or the kit (UI fix pass; design doc 4.45, 4.46)
+- The UI fix pass routes every panel and popup font through the kit (Permanent Marker, Kalam Bold, Titillium Web). The
+  Team Select / Team Setup page (`Client/TeamUi`) is left on Nunito Heavy for now. Two records disagree:
+  - Design doc 4.45 (Summon and Team Setup, P5): "Body text Titillium Web; headings and button labels Permanent Marker".
+  - `UiSpec.Theme.GuiFontFamilies.RacerTeam` records that the night dojo was approved 2026-11-20 from the Studio draft
+    `tools/studio/team_select_draft.luau`, whose header, crumb and nameplates are Nunito Heavy / Heavy Italic. Design doc
+    4.46 also says the Team Select page "does not change".
+- Question: does Team Select keep Nunito (recorded as an exception in 4.45), or move to the kit like the other pages?
+  If it moves: headings and the slot numbers would take Permanent Marker, and body text Titillium Web Bold. Blocks
+  nothing; `tools/lune/ui_theme_check` leaves TeamUi out of its font check until you rule.
+- **Answered 2026-12-08** (owner, verbatim: "approve plinths as is, keep Nunito"): Team Select keeps Nunito. The lead
+  records it in design doc 4.45; `tools/lune/ui_theme_check` leaves TeamUi out of the font check for good.
+
+## 2026-12-08 UI fix pass: the owner's picks (design doc 4.42 "Panel size", GAMEPASS_SHOP_SPEC, GIFT_SPEC section 5)
+Owner, 2026-12-08, verbatim: "start the fix pass too". Two questions asked the same day:
+- Phone panel band. **Answered 2026-12-08** (owner, picked "Taller band on phones
+  (Recommended)"): on phones (viewport height <= 500) the panel band reaches the top inset + 8 px and the screen
+  bottom - 8 px, over the Race anchor and the TURBO bar (numbers **proposed**). Recorded in design doc 4.42 "Panel size"
+  and the change log, `docs/UI_SCROLL_SPEC.md` "Phone band".
+- Gift pills on Shop cards that cannot be gifted. **Answered 2026-12-08** (owner, picked "Remove the
+  pills (Recommended)"): gamepass and Server Luck cards draw no Gift pill (their "no gifting" text stays); Gift stays on
+  the potion packs and the bundle. Recorded in the design doc change log, GAMEPASS_SHOP_SPEC and GIFT_SPEC section 5.
+  See the question below on Server Luck (answered 2026-12-08: included).
+
+## 2026-12-08 UI fix pass: lead proposals (answered by the owner 2026-12-08; built, every value **proposed**)
+**Answered 2026-12-08:** asked whether to merge PR #40 with these as built, the owner 2026-12-08, picked "Merge as built (Recommended)". So: run lane,
+compact roll on phones and the Seconds move are approved; the green Rebirth fill stays off (vermilion when met, the current
+rule); Server Luck is included in "Remove the pills"; the phone band may cover the weather icon and the active potion bottles.
+
+The owner's only word on the fix pass was "start the fix pass too". While fixing, the lead answered these design
+questions itself. They were lead proposals until the owner ruled on them (answered above, 2026-12-08):
+- **Run lane** (`src/client/RaceProgressMap.luau:481-536`, HUD_LAYOUT_SPEC 5 "Run lane"): during a race the race map card
+  moves from its authored spot to a lane on the right, 8 px under the World label (else the top-right pills), 8 px left
+  of the right column, out of the centre third and 8 px above the Turbo bar; where the lane is smaller than the card it
+  shrinks by UIScale, down to 0.4 of its size. Design doc 4.46 says HUD positions and sizes do not change ("Positions,
+  sizes, key letters, badges and behaviour do not change"). Approve the move? Lead recommends: approve (the authored
+  spot sat over the runner and the compact roll on phones).
+- **Compact roll on phones** (`src/client/RollToast/init.client.luau:45-46` COMPACT_PHONE_BAND 0.3 and COMPACT_LANE_GAP 8,
+  `fitCompact` `:1456-1476`, HUD_LAYOUT_SPEC 5): on phones (viewport height <= 500) the compact roll's bottom stays within
+  the top 30 % of the screen (the figure shrinks to fit), and while the race map shows its right edge stays 8 px left of
+  the card. Approve? Lead recommends: approve (it kept the roll off the runner).
+- **Team-row stamina Seconds** (`src/client/TeamHud.client.luau:59-63` SECONDS_SPOT, `keepSecondsClear` `:677-700`,
+  HUD_LAYOUT_SPEC 5): the number moves from its circle's bottom-left to its left middle (12 px out), with a per-frame lift
+  of 2 px clear when the active circle's growth would bring it onto the Turbo bar or the Auto icon. Design doc 4.40 says
+  the minibar's "Sizes, positions and behaviour unchanged". Approve? Lead recommends: approve (at the bottom-left the
+  Turbo bar cut it on desktop and it sat on Auto's icon on phones).
+- **Rebirth requirements fill** (`src/client/RollToast/RacerUiController.luau:546-554` `paintRebirthFill`, REBIRTH_SPEC
+  "Requirements"): the fill turns Money green once the cost is met, vermilion while it fills. Approve? Lead recommends:
+  approve (a full vermilion bar beside the REBIRTH button read as an error). Built behind `UiTheme.Rebirth.MetFillGreen`,
+  **off by default** (fix-hud-5): until you approve, the met bar stays vermilion as the current rule says; approving
+  flips the flag.
+- **Gift pills on Server Luck** (`src/shared/MonetizationConfig.luau:175-178` `ShowsGift`): the pick "Remove the pills
+  (Recommended)" was applied to the gamepass cards and also to the Server Luck cards. Confirm Server Luck was meant to be
+  included? Lead recommends: yes (the Server Luck heading already says
+  "Server-wide • no gifting", `src/client/ShopUi.client.luau:464`).
+- **Phone band over the weather icon** (`src/client/UiTest/UiSpec.luau` `PhoneBand.Covers`, UI_SCROLL_SPEC "Phone band"):
+  your pick "Taller band on phones (Recommended)" named the Race anchor and the TURBO bar. With the approved geometry
+  (top inset + 8 to screen bottom - 8, 8 px clear of the Shop column) the panel also covers the 44 px weather icon
+  button near the bottom right on phones (on 874x402 the panel spans about x 157-717, the icon x 690-734), and UiSpec
+  says a panel may cover a read-out, "never a button". May the phone band cover the weather icon while a panel is open?
+  Lead recommends: yes (the icon is unreachable only while a panel is open, and closing the panel shows it again); the
+  alternative is a band 8 px clear of the icon, about 50 px narrower on phones. (The Money read-out was already
+  coverable, UiSpec.AllowOverlap, 2026-10-08.)
+  Same question for the **potion bottles** (`RacerProgression/PotionStatus`, 64x74 each, growing left from 192 px in
+  from the right, 8 px off the bottom): on a 750x381 phone one active potion sits at about x 494-558, inside the band.
+  While a panel is open on a phone, may it cover the active potion bottles too? Lead recommends: yes, same reason.
+  Before the answer, neither was exempt for potions (the tests do not yet open a panel with a potion active on phones).

@@ -180,7 +180,8 @@ Numbers are **proposed** unless the design doc fixes them. Plan of record:
   removed; *replaced 2026-11-26: "World 2 differs only by the fourth team slot" (2026-11-24)*).
 - World label: `Client/WorldHud` shows "World N" (`WorldConfig.Id`) under the top-right pills, as wide as and
   right-aligned with HudChrome's right column, in the gap above it (phones: the HUD's UIScales): the old top-right
-  pills' dark round pill with white outlined text, in both worlds. Display only; shown in both worlds.
+  pills' round pill with white outlined text, in both worlds, coloured like them (DD 4.46 "Neon dojo trim" since
+  2026-12-08). Display only; shown in both worlds.
 - Travel: while the server holds a trip (player attribute `Travelling`, `WorldTravel.Go`, gate or admin command alike),
   TeamToast shows "Travelling to World N..."; a failed trip shows TeamToast's "TRAVEL FAILED, TRY AGAIN". The locked
   gate looks unchanged.

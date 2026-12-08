@@ -251,7 +251,9 @@ local function setBlocked(button, price, word)
 	local buyPill = button:FindFirstChild("Pill")
 	buyPill.Text = word or "Buy"
 	if word then
-		pill(buyPill, OFF_FILL, OFF_TEXT)
+		-- an owned pass reads in the owned-state tokens (fix pass, lead 2026-12-08, proposed); a restricted one stays greyed
+		local owned = word ~= RESTRICTED
+		pill(buyPill, owned and UiTheme.Owned.Plate or OFF_FILL, owned and UiTheme.Owned.Text or OFF_TEXT)
 	else
 		pill(buyPill, Dojo.Colors.Cream, Dojo.Colors.Ink)
 	end
@@ -589,16 +591,15 @@ local function giftButton(box, product, reason)
 		end
 	end)
 end
-for _, pass in config.Gamepasses do
-	giftButton(grid[pass.Id], nil, "Account-bound • no gifting")
-end
+-- Owner 2026-12-08 (fix pass): a Gift pill only where gifting exists (config.ShowsGift: the potion packs and the bundle);
+-- gamepasses and Server Luck draw none, and their headings say "no gifting".
 for _, product in config.Products do
-	if product.Section == "Potions" then
+	if not config.ShowsGift(product.Section) then
+		continue
+	elseif product.Section == "Potions" then
 		giftButton(packRow[product.Id], product)
 	elseif product.Section == "Bundle" then
 		giftButton(potions.Bundle, product)
-	elseif product.Section == "ServerLuck" then
-		giftButton(tiers[product.Id], nil, false) -- the plate's Note says why
 	end
 end
 close.Activated:Connect(function()

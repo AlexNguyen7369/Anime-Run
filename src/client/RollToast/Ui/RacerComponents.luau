@@ -58,7 +58,7 @@ local function make(class, props, parent)
 end
 
 local function round(parent)
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, parent)
+	make("UICorner", { CornerRadius = UDim.new(0, UiTheme.Radius.M) }, parent)
 end
 
 local function edge(parent, color)
@@ -244,7 +244,7 @@ end
 function Components.CardFace(tile, spec, config)
 	tile.BackgroundColor3 = WHITE
 	tile.BorderSizePixel = 0
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, tile)
+	make("UICorner", { CornerRadius = UDim.new(0, UiTheme.Radius.M) }, tile)
 	make("UIGradient", { Name = "Tint", Rotation = 90 }, tile)
 	Components.TintCard(tile, spec, config, true)
 	local shade = make("Frame", {
@@ -256,7 +256,7 @@ function Components.CardFace(tile, spec, config)
 		BorderSizePixel = 0,
 		ZIndex = 5,
 	}, tile)
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, shade)
+	make("UICorner", { CornerRadius = UDim.new(0, UiTheme.Radius.M) }, shade)
 	make("UIGradient", {
 		Rotation = 90,
 		Transparency = NumberSequence.new(1, 0.05),

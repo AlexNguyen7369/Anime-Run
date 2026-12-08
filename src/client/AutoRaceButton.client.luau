@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HudFormat = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudFormat"))
+local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SetAutoRace")
 
 local player = Players.LocalPlayer
@@ -44,7 +45,7 @@ corner.CornerRadius = UDim.new(0, 12)
 corner.Parent = button
 local stroke = Instance.new("UIStroke")
 stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-stroke.Color = Color3.fromRGB(20, 28, 48)
+stroke.Color = UiTheme.Outline
 stroke.Thickness = 2
 stroke.Parent = button
 

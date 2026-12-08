@@ -427,7 +427,7 @@ local warningLabel = label("Text", warning, {
 	TextColor3 = WARNING_BRIGHT,
 	TextWrapped = true,
 }, 72)
-local warningStroke = UiTheme.Stroke(warningLabel, 3, Color3.new(0, 0, 0))
+local warningStroke = UiTheme.Stroke(warningLabel, 3, UiTheme.Outline)
 -- The Golden King's Fortified notice (BOSS_EVENT_SPEC "The Golden King"): the Warning's place and red, for FORTIFIED_SECONDS.
 local fortifiedNotice = label("FortifiedNotice", root, {
 	AnchorPoint = Vector2.new(0.5, 0),
@@ -792,7 +792,7 @@ for _, id in BossCatalog.Order do
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	e.Tag = text("Tag", { BackgroundTransparency = 0, BackgroundColor3 = LIVE_TAG, BorderSizePixel = 0, Text = "" })
-	make("UICorner", "Round", e.Tag, { CornerRadius = UDim.new(0, 14) })
+	make("UICorner", "Round", e.Tag, { CornerRadius = UDim.new(0, UiTheme.Radius.L) })
 	e.Tag:SetAttribute("DojoTextColor", D.Colors.Cream)
 	-- The pill's own Text holds its words; a child label draws them above the Fill, which a parent's text can not be.
 	e.Pill = text("Pill", {
@@ -803,7 +803,7 @@ for _, id in BossCatalog.Order do
 		TextTransparency = 1,
 		ZIndex = 5,
 	})
-	make("UICorner", "Round", e.Pill, { CornerRadius = UDim.new(0, 4) })
+	make("UICorner", "Round", e.Pill, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 	UiTheme.Stroke(e.Pill, 1.5, D.Colors.GoldSoft, true)
 	e.PillFill = make("Frame", "Fill", e.Pill, {
 		Size = UDim2.fromScale(0, 1),
@@ -811,7 +811,7 @@ for _, id in BossCatalog.Order do
 		Visible = false,
 	})
 	D.Fill(e.PillFill, D.Colors.VermDeep, D.Colors.Verm).Rotation = 0
-	make("UICorner", "Round", e.PillFill, { CornerRadius = UDim.new(0, 4) })
+	make("UICorner", "Round", e.PillFill, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 	e.PillText =
 		make("TextLabel", "Text", e.Pill, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Text = "" })
 	e.PillText:SetAttribute("DojoTextColor", D.Colors.Cream)
@@ -934,23 +934,30 @@ local function placeCard(g, e, x, y, w, h, s, large)
 		for i, tile in e.Tiles do
 			local tx, ty = ((i - 1) % 2) * (side + inner), headH + inner + ((i - 1) // 2) * (side + inner)
 			g.Place(tile.Frame, tx, ty, side, side)
-			g.Place(tile.Art, inner, inner, side - 2 * inner, side - 2 * inner)
-			g.Place(tile.Count, inner, side - inner - side * 0.3, side - 2 * inner, side * 0.3)
+			-- the count has its own band under the art (fix pass: it was drawn over the art and cut by the tile)
+			local countH = side * 0.3
+			g.Place(tile.Art, inner, inner, side - 2 * inner, math.max(1, side - 2 * inner - countH))
+			g.Place(tile.Count, inner, side - inner - countH, side - 2 * inner, countH)
 			g.Role(tile.Count, "Item")
+			tile.Count.TextXAlignment = Enum.TextXAlignment.Center
 		end
 		g.Role(e.Title, "Title")
 		g.Role(e.RewardsHeading, "Section")
 	else
-		-- Portrait left; name, phases, pill and Details right.
+		-- Portrait left, then two rows: name and the pill, phases and Details (fix pass, lead 2026-12-08, proposed). A strip card is
+		-- about 100 units tall, so the old three rows (name, phases, then the pill) ran the pill past the card's bottom and
+		-- under Details.
 		local side = math.min(h - 2 * pad, w * 0.45)
 		local rx = pad + side + gap
-		local rw = w - rx - pad
+		local rightW = 140 * s
+		local leftW = math.max(1, w - pad - rightW - gap - rx)
+		local rowH = math.max(1, (h - 2 * pad - inner) / 2)
+		local row2 = pad + rowH + inner
 		g.Place(e.Portrait, pad, (h - side) / 2, side, side)
-		g.Place(e.Title, rx, pad, rw, 40 * s)
-		-- Phases ends before Details' column: on a short strip card Details reaches up into its row.
-		g.Place(e.Phases, rx, pad + 40 * s, math.max(1, w - pad - 140 * s - gap - rx), 26 * s)
-		g.Place(e.Pill, rx, pad + 66 * s + gap, rw, 36 * s)
-		g.Place(e.Details, w - pad - 140 * s, h - pad - stripH, 140 * s, stripH)
+		g.Place(e.Title, rx, pad, leftW, rowH)
+		g.Place(e.Pill, w - pad - rightW, pad, rightW, rowH)
+		g.Place(e.Phases, rx, row2, leftW, rowH)
+		g.Place(e.Details, w - pad - rightW, row2, rightW, rowH)
 		g.Role(e.Title, "Item")
 	end
 	g.Role(e.Phases, "Body")
@@ -1496,12 +1503,28 @@ do -- its own scope: this file is at Luau's limit of locals
 	local function toggleBosses()
 		bossesOpen = not bossesOpen
 		if bossesOpen then
+			-- Fix pass (lead 2026-12-08, proposed): Bosses switches with the panels, never stacks behind one. Opening it closes the
+			-- open panel; a close guard that keeps one (Team's unsaved draft) keeps Bosses shut.
+			PanelSwitch.CloseAll()
+			if PanelSwitch.AnyOpen() then
+				bossesOpen = false
+				return
+			end
 			detailsFor = nil -- opens on the cards
 			bossesClosing = false
-			bossesPanel.Visible = not PanelSwitch.AnyOpen()
+			bossesPanel.Visible = true
 			DojoHandscroll.Open(bossesPanel) -- design doc 4.46: unrolls from its centre, input live
 		end
 	end
+	-- ...and a panel opening closes Bosses for good (it does not come back when that panel closes).
+	PanelSwitch.OnChange(function()
+		if bossesOpen and PanelSwitch.AnyOpen() then
+			bossesOpen = false
+			bossesClosing = false
+			bossesPanel.Visible = false
+		end
+	end)
+	make("BindableEvent", "ToggleBosses", root, {}).Event:Connect(toggleBosses) -- test seam (ui_fix_pass): the press
 	bossButton.Activated:Connect(toggleBosses)
 	local function gatePressed(prompt)
 		if
@@ -1665,7 +1688,8 @@ end
 
 -- The button shows to everyone outside the arena; the popup's rows follow the event. Read afresh at each call (UiBossPaid).
 local function drawBossButton(phase, inEvent, joinable)
-	local shown = not inEvent and not tutorialActive()
+	-- DD 4.33: the Upgrades tree hides the HUD buttons while open, this column too (fix pass: its zoom buttons sat on Team)
+	local shown = not inEvent and not tutorialActive() and not PanelSwitch.IsOpen("Upgrades")
 	if joinable ~= pulsing then
 		pulsing = joinable
 		if stopPulse then

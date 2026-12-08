@@ -20,19 +20,16 @@
 --   - Roblox Reduced Motion: the Reduced sheet (M4: period x4, no breath, beat, surge or burst; spirits and the summon ring
 --     hidden; no emitter; the moment a slow 1-stud lift and glow). REDUCED EFFECTS (ReduceEffects): every emitter off, the
 --     pieces keep moving (M5).
-local GuiService = game:GetService("GuiService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Engine = require(script.Parent:WaitForChild("PortalMotion"))
+local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local M = require(Shared:WaitForChild("AltarMotion"))
 local Data = require(Shared:WaitForChild("AltarMotionSheets"))
 local WorldConfig = require(Shared:WaitForChild("WorldConfig"))
-
-local player = Players.LocalPlayer
 
 local ANCHOR_POLL = 1 -- s between looks for the court's place
 local MOMENT_KEEP = 3 -- s after a summon its event stays on (every curve rests by 2 s, 2.4 under Reduced Motion)
@@ -76,12 +73,9 @@ local function hexOr(hex, fallback)
 end
 
 -- Settings ---------------------------------------------------------------------------------------------------------------
-local function reducedMotion()
-	return GuiService.ReducedMotionEnabled == true
-end
-local function reduceEffects()
-	return player:GetAttribute("ReduceEffects") == true
-end
+-- Both switches come from Client/UiMotion (one source); this view treats them apart.
+local reducedMotion = UiMotion.ReducedMotion
+local reduceEffects = UiMotion.ReduceEffects
 
 -- Pieces -----------------------------------------------------------------------------------------------------------------
 local function newPart(parent, name, size, color, neon, shape)

@@ -84,11 +84,11 @@ local damage = label("Damage", panel, { Text = "" })
 -- in vermilion.
 local D = AnimeSkin.Dojo
 local shareBar = make("Frame", "ShareBar", panel, { BackgroundColor3 = D.Colors.Lacquer, BorderSizePixel = 0 })
-make("UICorner", "Round", shareBar, { CornerRadius = UDim.new(0, 4) })
+make("UICorner", "Round", shareBar, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 make("UIStroke", "Edge", shareBar, { Color = D.Colors.Rim, Thickness = 2 })
 local shareFill = make("Frame", "Fill", shareBar, { BorderSizePixel = 0, Size = UDim2.fromScale(0, 1) })
 D.Fill(shareFill, D.Colors.VermLight, D.Colors.VermDeep)
-make("UICorner", "Round", shareFill, { CornerRadius = UDim.new(0, 4) })
+make("UICorner", "Round", shareFill, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 make("Frame", "Mark", shareBar, { -- the share that pays (BossEventConfig.MinDamageShare)
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(Cfg.MinDamageShare, 0.5),

@@ -172,4 +172,11 @@ for _, product in MonetizationConfig.Products do
 	end
 end
 
+-- Whether a Shop section's cards draw a Gift pill (owner 2026-12-08, GAMEPASS_SHOP_SPEC, GIFT_SPEC section 5): only the
+-- potion packs and the bundle can be gifted; gamepasses and Server Luck draw none and say "no gifting" instead.
+local GIFT_SECTIONS = { Potions = true, Bundle = true }
+function MonetizationConfig.ShowsGift(section)
+	return GIFT_SECTIONS[section] == true
+end
+
 return MonetizationConfig

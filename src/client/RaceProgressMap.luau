@@ -478,24 +478,66 @@ function Controller.Attach(hud, player, remote)
 		card.Visible = visible()
 	end
 
+	-- The right lane (HUD_LAYOUT_SPEC 5 "Run lane", UI fix pass 2026-12-08, proposed): the card sits 8 px under the World
+	-- label (else the top-right pills), its right edge 8 px left of the right column, never into the centre third of the
+	-- screen (the runner) and 8 px above the Turbo bar. Where the lane is smaller than the card it scales down (its
+	-- UIScale: Ui/RacerHud's zoom times the lane's share). Screen space only: rivals' billboards are not judged.
+	local LANE_GAP = 8
+	local LANE_MIN_SCALE = 0.4
+	local cardScale = card:FindFirstChildOfClass("UIScale")
 	local function fit()
 		local camera = workspace.CurrentCamera
 		if not camera then
 			return
 		end
-		local right = camera.ViewportSize.Y <= 500 and 10 or 20
-		local y = camera.ViewportSize.Y <= 500 and 64 or 68
-		-- Left of the right button column (Quests and its badge, Shop, Summon), 8 px clear at any size: at the edge the
-		-- map and its rival name sat over Quests.
+		local origin, screen = hud.Gui.AbsolutePosition, hud.Gui.AbsoluteSize
+		if screen.X <= 0 then
+			return
+		end
+		local phone = camera.ViewportSize.Y <= 500
 		local playerGui = player:FindFirstChildOfClass("PlayerGui")
 		local hudChrome = playerGui and playerGui:FindFirstChild("HudChrome")
 		local column = hudChrome and hudChrome.Enabled and hudChrome:FindFirstChild("ShopColumn")
-		if column and column.Visible and hudChrome.AbsoluteSize.X > 0 then -- both ScreenGuis share the insets
-			right = math.max(right, hudChrome.AbsoluteSize.X - column.AbsolutePosition.X + 8)
+		local pills = hudChrome and hudChrome.Enabled and hudChrome:FindFirstChild("TopRight")
+		local worldHud = playerGui and playerGui:FindFirstChild("WorldHud")
+		local world = worldHud and worldHud.Enabled and worldHud:FindFirstChild("WorldLabel")
+		-- Right edge: left of the right button column (Quests and its badge, Shop, Summon), else near the screen edge.
+		local right = origin.X + screen.X - (phone and 10 or 20)
+		if column and column.Visible and column.AbsoluteSize.X > 0 then
+			right = math.min(right, column.AbsolutePosition.X - LANE_GAP)
 		end
-		-- The map has a fixed authored anchor. It must not push the persistent HUD
+		-- Top: under the World label, else under the pills, else the authored spot.
+		local top = origin.Y + (phone and 64 or 68)
+		local above = (world and world.Visible and world) or (pills and pills.Visible and pills) or nil
+		if above and above.AbsoluteSize.Y > 0 then
+			top = above.AbsolutePosition.Y + above.AbsoluteSize.Y + LANE_GAP
+		end
+		local left = origin.X + screen.X * 2 / 3
+		local bottom = origin.Y + screen.Y - LANE_GAP
+		local turbo = hud.Turbo and hud.Turbo.Parent
+		if turbo and turbo.AbsoluteSize.Y > 0 then
+			bottom = math.min(bottom, turbo.AbsolutePosition.Y - LANE_GAP)
+		end
+		-- Ui/RacerHud's own zoom for this viewport (its fit(): phones height / 390, desktop height / 720)
+		local height = camera.ViewportSize.Y > 1 and camera.ViewportSize.Y or screen.Y
+		local zoom = phone and math.clamp(height / 390, 0.85, 1.15) or math.clamp(height / 720, 0.6, 1.4)
+		local natural = Vector2.new(card.Size.X.Offset, card.Size.Y.Offset) * zoom
+		-- Whole px, rounded inwards (the card is placed at floor(right), floor(top)), with 1 px to spare for the UIScale's
+		-- own rounding: a phone drew the card 0.9 px into the centre third (lead's Studio run 2026-12-08, 499.1 vs 500).
+		local rightPx, topPx = math.floor(right - origin.X), math.floor(top - origin.Y)
+		local leftPx, bottomPx = math.ceil(left - origin.X), math.floor(bottom - origin.Y)
+		local share = 1
+		if natural.X > 0 and natural.Y > 0 then
+			share = math.min(1, (rightPx - leftPx - 1) / natural.X, (bottomPx - topPx - 1) / natural.Y)
+		end
+		share = math.max(LANE_MIN_SCALE, share)
+		if cardScale and math.abs(cardScale.Scale - zoom * share) > 1e-3 then
+			cardScale.Scale = zoom * share
+		end
+		-- The map has a fixed spot in the lane. It must not push the persistent HUD
 		-- (especially the Backpack/Items entry) when a race starts.
-		card.Position = UDim2.new(1, -right, 0, y)
+		card.AnchorPoint = Vector2.new(1, 0)
+		card.Position = UDim2.fromOffset(rightPx, topPx)
 	end
 	function self.Destroy()
 		destroyed, state = true, nil

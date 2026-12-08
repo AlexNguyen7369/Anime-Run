@@ -64,13 +64,15 @@ local function refit()
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
 
-local function line(name, y, height, textSize, color)
+-- Kit fonts (design doc 4.46, banners in the Scroll Dojo look): Permanent Marker for VS / DEFEATED, Titillium Web for
+-- the names. Both are enum fonts, so TextService:GetTextSize below can measure them.
+local function line(name, y, height, textSize, color, face)
 	local text = Instance.new("TextLabel")
 	text.Name = name
 	text.Position = UDim2.fromOffset(TEXT_LEFT, y)
 	text.Size = UDim2.new(1, -(TEXT_LEFT + TEXT_RIGHT), 0, height)
 	text.BackgroundTransparency = 1
-	text.Font = UiTheme.Font
+	text.FontFace = face
 	text.TextSize = textSize
 	text.TextColor3 = color
 	text.TextXAlignment = Enum.TextXAlignment.Left
@@ -81,14 +83,14 @@ local function line(name, y, height, textSize, color)
 	return text
 end
 
-local vs = line("Vs", 6, 44, 42, D.Colors.Verm)
+local vs = line("Vs", 6, 44, 42, D.Colors.Verm, UiTheme.Scroll.Heading)
 vs.Text = "VS"
 vs.Visible = false
-local defeated = line("Defeated", 6, 44, 42, D.Colors.Gold)
+local defeated = line("Defeated", 6, 44, 42, D.Colors.Gold, UiTheme.Scroll.Heading)
 defeated.Text = "DEFEATED!"
 defeated.Visible = false
-local enemyName = line("EnemyName", 50, 32, 28, D.Colors.Cream)
-local trackName = line("TrackName", 84, 20, 16, D.Colors.GoldSoft)
+local enemyName = line("EnemyName", 50, 32, 28, D.Colors.Cream, UiTheme.Scroll.Body)
+local trackName = line("TrackName", 84, 20, 16, D.Colors.GoldSoft, UiTheme.Scroll.Body)
 
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 refit()

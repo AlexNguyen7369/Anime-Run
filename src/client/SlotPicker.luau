@@ -4,6 +4,7 @@
 -- "Trail" shows each slot's Slot<n>Aura / Slot<n>Trail (Remotes.MarketEquip(kind, id or nil, slot)); kind
 -- "Character" shows each slot's Team member (the caller sends Remotes.SetTeam). The server decides. Shared by the
 -- Market detail pane and the Backpack.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,6 +14,7 @@ local Market = require(shared:WaitForChild("MarketConfig"))
 local CharacterCatalog = require(shared:WaitForChild("CharacterCatalog"))
 local UiTheme = require(shared:WaitForChild("UiTheme"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
+local PopupFocus = require(script.Parent:WaitForChild("PopupFocus"))
 
 -- Design doc 4.46 pickers frame: a free slot is a paper card (ink words), the slot wearing the item a vermilion tile
 -- (cream words, gold rim): tapping it removes the item.
@@ -122,6 +124,19 @@ function SlotPicker.new(name, parent, props, onPick)
 			onPick(slot, if here then nil else picker.Id, true)
 		end)
 	end
+	-- Gamepad focus (HUD_LAYOUT_SPEC section 7): when the slots appear, a gamepad's selection moves onto SLOT 1 unless it
+	-- is in the slots already. Inline in its pane, so no selection group: the selection can leave it freely.
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not (frame.Visible and PopupFocus.UsesGamepad()) then
+			return
+		end
+		task.defer(function() -- after the layout, so the button has a size
+			local selected = GuiService.SelectedObject
+			if frame.Visible and not (selected and selected:IsDescendantOf(frame)) then
+				GuiService.SelectedObject = picker.Buttons[1].Button
+			end
+		end)
+	end)
 	-- 12 units apart; "SLOT n" on the Body role over the item on the Caption role, 12 units in from the edges.
 	function picker:Layout(g)
 		local gap = g.px(AnimeSkin.Units.Gap)

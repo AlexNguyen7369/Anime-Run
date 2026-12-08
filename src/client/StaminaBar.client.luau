@@ -13,6 +13,7 @@ local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local RunnerFactory = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RunnerFactory"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local StaminaConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StaminaConfig"))
+local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 
 local EMPTY = Color3.fromRGB(20, 26, 48)
 local TRAIL = Color3.fromRGB(235, 240, 255)
@@ -55,7 +56,7 @@ local function attach(copy)
 		BorderSizePixel = 0,
 	}, gui)
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, back)
-	local stroke = make("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1.5 }, back)
+	local stroke = make("UIStroke", { Color = UiTheme.Outline, Thickness = 1.5 }, back)
 	-- Rounded fills, no CanvasGroup: one render target per runner is costly and blurs the bar at this size
 	local function bar(name, color, z)
 		local frame = make("Frame", {
@@ -108,7 +109,7 @@ local function attach(copy)
 		if stopPulse then
 			stopPulse()
 			stopPulse = nil
-			stroke.Color = Color3.new(0, 0, 0)
+			stroke.Color = UiTheme.Outline
 			return
 		end
 		stroke.Color = StaminaConfig.COLORS.Low

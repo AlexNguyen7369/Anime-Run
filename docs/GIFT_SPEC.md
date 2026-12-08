@@ -23,8 +23,8 @@ A player buys a potion product with Robux for another player in the same server.
   delayed ordinary receipt never uses up a gift (`src/shared/MonetizationConfig.luau:160-173`).
 - `GiftService.Product` accepts only `Potions` and `Bundle` products whose grants are known potion ids, 1 to 1000 each
   (`src/server/GiftService.luau:54-75`).
-- Not giftable: gamepasses ("Account-bound • no gifting", `src/client/ShopUi.client.luau:347`, `:592-594`), Server
-  Luck (`:600-601`; refused by the server, `GiftTests.luau:51`), gem packs and the boss spawn (no gift id).
+- Not giftable: gamepasses ("Account-bound • no gifting", `src/client/ShopUi.client.luau:349`, no Gift pill `:594-603`),
+  Server Luck ("Server-wide • no gifting" `:464`, no Gift pill `:594-603`; refused by the server, `GiftTests.luau:51`), gem packs and the boss spawn (no gift id).
 - A gift lands even when the recipient's bag is full. DD 4.41 (DD:581): "Only rolling is blocked: passes, daily
   rewards, codes and gifts still land."
 - Paid-luck gifts and restricted players: `docs/MONETIZATION_SPEC.md` "Restricted players" (ECON-06, owner

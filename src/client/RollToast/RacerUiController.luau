@@ -93,7 +93,7 @@ gemsValue.TextXAlignment = Enum.TextXAlignment.Left
 gemsValue.Text = "0"
 gemsValue.ZIndex = 3
 UiTheme.Gradient(gemsValue, GEM, GEM_DEEP)
-UiTheme.Stroke(gemsValue, 2, Color3.fromRGB(18, 22, 43))
+UiTheme.Stroke(gemsValue, 2, UiTheme.Outline)
 gemsValue.Parent = gemsPlate
 -- Follows MoneyValue's desktop and phone layouts, so it needs no phone branch of its own.
 local function placeGems()
@@ -251,7 +251,7 @@ local function switch(toggle, on)
 		knob.Size = UDim2.fromScale(0.6, 1)
 		knob.BorderSizePixel = 0
 		knob.ZIndex = 3
-		Instance.new("UICorner", knob).CornerRadius = UDim.new(0, 10)
+		Instance.new("UICorner", knob).CornerRadius = UDim.new(0, UiTheme.Radius.M)
 		local edge = Instance.new("UIStroke")
 		edge.Thickness, edge.Color = 3, UiTheme.Outline
 		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -543,6 +543,16 @@ end
 -- indexFrame gives it the Item role (scaled, at most the token size).
 local rebirthCaption = rebirth.RebirthButton:FindFirstChild("RebirthButtonLabel", true)
 local rebirthBusy, rebirthReply = false, nil
+-- The requirement fill (UI fix pass 2026-12-08, colours proposed): vermilion on its paper track; Money
+-- green once met only when MetFillGreen is on (off: the owner kept it vermilion, 2026-12-08).
+local function paintRebirthFill(eligible)
+	-- green when met only behind UiTheme.Rebirth.MetFillGreen (lead proposal, kept off by the owner 2026-12-08); off: vermilion always
+	if eligible and UiTheme.Rebirth.MetFillGreen then
+		AnimeSkin.Dojo.Fill(rebirth.Fill, palette.Money, palette.MoneyDeep)
+	else
+		AnimeSkin.Dojo.Fill(rebirth.Fill, AnimeSkin.Dojo.Colors.VermLight, AnimeSkin.Dojo.Colors.Verm)
+	end
+end
 local function refreshRebirth()
 	local level = player:GetAttribute("RebirthLevel") or 0
 	local nextMultiplier = rebirthConfig.NextMultiplier(level)
@@ -552,6 +562,7 @@ local function refreshRebirth()
 	local required = rebirthConfig.Requirements(level).Money
 	local maxed = level >= rebirthConfig.MAX_LEVEL
 	local eligible = not maxed and rebirthConfig.CanRebirth(level, money.Value)
+	paintRebirthFill(eligible)
 	rebirth.BarText.Text = maxed and "MAX REBIRTH"
 		or string.format("%s / %s", format.MoneyText(money.Value), format.MoneyText(required))
 	UiFeedback.Play("RebirthBar", nil, {
@@ -914,24 +925,99 @@ end
 local function units(frame, px)
 	return math.floor(AnimeSkin.Px(px) / baseScale(frame) + 0.5)
 end
+-- Design doc 4.42 "Nothing under 13 px", on screen.
+local TEXT_FLOOR = 13
+-- A scaled text's UITextSizeConstraint is in screen px: Roblox sizes TextScaled text in the drawn (post-UIScale) box and
+-- clamps that size, so its limits are not multiplied by the panel's UIScale (a fixed TextSize is). Measured in Studio
+-- (lead, 2026-12-08, Rebirth at UIScale 0.611): the footer line's 28-unit box drew 17.1 px tall and its text took the
+-- minimum, 22, as 22 px (TextBounds 22) and overflowed. So scaled limits take px (AnimeSkin.Px), fixed sizes units.
 -- One of the five text roles (AnimeSkin.Label) at its px size on screen, after Label's own deferred pass. `fit`: a
--- Body or Caption line may shrink to the Caption size to stay on its line.
+-- Body or Caption line may shrink (to TEXT_FLOOR) to stay on its line.
 local function role(frame, text, name, fit)
 	AnimeSkin.Label(text, name)
 	local function scaled()
-		local size = math.min(units(frame, TOKEN[name]), 100)
-		local floor = math.min(size, units(frame, TOKEN.Caption))
 		if HEAVY[name] or fit then
+			local size = math.clamp(AnimeSkin.Px(TOKEN[name]), TEXT_FLOOR, 100)
 			text.TextScaled = true
 			local limit = text:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize, limit.MinTextSize = size, floor
+			limit.MaxTextSize, limit.MinTextSize = size, TEXT_FLOOR
 			limit.Parent = text
 		else
-			text.TextSize = size
+			text.TextSize = math.min(units(frame, TOKEN[name]), 100)
 		end
 	end
 	scaled()
 	task.defer(scaled)
+end
+-- Design doc 4.42 "Nothing under 13 px", on screen: phones take every token at AnimeSkin's PHONE_SCALE, which put the
+-- 13 px caption at 10 px (UI fix pass, lead 2026-12-08, proposed; the floor is the design doc's "Nothing under 13 px"). After a panel's layout (and the roles' deferred passes),
+-- every text in it is raised to 13 px on screen: a fixed TextSize times the UIScales above it, a scaled text's
+-- MinTextSize as it stands (screen px, see role).
+local floorWatched = setmetatable({}, { __mode = "k" })
+local function screenScale(gui)
+	local scale, o = 1, gui
+	while o and not o:IsA("LayerCollector") do
+		local s = o:FindFirstChildOfClass("UIScale")
+		-- motion scales (UiMotion's MotionScale, a button's HoverScale) rest at 1: a pop or hover mid-tween is not the
+		-- size the text rests at
+		if s and s.Name ~= "MotionScale" and s.Name ~= "HoverScale" then
+			scale *= s.Scale
+		end
+		o = o.Parent
+	end
+	return scale
+end
+local function floorText(text)
+	if text.TextScaled then
+		-- screen px already (see role): at least TEXT_FLOOR whatever the panel's scale; a missing constraint caps nothing
+		local limit = text:FindFirstChildOfClass("UITextSizeConstraint")
+		if not limit then
+			limit = Instance.new("UITextSizeConstraint")
+			limit.MaxTextSize = 100
+			limit.Parent = text
+		end
+		if limit.MaxTextSize < TEXT_FLOOR then
+			limit.MaxTextSize = TEXT_FLOOR
+		end
+		if limit.MinTextSize < TEXT_FLOOR then
+			limit.MinTextSize = TEXT_FLOOR
+		end
+		return
+	end
+	-- a fixed TextSize is drawn times the UIScales above it
+	local scale = screenScale(text)
+	if scale <= 0 then
+		return
+	end
+	local need = math.ceil(TEXT_FLOOR / scale - 1e-3)
+	if text.TextSize < need then
+		text.TextSize = need
+	end
+end
+-- A text box's height in design units that holds TEXT_FLOOR px at the frame's resting scale (2 px to spare), never less
+-- than `h`; the box grows about its middle (`y` returned moved up by half the growth).
+local function floorBox(frame, y, h)
+	local need = math.ceil((TEXT_FLOOR + 2) / baseScale(frame))
+	if h >= need then
+		return y, h
+	end
+	return y - math.floor((need - h) / 2), need
+end
+local function floorTexts(root)
+	for _, d in root:GetDescendants() do
+		if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+			floorText(d)
+			if not floorWatched[d] then
+				floorWatched[d] = true -- a later TextSize or TextScaled write (the generated fit, a role) is floored again
+				d:GetPropertyChangedSignal("TextSize"):Connect(function()
+					floorText(d)
+				end)
+				d:GetPropertyChangedSignal("TextScaled"):Connect(function()
+					floorText(d)
+				end)
+			end
+		end
+	end
 end
 local function place(gui, x, y, w, h)
 	gui.AnchorPoint = Vector2.zero
@@ -946,10 +1032,9 @@ local function tabsRow(strip, g)
 			tab.Size = UDim2.fromOffset(width, 40)
 			local caption = tab:FindFirstChild("AnimeCaption")
 			caption.Position, caption.Size = UDim2.fromOffset(8, 0), UDim2.new(1, -16, 1, 0)
-			local size = g.u(TOKEN.Body)
-			AnimeSkin.Text(caption, size)
-			caption:FindFirstChildOfClass("UITextSizeConstraint").MinTextSize =
-				math.min(size, math.ceil(14 / baseScale(g.Frame)))
+			-- scaled: the limits are screen px (see role); 14 px or more on screen
+			AnimeSkin.Text(caption, math.max(14, AnimeSkin.Px(TOKEN.Body)))
+			caption:FindFirstChildOfClass("UITextSizeConstraint").MinTextSize = 14
 			local badge = tab:FindFirstChild("Badge")
 			if badge then
 				badge.Size = UDim2.fromOffset(g.u(24), g.u(24))
@@ -1024,6 +1109,8 @@ local function indexFrame(refs, icon, content)
 		g.Top = small and 144 or 164
 		g.Height = H - g.Top - 82
 		content(g)
+		-- after the roles' own deferred passes (AnimeSkin.Label, role's scaled): one more frame, then the floor
+		task.defer(task.defer, floorTexts, frame)
 	end
 	local queued = false
 	local function queue()
@@ -1062,41 +1149,18 @@ local function footerLine(refs, g, value)
 		AnimeSkin.Dojo.FooterPlate(line, 10)
 	end
 	line.Text = value
-	place(line, math.floor(g.W * 303 / 920), g.H - 60, math.floor(g.W * 312 / 920), 28)
+	local lineY, lineH = floorBox(g.Frame, g.H - 60, 28) -- 13 px of text fits at any panel scale
+	place(line, math.floor(g.W * 303 / 920), lineY, math.floor(g.W * 312 / 920), lineH)
 	line.TextXAlignment = Enum.TextXAlignment.Center
 	g.Role(line, "Body", true)
 end
 
--- The phone-only scrolling middle of the Rebirth panel (rewards and requirements); nil on desktop, where both go back
--- to the panel face. Styled like the Player Profile list.
-local function rebirthMiddle(phone)
-	local middle = rebirth.Panel:FindFirstChild("RebirthMiddle")
-	if phone and not middle then
-		middle = Instance.new("ScrollingFrame")
-		middle.Name = "RebirthMiddle"
-		middle.BackgroundTransparency = 1
-		middle.BorderSizePixel = 0
-		middle.ScrollBarThickness = 5
-		middle.ScrollBarImageColor3 = palette.Muted
-		middle.ScrollingDirection = Enum.ScrollingDirection.Y
-		middle.ClipsDescendants = true
-		middle.ZIndex = 3
-		middle.Parent = rebirth.Panel
-	end
-	if middle then
-		middle.Visible = phone
-	end
-	for _, part in { rebirth.Rewards, rebirth.Requirements } do
-		part.Parent = phone and middle or rebirth.Panel
-	end
-	return phone and middle or nil
-end
 -- 4.46 rebirth frame: the warning on a slip with a vermilion bar and title, the requirement bar a vermilion fill on
 -- a paper track; the free points line cream on the footer's lacquer plate.
 AnimeSkin.Plate(rebirth.Warning, AnimeSkin.Tint.Danger)
 rebirth.WarningTitle:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Verm)
 AnimeSkin.Dojo.Fill(rebirth.Bar, AnimeSkin.Dojo.Colors.Track)
-AnimeSkin.Dojo.Fill(rebirth.Fill, AnimeSkin.Dojo.Colors.VermLight, AnimeSkin.Dojo.Colors.Verm)
+refreshRebirth() -- the fill's colour follows eligibility (paintRebirthFill)
 stats.Points:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Cream)
 AnimeSkin.Dojo.FooterPlate(stats.Points, 10)
 indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
@@ -1112,10 +1176,14 @@ indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
 		part.ZIndex = 3
 	end
 	-- WARNING and its rule side by side.
+	-- The title starts clear of the plate's vermilion tint bar (AnimeSkin.Plate's AnimePlate, the title's own colour):
+	-- at x 0 the W's first stroke sat on the bar and read as cut (UI fix pass, lead 2026-12-08, proposed).
 	local warnH, headW = 2 * lineH, u(150)
+	local tintBar = rebirth.Warning:FindFirstChild("AnimePlate")
+	local titleX = (tintBar and tintBar.Position.X.Offset + tintBar.Size.X.Offset or 0) + inner
 	place(rebirth.Warning, left, g.Top, width, warnH)
-	place(rebirth.WarningTitle, 0, math.floor((warnH - headH) / 2), headW, headH)
-	place(rebirth.WarningText, headW + gap, 0, width - headW - gap, warnH)
+	place(rebirth.WarningTitle, titleX, math.floor((warnH - headH) / 2), headW, headH)
+	place(rebirth.WarningText, titleX + headW + gap, 0, width - titleX - headW - gap, warnH)
 	-- REQUIREMENTS and its bar on the left of the bottom row, REBIRTH on the right: both inside the Index's content area,
 	-- clear of the frame's stripe art.
 	local buttonW, buttonH, barH = u(160), u(SPACE.Button), u(SPACE.ButtonSmall)
@@ -1131,32 +1199,37 @@ indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
 	local cardH = math.max(0, reqTop - gap - rewardsTop - headH - inner)
 	local cardW = math.floor((width - 2 * gap) / 3)
 	local stepX, stepY, rewardsH = cardW + gap, 0, headH + inner + cardH
-	-- Phones: the content needs more height than the panel has (UI audit), so rewards and requirements scroll in a
-	-- list left of the REBIRTH button, under the warning; both stay fixed. Desktop keeps them on the panel face.
-	local middle = rebirthMiddle(g.Phone)
-	if middle then
+	local iconPad = inner
+	-- Phones: the panel is short (a 102 px scroll list held 184 px; lead's iPhone run 2026-12-08), so nothing scrolls:
+	-- under the warning, NEXT REBIRTH's three rewards are stacked one-line rows on the left; REQUIREMENTS and its bar
+	-- on the right, the REBIRTH button under them (beside them where the panel is too short). A row holds 13 px text
+	-- with 6 to spare (4.42).
+	if g.Phone then
+		local colW, small = math.floor((width - gap) / 2), math.floor(inner / 2)
+		cardH = math.max(lineH, math.ceil((TEXT_FLOOR + 6) / baseScale(g.Frame)))
+		cardW, stepX, stepY, iconPad = colW, 0, cardH + small, small
+		rewardsH = headH + inner + 3 * cardH + 2 * small
+		reqW, reqTop = width - colW - gap, rewardsTop
 		buttonW = u(110)
-		local listW = width - buttonW - gap
-		place(rebirth.RebirthButton.Parent, left + width - buttonW, bottom - buttonH, buttonW, buttonH)
-		place(middle, left, rewardsTop, listW, bottom - rewardsTop)
-		left, rewardsTop, width = 0, 0, listW - u(12) -- clear of the scroll bar
-		cardH, cardW = lineH + 2 * inner, width
-		stepX, stepY = 0, cardH + inner
-		rewardsH = headH + inner + 3 * cardH + 2 * inner
-		reqW, reqTop = width, rewardsH + gap
-		place(rebirth.Requirements, 0, reqTop, reqW, reqH)
+		-- A panel too short to stack REQUIREMENTS over REBIRTH (a small scale: lead's ui_layout at 844 x 390 and
+		-- 667 x 375) puts REBIRTH beside them instead, so the two never overlap at any scale.
+		if reqH + gap + buttonH > bottom - rewardsTop then
+			reqW = math.max(0, reqW - buttonW - gap)
+		end
+		place(rebirth.Requirements, left + colW + gap, reqTop, reqW, reqH)
 		place(rebirth.RequirementsTitle, 0, 0, reqW, headH)
 		place(rebirth.Bar.Parent, 0, headH + inner, reqW, barH)
 		place(rebirth.BarText, 0, 0, reqW, barH)
-		middle.CanvasSize = UDim2.fromOffset(0, reqTop + reqH)
+		place(rebirth.RebirthButton.Parent, left + width - buttonW, bottom - buttonH, buttonW, buttonH)
+		width = colW
 	end
-	local iconSize = math.max(0, cardH - 2 * inner)
+	local iconSize = math.max(0, cardH - 2 * iconPad)
 	place(rebirth.Rewards, left, rewardsTop, width, rewardsH)
 	place(rebirth.RewardsTitle, 0, 0, width, headH)
 	for i, name in { "LuckReward", "SpeedReward", "PointReward" } do
 		place(rebirth[name].Parent, (i - 1) * stepX, headH + inner + (i - 1) * stepY, cardW, cardH)
 		local icon, caption = rebirth[name .. "Icon"], rebirth[name .. "Caption"]
-		place(icon, pad, inner, iconSize, iconSize)
+		place(icon, pad, iconPad, iconSize, iconSize)
 		local x = pad + iconSize + inner
 		place(caption, x, 0, cardW - x - pad, cardH)
 		caption.TextXAlignment = Enum.TextXAlignment.Left
@@ -1184,9 +1257,10 @@ indexFrame(stats, HudIcons.Rebirth.Image, function(g)
 	place(stats.StatsHost, 56, g.Top, width, g.Height)
 	stats.StatsHost.ZIndex = 3
 	-- The free points line sits in the footer, where the Index counts its cards (UI audit G10).
-	place(stats.Points, math.floor(g.W * 303 / 920), g.H - 60, math.floor(g.W * 312 / 920), 28)
+	local pointsY, pointsH = floorBox(g.Frame, g.H - 60, 28)
+	place(stats.Points, math.floor(g.W * 303 / 920), pointsY, math.floor(g.W * 312 / 920), pointsH)
 	stats.Points.TextXAlignment = Enum.TextXAlignment.Center
-	AnimeSkin.Text(stats.Points, u(TOKEN.Body))
+	AnimeSkin.Text(stats.Points, math.max(TEXT_FLOOR, AnimeSkin.Px(TOKEN.Body))) -- scaled: px (see role)
 	-- The four stat rows fill the content area exactly: whole rows, 12 px apart, nothing to scroll.
 	local list = stats.StatsHost:FindFirstChild("Rows")
 	list:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, gap)
@@ -1205,8 +1279,12 @@ indexFrame(stats, HudIcons.Rebirth.Image, function(g)
 	local rowH = math.floor((g.Height - rowGap * (#config.STATS - 1)) / #config.STATS)
 	local rowPad, lineGap, barH = inner, u(4), u(6)
 	local textH = rowH - 2 * rowPad - 2 * lineGap - barH
-	local nameH = math.floor(textH * 0.55)
-	local lineH = textH - nameH
+	-- Each text line holds 13 px on screen (4.42): where the content is too short for that (phones), the rows grow and
+	-- the Rows list scrolls (its canvas follows its rows) instead of shrinking the text into its box.
+	local lineMin = math.ceil((TEXT_FLOOR + 2) / baseScale(g.Frame))
+	local nameH = math.max(math.floor(textH * 0.55), lineMin)
+	local lineH = math.max(textH - math.floor(textH * 0.55), lineMin)
+	rowH = math.max(rowH, 2 * rowPad + 2 * lineGap + barH + nameH + lineH)
 	list:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, rowGap)
 	pad = rowPad -- the row's own padding, 8, in place of the card token
 	local slant = u(24)
@@ -1277,7 +1355,10 @@ indexFrame(settings, HudIcons.Settings.Image, function(g)
 	local cardH = math.floor((g.Height - 2 * gap2) / 3)
 	local textX = pad + u(SPACE.Inner) -- clear of the card's vermilion bar
 	local textW = cardW - textX - pad
-	local nameH = math.floor((cardH - 2 * pad) * 0.4)
+	-- 13 px on screen for the name and the value (4.42): short content (phones) grows the cards and the profile scrolls
+	local lineMin = math.ceil((TEXT_FLOOR + 2) / baseScale(g.Frame))
+	local nameH = math.max(math.floor((cardH - 2 * pad) * 0.4), lineMin)
+	cardH = math.max(cardH, 2 * pad + nameH + lineMin)
 	for row, labels in profileLabels do
 		local i = row.LayoutOrder - 1
 		place(row, i % 2 * (cardW + gap2), math.floor(i / 2) * (cardH + gap2), cardW, cardH)
@@ -1581,6 +1662,9 @@ end
 hud.Turbo.ClipsDescendants = true
 hud.TurboFill.ZIndex = 2
 hud.TurboLabel.ZIndex = 5
+-- Design doc 4.46 "Neon dojo trim" (owner 2026-12-08): Ui/RacerHud bakes the old track and fill colours, so they are
+-- recoloured here from UiTheme.Trim: lacquer track, gold rim, glow, gold to vermilion fill (Client/NeonTrim).
+require(client.NeonTrim).Turbo(hud.Turbo, hud.TurboFill)
 
 playerGui:SetAttribute("RacerUiReady", true)
 

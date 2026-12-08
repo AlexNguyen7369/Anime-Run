@@ -135,7 +135,8 @@ How the effects combine:
   its ScreenGui may cover anything in other ScreenGuis and the panel band rules do not apply. Overlaps inside it stay
   checked.
 - Look: DD 4.46 (lines 803-804): "Not in scope (owner 2026-11-20): the Upgrades tree keeps today's look, full-screen
-  layout and open motion."
+  layout and open motion." Owner 2026-12-08 (DD 4.46, "neon dojo trim"): recoloured from navy and cyan to ink and gold;
+  layout, hexes, open motion and behaviour stay (`docs/UI_NEON_TRIM_SPEC.md`).
 - Exit and HUD: DD 4.33 (line 417, "owner to review"): "Upgrades has no EXIT and hides the HUD buttons while open".
   The tree closes only through its Close (X) button (`src/client/UiTest/UiSpec.luau:2640-2641`). The columns and bars
   hide while it is open; the Auto / Upgrade pair stays, as DD 4.27 (line 360) keeps it drawn on desktop
@@ -153,6 +154,35 @@ How the effects combine:
 | not enough Money | the price | red |
 
   A buyable price is green if affordable, red if not (`src/client/UiTest/UiProgression.luau:70`).
+- Colours (owner 2026-12-08, "neon dojo trim", DD 4.46; values **proposed**, `docs/UI_NEON_TRIM_SPEC.md` section 1):
+  every colour of the tree comes from `Shared/UpgradeTreeLook`, which is built from `UiTheme` tokens; the view
+  (`src/client/RollToast/Ui/UpgradeTreeView.luau`) holds no colour of its own. The generated chrome
+  (`src/client/Ui/RacerUpgrades.luau`, DO NOT EDIT) still bakes its old colours; the view repaints those parts from the
+  look when it binds. Navy becomes `Trim.Ink` / `Trim.InkDeep`, cyan becomes `Trim.Gold`; everything else stays.
+
+| Part | Before | Now |
+|---|---|---|
+| Backdrop behind the tree (`Panel`, 0.38 transparent) | navy (7, 15, 24) | `Trim.InkDeep` |
+| Hex shadow | navy (10, 19, 38) | `Trim.InkDeep` |
+| Hex face, not owned (buyable, short, gated, locked) | dark navy (27, 33, 46) | `Trim.Ink` |
+| Hex face, owned, and the START hex | cyan (30, 216, 255) | `Trim.Gold` |
+| Hex edge, buyable | cyan | `Trim.Gold` |
+| Hex edge, owned and START | white | white (`Palette.White`), unchanged |
+| Hex edge, short, gated, locked | grey (82, 90, 100) | the same grey, unchanged |
+| Price text | green (`Palette.Money`) / red (255, 105, 105) | unchanged |
+| Title and Money plates | `Palette.PanelDeep` (navy) | `Trim.Ink` |
+| Zoom + button face | cyan gradient | `Trim.Gold` |
+| Zoom + and - button shadows | navy-blue (18, 81, 123) and (41, 48, 85) | `Trim.InkDeep` |
+| Zoom - face, Close (X), detail card, text and outlines | as before | unchanged |
+
+  States stay told apart: owned by its gold face and white edge; buyable by its ink face, gold edge and green price;
+  short (not enough Money) and gated by the ink face, the grey edge and the red price; locked by the large "?" and no
+  price. There is no separate "maxed" state: a branch whose last tile is owned shows that tile as owned. The edges of
+  buyable, short, gated and locked tiles have a contrast of at least 2.5 over their ink face (the old grey edge on navy
+  was 2.3), and an owned gold face at least 2.5 over the ink face; the owned white edge on gold stays low (about 1.75,
+  as on cyan before), since an owned tile reads by its face. Tests: `UpgradeLookTests`
+  `upgrade_tree_look` (offline, the look and its tokens) and the UI scenario `ui_upgrades_trim` (Studio, the drawn tree
+  and its unchanged layout).
 - The HUD Upgrade button's badge counts the tiles that can be bought now (`UpgradesBuyable`,
   `src/server/UpgradeService.luau:122`, `src/client/HudChrome.client.luau:493`).
 - The client never assumes a purchase: it asks, then redraws from the server's state

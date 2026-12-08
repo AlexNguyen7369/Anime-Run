@@ -1,0 +1,222 @@
+-- UI theme fix pass (2026-12-08; docs/HUD_LAYOUT_SPEC.md section 8 "Theme", design doc 4.45 / 4.46 fonts, HUD_LAYOUT_SPEC
+-- section 7 reduced motion and gamepad focus). Offline: a unit test of UiTheme.SnapRadius plus source scans of the
+-- code-built UI (files headed "GENERATED from" are left to their generator, ui/tooling/gen_atlas.py).
+--   lune run tools/lune/ui_theme_check      (from the repo root; exit 1 on any failure)
+-- A line that keeps its own dark outline on purpose carries the tag "theme: own outline" with its reason.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+
+local pass, fail = 0, 0
+local function check(name, ok, detail)
+	if ok then
+		pass += 1
+	else
+		fail += 1
+		print("FAIL " .. name .. (detail and (": " .. detail) or ""))
+	end
+end
+
+-- Source files ----------------------------------------------------------------------------------------------------------
+local function walk(dir, out)
+	for _, name in fs.readDir(dir) do
+		local path = dir .. "/" .. name
+		if fs.isDir(path) then
+			walk(path, out)
+		elseif name:match("%.luau$") then
+			table.insert(out, path)
+		end
+	end
+	return out
+end
+local files = {}
+for _, path in walk("src", {}) do
+	local source = fs.readFile(path)
+	if not source:find("GENERATED from", 1, true) then
+		files[path] = source
+	end
+end
+local function lines(source)
+	local out, n = {}, 0
+	for line in (source .. "\n"):gmatch("(.-)\n") do
+		n += 1
+		out[n] = line
+	end
+	return out
+end
+
+-- 3. SnapRadius: nearest token, ties round up, the same whatever order the Radius table was built in -------------------
+do
+	local env = {
+		Enum = roblox.Enum,
+		Font = roblox.Font,
+		Color3 = roblox.Color3,
+		UDim = roblox.UDim,
+		Vector2 = roblox.Vector2,
+		ColorSequence = roblox.ColorSequence,
+		math = math,
+		string = string,
+		table = table,
+		pairs = pairs,
+		ipairs = ipairs,
+	}
+	local UiTheme = luau.load(fs.readFile("src/shared/UiTheme.luau"), { debugName = "UiTheme", environment = env })()
+	local snap = UiTheme.SnapRadius
+	check("snap_exposed", type(snap) == "function", "UiTheme.SnapRadius missing")
+	if type(snap) == "function" then
+		local want = {
+			[0] = 0,
+			[1] = 8,
+			[3] = 8,
+			[4] = 8,
+			[6] = 8,
+			[8] = 8,
+			[9] = 8,
+			[10] = 12,
+			[11] = 12,
+			[12] = 12,
+			[13] = 12,
+			[14] = 16,
+			[15] = 16,
+			[16] = 16,
+			[20] = 16,
+			[24] = 24,
+			[999] = 999,
+		}
+		local orders = {
+			{ "S", "M", "L" },
+			{ "L", "M", "S" },
+			{ "M", "L", "S" },
+			{ "M", "S", "L" },
+			{ "L", "S", "M" },
+			{ "S", "L", "M" },
+		}
+		local tokens = { S = 8, M = 12, L = 16 }
+		for _, order in orders do
+			local radius = {}
+			for _, key in order do
+				radius[key] = tokens[key]
+			end
+			UiTheme.Radius = radius
+			for px, expected in want do
+				local got = snap(px)
+				check(
+					"snap_" .. px .. "_" .. table.concat(order),
+					got == expected,
+					"got " .. tostring(got) .. ", want " .. expected
+				)
+			end
+		end
+	end
+end
+
+-- 1. Kit fonts: no Gotham, Nunito or Fredoka in the tooltip and the VS banner (design doc 4.46 popups and banners).
+-- Not Client/TeamUi, for good: Team Select keeps Nunito (owner 2026-12-08, "keep Nunito"; design doc 4.45, and
+-- UiSpec.Theme.GuiFontFamilies.RacerTeam). docs/OWNER_QUESTIONS.md 2026-12-08 is answered.
+for _, path in { "src/client/UiTooltip.luau", "src/client/EnemyShowdown.client.luau" } do
+	local source = files[path] or ""
+	for _, banned in { "Enum.Font.Gotham", "Nunito", "FredokaOne", "UiTheme.Font" } do
+		local at = source:find(banned, 1, true)
+		check("font_" .. path .. "_" .. banned, at == nil, "still uses " .. banned)
+	end
+end
+
+-- 2. One outline: the outline colour is UiTheme.Outline, never pasted; no other dark stroke without the tag -------------
+local function dark(line)
+	for r, g, b in line:gmatch("fromRGB%(%s*(%d+)%s*,%s*(%d+)%s*,%s*(%d+)%s*%)") do
+		if tonumber(r) <= 60 and tonumber(g) <= 60 and tonumber(b) <= 70 then
+			return true
+		end
+	end
+	return line:find("Color3%.new%(%s*0%s*,%s*0%s*,%s*0%s*%)") ~= nil
+end
+for path, source in files do
+	if path ~= "src/shared/UiTheme.luau" then
+		local clean = true
+		for n, line in lines(source) do
+			local where = path .. ":" .. n
+			if line:find("fromRGB%(%s*18%s*,%s*22%s*,%s*43%s*%)") then
+				clean = false
+				check("outline_pasted_" .. where, false, "use UiTheme.Outline")
+			end
+			local strokeLine = line:lower():find("stroke") or line:find("OUTLINE%s*=")
+			if strokeLine and dark(line) and not line:find("theme: own outline", 1, true) then
+				clean = false
+				check("outline_dark_" .. where, false, "a dark stroke colour: UiTheme.Outline, or tag it")
+			end
+		end
+		if clean then
+			check("outline_" .. path, true)
+		end
+	end
+end
+
+-- 3. Corner radii on the 8 / 12 / 16 tokens (0 and 24+ pills are left alone) --------------------------------------------
+local TOKENS = { [0] = true, [8] = true, [12] = true, [16] = true }
+for path, source in files do
+	for n, line in lines(source) do
+		local where = path .. ":" .. n
+		for px in line:gmatch("CornerRadius%s*=%s*UDim%.new%(%s*0%s*,%s*(%d+)%s*%)") do
+			local v = tonumber(px)
+			check("radius_" .. where, TOKENS[v] or v >= 24, px .. " px is off the tokens")
+		end
+		for px in line:gmatch("UiTheme%.Corner%([^,%)]+,%s*(%d+)%s*%)") do
+			local v = tonumber(px)
+			check("radius_" .. where, TOKENS[v] or v >= 24, px .. " px is off the tokens")
+		end
+	end
+end
+
+-- 4. Reduced Motion and REDUCED EFFECTS through Client/UiMotion's switches ----------------------------------------------
+for _, path in
+	{
+		"src/client/PortalMotionView.client.luau",
+		"src/client/AltarMotionView.client.luau",
+		"src/client/HubPieceMotion.client.luau",
+	}
+do
+	local source = files[path] or ""
+	check(
+		"motion_uses_uimotion_" .. path,
+		source:find('WaitForChild("UiMotion")', 1, true) ~= nil,
+		"does not require UiMotion"
+	)
+	check(
+		"motion_no_own_read_" .. path,
+		source:find("ReducedMotionEnabled", 1, true) == nil,
+		"reads ReducedMotionEnabled itself"
+	)
+	check(
+		"motion_no_own_attr_" .. path,
+		source:find('"ReduceEffects"', 1, true) == nil,
+		"reads the ReduceEffects attribute itself"
+	)
+end
+do
+	local motion = files["src/client/UiMotion.luau"] or ""
+	check(
+		"uimotion_reduced_motion",
+		motion:find("function UiMotion.ReducedMotion()", 1, true) ~= nil,
+		"UiMotion.ReducedMotion missing"
+	)
+	check(
+		"uimotion_reduce_effects",
+		motion:find("function UiMotion.ReduceEffects()", 1, true) ~= nil,
+		"UiMotion.ReduceEffects missing"
+	)
+end
+
+-- 5. Gamepad focus: the pickers set a first selection --------------------------------------------------------------------
+for _, path in { "src/client/StarterPick.client.luau", "src/client/GiftPicker.luau" } do
+	local source = files[path] or ""
+	check("focus_take_" .. path, source:find("focus.Take(", 1, true) ~= nil, "no PopupFocus Take")
+	check("focus_release_" .. path, source:find("focus.Release()", 1, true) ~= nil, "no PopupFocus Release")
+end
+do
+	local source = files["src/client/SlotPicker.luau"] or ""
+	check("focus_slot_picker", source:find("GuiService.SelectedObject", 1, true) ~= nil, "SlotPicker sets no selection")
+end
+
+print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
+process.exit(fail == 0 and 0 or 1)

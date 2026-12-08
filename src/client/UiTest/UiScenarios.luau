@@ -159,6 +159,8 @@ UiScenarios.Names = {
 	"ui_billboards",
 	"ui_panels",
 	"ui_upgrades",
+	"ui_upgrades_trim", -- design doc 4.46 "neon dojo trim" (2026-12-08): ink and gold, states apart, layout kept
+	"ui_fix_pass", -- the UI fix pass (owner picks 2026-12-08: phone band, gift pills; lead 2026-12-08, proposed: owned cards, switching, bosses fit, tree column)
 	"ui_progression_layout",
 	"ui_progression_hud",
 	"ui_rebirth",
@@ -239,6 +241,14 @@ UiScenarios.Names = {
 	-- World label, travel toast and the World 2 welcome (UiWorld2; docs/WORLD2_SPEC.md "World HUD", "Welcome")
 	"ui_world_label",
 	"ui_world2_welcome",
+	-- UI fix pass (UiFixHud; lead 2026-12-08, proposed; the floor is the design doc's "Nothing under 13 px"): the 13 px text floor, Rebirth clipping, quest in-progress label
+	"ui_fix_text_floor",
+	"ui_fix_rebirth_clip",
+	"ui_fix_quest_in_progress",
+	"ui_fix_run_lane",
+	"ui_fix_team_seconds",
+	"ui_fix_rebirth_bar",
+	"ui_neon_trim", -- the HUD recolour: lacquer, gold rim, glow, Turbo fill, alert badges (UiNeonTrim; design doc 4.46 "Neon dojo trim")
 	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
 	"ui_boss_guide", -- Gojio's conversation at the boss gate (UiBossGuide; docs/BOSS_GUIDE_SPEC.md)
@@ -362,13 +372,22 @@ UiScenarios.Needs = {
 	ui_index = { "index_states" },
 	-- The minibar row with three members (OpenTeam's padding is judged against its drawn circles; team_full, FillTeam)
 	ui_hitboxes = { "team_full" },
+	-- Money at twice the first rebirth's cost, so its met and unmet fills hold on any save (UiTestSetup rebirth_fill)
+	ui_fix_rebirth_bar = { "rebirth_fill" },
 }
 -- Put back right after the scenario that asked (RestoreSetups runs only at the end of a full run), so later scenarios
 -- see the saved RebirthLevel again.
 -- audit 2026-11-29 T-32: auto_racing and auto_roll_on too, so the scenarios after ui_runner_smooth do not all run while
 -- racing and rolling (UiTestSetup restore:auto_racing / restore:auto_roll_on put back what the player had).
-FX.RESTORE_AFTER =
-	{ hud_unlock = true, team_full = true, index_states = true, quiet = true, auto_racing = true, auto_roll_on = true }
+FX.RESTORE_AFTER = {
+	hud_unlock = true,
+	team_full = true,
+	index_states = true,
+	quiet = true,
+	auto_racing = true,
+	auto_roll_on = true,
+	rebirth_fill = true,
+}
 UiScenarios.Applied = {} -- setup id -> true once asked for (restored by RestoreSetups)
 -- The attribute each state shows on the LocalPlayer once it holds (waited for after the request)
 UiScenarios.SetupAttr = { auto_racing = "AutoRacing", auto_roll_on = "AutoRoll", no_passes = "UiTestNoPasses" }
@@ -3909,7 +3928,11 @@ local function panelCoverProblem(panelPath, readoutPath, region, rectOf)
 		return ("panel DisplayOrder %d <= read-out %d"):format(pg.DisplayOrder, rg.DisplayOrder)
 	end
 	local surface = panel
+	local paper = findPath(panelPath .. "/" .. cfg.ScrollPaper)
 	local deeper = true
+	if paper and paper:IsA("GuiObject") then
+		surface, deeper = paper, false -- the handscroll's paper is what draws (UiSpec.PanelCoversReadouts.ScrollPaper)
+	end
 	while deeper do
 		deeper = false
 		for _, name in cfg.Surfaces do
@@ -3993,8 +4016,37 @@ function K.panelOverSecondColumn(a, b)
 	return nil
 end
 
--- a, b: element paths; ra, rb: their (clipped) rects; rectOf: the viewport's rect provider. Returns allowed, why-not.
-local function overlapAllowed(a, b, ra, rb, rectOf)
+-- Design doc 4.42 phone band (owner 2026-12-08, UiSpec.PhoneBand): on a phone viewport an open panel may draw over the
+-- HUD inside the band (Race anchor, TURBO, Money, weather). Only the permission to overlap is new: the panel must still
+-- hide that HUD, drawn above it with its opaque surface over the whole overlap (panelCoverProblem, the read-out rule).
+-- ra, rb: the pair's clipped rects; rectOf: the viewport's rect provider. nil when the pair is not one of these.
+function K.panelOverPhoneHud(a, b, vp, ra, rb, rectOf)
+	if not (vp and vp.Y <= UiSpec.PhoneBand.PhoneMaxHeight) then
+		return nil
+	end
+	for _, hudPath in UiSpec.PhoneBand.Covers do
+		local other = (underPath(a, hudPath) and b) or (underPath(b, hudPath) and a)
+		for _, panelPath in other and allPanels() or {} do
+			if underPath(other, panelPath) then
+				local panel, hud = findPath(panelPath), findPath(hudPath)
+				if not (panel and hud) then
+					return false, "missing panel or HUD part"
+				end
+				local ok, why = K.drawsAbove(panel, hud)
+				if not ok then
+					return false, "panel not above the HUD on a phone: " .. why
+				end
+				local problem = panelCoverProblem(panelPath, hudPath, ra and rb and intersection(ra, rb), rectOf)
+				return problem == nil, problem
+			end
+		end
+	end
+	return nil
+end
+
+-- a, b: element paths; ra, rb: their (clipped) rects; rectOf: the viewport's rect provider; vp: the viewport (the phone
+-- band rule). Returns allowed, why-not.
+local function overlapAllowed(a, b, ra, rb, rectOf, vp)
 	-- While a full-screen overlay panel is open (UiSpec.FullScreenPanels), its ScreenGui may cover other ScreenGuis
 	-- (docs/HUD_LAYOUT_SPEC.md section 6); checked first, so its panel surface is not judged as a band panel's
 	if K.fullScreenCovers(a, b) then
@@ -4004,6 +4056,10 @@ local function overlapAllowed(a, b, ra, rb, rectOf)
 	local second, secondWhy = K.panelOverSecondColumn(a, b)
 	if second ~= nil then
 		return second, secondWhy
+	end
+	local phone, phoneWhy = K.panelOverPhoneHud(a, b, vp, ra, rb, rectOf)
+	if phone ~= nil then
+		return phone, phoneWhy
 	end
 	local panelPath, readout = panelReadoutPair(a, b)
 	if panelPath then
@@ -4640,7 +4696,7 @@ function S.ui_layout(res)
 						and not b.obj:IsAncestorOf(a.obj)
 						and intersects(ra, rb)
 					then
-						local allowed, why = overlapAllowed(a.path, b.path, ra, rb, rectOf)
+						local allowed, why = overlapAllowed(a.path, b.path, ra, rb, rectOf, vp)
 						if not allowed then
 							table.insert(
 								overlaps,
@@ -5024,8 +5080,13 @@ function S.ui_layout(res)
 						check(res, prefix .. "_centred_x" .. tagV, dx, TOL, dx <= TOL)
 						-- Design doc 4.42 "Panel size": the band top (ReachUp over the Race anchor + Gap, PanelBand.Rect)
 						local minTop = math.max(inset().Y + gap, anchor.y + anchor.h + gap - UiSpec.Band.ReachUp)
-						check(res, prefix .. "_below_autorace" .. tagV, r.y, ">= " .. minTop, r.y >= minTop - TOL)
 						local maxBottom = br.y - UiSpec.Band.ReachDown
+						-- phones (4.42 as amended 2026-12-08, UiSpec.PhoneBand): inset + TopGap .. the bottom - BottomGap
+						if vp.Y <= UiSpec.PhoneBand.PhoneMaxHeight then
+							minTop = inset().Y + UiSpec.PhoneBand.TopGap
+							maxBottom = vp.Y - UiSpec.PhoneBand.BottomGap
+						end
+						check(res, prefix .. "_below_autorace" .. tagV, r.y, ">= " .. minTop, r.y >= minTop - TOL)
 						check(
 							res,
 							prefix .. "_above_turbo" .. tagV,
@@ -9296,6 +9357,14 @@ end
 
 K.squad = require(script.Parent.UiSquad).Build({ check = check })
 for name, fn in K.squad.Scenarios do
+	S[name] = fn
+end
+K.fixHud = require(script.Parent.UiFixHud).Build({ check = check, setPanels = setPanels })
+for name, fn in K.fixHud.Scenarios do
+	S[name] = fn
+end
+K.neonTrim = require(script.Parent.UiNeonTrim).Build({ check = check })
+for name, fn in K.neonTrim.Scenarios do
 	S[name] = fn
 end
 

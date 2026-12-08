@@ -117,6 +117,13 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
 - Layout nodes come from `ui/specs/RacerRebirth.ui.json`; the controller only binds values
   (`src/client/UiTest/UiSpec.luau:267-271`). Sections, top down: Header, Warning, Rewards, Requirements, REBIRTH button
   (`src/client/UiTest/UiSpec.luau:425-492`). Look: DD 4.46 (ink and vermilion headings on paper).
+- Phones (viewport height <= 500; UI fix pass, **lead 2026-12-08, layout proposed**): the same sections in two columns
+  so nothing scrolls (the earlier phone scroll list was also a lead layout). Under the Warning, the left column holds
+  NEXT REBIRTH and its three rewards as one-line rows (each holds 13 px text with 6 px to spare, DD 4.42); the right
+  column holds Requirements with the REBIRTH button under it, or beside it when the panel is too short to stack them.
+  Content, order of reading and behaviour are unchanged. Code: `src/client/RollToast/RacerUiController.luau` Rebirth
+  layout, `if g.Phone then` (about `:1203-1226`); model `src/client/UiTest/UiResponsive.luau` Rebirth row. Tests:
+  `ui_fix_rebirth_clip`, `ui_layout` (`text_clear_of_buttons_rebirth_open_*`).
 - Warning: "Rebirth resets your Money (Robux purchases stay)" (`src/client/RollToast/RacerUiController.luau:458`).
 - NEXT REBIRTH shows three tiles, each with an icon (DD 4.14 lines 209-211: "Luck and speed show the total after the
   next rebirth; the stat point tile shows the points that rebirth gives"):
@@ -126,6 +133,9 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
   Code: `src/client/RollToast/RacerUiController.luau:453-456`, `:546-551`; spec `src/client/UiTest/UiSpec.luau:476-486`.
 - Requirements: a bar filled by Money / required, text "$money / $required"; at level 20 "MAX REBIRTH" and a full bar
   (`src/client/RollToast/RacerUiController.luau:552-560`).
+  Fill colour: vermilion, met or not (the current rule; owner 2026-12-08, picked "Merge as built (Recommended)", which keeps
+  `UiTheme.Rebirth.MetFillGreen` off). The lead's green-when-met proposal (`docs/OWNER_QUESTIONS.md` "2026-12-08 UI fix
+  pass") stays built behind that flag, off; turning it on needs the owner (`src/client/RollToast/RacerUiController.luau`, `paintRebirthFill`).
 - Button: REBIRTH, active only when the server's rule (Rules item 1) holds on the shown numbers; "MAX" at level 20.
   It only asks; a success plays the rebirth moment (DD 4.33) (`src/client/RollToast/RacerUiController.luau:561-591`).
 - Footer: "REBIRTH LEVEL n" (`src/client/RollToast/RacerUiController.luau:565-568`).

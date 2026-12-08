@@ -1122,6 +1122,23 @@ UiSpec.HudHiddenPanels = { ["RacerSidekicks/Canvas"] = true }
 -- when the panel's ScreenGui has the higher DisplayOrder). The first column and the right column stay checked.
 UiSpec.SecondColumnButtons = { "RacerSecondColumn/BossButton", "RacerSecondColumn/TeamButton" }
 
+-- Design doc 4.42 "Panel size", phones (owner 2026-12-08 change log, "Taller band on phones"; UI_SCROLL_SPEC "Phone
+-- band"): at viewport height <= PhoneMaxHeight the band runs from inset + Gap to the bottom - PhoneBottomGap, between the
+-- two icon columns, so an open panel may draw over the HUD that sits in that strip: the Race anchor, the TURBO bar, the
+-- Money read-out and the weather icon. Only these, only on phones, and the panel must hide them (drawn above, its opaque
+-- surface over the whole overlap, as for a read-out); anything else fails.
+UiSpec.PhoneBand = {
+	PhoneMaxHeight = 500,
+	TopGap = 8,
+	BottomGap = 8,
+	Covers = {
+		"RacerHud/Race",
+		"RacerHud/Turbo",
+		"RacerHud/Money",
+		"RacerProgression/WeatherIcon", -- owner 2026-12-08 ("Merge as built"): the phone band may cover it
+	},
+}
+
 -- Overlaps that are allowed: a modal panel may cover a read-out (Money), never a button or the TURBO bar.
 UiSpec.AllowOverlap = {}
 for _, panel in { "RacerIndex/Panel", "RacerStats/Panel", "RacerSettings/Panel", "RacerRebirth/Panel" } do
@@ -1140,6 +1157,10 @@ UiSpec.PanelCoversReadouts = {
 	-- Money (and MoneyValue / Gems inside it) is a display-only read-out like Speed (2026-10-08, gate run 5).
 	Readouts = { "RacerHud/Money" },
 	Surfaces = { "Panel", "Modal", "Face" },
+	-- Design doc 4.46: a scroll panel's painted surface is its handscroll paper (Client/DojoHandscroll, parented to the
+	-- panel), full size and opaque at rest; the Index clears its Face over it (IndexAnimeStyle), so the paper is judged
+	-- whenever the panel has one. It is held to the same rules (shown, opaque, over the whole overlap).
+	ScrollPaper = "Handscroll/Paper",
 	MaxSurfaceTransparency = 0.05,
 }
 

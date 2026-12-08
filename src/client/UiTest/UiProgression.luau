@@ -171,6 +171,290 @@ function Progression.Build(h)
 		local spawnPad = spawnArea and spawnArea:FindFirstChild("UpgradePad", true)
 		expect(res, "upgrade_no_spawn_area_pad", spawnPad and spawnPad:GetFullName() or "none", "none")
 	end
+	-- Design doc 4.46 as amended 2026-12-08 ("neon dojo trim"), UPGRADE_TREE_SPEC section 5 "Colours": the tree is drawn in
+	-- Shared/UpgradeTreeLook's ink and gold (UiTheme.Trim tokens), each tile in its state's colours; the layout is unchanged
+	-- (tile size, the hex grid positions, the three slanted hex parts) and the tree still opens full screen.
+	function scenarios.ui_upgrades_trim(res)
+		local okLook, Look = pcall(require, Shared:FindFirstChild("UpgradeTreeLook"))
+		h.check(res, "trim_look_module", okLook and type(Look) == "table", true, okLook and type(Look) == "table")
+		if not (okLook and type(Look) == "table") then
+			return
+		end
+		local function same(a, b)
+			return typeof(a) == "Color3"
+				and typeof(b) == "Color3"
+				and math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < 1 / 255
+		end
+		local function colourCheck(name, actual, wanted)
+			h.check(res, name, actual and tostring(actual) or "missing", tostring(wanted), same(actual, wanted))
+		end
+		local world = h.find(Spec.Progression.TreeWorld)
+		local panel = h.find("RacerUpgrades/Panel")
+		colourCheck("trim_backdrop", panel and panel.BackgroundColor3, Look.Backdrop)
+		-- BackgroundTransparency is stored as a float32 (0.38 reads back 0.379999995): compare exactly to the token rounded
+		-- to float32, so the check stays exact
+		local wantT = string.unpack("f", string.pack("f", Look.BackdropTransparency))
+		expect(res, "trim_backdrop_transparency", panel and panel.BackgroundTransparency, wantT)
+		local title, balance = h.find("RacerUpgrades/TreeTitle"), h.find("RacerUpgrades/Balance")
+		colourCheck("trim_title_plate", title and title.BackgroundColor3, Look.Plate)
+		colourCheck("trim_balance_plate", balance and balance.BackgroundColor3, Look.Plate)
+		local zoomIn = h.find("RacerUpgrades/ZoomTools/ZoomIn/Face")
+		local gradient = zoomIn and zoomIn:FindFirstChildOfClass("UIGradient")
+		local keys = gradient and gradient.Color.Keypoints or {}
+		colourCheck("trim_zoom_in_top", keys[1] and keys[1].Value, Look.ZoomIn)
+		colourCheck("trim_zoom_in_bottom", keys[#keys] and keys[#keys].Value, Look.ZoomIn)
+		for _, name in { "ZoomIn", "ZoomOut" } do
+			local shadow = h.find("RacerUpgrades/ZoomTools/" .. name .. "/Shadow")
+			colourCheck("trim_" .. string.lower(name) .. "_shadow", shadow and shadow.BackgroundColor3, Look.ZoomShadow)
+		end
+		local truth = state()
+		local seen = {}
+		for _, tile in Tree.Tiles() do
+			local button = world and world:FindFirstChild(tile.Id)
+			if button and button:IsA("GuiButton") then
+				local canBuy, reason = Tree.CanBuy(truth, tile.Id)
+				local owned = reason == "owned"
+				local want = Look.Tile(owned, canBuy, reason)
+				local face = button:FindFirstChild("HexFace1")
+				local edge = button:FindFirstChild("HexEdge1")
+				local shadow = button:FindFirstChild("Shadow1")
+				colourCheck("trim_face_" .. tile.Id, face and face.BackgroundColor3, want.Face)
+				colourCheck("trim_edge_" .. tile.Id, edge and edge.BackgroundColor3, want.Edge)
+				colourCheck("trim_shadow_" .. tile.Id, shadow and shadow.BackgroundColor3, Look.Shadow)
+				-- layout unchanged: the hex grid (UpgradeTreeView STEP_X 122, STEP_Y 106 from the TreeWorld centre)
+				local x = 900 + 122 * (tile.Q + tile.R / 2)
+				local y = 900 + 106 * tile.R
+				h.check(
+					res,
+					"trim_layout_" .. tile.Id,
+					tostring(button.Position),
+					("{0, %g}, {0, %g}"):format(x, y),
+					math.abs(button.Position.X.Offset - x) < 0.5 and math.abs(button.Position.Y.Offset - y) < 0.5
+				)
+				local key = owned and "owned" or canBuy and "buyable" or reason
+				seen[key] = { Face = face and face.BackgroundColor3, Edge = edge and edge.BackgroundColor3 }
+			end
+		end
+		-- Each state on screen reads apart from the others by its face or edge (locked and short share both and differ by
+		-- the "?" and the red price, as before the recolour).
+		for _, pair in { { "owned", "buyable" }, { "owned", "money" }, { "buyable", "money" }, { "buyable", "locked" } } do
+			local a, b = seen[pair[1]], seen[pair[2]]
+			if a and b and a.Face and b.Face and a.Edge and b.Edge then
+				local d = math.max(
+					math.abs(a.Face.R - b.Face.R) + math.abs(a.Face.G - b.Face.G) + math.abs(a.Face.B - b.Face.B),
+					math.abs(a.Edge.R - b.Edge.R) + math.abs(a.Edge.G - b.Edge.G) + math.abs(a.Edge.B - b.Edge.B)
+				)
+				h.check(res, "trim_distinct_" .. pair[1] .. "_" .. pair[2], d, ">= 0.25", d >= 0.25)
+			end
+		end
+		-- Still full screen and still a hex grid of fixed tiles (the open motion and behaviour are ui_upgrades' and clicks')
+		expect(res, "trim_panel_full_screen", panel and tostring(panel.Size), tostring(UDim2.fromScale(1, 1)))
+	end
+	-- The UI fix pass (owner 2026-12-08), the drawn half; the maths half is FixPassTests.fix_pass (offline).
+	--   1 phone band (design doc 4.42 "Panel size", UI_SCROLL_SPEC "Phone band"): on a phone viewport the open Index
+	--     reaches from the inset + 8 to the bottom - 8; the Index title's kanji starts after the title's text.
+	--   2 owned Sidekick and Relic tiles in the Index take the paper card (ArtField) and their names read on it.
+	--   3 no Gift pill on gamepass cards or Server Luck rows; every potion pack and the bundle keep theirs.
+	--   4 Bosses and a PanelSwitch panel switch, never stack: each one opening closes the other.
+	--   5 the Bosses cards: every pill inside its card and its text fits; reward counts fit.
+	--   6 the Upgrades tree hides the Bosses / Team column (DD 4.33), so its zoom buttons cover nothing.
+	function scenarios.ui_fix_pass(res)
+		local client = script.Parent.Parent
+		local PanelSwitch = require(client:WaitForChild("PanelSwitch"))
+		local okBand, BandMath = pcall(require, Shared:FindFirstChild("PanelBandMath"))
+		local gui = h.player:WaitForChild("PlayerGui")
+		local function closeAll()
+			for _, name in { "Index", "Shop", "Upgrades", "Backpack", "Market", "Quests", "Daily" } do
+				PanelSwitch.Close(name)
+			end
+			h.frames(20)
+		end
+		local function luminance(c)
+			local y = 0
+			for channel, weight in { R = 0.2126, G = 0.7152, B = 0.0722 } do
+				local x = c[channel]
+				y += weight * (if x <= 0.04045 then x / 12.92 else ((x + 0.055) / 1.055) ^ 2.4)
+			end
+			return y
+		end
+		local function contrast(a, b)
+			local x, y = luminance(a), luminance(b)
+			return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05)
+		end
+		closeAll()
+
+		-- 1. Phone band and the title's kanji
+		h.check(res, "fix1_band_math_module", okBand, true, okBand == true)
+		PanelSwitch.Toggle("Index")
+		h.frames(30)
+		local camera = workspace.CurrentCamera
+		local viewport = camera and camera.ViewportSize or Vector2.zero
+		local indexFace = h.find("RacerIndex/Panel")
+		if okBand and BandMath.IsPhone(viewport.Y) and indexFace then
+			local inset = game:GetService("GuiService"):GetGuiInset().Y
+			local tall = indexFace.AbsoluteSize.Y -- the band is inset + 8 .. bottom - 8 in screen coordinates
+			local want = viewport.Y - inset - 16 - 8 -- the top bar, both 8 px gaps and a rounding allowance
+			h.check(res, "fix1_phone_index_tall", tall, ">= " .. want, tall >= want)
+		end
+		local header = gui:FindFirstChild("RacerIndex") and gui.RacerIndex:FindFirstChild("Kanji", true)
+		local title = header and header.Parent and header.Parent:FindFirstChild("Title")
+		if header and title and header.Visible then
+			local titleEnd = title.AbsolutePosition.X + math.min(title.TextBounds.X, title.AbsoluteSize.X)
+			h.check(
+				res,
+				"fix1_kanji_after_title",
+				header.AbsolutePosition.X,
+				">= " .. titleEnd,
+				header.AbsolutePosition.X >= titleEnd - 1
+			)
+		end
+
+		-- 2. Owned Sidekick and Relic tiles take the paper card and their names read on it
+		local index = gui:FindFirstChild("RacerIndex")
+		for _, pageName in { "SidekicksPage", "RelicsPage" } do
+			local page = index and index:FindFirstChild(pageName, true)
+			local tiles, styled, readable = 0, 0, 0
+			for _, tile in page and page:GetChildren() or {} do
+				if tile:IsA("GuiButton") and tile:FindFirstChild("CharacterName") then
+					tiles += 1
+					styled += tile:FindFirstChild("ArtField") and 1 or 0
+					local name = tile.CharacterName
+					-- the colour behind the name: the enabled fill gradient's bottom, else the flat background; a rarity Tint
+					-- left on would multiply it, so count it as unreadable
+					local fill = tile:FindFirstChild("DojoFill")
+					local tint = tile:FindFirstChild("Tint")
+					local bg = if fill and fill.Enabled
+						then fill.Color.Keypoints[#fill.Color.Keypoints].Value
+						else tile.BackgroundColor3
+					if tint and tint:IsA("UIGradient") and tint.Enabled then
+						bg = Color3.new(0, 0, 0)
+					end
+					readable += contrast(name.TextColor3, bg) >= 4.5 and 1 or 0
+				end
+			end
+			h.check(res, "fix2_" .. pageName .. "_paper", styled, tiles, tiles > 0 and styled == tiles)
+			h.check(res, "fix2_" .. pageName .. "_names_readable", readable, tiles, tiles > 0 and readable == tiles)
+		end
+		closeAll()
+
+		-- 3. Gift pills only where gifting exists
+		local shop = gui:FindFirstChild("ShopUi") or gui:FindFirstChild("Shop")
+		local function giftsUnder(name)
+			local holder = shop and shop:FindFirstChild(name, true)
+			local n, cards = 0, 0
+			for _, card in holder and holder:GetChildren() or {} do
+				if card:IsA("GuiObject") then
+					cards += 1
+					n += card:FindFirstChild("Gift") and 1 or 0
+				end
+			end
+			return n, cards
+		end
+		local passGifts, passCards = giftsUnder("Grid")
+		h.check(res, "fix3_no_gift_on_passes", passGifts, 0, passCards > 0 and passGifts == 0)
+		local luckGifts, luckRows = giftsUnder("Tiers")
+		h.check(res, "fix3_no_gift_on_server_luck", luckGifts, 0, luckRows > 0 and luckGifts == 0)
+		local packGifts, packs = giftsUnder("Packs")
+		-- 2 (Shop): after the open motion every pass card is its opaque burgundy again, so its cream name reads (the
+		-- handscroll used to restore the cascade's faded transparency and the cream paper showed through)
+		PanelSwitch.Toggle("Shop")
+		h.frames(90)
+		local grid = shop and shop:FindFirstChild("Grid", true)
+		local faded = {}
+		for _, card in grid and grid:GetChildren() or {} do
+			if card:IsA("Frame") and card.BackgroundTransparency > 0.01 then
+				table.insert(faded, card.Name)
+			end
+		end
+		h.check(res, "fix2_shop_pass_cards_opaque", table.concat(faded, ","), "", grid ~= nil and #faded == 0)
+		closeAll()
+		h.check(res, "fix3_gift_on_potions", packGifts, packs, packs > 0 and packGifts == packs)
+
+		-- 4. Bosses and a panel switch, never stack (the BossEventUi test seam ToggleBosses is the button's press)
+		local bossRoot = gui:FindFirstChild("RacerBossEvent")
+		local toggle = bossRoot and bossRoot:FindFirstChild("ToggleBosses")
+		local bosses = bossRoot and bossRoot:FindFirstChild("BossesPanel")
+		h.check(res, "fix4_toggle_seam", toggle ~= nil and bosses ~= nil, true, toggle ~= nil and bosses ~= nil)
+		if toggle and bosses then
+			toggle:Fire()
+			h.frames(30)
+			h.check(res, "fix4_bosses_opens", bosses.Visible, true, bosses.Visible)
+			PanelSwitch.Toggle("Shop")
+			h.frames(30)
+			h.check(res, "fix4_shop_closes_bosses", bosses.Visible, false, not bosses.Visible)
+			PanelSwitch.Close("Shop")
+			h.frames(40)
+			h.check(res, "fix4_bosses_not_queued", bosses.Visible, false, not bosses.Visible)
+			PanelSwitch.Toggle("Shop")
+			h.frames(30)
+			toggle:Fire()
+			h.frames(30)
+			h.check(res, "fix4_bosses_closes_shop", PanelSwitch.IsOpen("Shop"), false, not PanelSwitch.IsOpen("Shop"))
+			h.check(res, "fix4_bosses_shows_over_nothing", bosses.Visible, true, bosses.Visible)
+
+			-- 5. Every card's pill sits inside its card and its words fit; the reward counts fit
+			local cardsFrame = bosses:FindFirstChild("Cards")
+			for _, card in cardsFrame and cardsFrame:GetChildren() or {} do
+				local pill = card:FindFirstChild("Pill")
+				if card:IsA("GuiObject") and pill and pill.Visible then
+					local cp, cs = card.AbsolutePosition, card.AbsoluteSize
+					local pp, ps = pill.AbsolutePosition, pill.AbsoluteSize
+					local inside = pp.X >= cp.X - 1
+						and pp.Y >= cp.Y - 1
+						and pp.X + ps.X <= cp.X + cs.X + 1
+						and pp.Y + ps.Y <= cp.Y + cs.Y + 1
+					h.check(res, "fix5_pill_inside_" .. card.Name, inside, true, inside)
+					local text = pill:FindFirstChild("Text")
+					if text then
+						h.check(res, "fix5_pill_fits_" .. card.Name, text.TextFits, true, text.TextFits)
+					end
+					local details = card:FindFirstChild("Details")
+					if details and details.Visible then
+						local dp, ds = details.AbsolutePosition, details.AbsoluteSize
+						local apart = pp.X + ps.X <= dp.X + 1
+							or dp.X + ds.X <= pp.X + 1
+							or pp.Y + ps.Y <= dp.Y + 1
+							or dp.Y + ds.Y <= pp.Y + 1
+						h.check(res, "fix5_pill_clear_of_details_" .. card.Name, apart, true, apart)
+					end
+				end
+				local rewards = card:FindFirstChild("Rewards")
+				if rewards and rewards.Visible then
+					for _, tile in rewards:GetChildren() do
+						local count = tile:FindFirstChild("Count")
+						if count and count:IsA("TextLabel") then
+							h.check(
+								res,
+								"fix5_count_fits_" .. card.Name .. "_" .. tile.Name,
+								count.TextFits,
+								true,
+								count.TextFits
+							)
+						end
+					end
+				end
+			end
+			toggle:Fire()
+			h.frames(40)
+		end
+		closeAll()
+
+		-- 6. The Upgrades tree hides the second column, so the zoom buttons cover no HUD button
+		PanelSwitch.Toggle("Upgrades")
+		h.frames(30)
+		local column = gui:FindFirstChild("RacerSecondColumn")
+		local zoom = h.find("RacerUpgrades/ZoomTools")
+		for _, name in { "TeamButton", "BossButton" } do
+			local b = column and column:FindFirstChild(name)
+			local shown = b ~= nil and h.visible(b) and column.Enabled
+			h.check(res, "fix6_" .. name .. "_hidden_under_tree", shown, false, not shown)
+			if shown and zoom then
+				local overlap = h.intersects(h.rect(zoom), h.rect(b))
+				h.check(res, "fix6_zoom_clear_of_" .. name, overlap, false, not overlap)
+			end
+		end
+		closeAll()
+	end
 	-- retired: ui_workshop_modal (Dojos removed, design doc 4.43, owner 2026-11-11)
 	function scenarios.ui_progression_layout(res)
 		for _, vpSpec in Spec.Viewports do

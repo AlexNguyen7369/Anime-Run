@@ -97,7 +97,7 @@ function DojoHandscroll.Build(target, opts)
 				ZIndex = z + 4,
 			})
 			gradient(cap, C.CapLight, C.CapDark, 0)
-			make("UICorner", "Corner", cap, { CornerRadius = UDim.new(0, 6) })
+			make("UICorner", "Corner", cap, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 		end
 		rollers[side] = roller
 	end
@@ -187,8 +187,11 @@ function DojoHandscroll.Build(target, opts)
 		local values = {}
 		for class, props in FADED do
 			if object:IsA(class) then
+				-- a card mid-cascade reads faded: keep the value the cascade ends on (UiMotion.Resting)
+				local cascaded = object:IsA("GuiObject") and "BackgroundTransparency" or "Transparency"
+				local rest = UiMotion.Resting(object)
 				for _, prop in props do
-					values[prop] = object[prop]
+					values[prop] = if rest ~= nil and prop == cascaded then rest else object[prop]
 				end
 			end
 		end
