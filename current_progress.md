@@ -482,8 +482,11 @@
 479. 2026-12-08 — Alex Nguyen — Built Badges (design doc 4.51) on feature/alex/badges: BADGES_SPEC, BadgeTests (64/65 offline), BadgeConfig with every id 0, BadgeAwards with race win, rebirth, Mythic roll, boss defeat, join check and Squad Up hooks (33f6b183..6ac9cf0a).
 480. 2026-12-08 — Alex Nguyen — Drew the badge icon drafts (7 badges in V1 Hanko Medallion and V2 Neon Dojo, contact sheets) and the Squad chip emblem and pill mock for owner approval (design doc 4.50, 4.51).
 481. 2026-12-08 — Alex Nguyen — Merged squad-bonus, badges and badge-art into feature/alex/squad-badges (7bd2eb63, 115c329e); offline suite red 0 in both worlds (W1 73 targets / 7590 checks, W2 75 / 7903).
+482. 2026-12-08 — Alex Nguyen — Recorded the owner's picks (41c1b8e5): V2 Neon Dojo badge icons and the approved Squad chip art in design doc 4.50/4.51, BADGES_SPEC and SQUAD_BONUS_SPEC, final art in assets/ui/badges/final and assets/ui/squad; pill colour left as Squad Q4.
+483. 2026-12-08 — Alex Nguyen — Made the Squad chip match the approved art on feature/alex/squad-chip-art: ui_squad_chip red checks first (746c9dbc), then white SQUAD, gold +N% (UiTheme.Palette.Gold) and the icon from HudIcons.Squad, hidden while its id is empty (2ef6db6b); offline red 0 (W1 73 targets / 7590 checks, W2 75 / 7903).
+484. 2026-12-08 — Alex Nguyen — Merged feature/alex/squad-chip-art into feature/alex/squad-badges and corrected SQUAD_BONUS_SPEC's colour names to UiTheme.Palette.Gold and Palette.Panel.
 
 ## What's next
-**Run one Studio check in both worlds on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges): the summon rotation (sidekick_rotation, sidekick_pity, world2_cast, sidekicks, summon stage UI) and the squad, badges, ui_squad_chip (desktop and phone), boss_event, race win and rebirth hooks; no warnings at boot; never save places.**
+**Run one Studio check in both worlds on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges): the summon rotation (sidekick_rotation, sidekick_pity, world2_cast, sidekicks, summon stage UI) and the squad, badges, ui_squad_chip (gold +N%, desktop and phone; icon once the owner uploads it), boss_event, race win and rebirth hooks; no warnings at boot; never save places.**
 
 **Why this is next:** both branches are only offline-green; their PRs wait on this check, and badge creation waits on the badge hooks working live.

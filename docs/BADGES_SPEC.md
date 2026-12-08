@@ -2,8 +2,8 @@
 
 Written 2026-12-08 from design doc 4.51 (owner 2026-12-08, approved with 4.50 Squad Bonus: "approve squad bonus and
 badges, start implementing"). The design doc (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never
-contradicts it. Names, descriptions and icons are **proposed**; the owner approves the icon art before any badge is
-created.
+contradicts it. Names and descriptions are **proposed**. Icons: V2 "Neon Dojo", approved by the owner 2026-12-08,
+`assets/ui/badges/final/<key>.png`.
 
 Code: `Shared/BadgeConfig` (keys, names, descriptions, ids), `Server/BadgeAwards` (the awards, the per-session cache,
 the join check). Tests: `Server/ServerTest/BadgeTests.luau` `badges` (both worlds, offline and Studio).
@@ -60,10 +60,11 @@ Line numbers are the hook lines as of the code commit on `feature/alex/badges`.
 4. Rift Walker: awarded on a loaded join of the World 2 place (travel through the gate or an admin's `/world2` alike).
 5. Track Ten Champion: no badge from a World 2 Track 10 win.
 
-## Owner steps to create the badges (after the icon art is approved)
+## Owner steps to create the badges (icon art approved 2026-12-08)
 
 1. Creator Dashboard > the Anime Run experience (universe 10773557968) > Monetization or Engagement > Badges > Create
-   a Badge, once per row above: name, description and the approved 512x512 icon. Roblox gives a few free badges a day;
+   a Badge, once per row above: name, description and the approved 512x512 icon
+   `assets/ui/badges/final/<key>.png`. Roblox gives a few free badges a day;
    more cost Robux (the owner's call, DD 4.51).
 2. Copy each badge's id (the number in its URL) into `src/shared/BadgeConfig.luau` `IDS`, under its key.
 3. Commit, Studio-run `badges` in both worlds, and publish both places.

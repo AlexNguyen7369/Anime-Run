@@ -54,12 +54,14 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
   The Details popup shows one total luck, no per-source list today; see question Q1.
 - **HUD chip** (`src/client/SquadChip.client.luau`): a small "SQUAD +N%" dark round pill with an icon on its left, in
   the old HUD's look (DD 4.46 "HUD look": the dark round pill of the top-right pills and the World label: dark
-  (18, 18, 21) at 0.12 transparency, fully round corners, white FredokaOne text with a `UiTheme.Outline` outline).
+  (18, 18, 21) at 0.12 transparency, fully round corners, white FredokaOne text with a `UiTheme.Outline` outline; the "+N%" in the HUD gold
+  `UiTheme.Palette.Gold`, as in the chip art the owner approved 2026-12-08).
   - Position (**proposed**): centred over the Turbo bar, 6 px above it, in the empty slot of the hidden LEVEL bar.
     It follows the Turbo bar every frame it moves and scales like it on phones (viewport height 500 or less: 0.8,
     the Turbo bar's own phone scale). 22 px tall at full size, width fits the text (**proposed**).
   - Hidden while `SquadFriends` is 0 or missing. No existing HUD element moves or resizes.
-  - Icon: an `ImageLabel` with an empty `Image`; the art waits for the owner's approval on the badge-art branch.
+  - Icon: an `ImageLabel` showing `assets/ui/squad/squad_icon_128.png` (approved by the owner 2026-12-08); empty
+    until the image is uploaded and its id is set.
 - **Toast** (`TeamToast` `Message`, the same plate as the travel toast): when `SquadFriends` changes to a value above
   the last shown one, "A FRIEND JOINED! SQUAD +N%"; below it, "A FRIEND LEFT. SQUAD +N%" (or "SQUAD BONUS OFF" at 0)
   (text **proposed**). The first value after joining toasts only when above 0 ("SQUAD +N%: FRIENDS HERE"). A fourth
@@ -81,4 +83,6 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
   Should Details list every luck source (rebirth, VIP, potions, weather, Relics, Squad)?
 - Q2: VIP's +10% Luck is off for players whose policy restricts paid random items. The Squad Bonus is free, so this
   build gives it to every player. Confirm.
-- Q3: Chip position (over the Turbo bar), its icon, and the toast text are proposed; 4.50 asks for them as art first.
+- Q3: Chip position (over the Turbo bar) and the toast text are proposed (the icon art was approved 2026-12-08).
+- Q4: Pill colour. The approved mock drew the pill navy (32, 43, 71) (`UiTheme.Palette.Panel`) with a (18, 22, 43)
+  outline; the build uses the 4.46 dark pill (18, 18, 21) at 0.12. The build keeps the 4.46 pill until the owner picks.

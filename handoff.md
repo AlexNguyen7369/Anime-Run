@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-08, agent 1): Squad chip art DONE on feature/alex/squad-chip-art (from squad-badges 6c5adf72)
+- 746c9dbc ui_squad_chip red checks (white "SQUAD", gold "+N%", outlined, HudIcons.Squad used, empty icon hidden with no gap); 2ef6db6b code: two cloned outlined labels, Percent = UiTheme.Palette.Gold (255,214,90, sampled from the approved mock), HudIcons.Squad = { Image = "" } with the file named.
+- Owed: the owner uploads assets/ui/squad/squad_icon_128.png and sets HudIcons.Squad.Image; nothing else changes. Pill colour unchanged (Squad Q4 open). Spec says `UiTheme.Colors.Gold/Panel`: no such table, the values are UiTheme.Palette.Gold/Panel (fix the wording).
+- Offline red 0: W1 73 targets / 7590 checks, W2 75 / 7903; registration 50 fails (pre-existing, unchanged); selene 0 errors / 19 warnings. ui_squad_chip is Studio-only: not run (the lead owns Studio).
+
 ## RESUME HERE (2026-12-08, agent 1): Squad Bonus (DD 4.50) BUILT on feature/alex/squad-bonus, Studio check owed
 - Commits: b70269c1 spec (docs/SQUAD_BONUS_SPEC.md), e9410b71 red tests (SquadTests.squad), 7a04887a ui_squad_chip + TestConfig + offline floor 54, 7e099436 code (Server/SquadService, GachaConfig.FRIEND_LUCK/FRIEND_CAP/SquadLuck, GachaService bonusesWithRelics, Main boot step, Client/SquadChip, RollOptions Details line).
 - Offline: W1 71 -> 72 targets, W2 73 -> 74, red 0 both; squad 54/54 both worlds and with SIGNALS=deferred; registration_check 50 fails before and after (pre-existing). stylua clean, selene 0 errors / 19 warnings.
