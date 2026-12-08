@@ -11,7 +11,8 @@
 -- ui_hud_look_by_world (design doc 4.46 "HUD look" and 4.40, owner 2026-11-24, both worlds): the always-on HUD
 --   has its look from before the Scroll Dojo redesign, no option A dressing: no "Plaque" frame,
 --   no tilted vermilion Key seal, no kit fonts, no Money / Gems lacquer plate (gradient game-font numbers, blue Gems),
---   the generated Turbo bar, dark team circles with the team ring. The panels keep the Scroll Dojo frame (a
+--   the generated Turbo bar, team circles with the team ring; colours of the Neon dojo trim (4.46, owner 2026-12-08:
+--   lacquer pills, circles and Turbo track, gold rim; UiTheme.Trim). The panels keep the Scroll Dojo frame (a
 --   DojoHandscroll "Handscroll" inside each).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,7 +22,8 @@ local TEAM_SIZE = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 
 -- The old HUD's look (design doc 4.40; 4.46 "HUD look").
 local WHITE = Color3.new(1, 1, 1)
-local PILL = Color3.fromRGB(18, 18, 21) -- Client/HudChrome PILL_COLOR, at BackgroundTransparency 0.12
+-- 4.46 "Neon dojo trim" (owner 2026-12-08) recolours the pills, circles and Turbo track: UiTheme.Trim tokens.
+local PILL = UiTheme.Trim.Lacquer -- Client/HudChrome pills, at UiTheme.Trim.LacquerTransparency
 local GEM_TOP, GEM_BOTTOM = Color3.fromRGB(150, 235, 255), Color3.fromRGB(50, 130, 255) -- the blue Gems gradient
 
 local OPEN_WAIT = 1 -- s: the 0.45 s unroll (or the reduced fade) has finished
@@ -222,7 +224,10 @@ function Module.Build(h)
 			local caption = pill and pill:FindFirstChild("Caption")
 			if not pill then
 				table.insert(pills, name .. " missing")
-			elseif not same(pill.BackgroundColor3, PILL) or math.abs(pill.BackgroundTransparency - 0.12) > 0.01 then
+			elseif
+				not same(pill.BackgroundColor3, PILL)
+				or math.abs(pill.BackgroundTransparency - UiTheme.Trim.LacquerTransparency) > 0.01
+			then
 				table.insert(
 					pills,
 					("%s %s %g"):format(name, tostring(pill.BackgroundColor3), pill.BackgroundTransparency)
@@ -242,7 +247,7 @@ function Module.Build(h)
 		local world = playerGui:FindFirstChild("WorldHud") and playerGui.WorldHud:FindFirstChild("WorldLabel")
 		local worldOld = world ~= nil
 			and same(world.BackgroundColor3, PILL)
-			and math.abs(world.BackgroundTransparency - 0.12) <= 0.01
+			and math.abs(world.BackgroundTransparency - UiTheme.Trim.LacquerTransparency) <= 0.01
 			and world.Font == UiTheme.Font
 			and same(world.TextColor3, WHITE)
 		h.check(res, "world_label_dark_pill", worldOld, true, worldOld)
@@ -280,7 +285,12 @@ function Module.Build(h)
 		if not (face and shadow and fill and rim) then
 			table.insert(wooden, "Turbo Face, Shadow, TurboFill or rim missing")
 		else
-			if rim:FindFirstChild("Wood") or rim.Thickness ~= 3 or not same(rim.Color, UiTheme.Outline) then
+			-- the generated bar's border stroke, recoloured to the Neon dojo trim's gold rim (4.46)
+			if
+				rim:FindFirstChild("Wood")
+				or math.abs(rim.Thickness - UiTheme.Trim.RimThickness) > 0.01
+				or not same(rim.Color, UiTheme.Trim.Gold)
+			then
 				table.insert(wooden, ("rim %s %g"):format(tostring(rim.Color), rim.Thickness))
 			end
 			if fill:FindFirstChild("Vermilion") then
@@ -304,7 +314,10 @@ function Module.Build(h)
 				if not (slot and ring) then
 					table.insert(wrong, "Slot" .. n .. " or its ring missing")
 				elseif
-					not (same(slot.BackgroundColor3, palette.TeamDim) or same(slot.BackgroundColor3, palette.TeamTired))
+					not (
+						same(slot.BackgroundColor3, UiTheme.Trim.Lacquer)
+						or same(slot.BackgroundColor3, palette.TeamTired)
+					)
 				then
 					table.insert(wrong, ("Slot%d face %s"):format(n, tostring(slot.BackgroundColor3)))
 				elseif
@@ -328,7 +341,7 @@ function Module.Build(h)
 		list("team_circles_old_look", wrong)
 		local bonus = level and level:FindFirstChild("TeamOverlay") and level.TeamOverlay:FindFirstChild("Bonus")
 		local bonusOld = bonus ~= nil
-			and same(bonus.BackgroundColor3, palette.TeamPlate)
+			and same(bonus.BackgroundColor3, UiTheme.Trim.TeamPlates and UiTheme.Trim.Lacquer or palette.TeamPlate)
 			and math.abs(bonus.BackgroundTransparency - 0.3) <= 0.01
 			and bonus:FindFirstChild("Rim") == nil
 			and bonus.Font == UiTheme.Font
