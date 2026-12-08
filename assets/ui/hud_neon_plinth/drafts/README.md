@@ -1,8 +1,8 @@
 # HUD icons on a gold plinth: drafts for the owner (2026-12-08)
 
 Neon dojo trim (owner's pick 2026-12-08, design doc 4.40 and 4.46, `docs/UI_NEON_TRIM_SPEC.md` section 3 step 1): every
-Tab tilt icon that stands on the slanted cyan tab now stands on a gold plinth of the same shape and slant. The plinth art
-is **proposed**. Nothing is uploaded: the owner approves first.
+Tab tilt icon that stands on the slanted cyan tab now stands on a gold plinth of the same shape and slant. Approved by the
+owner 2026-12-08 ("approve plinths as is"); finals in `assets/ui/hud_neon_plinth/`. Not uploaded yet.
 
 Rebuild (about 5 s):
 
