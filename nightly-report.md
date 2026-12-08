@@ -313,6 +313,11 @@
 - Phone Rebirth became two columns instead of a scroll list (lead layout, recorded in REBIRTH_SPEC as proposed); content and order unchanged.
 - Did not add the potion bottles to the phone-band exemptions; asked you instead.
 
+### Follow-up run (owner said "continue")
+- ui_panels W1 desktop 1194/1194 (it takes about 5 min, not stuck).
+- W2: ui_layout 893/893 desktop and 884/884 phone; phone ui_fix_pass 32, run_lane 8, rebirth_clip 5, rebirth_bar 12, text_floor 10, team_seconds 5, quest_in_progress 8, all green.
+- Studio reconnected with new ids (W1 253e8126..., W2 dbcf5df7...); Rojo still on feature/alex/neon-dojo-trim.
+
 ### Skipped / not run
-- ui_panels (did not report within 3 min on W1 desktop), W2 phone fix scenarios, W2 ui_layout. A phone screenshot of the new Rebirth layout (the harness opens and closes the panel too fast to capture).
+- A phone screenshot of the new Rebirth layout (the harness opens and closes the panel too fast to capture).
 - My floor fix was swept into the doc subagent's commit c9ef95a4 rather than its own commit (pushed history, not rewritten).
