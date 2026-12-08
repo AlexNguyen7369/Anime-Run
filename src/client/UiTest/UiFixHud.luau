@@ -460,7 +460,7 @@ function Module.Build(h)
 				-- Green only behind UiTheme.Rebirth.MetFillGreen (lead proposal, awaiting the owner); off, the current
 				-- rule holds: vermilion when met too (ui_rebirth rebirth_bar_fill_green_when_met, design doc 4.46).
 				local greenOn = UiTheme.Rebirth ~= nil and UiTheme.Rebirth.MetFillGreen == true
-				local ok = if greenOn
+				local metOk = if greenOn
 					then same(a, UiTheme.Palette.Money) and same(b, UiTheme.Palette.MoneyDeep)
 					else same(a, D.VermLight) and same(b, D.Verm)
 				h.check(
@@ -468,7 +468,7 @@ function Module.Build(h)
 					"rebirth_fill_met",
 					tostring(a) .. " " .. tostring(b),
 					greenOn and "Money MoneyDeep" or "VermLight Verm",
-					ok
+					metOk
 				)
 			end
 		end)

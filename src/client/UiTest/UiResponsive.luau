@@ -1964,6 +1964,10 @@ RUNTIME["RacerRebirth/Panel"] = function(out, frame, input)
 		rewardsH = headH + inner + 3 * cardH + 2 * small
 		reqW = width - colW - gap
 		buttonW = u(110)
+		-- too short to stack REQUIREMENTS over REBIRTH: REBIRTH beside them (RacerUiController)
+		if reqH + gap + buttonH > bottom - rewardsTop then
+			reqW = math.max(0, reqW - buttonW - gap)
+		end
 		g.put("Face/Requirements", placeProps(left + colW + gap, rewardsTop, reqW, reqH))
 		g.put("Face/Requirements/RequirementsTitle", placeProps(0, 0, reqW, headH))
 		g.put("Face/Requirements/Bar", placeProps(0, headH + inner, reqW, barH))
