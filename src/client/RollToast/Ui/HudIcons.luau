@@ -37,4 +37,8 @@ return {
 	Team = { Image = "rbxassetid://89758623094700" },
 	-- Summon button (design doc 4.45): the Gem icon until a Summon Tab tilt icon is drawn and uploaded.
 	Summon = { Image = "rbxassetid://115837117925526" },
+	-- Squad Bonus chip (design doc 4.50, owner approved the art 2026-12-08): assets/ui/squad/squad_icon_128.png.
+	-- NOT uploaded yet (the owner uploads it): "" keeps Client/SquadChip's icon hidden. Set the rbxassetid here and the
+	-- icon shows with no other change.
+	Squad = { Image = "" },
 }

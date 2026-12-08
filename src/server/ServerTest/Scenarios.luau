@@ -12919,6 +12919,7 @@ Scenarios.road_surface_clear = require(script.Parent.RoadSurfaceTests).road_surf
 Scenarios.passes = require(script.Parent.MonetizationTests).passes -- docs/MONETIZATION_SPEC.md
 Scenarios.odds = require(script.Parent.MonetizationTests).odds
 Scenarios.bag = require(script.Parent.MonetizationTests).bag -- docs/BAG_AND_AUTOSELL_SPEC.md
+Scenarios.squad = require(script.Parent.SquadTests).squad -- docs/SQUAD_BONUS_SPEC.md (design doc 4.50)
 Scenarios.gifting = require(script.Parent.GiftTests).gifting
 Scenarios.gift_mailbox = require(script.Parent.GiftTests).gift_mailbox
 Scenarios.slot_items = require(script.Parent.SlotItemTests).slot_items -- design doc 4.13 per-slot aura / trail (u4)
@@ -12959,6 +12960,7 @@ Scenarios.catalog = require(script.Parent.CatalogTests).catalog
 -- design doc 4.47: per-world roll pools, Sidekick sets and cruise; World 1 unchanged
 Scenarios.world2_cast = require(script.Parent.World2CastTests).world2_cast
 Scenarios.world2_welcome = require(script.Parent.World2WelcomeTests).world2_welcome -- WORLD2_SPEC "Welcome"
+Scenarios.badges = require(script.Parent.BadgeTests).badges -- design doc 4.51, docs/BADGES_SPEC.md
 Scenarios.boss_guide = require(script.Parent.BossGuideTests).boss_guide -- docs/BOSS_GUIDE_SPEC.md
 Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- design doc 4.47 Team of 3 in World 2 and its migration
 -- deliverables w2-summon, w2-boss: Summon gives this place's Sidekick set with shared pity; boss models are in the place

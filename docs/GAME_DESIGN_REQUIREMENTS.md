@@ -1021,6 +1021,41 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   after the weather multiplier an enemy's speed is capped at `MAX_CRUISE - 1` (799 studs/s, **proposed**), so a team
   at 800 can still win Track 10 during a Night Race.
 
+### 4.50 Squad Bonus (owner 2026-12-08)
+- A player's Roblox friends in the same server raise that player's character-roll Luck: +10% per friend present,
+  added to the additive Luck part like VIP's +10% (4.39), counting at most 3 friends (+30%) (`GachaConfig.FRIEND_LUCK`
+  0.1 and `GachaConfig.FRIEND_CAP` 3, **placeholders**). Spec: `docs/SQUAD_BONUS_SPEC.md`.
+- The server decides: it counts the friends in the server when a player joins or leaves (and on a slow refresh,
+  **proposed** 60 s) and keeps the count on the player (attribute `SquadFriends`). Nothing is saved.
+- Luck only: never cruise (4.13), Money, Gems or summons (4.36 "Luck never affects summons"). Both worlds.
+- Shown: the roll's Details lists the Squad Bonus with the other luck sources and its odds include it (section 6); a
+  small "SQUAD +N%" chip near the Turbo bar while N > 0, in the old HUD's dark round pill (4.46 "HUD look"); a short
+  toast when a friend arrives or leaves. Chip position and toast text are **proposed**.
+  Owner 2026-12-08 approved the chip art (https://claude.ai/artifact/57huA2ZA3bQFdU6jLgTruw): three cream busts on the
+  dark round pill, "+N%" in the HUD gold, the HUD font (`assets/ui/squad/squad_icon_128.png`), on the 4.46 dark grey pill, not the mock's navy (owner
+  2026-12-08, "keep the dark grey pill"). Its position and the
+  toast text stay **proposed**.
+
+### 4.51 Badges (owner 2026-12-08)
+- Roblox badges for milestones, awarded once by the server in both worlds (one universe, one badge set). Spec:
+  `docs/BADGES_SPEC.md`. Names and descriptions are generic (section 5: no real character or series names).
+- The set (names **proposed**; icon art approved, below):
+  First Victory (win any race), Track Ten Champion (beat World 1 Track 10), Reborn (first rebirth), Boss Breaker
+  (take part in a boss event that ends with the boss defeated), Mythic Pull (roll a Mythic character; Sidekick
+  summons do not count), Rift Walker (arrive in World 2), Squad Up (first time the Squad Bonus, 4.50, is above 0).
+- Icon art: V2 "Neon Dojo" (black lacquer, amber neon trim, gold emblems with one pink neon accent, Rift Walker in
+  cyan), owner 2026-12-08 (https://claude.ai/artifact/57huA2ZA3bQFdU6jLgTruw), files `assets/ui/badges/final/`. V1
+  "Hanko Medallion" is not used. Badge names stay **proposed**.
+- Badge ids live in `Shared/BadgeConfig`; an id of 0 means "not created yet" and that badge is never awarded. The
+  owner creates the badges (creation past Roblox's free daily allowance costs Robux, the owner's call).
+- On join the server also awards any badge whose milestone the save already shows (rebirth >= 1, World 1 best track
+  >= 10, a Mythic owned or in the Index), so existing players are not left out. A failed award is retried on the next
+  trigger and never blocks play.
+- Readings (owner 2026-12-08, approved as recommended): Boss Breaker goes to every player in the event when the boss
+  is defeated, with any damage; First Victory counts NPC race wins only (no duels, no boss runs); an auto-sold Mythic
+  roll counts for Mythic Pull; Rift Walker counts any loaded arrival in World 2, an admin's `/world2` included; the
+  Robux-exclusive runner alone (Mythic rarity, never rolled) does not count for Mythic Pull on join.
+
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
 - Characters are **based on real anime characters with tweaked names** (parody look-alikes), e.g. "Narito" for a
@@ -1134,6 +1169,10 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-08: owner, verbatim: "keep the dark grey pill": the Squad chip keeps the 4.46 dark grey pill (4.50; SQUAD_BONUS_SPEC Q4).
+- 2026-12-08: owner, verbatim: "go ahead, V2 badges, approve squad chip": the badge icons are V2 Neon Dojo (4.51) and the Squad chip art is approved (4.50); chip position and toast text stay proposed.
+- 2026-12-08: owner, after the UI audit and feature proposals of the day, verbatim: "approve squad bonus and badges, start implementing go ahead and create the art icons for me to approve of": adds 4.50 Squad Bonus (friends in the server, +10% Luck each up to 3, placeholders) and 4.51 Badges (7 milestone badges, art approved by the owner before creation).
+- 2026-12-08: owner, verbatim: "go ahesd off reccomended": the five Badges readings in `docs/BADGES_SPEC.md` approved as recommended (4.51 "Readings").
 - 2026-12-04: owner, verbatim: "double check if rotations work with summon so that its doesnt only rotate through the same 5 chracters". The check found each world has exactly 2 Legendaries and 2 Rares and the rotation drew 2 of each with the Mythic pinned, so every slot showed the same 5. Offered: 1 Legendary and 1 Rare per slot, and unpinning the Mythic; owner: "do both". Then asked directly, the owner picked: the stage's right-hand spot shows the slot's Rare ("The Rare"), the Mythic never repeats the previous slot ("Never repeat back-to-back"), and the banner's Legendary and Rare each roll at their tier's total listed odds ("Banner unit gets the tier's odds"). Recorded in 4.36 "Summon pool rotation", `docs/SIDEKICK_SPEC.md` "Rotation". Applying the no-repeat rule to the Legendary and the Rare too is a reading of "rotate", flagged to the owner.
 - 2026-12-03: owner, asked directly after the timer change, picked: "Keep Mythic pinned" (the featured Mythic stays in every summon slot, 4.36 unchanged; only Legendaries, Rares and the Secret rotate), "Keep: skip that hour" (a paid event running at the hour makes that server miss it, BOSS_EVENT_SPEC "Scheduler"), and "every hour, same boss" (Boss Guide When line: "A boss event starts every hour, on the hour, with the same boss on every server. The gate is open while one runs.", BOSS_GUIDE_SPEC).
 - 2026-12-03: owner, verbatim: "i want to begin adding proper 30 minute rotations for summon banner. this also means fixing the axctive timer for boss every hour. Every hour (1:00-2:00-3:00, etc) and the summon bannner rotates every 1:30-2:00-2:30, etc). Fix these timers for summon on both world 1 and world 2 since the sidekick pool is different for both. Boss timer should be universal, not per server so every server will have the same boss playing": the boss event moves from every 30 minutes per server to every hour on the UTC hour, the same on every server, its boss drawn from the hour alone (4.37); the summon rotation's slots are stated to start on the UTC half hour, per world (4.36). A paid spawn stays per server with a random boss, and a server whose event is still running at the hour skips that hour (BOSS_EVENT_SPEC "Scheduler").

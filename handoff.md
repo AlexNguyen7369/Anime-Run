@@ -1,3 +1,39 @@
+## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds
+- Run on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges), Rojo served from /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). No place saved.
+- Both worlds: squad 54, badges 64 (W1) / 65 (W2), race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 + iPhone 17 Pro 46, ui_sidekicks 213; W1 sidekick_rotation 419, sidekick_pity 202, sidekicks 361; W2 same + world2_cast 128.
+- Live hooks via a runtime Script probe (execute_luau gets its own module copies; inject through a Script): Reborn, BossBreaker, FirstVictory (real auto-race win), W2 join check Reborn/MythicPull/RiftWalker.
+- Owner owes: create the 7 badges (V2 art, assets/ui/badges/final) and send ids; upload assets/ui/squad/squad_icon_128.png and send the id. Then PR.
+
+## RESUME HERE (2026-12-08, agent 1): ui_squad_chip team-row check covers descendants, feature/alex/squad-chip-test-desc (from 2ae1ae0e)
+- 2ba05935: one check per Level.Team / TeamOverlay child, failing on the first visible non-zero descendant the chip touches (Glow, Seconds, arc segments). Offline red 0 (W1 73 / 7590, W2 75 / 7903). Studio-only test, not run (lead).
+
+## RESUME HERE (2026-12-08, agent 1): Squad chip phone overlap FIXED on feature/alex/squad-chip-phone (from squad-badges c2fc2cde)
+- Cause: the two dark circles and the "34" portrait are TeamHud's team row (slots 2-3 and slot 1's stamina seconds), which TeamHud parents into RacerHud/Level, over the Turbo bar. They are not touch buttons (no BindAction in src/client creates one). The chip was centred on that row on EVERY viewport, desktop too; the old test never checked TeamHud.
+- d8731f9b red checks in ui_squad_chip: clear of every Level.Team / TeamOverlay child, every visible GuiButton in TouchGui and ContextActionGui, WeatherIcon / PotionStatus; near_turbo (<= 140 px) replaces above_turbo / centred_on_turbo (spot is proposed). 2d0157fc SquadChip: runtime spot, level with the Turbo bar on its right stepping past blockers (desktop: right of Upgrade), else left, else above the row; rechecked every 0.2 s; spec section 4 says so.
+- Offline red 0: W1 73 / 7590, W2 75 / 7903; registration 50 fails (pre-existing); selene 0 errors / 19 warnings. Studio not run (lead).
+
+## RESUME HERE (2026-12-08, agent 1): Squad chip art DONE on feature/alex/squad-chip-art (from squad-badges 6c5adf72)
+- 746c9dbc ui_squad_chip red checks (white "SQUAD", gold "+N%", outlined, HudIcons.Squad used, empty icon hidden with no gap); 2ef6db6b code: two cloned outlined labels, Percent = UiTheme.Palette.Gold (255,214,90, sampled from the approved mock), HudIcons.Squad = { Image = "" } with the file named.
+- Owed: the owner uploads assets/ui/squad/squad_icon_128.png and sets HudIcons.Squad.Image; nothing else changes. Pill colour unchanged (Squad Q4 open). Spec says `UiTheme.Colors.Gold/Panel`: no such table, the values are UiTheme.Palette.Gold/Panel (fix the wording).
+- Offline red 0: W1 73 targets / 7590 checks, W2 75 / 7903; registration 50 fails (pre-existing, unchanged); selene 0 errors / 19 warnings. ui_squad_chip is Studio-only: not run (the lead owns Studio).
+
+## RESUME HERE (2026-12-08, agent 1): Squad Bonus (DD 4.50) BUILT on feature/alex/squad-bonus, Studio check owed
+- Commits: b70269c1 spec (docs/SQUAD_BONUS_SPEC.md), e9410b71 red tests (SquadTests.squad), 7a04887a ui_squad_chip + TestConfig + offline floor 54, 7e099436 code (Server/SquadService, GachaConfig.FRIEND_LUCK/FRIEND_CAP/SquadLuck, GachaService bonusesWithRelics, Main boot step, Client/SquadChip, RollOptions Details line).
+- Offline: W1 71 -> 72 targets, W2 73 -> 74, red 0 both; squad 54/54 both worlds and with SIGNALS=deferred; registration_check 50 fails before and after (pre-existing). stylua clean, selene 0 errors / 19 warnings.
+- Studio (lead): server squad in both worlds; ui_squad_chip on desktop and a phone viewport (chip over the Turbo bar in the hidden LEVEL bar's slot; clear of Speed/Money/Gems and Auto/Upgrade). Studio test players cannot be friends, so a real friend recount needs a live server.
+- Owner questions (spec section 6): Q1 Details per-source luck list?; Q2 bonus given to paid-luck-restricted players (built yes; test squad_restricted_still_gets pins it); Q3 chip position, icon art (Image "" TODO, badge-art branch) and toast text.
+
+## RESUME HERE (2026-12-08, agent 2): Badges (design doc 4.51) built on feature/alex/badges
+- Commits: 33f6b183 spec (docs/BADGES_SPEC.md), a7bfbdea red tests, 5b38b6e2 test floors, 94a37f6c code (Shared/BadgeConfig, Server/BadgeAwards, hooks in RaceService, RebirthService, GachaService, BossEventService, Main Boot step "BadgeAwards").
+- Every id is 0: nothing is awarded until the owner approves the icons, creates the 7 badges and pastes the ids into BadgeConfig.IDS (BADGES_SPEC "Owner steps"). No badge created, no Open Cloud call.
+- Offline: Scenarios.badges 64/0 (W1), 65/0 (W2), also with SIGNALS=deferred. Squad Up reads SquadFriends only (agent 1 builds it on feature/alex/squad-bonus).
+- Studio owed: badges in both worlds; boss_event (End("Defeated") hook, times out offline); a live race win and rebirth with a fake adapter.
+- Owner answered 2026-12-08 ("go ahesd off reccomended"): all five readings approved as recommended, recorded in DD 4.51 "Readings", the change log and BADGES_SPEC. No code change (the code already did this).
+
+## RESUME HERE (2026-12-08, agent-3): badge and Squad chip art drafts DONE, owner approval pending
+- Owner 2026-12-08: "go ahead and create the art icons for me to approve of". Branch feature/alex/badge-art (from feature/alex/squad-badges 3f31eed4). Drafts only; no src/ change, no Studio, no uploads.
+- 7 badges x 2 variants (V1 Hanko Medallion, V2 Neon Dojo) in assets/ui/badges/drafts/{v1_hanko,v2_neon}/, contact sheets sheet_v1_hanko.png / sheet_v2_neon.png, Squad chip in squad_chip/, README.md there. Scripts: tools/badge_art/ (procedural Pillow/numpy, 4x supersampled). All badges verified circle-safe (alpha 0 beyond r 240).
+- Next: the owner picks V1 or V2 (or per-badge changes); then record the pick in DD 4.51/4.50, and the owner creates the badges.
 ## RESUME HERE (2026-12-04, lead): summon banner now really rotates (75a7de97 rules, 2ac55e24 code), on feature/alex/after-pr37
 - Owner found the banner showed the same 5 every slot (each world has exactly 2 Legendaries + 2 Rares, all drawn; Mythic pinned).
 - Owner chose: 1 Mythic/1 Legendary/1 Rare per slot; Mythic unpinned, never back-to-back; banner Legendary/Rare roll at tier odds (2%/24%, Commons unchanged); stage right spot = the Rare.

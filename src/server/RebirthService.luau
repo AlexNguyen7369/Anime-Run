@@ -101,6 +101,7 @@ function RebirthService.Rebirth(player)
 	money.Value = 0
 	player:SetAttribute("RebirthLevel", nextLevel)
 	refreshStatPoints(player) -- each rebirth adds RebirthConfig.POINTS_PER_REBIRTH free stat points
+	require(script.Parent.BadgeAwards).Rebirthed(player) -- design doc 4.51: Reborn
 	local gacha = require(script.Parent.GachaService)
 	if type(gacha.RefreshMultipliers) == "function" then
 		gacha.RefreshMultipliers(player)

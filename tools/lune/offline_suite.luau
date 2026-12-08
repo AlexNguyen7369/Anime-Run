@@ -66,6 +66,7 @@ local GREEN = {
 		{ "Scenarios.sidekicks", 361 },
 		{ "Scenarios.sidekick_tutorial", 54 },
 		{ "Scenarios.slot_items", 21 },
+		{ "Scenarios.squad", 54 }, -- new 2026-12-08 (design doc 4.50 Squad Bonus)
 		{ "Scenarios.team_bonus", 17 },
 		{ "Scenarios.team", 45 },
 		{ "Scenarios.track_fx", 107 },
@@ -77,6 +78,7 @@ local GREEN = {
 		{ "Scenarios.world2_summon", 21 },
 		{ "Scenarios.world2_team", 42 },
 		{ "Scenarios.world2_welcome", 26 },
+		{ "Scenarios.badges", 64 }, -- design doc 4.51 (2026-12-08)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
@@ -140,6 +142,7 @@ local GREEN = {
 		{ "Scenarios.sidekicks", 361 },
 		{ "Scenarios.sidekick_tutorial", 54 },
 		{ "Scenarios.slot_items", 21 },
+		{ "Scenarios.squad", 54 }, -- new 2026-12-08 (design doc 4.50 Squad Bonus)
 		{ "Scenarios.team_bonus", 17 },
 		{ "Scenarios.team", 45 },
 		{ "Scenarios.track_fx", 137 },
@@ -152,6 +155,7 @@ local GREEN = {
 		{ "Scenarios.world2_summon", 21 },
 		{ "Scenarios.world2_team", 43 },
 		{ "Scenarios.world2_welcome", 24 },
+		{ "Scenarios.badges", 65 }, -- design doc 4.51 (2026-12-08)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
