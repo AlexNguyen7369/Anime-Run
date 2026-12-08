@@ -1,9 +1,11 @@
 --!nonstrict
 -- Squad Bonus on screen (design doc 4.50, docs/SQUAD_BONUS_SPEC.md section 4). Runs in either place; the current
 -- viewport only (phones: run it again under the Device Simulator).
--- ui_squad_chip: Client/SquadChip's SquadChip/Chip is hidden at SquadFriends 0, and at 2 shows "SQUAD +20%" in the old
---   HUD's dark round pill (design doc 4.46 "HUD look"), centred over RacerHud/Turbo without touching it, on screen and
---   clear of the Speed / Money / Gems read-outs and the Auto / Upgrade pair; its Icon is an ImageLabel. The toast reads
+-- ui_squad_chip: Client/SquadChip's SquadChip/Chip is hidden at SquadFriends 0, and at 2 shows "SQUAD" (white) then
+--   "+20%" (UiTheme.Palette.Gold, the approved art of 2026-12-08), both outlined, in the old HUD's dark round pill
+--   (design doc 4.46 "HUD look"); its Icon (an ImageLabel) shows HudIcons.Squad, hidden with no gap while that id is
+--   empty. The chip is centred over RacerHud/Turbo without touching it, on screen and clear of the Speed / Money /
+--   Gems read-outs and the Auto / Upgrade pair. The toast reads
 --   "A FRIEND JOINED! SQUAD +20%". At 5 (a value the server never sends: it caps at 3) the chip still reads +30%.
 --   The roll Details luck line names "Squad Bonus: +20%". SquadFriends is set here locally (display only) and put back.
 local Players = game:GetService("Players")
@@ -11,6 +13,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 
 local PILL = Color3.fromRGB(18, 18, 21) -- Client/HudChrome PILL_COLOR, at BackgroundTransparency 0.12
+local WHITE = UiTheme.Palette.White
+local GOLD = UiTheme.Palette.Gold -- the HUD gold of the approved chip art (owner 2026-12-08)
+local Icons = require(script.Parent.Parent:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("HudIcons"))
 
 local Module = {}
 
@@ -55,10 +60,43 @@ function Module.Build(h)
 			task.wait(0.2)
 			local label, icon = chip:FindFirstChild("Label"), chip:FindFirstChild("Icon")
 			h.check(res, "shown_at_2", chip.Visible, true, chip.Visible == true)
-			h.check(res, "text_20", label and label.Text, "SQUAD +20%", label and label.Text == "SQUAD +20%")
-			h.check(res, "text_fits", label and label.TextFits, true, label and label.TextFits == true)
-			h.check(res, "font_fredoka", label and label.Font.Name, "FredokaOne", label and label.Font == UiTheme.Font)
+			local pct = chip:FindFirstChild("Percent")
+			-- Owner 2026-12-08 approved art: "SQUAD" white, "+N%" in the HUD gold, two outlined labels
+			h.check(res, "text_squad", label and label.Text, "SQUAD", label and label.Text == "SQUAD")
+			h.check(res, "text_squad_white", label and label.TextColor3, WHITE, label and label.TextColor3 == WHITE)
+			h.check(res, "percent_exists", pct ~= nil, true, pct ~= nil)
+			h.check(res, "percent_20", pct and pct.Text, "+20%", pct and pct.Text == "+20%")
+			h.check(res, "percent_gold", pct and pct.TextColor3, GOLD, pct and pct.TextColor3 == GOLD)
+			for _, t in { label, pct } do
+				if t then
+					local stroke = t:FindFirstChildOfClass("UIStroke")
+					local outlined = stroke ~= nil and stroke.Color == UiTheme.Outline
+					h.check(res, t.Name .. "_outlined", outlined, true, outlined)
+					h.check(res, t.Name .. "_fits", t.TextFits, true, t.TextFits == true)
+					h.check(res, t.Name .. "_font_fredoka", t.Font.Name, "FredokaOne", t.Font == UiTheme.Font)
+					h.check(res, t.Name .. "_in_chip", apart(t, chip) == false, true, not apart(t, chip))
+				end
+			end
+			if label and pct then
+				local after = pct.AbsolutePosition.X >= label.AbsolutePosition.X + label.AbsoluteSize.X - 0.5
+				h.check(res, "percent_after_squad", after, true, after)
+			end
 			h.check(res, "icon_imagelabel", icon and icon.ClassName, "ImageLabel", icon and icon:IsA("ImageLabel"))
+			-- The icon id is one constant (HudIcons.Squad); empty until the owner uploads assets/ui/squad/squad_icon_128.png
+			local iconId = Icons.Squad and Icons.Squad.Image
+			h.check(res, "icon_constant", type(iconId), "string", type(iconId) == "string")
+			h.check(res, "icon_uses_constant", icon and icon.Image, iconId, icon and icon.Image == iconId)
+			if icon and iconId == "" then
+				h.check(res, "empty_icon_hidden", icon.Visible, false, icon.Visible == false)
+				-- no blank gap: SQUAD starts where the icon would have
+				local gap = label and (label.AbsolutePosition.X - chip.AbsolutePosition.X)
+				local plain = label and gap <= label.AbsoluteSize.Y
+				h.check(res, "no_gap_without_icon", gap, "<= text height", plain)
+			elseif icon then
+				h.check(res, "icon_shown", icon.Visible, true, icon.Visible == true)
+				local leftOf = label and icon.AbsolutePosition.X + icon.AbsoluteSize.X <= label.AbsolutePosition.X + 0.5
+				h.check(res, "icon_left_of_text", leftOf, true, leftOf)
+			end
 			h.check(res, "pill_color", chip.BackgroundColor3, PILL, chip.BackgroundColor3 == PILL)
 			local corner = chip:FindFirstChildOfClass("UICorner")
 			local round = corner and corner.CornerRadius.Scale == 1
@@ -105,7 +143,8 @@ function Module.Build(h)
 
 			player:SetAttribute("SquadFriends", 5)
 			task.wait(0.2)
-			h.check(res, "text_capped_30", label and label.Text, "SQUAD +30%", label and label.Text == "SQUAD +30%")
+			local capped = chip:FindFirstChild("Percent")
+			h.check(res, "text_capped_30", capped and capped.Text, "+30%", capped and capped.Text == "+30%")
 		end)
 		player:SetAttribute("SquadFriends", before)
 		h.check(res, "no_error", ok and "none" or tostring(err), "none", ok)
