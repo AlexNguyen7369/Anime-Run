@@ -4,8 +4,9 @@
 -- ui_squad_chip: Client/SquadChip's SquadChip/Chip is hidden at SquadFriends 0, and at 2 shows "SQUAD" (white) then
 --   "+20%" (UiTheme.Palette.Gold, the approved art of 2026-12-08), both outlined, in the old HUD's dark round pill
 --   (design doc 4.46 "HUD look"); its Icon (an ImageLabel) shows HudIcons.Squad, hidden with no gap while that id is
---   empty. The chip is centred over RacerHud/Turbo without touching it, on screen and clear of the Speed / Money /
---   Gems read-outs and the Auto / Upgrade pair. The toast reads
+--   empty. The chip is near RacerHud/Turbo (within NEAR px) without touching it, on screen and clear of the Speed /
+--   Money / Gems read-outs, the Auto / Upgrade pair, TeamHud's team row (portraits, bonus badge, marker, card), every
+--   visible touch button (TouchGui, ContextActionGui) and the weather / potion strip. The toast reads
 --   "A FRIEND JOINED! SQUAD +20%". At 5 (a value the server never sends: it caps at 3) the chip still reads +30%.
 --   The roll Details luck line names "Squad Bonus: +20%". SquadFriends is set here locally (display only) and put back.
 local Players = game:GetService("Players")
@@ -17,6 +18,8 @@ local WHITE = UiTheme.Palette.White
 local GOLD = UiTheme.Palette.Gold -- the HUD gold of the approved chip art (owner 2026-12-08)
 local Icons = require(script.Parent.Parent:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("HudIcons"))
 
+local NEAR = 140 -- px: the chip stays this close to the Turbo bar (proposed)
+
 local Module = {}
 
 local function rect(gui)
@@ -26,6 +29,18 @@ local function apart(a, b)
 	local a0, a1 = rect(a)
 	local b0, b1 = rect(b)
 	return a1.X <= b0.X or b1.X <= a0.X or a1.Y <= b0.Y or b1.Y <= a0.Y
+end
+-- Drawn: visible up the whole chain and its ScreenGui enabled.
+local function shown(gui)
+	local o = gui
+	while o and o:IsA("GuiObject") do
+		if not o.Visible then
+			return false
+		end
+		o = o.Parent
+	end
+	local root = gui:FindFirstAncestorWhichIsA("LayerCollector")
+	return root == nil or root.Enabled
 end
 local function inside(gui, screen)
 	local root = gui:FindFirstAncestorWhichIsA("LayerCollector")
@@ -103,13 +118,43 @@ function Module.Build(h)
 			h.check(res, "pill_round", round, true, round)
 			h.check(res, "on_screen", inside(chip, gui.AbsoluteSize), true, inside(chip, gui.AbsoluteSize))
 			h.check(res, "clear_of_turbo", apart(chip, turbo), true, apart(chip, turbo))
-			local above = chip.AbsolutePosition.Y + chip.AbsoluteSize.Y <= turbo.AbsolutePosition.Y
-			h.check(res, "above_turbo", above, true, above)
-			local mid = math.abs(
-				(chip.AbsolutePosition.X + chip.AbsoluteSize.X / 2)
-					- (turbo.AbsolutePosition.X + turbo.AbsoluteSize.X / 2)
-			)
-			h.check(res, "centred_on_turbo", mid, 1, mid <= 1)
+			-- Near the Turbo bar (design doc 4.50): at most NEAR px between the two rects (lead's phone check 2026-12-08
+			-- moved it off the team row, so "centred over the bar" is gone; the spot is proposed, SQUAD_BONUS_SPEC 4)
+			local c0, c1 = rect(chip)
+			local t0, t1 = rect(turbo)
+			local dx = math.max(0, t0.X - c1.X, c0.X - t1.X)
+			local dy = math.max(0, t0.Y - c1.Y, c0.Y - t1.Y)
+			local gap = math.max(dx, dy)
+			h.check(res, "near_turbo", gap, NEAR, gap <= NEAR)
+			-- Clear of the team row (TeamHud: the three portraits, the bonus badge, the marker, the info card)
+			local level = hud:FindFirstChild("Level")
+			local row = level and level:FindFirstChild("Team")
+			local overlay = level and level:FindFirstChild("TeamOverlay")
+			h.check(res, "team_row_exists", row ~= nil, true, row ~= nil)
+			for _, holder in { row, overlay } do
+				for _, o in holder and holder:GetChildren() or {} do
+					if o:IsA("GuiObject") and shown(o) then
+						h.check(res, "clear_of_team_" .. o.Name, apart(chip, o), true, apart(chip, o))
+					end
+				end
+			end
+			-- Clear of every visible touch button (Roblox's TouchGui controls and ContextActionService buttons)
+			for _, guiName in { "TouchGui", "ContextActionGui" } do
+				local g = playerGui:FindFirstChild(guiName)
+				for _, o in g and g:GetDescendants() or {} do
+					if o:IsA("GuiButton") and shown(o) then
+						h.check(res, "clear_of_touch_" .. o.Name, apart(chip, o), true, apart(chip, o))
+					end
+				end
+			end
+			-- Clear of the bottom-right status strip (weather icon, potion bottles)
+			local progression = playerGui:FindFirstChild("RacerProgression")
+			for _, name in { "WeatherIcon", "PotionStatus" } do
+				local o = progression and progression:FindFirstChild(name)
+				if o and o:IsA("GuiObject") and shown(o) and o.AbsoluteSize.X > 0 then
+					h.check(res, "clear_of_" .. name, apart(chip, o), true, apart(chip, o))
+				end
+			end
 			for _, name in { "Speed", "Money", "Gems" } do
 				local o = hud:FindFirstChild(name)
 				if o and o:IsA("GuiObject") and o.Visible then

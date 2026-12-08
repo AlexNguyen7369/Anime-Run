@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-08, agent 1): Squad chip phone overlap FIXED on feature/alex/squad-chip-phone (from squad-badges c2fc2cde)
+- Cause: the two dark circles and the "34" portrait are TeamHud's team row (slots 2-3 and slot 1's stamina seconds), which TeamHud parents into RacerHud/Level, over the Turbo bar. They are not touch buttons (no BindAction in src/client creates one). The chip was centred on that row on EVERY viewport, desktop too; the old test never checked TeamHud.
+- d8731f9b red checks in ui_squad_chip: clear of every Level.Team / TeamOverlay child, every visible GuiButton in TouchGui and ContextActionGui, WeatherIcon / PotionStatus; near_turbo (<= 140 px) replaces above_turbo / centred_on_turbo (spot is proposed). 2d0157fc SquadChip: runtime spot, level with the Turbo bar on its right stepping past blockers (desktop: right of Upgrade), else left, else above the row; rechecked every 0.2 s; spec section 4 says so.
+- Offline red 0: W1 73 / 7590, W2 75 / 7903; registration 50 fails (pre-existing); selene 0 errors / 19 warnings. Studio not run (lead).
+
 ## RESUME HERE (2026-12-08, agent 1): Squad chip art DONE on feature/alex/squad-chip-art (from squad-badges 6c5adf72)
 - 746c9dbc ui_squad_chip red checks (white "SQUAD", gold "+N%", outlined, HudIcons.Squad used, empty icon hidden with no gap); 2ef6db6b code: two cloned outlined labels, Percent = UiTheme.Palette.Gold (255,214,90, sampled from the approved mock), HudIcons.Squad = { Image = "" } with the file named.
 - Owed: the owner uploads assets/ui/squad/squad_icon_128.png and sets HudIcons.Squad.Image; nothing else changes. Pill colour unchanged (Squad Q4 open). Spec says `UiTheme.Colors.Gold/Panel`: no such table, the values are UiTheme.Palette.Gold/Panel (fix the wording).
@@ -14,7 +19,7 @@
 - Every id is 0: nothing is awarded until the owner approves the icons, creates the 7 badges and pastes the ids into BadgeConfig.IDS (BADGES_SPEC "Owner steps"). No badge created, no Open Cloud call.
 - Offline: Scenarios.badges 64/0 (W1), 65/0 (W2), also with SIGNALS=deferred. Squad Up reads SquadFriends only (agent 1 builds it on feature/alex/squad-bonus).
 - Studio owed: badges in both worlds; boss_event (End("Defeated") hook, times out offline); a live race win and rebirth with a fake adapter.
-- Owner questions: BADGES_SPEC "Readings taken" 1-5 (boss participant, duel wins, auto-sold Mythic, Rift Walker via /world2, exclusive runner).
+- Owner answered 2026-12-08 ("go ahesd off reccomended"): all five readings approved as recommended, recorded in DD 4.51 "Readings", the change log and BADGES_SPEC. No code change (the code already did this).
 
 ## RESUME HERE (2026-12-08, agent-3): badge and Squad chip art drafts DONE, owner approval pending
 - Owner 2026-12-08: "go ahead and create the art icons for me to approve of". Branch feature/alex/badge-art (from feature/alex/squad-badges 3f31eed4). Drafts only; no src/ change, no Studio, no uploads.
