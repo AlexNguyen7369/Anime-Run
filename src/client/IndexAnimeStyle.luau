@@ -750,6 +750,18 @@ function Style.Apply(gui)
 			task.defer(restyleTile, tile)
 		end)
 	end
+	-- The Sidekick and Relic pages are siblings of the Gallery: their tiles take the same paper card (fix pass)
+	for _, pageName in { "SidekicksPage", "RelicsPage" } do
+		local page = host and host:FindFirstChild(pageName)
+		if page then
+			for _, tile in page:GetChildren() do
+				restyleTile(tile)
+			end
+			page.ChildAdded:Connect(function(tile)
+				task.defer(restyleTile, tile)
+			end)
+		end
+	end
 	local function styleCard(d)
 		if d:IsA("UICorner") then
 			d.CornerRadius = UDim.new(0, UiTheme.Radius.S)
