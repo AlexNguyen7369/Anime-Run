@@ -112,8 +112,8 @@ do
 end
 
 -- 1. Kit fonts: no Gotham, Nunito or Fredoka in the tooltip and the VS banner (design doc 4.46 popups and banners).
--- Not Client/TeamUi: its Nunito is an owner-approved exception on record (UiSpec.Theme.GuiFontFamilies.RacerTeam, the
--- 2026-11-20 Team Select draft) that 4.45's "Titillium body, Permanent Marker headings" contradicts: an owner question.
+-- Not Client/TeamUi, for good: Team Select keeps Nunito (owner 2026-12-08, "keep Nunito"; design doc 4.45, and
+-- UiSpec.Theme.GuiFontFamilies.RacerTeam). docs/OWNER_QUESTIONS.md 2026-12-08 is answered.
 for _, path in { "src/client/UiTooltip.luau", "src/client/EnemyShowdown.client.luau" } do
 	local source = files[path] or ""
 	for _, banned in { "Enum.Font.Gotham", "Nunito", "FredokaOne", "UiTheme.Font" } do

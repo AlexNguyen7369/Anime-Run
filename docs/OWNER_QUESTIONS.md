@@ -695,3 +695,5 @@ Lead's reading (being drafted in Blender, `assets/hub_draft4/`, for the owner's 
 - Question: does Team Select keep Nunito (recorded as an exception in 4.45), or move to the kit like the other pages?
   If it moves: headings and the slot numbers would take Permanent Marker, and body text Titillium Web Bold. Blocks
   nothing; `tools/lune/ui_theme_check` leaves TeamUi out of its font check until you rule.
+- **Answered 2026-12-08** (owner, verbatim: "approve plinths as is, keep Nunito"): Team Select keeps Nunito. The lead
+  records it in design doc 4.45; `tools/lune/ui_theme_check` leaves TeamUi out of the font check for good.
