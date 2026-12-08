@@ -36,6 +36,10 @@ Design doc 4.46 "every panel follows the same phone rules". On a phone (viewport
 The frame keeps the phone units (650 x 420) and its aspect, so a taller band draws everything larger (on a 874 x 402
 landscape phone about 1.8x). Desktop and tablets (taller than 500) are unchanged. Tests: `Scenarios.fix_pass`
 (offline, `src/server/ServerTest/FixPassTests.luau`) and the Studio UI scenario `ui_fix_pass`.
+- What an open panel may cover on a phone: only the HUD inside the band, that is the Race anchor, the TURBO bar, the Money
+  read-out and the weather icon (`UiSpec.PhoneBand.Covers`), and only drawn above them. Every other overlap still fails
+  `ui_layout`, and desktop checks are unchanged. `ui_layout` judges phone panels against this band (top inset + 8,
+  bottom - 8) and its layout model (`UiShopMarket.Band`) uses the same rect.
 
 ## HUD exception (owner 2026-11-24, design doc 4.46 "HUD look")
 - The always-on HUD is not part of this redesign, in World 1 and World 2 alike: it skips option A

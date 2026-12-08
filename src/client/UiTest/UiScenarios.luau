@@ -4012,8 +4012,31 @@ function K.panelOverSecondColumn(a, b)
 	return nil
 end
 
--- a, b: element paths; ra, rb: their (clipped) rects; rectOf: the viewport's rect provider. Returns allowed, why-not.
-local function overlapAllowed(a, b, ra, rb, rectOf)
+-- Design doc 4.42 phone band (owner 2026-12-08, UiSpec.PhoneBand): on a phone viewport an open panel may draw over the
+-- HUD inside the band (Race anchor, TURBO, Money, weather). nil when the pair is not one of these.
+function K.panelOverPhoneHud(a, b, vp)
+	if not (vp and vp.Y <= UiSpec.PhoneBand.PhoneMaxHeight) then
+		return nil
+	end
+	for _, hudPath in UiSpec.PhoneBand.Covers do
+		local other = (underPath(a, hudPath) and b) or (underPath(b, hudPath) and a)
+		for _, panelPath in other and allPanels() or {} do
+			if underPath(other, panelPath) then
+				local panel, hud = findPath(panelPath), findPath(hudPath)
+				if not (panel and hud) then
+					return false, "missing panel or HUD part"
+				end
+				local ok, why = K.drawsAbove(panel, hud)
+				return ok, not ok and ("panel not above the HUD on a phone: " .. why) or nil
+			end
+		end
+	end
+	return nil
+end
+
+-- a, b: element paths; ra, rb: their (clipped) rects; rectOf: the viewport's rect provider; vp: the viewport (the phone
+-- band rule). Returns allowed, why-not.
+local function overlapAllowed(a, b, ra, rb, rectOf, vp)
 	-- While a full-screen overlay panel is open (UiSpec.FullScreenPanels), its ScreenGui may cover other ScreenGuis
 	-- (docs/HUD_LAYOUT_SPEC.md section 6); checked first, so its panel surface is not judged as a band panel's
 	if K.fullScreenCovers(a, b) then
@@ -4023,6 +4046,10 @@ local function overlapAllowed(a, b, ra, rb, rectOf)
 	local second, secondWhy = K.panelOverSecondColumn(a, b)
 	if second ~= nil then
 		return second, secondWhy
+	end
+	local phone, phoneWhy = K.panelOverPhoneHud(a, b, vp)
+	if phone ~= nil then
+		return phone, phoneWhy
 	end
 	local panelPath, readout = panelReadoutPair(a, b)
 	if panelPath then
@@ -4659,7 +4686,7 @@ function S.ui_layout(res)
 						and not b.obj:IsAncestorOf(a.obj)
 						and intersects(ra, rb)
 					then
-						local allowed, why = overlapAllowed(a.path, b.path, ra, rb, rectOf)
+						local allowed, why = overlapAllowed(a.path, b.path, ra, rb, rectOf, vp)
 						if not allowed then
 							table.insert(
 								overlaps,
@@ -5043,8 +5070,13 @@ function S.ui_layout(res)
 						check(res, prefix .. "_centred_x" .. tagV, dx, TOL, dx <= TOL)
 						-- Design doc 4.42 "Panel size": the band top (ReachUp over the Race anchor + Gap, PanelBand.Rect)
 						local minTop = math.max(inset().Y + gap, anchor.y + anchor.h + gap - UiSpec.Band.ReachUp)
-						check(res, prefix .. "_below_autorace" .. tagV, r.y, ">= " .. minTop, r.y >= minTop - TOL)
 						local maxBottom = br.y - UiSpec.Band.ReachDown
+						-- phones (4.42 as amended 2026-12-08, UiSpec.PhoneBand): inset + TopGap .. the bottom - BottomGap
+						if vp.Y <= UiSpec.PhoneBand.PhoneMaxHeight then
+							minTop = inset().Y + UiSpec.PhoneBand.TopGap
+							maxBottom = vp.Y - UiSpec.PhoneBand.BottomGap
+						end
+						check(res, prefix .. "_below_autorace" .. tagV, r.y, ">= " .. minTop, r.y >= minTop - TOL)
 						check(
 							res,
 							prefix .. "_above_turbo" .. tagV,

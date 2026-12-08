@@ -1122,6 +1122,17 @@ UiSpec.HudHiddenPanels = { ["RacerSidekicks/Canvas"] = true }
 -- when the panel's ScreenGui has the higher DisplayOrder). The first column and the right column stay checked.
 UiSpec.SecondColumnButtons = { "RacerSecondColumn/BossButton", "RacerSecondColumn/TeamButton" }
 
+-- Design doc 4.42 "Panel size", phones (owner 2026-12-08 change log, "Taller band on phones"; UI_SCROLL_SPEC "Phone
+-- band"): at viewport height <= PhoneMaxHeight the band runs from inset + Gap to the bottom - PhoneBottomGap, between the
+-- two icon columns, so an open panel may draw over the HUD that sits in that strip: the Race anchor, the TURBO bar, the
+-- Money read-out and the weather icon. Only these, only on phones, only with the panel drawn above; anything else fails.
+UiSpec.PhoneBand = {
+	PhoneMaxHeight = 500,
+	TopGap = 8,
+	BottomGap = 8,
+	Covers = { "RacerHud/Race", "RacerHud/Turbo", "RacerHud/Money", "RacerProgression/WeatherIcon" },
+}
+
 -- Overlaps that are allowed: a modal panel may cover a read-out (Money), never a button or the TURBO bar.
 UiSpec.AllowOverlap = {}
 for _, panel in { "RacerIndex/Panel", "RacerStats/Panel", "RacerSettings/Panel", "RacerRebirth/Panel" } do

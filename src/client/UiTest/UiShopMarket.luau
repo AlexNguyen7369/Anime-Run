@@ -37,6 +37,11 @@ function ShopMarket.Band(vp, d)
 		shopLeft = math.min(shopLeft, r.x)
 	end
 	local margin = math.max(gridRight, vp.X - shopLeft) + gap
+	-- Phones (design doc 4.42 as amended 2026-12-08, Shared/PanelBandMath, UiSpec.PhoneBand): inset + TopGap to the
+	-- screen bottom - BottomGap, over the Race anchor, TURBO and Money; the sides as below.
+	if vp.Y <= Spec.PhoneBand.PhoneMaxHeight then
+		return margin, inset + Spec.PhoneBand.TopGap, vp.X - margin, vp.Y - Spec.PhoneBand.BottomGap
+	end
 	local bottom = d.Turbo.y
 	if d.MoneyShown and d.Money and d.Money.x + d.Money.w > margin then
 		bottom = math.min(bottom, d.Money.y)

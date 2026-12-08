@@ -1939,8 +1939,11 @@ RUNTIME["RacerRebirth/Panel"] = function(out, frame, input)
 	local bottom = g.Top + g.Height
 	local warnH, headW = 2 * lineH, u(150)
 	g.put("Face/Warning", placeProps(left, g.Top, width, warnH))
-	g.put("Face/Warning/WarningTitle", placeProps(0, math.floor((warnH - headH) / 2), headW, headH))
-	g.put("Face/Warning/WarningText", placeProps(headW + gap, 0, width - headW - gap, warnH))
+	-- the title clear of the plate's tint bar (RacerUiController, UI fix pass 2026-12-08): its right edge + inner
+	local tintBar = find(frame, "Face/Warning/AnimePlate")
+	local titleX = (tintBar and tintBar.Position.X.Offset + tintBar.Size.X.Offset or 0) + inner
+	g.put("Face/Warning/WarningTitle", placeProps(titleX, math.floor((warnH - headH) / 2), headW, headH))
+	g.put("Face/Warning/WarningText", placeProps(titleX + headW + gap, 0, width - titleX - headW - gap, warnH))
 	local buttonW, buttonH, barH = u(160), u(SPACE.Button), u(SPACE.ButtonSmall)
 	local reqW, reqH = width - buttonW - gap, headH + inner + barH
 	local reqTop = bottom - reqH
