@@ -5,7 +5,8 @@
 --   "+20%" (UiTheme.Palette.Gold, the approved art of 2026-12-08), both outlined, in the old HUD's dark round pill
 --   (design doc 4.46 "HUD look"); its Icon (an ImageLabel) shows HudIcons.Squad, hidden with no gap while that id is
 --   empty. The chip is near RacerHud/Turbo (within NEAR px) without touching it, on screen and clear of the Speed /
---   Money / Gems read-outs, the Auto / Upgrade pair, TeamHud's team row (portraits, bonus badge, marker, card), every
+--   Money / Gems read-outs, the Auto / Upgrade pair, TeamHud's team row (portraits with their glow, arcs and seconds,
+--   bonus badge, marker, card: every visible descendant), every
 --   visible touch button (TouchGui, ContextActionGui) and the weather / potion strip. The toast reads
 --   "A FRIEND JOINED! SQUAD +20%". At 5 (a value the server never sends: it caps at 3) the chip still reads +30%.
 --   The roll Details luck line names "Squad Bonus: +20%". SquadFriends is set here locally (display only) and put back.
@@ -131,10 +132,30 @@ function Module.Build(h)
 			local row = level and level:FindFirstChild("Team")
 			local overlay = level and level:FindFirstChild("TeamOverlay")
 			h.check(res, "team_row_exists", row ~= nil, true, row ~= nil)
+			-- Each child with every visible descendant (a circle's Glow reaches 7 px past it, the stamina seconds sit 12 px
+			-- left and 6 px below, the arc segments): one check per child, naming the first piece the chip touches.
+			local function touching(o)
+				local parts = o:GetDescendants()
+				table.insert(parts, 1, o)
+				for _, part in parts do
+					if
+						part:IsA("GuiObject")
+						and shown(part)
+						and part.AbsoluteSize.X > 0
+						and part.AbsoluteSize.Y > 0
+					then
+						if not apart(chip, part) then
+							return part:GetFullName()
+						end
+					end
+				end
+				return nil
+			end
 			for _, holder in { row, overlay } do
 				for _, o in holder and holder:GetChildren() or {} do
 					if o:IsA("GuiObject") and shown(o) then
-						h.check(res, "clear_of_team_" .. o.Name, apart(chip, o), true, apart(chip, o))
+						local hit = touching(o)
+						h.check(res, "clear_of_team_" .. o.Name, hit or "none", "none", hit == nil)
 					end
 				end
 			end
