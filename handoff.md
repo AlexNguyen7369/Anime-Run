@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-08, agent 1): ui_fix_rebirth_bar race fixed on feature/alex/fix-hud-2 (from neon-dojo-trim a1be7937)
+- 2e71ce6e: the test drives unmet / met with a local RebirthLevel (a level costing > 2 x Money, then one costing <= Money / 2), never a Money write (the income tick replicated Money back in ~0.1 s). Colour checks unchanged; rebirth_unmet_held / rebirth_met_held added. RacerUiController untouched (lead editing it). Studio rerun owed (lead). The run lane, roll limits, Seconds move and green fill await the owner (OWNER_QUESTIONS), not owner-approved.
+
 ## RESUME HERE (2026-12-08, agent 1): UI fix pass BUILT on feature/alex/fix-hud (from neon-hud 47816793), Studio owed
 - Red first: 7edd4ca5 and 8b77afb8 add UiFixHud (ui_fix_text_floor, ui_fix_rebirth_clip, ui_fix_quest_in_progress, ui_fix_run_lane, ui_fix_team_seconds, ui_fix_rebirth_bar), registered in UiScenarios.
 - c1d68c21: RacerUiController floors every text in Rebirth/Stats/Settings to 13 screen px (phones had 10 px via AnimeSkin PHONE_SCALE; desktop showed ~8 px too); WARNING title starts past the plate's tint bar; quests say IN PROGRESS (QUESTS_SPEC fixed); generated Racer* headers no longer point at the missing gen_atlas.py.
