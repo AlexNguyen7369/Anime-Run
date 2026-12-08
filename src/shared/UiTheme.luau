@@ -62,6 +62,10 @@ UiTheme.Palette = {
 	Marathoner = Color3.fromRGB(80, 160, 255),
 }
 
+-- Rebirth requirement bar. MetFillGreen: lead proposal 2026-12-08, awaiting owner (OWNER_QUESTIONS). Off: the fill
+-- stays vermilion when the cost is met (the current rule, design doc 4.46); on: Money green once met.
+UiTheme.Rebirth = { MetFillGreen = false }
+
 -- Design doc 4.46 "Neon dojo trim" (owner 2026-12-08), docs/UI_NEON_TRIM_SPEC.md section 1. Every value **proposed**.
 UiTheme.Trim = {
 	Lacquer = Color3.fromRGB(58, 22, 40), -- pills, team circles, Turbo track

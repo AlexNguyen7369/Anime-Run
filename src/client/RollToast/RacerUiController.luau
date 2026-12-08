@@ -546,7 +546,8 @@ local rebirthBusy, rebirthReply = false, nil
 -- The requirement fill (UI fix pass 2026-12-08, colours proposed): vermilion on its paper track while it fills, Money
 -- green once the cost is met, so a met bar beside the REBIRTH button no longer reads as an error.
 local function paintRebirthFill(eligible)
-	if eligible then
+	-- green when met only behind UiTheme.Rebirth.MetFillGreen (lead proposal, awaiting the owner); off: vermilion always
+	if eligible and UiTheme.Rebirth.MetFillGreen then
 		AnimeSkin.Dojo.Fill(rebirth.Fill, palette.Money, palette.MoneyDeep)
 	else
 		AnimeSkin.Dojo.Fill(rebirth.Fill, AnimeSkin.Dojo.Colors.VermLight, AnimeSkin.Dojo.Colors.Verm)
