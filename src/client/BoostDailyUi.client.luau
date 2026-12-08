@@ -755,7 +755,8 @@ local function showQuests()
 			row,
 			UDim2.new(1, -106, 0.5, -18),
 			UDim2.fromOffset(96, 32),
-			done and "CLAIMED" or current >= quest.Target and "CLAIM" or "LOCKED"
+			-- design doc 4.42 / 4.46 name the states ready, in progress and claimed (UI fix pass: was "LOCKED")
+			done and "CLAIMED" or current >= quest.Target and "CLAIM" or "IN PROGRESS"
 		)
 		claim.Active = not done and current >= quest.Target
 		claim.BackgroundColor3 = claim.Active and GREEN or TAB

@@ -543,6 +543,15 @@ end
 -- indexFrame gives it the Item role (scaled, at most the token size).
 local rebirthCaption = rebirth.RebirthButton:FindFirstChild("RebirthButtonLabel", true)
 local rebirthBusy, rebirthReply = false, nil
+-- The requirement fill (UI fix pass 2026-12-08, colours proposed): vermilion on its paper track while it fills, Money
+-- green once the cost is met, so a met bar beside the REBIRTH button no longer reads as an error.
+local function paintRebirthFill(eligible)
+	if eligible then
+		AnimeSkin.Dojo.Fill(rebirth.Fill, palette.Money, palette.MoneyDeep)
+	else
+		AnimeSkin.Dojo.Fill(rebirth.Fill, AnimeSkin.Dojo.Colors.VermLight, AnimeSkin.Dojo.Colors.Verm)
+	end
+end
 local function refreshRebirth()
 	local level = player:GetAttribute("RebirthLevel") or 0
 	local nextMultiplier = rebirthConfig.NextMultiplier(level)
@@ -552,6 +561,7 @@ local function refreshRebirth()
 	local required = rebirthConfig.Requirements(level).Money
 	local maxed = level >= rebirthConfig.MAX_LEVEL
 	local eligible = not maxed and rebirthConfig.CanRebirth(level, money.Value)
+	paintRebirthFill(eligible)
 	rebirth.BarText.Text = maxed and "MAX REBIRTH"
 		or string.format("%s / %s", format.MoneyText(money.Value), format.MoneyText(required))
 	UiFeedback.Play("RebirthBar", nil, {
@@ -933,6 +943,61 @@ local function role(frame, text, name, fit)
 	scaled()
 	task.defer(scaled)
 end
+-- Design doc 4.42 "Nothing under 13 px", on screen: phones take every token at AnimeSkin's PHONE_SCALE, which put the
+-- 13 px caption at 10 px (UI fix pass, owner 2026-12-08). After a panel's layout (and the roles' deferred passes),
+-- every text in it is raised to 13 px on screen: TextSize, or a scaled text's MinTextSize, times the UIScales above it.
+local TEXT_FLOOR = 13
+local floorWatched = setmetatable({}, { __mode = "k" })
+local function screenScale(gui)
+	local scale, o = 1, gui
+	while o and not o:IsA("LayerCollector") do
+		local s = o:FindFirstChildOfClass("UIScale")
+		if s then
+			scale *= s.Scale
+		end
+		o = o.Parent
+	end
+	return scale
+end
+local function floorText(text)
+	local scale = screenScale(text)
+	if scale <= 0 then
+		return
+	end
+	local need = math.ceil(TEXT_FLOOR / scale - 1e-3)
+	if text.TextScaled then
+		local limit = text:FindFirstChildOfClass("UITextSizeConstraint")
+		if not limit then
+			limit = Instance.new("UITextSizeConstraint")
+			limit.MaxTextSize = math.max(need, text.TextSize)
+			limit.Parent = text
+		end
+		if limit.MaxTextSize < need then
+			limit.MaxTextSize = need
+		end
+		if limit.MinTextSize < need then
+			limit.MinTextSize = need
+		end
+	elseif text.TextSize < need then
+		text.TextSize = need
+	end
+end
+local function floorTexts(root)
+	for _, d in root:GetDescendants() do
+		if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+			floorText(d)
+			if not floorWatched[d] then
+				floorWatched[d] = true -- a later TextSize or TextScaled write (the generated fit, a role) is floored again
+				d:GetPropertyChangedSignal("TextSize"):Connect(function()
+					floorText(d)
+				end)
+				d:GetPropertyChangedSignal("TextScaled"):Connect(function()
+					floorText(d)
+				end)
+			end
+		end
+	end
+end
 local function place(gui, x, y, w, h)
 	gui.AnchorPoint = Vector2.zero
 	gui.Position, gui.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
@@ -1024,6 +1089,8 @@ local function indexFrame(refs, icon, content)
 		g.Top = small and 144 or 164
 		g.Height = H - g.Top - 82
 		content(g)
+		-- after the roles' own deferred passes (AnimeSkin.Label, role's scaled): one more frame, then the floor
+		task.defer(task.defer, floorTexts, frame)
 	end
 	local queued = false
 	local function queue()
@@ -1096,7 +1163,7 @@ end
 AnimeSkin.Plate(rebirth.Warning, AnimeSkin.Tint.Danger)
 rebirth.WarningTitle:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Verm)
 AnimeSkin.Dojo.Fill(rebirth.Bar, AnimeSkin.Dojo.Colors.Track)
-AnimeSkin.Dojo.Fill(rebirth.Fill, AnimeSkin.Dojo.Colors.VermLight, AnimeSkin.Dojo.Colors.Verm)
+refreshRebirth() -- the fill's colour follows eligibility (paintRebirthFill)
 stats.Points:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Cream)
 AnimeSkin.Dojo.FooterPlate(stats.Points, 10)
 indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
@@ -1112,10 +1179,14 @@ indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
 		part.ZIndex = 3
 	end
 	-- WARNING and its rule side by side.
+	-- The title starts clear of the plate's vermilion tint bar (AnimeSkin.Plate's AnimePlate, the title's own colour):
+	-- at x 0 the W's first stroke sat on the bar and read as cut (UI fix pass, owner 2026-12-08).
 	local warnH, headW = 2 * lineH, u(150)
+	local tintBar = rebirth.Warning:FindFirstChild("AnimePlate")
+	local titleX = (tintBar and tintBar.Position.X.Offset + tintBar.Size.X.Offset or 0) + inner
 	place(rebirth.Warning, left, g.Top, width, warnH)
-	place(rebirth.WarningTitle, 0, math.floor((warnH - headH) / 2), headW, headH)
-	place(rebirth.WarningText, headW + gap, 0, width - headW - gap, warnH)
+	place(rebirth.WarningTitle, titleX, math.floor((warnH - headH) / 2), headW, headH)
+	place(rebirth.WarningText, titleX + headW + gap, 0, width - titleX - headW - gap, warnH)
 	-- REQUIREMENTS and its bar on the left of the bottom row, REBIRTH on the right: both inside the Index's content area,
 	-- clear of the frame's stripe art.
 	local buttonW, buttonH, barH = u(160), u(SPACE.Button), u(SPACE.ButtonSmall)

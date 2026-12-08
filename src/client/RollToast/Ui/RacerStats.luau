@@ -1,5 +1,7 @@
 --!nonstrict
--- GENERATED from RacerStats.ui.json. DO NOT EDIT: change the spec and run ui/tooling/gen_atlas.py.
+-- Generated once from RacerStats.ui.json by ui/tooling/gen_atlas.py. Neither the tool nor the .ui.json is in this repo,
+-- so this file cannot be regenerated: keep its built nodes and restyle them at runtime, as RollToast/RacerUiController
+-- (4.42 / 4.46 retheme, the 13 px text floor) and Client/NeonTrim (4.46 "Neon dojo trim") do.
 -- spec-hash: d5878e28e2b7
 -- Build(playerGui) creates the ScreenGui and returns refs: refs[<node id>] for every node (buttons: the Face
 -- TextButton, connect .Activated to it), refs.Gui for the ScreenGui.

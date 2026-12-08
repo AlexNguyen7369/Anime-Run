@@ -63,9 +63,9 @@ Proposed tokens, added to `Shared/UiTheme` (no new literals in client code):
   ScreenGui, one ZIndex under the shape's top frame: behind the whole shape and in no layout, so nothing moves. It
   is 9-sliced on the image centre (falloff 2 x `GlowSize`, half under the edge) and follows the shape's rect grown by
   `GlowSize` every frame, shown only while the shape is drawn. Only the five pills and the Turbo bar have one.
-- Generated files: `Ui/RacerHud` bakes the Turbo bar's navy gradient, dark outline and orange fill (its header says
-  to regenerate from `ui/specs/RacerHud.ui.json`). The generated file and the `.ui.json` are not changed (no spec-hash
-  change, saved places still bind); `RacerUiController` calls `NeonTrim.Turbo` after the build, which recolours from
+- Generated files: `Ui/RacerHud` bakes the Turbo bar's navy gradient, dark outline and orange fill. Its generator
+  (`ui/tooling/gen_atlas.py`) and `.ui.json` are not in the repo, so it cannot be regenerated; its nodes are not
+  changed (no spec-hash change, saved places still bind); `RacerUiController` calls `NeonTrim.Turbo` after the build, which recolours from
   `UiTheme.Trim`: lacquer face (the baked gradient disabled, as a gradient multiplies the colour), the baked border
   stroke turned into the gold rim, a glow, and a "NeonFill" `UIGradient` `FillFrom` to `FillTo` on a white fill.
 - Count badges: `HudChrome`'s badge takes `Trim.Alert` (white count and ring unchanged).

@@ -500,6 +500,7 @@
 497. 2026-12-08 — Alex Nguyen — UI fix pass (2d065f3d): kit fonts on the tooltip and VS banner, one outline token, token radii with a deterministic SnapRadius, motion views on UiMotion switches, gamepad focus in the pickers, checked by tools/lune/ui_theme_check.
 498. 2026-12-08 — Alex Nguyen — Recorded the owner's answer "keep Nunito" (3f052d4d): Team Select keeps Nunito, the TeamUi font exclusion in ui_theme_check is permanent; the plinth drafts were approved as is.
 499. 2026-12-08 — Alex Nguyen — UI fix pass on feature/alex/fix-panels: recorded the owner picks (taller phone panel band, no Gift pills on ungiftable cards), added fix_pass (17/17 both worlds) and ui_fix_pass, and fixed the phone band, Index kanji, owned Index cards, transparent Shop pass cards, gift pills, Bosses/panel switching, Bosses card clipping and the tree column (e5dafbbb..a0cb2231).
+500. 2026-12-08 — Alex Nguyen — Built the UI fix pass on feature/alex/fix-hud (red UiFixHud checks first): 13 px text floor in Rebirth/Stats/Settings, WARNING clear of its tint bar, IN PROGRESS quests, right run lane for the race map, compact roll in the top band on phones, whole team Seconds, green met Rebirth bar; offline red 0 in both worlds.
 
 ## What's next
 **Studio-check the combined Neon dojo trim on feature/alex/neon-dojo-trim in both worlds (ui_neon_trim, ui_hud_look_by_world, ui_squad_chip, ui_upgrades_trim, desktop and iPhone 17 Pro) and send the owner screenshots; wire the plinth icons into HudIcons once the owner sends the uploaded ids.**

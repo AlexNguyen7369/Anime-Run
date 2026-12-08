@@ -241,6 +241,13 @@ UiScenarios.Names = {
 	-- World label, travel toast and the World 2 welcome (UiWorld2; docs/WORLD2_SPEC.md "World HUD", "Welcome")
 	"ui_world_label",
 	"ui_world2_welcome",
+	-- UI fix pass (UiFixHud; owner 2026-12-08): the 13 px text floor, Rebirth clipping, quest in-progress label
+	"ui_fix_text_floor",
+	"ui_fix_rebirth_clip",
+	"ui_fix_quest_in_progress",
+	"ui_fix_run_lane",
+	"ui_fix_team_seconds",
+	"ui_fix_rebirth_bar",
 	"ui_neon_trim", -- the HUD recolour: lacquer, gold rim, glow, Turbo fill, alert badges (UiNeonTrim; design doc 4.46 "Neon dojo trim")
 	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
@@ -9299,6 +9306,10 @@ end
 
 K.squad = require(script.Parent.UiSquad).Build({ check = check })
 for name, fn in K.squad.Scenarios do
+	S[name] = fn
+end
+K.fixHud = require(script.Parent.UiFixHud).Build({ check = check, setPanels = setPanels })
+for name, fn in K.fixHud.Scenarios do
 	S[name] = fn
 end
 K.neonTrim = require(script.Parent.UiNeonTrim).Build({ check = check })

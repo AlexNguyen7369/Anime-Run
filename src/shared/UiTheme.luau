@@ -1,6 +1,7 @@
 --!nonstrict
 -- The one UI theme (docs/HUD_LAYOUT_SPEC.md section 8): tokens shared by baked and code-built screens and the
--- server billboards. The spec `theme` block (ui/specs/*.ui.json, ui/tooling/uispec.py) carries the same values.
+-- server billboards. (The generated Racer* screens came from ui/specs/*.ui.json and ui/tooling, which are not in this
+-- repo; their baked colours and sizes are restyled at runtime from these tokens.)
 local UiTheme = {}
 
 UiTheme.Font = Enum.Font.FredokaOne
