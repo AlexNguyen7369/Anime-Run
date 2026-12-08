@@ -227,20 +227,23 @@ function UiTheme.Body(gui)
 	return gui
 end
 
--- The nearest token for an authored px radius; scale radii (round pills) are left alone.
-local function snapRadius(px)
+-- The nearest token for an authored px radius; scale radii (round pills) and 24 px or more are left alone. A tie
+-- (10 between 8 and 12, 14 between 12 and 16) rounds up to the larger token, whatever order UiTheme.Radius was built
+-- in (a dictionary has no fixed order). Tested offline by tools/lune/ui_theme_check.
+function UiTheme.SnapRadius(px)
 	if px <= 0 or px >= 24 then
 		return px
 	end
 	local best, bestDiff = px, math.huge
 	for _, token in UiTheme.Radius do
 		local diff = math.abs(token - px)
-		if diff < bestDiff then
+		if diff < bestDiff or (diff == bestDiff and token > best) then
 			best, bestDiff = token, diff
 		end
 	end
 	return best
 end
+local snapRadius = UiTheme.SnapRadius
 
 local function themeOne(object)
 	if object:GetAttribute("AnimeRole") then

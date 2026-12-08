@@ -6,7 +6,7 @@ local WorldLabel = require(script.Parent.WorldLabel)
 
 local PlazaHeader = {}
 
-local OUTLINE = Color3.fromRGB(16, 20, 54)
+local OUTLINE = Color3.fromRGB(16, 20, 54) -- theme: own outline: the plaza's world sign art, not screen UI
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy, Enum.FontStyle.Italic)
 local SQUARE_SIDE = 0.7 -- of the box height: a square turned 45 degrees then just fills the box, top to bottom
 local TEXT_HEIGHT = 0.52 -- of the box height: the emblem pokes out above and below the word

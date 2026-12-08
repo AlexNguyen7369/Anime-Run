@@ -93,7 +93,7 @@ gemsValue.TextXAlignment = Enum.TextXAlignment.Left
 gemsValue.Text = "0"
 gemsValue.ZIndex = 3
 UiTheme.Gradient(gemsValue, GEM, GEM_DEEP)
-UiTheme.Stroke(gemsValue, 2, Color3.fromRGB(18, 22, 43))
+UiTheme.Stroke(gemsValue, 2, UiTheme.Outline)
 gemsValue.Parent = gemsPlate
 -- Follows MoneyValue's desktop and phone layouts, so it needs no phone branch of its own.
 local function placeGems()
@@ -251,7 +251,7 @@ local function switch(toggle, on)
 		knob.Size = UDim2.fromScale(0.6, 1)
 		knob.BorderSizePixel = 0
 		knob.ZIndex = 3
-		Instance.new("UICorner", knob).CornerRadius = UDim.new(0, 10)
+		Instance.new("UICorner", knob).CornerRadius = UDim.new(0, UiTheme.Radius.M)
 		local edge = Instance.new("UIStroke")
 		edge.Thickness, edge.Color = 3, UiTheme.Outline
 		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border

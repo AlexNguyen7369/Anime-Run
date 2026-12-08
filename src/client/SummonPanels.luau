@@ -57,7 +57,7 @@ local function plate(frame, top, bottom, edge)
 	frame.BackgroundColor3 = Color3.new(1, 1, 1)
 	frame.BorderSizePixel = 0
 	make("UIGradient", "Shade", frame, { Rotation = 90, Color = ColorSequence.new(top, bottom) })
-	UiTheme.Corner(frame, 6)
+	UiTheme.Corner(frame, "S")
 	make("UIStroke", "Edge", frame, {
 		Color = edge or D.Gold,
 		Thickness = D.Stroke,

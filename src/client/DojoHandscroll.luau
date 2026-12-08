@@ -97,7 +97,7 @@ function DojoHandscroll.Build(target, opts)
 				ZIndex = z + 4,
 			})
 			gradient(cap, C.CapLight, C.CapDark, 0)
-			make("UICorner", "Corner", cap, { CornerRadius = UDim.new(0, 6) })
+			make("UICorner", "Corner", cap, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 		end
 		rollers[side] = roller
 	end

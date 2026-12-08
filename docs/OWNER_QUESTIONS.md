@@ -684,3 +684,14 @@ Lead's reading (being drafted in Blender, `assets/hub_draft4/`, for the owner's 
 **Answered 2026-12-02** (owner, verbatim: "B1, L1, keep in view, approved"): B1, L1, the World Portal whole in the join view, the rest of the draft as drawn. The Leaderboards' lower half standing behind the Items stall from the spawn is accepted with L1. Recorded in the design doc 4.43 "Sakura Dojo Hub" item 13 and its change log, WORLD_REDESIGN_SPEC 4.5 "Remodel draft 4" and HUB_BUILD_CONTRACT "Remodel draft 4".
 - Asked 2026-12-02 (found while writing the rules): item 9's ridge "dips behind the Boss Gate with peaks either side" and has "open gaps at Race Start and the terraces". Draft 4 keeps the ridge as drawn, so the dip now lies behind the World Portal and nothing in the ridge changes at B1's corner. Options: (a) keep the ridge as drawn (the dip behind the World Portal; the approved renders show this); (b) move the dip and a gap to behind the Boss Gate at B1. The rules record the ridge as drawn. **Answered 2026-12-02** (owner, verbatim: "a, keep the dip"): (a), the ridge as drawn, the dip behind the World Portal.
 - Asked 2026-12-02 after the build (rules audit): the drafted Items to gate 270 path only clipped the boards' far end. Options: as built (path into the boards' middle, lawn beyond), slide the boards about 20 studs onto the old line, or the boards beside an open road. **Answered 2026-12-02** (owner): "As built".
+
+## 2026-12-08 Team Select fonts: Nunito or the kit (UI fix pass; design doc 4.45, 4.46)
+- The UI fix pass routes every panel and popup font through the kit (Permanent Marker, Kalam Bold, Titillium Web). The
+  Team Select / Team Setup page (`Client/TeamUi`) is left on Nunito Heavy for now. Two records disagree:
+  - Design doc 4.45 (Summon and Team Setup, P5): "Body text Titillium Web; headings and button labels Permanent Marker".
+  - `UiSpec.Theme.GuiFontFamilies.RacerTeam` records that the night dojo was approved 2026-11-20 from the Studio draft
+    `tools/studio/team_select_draft.luau`, whose header, crumb and nameplates are Nunito Heavy / Heavy Italic. Design doc
+    4.46 also says the Team Select page "does not change".
+- Question: does Team Select keep Nunito (recorded as an exception in 4.45), or move to the kit like the other pages?
+  If it moves: headings and the slot numbers would take Permanent Marker, and body text Titillium Web Bold. Blocks
+  nothing; `tools/lune/ui_theme_check` leaves TeamUi out of its font check until you rule.

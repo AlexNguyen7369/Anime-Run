@@ -89,12 +89,12 @@ local bar = make("TextButton", {
 	BorderSizePixel = 0,
 	Size = UDim2.fromScale(1, 1),
 }, dodge)
--- Design doc 4.46 bosshud frame: a dark wood well (#2A1A0E to #140C06) with a gold rim and 6 px corners.
+-- Design doc 4.46 bosshud frame: a dark wood well (#2A1A0E to #140C06) with a gold rim and the S token's corners (HUD_LAYOUT_SPEC 8).
 make("UIGradient", {
 	Color = ColorSequence.new(Color3.fromRGB(42, 26, 14), Color3.fromRGB(20, 12, 6)),
 	Rotation = 90,
 }, bar)
-make("UICorner", { CornerRadius = UDim.new(0, 6) }, bar)
+make("UICorner", { CornerRadius = UDim.new(0, UiTheme.Radius.S) }, bar)
 make("UIStroke", { Thickness = 2, Color = GOLD, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, bar)
 local spot = make("Frame", {
 	Name = "Spot",
@@ -120,7 +120,7 @@ local slider = make("Frame", {
 	Size = UDim2.new(0, 6, 1.5, 0),
 	ZIndex = 2,
 }, bar)
-make("UIStroke", { Thickness = 1.5, Color = Color3.new(0, 0, 0) }, slider)
+make("UIStroke", { Thickness = 1.5, Color = UiTheme.Outline }, slider)
 local wheel = make("ImageLabel", {
 	Name = "Wheel",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -139,7 +139,7 @@ subtitle.FontFace = AnimeSkin.Dojo.Fonts.Title -- the brush wordmark (design doc
 local result = text("Result", root)
 result.AnchorPoint = Vector2.new(0.5, 0.5)
 local resultScale = make("UIScale", { Name = "ResultScale" }, result)
-make("UIStroke", { Thickness = 2.5, Color = Color3.fromRGB(45, 15, 5) }, result) -- gold and red both need it over a bright sky
+make("UIStroke", { Thickness = 2.5, Color = Color3.fromRGB(45, 15, 5) }, result) -- theme: own outline: gold and red both need this brown over a bright sky
 
 -- BossOsuUi fires ("Dodged") or ("Hit", words): the same result text and stars as the bar's.
 local showResultEvent = make("BindableEvent", { Name = "ShowResult" }, root)

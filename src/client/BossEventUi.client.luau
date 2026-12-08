@@ -427,7 +427,7 @@ local warningLabel = label("Text", warning, {
 	TextColor3 = WARNING_BRIGHT,
 	TextWrapped = true,
 }, 72)
-local warningStroke = UiTheme.Stroke(warningLabel, 3, Color3.new(0, 0, 0))
+local warningStroke = UiTheme.Stroke(warningLabel, 3, UiTheme.Outline)
 -- The Golden King's Fortified notice (BOSS_EVENT_SPEC "The Golden King"): the Warning's place and red, for FORTIFIED_SECONDS.
 local fortifiedNotice = label("FortifiedNotice", root, {
 	AnchorPoint = Vector2.new(0.5, 0),
@@ -792,7 +792,7 @@ for _, id in BossCatalog.Order do
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	e.Tag = text("Tag", { BackgroundTransparency = 0, BackgroundColor3 = LIVE_TAG, BorderSizePixel = 0, Text = "" })
-	make("UICorner", "Round", e.Tag, { CornerRadius = UDim.new(0, 14) })
+	make("UICorner", "Round", e.Tag, { CornerRadius = UDim.new(0, UiTheme.Radius.L) })
 	e.Tag:SetAttribute("DojoTextColor", D.Colors.Cream)
 	-- The pill's own Text holds its words; a child label draws them above the Fill, which a parent's text can not be.
 	e.Pill = text("Pill", {
@@ -803,7 +803,7 @@ for _, id in BossCatalog.Order do
 		TextTransparency = 1,
 		ZIndex = 5,
 	})
-	make("UICorner", "Round", e.Pill, { CornerRadius = UDim.new(0, 4) })
+	make("UICorner", "Round", e.Pill, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 	UiTheme.Stroke(e.Pill, 1.5, D.Colors.GoldSoft, true)
 	e.PillFill = make("Frame", "Fill", e.Pill, {
 		Size = UDim2.fromScale(0, 1),
@@ -811,7 +811,7 @@ for _, id in BossCatalog.Order do
 		Visible = false,
 	})
 	D.Fill(e.PillFill, D.Colors.VermDeep, D.Colors.Verm).Rotation = 0
-	make("UICorner", "Round", e.PillFill, { CornerRadius = UDim.new(0, 4) })
+	make("UICorner", "Round", e.PillFill, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 	e.PillText =
 		make("TextLabel", "Text", e.Pill, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Text = "" })
 	e.PillText:SetAttribute("DojoTextColor", D.Colors.Cream)

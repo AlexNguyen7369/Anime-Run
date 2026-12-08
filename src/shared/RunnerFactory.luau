@@ -188,7 +188,7 @@ function RunnerFactory.build(characterId, options)
 	label.Font = Enum.Font.FredokaOne
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0
-	label.TextStrokeColor3 = colors.Trim:Lerp(Color3.new(0, 0, 0), 0.5)
+	label.TextStrokeColor3 = colors.Trim:Lerp(Color3.new(0, 0, 0), 0.5) -- theme: own outline: a 3D name tag in the runner's trim
 	label.Parent = billboard
 	return model
 end
