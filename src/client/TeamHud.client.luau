@@ -199,6 +199,8 @@ local cardStroke = make("UIStroke", { Thickness = 2, Color = RING, Transparency 
 if TRIM_PLATES then
 	NeonTrim.Lacquer(card, true)
 	-- the card's own edge stroke turns into the gold rim (the category still shows on its Category chip)
+	cardStroke.Name = "NeonRim" -- the rim NeonTrim.Rim would add: one border stroke, found by name
+	cardStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	cardStroke.Color = UiTheme.Trim.Gold
 	cardStroke.Thickness = UiTheme.Trim.RimThickness
 	cardStroke.Transparency = 0
