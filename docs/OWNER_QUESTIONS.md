@@ -729,8 +729,18 @@ questions itself. They are lead proposals, not rules, until the owner rules on e
   Turbo bar cut it on desktop and it sat on Auto's icon on phones).
 - **Rebirth requirements fill** (`src/client/RollToast/RacerUiController.luau:546-554` `paintRebirthFill`, REBIRTH_SPEC
   "Requirements"): the fill turns Money green once the cost is met, vermilion while it fills. Approve? Lead recommends:
-  approve (a full vermilion bar beside the REBIRTH button read as an error).
+  approve (a full vermilion bar beside the REBIRTH button read as an error). Built behind `UiTheme.Rebirth.MetFillGreen`,
+  **off by default** (fix-hud-5): until you approve, the met bar stays vermilion as the current rule says; approving
+  flips the flag.
 - **Gift pills on Server Luck** (`src/shared/MonetizationConfig.luau:175-178` `ShowsGift`): the pick "Remove the pills
   (Recommended)" was applied to the gamepass cards and also to the Server Luck cards. Confirm Server Luck was meant to be
   included? Lead recommends: yes (the Server Luck heading already says
   "Server-wide • no gifting", `src/client/ShopUi.client.luau:464`).
+- **Phone band over the weather icon** (`src/client/UiTest/UiSpec.luau` `PhoneBand.Covers`, UI_SCROLL_SPEC "Phone band"):
+  your pick "Taller band on phones (Recommended)" named the Race anchor and the TURBO bar. With the approved geometry
+  (top inset + 8 to screen bottom - 8, 8 px clear of the Shop column) the panel also covers the 44 px weather icon
+  button near the bottom right on phones (on 874x402 the panel spans about x 157-717, the icon x 690-734), and UiSpec
+  says a panel may cover a read-out, "never a button". May the phone band cover the weather icon while a panel is open?
+  Lead recommends: yes (the icon is unreachable only while a panel is open, and closing the panel shows it again); the
+  alternative is a band 8 px clear of the icon, about 50 px narrower on phones. (The Money read-out was already
+  coverable, UiSpec.AllowOverlap, 2026-10-08.)
