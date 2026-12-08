@@ -1,3 +1,11 @@
+## RESUME HERE (2026-12-08, agent 2): UI fix pass on feature/alex/fix-panels (from neon-upgrades 2f7acdb2)
+- Owner picks today: "Taller band on phones" and "Remove the pills" (e5dafbbb: DD 4.42 Panel size and change log, UI_SCROLL_SPEC "Phone band" proposed, HUD_LAYOUT_SPEC 6, GAMEPASS_SHOP_SPEC). Red tests 2ab46062 (FixPassTests.fix_pass offline; UI scenario ui_fix_pass). Code a0cb2231.
+- 1 Shared/PanelBandMath: phones (height <= 500) band inset+8 .. bottom-8; desktop identical. Index kanji placed in frame units (TextBounds / UIScale).
+- 2 Index Sidekick/Relic tiles are TextButtons: restyleTile now takes them (paper card, rarity Tint off, ink name = UiTheme.Owned.CardText). Shop cream cards: the open cascade faded the cards to 1 just before DojoHandscroll saved rest values, then the handscroll restored 1 (Saitamo, the 10th card, finished after the restore); DojoHandscroll now saves UiMotion.Resting. OWNED pill uses UiTheme.Owned.
+- Relics relic_finger (104879331110597) and relic_world_core (90225252879253) show no art: ids match tools/blender/relic_art_assets.json and the PNG hashes, so the assets fail on Roblox (moderation/pending?). Needs a Studio/dashboard check or re-upload (agent 3); no code cause.
+- 3 MonetizationConfig.ShowsGift: Gift pills only on potion packs and the bundle. 4 PanelSwitch.CloseAll + OnChange: Bosses and panels switch. 5 Bosses strip cards two rows (pill was 126 units tall in a 101 card); reward count under the art. 6 second column hidden while Upgrades is open (DD 4.33).
+- Offline: fix_pass 17/0 both worlds; suite W1 75 / 7643, W2 77 / 7956, red 0; selene 19 warnings. Studio owed (lead): ui_fix_pass on desktop and a phone, plus ui_bosses / ui_boss_paid / ui_shop regressions.
+
 ## RESUME HERE (2026-12-08, agent 2): Upgrades tree recoloured ink and gold (feature/alex/neon-upgrades, from 31320f35)
 - Owner 2026-12-08 "neon dojo trim" (DD 4.46). Commits: 1bf9bba2 spec mapping (UPGRADE_TREE_SPEC 5 "Colours"), 10f2eb5c red tests, 16f2a858 code.
 - Shared/UpgradeTreeLook holds every tree colour from UiTheme tokens (navy -> Trim.Ink/InkDeep, cyan -> Trim.Gold); UpgradeTreeView has no colour literal left and repaints the generated chrome's cyan + face and navy shadows at bind (RacerUpgrades.luau is generated and its ui/specs source is not in the repo).
