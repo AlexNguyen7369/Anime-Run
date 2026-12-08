@@ -431,6 +431,13 @@ local bootReport = require(script.Parent.Boot).Run({
 	},
 	{ Name = "QuestService", Required = true, Fn = QuestService.Start }, -- UTC daily and weekly quests (docs/QUESTS_SPEC.md)
 	{
+		Name = "BadgeAwards",
+		Required = false,
+		Fn = function()
+			require(script.Parent.BadgeAwards).Start() -- milestone badges: join check, Squad Up (design doc 4.51)
+		end,
+	},
+	{
 		Name = "PassService",
 		Required = true,
 		Fn = function()
@@ -438,6 +445,13 @@ local bootReport = require(script.Parent.Boot).Run({
 		end,
 	},
 	{ Name = "ShopService", Required = true, Fn = ShopService.Start }, -- Robux potion receipts and redeem codes
+	{
+		Name = "SquadService",
+		Required = false,
+		Fn = function()
+			require(script.Parent.SquadService).Start() -- friends in the server raise Luck (design doc 4.50)
+		end,
+	},
 	{ Name = "AdminService", Required = false, Fn = AdminService.Start }, -- chat admin commands (docs/ADMIN_COMMANDS_SPEC.md)
 	{
 		Name = "HubPrompts",

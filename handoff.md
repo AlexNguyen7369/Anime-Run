@@ -1,3 +1,20 @@
+## RESUME HERE (2026-12-08, agent 1): Squad Bonus (DD 4.50) BUILT on feature/alex/squad-bonus, Studio check owed
+- Commits: b70269c1 spec (docs/SQUAD_BONUS_SPEC.md), e9410b71 red tests (SquadTests.squad), 7a04887a ui_squad_chip + TestConfig + offline floor 54, 7e099436 code (Server/SquadService, GachaConfig.FRIEND_LUCK/FRIEND_CAP/SquadLuck, GachaService bonusesWithRelics, Main boot step, Client/SquadChip, RollOptions Details line).
+- Offline: W1 71 -> 72 targets, W2 73 -> 74, red 0 both; squad 54/54 both worlds and with SIGNALS=deferred; registration_check 50 fails before and after (pre-existing). stylua clean, selene 0 errors / 19 warnings.
+- Studio (lead): server squad in both worlds; ui_squad_chip on desktop and a phone viewport (chip over the Turbo bar in the hidden LEVEL bar's slot; clear of Speed/Money/Gems and Auto/Upgrade). Studio test players cannot be friends, so a real friend recount needs a live server.
+- Owner questions (spec section 6): Q1 Details per-source luck list?; Q2 bonus given to paid-luck-restricted players (built yes; test squad_restricted_still_gets pins it); Q3 chip position, icon art (Image "" TODO, badge-art branch) and toast text.
+
+## RESUME HERE (2026-12-08, agent 2): Badges (design doc 4.51) built on feature/alex/badges
+- Commits: 33f6b183 spec (docs/BADGES_SPEC.md), a7bfbdea red tests, 5b38b6e2 test floors, 94a37f6c code (Shared/BadgeConfig, Server/BadgeAwards, hooks in RaceService, RebirthService, GachaService, BossEventService, Main Boot step "BadgeAwards").
+- Every id is 0: nothing is awarded until the owner approves the icons, creates the 7 badges and pastes the ids into BadgeConfig.IDS (BADGES_SPEC "Owner steps"). No badge created, no Open Cloud call.
+- Offline: Scenarios.badges 64/0 (W1), 65/0 (W2), also with SIGNALS=deferred. Squad Up reads SquadFriends only (agent 1 builds it on feature/alex/squad-bonus).
+- Studio owed: badges in both worlds; boss_event (End("Defeated") hook, times out offline); a live race win and rebirth with a fake adapter.
+- Owner questions: BADGES_SPEC "Readings taken" 1-5 (boss participant, duel wins, auto-sold Mythic, Rift Walker via /world2, exclusive runner).
+
+## RESUME HERE (2026-12-08, agent-3): badge and Squad chip art drafts DONE, owner approval pending
+- Owner 2026-12-08: "go ahead and create the art icons for me to approve of". Branch feature/alex/badge-art (from feature/alex/squad-badges 3f31eed4). Drafts only; no src/ change, no Studio, no uploads.
+- 7 badges x 2 variants (V1 Hanko Medallion, V2 Neon Dojo) in assets/ui/badges/drafts/{v1_hanko,v2_neon}/, contact sheets sheet_v1_hanko.png / sheet_v2_neon.png, Squad chip in squad_chip/, README.md there. Scripts: tools/badge_art/ (procedural Pillow/numpy, 4x supersampled). All badges verified circle-safe (alpha 0 beyond r 240).
+- Next: the owner picks V1 or V2 (or per-badge changes); then record the pick in DD 4.51/4.50, and the owner creates the badges.
 ## RESUME HERE (2026-12-04, lead): summon banner now really rotates (75a7de97 rules, 2ac55e24 code), on feature/alex/after-pr37
 - Owner found the banner showed the same 5 every slot (each world has exactly 2 Legendaries + 2 Rares, all drawn; Mythic pinned).
 - Owner chose: 1 Mythic/1 Legendary/1 Rare per slot; Mythic unpinned, never back-to-back; banner Legendary/Rare roll at tier odds (2%/24%, Commons unchanged); stage right spot = the Rare.

@@ -239,6 +239,7 @@ UiScenarios.Names = {
 	-- World label, travel toast and the World 2 welcome (UiWorld2; docs/WORLD2_SPEC.md "World HUD", "Welcome")
 	"ui_world_label",
 	"ui_world2_welcome",
+	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
 	"ui_boss_guide", -- Gojio's conversation at the boss gate (UiBossGuide; docs/BOSS_GUIDE_SPEC.md)
 	-- Plaza portal motion: World Portal, Race Start and Boss Gate (UiPortalMotion; design doc 4.48, docs/PORTAL_MOTION_SPEC.md)
@@ -9291,6 +9292,11 @@ for name, fn in K.world2.Scenarios do
 end
 for cond, fn in K.world2.After do
 	access.After[cond] = fn
+end
+
+K.squad = require(script.Parent.UiSquad).Build({ check = check })
+for name, fn in K.squad.Scenarios do
+	S[name] = fn
 end
 
 K.bossGate = require(script.Parent.UiBossGate).Build({ check = check, requestSetup = UiScenarios.RequestSetup })

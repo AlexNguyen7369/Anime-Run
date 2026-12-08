@@ -478,8 +478,12 @@
 475. 2026-12-03 — Alex Nguyen — Merged PR #37 into main (cd519a28): Sakura Dojo Hub remodel draft 4 and the hourly universal boss timer, both Studio-green in both worlds.
 476. 2026-12-04 — Alex Nguyen — Recorded the owner's summon rotation rules (75a7de97): 1 Mythic, 1 Legendary, 1 Rare per slot, Mythic unpinned and never repeated back to back, banner Legendary and Rare at tier odds (2%/24%), Rare on the stage's right.
 477. 2026-12-04 — Alex Nguyen — Made the summon banner really rotate in both worlds (2ac55e24): stateless no-repeat draw per tier, tier odds on the banner, FeaturedMythics removed, Rare on the stage with a tinted spare aura; tests red first, offline suite 144 targets red 0, rules audit fixes applied.
+478. 2026-12-08 — Alex Nguyen — Built the Squad Bonus (design doc 4.50) on feature/alex/squad-bonus: spec docs/SQUAD_BONUS_SPEC.md (b70269c1), red tests (e9410b71, 7a04887a), SquadService plus luck in the additive part, Details line, HUD chip and toast (7e099436); offline suite red 0 in both worlds (W1 72 targets, W2 74), squad 54/54.
+479. 2026-12-08 — Alex Nguyen — Built Badges (design doc 4.51) on feature/alex/badges: BADGES_SPEC, BadgeTests (64/65 offline), BadgeConfig with every id 0, BadgeAwards with race win, rebirth, Mythic roll, boss defeat, join check and Squad Up hooks (33f6b183..6ac9cf0a).
+480. 2026-12-08 — Alex Nguyen — Drew the badge icon drafts (7 badges in V1 Hanko Medallion and V2 Neon Dojo, contact sheets) and the Squad chip emblem and pill mock for owner approval (design doc 4.50, 4.51).
+481. 2026-12-08 — Alex Nguyen — Merged squad-bonus, badges and badge-art into feature/alex/squad-badges (7bd2eb63, 115c329e); offline suite red 0 in both worlds (W1 73 targets / 7590 checks, W2 75 / 7903).
 
 ## What's next
-**Studio-check the new summon rotation in both worlds (Scenarios.sidekick_rotation, sidekick_pity, world2_cast, sidekicks, and the UI summon stage with the Rare on the right), then ask the owner to confirm the proposed no-repeat rule for the Legendary and the Rare.**
+**Run one Studio check in both worlds on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges): the summon rotation (sidekick_rotation, sidekick_pity, world2_cast, sidekicks, summon stage UI) and the squad, badges, ui_squad_chip (desktop and phone), boss_event, race win and rebirth hooks; no warnings at boot; never save places.**
 
-**Why this is next:** the rotation is only offline-green; the stage's Rare aura and the owner-pending Legendary/Rare rule must be settled before the places are saved and published.
+**Why this is next:** both branches are only offline-green; their PRs wait on this check, and badge creation waits on the badge hooks working live.
