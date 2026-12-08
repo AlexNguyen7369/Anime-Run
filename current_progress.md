@@ -480,8 +480,9 @@
 477. 2026-12-08 — Alex Nguyen — Drew the badge icon drafts (7 badges in V1 Hanko Medallion and V2 Neon Dojo, contact sheets) and the Squad chip emblem and pill mock for owner approval (design doc 4.50, 4.51).
 478. 2026-12-08 — Alex Nguyen — Merged squad-bonus, badges and badge-art into feature/alex/squad-badges (7bd2eb63, 115c329e); offline suite red 0 in both worlds (W1 73 targets / 7590 checks, W2 75 / 7903).
 479. 2026-12-08 — Alex Nguyen — Recorded the owner's picks (41c1b8e5): V2 Neon Dojo badge icons and the approved Squad chip art in design doc 4.50/4.51, BADGES_SPEC and SQUAD_BONUS_SPEC, final art in assets/ui/badges/final and assets/ui/squad; pill colour left as Squad Q4.
+480. 2026-12-08 — Alex Nguyen — Made the Squad chip match the approved art on feature/alex/squad-chip-art: ui_squad_chip red checks first (746c9dbc), then white SQUAD, gold +N% (UiTheme.Palette.Gold) and the icon from HudIcons.Squad, hidden while its id is empty (2ef6db6b); offline red 0 (W1 73 targets / 7590 checks, W2 75 / 7903).
 
 ## What's next
-**Run the Studio check in both worlds on feature/alex/studio-check-squad-badges (after-pr37 merged with squad-badges, in the repo checkout): squad and badges server targets, ui_squad_chip on desktop and a phone viewport, a boss defeat, a race win and a rebirth with a fake badge adapter, and the summon rotation; never save places.**
+**Owner uploads assets/ui/squad/squad_icon_128.png and the id goes into HudIcons.Squad; then the lead's Studio check in both worlds covers ui_squad_chip (gold +N%, icon shown, desktop and phone) together with the squad and badges targets, before the PRs.**
 
-**Why this is next:** the art is picked, so creating the 7 badges and the PRs for both branches now wait only on this live check.
+**Why this is next:** the chip code is done and only waits on the uploaded icon id; the Studio run is the last gate before the badges are created and both branches get PRs.
