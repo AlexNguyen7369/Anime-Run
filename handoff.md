@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-08, agent 1): fix-hud-3 (from neon-dojo-trim 60217d13)
+- 37dd21f9 tests: ui_fix_text_floor reads a scaled text's MinTextSize as screen px (the lead's TextFits data shows Roblox clamps scaled text post-UIScale); ui_fix_rebirth_bar Needs a new rebirth_fill fixture (UiTestSetup, CLIENT_SETUPS, RESTORE_AFTER).
+- ac579ade code: role/tabs/Points/floorText write scaled limits in px; floorBox grows the footer line; Stats rows and profile cards grow to 13 px; RaceProgressMap lane rounding.
+- Open: phone Rebirth "cut by RebirthMiddle" (PointRewardCaption, RequirementsTitle, BarText) may be content scrolled below the fold of the phone scroll list, not overflow; needs the lead's Studio rerun with RebirthMiddle AbsoluteSize / CanvasSize. Studio runs are the lead's.
+
 ## RESUME HERE (2026-12-08, agent 1): ui_fix_rebirth_bar race fixed on feature/alex/fix-hud-2 (from neon-dojo-trim a1be7937)
 - 2e71ce6e: the test drives unmet / met with a local RebirthLevel (a level costing > 2 x Money, then one costing <= Money / 2), never a Money write (the income tick replicated Money back in ~0.1 s). Colour checks unchanged; rebirth_unmet_held / rebirth_met_held added. RacerUiController untouched (lead editing it). Studio rerun owed (lead). The run lane, roll limits, Seconds move and green fill await the owner (OWNER_QUESTIONS), not owner-approved.
 
