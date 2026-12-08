@@ -1,3 +1,10 @@
+## RESUME HERE (2026-12-08, agent-3): UI fix pass DONE on feature/alex/fix-theme (2d065f3d), Studio check owed
+- Owner: "start the fix pass too". Bugs against written rules; no rule change. Branch from feature/alex/neon-dojo-trim.
+- Done: tooltip and VS banner fonts on the 4.46 kit (UiTheme.Scroll); code-built strokes on UiTheme.Outline (tagged "theme: own outline" where deliberate; generated Racer* left to agent 1); off-token radii onto S/M/L; UiTheme.SnapRadius deterministic (ties round up); Portal/Altar/HubPiece views read UiMotion.ReducedMotion / ReduceEffects (behaviour unchanged: the owner's split of the two switches); Starter Pick and Gift picker take gamepad focus through PopupFocus, SlotPicker selects SLOT 1.
+- Check: tools/lune/ui_theme_check (red first, 53 fails; now 684 pass), in the offline suite. Full suite: both worlds red 0 (148 targets); stylua, selene (19 warnings, none new) green. One red, environmental: write_hub_registry --check needs build/hub/pieces exports this worktree lacks.
+- Open owner question: Team Select keeps Nunito or moves to the kit (docs/OWNER_QUESTIONS.md 2026-12-08); TeamUi untouched.
+- Owed: Studio check (gamepad focus in the three pickers, tooltip and VS banner look, stroke colour on stamina bars).
+
 ## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds
 - Run on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges), Rojo served from /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). No place saved.
 - Both worlds: squad 54, badges 64 (W1) / 65 (W2), race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 + iPhone 17 Pro 46, ui_sidekicks 213; W1 sidekick_rotation 419, sidekick_pity 202, sidekicks 361; W2 same + world2_cast 128.

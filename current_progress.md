@@ -493,8 +493,9 @@
 490. 2026-12-08 — Alex Nguyen — Merged PR #38 (summon banner rotation, 61440f9c) into main on the owner's word and merged main into feature/alex/squad-badges, keeping both sides of handoff, progress and the design doc change log.
 491. 2026-12-08 — Alex Nguyen — Merged PRs #38 (summon rotation) and #39 (Squad Bonus and Badges) into main on the owner's word, and recorded the owner's reskin pick "neon dojo trim" (design doc 4.40, 4.46; docs/UI_NEON_TRIM_SPEC.md) with the older specs pointing to it.
 492. 2026-12-08 — Alex Nguyen — Added the UiTheme.Trim tokens for the Neon dojo trim (1b278984; every value proposed) so the HUD and Upgrades recolours share one source.
+493. 2026-12-08 — Alex Nguyen — UI fix pass (2d065f3d): kit fonts on the tooltip and VS banner, one outline token, token radii with a deterministic SnapRadius, motion views on UiMotion switches, gamepad focus in the pickers, checked by tools/lune/ui_theme_check.
 
 ## What's next
-**Build the Neon dojo trim per docs/UI_NEON_TRIM_SPEC.md: gold-plinth icon drafts for the owner (agent 3), the HUD recolour behind UiTheme.Trim tokens (agent 1) and the Upgrades tree recolour (agent 2), then Studio screenshots on desktop and a phone in both worlds for the owner before the PR.**
+**Studio-check the UI fix pass (gamepad focus in Starter Pick, the Gift picker and the slot picker; the tooltip and VS banner fonts; the stamina bar outline) and get the owner's ruling on Team Select's Nunito, then open the PR from feature/alex/fix-theme.**
 
-**Why this is next:** the owner picked option B today; the plinth art must be approved before upload, and the PR waits on the owner's look at the screenshots.
+**Why this is next:** the offline suite cannot see gamepad selection or font rendering, so Studio is the only proof of those fixes, and the owner question decides whether TeamUi joins the font fix before the PR.
