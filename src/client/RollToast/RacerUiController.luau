@@ -924,20 +924,25 @@ end
 local function units(frame, px)
 	return math.floor(AnimeSkin.Px(px) / baseScale(frame) + 0.5)
 end
+-- Design doc 4.42 "Nothing under 13 px", on screen.
+local TEXT_FLOOR = 13
+-- A scaled text's UITextSizeConstraint is in screen px: Roblox sizes TextScaled text in the drawn (post-UIScale) box and
+-- clamps that size, so its limits are not multiplied by the panel's UIScale (a fixed TextSize is). Measured in Studio
+-- (lead, 2026-12-08, Rebirth at UIScale 0.611): the footer line's 28-unit box drew 17.1 px tall and its text took the
+-- minimum, 22, as 22 px (TextBounds 22) and overflowed. So scaled limits take px (AnimeSkin.Px), fixed sizes units.
 -- One of the five text roles (AnimeSkin.Label) at its px size on screen, after Label's own deferred pass. `fit`: a
--- Body or Caption line may shrink to the Caption size to stay on its line.
+-- Body or Caption line may shrink (to TEXT_FLOOR) to stay on its line.
 local function role(frame, text, name, fit)
 	AnimeSkin.Label(text, name)
 	local function scaled()
-		local size = math.min(units(frame, TOKEN[name]), 100)
-		local floor = math.min(size, units(frame, TOKEN.Caption))
 		if HEAVY[name] or fit then
+			local size = math.clamp(AnimeSkin.Px(TOKEN[name]), TEXT_FLOOR, 100)
 			text.TextScaled = true
 			local limit = text:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize, limit.MinTextSize = size, floor
+			limit.MaxTextSize, limit.MinTextSize = size, TEXT_FLOOR
 			limit.Parent = text
 		else
-			text.TextSize = size
+			text.TextSize = math.min(units(frame, TOKEN[name]), 100)
 		end
 	end
 	scaled()
@@ -945,8 +950,8 @@ local function role(frame, text, name, fit)
 end
 -- Design doc 4.42 "Nothing under 13 px", on screen: phones take every token at AnimeSkin's PHONE_SCALE, which put the
 -- 13 px caption at 10 px (UI fix pass, lead 2026-12-08, proposed; the floor is the design doc's "Nothing under 13 px"). After a panel's layout (and the roles' deferred passes),
--- every text in it is raised to 13 px on screen: TextSize, or a scaled text's MinTextSize, times the UIScales above it.
-local TEXT_FLOOR = 13
+-- every text in it is raised to 13 px on screen: a fixed TextSize times the UIScales above it, a scaled text's
+-- MinTextSize as it stands (screen px, see role).
 local floorWatched = setmetatable({}, { __mode = "k" })
 local function screenScale(gui)
 	local scale, o = 1, gui
@@ -962,35 +967,40 @@ local function screenScale(gui)
 	return scale
 end
 local function floorText(text)
+	if text.TextScaled then
+		-- screen px already (see role): at least TEXT_FLOOR whatever the panel's scale; a missing constraint caps nothing
+		local limit = text:FindFirstChildOfClass("UITextSizeConstraint")
+		if not limit then
+			limit = Instance.new("UITextSizeConstraint")
+			limit.MaxTextSize = 100
+			limit.Parent = text
+		end
+		if limit.MaxTextSize < TEXT_FLOOR then
+			limit.MaxTextSize = TEXT_FLOOR
+		end
+		if limit.MinTextSize < TEXT_FLOOR then
+			limit.MinTextSize = TEXT_FLOOR
+		end
+		return
+	end
+	-- a fixed TextSize is drawn times the UIScales above it
 	local scale = screenScale(text)
 	if scale <= 0 then
 		return
 	end
 	local need = math.ceil(TEXT_FLOOR / scale - 1e-3)
-	if text.TextScaled then
-		local limit = text:FindFirstChildOfClass("UITextSizeConstraint")
-		if not limit then
-			limit = Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize = math.max(1, text.TextSize) -- the base; the floor below raises it
-			limit.Parent = text
-		end
-		if limit.MaxTextSize < need then
-			limit.MaxTextSize = need
-		end
-		-- a minimum the floor wrote itself follows the panel's current fit, down as well as up (a pass at a smaller fit,
-		-- the phone viewport or the first fit, must not leave a minimum bigger than the box); one a role wrote is only
-		-- raised
-		local wrote = limit:GetAttribute("FloorMin")
-		local min = if wrote ~= nil and limit.MinTextSize == wrote then need else math.max(limit.MinTextSize, need)
-		if limit.MinTextSize ~= min then
-			limit.MinTextSize = min
-		end
-		if min == need then
-			limit:SetAttribute("FloorMin", need)
-		end
-	elseif text.TextSize < need then
+	if text.TextSize < need then
 		text.TextSize = need
 	end
+end
+-- A text box's height in design units that holds TEXT_FLOOR px at the frame's resting scale (2 px to spare), never less
+-- than `h`; the box grows about its middle (`y` returned moved up by half the growth).
+local function floorBox(frame, y, h)
+	local need = math.ceil((TEXT_FLOOR + 2) / baseScale(frame))
+	if h >= need then
+		return y, h
+	end
+	return y - math.floor((need - h) / 2), need
 end
 local function floorTexts(root)
 	for _, d in root:GetDescendants() do
@@ -1021,10 +1031,9 @@ local function tabsRow(strip, g)
 			tab.Size = UDim2.fromOffset(width, 40)
 			local caption = tab:FindFirstChild("AnimeCaption")
 			caption.Position, caption.Size = UDim2.fromOffset(8, 0), UDim2.new(1, -16, 1, 0)
-			local size = g.u(TOKEN.Body)
-			AnimeSkin.Text(caption, size)
-			caption:FindFirstChildOfClass("UITextSizeConstraint").MinTextSize =
-				math.min(size, math.ceil(14 / baseScale(g.Frame)))
+			-- scaled: the limits are screen px (see role); 14 px or more on screen
+			AnimeSkin.Text(caption, math.max(14, AnimeSkin.Px(TOKEN.Body)))
+			caption:FindFirstChildOfClass("UITextSizeConstraint").MinTextSize = 14
 			local badge = tab:FindFirstChild("Badge")
 			if badge then
 				badge.Size = UDim2.fromOffset(g.u(24), g.u(24))
@@ -1139,7 +1148,8 @@ local function footerLine(refs, g, value)
 		AnimeSkin.Dojo.FooterPlate(line, 10)
 	end
 	line.Text = value
-	place(line, math.floor(g.W * 303 / 920), g.H - 60, math.floor(g.W * 312 / 920), 28)
+	local lineY, lineH = floorBox(g.Frame, g.H - 60, 28) -- 13 px of text fits at any panel scale
+	place(line, math.floor(g.W * 303 / 920), lineY, math.floor(g.W * 312 / 920), lineH)
 	line.TextXAlignment = Enum.TextXAlignment.Center
 	g.Role(line, "Body", true)
 end
@@ -1265,9 +1275,10 @@ indexFrame(stats, HudIcons.Rebirth.Image, function(g)
 	place(stats.StatsHost, 56, g.Top, width, g.Height)
 	stats.StatsHost.ZIndex = 3
 	-- The free points line sits in the footer, where the Index counts its cards (UI audit G10).
-	place(stats.Points, math.floor(g.W * 303 / 920), g.H - 60, math.floor(g.W * 312 / 920), 28)
+	local pointsY, pointsH = floorBox(g.Frame, g.H - 60, 28)
+	place(stats.Points, math.floor(g.W * 303 / 920), pointsY, math.floor(g.W * 312 / 920), pointsH)
 	stats.Points.TextXAlignment = Enum.TextXAlignment.Center
-	AnimeSkin.Text(stats.Points, u(TOKEN.Body))
+	AnimeSkin.Text(stats.Points, math.max(TEXT_FLOOR, AnimeSkin.Px(TOKEN.Body))) -- scaled: px (see role)
 	-- The four stat rows fill the content area exactly: whole rows, 12 px apart, nothing to scroll.
 	local list = stats.StatsHost:FindFirstChild("Rows")
 	list:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, gap)
@@ -1286,8 +1297,12 @@ indexFrame(stats, HudIcons.Rebirth.Image, function(g)
 	local rowH = math.floor((g.Height - rowGap * (#config.STATS - 1)) / #config.STATS)
 	local rowPad, lineGap, barH = inner, u(4), u(6)
 	local textH = rowH - 2 * rowPad - 2 * lineGap - barH
-	local nameH = math.floor(textH * 0.55)
-	local lineH = textH - nameH
+	-- Each text line holds 13 px on screen (4.42): where the content is too short for that (phones), the rows grow and
+	-- the Rows list scrolls (its canvas follows its rows) instead of shrinking the text into its box.
+	local lineMin = math.ceil((TEXT_FLOOR + 2) / baseScale(g.Frame))
+	local nameH = math.max(math.floor(textH * 0.55), lineMin)
+	local lineH = math.max(textH - math.floor(textH * 0.55), lineMin)
+	rowH = math.max(rowH, 2 * rowPad + 2 * lineGap + barH + nameH + lineH)
 	list:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, rowGap)
 	pad = rowPad -- the row's own padding, 8, in place of the card token
 	local slant = u(24)
@@ -1358,7 +1373,10 @@ indexFrame(settings, HudIcons.Settings.Image, function(g)
 	local cardH = math.floor((g.Height - 2 * gap2) / 3)
 	local textX = pad + u(SPACE.Inner) -- clear of the card's vermilion bar
 	local textW = cardW - textX - pad
-	local nameH = math.floor((cardH - 2 * pad) * 0.4)
+	-- 13 px on screen for the name and the value (4.42): short content (phones) grows the cards and the profile scrolls
+	local lineMin = math.ceil((TEXT_FLOOR + 2) / baseScale(g.Frame))
+	local nameH = math.max(math.floor((cardH - 2 * pad) * 0.4), lineMin)
+	cardH = math.max(cardH, 2 * pad + nameH + lineMin)
 	for row, labels in profileLabels do
 		local i = row.LayoutOrder - 1
 		place(row, i % 2 * (cardW + gap2), math.floor(i / 2) * (cardH + gap2), cardW, cardH)
