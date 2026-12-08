@@ -1,3 +1,11 @@
+## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
+
+- The Neon dojo trim and the whole UI fix pass are on main. Owner ruled "Merge as built (Recommended)" on the six fix-pass proposals: run lane, phone compact roll and Seconds move approved; green Rebirth fill kept off (UiTheme.Rebirth.MetFillGreen=false); Server Luck pills removed; phone band may cover the weather icon and potions (recorded in design doc 4.40/4.42/4.46 and change log, OWNER_QUESTIONS).
+- Potion cover is approved but not in UiSpec.PhoneBand.Covers yet: no test opens a panel with a potion active on a phone. Add it with a test when one does.
+- Both Studio places synced from main and saved (W1 v1066, W2 v314), not published.
+- Known flake: W1 Scenarios.sidekick_rotation tens_rolls_independent (unseeded 300 ten-pulls, fails if one pull is all one sidekick); failed once, passed on rerun.
+- Waiting on the owner: 11 gold-plinth icons and the Squad icon uploads, 7 badge ids, Squad Q1/Q2, trim Q1 (glow) / Q2 (plates), publishing.
+
 ## RESUME HERE (2026-12-08 ~11:05, lead nightly run): Neon dojo trim + UI fix pass all green, draft PR #40
 
 - Branch feature/alex/neon-dojo-trim holds the trim plus every fix branch (fix-theme, fix-panels..-4, fix-hud..-5).
