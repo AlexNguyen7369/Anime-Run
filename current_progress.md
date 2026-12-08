@@ -506,6 +506,7 @@
 503. 2026-12-08 — Alex Nguyen — fix-hud-3: scaled-text floor in screen px (Rebirth Kanji/Sub/footer no longer forced past their boxes), floor-sized footer, Stats rows and profile cards, rebirth_fill fixture so the rebirth bar test runs on any save, rounding-safe run lane (37dd21f9, ac579ade); offline red 0 both worlds.
 504. 2026-12-08 — Alex Nguyen — fix-hud-4: phone Rebirth fits without scrolling (rewards left, requirements and REBIRTH right, RebirthMiddle removed) and UiResponsive models fix-hud-3's floor growth (c2282280); offline red 0 both worlds.
 505. 2026-12-08 — Alex Nguyen — Brought ui_layout and its layout model to the DD 4.42 phone panel band on feature/alex/fix-panels-2 (phone top and bottom, phone-only HUD covers, Rebirth Warning model row; 42d4640a); offline red 0 in both worlds.
+506. 2026-12-08 — Alex Nguyen — fix-hud-5: green met Rebirth fill behind UiTheme.Rebirth.MetFillGreen (default off, awaiting owner; red test first) and phone REBIRTH beside the requirements when the panel is too short; offline red 0 both worlds.
 
 ## What's next
 **Lead reruns ui_layout on the iPhone 17 Pro and desktop with feature/alex/fix-panels-2 merged into feature/alex/neon-dojo-trim.**

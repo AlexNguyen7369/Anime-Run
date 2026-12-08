@@ -546,7 +546,8 @@ local rebirthBusy, rebirthReply = false, nil
 -- The requirement fill (UI fix pass 2026-12-08, colours proposed): vermilion on its paper track while it fills, Money
 -- green once the cost is met, so a met bar beside the REBIRTH button no longer reads as an error.
 local function paintRebirthFill(eligible)
-	if eligible then
+	-- green when met only behind UiTheme.Rebirth.MetFillGreen (lead proposal, awaiting the owner); off: vermilion always
+	if eligible and UiTheme.Rebirth.MetFillGreen then
 		AnimeSkin.Dojo.Fill(rebirth.Fill, palette.Money, palette.MoneyDeep)
 	else
 		AnimeSkin.Dojo.Fill(rebirth.Fill, AnimeSkin.Dojo.Colors.VermLight, AnimeSkin.Dojo.Colors.Verm)
@@ -1201,7 +1202,8 @@ indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
 	local iconPad = inner
 	-- Phones: the panel is short (a 102 px scroll list held 184 px; lead's iPhone run 2026-12-08), so nothing scrolls:
 	-- under the warning, NEXT REBIRTH's three rewards are stacked one-line rows on the left; REQUIREMENTS and its bar
-	-- on the right, the REBIRTH button under them. A row holds 13 px text with 6 to spare (4.42).
+	-- on the right, the REBIRTH button under them (beside them where the panel is too short). A row holds 13 px text
+	-- with 6 to spare (4.42).
 	if g.Phone then
 		local colW, small = math.floor((width - gap) / 2), math.floor(inner / 2)
 		cardH = math.max(lineH, math.ceil((TEXT_FLOOR + 6) / baseScale(g.Frame)))
@@ -1209,6 +1211,11 @@ indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
 		rewardsH = headH + inner + 3 * cardH + 2 * small
 		reqW, reqTop = width - colW - gap, rewardsTop
 		buttonW = u(110)
+		-- A panel too short to stack REQUIREMENTS over REBIRTH (a small scale: lead's ui_layout at 844 x 390 and
+		-- 667 x 375) puts REBIRTH beside them instead, so the two never overlap at any scale.
+		if reqH + gap + buttonH > bottom - rewardsTop then
+			reqW = math.max(0, reqW - buttonW - gap)
+		end
 		place(rebirth.Requirements, left + colW + gap, reqTop, reqW, reqH)
 		place(rebirth.RequirementsTitle, 0, 0, reqW, headH)
 		place(rebirth.Bar.Parent, 0, headH + inner, reqW, barH)
