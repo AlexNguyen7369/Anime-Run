@@ -11,6 +11,11 @@
 - Studio owed (lead): ui_upgrades_trim (drawn colours per state, layout positions, full screen) and ui_upgrades.
 - Not in this scope: HudButtonStyle.Upgrades (the HUD button, cyan) and other HUD cyans belong to the HUD recolour step.
 
+## RESUME HERE (2026-12-08, agent-3): Neon dojo trim gold-plinth HUD icon drafts DONE, owner approval pending
+- Owner picked reskin option B "neon dojo trim" (rules 31320f35). Branch feature/alex/neon-plinth-art from feature/alex/neon-dojo-trim. Drafts only: no src change, no Studio, no uploads.
+- 11 icons (Index, Items, Rebirth, Quests, Shop, Boss, Team_N3, AutoPlay, Upgrade, Stats, Gem = Summon) in assets/ui/hud_neon_plinth/drafts/ with sheet_neon_plinth.png and README.md; script tools/hud_plinth_art/render_plinths.py. Only the tab pixels are repainted gold, so the objects are unchanged. The pill icons (Daily, Market, Settings) are not redrawn.
+- Next: the owner approves on the lead's review page; then upload (owner or an allowed tool) and point HudIcons at the new ids (spec section 3 step 1). Flag: Upgrade's yellow arrow on gold has the lowest contrast.
+
 ## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds
 - Run on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges), Rojo served from /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). No place saved.
 - Both worlds: squad 54, badges 64 (W1) / 65 (W2), race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 + iPhone 17 Pro 46, ui_sidekicks 213; W1 sidekick_rotation 419, sidekick_pity 202, sidekicks 361; W2 same + world2_cast 128.

@@ -15,7 +15,7 @@ here is **proposed**.
 | Turbo bar track | generated dark track | lacquer plum, gold rim, soft gold glow |
 | Turbo bar fill | today's fill | gradient gold to vermilion |
 | Alert dots (red count badges) | red | sakura pink, white count |
-| 4.40 icon tabs | slanted cyan art tab | slanted gold plinth, same shape and slant (new art) |
+| 4.40 icon tabs | slanted cyan art tab | slanted gold plinth, same shape and slant (art approved by the owner 2026-12-08, `assets/ui/hud_neon_plinth/`; upload pending) |
 | Upgrades tree | navy and cyan | ink and gold; layout, hexes, motion unchanged |
 
 Proposed tokens, added to `Shared/UiTheme` (no new literals in client code):
