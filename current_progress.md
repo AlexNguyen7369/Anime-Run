@@ -494,8 +494,9 @@
 491. 2026-12-08 — Alex Nguyen — Merged PRs #38 (summon rotation) and #39 (Squad Bonus and Badges) into main on the owner's word, and recorded the owner's reskin pick "neon dojo trim" (design doc 4.40, 4.46; docs/UI_NEON_TRIM_SPEC.md) with the older specs pointing to it.
 492. 2026-12-08 — Alex Nguyen — Added the UiTheme.Trim tokens for the Neon dojo trim (1b278984; every value proposed) so the HUD and Upgrades recolours share one source.
 493. 2026-12-08 — Alex Nguyen — Built the Neon dojo HUD recolour on feature/alex/neon-hud (red ui_neon_trim first, then Client/NeonTrim: lacquer, gold rim and glow on the pills, World label, Squad chip and Turbo bar, rimmed circles and plates, gold-to-vermilion Turbo fill, sakura badges); offline red 0 in both worlds.
+494. 2026-12-08 — Alex Nguyen — Built the UI fix pass on feature/alex/fix-hud (red UiFixHud checks first): 13 px text floor in Rebirth/Stats/Settings, WARNING clear of its tint bar, IN PROGRESS quests, right run lane for the race map, compact roll in the top band on phones, whole team Seconds, green met Rebirth bar; offline red 0 in both worlds.
 
 ## What's next
-**Run ui_neon_trim, ui_hud_look_by_world and ui_squad_chip in Studio on desktop and the iPhone 17 Pro viewport in both worlds on feature/alex/neon-hud, and take the owner's screenshots (lead).**
+**Run the ui_fix_* scenarios, ui_neon_trim, ui_squad_chip and ui_hud_look_by_world in Studio on desktop and the iPhone 17 Pro viewport in both worlds (feature/alex/fix-hud, which holds neon-hud), and take the owner's screenshots (lead).**
 
-**Why this is next:** the recolour is Studio-only to verify, and the owner sees the screenshots (and answers spec Q1 glow and Q2 plates) before the PR.
+**Why this is next:** both the recolour and the fix pass are Studio-only to verify, and the owner reviews the screenshots before either PR.
