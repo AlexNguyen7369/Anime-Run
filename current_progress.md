@@ -482,6 +482,7 @@
 479. 2026-12-08 — Alex Nguyen — Recorded the owner's picks (41c1b8e5): V2 Neon Dojo badge icons and the approved Squad chip art in design doc 4.50/4.51, BADGES_SPEC and SQUAD_BONUS_SPEC, final art in assets/ui/badges/final and assets/ui/squad; pill colour left as Squad Q4.
 480. 2026-12-08 — Alex Nguyen — Made the Squad chip match the approved art on feature/alex/squad-chip-art: ui_squad_chip red checks first (746c9dbc), then white SQUAD, gold +N% (UiTheme.Palette.Gold) and the icon from HudIcons.Squad, hidden while its id is empty (2ef6db6b); offline red 0 (W1 73 targets / 7590 checks, W2 75 / 7903).
 481. 2026-12-08 — Alex Nguyen — Merged feature/alex/squad-chip-art into feature/alex/squad-badges and corrected SQUAD_BONUS_SPEC's colour names to UiTheme.Palette.Gold and Palette.Panel.
+482. 2026-12-08 — Alex Nguyen — Recorded the owner's answer to Squad Q4: the chip keeps the 4.46 dark grey pill (design doc 4.50, SQUAD_BONUS_SPEC).
 
 ## What's next
 **Owner uploads assets/ui/squad/squad_icon_128.png and the id goes into HudIcons.Squad; then the lead's Studio check in both worlds covers ui_squad_chip (gold +N%, icon shown, desktop and phone) together with the squad and badges targets, before the PRs.**

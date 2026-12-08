@@ -84,5 +84,5 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
 - Q2: VIP's +10% Luck is off for players whose policy restricts paid random items. The Squad Bonus is free, so this
   build gives it to every player. Confirm.
 - Q3: Chip position (over the Turbo bar) and the toast text are proposed (the icon art was approved 2026-12-08).
-- Q4: Pill colour. The approved mock drew the pill navy (32, 43, 71) (`UiTheme.Palette.Panel`) with a (18, 22, 43)
-  outline; the build uses the 4.46 dark pill (18, 18, 21) at 0.12. The build keeps the 4.46 pill until the owner picks.
+- Q4 (answered by the owner 2026-12-08, "keep the dark grey pill"): the chip keeps the 4.46 dark pill (18, 18, 21) at
+  0.12, not the mock's navy.

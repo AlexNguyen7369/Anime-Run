@@ -1031,7 +1031,8 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   small "SQUAD +N%" chip near the Turbo bar while N > 0, in the old HUD's dark round pill (4.46 "HUD look"); a short
   toast when a friend arrives or leaves. Chip position and toast text are **proposed**.
   Owner 2026-12-08 approved the chip art (https://claude.ai/artifact/57huA2ZA3bQFdU6jLgTruw): three cream busts on the
-  dark round pill, "+N%" in the HUD gold, the HUD font (`assets/ui/squad/squad_icon_128.png`). Its position and the
+  dark round pill, "+N%" in the HUD gold, the HUD font (`assets/ui/squad/squad_icon_128.png`), on the 4.46 dark grey pill, not the mock's navy (owner
+  2026-12-08, "keep the dark grey pill"). Its position and the
   toast text stay **proposed**.
 
 ### 4.51 Badges (owner 2026-12-08)
@@ -1163,6 +1164,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-08: owner, verbatim: "keep the dark grey pill": the Squad chip keeps the 4.46 dark grey pill (4.50; SQUAD_BONUS_SPEC Q4).
 - 2026-12-08: owner, verbatim: "go ahead, V2 badges, approve squad chip": the badge icons are V2 Neon Dojo (4.51) and the Squad chip art is approved (4.50); chip position and toast text stay proposed.
 - 2026-12-08: owner, after the UI audit and feature proposals of the day, verbatim: "approve squad bonus and badges, start implementing go ahead and create the art icons for me to approve of": adds 4.50 Squad Bonus (friends in the server, +10% Luck each up to 3, placeholders) and 4.51 Badges (7 milestone badges, art approved by the owner before creation).
 - 2026-12-03: owner, asked directly after the timer change, picked: "Keep Mythic pinned" (the featured Mythic stays in every summon slot, 4.36 unchanged; only Legendaries, Rares and the Secret rotate), "Keep: skip that hour" (a paid event running at the hour makes that server miss it, BOSS_EVENT_SPEC "Scheduler"), and "every hour, same boss" (Boss Guide When line: "A boss event starts every hour, on the hour, with the same boss on every server. The gate is open while one runs.", BOSS_GUIDE_SPEC).
