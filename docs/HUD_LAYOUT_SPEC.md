@@ -138,22 +138,22 @@ follows DD 4.46 ("Settings (lacquer ON / OFF switches)"). Colours and sizes are 
   each 64 x 74 (**proposed**, `:166`), one bottle per category showing the strongest active tier. Under each bottle
   its time left: "1h 5m", "9m 33s", "42s" (`:154-163`). The server owns the expiry attributes.
 
-- Run lane (UI fix pass; **lead proposal 2026-12-08, awaiting owner (OWNER_QUESTIONS)**, not a rule: it moves and may
-  shrink a HUD element, which design doc 4.46 says do not change; every value **proposed**): during a race the race map
+- Run lane (UI fix pass; approved, owner 2026-12-08, picked "Merge as built (Recommended)", design doc 4.46 "HUD look" exceptions; it moves and may
+  shrink a HUD element; every value **proposed**): during a race the race map
   card (`RacerHud/RaceMap`: its title row, the progress canvas with the YOU and rival markers, TIME and PB) sits in a
   lane on the right: its top 8 px under the World label (under the pills where there is no World label), its right edge
   8 px left of the right column, never into the centre third of the screen (where the runner is) and 8 px above the
   Turbo bar. Where the lane is smaller than the card, the card scales down, to no less than 0.4 of its size
   (`src/client/RaceProgressMap.luau:481-536`). Screen space only: rivals' billboards are not judged.
-- Compact roll (`RollToast` `fitCompact`): it stays at the top centre. Phone limits (**lead proposal 2026-12-08,
-  awaiting owner (OWNER_QUESTIONS)**, not a rule; **proposed**): on phones (viewport height 500 or less) its bottom
+- Compact roll (`RollToast` `fitCompact`): it stays at the top centre. Phone limits (approved,
+  owner 2026-12-08, picked "Merge as built (Recommended)"; **proposed**): on phones (viewport height 500 or less) its bottom
   stays within the top 30 % of the screen (the figure shrinks to fit), and while the race map shows, its right edge
   stays 8 px left of the card (`src/client/RollToast/init.client.luau:45-46`, `:1456-1476`).
-- Team row stamina seconds (`TeamHud`; **lead proposal 2026-12-08, awaiting owner (OWNER_QUESTIONS)**, not a rule:
-  design doc 4.40 says the minibar's positions are unchanged; **proposed**): the number moves from the circle's
+- Team row stamina seconds (`TeamHud`; approved, owner 2026-12-08, picked "Merge as built (Recommended)",
+  design doc 4.40; **proposed**): the number moves from the circle's
   bottom-left to its left middle (12 px out), whole, off the Turbo bar and the Auto button; a frame where the active
   circle's growth would still bring it onto either lifts it 2 px clear.
-- OWNER_QUESTIONS above is `docs/OWNER_QUESTIONS.md` "2026-12-08 UI fix pass: lead proposals awaiting the owner".
+- The three items above were lead proposals in `docs/OWNER_QUESTIONS.md` "2026-12-08 UI fix pass", answered by the owner the same day.
 
 ## 6. The panel band, overlap and dim
 

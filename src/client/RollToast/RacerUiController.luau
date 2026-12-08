@@ -543,10 +543,10 @@ end
 -- indexFrame gives it the Item role (scaled, at most the token size).
 local rebirthCaption = rebirth.RebirthButton:FindFirstChild("RebirthButtonLabel", true)
 local rebirthBusy, rebirthReply = false, nil
--- The requirement fill (UI fix pass 2026-12-08, colours proposed): vermilion on its paper track while it fills, Money
--- green once the cost is met, so a met bar beside the REBIRTH button no longer reads as an error.
+-- The requirement fill (UI fix pass 2026-12-08, colours proposed): vermilion on its paper track; Money
+-- green once met only when MetFillGreen is on (off: the owner kept it vermilion, 2026-12-08).
 local function paintRebirthFill(eligible)
-	-- green when met only behind UiTheme.Rebirth.MetFillGreen (lead proposal, awaiting the owner); off: vermilion always
+	-- green when met only behind UiTheme.Rebirth.MetFillGreen (lead proposal, kept off by the owner 2026-12-08); off: vermilion always
 	if eligible and UiTheme.Rebirth.MetFillGreen then
 		AnimeSkin.Dojo.Fill(rebirth.Fill, palette.Money, palette.MoneyDeep)
 	else

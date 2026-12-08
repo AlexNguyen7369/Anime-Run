@@ -707,11 +707,15 @@ Owner, 2026-12-08, verbatim: "start the fix pass too". Two questions asked the s
 - Gift pills on Shop cards that cannot be gifted. **Answered 2026-12-08** (owner, picked "Remove the
   pills (Recommended)"): gamepass and Server Luck cards draw no Gift pill (their "no gifting" text stays); Gift stays on
   the potion packs and the bundle. Recorded in the design doc change log, GAMEPASS_SHOP_SPEC and GIFT_SPEC section 5.
-  See the open question below on Server Luck.
+  See the question below on Server Luck (answered 2026-12-08: included).
 
-## 2026-12-08 UI fix pass: lead proposals awaiting the owner (asked by the lead; built, every value **proposed**)
+## 2026-12-08 UI fix pass: lead proposals (answered by the owner 2026-12-08; built, every value **proposed**)
+**Answered 2026-12-08:** asked whether to merge PR #40 with these as built, the owner 2026-12-08, picked "Merge as built (Recommended)". So: run lane,
+compact roll on phones and the Seconds move are approved; the green Rebirth fill stays off (vermilion when met, the current
+rule); Server Luck is included in "Remove the pills"; the phone band may cover the weather icon and the active potion bottles.
+
 The owner's only word on the fix pass was "start the fix pass too". While fixing, the lead answered these design
-questions itself. They are lead proposals, not rules, until the owner rules on each:
+questions itself. They were lead proposals until the owner ruled on them (answered above, 2026-12-08):
 - **Run lane** (`src/client/RaceProgressMap.luau:481-536`, HUD_LAYOUT_SPEC 5 "Run lane"): during a race the race map card
   moves from its authored spot to a lane on the right, 8 px under the World label (else the top-right pills), 8 px left
   of the right column, out of the centre third and 8 px above the Turbo bar; where the lane is smaller than the card it
@@ -747,4 +751,4 @@ questions itself. They are lead proposals, not rules, until the owner rules on e
   Same question for the **potion bottles** (`RacerProgression/PotionStatus`, 64x74 each, growing left from 192 px in
   from the right, 8 px off the bottom): on a 750x381 phone one active potion sits at about x 494-558, inside the band.
   While a panel is open on a phone, may it cover the active potion bottles too? Lead recommends: yes, same reason.
-  Until you answer, neither is exempt for potions (the tests do not yet open a panel with a potion active on phones).
+  Before the answer, neither was exempt for potions (the tests do not yet open a panel with a potion active on phones).

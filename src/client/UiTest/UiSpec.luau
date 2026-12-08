@@ -1135,7 +1135,7 @@ UiSpec.PhoneBand = {
 		"RacerHud/Race",
 		"RacerHud/Turbo",
 		"RacerHud/Money",
-		"RacerProgression/WeatherIcon", -- pending owner (OWNER_QUESTIONS 2026-12-08): not named in the owner's pick
+		"RacerProgression/WeatherIcon", -- owner 2026-12-08 ("Merge as built"): the phone band may cover it
 	},
 }
 

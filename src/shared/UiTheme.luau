@@ -62,7 +62,7 @@ UiTheme.Palette = {
 	Marathoner = Color3.fromRGB(80, 160, 255),
 }
 
--- Rebirth requirement bar. MetFillGreen: lead proposal 2026-12-08, awaiting owner (OWNER_QUESTIONS). Off: the fill
+-- Rebirth requirement bar. MetFillGreen: lead proposal, kept off by the owner 2026-12-08 ("Merge as built"). Off: the fill
 -- stays vermilion when the cost is met (the current rule, design doc 4.46); on: Money green once met.
 UiTheme.Rebirth = { MetFillGreen = false }
 
