@@ -65,7 +65,9 @@ Prices are placeholders except Saitamo's."
 - Every gamepass has a whole, positive `RobuxPrice` (test `shop_gamepasses_robux_price`,
   `src/server/ServerTest/ShopPurchaseTests.luau:235-241`). All ten have live `GamepassId`s
   (`MonetizationConfig.luau:8-20`).
-- A gamepass card: icon, name, description, the Buy button and a greyed Gift pill (passes cannot be gifted)
+- A gamepass card: icon, name, description and the Buy button; no Gift pill (passes cannot be gifted; the Gamepasses
+  heading says "no gifting"; owner 2026-12-08, fix pass, replaces the greyed Gift pill). Server Luck rows have no Gift pill
+  either (their note says "no gifting")
   (`src/client/ShopUi.client.luau:354-367`, `:592-594`, `:637-651`).
 - "Details" (a word, never a bare icon; DD 6 lines 1049-1051) on the `PaidLuck` cards and VIP (VIP carries +10% Luck):
   `luck_1`, `luck_2`, `vip`, `potion_luck_pack`, `potion_bundle` (`:330-344`, `:364-366`, `:393-395`, `:442`). It opens

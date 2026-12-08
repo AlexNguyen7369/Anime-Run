@@ -27,6 +27,16 @@ tracks, duel, starter, itemmenu, pickers, rolloptions, toasts, bosses, bossrewar
 Not built: hud_b (this page's Scroll Dojo HUD option B, rejected; not the 2026-12-08 reskin option B), upgrades (the
 Upgrades tree stays out of the Scroll Dojo kit; it is recoloured ink and gold by DD 4.46 "Neon dojo trim").
 
+## Phone band (owner 2026-12-08, design doc 4.42 "Panel size"; numbers **proposed**)
+Design doc 4.46 "every panel follows the same phone rules". On a phone (viewport height 500 or less, the same test as
+`Client/AnimeSkin` and `Client/HudChrome`) the band every panel fills (`Client/PanelBand.Rect`) is taller:
+- Top: the top inset + 8 px (`PHONE_TOP_GAP` 8), not the Race anchor's bottom - 24.
+- Bottom: the screen bottom - 8 px (`PHONE_BOTTOM_GAP` 8), over the TURBO bar and the Money read-out while a panel is open.
+- Left and right: unchanged, 8 px clear of the icon grid and the Shop column.
+The frame keeps the phone units (650 x 420) and its aspect, so a taller band draws everything larger (on a 874 x 402
+landscape phone about 1.8x). Desktop and tablets (taller than 500) are unchanged. Tests: tools/lune/panel_band_test
+(offline) and the UI checks `phone_band_*` in ui_panels.
+
 ## HUD exception (owner 2026-11-24, design doc 4.46 "HUD look")
 - The always-on HUD is not part of this redesign, in World 1 and World 2 alike: it skips option A
   (`Client/HudPlaque` is removed; no Plaque, Seal or Lacquer dressing, no wooden Turbo bar, no kit fonts) and keeps its
