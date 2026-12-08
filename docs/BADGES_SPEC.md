@@ -50,7 +50,7 @@ Line numbers are the hook lines as of the code commit on `feature/alex/badges`.
 - `BadgeAwards.Start()` (from `Server/Main`, Boot step "BadgeAwards", not required, `src/server/Main.server.luau:437`) watches every player: the join
   check when `DataLoaded` turns true, Squad Up when `SquadFriends` changes, and the cache drop on leave.
 
-## Readings taken (conservative), owner to confirm
+## Readings (owner 2026-12-08, approved as recommended: "go ahesd off reccomended"; DD 4.51 "Readings")
 
 1. Boss Breaker: "take part" is read as being in the event (`Members`) at the moment the boss is defeated, with any
    damage. A player who left before the defeat does not get it; no minimum damage share is asked.

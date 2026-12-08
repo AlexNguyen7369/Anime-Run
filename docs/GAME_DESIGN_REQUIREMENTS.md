@@ -1043,6 +1043,10 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 - On join the server also awards any badge whose milestone the save already shows (rebirth >= 1, World 1 best track
   >= 10, a Mythic owned or in the Index), so existing players are not left out. A failed award is retried on the next
   trigger and never blocks play.
+- Readings (owner 2026-12-08, approved as recommended): Boss Breaker goes to every player in the event when the boss
+  is defeated, with any damage; First Victory counts NPC race wins only (no duels, no boss runs); an auto-sold Mythic
+  roll counts for Mythic Pull; Rift Walker counts any loaded arrival in World 2, an admin's `/world2` included; the
+  Robux-exclusive runner alone (Mythic rarity, never rolled) does not count for Mythic Pull on join.
 
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
@@ -1158,6 +1162,7 @@ None open here; 4.25 marks its own open question.
 
 ## Change log
 - 2026-12-08: owner, after the UI audit and feature proposals of the day, verbatim: "approve squad bonus and badges, start implementing go ahead and create the art icons for me to approve of": adds 4.50 Squad Bonus (friends in the server, +10% Luck each up to 3, placeholders) and 4.51 Badges (7 milestone badges, art approved by the owner before creation).
+- 2026-12-08: owner, verbatim: "go ahesd off reccomended": the five Badges readings in `docs/BADGES_SPEC.md` approved as recommended (4.51 "Readings").
 - 2026-12-03: owner, asked directly after the timer change, picked: "Keep Mythic pinned" (the featured Mythic stays in every summon slot, 4.36 unchanged; only Legendaries, Rares and the Secret rotate), "Keep: skip that hour" (a paid event running at the hour makes that server miss it, BOSS_EVENT_SPEC "Scheduler"), and "every hour, same boss" (Boss Guide When line: "A boss event starts every hour, on the hour, with the same boss on every server. The gate is open while one runs.", BOSS_GUIDE_SPEC).
 - 2026-12-03: owner, verbatim: "i want to begin adding proper 30 minute rotations for summon banner. this also means fixing the axctive timer for boss every hour. Every hour (1:00-2:00-3:00, etc) and the summon bannner rotates every 1:30-2:00-2:30, etc). Fix these timers for summon on both world 1 and world 2 since the sidekick pool is different for both. Boss timer should be universal, not per server so every server will have the same boss playing": the boss event moves from every 30 minutes per server to every hour on the UTC hour, the same on every server, its boss drawn from the hour alone (4.37); the summon rotation's slots are stated to start on the UTC half hour, per world (4.36). A paid spawn stays per server with a random boss, and a server whose event is still running at the hour skips that hour (BOSS_EVENT_SPEC "Scheduler").
 - 2026-12-02: owner, asked directly after the draft 4 build (the drafted Items to gate 270 path only clipped the Leaderboards' far end), answer "As built": that path runs from Items straight into the middle of the Leaderboards and stops, lawn beyond, and gate 270 is reached from the court walk; this is how the boards "close off" the road (4.43 "Sakura Dojo Hub" item 13; WRS 4.5 "Remodel draft 4"; path points **proposed**).
