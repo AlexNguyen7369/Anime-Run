@@ -476,8 +476,9 @@
 473. 2026-12-03 — Alex Nguyen — Recorded the owner's answers (b5a029be) and reworded the Boss Guide When line to "every hour, on the hour, with the same boss on every server" (9768529e): featured Mythic stays pinned, a paid event at the hour skips it; boss_guide green both worlds, offline suite 144 targets red 0.
 474. 2026-12-03 — Alex Nguyen — Studio-verified the hourly universal boss and draft 4 in both worlds: 22/22 server targets (boss_event, boss_mage_event, boss_king_event, boss_guide, boss_paid, sidekick_rotation, late_data, 12 hub_*, spawn_area, plaza_build, plaza_pieces), ui_boss_paid and ui_boss_gate green; both worlds give the same boss for the same hour; nothing saved.
 475. 2026-12-08 — Alex Nguyen — Built Badges (design doc 4.51) on feature/alex/badges: BADGES_SPEC, BadgeTests (64/65 offline), BadgeConfig with every id 0, BadgeAwards with race win, rebirth, Mythic roll, boss defeat, join check and Squad Up hooks (33f6b183..6ac9cf0a).
+476. 2026-12-08 — Alex Nguyen — Recorded the owner's approval of the five Badges readings as recommended in design doc 4.51, the change log and BADGES_SPEC (4906e5a4).
 
 ## What's next
-**Studio-verify Badges in both worlds (badges scenario, a boss defeat, a live race win and rebirth with a fake adapter), then have the owner answer the BADGES_SPEC readings and approve the 7 icons.**
+**Studio-verify Badges in both worlds (badges scenario, a boss defeat, a live race win and rebirth with a fake adapter), then have the owner approve the 7 icons.**
 
-**Why this is next:** creating the real badges and pasting their ids into BadgeConfig waits on the owner's icon approval, and the boss and race hooks can only be exercised in Studio.
+**Why this is next:** the readings are settled, so creating the real badges and pasting their ids into BadgeConfig now waits only on the Studio check and the owner's icon approval.
