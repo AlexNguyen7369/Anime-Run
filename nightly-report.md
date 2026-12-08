@@ -291,3 +291,18 @@
 
 ### Skipped
 - World 2 colours for the Items/Quests/Team stalls (pre-existing: their _W2 rows reuse World 1 meshes; needs an export and upload).
+
+## Nightly run 2026-12-08 ~08:30 → in progress (see final chat report)
+
+### Blocked (needs you)
+- Five fix-pass lead proposals change HUD layout or behaviour that DD 4.40/4.46 fix: race map lane, compact roll top 30% on phones, stamina Seconds move, green Rebirth fill, Server Luck gift pills. Recorded in docs/OWNER_QUESTIONS.md; on the branch marked "awaiting owner".
+- Uploads (11 plinth icons, Squad icon), 7 badge ids, Squad Q1/Q2, trim Q1 glow / Q2 plates: owner-only.
+
+### Done
+- tmux: destroy-unattached/exit-unattached/exit-empty off, lock-after-time 0, live and in ~/.tmux.conf.
+- Studio: ui_neon_trim, ui_hud_look_by_world, ui_squad_chip, ui_upgrades_trim green in W1 and W2, desktop and iPhone 17 Pro. Review page https://claude.ai/artifact/Js9beJ79DAUkidW77YgE6K (private).
+- Fixes from Studio: info card NeonRim (b8c135ee), exact float32 backdrop check (a1be7937), Index Sidekick/Relic paper (d0fbf632), text floor ratchet (in c9ef95a4).
+- Merged fix-theme, fix-panels, fix-hud, fix-hud-2. Offline suite red 0 both worlds; rules audit fixes c9ef95a4.
+
+### Decisions I made for you
+- Kept the fix-pass layout moves on the branch (marked awaiting owner) instead of reverting them; revert = drop the RaceProgressMap/RollToast/TeamHud/RacerUiController fix-hud hunks.

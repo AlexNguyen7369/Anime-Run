@@ -502,8 +502,9 @@
 499. 2026-12-08 — Alex Nguyen — UI fix pass on feature/alex/fix-panels: recorded the owner picks (taller phone panel band, no Gift pills on ungiftable cards), added fix_pass (17/17 both worlds) and ui_fix_pass, and fixed the phone band, Index kanji, owned Index cards, transparent Shop pass cards, gift pills, Bosses/panel switching, Bosses card clipping and the tree column (e5dafbbb..a0cb2231).
 500. 2026-12-08 — Alex Nguyen — Built the UI fix pass on feature/alex/fix-hud (red UiFixHud checks first): 13 px text floor in Rebirth/Stats/Settings, WARNING clear of its tint bar, IN PROGRESS quests, right run lane for the race map, compact roll in the top band on phones, whole team Seconds, green met Rebirth bar; offline red 0 in both worlds.
 501. 2026-12-08 — Alex Nguyen — Fixed the ui_fix_rebirth_bar race on feature/alex/fix-hud-2 (2e71ce6e): the unmet and met states come from a local RebirthLevel instead of a client Money write, which the server income tick overwrote within 0.1 s.
+502. 2026-12-08 — Alex Nguyen — Studio-checked the Neon dojo trim in both worlds on desktop and iPhone 17 Pro (ui_neon_trim 82, ui_hud_look_by_world 20, ui_squad_chip, ui_upgrades_trim 169 all green), merged fix-theme/fix-panels/fix-hud/fix-hud-2, fixed the info card rim, Index Sidekick/Relic paper cards and the text floor ratchet, and recorded five fix-pass lead proposals as owner questions.
 
 ## What's next
-**Studio-check the combined Neon dojo trim on feature/alex/neon-dojo-trim in both worlds (ui_neon_trim, ui_hud_look_by_world, ui_squad_chip, ui_upgrades_trim, desktop and iPhone 17 Pro) and send the owner screenshots; wire the plinth icons into HudIcons once the owner sends the uploaded ids.**
+**Land agent 1's fix-hud-3 (Rebirth text overflow at the 13 px floor on desktop and phone, the 0.9 px phone run-lane miss, a save-independent met state in ui_fix_rebirth_bar), then rerun the ui_fix_* scenarios in both worlds and update the draft PR.**
 
-**Why this is next:** the recolours are merged and offline-green and the art is approved; the PR waits on the owner's look at the screenshots and on the image ids.
+**Why this is next:** these are the only red Studio checks left on feature/alex/neon-dojo-trim; the PR waits on them and on the owner's five OWNER_QUESTIONS answers.
