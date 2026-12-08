@@ -372,13 +372,22 @@ UiScenarios.Needs = {
 	ui_index = { "index_states" },
 	-- The minibar row with three members (OpenTeam's padding is judged against its drawn circles; team_full, FillTeam)
 	ui_hitboxes = { "team_full" },
+	-- Money at twice the first rebirth's cost, so its met and unmet fills hold on any save (UiTestSetup rebirth_fill)
+	ui_fix_rebirth_bar = { "rebirth_fill" },
 }
 -- Put back right after the scenario that asked (RestoreSetups runs only at the end of a full run), so later scenarios
 -- see the saved RebirthLevel again.
 -- audit 2026-11-29 T-32: auto_racing and auto_roll_on too, so the scenarios after ui_runner_smooth do not all run while
 -- racing and rolling (UiTestSetup restore:auto_racing / restore:auto_roll_on put back what the player had).
-FX.RESTORE_AFTER =
-	{ hud_unlock = true, team_full = true, index_states = true, quiet = true, auto_racing = true, auto_roll_on = true }
+FX.RESTORE_AFTER = {
+	hud_unlock = true,
+	team_full = true,
+	index_states = true,
+	quiet = true,
+	auto_racing = true,
+	auto_roll_on = true,
+	rebirth_fill = true,
+}
 UiScenarios.Applied = {} -- setup id -> true once asked for (restored by RestoreSetups)
 -- The attribute each state shows on the LocalPlayer once it holds (waited for after the request)
 UiScenarios.SetupAttr = { auto_racing = "AutoRacing", auto_roll_on = "AutoRoll", no_passes = "UiTestNoPasses" }

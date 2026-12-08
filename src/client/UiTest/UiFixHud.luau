@@ -2,9 +2,11 @@
 -- UI fix pass (owner 2026-12-08, "start the fix pass too"): bugs against rules already written. The current viewport
 -- only (phones: run again under the Device Simulator; the text floor bites on phones, where AnimeSkin scales tokens).
 -- ui_fix_text_floor (design doc 4.42 "Nothing under 13 px"): with each of RacerRebirth, RacerStats and RacerSettings
---   open (Settings' PLAYER PROFILE cards judged too), every drawn text reads at 13 px or more on screen: TextSize, or for a scaled
---   text its UITextSizeConstraint.MinTextSize (a scaled text with none may shrink to anything), times every UIScale above
---   it.
+--   open (Settings' PLAYER PROFILE cards judged too), every drawn text reads at 13 px or more on screen: a fixed TextSize
+--   times every UIScale above it; a scaled text's UITextSizeConstraint.MinTextSize as it stands (a scaled text with none
+--   may shrink to anything). Roblox fits scaled text in the drawn box and clamps it there, so that minimum is screen px
+--   already: the lead's Studio run (2026-12-08, Rebirth at UIScale 0.611) had the footer line's 28-unit box at 17.1 px
+--   with MinTextSize 22 and TextFits false, which only a 22 px (not 22 x 0.611) minimum explains.
 -- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its
 --   alignment) lie inside every clipping ancestor; the WARNING title's first letter starts clear of its plate's tint
 --   bar (AnimePlate), which is drawn in the title's own vermilion.
@@ -21,7 +23,8 @@
 --   Turbo bar nor the Auto button (HudChrome AutoSlot), sampled while the active circle grows and bobs.
 -- ui_fix_rebirth_bar (proposed colours): the requirement fill is vermilion (Dojo VermLight to Verm) while the cost is not
 --   met and Money green (Palette.Money to MoneyDeep) once it is. Driven by a local RebirthLevel (a level the Money
---   cannot pay, then one it can), put back after; Money is never written (the server's income tick would race it).
+--   cannot pay, then one it can), put back after, over the server's rebirth_fill Money (twice the first cost, so both
+--   exist on any save); the client never writes Money (the server's income tick would race it).
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -62,7 +65,7 @@ local function screenPx(t)
 	local scale = scaleOf(t)
 	if t.TextScaled then
 		local limit = t:FindFirstChildOfClass("UITextSizeConstraint")
-		return (limit and limit.MinTextSize or 1) * scale
+		return limit and limit.MinTextSize or 1 -- screen px (see the header), not times the UIScales
 	end
 	return t.TextSize * scale
 end
@@ -392,10 +395,18 @@ function Module.Build(h)
 			return
 		end
 		-- The state is driven by the shown rebirth level (a local RebirthLevel attribute: the server writes it only on a
-		-- rebirth), never by writing Money: the server's income tick puts the real Money back within about 0.1 s and the
+		-- rebirth), never by a client Money write: the server's income tick puts the real Money back within about 0.1 s and the
 		-- fill repaints (lead's Studio run 2026-12-08). Unmet: the highest level whose cost is above the Money, met: the
 		-- lowest whose cost the Money covers, both below MAX_LEVEL, each kept clear of the Money by a factor of 2 so the
 		-- income during the wait cannot cross it.
+		-- The server's rebirth_fill (UiScenarios.Needs) puts Money at twice the first rebirth's cost: level 0 is then met
+		-- and the last level unmet on any save. Waited for, as the write replicates.
+		local fixed = 2 * RebirthConfig.Requirements(0).Money
+		local deadline = os.clock() + 5
+		while money.Value < fixed and os.clock() < deadline do
+			task.wait(0.05)
+		end
+		h.check(res, "rebirth_fill_money", money.Value, ">= " .. fixed, money.Value >= fixed)
 		local now = money.Value
 		local unmetLevel, metLevel
 		for level = 0, RebirthConfig.MAX_LEVEL - 1 do
