@@ -160,7 +160,7 @@ UiScenarios.Names = {
 	"ui_panels",
 	"ui_upgrades",
 	"ui_upgrades_trim", -- design doc 4.46 "neon dojo trim" (2026-12-08): ink and gold, states apart, layout kept
-	"ui_fix_pass", -- the UI fix pass (owner 2026-12-08): phone band, owned cards, gift pills, switching, bosses fit, tree column
+	"ui_fix_pass", -- the UI fix pass (owner picks 2026-12-08: phone band, gift pills; lead 2026-12-08, proposed: owned cards, switching, bosses fit, tree column)
 	"ui_progression_layout",
 	"ui_progression_hud",
 	"ui_rebirth",
@@ -241,7 +241,7 @@ UiScenarios.Names = {
 	-- World label, travel toast and the World 2 welcome (UiWorld2; docs/WORLD2_SPEC.md "World HUD", "Welcome")
 	"ui_world_label",
 	"ui_world2_welcome",
-	-- UI fix pass (UiFixHud; owner 2026-12-08): the 13 px text floor, Rebirth clipping, quest in-progress label
+	-- UI fix pass (UiFixHud; lead 2026-12-08, proposed; the floor is the design doc's "Nothing under 13 px"): the 13 px text floor, Rebirth clipping, quest in-progress label
 	"ui_fix_text_floor",
 	"ui_fix_rebirth_clip",
 	"ui_fix_quest_in_progress",

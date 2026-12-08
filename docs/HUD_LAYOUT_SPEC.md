@@ -138,35 +138,40 @@ follows DD 4.46 ("Settings (lacquer ON / OFF switches)"). Colours and sizes are 
   each 64 x 74 (**proposed**, `:166`), one bottle per category showing the strongest active tier. Under each bottle
   its time left: "1h 5m", "9m 33s", "42s" (`:154-163`). The server owns the expiry attributes.
 
-- Run lane (UI fix pass, lead 2026-12-08, every value **proposed**): during a race the race map card (`RacerHud/RaceMap`:
-  its title row, the progress canvas with the YOU and rival markers, TIME and PB) sits in a lane on the right:
-  its top 8 px under the World label (under the pills where there is no World label), its right edge 8 px left of
-  the right column, never into the centre third of the screen (where the runner is) and 8 px above the Turbo bar. Where
-  the lane is smaller than the card, the card scales down, to no less than 0.4 of its size (`RaceProgressMap` fit).
-  Screen space only: rivals' billboards are not judged.
-- Compact roll (`RollToast` `fitCompact`): it stays at the top centre. On phones (viewport height 500 or less) its
-  bottom stays within the top 30 % of the screen (the figure shrinks to fit), and while the race map shows, its right
-  edge stays 8 px left of the card. **proposed**.
-- Team row stamina seconds (`TeamHud`): the number sits at its circle's left middle (12 px out), whole, off the Turbo
-  bar and the Auto button; a frame where the active circle's growth would still bring it onto either lifts it 2 px
-  clear. **proposed**.
+- Run lane (UI fix pass; **lead proposal 2026-12-08, awaiting owner (OWNER_QUESTIONS)**, not a rule: it moves and may
+  shrink a HUD element, which design doc 4.46 says do not change; every value **proposed**): during a race the race map
+  card (`RacerHud/RaceMap`: its title row, the progress canvas with the YOU and rival markers, TIME and PB) sits in a
+  lane on the right: its top 8 px under the World label (under the pills where there is no World label), its right edge
+  8 px left of the right column, never into the centre third of the screen (where the runner is) and 8 px above the
+  Turbo bar. Where the lane is smaller than the card, the card scales down, to no less than 0.4 of its size
+  (`src/client/RaceProgressMap.luau:481-536`). Screen space only: rivals' billboards are not judged.
+- Compact roll (`RollToast` `fitCompact`): it stays at the top centre. Phone limits (**lead proposal 2026-12-08,
+  awaiting owner (OWNER_QUESTIONS)**, not a rule; **proposed**): on phones (viewport height 500 or less) its bottom
+  stays within the top 30 % of the screen (the figure shrinks to fit), and while the race map shows, its right edge
+  stays 8 px left of the card (`src/client/RollToast/init.client.luau:45-46`, `:1456-1476`).
+- Team row stamina seconds (`TeamHud`; **lead proposal 2026-12-08, awaiting owner (OWNER_QUESTIONS)**, not a rule:
+  design doc 4.40 says the minibar's positions are unchanged; **proposed**): the number moves from the circle's
+  bottom-left to its left middle (12 px out), whole, off the Turbo bar and the Auto button; a frame where the active
+  circle's growth would still bring it onto either lifts it 2 px clear.
+- OWNER_QUESTIONS above is `docs/OWNER_QUESTIONS.md` "2026-12-08 UI fix pass: lead proposals awaiting the owner".
 
 ## 6. The panel band, overlap and dim
 
 **Band.** DD 4.42 "Panel size" (line 600): "the band a panel fills reaches 24 px above the hidden Race anchor and
 4 px above the TURBO bar (`Client/PanelBand` REACH_UP / REACH_DOWN, placeholders), still 8 px clear of the icon grid
-and the Shop column". `Client/PanelBand.Rect` (`src/client/PanelBand.luau:18-64`):
+and the Shop column". `Client/PanelBand.Rect` (`src/client/PanelBand.luau:15-67`) measures the HUD and hands the numbers
+to `Shared/PanelBandMath.Rect` (`src/shared/PanelBandMath.luau:23-36`), which runs offline:
 
 | Edge | Rule | Ref |
 |---|---|---|
-| Left / right | 8 px (`GAP`) past the wider of the two columns' inner edges (badges and letters included), same margin both sides so the panel stays centred | `PanelBand.luau:11`, `:32-47` |
-| Top | Race anchor bottom + 8 - 24 (`REACH_UP`, **placeholder**), never above the inset + 8 | `:14`, `:62` |
-| Bottom | TURBO bar top - 4 (`REACH_DOWN`, **placeholder**); above the Money read-out where it reaches into the band | `:15`, `:51-63` |
-| Phone (viewport height <= 500) | Top: inset + 8; bottom: screen bottom - 8 (over the TURBO bar and Money); left and right as above (owner 2026-12-08, **proposed**, `docs/UI_SCROLL_SPEC.md` "Phone band") | `PanelBand.PhoneRect` |
+| Left / right | 8 px (`GAP`) past the wider of the two columns' inner edges (badges and letters included), same margin both sides so the panel stays centred | `PanelBandMath.luau:9`, `:25-26`; columns measured at `PanelBand.luau:29-42` |
+| Top | Race anchor bottom + 8 - 24 (`REACH_UP`, **placeholder**), never above the inset + 8 | `PanelBandMath.luau:10`, `:34` |
+| Bottom | TURBO bar top - 4 (`REACH_DOWN`, **placeholder**); above the Money read-out where it reaches into the band | `PanelBandMath.luau:11`, `:30-35`; Money at `PanelBand.luau:46-56` |
+| Phone (viewport height <= 500, `PanelBandMath.IsPhone`) | Top: inset + 8; bottom: screen bottom - 8 (over the TURBO bar and Money); left and right as above (owner 2026-12-08, numbers **proposed**, `docs/UI_SCROLL_SPEC.md` "Phone band") | `PanelBandMath.luau:12-17`, `:27-29` |
 
 `Band.Fit` keeps a panel centred in the band, at most its max width, never larger than the band and with no minimum
-size (`PanelBand.luau:77-91`). The generated Racer panels use the same rect with their own UIScale
-(`RacerUiController.luau:1383-1391`). Band panels: `UiSpec.luau:919-926`.
+size (`PanelBand.luau:79-94`). The generated Racer panels use the same rect with their own UIScale
+(`RacerUiController.luau:1448-1475`, `fitPanels`). Band panels: `UiSpec.luau:920-933`.
 
 **Exempt.** Full-screen pages are not in the band and may cover the HUD: the Upgrades tree, Team Setup and the
 Summon page (`UiSpec.luau:1105-1109`; DD 4.33 "Upgrades has no EXIT and hides the HUD buttons while open"; DD 4.45).

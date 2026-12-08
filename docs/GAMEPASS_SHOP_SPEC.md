@@ -68,9 +68,9 @@ Prices are placeholders except Saitamo's."
 - A gamepass card: icon, name, description and the Buy button; no Gift pill (passes cannot be gifted; the Gamepasses
   heading says "no gifting"; owner 2026-12-08, fix pass, replaces the greyed Gift pill). Server Luck rows have no Gift pill
   either (their note says "no gifting")
-  (`src/client/ShopUi.client.luau:354-367`, `:592-594`, `:637-651`).
+  (`src/client/ShopUi.client.luau:356-369`, `:594-603`, `:636-652`; Server Luck's note `:464`).
 - "Details" (a word, never a bare icon; DD 6 lines 1049-1051) on the `PaidLuck` cards and VIP (VIP carries +10% Luck):
-  `luck_1`, `luck_2`, `vip`, `potion_luck_pack`, `potion_bundle` (`:330-344`, `:364-366`, `:393-395`, `:442`). It opens
+  `luck_1`, `luck_2`, `vip`, `potion_luck_pack`, `potion_bundle` (`:332-346`, `:366-368`, `:395-397`, `:444`). It opens
   the roll odds list (`RollOptions.OpenDetails`).
 
 The Buy button (`buyButton`, `src/client/ShopUi.client.luau:263-328`) is one TextButton named `Buy` holding the Robux

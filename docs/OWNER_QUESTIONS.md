@@ -697,3 +697,40 @@ Lead's reading (being drafted in Blender, `assets/hub_draft4/`, for the owner's 
   nothing; `tools/lune/ui_theme_check` leaves TeamUi out of its font check until you rule.
 - **Answered 2026-12-08** (owner, verbatim: "approve plinths as is, keep Nunito"): Team Select keeps Nunito. The lead
   records it in design doc 4.45; `tools/lune/ui_theme_check` leaves TeamUi out of the font check for good.
+
+## 2026-12-08 UI fix pass: the owner's picks (design doc 4.42 "Panel size", GAMEPASS_SHOP_SPEC, GIFT_SPEC section 5)
+Owner, 2026-12-08, verbatim: "start the fix pass too". Two questions asked the same day:
+- Phone panel band. **Answered 2026-12-08** (owner, picked "Taller band on phones
+  (Recommended)"): on phones (viewport height <= 500) the panel band reaches the top inset + 8 px and the screen
+  bottom - 8 px, over the Race anchor and the TURBO bar (numbers **proposed**). Recorded in design doc 4.42 "Panel size"
+  and the change log, `docs/UI_SCROLL_SPEC.md` "Phone band".
+- Gift pills on Shop cards that cannot be gifted. **Answered 2026-12-08** (owner, picked "Remove the
+  pills (Recommended)"): gamepass and Server Luck cards draw no Gift pill (their "no gifting" text stays); Gift stays on
+  the potion packs and the bundle. Recorded in the design doc change log, GAMEPASS_SHOP_SPEC and GIFT_SPEC section 5.
+  See the open question below on Server Luck.
+
+## 2026-12-08 UI fix pass: lead proposals awaiting the owner (asked by the lead; built, every value **proposed**)
+The owner's only word on the fix pass was "start the fix pass too". While fixing, the lead answered these design
+questions itself. They are lead proposals, not rules, until the owner rules on each:
+- **Run lane** (`src/client/RaceProgressMap.luau:481-536`, HUD_LAYOUT_SPEC 5 "Run lane"): during a race the race map card
+  moves from its authored spot to a lane on the right, 8 px under the World label (else the top-right pills), 8 px left
+  of the right column, out of the centre third and 8 px above the Turbo bar; where the lane is smaller than the card it
+  shrinks by UIScale, down to 0.4 of its size. Design doc 4.46 says HUD positions and sizes do not change ("Positions,
+  sizes, key letters, badges and behaviour do not change"). Approve the move? Lead recommends: approve (the authored
+  spot sat over the runner and the compact roll on phones).
+- **Compact roll on phones** (`src/client/RollToast/init.client.luau:45-46` COMPACT_PHONE_BAND 0.3 and COMPACT_LANE_GAP 8,
+  `fitCompact` `:1456-1476`, HUD_LAYOUT_SPEC 5): on phones (viewport height <= 500) the compact roll's bottom stays within
+  the top 30 % of the screen (the figure shrinks to fit), and while the race map shows its right edge stays 8 px left of
+  the card. Approve? Lead recommends: approve (it kept the roll off the runner).
+- **Team-row stamina Seconds** (`src/client/TeamHud.client.luau:59-63` SECONDS_SPOT, `keepSecondsClear` `:677-700`,
+  HUD_LAYOUT_SPEC 5): the number moves from its circle's bottom-left to its left middle (12 px out), with a per-frame lift
+  of 2 px clear when the active circle's growth would bring it onto the Turbo bar or the Auto icon. Design doc 4.40 says
+  the minibar's "Sizes, positions and behaviour unchanged". Approve? Lead recommends: approve (at the bottom-left the
+  Turbo bar cut it on desktop and it sat on Auto's icon on phones).
+- **Rebirth requirements fill** (`src/client/RollToast/RacerUiController.luau:546-554` `paintRebirthFill`, REBIRTH_SPEC
+  "Requirements"): the fill turns Money green once the cost is met, vermilion while it fills. Approve? Lead recommends:
+  approve (a full vermilion bar beside the REBIRTH button read as an error).
+- **Gift pills on Server Luck** (`src/shared/MonetizationConfig.luau:175-178` `ShowsGift`): the pick "Remove the pills
+  (Recommended)" was applied to the gamepass cards and also to the Server Luck cards. Confirm Server Luck was meant to be
+  included? Lead recommends: yes (the Server Luck heading already says
+  "Server-wide • no gifting", `src/client/ShopUi.client.luau:464`).

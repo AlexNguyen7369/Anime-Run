@@ -944,7 +944,7 @@ local function placeCard(g, e, x, y, w, h, s, large)
 		g.Role(e.Title, "Title")
 		g.Role(e.RewardsHeading, "Section")
 	else
-		-- Portrait left, then two rows: name and the pill, phases and Details (fix pass, owner 2026-12-08). A strip card is
+		-- Portrait left, then two rows: name and the pill, phases and Details (fix pass, lead 2026-12-08, proposed). A strip card is
 		-- about 100 units tall, so the old three rows (name, phases, then the pill) ran the pill past the card's bottom and
 		-- under Details.
 		local side = math.min(h - 2 * pad, w * 0.45)
@@ -1503,7 +1503,7 @@ do -- its own scope: this file is at Luau's limit of locals
 	local function toggleBosses()
 		bossesOpen = not bossesOpen
 		if bossesOpen then
-			-- Fix pass (owner 2026-12-08): Bosses switches with the panels, never stacks behind one. Opening it closes the
+			-- Fix pass (lead 2026-12-08, proposed): Bosses switches with the panels, never stacks behind one. Opening it closes the
 			-- open panel; a close guard that keeps one (Team's unsaved draft) keeps Bosses shut.
 			PanelSwitch.CloseAll()
 			if PanelSwitch.AnyOpen() then

@@ -514,7 +514,7 @@ function PanelSwitch.Close(name)
 end
 
 -- Closes every registered panel (each through Close, so close guards still hold): a popup outside the switch that opens
--- in their place (Bosses, fix pass owner 2026-12-08) switches rather than stacks.
+-- in their place (Bosses, fix pass, lead 2026-12-08, proposed) switches rather than stacks.
 function PanelSwitch.CloseAll()
 	for name in panels do
 		PanelSwitch.Close(name)

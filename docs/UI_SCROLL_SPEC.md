@@ -34,8 +34,8 @@ Design doc 4.46 "every panel follows the same phone rules". On a phone (viewport
 - Bottom: the screen bottom - 8 px (`PHONE_BOTTOM_GAP` 8), over the TURBO bar and the Money read-out while a panel is open.
 - Left and right: unchanged, 8 px clear of the icon grid and the Shop column.
 The frame keeps the phone units (650 x 420) and its aspect, so a taller band draws everything larger (on a 874 x 402
-landscape phone about 1.8x). Desktop and tablets (taller than 500) are unchanged. Tests: tools/lune/panel_band_test
-(offline) and the UI checks `phone_band_*` in ui_panels.
+landscape phone about 1.8x). Desktop and tablets (taller than 500) are unchanged. Tests: `Scenarios.fix_pass`
+(offline, `src/server/ServerTest/FixPassTests.luau`) and the Studio UI scenario `ui_fix_pass`.
 
 ## HUD exception (owner 2026-11-24, design doc 4.46 "HUD look")
 - The always-on HUD is not part of this redesign, in World 1 and World 2 alike: it skips option A

@@ -1,7 +1,7 @@
 ## RESUME HERE (2026-12-08, agent 1): UI fix pass BUILT on feature/alex/fix-hud (from neon-hud 47816793), Studio owed
 - Red first: 7edd4ca5 and 8b77afb8 add UiFixHud (ui_fix_text_floor, ui_fix_rebirth_clip, ui_fix_quest_in_progress, ui_fix_run_lane, ui_fix_team_seconds, ui_fix_rebirth_bar), registered in UiScenarios.
 - c1d68c21: RacerUiController floors every text in Rebirth/Stats/Settings to 13 screen px (phones had 10 px via AnimeSkin PHONE_SCALE; desktop showed ~8 px too); WARNING title starts past the plate's tint bar; quests say IN PROGRESS (QUESTS_SPEC fixed); generated Racer* headers no longer point at the missing gen_atlas.py.
-- 7be07ac8: RaceProgressMap right lane (under World label + 8, left of column - 8, out of centre third, above Turbo - 8, UIScale shrink >= 0.4); RollToast compact roll bottom <= 30 % on phones and left of the card; TeamHud Seconds at the circle's left middle with a lift guard off Turbo/Auto; Rebirth fill Money green when eligible. HUD_LAYOUT_SPEC 5 "Run lane" (proposed).
+- 7be07ac8: RaceProgressMap right lane (under World label + 8, left of column - 8, out of centre third, above Turbo - 8, UIScale shrink >= 0.4); RollToast compact roll bottom <= 30 % on phones and left of the card; TeamHud Seconds at the circle's left middle with a lift guard off Turbo/Auto; Rebirth fill Money green when eligible. HUD_LAYOUT_SPEC 5 "Run lane" (proposed). These four are lead proposals awaiting the owner (docs/OWNER_QUESTIONS.md "2026-12-08 UI fix pass: lead proposals awaiting the owner"), not rules.
 - Offline red 0 W1 73 / 7587, W2 75 / 7900; registration 579 pass / 50 fail (pre-existing); selene 0 errors / 19 warnings. Studio not run (lead).
 - Risk to watch in Studio: the 13 px floor can make Stats/Settings phone texts overflow their boxes; the map card at 0.4 scale on very narrow screens.
 
@@ -10,6 +10,7 @@
 - 9fe431c3 code: Client/NeonTrim (Lacquer, Rim = NeonRim UIStroke, InnerRim = see-through inset frame for the circles, Glow = NeonGlow ImageLabel under the shape's top frame in its ScreenGui, Turbo). Applied in HudChrome (pills, Trim.Alert badges), WorldHud, SquadChip, TeamHud (circles, Bonus + InfoCard behind Trim.TeamPlates = spec Q2 switch), RacerUiController (runtime recolour of the baked Turbo bar; generated file untouched). New tokens Trim.GlowImage (stand-in: summon reveal glow 87567001235917, 9-sliced), GlowImageSize, TeamPlates. Spec section 4.
 - Offline red 0 W1 73 / 7587, W2 75 / 7900 (identical to base 31320f35); registration 50 fails pre-existing; selene 0 errors / 19 warnings.
 - Studio to judge: glow look of the stand-in image; World label and bonus plate carry two UIStrokes (Contextual text + Border rim); circles' inner rim under the head art.
+
 ## RESUME HERE (2026-12-08, agent 2): UI fix pass on feature/alex/fix-panels (from neon-upgrades 2f7acdb2)
 - Owner picks today: "Taller band on phones" and "Remove the pills" (e5dafbbb: DD 4.42 Panel size and change log, UI_SCROLL_SPEC "Phone band" proposed, HUD_LAYOUT_SPEC 6, GAMEPASS_SHOP_SPEC). Red tests 2ab46062 (FixPassTests.fix_pass offline; UI scenario ui_fix_pass). Code a0cb2231.
 - 1 Shared/PanelBandMath: phones (height <= 500) band inset+8 .. bottom-8; desktop identical. Index kanji placed in frame units (TextBounds / UIScale).
@@ -28,12 +29,13 @@
 ## RESUME HERE (2026-12-08, agent-3): Neon dojo trim gold-plinth HUD icon drafts DONE, approved by the owner 2026-12-08, upload pending
 - Owner picked reskin option B "neon dojo trim" (rules 31320f35). Branch feature/alex/neon-plinth-art from feature/alex/neon-dojo-trim. Drafts only: no src change, no Studio, no uploads.
 - 11 icons (Index, Items, Rebirth, Quests, Shop, Boss, Team_N3, AutoPlay, Upgrade, Stats, Gem = Summon) in assets/ui/hud_neon_plinth/drafts/ with sheet_neon_plinth.png and README.md; script tools/hud_plinth_art/render_plinths.py. Only the tab pixels are repainted gold, so the objects are unchanged. The pill icons (Daily, Market, Settings) are not redrawn.
-- Next: the owner approves on the lead's review page; then upload (owner or an allowed tool) and point HudIcons at the new ids (spec section 3 step 1). Flag: Upgrade's yellow arrow on gold has the lowest contrast.
+- Approved by the owner 2026-12-08 ("approve plinths as is, keep Nunito"). Next: upload pending (owner or an allowed tool), then point HudIcons at the new ids (spec section 3 step 1). Flag: Upgrade's yellow arrow on gold has the lowest contrast.
+
 ## RESUME HERE (2026-12-08, agent-3): UI fix pass DONE on feature/alex/fix-theme (2d065f3d), Studio check owed
 - Owner: "start the fix pass too". Bugs against written rules; no rule change. Branch from feature/alex/neon-dojo-trim.
 - Done: tooltip and VS banner fonts on the 4.46 kit (UiTheme.Scroll); code-built strokes on UiTheme.Outline (tagged "theme: own outline" where deliberate; generated Racer* left to agent 1); off-token radii onto S/M/L; UiTheme.SnapRadius deterministic (ties round up); Portal/Altar/HubPiece views read UiMotion.ReducedMotion / ReduceEffects (behaviour unchanged: the owner's split of the two switches); Starter Pick and Gift picker take gamepad focus through PopupFocus, SlotPicker selects SLOT 1.
 - Check: tools/lune/ui_theme_check (red first, 53 fails; now 684 pass), in the offline suite. Full suite: both worlds red 0 (148 targets); stylua, selene (19 warnings, none new) green. One red, environmental: write_hub_registry --check needs build/hub/pieces exports this worktree lacks.
-- Open owner question: Team Select keeps Nunito or moves to the kit (docs/OWNER_QUESTIONS.md 2026-12-08); TeamUi untouched.
+- Answered 2026-12-08 (owner, "approve plinths as is, keep Nunito"): Team Select keeps Nunito (docs/OWNER_QUESTIONS.md 2026-12-08); TeamUi untouched.
 - Owed: Studio check (gamepad focus in the three pickers, tooltip and VS banner look, stroke colour on stamina bars).
 
 ## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds

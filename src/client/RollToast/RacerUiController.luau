@@ -944,7 +944,7 @@ local function role(frame, text, name, fit)
 	task.defer(scaled)
 end
 -- Design doc 4.42 "Nothing under 13 px", on screen: phones take every token at AnimeSkin's PHONE_SCALE, which put the
--- 13 px caption at 10 px (UI fix pass, owner 2026-12-08). After a panel's layout (and the roles' deferred passes),
+-- 13 px caption at 10 px (UI fix pass, lead 2026-12-08, proposed; the floor is the design doc's "Nothing under 13 px"). After a panel's layout (and the roles' deferred passes),
 -- every text in it is raised to 13 px on screen: TextSize, or a scaled text's MinTextSize, times the UIScales above it.
 local TEXT_FLOOR = 13
 local floorWatched = setmetatable({}, { __mode = "k" })
@@ -952,7 +952,9 @@ local function screenScale(gui)
 	local scale, o = 1, gui
 	while o and not o:IsA("LayerCollector") do
 		local s = o:FindFirstChildOfClass("UIScale")
-		if s then
+		-- motion scales (UiMotion's MotionScale, a button's HoverScale) rest at 1: a pop or hover mid-tween is not the
+		-- size the text rests at
+		if s and s.Name ~= "MotionScale" and s.Name ~= "HoverScale" then
 			scale *= s.Scale
 		end
 		o = o.Parent
@@ -969,14 +971,22 @@ local function floorText(text)
 		local limit = text:FindFirstChildOfClass("UITextSizeConstraint")
 		if not limit then
 			limit = Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize = math.max(need, text.TextSize)
+			limit.MaxTextSize = math.max(1, text.TextSize) -- the base; the floor below raises it
 			limit.Parent = text
 		end
 		if limit.MaxTextSize < need then
 			limit.MaxTextSize = need
 		end
-		if limit.MinTextSize < need then
-			limit.MinTextSize = need
+		-- a minimum the floor wrote itself follows the panel's current fit, down as well as up (a pass at a smaller fit,
+		-- the phone viewport or the first fit, must not leave a minimum bigger than the box); one a role wrote is only
+		-- raised
+		local wrote = limit:GetAttribute("FloorMin")
+		local min = if wrote ~= nil and limit.MinTextSize == wrote then need else math.max(limit.MinTextSize, need)
+		if limit.MinTextSize ~= min then
+			limit.MinTextSize = min
+		end
+		if min == need then
+			limit:SetAttribute("FloorMin", need)
 		end
 	elseif text.TextSize < need then
 		text.TextSize = need
@@ -1180,7 +1190,7 @@ indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
 	end
 	-- WARNING and its rule side by side.
 	-- The title starts clear of the plate's vermilion tint bar (AnimeSkin.Plate's AnimePlate, the title's own colour):
-	-- at x 0 the W's first stroke sat on the bar and read as cut (UI fix pass, owner 2026-12-08).
+	-- at x 0 the W's first stroke sat on the bar and read as cut (UI fix pass, lead 2026-12-08, proposed).
 	local warnH, headW = 2 * lineH, u(150)
 	local tintBar = rebirth.Warning:FindFirstChild("AnimePlate")
 	local titleX = (tintBar and tintBar.Position.X.Offset + tintBar.Size.X.Offset or 0) + inner

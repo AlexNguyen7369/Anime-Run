@@ -126,6 +126,9 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
   Code: `src/client/RollToast/RacerUiController.luau:453-456`, `:546-551`; spec `src/client/UiTest/UiSpec.luau:476-486`.
 - Requirements: a bar filled by Money / required, text "$money / $required"; at level 20 "MAX REBIRTH" and a full bar
   (`src/client/RollToast/RacerUiController.luau:552-560`).
+  Fill colour (UI fix pass; **lead proposal 2026-12-08, awaiting owner (OWNER_QUESTIONS)**, not a rule, colours
+  **proposed**; `docs/OWNER_QUESTIONS.md` "2026-12-08 UI fix pass: lead proposals awaiting the owner"): vermilion
+  while it fills, Money green once the cost is met (`src/client/RollToast/RacerUiController.luau:546-554`, `paintRebirthFill`).
 - Button: REBIRTH, active only when the server's rule (Rules item 1) holds on the shown numbers; "MAX" at level 20.
   It only asks; a success plays the rebirth moment (DD 4.33) (`src/client/RollToast/RacerUiController.luau:561-591`).
 - Footer: "REBIRTH LEVEL n" (`src/client/RollToast/RacerUiController.luau:565-568`).

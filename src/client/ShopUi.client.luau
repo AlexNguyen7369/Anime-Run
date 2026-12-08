@@ -251,7 +251,7 @@ local function setBlocked(button, price, word)
 	local buyPill = button:FindFirstChild("Pill")
 	buyPill.Text = word or "Buy"
 	if word then
-		-- an owned pass reads in the owned-state tokens (fix pass, owner 2026-12-08); a restricted one stays greyed
+		-- an owned pass reads in the owned-state tokens (fix pass, lead 2026-12-08, proposed); a restricted one stays greyed
 		local owned = word ~= RESTRICTED
 		pill(buyPill, owned and UiTheme.Owned.Plate or OFF_FILL, owned and UiTheme.Owned.Text or OFF_TEXT)
 	else

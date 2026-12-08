@@ -84,7 +84,7 @@ UiTheme.Trim = {
 	InkDeep = Color3.fromRGB(12, 10, 14),
 }
 
--- Owned-state text (UI fix pass, owner 2026-12-08; proposed): an owned item's word or name on its plate. Text on Plate is the
+-- Owned-state text (UI fix pass, lead 2026-12-08, proposed): an owned item's word or name on its plate. Text on Plate is the
 -- Shop's OWNED pill; CardText on Card is an owned Sidekick or Relic name on the Index paper card. Each pair reads >= 4.5:1.
 UiTheme.Owned = {
 	Plate = Color3.fromRGB(47, 19, 22), -- Dojo ink
