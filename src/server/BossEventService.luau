@@ -1141,6 +1141,12 @@ function BossEventService.End(reason)
 	if ending.Stage == last and (reason == "Defeated" or (reason == "Timeout" and last == 2)) then
 		if reason == "Defeated" then
 			payStage(ending, last, ending.MaxHp)
+			-- design doc 4.51 Boss Breaker: the players in the event when the boss fell (BADGES_SPEC reading 1)
+			local members = {}
+			for player in ending.Members do
+				table.insert(members, player)
+			end
+			safely(require(script.Parent.BadgeAwards).BossDefeated, members)
 		end
 		for player, member in ending.Members do
 			local outcome = reason == "Defeated" and "Defeated" or "Survived"

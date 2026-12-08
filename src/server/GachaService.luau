@@ -417,6 +417,7 @@ local function rollOnce(player, roller, bagLimited)
 	end
 	GachaService.RefreshBag(player)
 	QuestService.Progress(player, "Rolls")
+	require(script.Parent.BadgeAwards).Rolled(player, id) -- design doc 4.51: Mythic Pull (kept or sold)
 	if isNew then
 		QuestService.Progress(player, "Discoveries")
 	end

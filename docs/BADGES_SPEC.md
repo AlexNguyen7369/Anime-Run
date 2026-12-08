@@ -24,10 +24,10 @@ Every id is 0 until the owner creates the badge and pastes its id into `BadgeCon
 
 | Key | Display name (proposed) | Description (proposed, generic) | Server trigger | Join check (retro) | Id |
 |---|---|---|---|---|---|
-| `FirstVictory` | First Victory | Win your first race against a rival. | An NPC race won: `RaceService` `finishRace`, `win` true (`src/server/RaceService.luau:518`, `BadgeAwards.RaceWon`) | none (DD 4.51 lists none) | 0 |
+| `FirstVictory` | First Victory | Win your first race against a rival. | An NPC race won: `RaceService` `finishRace`, `win` true (`src/server/RaceService.luau:519`, `BadgeAwards.RaceWon`) | none (DD 4.51 lists none) | 0 |
 | `TrackTenChampion` | Track Ten Champion | Beat Track 10 in the first world. | The same win, in World 1 (`WorldConfig.Id == 1`) on track number >= 10 (World 1 has 10 tracks, so Track 10) | World 1 best track >= 10: `BestTrack` in World 1, `World1BestTrack` (PlayerData's mirror) in World 2 | 0 |
-| `Reborn` | Reborn | Rebirth for the first time. | `RebirthService.Rebirth` succeeds (`src/server/RebirthService.luau:103`, `BadgeAwards.Rebirthed`) | `RebirthLevel` >= 1 | 0 |
-| `BossBreaker` | Boss Breaker | Help defeat a boss in a boss event. | `BossEventService.End("Defeated")`: every player still in `Members` when the last stage's HP reaches 0 (`src/server/BossEventService.luau:1137`, `BadgeAwards.BossDefeated`) | none | 0 |
+| `Reborn` | Reborn | Rebirth for the first time. | `RebirthService.Rebirth` succeeds (`src/server/RebirthService.luau:104`, `BadgeAwards.Rebirthed`) | `RebirthLevel` >= 1 | 0 |
+| `BossBreaker` | Boss Breaker | Help defeat a boss in a boss event. | `BossEventService.End("Defeated")`: every player still in `Members` when the last stage's HP reaches 0 (`src/server/BossEventService.luau:1149`, `BadgeAwards.BossDefeated`) | none | 0 |
 | `MythicPull` | Mythic Pull | Roll a Mythic character. | A character roll whose result is a rollable character of rarity `Mythic`, kept or auto sold (`GachaService` `rollOnce`, `src/server/GachaService.luau:420`, `BadgeAwards.Rolled`). Sidekick summons (`SidekickService`) never call it. | a rollable Mythic in `GachaData` (owned or discovered in the Index) | 0 |
 | `RiftWalker` | Rift Walker | Arrive in the second world. | Join of the World 2 place (`WorldConfig.Id == 2`) once the save is loaded (`DataLoaded`) | the same check on join | 0 |
 | `SquadUp` | Squad Up | Play with a friend in the same server. | The player attribute `SquadFriends` (DD 4.50, set by the Squad Bonus server) becomes > 0 | `SquadFriends` > 0 once the save is loaded | 0 |
@@ -47,7 +47,7 @@ Line numbers are the hook lines as of the code commit on `feature/alex/badges`.
   badgeId) }`. The default adapter is `BadgeService`; tests inject a fake and never reach the real one.
 - Players: a real `Player` uses its `UserId`; a test fake (a Folder with a `UserId` attribute, `AcceptanceSupport
   .player`) uses that attribute. Anything else is ignored.
-- `BadgeAwards.Start()` (from `Server/Main`, Boot step "BadgeAwards", not required) watches every player: the join
+- `BadgeAwards.Start()` (from `Server/Main`, Boot step "BadgeAwards", not required, `src/server/Main.server.luau:437`) watches every player: the join
   check when `DataLoaded` turns true, Squad Up when `SquadFriends` changes, and the cache drop on leave.
 
 ## Readings taken (conservative), owner to confirm

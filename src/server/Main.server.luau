@@ -431,6 +431,13 @@ local bootReport = require(script.Parent.Boot).Run({
 	},
 	{ Name = "QuestService", Required = true, Fn = QuestService.Start }, -- UTC daily and weekly quests (docs/QUESTS_SPEC.md)
 	{
+		Name = "BadgeAwards",
+		Required = false,
+		Fn = function()
+			require(script.Parent.BadgeAwards).Start() -- milestone badges: join check, Squad Up (design doc 4.51)
+		end,
+	},
+	{
 		Name = "PassService",
 		Required = true,
 		Fn = function()
