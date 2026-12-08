@@ -484,8 +484,9 @@
 481. 2026-12-08 — Alex Nguyen — Merged feature/alex/squad-chip-art into feature/alex/squad-badges and corrected SQUAD_BONUS_SPEC's colour names to UiTheme.Palette.Gold and Palette.Panel.
 482. 2026-12-08 — Alex Nguyen — Recorded the owner's answer to Squad Q4: the chip keeps the 4.46 dark grey pill (design doc 4.50, SQUAD_BONUS_SPEC).
 483. 2026-12-08 — Alex Nguyen — Recorded the owner's approval of the five Badges readings as recommended in design doc 4.51, the change log and BADGES_SPEC (4906e5a4).
+484. 2026-12-08 — Alex Nguyen — Moved the Squad chip off TeamHud's team row on feature/alex/squad-chip-phone: ui_squad_chip red checks for the team row, touch buttons and status strip (d8731f9b), then a runtime clear spot level with the Turbo bar on its right (else left, else above the row), spec updated (2d0157fc); offline red 0 (W1 73 / 7590, W2 75 / 7903).
 
 ## What's next
-**Finish the Studio check in both worlds on feature/alex/studio-check-squad-badges: World 1 server targets and ui_squad_chip (desktop 37/37, phone 39/39) passed; still to run are race, rebirth and boss_event with a fake badge adapter in World 1, everything in World 2, and a fix for the phone overlap of the chip with the touch buttons.**
+**Lead reruns ui_squad_chip in Studio on desktop and the iPhone 17 Pro viewport (750x381) from feature/alex/squad-chip-phone, then finishes the remaining Studio checks (race, rebirth and boss_event with a fake badge adapter in World 1, everything in World 2).**
 
-**Why this is next:** the PRs and the owner's badge creation wait on these live checks.
+**Why this is next:** the chip fix can only be confirmed against the live team row and touch controls, and the badges and both PRs wait on the full Studio run.
