@@ -11,7 +11,18 @@
 -- ui_fix_quest_in_progress (design doc 4.42 / 4.46: quests are "ready, in progress and claimed"): a quest with some but
 --   not all progress shows "IN PROGRESS" on its button, never "LOCKED". QuestDailyProgress / QuestDailyClaimed are set
 --   locally (display only; the server decides) and put back.
+-- ui_fix_run_lane (HUD_LAYOUT_SPEC 5 "Run lane", proposed): with RacerHud/RaceMap shown, the card (title row, progress
+--   canvas, TIME / PB) sits in the right lane: top 8 px or more under WorldHud/WorldLabel, right edge 8 px or more left
+--   of HudChrome/ShopColumn, left edge out of the centre third (>= 2/3 of the screen width), bottom 8 px or more above
+--   the Turbo bar; it never touches the World label, the top-right pills or the column. The compact roll
+--   (RollToast/Toast): on phones (viewport height 500 or less) its bottom stays within the top 30 % of the screen; with
+--   the card shown its right edge stays 8 px or more left of the card.
+-- ui_fix_team_seconds: every drawn stamina Seconds number of the team row is fully on screen and touches neither the
+--   Turbo bar nor the Auto button (HudChrome AutoSlot), sampled while the active circle grows and bobs.
+-- ui_fix_rebirth_bar (proposed colours): the requirement fill is vermilion (Dojo VermLight to Verm) while the cost is not
+--   met and Money green (Palette.Money to MoneyDeep) once it is. leaderstats.Money is set locally and put back.
 local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 
@@ -227,6 +238,197 @@ function Module.Build(h)
 			player:SetAttribute(name, value)
 		end
 		h.check(res, "ran_without_error", ok and "ok" or tostring(err), "ok", ok)
+	end
+
+	local function rectOf(g)
+		return g.AbsolutePosition, g.AbsolutePosition + g.AbsoluteSize
+	end
+	local function touching(a, b)
+		local a0, a1 = rectOf(a)
+		local b0, b1 = rectOf(b)
+		return not (a1.X <= b0.X or b1.X <= a0.X or a1.Y <= b0.Y or b1.Y <= a0.Y)
+	end
+
+	function scenarios.ui_fix_run_lane(res)
+		local racer = playerGui:WaitForChild("RacerHud", 10)
+		local card = racer and racer:FindFirstChild("RaceMap")
+		local chrome = playerGui:FindFirstChild("HudChrome")
+		local column = chrome and chrome:FindFirstChild("ShopColumn")
+		local top = chrome and chrome:FindFirstChild("TopRight")
+		local world = playerGui:FindFirstChild("WorldHud") and playerGui.WorldHud:FindFirstChild("WorldLabel")
+		local turbo = racer and racer:FindFirstChild("Turbo")
+		local parts = card and column and top and turbo
+		h.check(res, "lane_parts", parts ~= nil, true, parts ~= nil)
+		if not parts then
+			return
+		end
+		local wasShown = card.Visible
+		card.Visible = true -- the card shows during a race; its spot is fitted every frame either way
+		task.wait(0.3)
+		local screen = racer.AbsoluteSize
+		local c0, c1 = rectOf(card)
+		local origin = racer.AbsolutePosition
+		local leftLimit = origin.X + screen.X * 2 / 3
+		local wrong = {}
+		if world and world.Visible then
+			local _, w1 = rectOf(world)
+			if c0.Y < w1.Y + 8 - 0.5 then
+				table.insert(wrong, ("top %.1f above World label bottom %.1f + 8"):format(c0.Y, w1.Y))
+			end
+			if touching(card, world) then
+				table.insert(wrong, "touches the World label")
+			end
+		end
+		if column.Visible and c1.X > column.AbsolutePosition.X - 8 + 0.5 then
+			table.insert(wrong, ("right %.1f past column %.1f - 8"):format(c1.X, column.AbsolutePosition.X))
+		end
+		if c0.X < leftLimit - 0.5 then
+			table.insert(wrong, ("left %.1f inside the centre third (%.1f)"):format(c0.X, leftLimit))
+		end
+		if c1.Y > turbo.AbsolutePosition.Y - 8 + 0.5 then
+			table.insert(wrong, ("bottom %.1f below Turbo top %.1f - 8"):format(c1.Y, turbo.AbsolutePosition.Y))
+		end
+		if touching(card, top) then
+			table.insert(wrong, "touches the top-right pills")
+		end
+		list(res, "map_in_right_lane", wrong)
+
+		local rollGui = playerGui:FindFirstChild("RollToast")
+		local toast = rollGui and rollGui:FindFirstChild("Toast", true)
+		h.check(res, "toast_exists", toast ~= nil, true, toast ~= nil)
+		if toast then
+			local inset = GuiService:GetGuiInset().Y
+			local camera = workspace.CurrentCamera
+			local view = camera and camera.ViewportSize or Vector2.new(1920, 1080)
+			local t0, t1 = rectOf(toast)
+			if view.Y <= 500 then
+				local bottom = t1.Y + inset
+				h.check(
+					res,
+					"toast_top_band",
+					("%.1f of %.1f"):format(bottom, view.Y),
+					"<= 30 %",
+					bottom <= 0.3 * view.Y + 0.5
+				)
+			end
+			h.check(
+				res,
+				"toast_left_of_lane",
+				("%.1f vs %.1f"):format(t1.X, c0.X),
+				"<= card - 8",
+				t1.X <= c0.X - 8 + 0.5
+			)
+			h.check(res, "toast_on_screen", t0.Y + inset >= -0.5, true, t0.Y + inset >= -0.5)
+		end
+		card.Visible = wasShown
+	end
+
+	function scenarios.ui_fix_team_seconds(res)
+		local racer = playerGui:WaitForChild("RacerHud", 10)
+		local row = racer and racer:FindFirstChild("Level") and racer.Level:FindFirstChild("Team")
+		local turbo = racer and racer:FindFirstChild("Turbo")
+		local chrome = playerGui:FindFirstChild("HudChrome")
+		local auto = chrome and chrome:FindFirstChild("AutoSlot")
+		local autoParts = {}
+		for _, d in auto and auto:GetDescendants() or {} do
+			if d:IsA("GuiObject") and d.Name ~= "TouchHit" and drawn(d) and d.AbsoluteSize.X > 0 then
+				if d:IsA("ImageLabel") or d:IsA("ImageButton") then
+					table.insert(autoParts, d)
+				end
+			end
+		end
+		h.check(res, "seconds_parts", row ~= nil and turbo ~= nil, true, row ~= nil and turbo ~= nil)
+		if not (row and turbo) then
+			return
+		end
+		local wrong, seen = {}, 0
+		local screen = racer.AbsoluteSize
+		local origin = racer.AbsolutePosition
+		for _ = 1, 15 do
+			for _, slot in row:GetChildren() do
+				local number = slot:FindFirstChild("Seconds")
+				if number and drawn(number) and number.Text ~= "" then
+					seen += 1
+					local n0, n1 = rectOf(number)
+					if touching(number, turbo) then
+						table.insert(wrong, slot.Name .. " Seconds under the Turbo bar")
+					end
+					for _, part in autoParts do
+						if touching(number, part) then
+							table.insert(wrong, slot.Name .. " Seconds on Auto's " .. part.Name)
+						end
+					end
+					if
+						n0.X < origin.X - 0.5
+						or n0.Y < origin.Y - 0.5
+						or n1.X > origin.X + screen.X + 0.5
+						or n1.Y > origin.Y + screen.Y + 0.5
+					then
+						table.insert(wrong, slot.Name .. " Seconds off screen")
+					end
+				end
+			end
+			task.wait(0.1)
+		end
+		h.check(res, "seconds_shown", seen, ">= 1 (a team member)", seen >= 1)
+		local unique, out = {}, {}
+		for _, w in wrong do
+			if not unique[w] then
+				unique[w] = true
+				table.insert(out, w)
+			end
+		end
+		list(res, "seconds_clear", out)
+	end
+
+	function scenarios.ui_fix_rebirth_bar(res)
+		local RebirthConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+		local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
+		local AnimeSkin = require(script.Parent.Parent:WaitForChild("AnimeSkin"))
+		local money = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Money")
+		local level = player:GetAttribute("RebirthLevel") or 0
+		local open = money ~= nil and level < RebirthConfig.MAX_LEVEL
+		h.check(res, "rebirth_bar_testable", open, true, open)
+		if not open then
+			return
+		end
+		local required = RebirthConfig.Requirements(level).Money
+		local before = money.Value
+		local restore = h.setPanels({ "RacerRebirth/Panel" })
+		local ok, err = pcall(function()
+			local gui = playerGui:FindFirstChild("RacerRebirth")
+			local fill
+			for _, d in gui and gui:GetDescendants() or {} do
+				if d.Name == "Fill" and d:FindFirstChild("DojoFill") then
+					fill = d
+				end
+			end
+			h.check(res, "rebirth_fill_found", fill ~= nil, true, fill ~= nil)
+			if not fill then
+				return
+			end
+			local function colours()
+				local keys = fill.DojoFill.Color.Keypoints
+				return keys[1].Value, keys[#keys].Value
+			end
+			local function same(c, want)
+				return math.abs(c.R - want.R) + math.abs(c.G - want.G) + math.abs(c.B - want.B) < 0.01
+			end
+			local D = AnimeSkin.Dojo.Colors
+			money.Value = 0
+			task.wait(0.3)
+			local a, b = colours()
+			local verm = same(a, D.VermLight) and same(b, D.Verm)
+			h.check(res, "rebirth_fill_vermilion_unmet", tostring(a) .. " " .. tostring(b), "VermLight Verm", verm)
+			money.Value = required
+			task.wait(0.3)
+			a, b = colours()
+			local green = same(a, UiTheme.Palette.Money) and same(b, UiTheme.Palette.MoneyDeep)
+			h.check(res, "rebirth_fill_green_met", tostring(a) .. " " .. tostring(b), "Money MoneyDeep", green)
+		end)
+		money.Value = before
+		restore()
+		h.check(res, "rebirth_bar_ran", ok and "ok" or tostring(err), "ok", ok)
 	end
 
 	return { Scenarios = scenarios }
