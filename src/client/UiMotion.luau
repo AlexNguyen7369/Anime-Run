@@ -3,16 +3,29 @@
 -- REDUCED EFFECTS toggle. UI tweens go through Create so they land at once while motion is reduced.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 
 local UiMotion = {}
 
 local INSTANT = TweenInfo.new(0)
 
-function UiMotion.Reduced()
+-- The two switches, read here only, so every view follows the same ones. World motion that treats them apart
+-- (Client/PortalMotionView, AltarMotionView, HubPieceMotion: Reduced Motion slows the motion, REDUCED EFFECTS turns the
+-- emitters off) reads them one by one; UI reads Reduced(), either of them.
+function UiMotion.ReducedMotion()
+	return GuiService.ReducedMotionEnabled == true
+end
+
+function UiMotion.ReduceEffects()
 	local player = Players.LocalPlayer
-	return GuiService.ReducedMotionEnabled or (player ~= nil and player:GetAttribute("ReduceEffects") == true)
+	return player ~= nil and player:GetAttribute("ReduceEffects") == true
+end
+
+function UiMotion.Reduced()
+	return UiMotion.ReducedMotion() or UiMotion.ReduceEffects()
 end
 
 -- TweenService:Create with the same arguments; a reduced tween takes 0 s and never repeats.
@@ -345,7 +358,7 @@ function UiMotion.Float(parent, text, color, position)
 	label.Text = text
 	label.ZIndex = 20
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromRGB(18, 22, 43)
+	stroke.Color = UiTheme.Outline
 	stroke.Thickness = 2.5
 	stroke.Parent = label
 	label.Parent = parent

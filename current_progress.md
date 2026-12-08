@@ -497,6 +497,8 @@
 494. 2026-12-08 — Alex Nguyen — Recoloured the Upgrades tree from navy and cyan to ink and gold through Shared/UpgradeTreeLook (UiTheme.Trim tokens), with the colour mapping in UPGRADE_TREE_SPEC 5 and the tests upgrade_tree_look (39/39 offline, both worlds) and ui_upgrades_trim (1bf9bba2..dfe4d9b6).
 495. 2026-12-08 — Alex Nguyen — Drew the Neon dojo trim gold-plinth drafts of the 11 HUD Tab tilt icons (8c80d61c; objects unchanged, pill icons not redrawn) with a contact sheet for the owner.
 496. 2026-12-08 — Alex Nguyen — Recorded the owner's approval of the gold-plinth icons as drawn (finals in assets/ui/hud_neon_plinth) and that Team Select keeps Nunito (design doc 4.40, 4.45; 7be0e608).
+497. 2026-12-08 — Alex Nguyen — UI fix pass (2d065f3d): kit fonts on the tooltip and VS banner, one outline token, token radii with a deterministic SnapRadius, motion views on UiMotion switches, gamepad focus in the pickers, checked by tools/lune/ui_theme_check.
+498. 2026-12-08 — Alex Nguyen — Recorded the owner's answer "keep Nunito" (3f052d4d): Team Select keeps Nunito, the TeamUi font exclusion in ui_theme_check is permanent; the plinth drafts were approved as is.
 
 ## What's next
 **Studio-check the combined Neon dojo trim on feature/alex/neon-dojo-trim in both worlds (ui_neon_trim, ui_hud_look_by_world, ui_squad_chip, ui_upgrades_trim, desktop and iPhone 17 Pro) and send the owner screenshots; wire the plinth icons into HudIcons once the owner sends the uploaded ids.**

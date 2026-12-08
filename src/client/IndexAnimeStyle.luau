@@ -221,7 +221,7 @@ function Dojo.Seal(button, caption)
 		})
 	inner.ZIndex = button.ZIndex
 	if not inner:FindFirstChild("Corner") then
-		make("UICorner", "Corner", inner, { CornerRadius = UDim.new(0, 4) })
+		make("UICorner", "Corner", inner, { CornerRadius = UDim.new(0, UiTheme.Radius.S) })
 	end
 	local ring = inner:FindFirstChildOfClass("UIStroke") or make("UIStroke", "Ring", inner, {})
 	ring.Color, ring.Thickness, ring.Transparency = C.SealText, 2, 0.6
@@ -274,11 +274,11 @@ function Dojo.Tab(face, captions)
 		if on then
 			Dojo.Fill(plate, C.Brush)
 			rim.Color = C.VermDeep
-			corner.CornerRadius = UDim.new(0, 14)
+			corner.CornerRadius = UDim.new(0, UiTheme.Radius.L)
 		else
 			Dojo.Fill(plate, C.TabTop, C.TabBottom)
 			rim.Color = C.Rim
-			corner.CornerRadius = UDim.new(0, 4)
+			corner.CornerRadius = UDim.new(0, UiTheme.Radius.S)
 		end
 		for _, label in captions do
 			label:SetAttribute("DojoTextColor", on and C.Cream or C.Ink)
@@ -697,7 +697,7 @@ function Style.Apply(gui)
 			equip.Size = UDim2.new(1, -16, 0, 20)
 			for _, c in equip:GetChildren() do
 				if c:IsA("UICorner") then
-					c.CornerRadius = UDim.new(0, 4)
+					c.CornerRadius = UDim.new(0, UiTheme.Radius.S)
 				end
 				if c:IsA("TextLabel") then
 					Dojo.Text(c, "Item")
@@ -737,7 +737,7 @@ function Style.Apply(gui)
 	end
 	local function styleCard(d)
 		if d:IsA("UICorner") then
-			d.CornerRadius = UDim.new(0, 6)
+			d.CornerRadius = UDim.new(0, UiTheme.Radius.S)
 		end
 		if d:IsA("TextLabel") and d.Name == "CharacterName" then
 			Dojo.Text(d, "Item")

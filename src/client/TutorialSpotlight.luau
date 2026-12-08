@@ -97,7 +97,7 @@ function TutorialSpotlight.new(guiName, displayOrder)
 			BackgroundColor3 = GOLD,
 			ZIndex = 4,
 		}, arrow)
-		UiTheme.Corner(bar, 4)
+		UiTheme.Corner(bar, "S")
 		UiTheme.Stroke(bar, 2, UiTheme.Outline, true)
 	end
 

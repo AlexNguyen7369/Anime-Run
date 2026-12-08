@@ -15,6 +15,12 @@
 - Owner picked reskin option B "neon dojo trim" (rules 31320f35). Branch feature/alex/neon-plinth-art from feature/alex/neon-dojo-trim. Drafts only: no src change, no Studio, no uploads.
 - 11 icons (Index, Items, Rebirth, Quests, Shop, Boss, Team_N3, AutoPlay, Upgrade, Stats, Gem = Summon) in assets/ui/hud_neon_plinth/drafts/ with sheet_neon_plinth.png and README.md; script tools/hud_plinth_art/render_plinths.py. Only the tab pixels are repainted gold, so the objects are unchanged. The pill icons (Daily, Market, Settings) are not redrawn.
 - Next: the owner approves on the lead's review page; then upload (owner or an allowed tool) and point HudIcons at the new ids (spec section 3 step 1). Flag: Upgrade's yellow arrow on gold has the lowest contrast.
+## RESUME HERE (2026-12-08, agent-3): UI fix pass DONE on feature/alex/fix-theme (2d065f3d), Studio check owed
+- Owner: "start the fix pass too". Bugs against written rules; no rule change. Branch from feature/alex/neon-dojo-trim.
+- Done: tooltip and VS banner fonts on the 4.46 kit (UiTheme.Scroll); code-built strokes on UiTheme.Outline (tagged "theme: own outline" where deliberate; generated Racer* left to agent 1); off-token radii onto S/M/L; UiTheme.SnapRadius deterministic (ties round up); Portal/Altar/HubPiece views read UiMotion.ReducedMotion / ReduceEffects (behaviour unchanged: the owner's split of the two switches); Starter Pick and Gift picker take gamepad focus through PopupFocus, SlotPicker selects SLOT 1.
+- Check: tools/lune/ui_theme_check (red first, 53 fails; now 684 pass), in the offline suite. Full suite: both worlds red 0 (148 targets); stylua, selene (19 warnings, none new) green. One red, environmental: write_hub_registry --check needs build/hub/pieces exports this worktree lacks.
+- Open owner question: Team Select keeps Nunito or moves to the kit (docs/OWNER_QUESTIONS.md 2026-12-08); TeamUi untouched.
+- Owed: Studio check (gamepad focus in the three pickers, tooltip and VS banner look, stroke colour on stamina bars).
 
 ## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds
 - Run on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges), Rojo served from /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). No place saved.

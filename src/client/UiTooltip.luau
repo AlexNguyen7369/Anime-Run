@@ -10,19 +10,20 @@ local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 
 local D = UiTheme.Dojo
+local K = UiTheme.Scroll -- the kit fonts (design doc 4.46): Permanent Marker titles, Titillium Web body
 local W, H = 220, 84
 local SHOW = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 local UiTooltip = {}
 local tip, owner
 
-local function label(name, parent, y, h, font)
+local function label(name, parent, y, h, face)
 	local l = Instance.new("TextLabel")
 	l.Name = name
 	l.BackgroundTransparency = 1
 	l.Position = UDim2.fromOffset(10, y)
 	l.Size = UDim2.new(1, -20, 0, h)
-	l.Font = font or UiTheme.Font
+	l.FontFace = face
 	l.TextScaled = true
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
@@ -56,9 +57,9 @@ local function build()
 	stroke.Thickness = D.Stroke
 	stroke.Color = D.Gold
 	stroke.Parent = tip
-	label("Title", tip, 6, 24)
-	label("Rarity", tip, 30, 16, Enum.Font.GothamBold)
-	label("Body", tip, 48, 30, Enum.Font.Gotham)
+	label("Title", tip, 6, 24, K.Heading)
+	label("Rarity", tip, 30, 16, K.BodyBold)
+	label("Body", tip, 48, 30, K.Body)
 	return tip
 end
 

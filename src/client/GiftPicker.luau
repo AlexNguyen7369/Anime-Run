@@ -1,11 +1,13 @@
 --!nonstrict
 -- Recipient selection and confirmation; server validates and opens the purchase prompt.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MarketplaceService = game:GetService("MarketplaceService")
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local DojoHandscroll = require(script.Parent:WaitForChild("DojoHandscroll"))
+local PopupFocus = require(script.Parent:WaitForChild("PopupFocus"))
 local Palette = UiTheme.Palette
 local ICON = require(script.Parent:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("HudIcons")).Shop.Image
 -- Design units (AnimeSkin.IndexFrame): rows and the button 44 tall, 12 apart.
@@ -29,6 +31,8 @@ local function label(name, parent, props)
 end
 -- A popup over the whole Shop panel in the Index frame (design doc 4.42): its Back is the frame's art close.
 function Picker.Create(panel, items, backdrop)
+	-- A gamepad's selection starts on the first recipient (else Back) and stays in the popup (HUD_LAYOUT_SPEC section 7).
+	local focus = PopupFocus.new("GiftPickerFocus")
 	local root = make("Frame", "GiftPicker", panel, {
 		Size = UDim2.fromScale(1, 1),
 		Visible = false,
@@ -124,8 +128,23 @@ function Picker.Create(panel, items, backdrop)
 		end
 		update()
 	end
+	local function firstRow()
+		for _, button in recipients:GetChildren() do
+			if button:IsA("GuiButton") and button.LayoutOrder == 1 then
+				return button
+			end
+		end
+		return nil
+	end
+	-- A re-render (a player joined or left) rebuilds the rows: put a lost gamepad selection back on the first one.
+	local function refocus()
+		if root.Visible and GuiService.SelectedObject == nil then
+			focus.Take(root, firstRow() or cancel)
+		end
+	end
 	local function close()
 		generation += 1
+		focus.Release()
 		root.Visible = false
 		items.Visible = true
 		selected, product = nil, nil
@@ -160,6 +179,7 @@ function Picker.Create(panel, items, backdrop)
 	Players.PlayerAdded:Connect(function()
 		if root.Visible then
 			render()
+			refocus()
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(leaving)
@@ -170,6 +190,7 @@ function Picker.Create(panel, items, backdrop)
 		task.defer(function()
 			if root.Visible then
 				render()
+				refocus()
 			end
 		end)
 	end)
@@ -189,6 +210,7 @@ function Picker.Create(panel, items, backdrop)
 		DojoHandscroll.Open(root) -- design doc 4.46: unrolls from its centre, input live
 		status.Text = "Choose a player"
 		render()
+		focus.Take(root, firstRow() or cancel)
 		local token = generation
 		task.spawn(function()
 			local ok, info =

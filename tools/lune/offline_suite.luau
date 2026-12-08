@@ -10,7 +10,7 @@
 -- relics in World 2 no longer goes red on the draws that picked another boss.
 -- Also: stylua --check src, selene src (0 errors; warnings no more than SELENE_WARNINGS_MAX, today's count),
 -- tools/lune/reexport_compare_test, tools/lune/reply_format_check (fa-econ2), tools/summon/check_hybrid.luau and
--- tools/lune/sound_group_check (lead 2026-11-30, the mute's limit), each exit 0.
+-- tools/lune/sound_group_check (lead 2026-11-30, the mute's limit) and tools/lune/ui_theme_check (2026-12-08), each exit 0.
 -- 2026-11-30 (fa-fix-loss): a row may carry a third field, extra environment for its run: FRAMES = "1" drives RunService
 -- frames in server_scenarios (its header), so gems and race_progress_map (they wait on a race finish) run offline and are
 -- pinned here. race_progress_map's floor 254 is its count once PlayerData.carryUnknown drops "01" (design doc 7 "Unknown
@@ -376,6 +376,7 @@ if not only then
 	tool("check_hybrid", "lune", { "run", "tools/summon/check_hybrid.luau", process.cwd })
 	-- lead 2026-11-30: the mute's implementation limit; every Sound our content makes carries a SoundGroup
 	tool("sound_group_check", "lune", { "run", "tools/lune/sound_group_check" })
+	tool("ui_theme_check", "lune", { "run", "tools/lune/ui_theme_check" }) -- 2026-12-08 UI fix pass: fonts, outline, radii, motion switches, picker focus
 	-- the Summon altar's motion and the hub's stall motions (design doc 4.43 item 9): Server/ServerTest/AltarMotionTests offline
 	tool("altar_motion_test", "lune", { "run", "tools/lune/altar_motion_test" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)

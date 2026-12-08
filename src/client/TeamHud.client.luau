@@ -92,7 +92,7 @@ local function text(parent, name, props)
 	for k, v in props do
 		label[k] = v
 	end
-	make("UIStroke", { Thickness = 1.5, Color = Color3.new(0, 0, 0), Transparency = 0.3 }, label)
+	make("UIStroke", { Thickness = 1.5, Color = UiTheme.Outline, Transparency = 0.3 }, label)
 	return label
 end
 local function tween(inst, seconds, goal, style, dir)
@@ -194,7 +194,7 @@ local card = make("Frame", {
 	Visible = false,
 	ZIndex = 30,
 }, overlay)
-make("UICorner", { CornerRadius = UDim.new(0, 10) }, card)
+make("UICorner", { CornerRadius = UDim.new(0, UiTheme.Radius.M) }, card)
 local cardStroke = make("UIStroke", { Thickness = 2, Color = RING, Transparency = 0.2 }, card)
 if TRIM_PLATES then
 	NeonTrim.Lacquer(card, true)

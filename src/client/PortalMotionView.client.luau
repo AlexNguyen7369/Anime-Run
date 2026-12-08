@@ -27,13 +27,13 @@
 --     2026-11-30). Its shards' 0.25 size and its smaller particles are the sheet's own (owner 2026-11-30).
 --   - Boss Gate: closed (Shared/BossGateConfig.IsOpen false) plays gyre2, bare; when it opens for this player the change
 --     plays gyre3 from that moment (charge-in, burst, the leaves swing); open already when first seen, the open loop.
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local PortalMotion = require(script.Parent:WaitForChild("PortalMotion"))
+local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local Sheets = require(script.Parent:WaitForChild("PortalMotionSheets"))
 local Keys = require(script.Parent:WaitForChild("PortalPieceKeys"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -102,12 +102,9 @@ local function sheetVec(t) -- a sheet-frame vector in Roblox's frame
 end
 
 -- Settings ---------------------------------------------------------------------------------------------------------------
-local function reducedMotion()
-	return GuiService.ReducedMotionEnabled == true
-end
-local function reduceEffects()
-	return player:GetAttribute("ReduceEffects") == true
-end
+-- Both switches come from Client/UiMotion (one source); this view treats them apart.
+local reducedMotion = UiMotion.ReducedMotion
+local reduceEffects = UiMotion.ReduceEffects
 
 -- The Boss Gate's open moment for this player. Until its landmark has been near the camera once (the join, the attributes
 -- still arriving), a gate that is open already plays the open loop, not the change.

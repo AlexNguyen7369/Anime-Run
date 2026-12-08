@@ -27,6 +27,9 @@ local function shown(inst, root)
 	return true
 end
 
+-- True while a gamepad is the player's input (Client/SlotPicker reads it to place a first selection).
+PopupFocus.UsesGamepad = usesGamepad
+
 -- `preferred` when it shows, else the top-left visible selectable button in `frame`.
 local function firstButton(frame, preferred)
 	if preferred and preferred:IsDescendantOf(frame) and preferred.Selectable and shown(preferred, frame) then

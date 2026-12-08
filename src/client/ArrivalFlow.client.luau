@@ -110,7 +110,7 @@ local function skipButton(onSkip)
 	button.TextColor3 = UiTheme.Palette.White
 	button.TextSize = 22
 	button.Parent = gui
-	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 10)
+	Instance.new("UICorner", button).CornerRadius = UDim.new(0, UiTheme.Radius.M)
 	-- Hover and press: Ui/RacerMotion attaches 1.035 / 0.97 to every PlayerGui button (design doc 4.20).
 	button.Activated:Connect(onSkip)
 	gui.Parent = player:WaitForChild("PlayerGui")
