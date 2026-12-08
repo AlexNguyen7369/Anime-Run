@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-08, agent 1): fix-hud-4 (from neon-dojo-trim 98d64e44)
+- c2282280: phone Rebirth in two columns under the warning, no scroll list (RebirthMiddle removed); UiResponsive model synced (phone Rebirth, floorBox footer, Stats rows, profile cards). Studio rerun owed (lead): ui_fix_rebirth_clip and ui_responsive on the phone.
+
 ## RESUME HERE (2026-12-08, agent 1): fix-hud-3 (from neon-dojo-trim 60217d13)
 - 37dd21f9 tests: ui_fix_text_floor reads a scaled text's MinTextSize as screen px (the lead's TextFits data shows Roblox clamps scaled text post-UIScale); ui_fix_rebirth_bar Needs a new rebirth_fill fixture (UiTestSetup, CLIENT_SETUPS, RESTORE_AFTER).
 - ac579ade code: role/tabs/Points/floorText write scaled limits in px; floorBox grows the footer line; Stats rows and profile cards grow to 13 px; RaceProgressMap lane rounding.

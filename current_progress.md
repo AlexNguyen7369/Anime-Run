@@ -504,6 +504,7 @@
 501. 2026-12-08 — Alex Nguyen — Fixed the ui_fix_rebirth_bar race on feature/alex/fix-hud-2 (2e71ce6e): the unmet and met states come from a local RebirthLevel instead of a client Money write, which the server income tick overwrote within 0.1 s.
 502. 2026-12-08 — Alex Nguyen — Studio-checked the Neon dojo trim in both worlds on desktop and iPhone 17 Pro (ui_neon_trim 82, ui_hud_look_by_world 20, ui_squad_chip, ui_upgrades_trim 169 all green), merged fix-theme/fix-panels/fix-hud/fix-hud-2, fixed the info card rim, Index Sidekick/Relic paper cards and the text floor ratchet, and recorded five fix-pass lead proposals as owner questions.
 503. 2026-12-08 — Alex Nguyen — fix-hud-3: scaled-text floor in screen px (Rebirth Kanji/Sub/footer no longer forced past their boxes), floor-sized footer, Stats rows and profile cards, rebirth_fill fixture so the rebirth bar test runs on any save, rounding-safe run lane (37dd21f9, ac579ade); offline red 0 both worlds.
+504. 2026-12-08 — Alex Nguyen — fix-hud-4: phone Rebirth fits without scrolling (rewards left, requirements and REBIRTH right, RebirthMiddle removed) and UiResponsive models fix-hud-3's floor growth (c2282280); offline red 0 both worlds.
 
 ## What's next
 **Land agent 1's fix-hud-3 (Rebirth text overflow at the 13 px floor on desktop and phone, the 0.9 px phone run-lane miss, a save-independent met state in ui_fix_rebirth_bar), then rerun the ui_fix_* scenarios in both worlds and update the draft PR.**
