@@ -522,9 +522,13 @@ function Controller.Attach(hud, player, remote)
 		local height = camera.ViewportSize.Y > 1 and camera.ViewportSize.Y or screen.Y
 		local zoom = phone and math.clamp(height / 390, 0.85, 1.15) or math.clamp(height / 720, 0.6, 1.4)
 		local natural = Vector2.new(card.Size.X.Offset, card.Size.Y.Offset) * zoom
+		-- Whole px, rounded inwards (the card is placed at floor(right), floor(top)), with 1 px to spare for the UIScale's
+		-- own rounding: a phone drew the card 0.9 px into the centre third (lead's Studio run 2026-12-08, 499.1 vs 500).
+		local rightPx, topPx = math.floor(right - origin.X), math.floor(top - origin.Y)
+		local leftPx, bottomPx = math.ceil(left - origin.X), math.floor(bottom - origin.Y)
 		local share = 1
 		if natural.X > 0 and natural.Y > 0 then
-			share = math.min(1, (right - left) / natural.X, (bottom - top) / natural.Y)
+			share = math.min(1, (rightPx - leftPx - 1) / natural.X, (bottomPx - topPx - 1) / natural.Y)
 		end
 		share = math.max(LANE_MIN_SCALE, share)
 		if cardScale and math.abs(cardScale.Scale - zoom * share) > 1e-3 then
@@ -533,7 +537,7 @@ function Controller.Attach(hud, player, remote)
 		-- The map has a fixed spot in the lane. It must not push the persistent HUD
 		-- (especially the Backpack/Items entry) when a race starts.
 		card.AnchorPoint = Vector2.new(1, 0)
-		card.Position = UDim2.fromOffset(math.floor(right - origin.X), math.floor(top - origin.Y))
+		card.Position = UDim2.fromOffset(rightPx, topPx)
 	end
 	function self.Destroy()
 		destroyed, state = true, nil

@@ -1471,6 +1471,32 @@ function setups.rebirth_not_eligible(player)
 	rebirthMoneyFixture(player, -1)
 end
 
+-- ui_fix_rebirth_bar (UiFixHud, lead 2026-12-08): Money at twice the first rebirth's cost, auto-roll off, so the
+-- scenario's met (RebirthLevel 0) and unmet (the last level) states hold whatever the save holds (a run where an earlier
+-- fixture had zeroed Money found no met level). restore:rebirth_fill puts Money and AutoRoll back.
+local rebirthFillBefore = {}
+function setups.rebirth_fill(player)
+	local money = assert(stat(player, "Money"), "Money required")
+	if rebirthFillBefore[player] == nil then
+		rebirthFillBefore[player] = { money = money.Value, autoRoll = player:GetAttribute("AutoRoll") == true }
+	end
+	setAutoRoll(player, false)
+	money.Value = 2 * require(Shared.RebirthConfig).Requirements(0).Money
+end
+
+local function restoreRebirthFill(player)
+	local was = rebirthFillBefore[player]
+	rebirthFillBefore[player] = nil
+	if not was then
+		return
+	end
+	local money = stat(player, "Money")
+	if money then
+		money.Value = was.money
+	end
+	setAutoRoll(player, was.autoRoll)
+end
+
 -- W2-02 (fa-econ2): the intercepted Rebirth answers as the real server does for a travelling player
 -- (RebirthService.Rebirth: false, "Travelling"), so the button's label can be judged on that reply. Needs
 -- 'progression_spy' first; the spy folder (and with it this reply) is gone on 'restore'.
@@ -2036,6 +2062,7 @@ local CLIENT_SETUPS = {
 	team_states_clear = true,
 	hud_unlock = true, -- ui_layout; restore:hud_unlock puts RebirthLevel back
 	team_full = true, -- ui_hitboxes; restore:team_full puts the Team (and a stopped run) back
+	rebirth_fill = true, -- ui_fix_rebirth_bar; restore:rebirth_fill puts Money and AutoRoll back
 }
 local clientBefore = {} -- [Player] = { auto_racing = was racing, auto_roll_on = AutoRoll before }
 local setupRequest = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
@@ -2209,6 +2236,8 @@ setupRequest.OnServerInvoke = function(player, request)
 			setups.team_states_clear(player)
 		elseif restoreId == "team_full" then
 			restoreTeamFull(player)
+		elseif restoreId == "rebirth_fill" then
+			restoreRebirthFill(player)
 		elseif restoreId == "bag_full_sold" then
 			setups.bag_spares_clear(player)
 		elseif restoreId then
