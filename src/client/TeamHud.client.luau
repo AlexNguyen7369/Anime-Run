@@ -56,6 +56,12 @@ local DIM = Palette.TeamDim
 local FACE = UiTheme.Trim.Lacquer
 local TRIM_PLATES = UiTheme.Trim.TeamPlates == true
 local RIM_Z = 6 -- under the head art (7), which breaks out of the circle over the ring as before
+-- The stamina seconds: at the circle's left middle, so the number stays whole and off the Turbo bar under the row and
+-- the Auto button beside it (UI fix pass 2026-12-08: at the bottom-left corner it was cut by the Turbo bar on desktop and
+-- sat on Auto's icon on phones). A frame where the active circle's growth still brings it onto either lifts it clear.
+local SECONDS_ANCHOR = Vector2.new(0, 0.5)
+local SECONDS_SPOT = UDim2.new(0, -12, 0.5, 0)
+local SECONDS_GAP = 2 -- px kept above a blocker
 local RING = Palette.TeamRing
 local GREY = Palette.TeamGrey
 local CATEGORY_COLORS = {
@@ -432,8 +438,8 @@ for slot = 1, SLOTS do
 		make("Frame", { Name = "Tip", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 9 }, arc)
 	local tipLanes = arcLanes(tip, "Lane", StaminaConfig.COLORS.Full, 9)
 	local number = text(c, "Seconds", {
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, -12, 1, 6),
+		AnchorPoint = SECONDS_ANCHOR,
+		Position = SECONDS_SPOT,
 		Size = UDim2.fromOffset(34, 24),
 		Font = UiTheme.Font,
 		TextSize = 22,
@@ -638,8 +644,60 @@ end
 
 -- Per frame: arc and number ease to the server's stamina; pulse + marker bob for the active runner
 local clock = 0
+local function drawnGui(g)
+	local o = g
+	while o and o:IsA("GuiObject") do
+		if not o.Visible then
+			return false
+		end
+		o = o.Parent
+	end
+	return true
+end
+local autoSlot
+local function secondsBlockers()
+	local list = {}
+	local turbo = hud:FindFirstChild("Turbo")
+	if turbo then
+		table.insert(list, turbo)
+	end
+	if not (autoSlot and autoSlot.Parent) then
+		local chrome = player.PlayerGui:FindFirstChild("HudChrome")
+		autoSlot = chrome and chrome:FindFirstChild("AutoSlot")
+	end
+	for _, d in autoSlot and autoSlot:GetDescendants() or {} do
+		if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Name ~= "TouchHit" then
+			table.insert(list, d)
+		end
+	end
+	return list
+end
+local function keepSecondsClear(number, blockers)
+	if number.Position ~= SECONDS_SPOT then
+		number.Position = SECONDS_SPOT
+	end
+	if not drawnGui(number) or number.Size.Y.Offset <= 0 then
+		return
+	end
+	local scale = number.AbsoluteSize.Y / number.Size.Y.Offset
+	local n0, n1 = number.AbsolutePosition, number.AbsolutePosition + number.AbsoluteSize
+	local lift = 0
+	for _, b in blockers do
+		if drawnGui(b) and b.AbsoluteSize.X > 0 then
+			local b0, b1 = b.AbsolutePosition, b.AbsolutePosition + b.AbsoluteSize
+			if n1.X > b0.X and n0.X < b1.X and n1.Y > b0.Y and n0.Y < b1.Y then
+				lift = math.max(lift, n1.Y - b0.Y + SECONDS_GAP)
+			end
+		end
+	end
+	if lift > 0 and scale > 0 then
+		number.Position = SECONDS_SPOT - UDim2.fromOffset(0, lift / scale)
+	end
+end
+
 RunService.RenderStepped:Connect(function(dt)
 	clock += dt
+	local blockers = secondsBlockers()
 	local reduced = UiMotion.Reduced()
 	local blend = reduced and 1 or 1 - math.exp(-EASE * dt)
 	local running = player:GetAttribute("RunSlot")
@@ -678,6 +736,7 @@ RunService.RenderStepped:Connect(function(dt)
 				circle.Number.Text = seconds == math.huge and "∞" or seconds and tostring(seconds) or "" -- Kami
 				circle.Number.TextColor3 = over and StaminaConfig.COLORS.Full or Color3.new(1, 1, 1)
 			end
+			keepSecondsClear(circle.Number, blockers)
 		end
 	end
 	local circle = running and circles[running]

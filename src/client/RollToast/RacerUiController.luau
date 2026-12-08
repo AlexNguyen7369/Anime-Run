@@ -543,6 +543,15 @@ end
 -- indexFrame gives it the Item role (scaled, at most the token size).
 local rebirthCaption = rebirth.RebirthButton:FindFirstChild("RebirthButtonLabel", true)
 local rebirthBusy, rebirthReply = false, nil
+-- The requirement fill (UI fix pass 2026-12-08, colours proposed): vermilion on its paper track while it fills, Money
+-- green once the cost is met, so a met bar beside the REBIRTH button no longer reads as an error.
+local function paintRebirthFill(eligible)
+	if eligible then
+		AnimeSkin.Dojo.Fill(rebirth.Fill, palette.Money, palette.MoneyDeep)
+	else
+		AnimeSkin.Dojo.Fill(rebirth.Fill, AnimeSkin.Dojo.Colors.VermLight, AnimeSkin.Dojo.Colors.Verm)
+	end
+end
 local function refreshRebirth()
 	local level = player:GetAttribute("RebirthLevel") or 0
 	local nextMultiplier = rebirthConfig.NextMultiplier(level)
@@ -552,6 +561,7 @@ local function refreshRebirth()
 	local required = rebirthConfig.Requirements(level).Money
 	local maxed = level >= rebirthConfig.MAX_LEVEL
 	local eligible = not maxed and rebirthConfig.CanRebirth(level, money.Value)
+	paintRebirthFill(eligible)
 	rebirth.BarText.Text = maxed and "MAX REBIRTH"
 		or string.format("%s / %s", format.MoneyText(money.Value), format.MoneyText(required))
 	UiFeedback.Play("RebirthBar", nil, {
@@ -1153,7 +1163,7 @@ end
 AnimeSkin.Plate(rebirth.Warning, AnimeSkin.Tint.Danger)
 rebirth.WarningTitle:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Verm)
 AnimeSkin.Dojo.Fill(rebirth.Bar, AnimeSkin.Dojo.Colors.Track)
-AnimeSkin.Dojo.Fill(rebirth.Fill, AnimeSkin.Dojo.Colors.VermLight, AnimeSkin.Dojo.Colors.Verm)
+refreshRebirth() -- the fill's colour follows eligibility (paintRebirthFill)
 stats.Points:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Cream)
 AnimeSkin.Dojo.FooterPlate(stats.Points, 10)
 indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)

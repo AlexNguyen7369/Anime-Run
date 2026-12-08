@@ -138,6 +138,19 @@ follows DD 4.46 ("Settings (lacquer ON / OFF switches)"). Colours and sizes are 
   each 64 x 74 (**proposed**, `:166`), one bottle per category showing the strongest active tier. Under each bottle
   its time left: "1h 5m", "9m 33s", "42s" (`:154-163`). The server owns the expiry attributes.
 
+- Run lane (UI fix pass, lead 2026-12-08, every value **proposed**): during a race the race map card (`RacerHud/RaceMap`:
+  its title row, the progress canvas with the YOU and rival markers, TIME and PB) sits in a lane on the right:
+  its top 8 px under the World label (under the pills where there is no World label), its right edge 8 px left of
+  the right column, never into the centre third of the screen (where the runner is) and 8 px above the Turbo bar. Where
+  the lane is smaller than the card, the card scales down, to no less than 0.4 of its size (`RaceProgressMap` fit).
+  Screen space only: rivals' billboards are not judged.
+- Compact roll (`RollToast` `fitCompact`): it stays at the top centre. On phones (viewport height 500 or less) its
+  bottom stays within the top 30 % of the screen (the figure shrinks to fit), and while the race map shows, its right
+  edge stays 8 px left of the card. **proposed**.
+- Team row stamina seconds (`TeamHud`): the number sits at its circle's left middle (12 px out), whole, off the Turbo
+  bar and the Auto button; a frame where the active circle's growth would still bring it onto either lifts it 2 px
+  clear. **proposed**.
+
 ## 6. The panel band, overlap and dim
 
 **Band.** DD 4.42 "Panel size" (line 600): "the band a panel fills reaches 24 px above the hidden Race anchor and
