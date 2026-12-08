@@ -820,6 +820,9 @@ local function bonusesWithRelics(player)
 		b.Money = (b.Money or 0) + relics.Multi(player, id, "Money") - 1
 		b.Luck = (b.Luck or 0) + relics.Multi(player, id, "Luck") - 1
 	end
+	-- Squad Bonus (design doc 4.50): friends in the server, in the additive Luck part like VIP's +10%. Free luck, so
+	-- not behind the paid random items policy. SquadFriends is set by Server/SquadService only.
+	b.Luck = (b.Luck or 0) + GachaConfig.SquadLuck(player:GetAttribute("SquadFriends"))
 	return b
 end
 

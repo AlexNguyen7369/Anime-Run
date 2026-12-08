@@ -438,6 +438,13 @@ local bootReport = require(script.Parent.Boot).Run({
 		end,
 	},
 	{ Name = "ShopService", Required = true, Fn = ShopService.Start }, -- Robux potion receipts and redeem codes
+	{
+		Name = "SquadService",
+		Required = false,
+		Fn = function()
+			require(script.Parent.SquadService).Start() -- friends in the server raise Luck (design doc 4.50)
+		end,
+	},
 	{ Name = "AdminService", Required = false, Fn = AdminService.Start }, -- chat admin commands (docs/ADMIN_COMMANDS_SPEC.md)
 	{
 		Name = "HubPrompts",

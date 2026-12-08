@@ -29,8 +29,9 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
   - every `SquadService.REFRESH_SECONDS` (60 s, **proposed**) for every player, as a slow catch-all (a friendship
     made or ended during the session, an error earlier).
 - Count = the number of other players in the server the player is friends with. A player is never their own friend.
-- Attribute: `SquadFriends` on the Player = `min(count, FRIEND_CAP)`, a whole number from 0 to 3. It is set on every
-  player at join (0 before the first count finishes). Read by the luck (below) and the client (display only).
+- Attribute: `SquadFriends` on the Player = `min(count, FRIEND_CAP)`, a whole number from 0 to 3. It is first written
+  when the player's first count finishes (0 included); until then it is missing, which reads as 0 everywhere. Read
+  by the luck (below) and the client (display only).
 - Overlapping recounts of one player (a join and a leave close together): only the latest one writes the attribute.
 
 ## 3. Luck (server, `GachaService`)

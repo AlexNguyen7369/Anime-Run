@@ -23,6 +23,11 @@ GachaConfig.PER_POINT = { -- each point adds this to its multi (additive, easier
 	Stamina = 0.05, -- +5 % stamina per point (placeholder, design doc 4.6; StaminaConfig.Multi)
 }
 
+-- Squad Bonus (design doc 4.50, docs/SQUAD_BONUS_SPEC.md): each Roblox friend in the same server adds FRIEND_LUCK to the
+-- additive Luck part (like VIP's +10%), counting at most FRIEND_CAP friends. Server/SquadService keeps the count.
+GachaConfig.FRIEND_LUCK = 0.1 -- placeholder
+GachaConfig.FRIEND_CAP = 3 -- placeholder
+
 GachaConfig.RARITY_ORDER = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret", "Eternal" }
 GachaConfig.RARITY_COLORS = {
 	Common = Color3.fromRGB(180, 180, 180),
@@ -158,6 +163,15 @@ function GachaConfig.IsEmphasized(id, ownedIds)
 		return a > b
 	end)
 	return (spec.Chance or 0) >= (chances[GachaConfig.EMPHASIS_RANK] or 1) * GachaConfig.EMPHASIS_MULTI
+end
+
+-- The Squad Bonus for `friends` friends present: FRIEND_LUCK x min(friends, FRIEND_CAP). Anything that is not a
+-- usable count (not a number, NaN, below 0) gives 0; a fraction counts its whole friends.
+function GachaConfig.SquadLuck(friends)
+	if type(friends) ~= "number" or friends ~= friends or friends < 0 then
+		return 0
+	end
+	return GachaConfig.FRIEND_LUCK * math.min(math.floor(friends), GachaConfig.FRIEND_CAP)
 end
 
 -- Stat points earned from the index: floor(unique / DISCOVERIES_PER_POINT).

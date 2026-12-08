@@ -272,6 +272,11 @@ local function paintOdds()
 	end
 	local luck = (shownLuck or 1) * (showTurbo and shownTurbo or 1)
 	luckLine.Text = string.format("Your luck: x%.2f   Turbo roll: x%d", shownLuck or 1, shownTurbo)
+	-- Squad Bonus (design doc 4.50): already inside the server's luck; named here while it is above 0
+	local squad = GachaConfig.SquadLuck(player:GetAttribute("SquadFriends"))
+	if squad > 0 then
+		luckLine.Text ..= string.format("   Squad Bonus: +%d%%", math.floor(squad * 100 + 0.5))
+	end
 	lit[1](not showTurbo)
 	lit[2](showTurbo)
 	for order, row in GachaConfig.OddsPercents(luck) do
@@ -321,6 +326,16 @@ function RollOptions.OpenDetails()
 	readLuck()
 	paintOdds()
 end
+
+-- A friend arriving or leaving changes the luck: reread it so the line and the odds agree (design doc 4.50, 6).
+player:GetAttributeChangedSignal("SquadFriends"):Connect(function()
+	if details.Visible then
+		task.delay(0.2, function() -- past GetRollLuck's REMOTE_COOLDOWN
+			readLuck()
+			paintOdds()
+		end)
+	end
+end)
 
 -- Paid luck boosts must show updated odds while active (design doc 6).
 task.spawn(function()
