@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-08, agent 1): fix-hud-5 (from neon-dojo-trim 2bc9515d)
+- MetFillGreen flag (UiTheme.Rebirth, default false, lead proposal awaiting owner); ui_fix_rebirth_bar check renamed rebirth_fill_met and follows the flag; ui_rebirth untouched. Phone Rebirth: REBIRTH beside requirements when too short to stack (code + UiResponsive model). The WARNING model row is agent 2's (fix-panels-2), not mine.
+
 ## RESUME HERE (2026-12-08, agent 1): fix-hud-4 (from neon-dojo-trim 98d64e44)
 - c2282280: phone Rebirth in two columns under the warning, no scroll list (RebirthMiddle removed); UiResponsive model synced (phone Rebirth, floorBox footer, Stats rows, profile cards). Studio rerun owed (lead): ui_fix_rebirth_clip and ui_responsive on the phone.
 
