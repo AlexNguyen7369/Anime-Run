@@ -25,7 +25,7 @@ IVS screens, kept by name.
 
 DD 4.40 (line 574): "one column on the left edge holds Index, Items and Rebirth, top to bottom; one column on the right
 edge holds Quests, Shop and Market. Daily and Settings stay as the top-right pills, Auto and Upgrade stay as the bottom
-pair beside the LEVEL / TURBO LUCK bars, all with the Tab tilt icons. The red count badge stays at the icon's top-left.
+pair beside the LEVEL / TURBO LUCK bars, all with the Tab tilt icons. The red count badge stays at the icon's top-left (sakura pink since 2026-12-08, DD 4.46 "Neon dojo trim").
 Panels (4.42) centre between the two columns, 8 px clear of each." DD 4.40 (line 575) then moves Market out: "the
 right column holds Quests and Shop". DD 4.45 (line 686) adds "a new Summon button in the right column under Shop (key
 letter G, **proposed**)".
@@ -79,7 +79,8 @@ Rules the code keeps:
   `UiSpec.luau:1095`.
 - The look of every entry is the DD 4.46 "HUD look" (line 844): "the 4.40 Tab tilt icons with white outlined labels
   and key letters and no tile frame, dark round top-right pills, Money and Gems as gradient numbers with no plate ...
-  Positions, sizes, key letters, badges and behaviour do not change (4.40, `HUD_LAYOUT_SPEC`)."
+  Positions, sizes, key letters, badges and behaviour do not change (4.40, `HUD_LAYOUT_SPEC`)." Recoloured since
+  2026-12-08 by DD 4.46 "Neon dojo trim" (`docs/UI_NEON_TRIM_SPEC.md`); positions and sizes here are unchanged.
 - The Index is character discovery (DD 4.22, 4.29, 4.36, 4.38): its tabs are CHARACTERS, ENEMIES, SIDEKICKS and RELICS;
   consumables are used from the Items Misc tab, so the generated CONSUMABLES tab stays hidden and empty
   (`src/client/RollToast/Ui/InventoryTabs.luau:2-5`).
@@ -126,7 +127,7 @@ follows DD 4.46 ("Settings (lacquer ON / OFF switches)"). Colours and sizes are 
 ## 5. Top-right pills and the bottom-right status strip
 
 - Pills (DD 4.40): Daily, Market, Settings, left to right, in a row 12 px from the right edge and 7 px down, 8 px
-  apart, 44 px tall, dark (18, 18, 21) at 0.12 transparency, round (`HudChrome.client.luau:282-310`). Daily and
+  apart, 44 px tall, round, coloured by `docs/UI_NEON_TRIM_SPEC.md` (was dark (18, 18, 21) at 0.12 before 2026-12-08), (`HudChrome.client.luau:282-310`). Daily and
   Market are 146 px wide, so the "23:59:59" countdown never resizes the row (`:299`, `:336-348`); Settings is a
   44 px round button (`:349`). All **proposed**.
 - The Daily caption reads "Daily" while today's reward is unclaimed, else the time to the next UTC day

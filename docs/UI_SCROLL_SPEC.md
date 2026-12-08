@@ -24,7 +24,8 @@ Design doc 4.46 lists each layout. Reference frame per GUI (`assets/ui/scroll_re
 `drafts/shots/`): index, phone_index, backpack, shop, market, quests, daily, rebirth, stats, settings, settings_profile,
 tracks, duel, starter, itemmenu, pickers, rolloptions, toasts, bosses, bossreward, bossinvite, bosshud, hud_a (reverted
 2026-11-23, "too blocky and cluttered"; withdrawn 2026-11-24, see "HUD exception").
-Not built: hud_b (option B rejected), upgrades (the Upgrades tree stays as it is).
+Not built: hud_b (this page's Scroll Dojo HUD option B, rejected; not the 2026-12-08 reskin option B), upgrades (the
+Upgrades tree stays out of the Scroll Dojo kit; it is recoloured ink and gold by DD 4.46 "Neon dojo trim").
 
 ## HUD exception (owner 2026-11-24, design doc 4.46 "HUD look")
 - The always-on HUD is not part of this redesign, in World 1 and World 2 alike: it skips option A

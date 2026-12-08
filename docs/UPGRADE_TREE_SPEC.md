@@ -135,7 +135,8 @@ How the effects combine:
   its ScreenGui may cover anything in other ScreenGuis and the panel band rules do not apply. Overlaps inside it stay
   checked.
 - Look: DD 4.46 (lines 803-804): "Not in scope (owner 2026-11-20): the Upgrades tree keeps today's look, full-screen
-  layout and open motion."
+  layout and open motion." Owner 2026-12-08 (DD 4.46, "neon dojo trim"): recoloured from navy and cyan to ink and gold;
+  layout, hexes, open motion and behaviour stay (`docs/UI_NEON_TRIM_SPEC.md`).
 - Exit and HUD: DD 4.33 (line 417, "owner to review"): "Upgrades has no EXIT and hides the HUD buttons while open".
   The tree closes only through its Close (X) button (`src/client/UiTest/UiSpec.luau:2640-2641`). The columns and bars
   hide while it is open; the Auto / Upgrade pair stays, as DD 4.27 (line 360) keeps it drawn on desktop

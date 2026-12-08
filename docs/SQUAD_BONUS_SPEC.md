@@ -52,7 +52,8 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
   `Your luck: x<luck>   Turbo roll: x<turbo>   Squad Bonus: +<N>%` while `SquadFriends > 0`, else as today. The odds
   rows already use the server's `GetRollLuck`, which includes the bonus (DD section 6: odds at the current luck).
   The Details popup shows one total luck, no per-source list today; see question Q1.
-- **HUD chip** (`src/client/SquadChip.client.luau`): a small "SQUAD +N%" dark round pill with an icon on its left, in
+- **HUD chip** (`src/client/SquadChip.client.luau`): since 2026-12-08 its pill takes the other pills' DD 4.46 "Neon dojo
+  trim" colours (`docs/UI_NEON_TRIM_SPEC.md`), which replace the dark fill below. A small "SQUAD +N%" round pill with an icon on its left, in
   the old HUD's look (DD 4.46 "HUD look": the dark round pill of the top-right pills and the World label: dark
   (18, 18, 21) at 0.12 transparency, fully round corners, white FredokaOne text with a `UiTheme.Outline` outline; the "+N%" in the HUD gold
   `UiTheme.Palette.Gold`, as in the chip art the owner approved 2026-12-08).
@@ -92,4 +93,5 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
   build gives it to every player. Confirm.
 - Q3: Chip position (beside the Turbo bar, see section 4) and the toast text are proposed (the icon art was approved 2026-12-08).
 - Q4 (answered by the owner 2026-12-08, "keep the dark grey pill"): the chip keeps the 4.46 dark pill (18, 18, 21) at
-  0.12, not the mock's navy.
+  0.12, not the mock's navy. Superseded the same day by design doc 4.46 "Neon dojo trim": the chip's pill takes the
+  lacquer plum, gold rim and glow of the other pills (`docs/UI_NEON_TRIM_SPEC.md`).
