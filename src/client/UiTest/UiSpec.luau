@@ -1157,6 +1157,10 @@ UiSpec.PanelCoversReadouts = {
 	-- Money (and MoneyValue / Gems inside it) is a display-only read-out like Speed (2026-10-08, gate run 5).
 	Readouts = { "RacerHud/Money" },
 	Surfaces = { "Panel", "Modal", "Face" },
+	-- Design doc 4.46: a scroll panel's painted surface is its handscroll paper (Client/DojoHandscroll, parented to the
+	-- panel), full size and opaque at rest; the Index clears its Face over it (IndexAnimeStyle), so the paper is judged
+	-- whenever the panel has one. It is held to the same rules (shown, opaque, over the whole overlap).
+	ScrollPaper = "Handscroll/Paper",
 	MaxSurfaceTransparency = 0.05,
 }
 

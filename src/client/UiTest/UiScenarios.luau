@@ -3928,7 +3928,11 @@ local function panelCoverProblem(panelPath, readoutPath, region, rectOf)
 		return ("panel DisplayOrder %d <= read-out %d"):format(pg.DisplayOrder, rg.DisplayOrder)
 	end
 	local surface = panel
+	local paper = findPath(panelPath .. "/" .. cfg.ScrollPaper)
 	local deeper = true
+	if paper and paper:IsA("GuiObject") then
+		surface, deeper = paper, false -- the handscroll's paper is what draws (UiSpec.PanelCoversReadouts.ScrollPaper)
+	end
 	while deeper do
 		deeper = false
 		for _, name in cfg.Surfaces do
