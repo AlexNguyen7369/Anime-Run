@@ -160,6 +160,7 @@ UiScenarios.Names = {
 	"ui_panels",
 	"ui_upgrades",
 	"ui_upgrades_trim", -- design doc 4.46 "neon dojo trim" (2026-12-08): ink and gold, states apart, layout kept
+	"ui_fix_pass", -- the UI fix pass (owner 2026-12-08): phone band, owned cards, gift pills, switching, bosses fit, tree column
 	"ui_progression_layout",
 	"ui_progression_hud",
 	"ui_rebirth",
