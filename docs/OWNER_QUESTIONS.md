@@ -744,3 +744,7 @@ questions itself. They are lead proposals, not rules, until the owner rules on e
   Lead recommends: yes (the icon is unreachable only while a panel is open, and closing the panel shows it again); the
   alternative is a band 8 px clear of the icon, about 50 px narrower on phones. (The Money read-out was already
   coverable, UiSpec.AllowOverlap, 2026-10-08.)
+  Same question for the **potion bottles** (`RacerProgression/PotionStatus`, 64x74 each, growing left from 192 px in
+  from the right, 8 px off the bottom): on a 750x381 phone one active potion sits at about x 494-558, inside the band.
+  While a panel is open on a phone, may it cover the active potion bottles too? Lead recommends: yes, same reason.
+  Until you answer, neither is exempt for potions (the tests do not yet open a panel with a potion active on phones).
