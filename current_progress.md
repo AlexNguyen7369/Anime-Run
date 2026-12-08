@@ -510,6 +510,7 @@
 507. 2026-12-08 — Alex Nguyen — Made ui_layout's phone-band covers still require the panel's opaque surface over the HUD (rules audit) and marked the weather icon pending the owner, on feature/alex/fix-panels-3; offline red 0 in both worlds.
 508. 2026-12-08 — Alex Nguyen — Pointed ui_layout's panel cover check at a scroll panel's handscroll paper (the Index's real surface; its Face is cleared on purpose) on feature/alex/fix-panels-4, with no exemption; offline red 0 in both worlds.
 509. 2026-12-08 — Alex Nguyen — Merged fix-hud-3..5 and fix-panels-2..4 and Studio-verified the final head: ui_layout 893/893 desktop and 884/884 phone, all ui_fix_* and Rebirth scenarios green on both, trim scenarios still green; green Rebirth fill gated off (UiTheme.Rebirth.MetFillGreen) pending the owner; six owner questions in OWNER_QUESTIONS.
+510. 2026-12-08 — Alex Nguyen — Ran the remaining Studio checks on the PR #40 head: ui_panels 1194/1194 on World 1 desktop, World 2 ui_layout 893/893 desktop and 884/884 phone, and every World 2 phone ui_fix_* scenario green; recorded in nightly-report.md and the PR body.
 
 ## What's next
 **Owner review of draft PR #40 (feature/alex/neon-dojo-trim): answer the six 2026-12-08 OWNER_QUESTIONS (run lane, compact roll, Seconds move, green Rebirth fill, Server Luck gift pills, phone band over weather icon and potions), then apply the answers and mark the PR ready.**
