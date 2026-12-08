@@ -300,7 +300,7 @@ function Style.Attach(refs)
 	end
 	-- state: "Ready", "Progress" or "Claimed"; fraction: the server's progress, 0 to 1. The row is a paper slip with the
 	-- state's bar at its left end and a thin progress bar (quests.html); its Selection edge stays clear. Claim: the
-	-- vermilion tile when ready, a muted outlined LOCKED button in progress, a round vermilion stamp when claimed.
+	-- vermilion tile when ready, a muted outlined IN PROGRESS button in progress, a round vermilion stamp when claimed.
 	function controller:Row(row, state, fraction)
 		row:SetAttribute("AnimeRow", state)
 		row.Selection.Transparency = 1

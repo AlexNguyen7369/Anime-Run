@@ -108,7 +108,8 @@ Display only (DD 4.42:595). `Client/BoostDailyUi` draws the Quests view of the s
   DD 4.43 "Sakura Dojo Hub" item 6): a Quests board in the hub whose prompt opens the Quests panel, with a QUESTS header
   (`docs/WORLD_REDESIGN_SPEC.md` 4.5); not built yet.
 - DAILY and WEEKLY tabs (`src/client/BoostDailyUi.client.luau:155-166`, `:818-831`).
-- One row per quest: name, "<current> / <target> • <reward>", and a button "CLAIM" (active), "LOCKED" or "CLAIMED".
+- One row per quest: name, "<current> / <target> • <reward>", and a button "CLAIM" (active), "IN PROGRESS" or "CLAIMED"
+  (UI fix pass 2026-12-08: was "LOCKED", which misnamed DD 4.42 / 4.46's in-progress state; the wording is **proposed**).
   Rows are tinted by state: Ready, Progress, Claimed (`src/client/BoostDailyUi.client.luau:715-791`;
   `src/client/QuestAnimeStyle.luau:12-17`, colours **placeholder**).
 - A detail card for the selected row: "DAILY QUEST" / "WEEKLY QUEST", the name, a progress bar with
