@@ -191,15 +191,10 @@ function Progression.Build(h)
 		local world = h.find(Spec.Progression.TreeWorld)
 		local panel = h.find("RacerUpgrades/Panel")
 		colourCheck("trim_backdrop", panel and panel.BackgroundColor3, Look.Backdrop)
-		-- BackgroundTransparency is stored as a float32 (0.38 reads back 0.379999995): compare to the token within 0.001
-		local backdropT = panel and panel.BackgroundTransparency
-		h.check(
-			res,
-			"trim_backdrop_transparency",
-			backdropT,
-			Look.BackdropTransparency,
-			type(backdropT) == "number" and math.abs(backdropT - Look.BackdropTransparency) < 0.001
-		)
+		-- BackgroundTransparency is stored as a float32 (0.38 reads back 0.379999995): compare exactly to the token rounded
+		-- to float32, so the check stays exact
+		local wantT = string.unpack("f", string.pack("f", Look.BackdropTransparency))
+		expect(res, "trim_backdrop_transparency", panel and panel.BackgroundTransparency, wantT)
 		local title, balance = h.find("RacerUpgrades/TreeTitle"), h.find("RacerUpgrades/Balance")
 		colourCheck("trim_title_plate", title and title.BackgroundColor3, Look.Plate)
 		colourCheck("trim_balance_plate", balance and balance.BackgroundColor3, Look.Plate)
