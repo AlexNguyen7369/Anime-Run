@@ -1718,6 +1718,16 @@ local function placeProps(x, y, w, h)
 end
 local TOKEN, SPACE = Skin.Size, Skin.Space
 local RUNTIME = {}
+-- RacerUiController's TEXT_FLOOR (design doc 4.42) and floorBox: a text box's height in units that holds 13 px (2 to
+-- spare) at the panel's resting scale, grown about its middle.
+local TEXT_FLOOR = 13
+local function floorBox(scale, y, h)
+	local need = math.ceil((TEXT_FLOOR + 2) / scale)
+	if h >= need then
+		return y, h
+	end
+	return y - math.floor((need - h) / 2), need
+end
 local function racerChrome(out, frame, small, units)
 	local W, H = small and Units.PhoneW or Units.W, small and Units.PhoneH or Units.H
 	local g = { W = W, H = H, Tabs = small and 90 or 98, Top = small and 144 or 164, u = units }
@@ -1761,13 +1771,15 @@ local function racerChrome(out, frame, small, units)
 			end
 		end
 	end
-	-- The count line and its lacquer FooterPlate sibling, centred on it (its width follows the text: place only)
-	function g.footer(rel)
+	-- The count line and its lacquer FooterPlate sibling, centred on it (its width follows the text: place only). The
+	-- line grows about its middle to hold 13 px at the panel's scale (RacerUiController floorBox, fix-hud-3).
+	function g.footer(rel, scale)
 		local x, w = math.floor(W * 303 / 920), math.floor(W * 312 / 920)
-		local line = put(rel, placeProps(x, H - 60, w, 28))
+		local y, h = floorBox(scale, H - 60, 28)
+		local line = put(rel, placeProps(x, y, w, h))
 		local plate = line and line.Parent:FindFirstChild("FooterPlate")
 		if plate then
-			out[plate] = { Position = UDim2.fromOffset(x + w / 2, H - 60 + 14) }
+			out[plate] = { Position = UDim2.fromOffset(x + w / 2, y + h / 2) }
 		end
 	end
 	return g
@@ -1810,7 +1822,7 @@ RUNTIME["RacerStats/Panel"] = function(out, frame, input)
 	g.tabsRow("Face/Header/Face/RebirthTabs")
 	local width = g.W - 112
 	g.put("Face/StatsHost", placeProps(56, g.Top, width, g.Height))
-	g.footer("Face/Header/Face/Points")
+	g.footer("Face/Header/Face/Points", input.Scale)
 	local list = find(frame, "Face/StatsHost/Rows")
 	local rows = {}
 	for _, row in list and list:GetChildren() or {} do
@@ -1829,8 +1841,11 @@ RUNTIME["RacerStats/Panel"] = function(out, frame, input)
 	local rowH = math.floor((g.Height - gap * (#rows - 1)) / #rows)
 	local pad, lineGap, barH = inner, u(4), u(6)
 	local textH = rowH - 2 * pad - 2 * lineGap - barH
-	local nameH = math.floor(textH * 0.55)
-	local lineH = textH - nameH
+	-- rows grow to hold 13 px lines (RacerUiController, fix-hud-3)
+	local lineMin = math.ceil((TEXT_FLOOR + 2) / input.Scale)
+	local nameH = math.max(math.floor(textH * 0.55), lineMin)
+	local lineH = math.max(textH - math.floor(textH * 0.55), lineMin)
+	rowH = math.max(rowH, 2 * pad + 2 * lineGap + barH + nameH + lineH)
 	local slant = u(24)
 	local artSize = rowH - 2 * pad
 	local plusSize = math.min(u(SPACE.Button), rowH - 2 * inner)
@@ -1880,7 +1895,7 @@ RUNTIME["RacerSettings/Panel"] = function(out, frame, input)
 			placeProps(width - slant - toggleW, math.floor((rowH - toggleH) / 2), toggleW, toggleH)
 		)
 	end
-	g.footer("Face/AnimeFooterLine")
+	g.footer("Face/AnimeFooterLine", input.Scale)
 	local host = g.put("Face/PlayerProfile", placeProps(left, g.Top, width, g.Height))
 	local plates = {}
 	for _, row in host and host:GetChildren() or {} do
@@ -1897,7 +1912,10 @@ RUNTIME["RacerSettings/Panel"] = function(out, frame, input)
 	local cardH = math.floor((g.Height - 2 * gap) / 3)
 	local textX = pad + u(SPACE.Inner)
 	local textW = cardW - textX - pad
-	local nameH = math.floor((cardH - 2 * pad) * 0.4)
+	-- cards grow to hold 13 px lines (RacerUiController, fix-hud-3)
+	local lineMin = math.ceil((TEXT_FLOOR + 2) / input.Scale)
+	local nameH = math.max(math.floor((cardH - 2 * pad) * 0.4), lineMin)
+	cardH = math.max(cardH, 2 * pad + nameH + lineMin)
 	for _, row in plates do
 		local i = row.LayoutOrder - 1
 		out[row] = placeProps(i % 2 * (cardW + gap), math.floor(i / 2) * (cardH + gap), cardW, cardH)
@@ -1914,7 +1932,7 @@ RUNTIME["RacerRebirth/Panel"] = function(out, frame, input)
 	local u = racerUnits(input.Small, input.Scale)
 	local g = racerChrome(out, frame, input.Small, u)
 	g.tabsRow("Face/Header/Face/RebirthTabs")
-	g.footer("Face/AnimeFooterLine")
+	g.footer("Face/AnimeFooterLine", input.Scale)
 	local left, width = 56 + u(SPACE.Inset), g.W - 112 - 2 * u(SPACE.Inset)
 	local gap, inner, pad = u(SPACE.Gap), u(SPACE.Inner), u(SPACE.Pad)
 	local headH, lineH = u(TOKEN.Section + 4), u(TOKEN.Body + 4)
@@ -1935,44 +1953,31 @@ RUNTIME["RacerRebirth/Panel"] = function(out, frame, input)
 	local cardH = math.max(0, reqTop - gap - rewardsTop - headH - inner)
 	local cardW = math.floor((width - 2 * gap) / 3)
 	local stepX, stepY, rewardsH = cardW + gap, 0, headH + inner + cardH
-	-- Phones (afff07c): Rewards (cards stacked) and Requirements scroll in RebirthMiddle, a ScrollingFrame left of a
-	-- narrower REBIRTH button, under the warning. On a desktop window the two still hang off Face, so their phone rects
-	-- are given in Face's space (the middle's offset added); under a live RebirthMiddle they are in its canvas.
-	local mx, my = 0, 0
+	-- Phones (fix-hud-4, lead's iPhone run 2026-12-08: a 102 px scroll list held 184 px): nothing scrolls. Under the
+	-- warning, the three rewards are stacked one-line rows (13 px text, 6 to spare) in the left column; REQUIREMENTS
+	-- and its bar top the right column, the narrower REBIRTH button under them.
+	local iconPad = inner
 	if input.Small then
+		local colW, small = math.floor((width - gap) / 2), math.floor(inner / 2)
+		cardH = math.max(lineH, math.ceil((TEXT_FLOOR + 6) / input.Scale))
+		cardW, stepX, stepY, iconPad = colW, 0, cardH + small, small
+		rewardsH = headH + inner + 3 * cardH + 2 * small
+		reqW = width - colW - gap
 		buttonW = u(110)
-		local listW = width - buttonW - gap
+		g.put("Face/Requirements", placeProps(left + colW + gap, rewardsTop, reqW, reqH))
+		g.put("Face/Requirements/RequirementsTitle", placeProps(0, 0, reqW, headH))
+		g.put("Face/Requirements/Bar", placeProps(0, headH + inner, reqW, barH))
+		g.put("Face/Requirements/Bar/Face/BarText", placeProps(0, 0, reqW, barH))
 		g.put("Face/RebirthButton", placeProps(left + width - buttonW, bottom - buttonH, buttonW, buttonH))
-		local middle = find(frame, "Face/RebirthMiddle")
-		if middle then
-			out[middle] = placeProps(left, rewardsTop, listW, bottom - rewardsTop)
-		end
-		local rewards = find(frame, "Face/Rewards") or find(frame, "Face/RebirthMiddle/Rewards")
-		if not (rewards and rewards.Parent and rewards.Parent.Name == "RebirthMiddle") then
-			mx, my = left, rewardsTop
-		end
-		left, rewardsTop, width = 0, 0, listW - u(12) -- clear of the scroll bar
-		cardH, cardW = lineH + 2 * inner, width
-		stepX, stepY = 0, cardH + inner
-		rewardsH = headH + inner + 3 * cardH + 2 * inner
-		reqW, reqTop = width, rewardsH + gap
-		for _, base in { "Face/Requirements", "Face/RebirthMiddle/Requirements" } do
-			g.put(base, placeProps(mx, my + reqTop, reqW, reqH))
-			g.put(base .. "/RequirementsTitle", placeProps(0, 0, reqW, headH))
-			g.put(base .. "/Bar", placeProps(0, headH + inner, reqW, barH))
-			g.put(base .. "/Bar/Face/BarText", placeProps(0, 0, reqW, barH))
-		end
+		width = colW
 	end
-	local iconSize = math.max(0, cardH - 2 * inner)
-	for _, base in input.Small and { "Face/Rewards", "Face/RebirthMiddle/Rewards" } or { "Face/Rewards" } do
-		g.put(base, placeProps(mx + left, my + rewardsTop, width, rewardsH))
-		g.put(base .. "/RewardsTitle", placeProps(0, 0, width, headH))
-	end
+	local iconSize = math.max(0, cardH - 2 * iconPad)
+	g.put("Face/Rewards", placeProps(left, rewardsTop, width, rewardsH))
+	g.put("Face/Rewards/RewardsTitle", placeProps(0, 0, width, headH))
 	for i, name in { "LuckReward", "SpeedReward", "PointReward" } do
-		local card = (find(frame, "Face/RebirthMiddle/Rewards") and "Face/RebirthMiddle/Rewards/" or "Face/Rewards/")
-			.. name
+		local card = "Face/Rewards/" .. name
 		g.put(card, placeProps((i - 1) * stepX, headH + inner + (i - 1) * stepY, cardW, cardH))
-		g.put(card .. "/Face/" .. name .. "Icon", placeProps(pad, inner, iconSize, iconSize))
+		g.put(card .. "/Face/" .. name .. "Icon", placeProps(pad, iconPad, iconSize, iconSize))
 		local x = pad + iconSize + inner
 		g.put(card .. "/Face/" .. name .. "Caption", placeProps(x, 0, cardW - x - pad, cardH))
 	end
