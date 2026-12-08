@@ -292,17 +292,27 @@
 ### Skipped
 - World 2 colours for the Items/Quests/Team stalls (pre-existing: their _W2 rows reuse World 1 meshes; needs an export and upload).
 
-## Nightly run 2026-12-08 ~08:30 → in progress (see final chat report)
+## Nightly run 2026-12-08 ~08:30 → ~11:05
 
 ### Blocked (needs you)
-- Five fix-pass lead proposals change HUD layout or behaviour that DD 4.40/4.46 fix: race map lane, compact roll top 30% on phones, stamina Seconds move, green Rebirth fill, Server Luck gift pills. Recorded in docs/OWNER_QUESTIONS.md; on the branch marked "awaiting owner".
-- Uploads (11 plinth icons, Squad icon), 7 badge ids, Squad Q1/Q2, trim Q1 glow / Q2 plates: owner-only.
+- Six owner questions (docs/OWNER_QUESTIONS.md "2026-12-08 UI fix pass: lead proposals awaiting the owner"): race map lane, compact roll on phones, stamina Seconds move, green Rebirth fill (built, off by default), Server Luck gift pills, phone band covering the weather icon and active potions. They change things DD 4.40/4.46 fix, so they are not decided. State: on feature/alex/neon-dojo-trim, draft PR #40.
+- Merging PR #40: owner-only.
+- Uploads (11 plinth icons, Squad icon), 7 badge ids, Squad Q1/Q2, trim Q1 glow / Q2 plates: owner-only, unchanged.
 
 ### Done
-- tmux: destroy-unattached/exit-unattached/exit-empty off, lock-after-time 0, live and in ~/.tmux.conf.
-- Studio: ui_neon_trim, ui_hud_look_by_world, ui_squad_chip, ui_upgrades_trim green in W1 and W2, desktop and iPhone 17 Pro. Review page https://claude.ai/artifact/Js9beJ79DAUkidW77YgE6K (private).
-- Fixes from Studio: info card NeonRim (b8c135ee), exact float32 backdrop check (a1be7937), Index Sidekick/Relic paper (d0fbf632), text floor ratchet (in c9ef95a4).
-- Merged fix-theme, fix-panels, fix-hud, fix-hud-2. Offline suite red 0 both worlds; rules audit fixes c9ef95a4.
+- tmux keep-alive: destroy-unattached/exit-unattached/exit-empty off, lock-after-time 0, live and in ~/.tmux.conf.
+- Neon dojo trim Studio check, W1 and W2, desktop and iPhone 17 Pro: ui_neon_trim 82, ui_hud_look_by_world 20, ui_squad_chip 44/46, ui_upgrades_trim 169, all green. Review page (private): https://claude.ai/artifact/Js9beJ79DAUkidW77YgE6K
+- Integrated fix-theme, fix-panels, fix-panels-2..4, fix-hud, fix-hud-2..5. Final head Studio: ui_layout 893/893 desktop, 884/884 phone; ui_fix_pass 31/32; Rebirth clip/bar/ui_rebirth green desktop and phone; ui_stats, ui_settings_profile, ui_progression_layout, ui_shop, ui_boss_paid green. Offline suite red 0 both worlds.
+- My fixes from Studio: info card NeonRim (b8c135ee), exact float32 backdrop check (a1be7937), Index Sidekick/Relic paper (d0fbf632), text floor no longer ratchets (landed in c9ef95a4).
+- Two rules audits, all findings fixed (c9ef95a4, ff2ebfbb, fix-panels-3, ecdd2392).
+- Draft PR #40 opened.
 
 ### Decisions I made for you
-- Kept the fix-pass layout moves on the branch (marked awaiting owner) instead of reverting them; revert = drop the RaceProgressMap/RollToast/TeamHud/RacerUiController fix-hud hunks.
+- Kept the five fix-pass layout proposals on the branch marked "awaiting owner" instead of reverting; the green Rebirth fill is behind UiTheme.Rebirth.MetFillGreen=false so current rules hold. Revert: drop the fix-hud hunks / flip the flag.
+- Accepted agent 1's ui_fix_text_floor unit change (MinTextSize read as screen px): measured in Studio that scaled limits are screen px; the 13 px floor is still enforced (auditor agreed).
+- Phone Rebirth became two columns instead of a scroll list (lead layout, recorded in REBIRTH_SPEC as proposed); content and order unchanged.
+- Did not add the potion bottles to the phone-band exemptions; asked you instead.
+
+### Skipped / not run
+- ui_panels (did not report within 3 min on W1 desktop), W2 phone fix scenarios, W2 ui_layout. A phone screenshot of the new Rebirth layout (the harness opens and closes the panel too fast to capture).
+- My floor fix was swept into the doc subagent's commit c9ef95a4 rather than its own commit (pushed history, not rewritten).

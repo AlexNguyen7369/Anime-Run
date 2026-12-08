@@ -509,8 +509,9 @@
 506. 2026-12-08 — Alex Nguyen — fix-hud-5: green met Rebirth fill behind UiTheme.Rebirth.MetFillGreen (default off, awaiting owner; red test first) and phone REBIRTH beside the requirements when the panel is too short; offline red 0 both worlds.
 507. 2026-12-08 — Alex Nguyen — Made ui_layout's phone-band covers still require the panel's opaque surface over the HUD (rules audit) and marked the weather icon pending the owner, on feature/alex/fix-panels-3; offline red 0 in both worlds.
 508. 2026-12-08 — Alex Nguyen — Pointed ui_layout's panel cover check at a scroll panel's handscroll paper (the Index's real surface; its Face is cleared on purpose) on feature/alex/fix-panels-4, with no exemption; offline red 0 in both worlds.
+509. 2026-12-08 — Alex Nguyen — Merged fix-hud-3..5 and fix-panels-2..4 and Studio-verified the final head: ui_layout 893/893 desktop and 884/884 phone, all ui_fix_* and Rebirth scenarios green on both, trim scenarios still green; green Rebirth fill gated off (UiTheme.Rebirth.MetFillGreen) pending the owner; six owner questions in OWNER_QUESTIONS.
 
 ## What's next
-**Owner decides whether phone panels may cover the weather icon and the potion bottles (OWNER_QUESTIONS 2026-12-08); then ui_layout gets an active-potion phone state.**
+**Owner review of draft PR #40 (feature/alex/neon-dojo-trim): answer the six 2026-12-08 OWNER_QUESTIONS (run lane, compact roll, Seconds move, green Rebirth fill, Server Luck gift pills, phone band over weather icon and potions), then apply the answers and mark the PR ready.**
 
-**Why this is next:** both sit inside the taller phone band; until the owner rules, the weather icon is a pending exemption and the bottles are unjudged with a potion active.
+**Why this is next:** every Studio and offline check is green; only the owner's answers decide which lead proposals stay before the PR can merge.

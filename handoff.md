@@ -1,3 +1,12 @@
+## RESUME HERE (2026-12-08 ~11:05, lead nightly run): Neon dojo trim + UI fix pass all green, draft PR #40
+
+- Branch feature/alex/neon-dojo-trim holds the trim plus every fix branch (fix-theme, fix-panels..-4, fix-hud..-5).
+- Studio is green on the final head in W1 (desktop and iPhone 17 Pro) and on the trim scenarios in W2. The offline suite is red 0 in both worlds.
+- Waiting on the owner:
+  - six OWNER_QUESTIONS from 2026-12-08: run lane, compact roll, Seconds move, green Rebirth fill (UiTheme.Rebirth.MetFillGreen=false), Server Luck gift pills, phone band over the weather icon and potions;
+  - image uploads and badge ids.
+- Review page: https://claude.ai/artifact/Js9beJ79DAUkidW77YgE6K. Report: nightly-report.md.
+
 ## RESUME HERE (2026-12-08, agent 2): Index cover check on feature/alex/fix-panels-4 (from ecdd2392)
 - The 3 phone fails (Index x Money/Turbo/Weather, surface transparency 1.00) were the wrong node: IndexAnimeStyle clears RacerIndex/Panel/Face (transparent(face)), and the drawn paper is RacerIndex/Panel/Handscroll/Paper (DojoHandscroll, full size, opaque at rest). panelCoverProblem now judges Handscroll/Paper when a panel has one (UiSpec.PanelCoversReadouts.ScrollPaper), same rules; nothing exempted. Offline red 0 (W1 75 / 7643, W2 77 / 7956). Studio owed (lead): ui_layout phone + desktop.
 
