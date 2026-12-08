@@ -87,6 +87,9 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
 
 ## 6. Open questions for the owner
 
+- Answered (owner 2026-12-08, verbatim "go ahead with reccomended": keep as built): Q1 Details keeps one luck line with "Squad Bonus: +N%" added, no full per-source
+  list; Q2 the Squad Bonus goes to every player, policy-restricted ones included; Q3 the chip position and toast text stay
+  as built (values still **proposed**, tunable). The questions were:
 - Q1: Details has no per-source luck list today, only one total. This build adds "Squad Bonus: +N%" to the luck line.
   Should Details list every luck source (rebirth, VIP, potions, weather, Relics, Squad)?
 - Q2: VIP's +10% Luck is off for players whose policy restricts paid random items. The Squad Bonus is free, so this

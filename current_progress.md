@@ -513,6 +513,7 @@
 510. 2026-12-08 — Alex Nguyen — Ran the remaining Studio checks on the PR #40 head: ui_panels 1194/1194 on World 1 desktop, World 2 ui_layout 893/893 desktop and 884/884 phone, and every World 2 phone ui_fix_* scenario green; recorded in nightly-report.md and the PR body.
 511. 2026-12-08 — Alex Nguyen — Recorded the owner's "Merge as built (Recommended)" ruling on the six fix-pass proposals (run lane, phone compact roll, Seconds move approved; green Rebirth fill kept off; Server Luck pills removed; phone band may cover the weather icon and potions) in the design doc 4.40/4.42/4.46 and change log, the specs and OWNER_QUESTIONS; rules audit fixes applied; PR #40 merged to main.
 512. 2026-12-08 — Alex Nguyen — Updated handoff.md after PR #40 merged (owner ruling, places saved W1 v1066 / W2 v314, sidekick_rotation flake noted), opened as PR #41.
+513. 2026-12-08 — Alex Nguyen — Recorded the owner's "go ahead with reccomended" as keeping what is built: trim glow on pills and Turbo bar, team plates in lacquer and rim, Squad Details one luck line, Squad Bonus for every player, chip position and toast as built (design doc 4.46/4.50, change log, specs).
 
 ## What's next
 **Owner uploads: the 11 gold-plinth HUD icons and the Squad chip icon, and the 7 badge ids (design doc 4.40, 4.50, 4.51), then wire them in and Studio-check.**

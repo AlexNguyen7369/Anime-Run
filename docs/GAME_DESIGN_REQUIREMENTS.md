@@ -886,7 +886,8 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   vermilion; alert dots (the count badges) turn sakura pink; the 4.40 Tab tilt icons stand on gold plinths. The trim
   is gold in both worlds (4.47). Money stays green, Gems blue, labels white with the dark outline. No new shapes,
   frames or tiles (the 2026-11-23 "too blocky and cluttered" verdict). Colours, glow size and strength are
-  **proposed**, and so is giving the team bonus plate and the info card the circles' lacquer and rim. Studio
+  **proposed**. The glow stays on the pills and the Turbo bar, and the team bonus plate and the info card take the circles'
+  lacquer and rim (owner 2026-12-08, "go ahead with reccomended", change log). Studio
   screenshots on desktop and a phone go to the owner before the PR.
   Spec: `docs/UI_NEON_TRIM_SPEC.md`.
 - Display only: the server decides every number, cost and claim, as before.
@@ -1043,13 +1044,15 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 - The server decides: it counts the friends in the server when a player joins or leaves (and on a slow refresh,
   **proposed** 60 s) and keeps the count on the player (attribute `SquadFriends`). Nothing is saved.
 - Luck only: never cruise (4.13), Money, Gems or summons (4.36 "Luck never affects summons"). Both worlds.
-- Shown: the roll's Details lists the Squad Bonus with the other luck sources and its odds include it (section 6); a
+- Shown: the roll's Details adds "Squad Bonus: +N%" to its single luck line and its odds include it (section 6); a
   small "SQUAD +N%" chip near the Turbo bar while N > 0, in the old HUD's dark round pill (4.46 "HUD look"); a short
   toast when a friend arrives or leaves. Chip position and toast text are **proposed**.
   Owner 2026-12-08 approved the chip art (https://claude.ai/artifact/57huA2ZA3bQFdU6jLgTruw): three cream busts on the
   dark round pill, "+N%" in the HUD gold, the HUD font (`assets/ui/squad/squad_icon_128.png`), on the 4.46 dark grey pill, not the mock's navy (owner
   2026-12-08, "keep the dark grey pill"). Later the same day the pills, this one included, take the 4.46 "Neon dojo trim" colours. Its position and the
-  toast text stay **proposed**.
+  toast text stay **proposed**. Owner 2026-12-08 ("go ahead with reccomended", change log): Details keeps one luck line
+  with "Squad Bonus: +N%" (no full per-source list), and the Squad Bonus goes to every player, policy-restricted ones
+  included (it is free, unlike VIP's Luck).
 
 ### 4.51 Badges (owner 2026-12-08)
 - Roblox badges for milestones, awarded once by the server in both worlds (one universe, one badge set). Spec:
@@ -1184,6 +1187,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-08: owner, verbatim: "go ahead with reccomended", the lead reading "recommended" as keeping what is built: Neon dojo trim Q1, the glow stays on the pills and the Turbo bar; Q2, the team bonus plate and info card take the lacquer and rim (4.46). Squad Bonus Q1, Details keeps one luck line with "Squad Bonus: +N%"; Q2, every player gets the Squad Bonus, policy-restricted ones included; Q3, chip position and toast text as built, still proposed (4.50; SQUAD_BONUS_SPEC section 6, UI_NEON_TRIM_SPEC section 5).
 - 2026-12-08: owner, asked whether to merge the UI fix pass (PR #40) with the lead's six proposals as built, picked "Merge as built (Recommended)": the race map card moves to the right-hand run lane during a race and may shrink to 0.4 (amends 4.46 "positions, sizes ... do not change" for that card only); on phones the compact roll stays in the top 30 % and 8 px clear of the race map; the team-row stamina Seconds sits at its circle's left middle (amends 4.40 "positions unchanged" for that number only); the Rebirth requirement fill stays vermilion when met (green proposal kept off); Server Luck cards are included in "Remove the pills"; on phones an open panel may cover the weather icon and the active potion bottles (4.42 "Panel size"). Values proposed; HUD_LAYOUT_SPEC 5, REBIRTH_SPEC, UI_SCROLL_SPEC "Phone band".
 - 2026-12-08: owner, verbatim: "approve plinths as is, keep Nunito": the 11 gold-plinth HUD icon drafts are approved unchanged (4.40), and Team Select keeps Nunito rather than switching to Titillium Web and Permanent Marker (4.45).
 - 2026-12-08: owner, UI fix pass, picked "Taller band on phones (Recommended)": on phones (viewport height <= 500) the panel band reaches the top inset + 8 px and the screen bottom - 8 px, over the Race anchor and the TURBO bar (4.42 "Panel size"; numbers proposed, UI_SCROLL_SPEC "Phone band"). Picked "Remove the pills (Recommended)": gamepass and Server Luck cards draw no Gift pill (they cannot be gifted; their "no gifting" text stays); Gift stays on the potion packs and the bundle (GAMEPASS_SHOP_SPEC, GIFT_SPEC section 5).
