@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-08, agent 1): ui_squad_chip team-row check covers descendants, feature/alex/squad-chip-test-desc (from 2ae1ae0e)
+- 2ba05935: one check per Level.Team / TeamOverlay child, failing on the first visible non-zero descendant the chip touches (Glow, Seconds, arc segments). Offline red 0 (W1 73 / 7590, W2 75 / 7903). Studio-only test, not run (lead).
+
 ## RESUME HERE (2026-12-08, agent 1): Squad chip phone overlap FIXED on feature/alex/squad-chip-phone (from squad-badges c2fc2cde)
 - Cause: the two dark circles and the "34" portrait are TeamHud's team row (slots 2-3 and slot 1's stamina seconds), which TeamHud parents into RacerHud/Level, over the Turbo bar. They are not touch buttons (no BindAction in src/client creates one). The chip was centred on that row on EVERY viewport, desktop too; the old test never checked TeamHud.
 - d8731f9b red checks in ui_squad_chip: clear of every Level.Team / TeamOverlay child, every visible GuiButton in TouchGui and ContextActionGui, WeatherIcon / PotionStatus; near_turbo (<= 140 px) replaces above_turbo / centred_on_turbo (spot is proposed). 2d0157fc SquadChip: runtime spot, level with the Turbo bar on its right stepping past blockers (desktop: right of Upgrade), else left, else above the row; rechecked every 0.2 s; spec section 4 says so.
