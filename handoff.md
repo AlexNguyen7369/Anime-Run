@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-08, agent 2): ui_layout phone band on feature/alex/fix-panels-2 (from neon-dojo-trim 2bc9515d)
+- 42d4640a: the layout model's band (UiShopMarket.Band) and ui_layout's band checks use the DD 4.42 phone band (inset + 8 .. bottom - 8, viewport height <= 500); no_overlap exempts, on phones only and only with the panel drawn above, UiSpec.PhoneBand.Covers (Race anchor, TURBO, Money, weather icon). Desktop checks unchanged. UiResponsive Rebirth row now places WarningTitle/Text after the plate's tint bar (agent 1's runtime offset; told agent 1).
+- Index Equip model mismatch (59x8 vs 108x15) is the same stale band (ratio 1.83 = 307/168); expected to clear, not separately changed.
+- Offline red 0 (W1 75 / 7643, W2 77 / 7956). Studio owed (lead): ui_layout on iPhone 17 Pro and desktop.
+
 ## RESUME HERE (2026-12-08, agent 1): fix-hud-4 (from neon-dojo-trim 98d64e44)
 - c2282280: phone Rebirth in two columns under the warning, no scroll list (RebirthMiddle removed); UiResponsive model synced (phone Rebirth, floorBox footer, Stats rows, profile cards). Studio rerun owed (lead): ui_fix_rebirth_clip and ui_responsive on the phone.
 
