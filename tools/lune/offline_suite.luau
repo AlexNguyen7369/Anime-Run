@@ -78,6 +78,7 @@ local GREEN = {
 		{ "Scenarios.world2_summon", 21 },
 		{ "Scenarios.world2_team", 42 },
 		{ "Scenarios.world2_welcome", 26 },
+		{ "Scenarios.badges", 64 }, -- design doc 4.51 (2026-12-08)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
@@ -154,6 +155,7 @@ local GREEN = {
 		{ "Scenarios.world2_summon", 21 },
 		{ "Scenarios.world2_team", 43 },
 		{ "Scenarios.world2_welcome", 24 },
+		{ "Scenarios.badges", 65 }, -- design doc 4.51 (2026-12-08)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)

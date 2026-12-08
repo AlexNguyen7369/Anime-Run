@@ -4,6 +4,13 @@
 - Studio (lead): server squad in both worlds; ui_squad_chip on desktop and a phone viewport (chip over the Turbo bar in the hidden LEVEL bar's slot; clear of Speed/Money/Gems and Auto/Upgrade). Studio test players cannot be friends, so a real friend recount needs a live server.
 - Owner questions (spec section 6): Q1 Details per-source luck list?; Q2 bonus given to paid-luck-restricted players (built yes; test squad_restricted_still_gets pins it); Q3 chip position, icon art (Image "" TODO, badge-art branch) and toast text.
 
+## RESUME HERE (2026-12-08, agent 2): Badges (design doc 4.51) built on feature/alex/badges
+- Commits: 33f6b183 spec (docs/BADGES_SPEC.md), a7bfbdea red tests, 5b38b6e2 test floors, 94a37f6c code (Shared/BadgeConfig, Server/BadgeAwards, hooks in RaceService, RebirthService, GachaService, BossEventService, Main Boot step "BadgeAwards").
+- Every id is 0: nothing is awarded until the owner approves the icons, creates the 7 badges and pastes the ids into BadgeConfig.IDS (BADGES_SPEC "Owner steps"). No badge created, no Open Cloud call.
+- Offline: Scenarios.badges 64/0 (W1), 65/0 (W2), also with SIGNALS=deferred. Squad Up reads SquadFriends only (agent 1 builds it on feature/alex/squad-bonus).
+- Studio owed: badges in both worlds; boss_event (End("Defeated") hook, times out offline); a live race win and rebirth with a fake adapter.
+- Owner questions: BADGES_SPEC "Readings taken" 1-5 (boss participant, duel wins, auto-sold Mythic, Rift Walker via /world2, exclusive runner).
+
 ## RESUME HERE (2026-12-03, lead): boss hourly + universal DONE and Studio-green in both worlds (0e6b805a rules, 10b373ac code)
 - Owner: boss every hour on the UTC hour, same boss on every server; summon banner rotates :00/:30 per world. Summon code was already correct (floor(os.time()/1800), per-world Lists); docs now say so. Boss: IntervalSeconds 3600, markAfter grid, BossCatalog.ForMark hour seed, hitch runs the hour's boss. Offline 144/red 0; boss_event times out offline as before (Studio only).
 - Owner answered 2026-12-03 (b5a029be, 9768529e): Mythic stays pinned; paid event at the hour skips it; guide line now "every hour, on the hour, with the same boss on every server".
