@@ -488,6 +488,7 @@
 485. 2026-12-08 — Alex Nguyen — Recorded the owner's answer to Squad Q4: the chip keeps the 4.46 dark grey pill (design doc 4.50, SQUAD_BONUS_SPEC).
 486. 2026-12-08 — Alex Nguyen — Recorded the owner's approval of the five Badges readings as recommended in design doc 4.51, the change log and BADGES_SPEC (4906e5a4).
 487. 2026-12-08 — Alex Nguyen — Moved the Squad chip off TeamHud's team row on feature/alex/squad-chip-phone: ui_squad_chip red checks for the team row, touch buttons and status strip (d8731f9b), then a runtime clear spot level with the Turbo bar on its right (else left, else above the row), spec updated (2d0157fc); offline red 0 (W1 73 / 7590, W2 75 / 7903).
+488. 2026-12-08 — Alex Nguyen — Made ui_squad_chip's team-row clearance check every visible descendant (a circle's glow, stamina arcs and seconds) on feature/alex/squad-chip-test-desc (2ba05935); offline red 0 (W1 73 / 7590, W2 75 / 7903).
 
 ## What's next
 **Finish the Studio check in both worlds on feature/alex/studio-check-squad-badges: rerun ui_squad_chip on desktop and the iPhone 17 Pro viewport with the new chip spot, then race, rebirth and boss_event with a fake badge adapter in World 1, then every target in World 2; never save places.**
