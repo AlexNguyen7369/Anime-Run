@@ -492,6 +492,7 @@
 489. 2026-12-08 — Alex Nguyen — Studio-verified Squad Bonus and Badges in both worlds on feature/alex/studio-check-squad-badges (with after-pr37): squad 54, badges 64/65, race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 and iPhone 17 Pro 46, live Reborn, BossBreaker, FirstVictory and the World 2 join check (Reborn, MythicPull, RiftWalker) through a fake adapter; no new boot warnings.
 490. 2026-12-08 — Alex Nguyen — Merged PR #38 (summon banner rotation, 61440f9c) into main on the owner's word and merged main into feature/alex/squad-badges, keeping both sides of handoff, progress and the design doc change log.
 491. 2026-12-08 — Alex Nguyen — Merged PRs #38 (summon rotation) and #39 (Squad Bonus and Badges) into main on the owner's word, and recorded the owner's reskin pick "neon dojo trim" (design doc 4.40, 4.46; docs/UI_NEON_TRIM_SPEC.md) with the older specs pointing to it.
+492. 2026-12-08 — Alex Nguyen — Added the UiTheme.Trim tokens for the Neon dojo trim (1b278984; every value proposed) so the HUD and Upgrades recolours share one source.
 
 ## What's next
 **Build the Neon dojo trim per docs/UI_NEON_TRIM_SPEC.md: gold-plinth icon drafts for the owner (agent 3), the HUD recolour behind UiTheme.Trim tokens (agent 1) and the Upgrades tree recolour (agent 2), then Studio screenshots on desktop and a phone in both worlds for the owner before the PR.**
