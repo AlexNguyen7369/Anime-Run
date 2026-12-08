@@ -1,3 +1,9 @@
+## RESUME HERE (2026-12-08, agent 1): Neon dojo HUD recolour BUILT on feature/alex/neon-hud (from neon-dojo-trim 31320f35), Studio owed
+- afadfb39 red: ui_neon_trim (UiNeonTrim, in UiScenarios); ui_hud_look_by_world and ui_squad_chip now expect UiTheme.Trim colours (same checks, the rule changed 2026-12-08).
+- 9fe431c3 code: Client/NeonTrim (Lacquer, Rim = NeonRim UIStroke, InnerRim = see-through inset frame for the circles, Glow = NeonGlow ImageLabel under the shape's top frame in its ScreenGui, Turbo). Applied in HudChrome (pills, Trim.Alert badges), WorldHud, SquadChip, TeamHud (circles, Bonus + InfoCard behind Trim.TeamPlates = spec Q2 switch), RacerUiController (runtime recolour of the baked Turbo bar; generated file untouched). New tokens Trim.GlowImage (stand-in: summon reveal glow 87567001235917, 9-sliced), GlowImageSize, TeamPlates. Spec section 4.
+- Offline red 0 W1 73 / 7587, W2 75 / 7900 (identical to base 31320f35); registration 50 fails pre-existing; selene 0 errors / 19 warnings.
+- Studio to judge: glow look of the stand-in image; World label and bonus plate carry two UIStrokes (Contextual text + Border rim); circles' inner rim under the head art.
+
 ## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds
 - Run on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges), Rojo served from /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). No place saved.
 - Both worlds: squad 54, badges 64 (W1) / 65 (W2), race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 + iPhone 17 Pro 46, ui_sidekicks 213; W1 sidekick_rotation 419, sidekick_pity 202, sidekicks 361; W2 same + world2_cast 128.
