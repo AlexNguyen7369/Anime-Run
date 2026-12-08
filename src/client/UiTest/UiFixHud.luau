@@ -20,7 +20,8 @@
 -- ui_fix_team_seconds: every drawn stamina Seconds number of the team row is fully on screen and touches neither the
 --   Turbo bar nor the Auto button (HudChrome AutoSlot), sampled while the active circle grows and bobs.
 -- ui_fix_rebirth_bar (proposed colours): the requirement fill is vermilion (Dojo VermLight to Verm) while the cost is not
---   met and Money green (Palette.Money to MoneyDeep) once it is. leaderstats.Money is set locally and put back.
+--   met and Money green (Palette.Money to MoneyDeep) once it is. Driven by a local RebirthLevel (a level the Money
+--   cannot pay, then one it can), put back after; Money is never written (the server's income tick would race it).
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -386,14 +387,28 @@ function Module.Build(h)
 		local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 		local AnimeSkin = require(script.Parent.Parent:WaitForChild("AnimeSkin"))
 		local money = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Money")
-		local level = player:GetAttribute("RebirthLevel") or 0
-		local open = money ~= nil and level < RebirthConfig.MAX_LEVEL
-		h.check(res, "rebirth_bar_testable", open, true, open)
-		if not open then
+		h.check(res, "rebirth_money_found", money ~= nil, true, money ~= nil)
+		if not money then
 			return
 		end
-		local required = RebirthConfig.Requirements(level).Money
-		local before = money.Value
+		-- The state is driven by the shown rebirth level (a local RebirthLevel attribute: the server writes it only on a
+		-- rebirth), never by writing Money: the server's income tick puts the real Money back within about 0.1 s and the
+		-- fill repaints (lead's Studio run 2026-12-08). Unmet: the highest level whose cost is above the Money, met: the
+		-- lowest whose cost the Money covers, both below MAX_LEVEL, each kept clear of the Money by a factor of 2 so the
+		-- income during the wait cannot cross it.
+		local now = money.Value
+		local unmetLevel, metLevel
+		for level = 0, RebirthConfig.MAX_LEVEL - 1 do
+			local cost = RebirthConfig.Requirements(level).Money
+			if cost > 2 * now then
+				unmetLevel = level -- the last one wins: the biggest gap
+			elseif cost * 2 <= now and metLevel == nil then
+				metLevel = level
+			end
+		end
+		h.check(res, "rebirth_unmet_level", unmetLevel, "a level costing > 2 x Money", unmetLevel ~= nil)
+		h.check(res, "rebirth_met_level", metLevel, "a level costing <= Money / 2", metLevel ~= nil)
+		local before = player:GetAttribute("RebirthLevel")
 		local restore = h.setPanels({ "RacerRebirth/Panel" })
 		local ok, err = pcall(function()
 			local gui = playerGui:FindFirstChild("RacerRebirth")
@@ -415,18 +430,26 @@ function Module.Build(h)
 				return math.abs(c.R - want.R) + math.abs(c.G - want.G) + math.abs(c.B - want.B) < 0.01
 			end
 			local D = AnimeSkin.Dojo.Colors
-			money.Value = 0
-			task.wait(0.3)
-			local a, b = colours()
-			local verm = same(a, D.VermLight) and same(b, D.Verm)
-			h.check(res, "rebirth_fill_vermilion_unmet", tostring(a) .. " " .. tostring(b), "VermLight Verm", verm)
-			money.Value = required
-			task.wait(0.3)
-			a, b = colours()
-			local green = same(a, UiTheme.Palette.Money) and same(b, UiTheme.Palette.MoneyDeep)
-			h.check(res, "rebirth_fill_green_met", tostring(a) .. " " .. tostring(b), "Money MoneyDeep", green)
+			if unmetLevel then
+				player:SetAttribute("RebirthLevel", unmetLevel)
+				task.wait(0.3)
+				local a, b = colours()
+				local still = not RebirthConfig.CanRebirth(unmetLevel, money.Value)
+				h.check(res, "rebirth_unmet_held", still, true, still)
+				local verm = same(a, D.VermLight) and same(b, D.Verm)
+				h.check(res, "rebirth_fill_vermilion_unmet", tostring(a) .. " " .. tostring(b), "VermLight Verm", verm)
+			end
+			if metLevel then
+				player:SetAttribute("RebirthLevel", metLevel)
+				task.wait(0.3)
+				local a, b = colours()
+				local still = RebirthConfig.CanRebirth(metLevel, money.Value)
+				h.check(res, "rebirth_met_held", still, true, still)
+				local green = same(a, UiTheme.Palette.Money) and same(b, UiTheme.Palette.MoneyDeep)
+				h.check(res, "rebirth_fill_green_met", tostring(a) .. " " .. tostring(b), "Money MoneyDeep", green)
+			end
 		end)
-		money.Value = before
+		player:SetAttribute("RebirthLevel", before)
 		restore()
 		h.check(res, "rebirth_bar_ran", ok and "ok" or tostring(err), "ok", ok)
 	end
