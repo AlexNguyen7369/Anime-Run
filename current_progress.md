@@ -478,6 +478,7 @@
 475. 2026-12-08 — Alex Nguyen — Built the Squad Bonus (design doc 4.50) on feature/alex/squad-bonus: spec docs/SQUAD_BONUS_SPEC.md (b70269c1), red tests (e9410b71, 7a04887a), SquadService plus luck in the additive part, Details line, HUD chip and toast (7e099436); offline suite red 0 in both worlds (W1 72 targets, W2 74), squad 54/54.
 476. 2026-12-08 — Alex Nguyen — Built Badges (design doc 4.51) on feature/alex/badges: BADGES_SPEC, BadgeTests (64/65 offline), BadgeConfig with every id 0, BadgeAwards with race win, rebirth, Mythic roll, boss defeat, join check and Squad Up hooks (33f6b183..6ac9cf0a).
 477. 2026-12-08 — Alex Nguyen — Drew the badge icon drafts (7 badges in V1 Hanko Medallion and V2 Neon Dojo, contact sheets) and the Squad chip emblem and pill mock for owner approval (design doc 4.50, 4.51).
+478. 2026-12-08 — Alex Nguyen — Merged squad-bonus, badges and badge-art into feature/alex/squad-badges (7bd2eb63, 115c329e); offline suite red 0 in both worlds (W1 73 targets / 7590 checks, W2 75 / 7903).
 
 ## What's next
 **Lead runs the Studio check of the combined branch feature/alex/squad-badges in both worlds (squad and badges server targets, ui_squad_chip on desktop and a phone viewport, a boss defeat, a race win and a rebirth with a fake badge adapter); the owner picks the badge art style, approves the Squad chip, and answers SQUAD_BONUS_SPEC Q1-Q3 and the BADGES_SPEC readings.**
