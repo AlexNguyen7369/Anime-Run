@@ -65,6 +65,7 @@ return {
 		"passes",
 		"odds",
 		"bag",
+		"squad", -- design doc 4.50 Squad Bonus (docs/SQUAD_BONUS_SPEC.md)
 		"environment",
 		"gifting",
 		"gift_mailbox",

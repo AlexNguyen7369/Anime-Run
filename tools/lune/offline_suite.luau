@@ -66,6 +66,7 @@ local GREEN = {
 		{ "Scenarios.sidekicks", 361 },
 		{ "Scenarios.sidekick_tutorial", 54 },
 		{ "Scenarios.slot_items", 21 },
+		{ "Scenarios.squad", 54 }, -- new 2026-12-08 (design doc 4.50 Squad Bonus)
 		{ "Scenarios.team_bonus", 17 },
 		{ "Scenarios.team", 45 },
 		{ "Scenarios.track_fx", 107 },
@@ -140,6 +141,7 @@ local GREEN = {
 		{ "Scenarios.sidekicks", 361 },
 		{ "Scenarios.sidekick_tutorial", 54 },
 		{ "Scenarios.slot_items", 21 },
+		{ "Scenarios.squad", 54 }, -- new 2026-12-08 (design doc 4.50 Squad Bonus)
 		{ "Scenarios.team_bonus", 17 },
 		{ "Scenarios.team", 45 },
 		{ "Scenarios.track_fx", 137 },
