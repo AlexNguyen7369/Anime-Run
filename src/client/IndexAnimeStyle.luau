@@ -354,7 +354,14 @@ function Dojo.Heading(title)
 		kanji.Text = table.concat(glyphs, "\n")
 		sub.Text = words and words[2] or ""
 		kanji.ZIndex, sub.ZIndex = title.ZIndex, title.ZIndex
-		local x = title.Position.X.Offset + math.min(title.TextBounds.X, title.AbsoluteSize.X) + px(8)
+		-- TextBounds and AbsoluteSize are screen pixels; the frame's units are scaled (a phone draws them smaller), so the
+		-- text's width is turned back into units first, or the kanji landed inside a phone's title (fix pass, 2026-12-08)
+		local units = title.Size.Y.Offset > 0
+				and title.AbsoluteSize.Y > 0
+				and title.AbsoluteSize.Y / title.Size.Y.Offset
+			or 1
+		local textW = math.min(title.TextBounds.X, title.AbsoluteSize.X) / units
+		local x = title.Position.X.Offset + textW + px(8)
 		local y = title.Position.Y.Offset
 		local subX = x + px(42)
 		-- Decoration only: each shows when it ends before the close (92 in from the right edge, 120 with its margin);
@@ -617,7 +624,9 @@ function Style.Apply(gui)
 	local function restyleTile(tile)
 		if
 			styled[tile]
-			or not tile:IsA("Frame")
+			-- Sidekick and Relic tiles are TextButtons (fix pass, owner 2026-12-08): they take the paper card too, or their
+			-- ink names sat on the dark rarity card
+			or not (tile:IsA("Frame") or tile:IsA("GuiButton"))
 			or not tile:FindFirstChild("Art")
 			or not tile:FindFirstChild("CharacterName")
 		then
@@ -638,6 +647,11 @@ function Style.Apply(gui)
 		local shade = tile:FindFirstChild("Shade")
 		if shade then
 			shade.Visible = false
+		end
+		-- Components.CardFace's rarity Tint would darken the paper (TintCard keeps recolouring it): off for good
+		local rarityTint = tile:FindFirstChild("Tint")
+		if rarityTint and rarityTint:IsA("UIGradient") then
+			rarityTint.Enabled = false
 		end
 		Dojo.Fill(tile, C.CardTop, C.CardBottom)
 		Dojo.Rim(tile, C.Rim, 2)
@@ -675,6 +689,7 @@ function Style.Apply(gui)
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.TextScaled = true
 		Dojo.Text(name, "Item")
+		name.TextColor3 = UiTheme.Owned.CardText -- an owned name on the paper card (UiTheme.Owned, fix pass)
 		local info = tile:FindFirstChild("Info")
 		if info then
 			info.Position = UDim2.new(0, 8, 0.55, 30)

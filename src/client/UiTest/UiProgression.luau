@@ -316,8 +316,16 @@ function Progression.Build(h)
 					tiles += 1
 					styled += tile:FindFirstChild("ArtField") and 1 or 0
 					local name = tile.CharacterName
-					local fill = tile:FindFirstChildOfClass("UIGradient")
-					local bg = fill and fill.Color.Keypoints[#fill.Color.Keypoints].Value or tile.BackgroundColor3
+					-- the colour behind the name: the enabled fill gradient's bottom, else the flat background; a rarity Tint
+					-- left on would multiply it, so count it as unreadable
+					local fill = tile:FindFirstChild("DojoFill")
+					local tint = tile:FindFirstChild("Tint")
+					local bg = if fill and fill.Enabled
+						then fill.Color.Keypoints[#fill.Color.Keypoints].Value
+						else tile.BackgroundColor3
+					if tint and tint:IsA("UIGradient") and tint.Enabled then
+						bg = Color3.new(0, 0, 0)
+					end
 					readable += contrast(name.TextColor3, bg) >= 4.5 and 1 or 0
 				end
 			end
@@ -344,6 +352,19 @@ function Progression.Build(h)
 		local luckGifts, luckRows = giftsUnder("Tiers")
 		h.check(res, "fix3_no_gift_on_server_luck", luckGifts, 0, luckRows > 0 and luckGifts == 0)
 		local packGifts, packs = giftsUnder("Packs")
+		-- 2 (Shop): after the open motion every pass card is its opaque burgundy again, so its cream name reads (the
+		-- handscroll used to restore the cascade's faded transparency and the cream paper showed through)
+		PanelSwitch.Toggle("Shop")
+		h.frames(90)
+		local grid = shop and shop:FindFirstChild("Grid", true)
+		local faded = {}
+		for _, card in grid and grid:GetChildren() or {} do
+			if card:IsA("Frame") and card.BackgroundTransparency > 0.01 then
+				table.insert(faded, card.Name)
+			end
+		end
+		h.check(res, "fix2_shop_pass_cards_opaque", table.concat(faded, ","), "", grid ~= nil and #faded == 0)
+		closeAll()
 		h.check(res, "fix3_gift_on_potions", packGifts, packs, packs > 0 and packGifts == packs)
 
 		-- 4. Bosses and a panel switch, never stack (the BossEventUi test seam ToggleBosses is the button's press)
