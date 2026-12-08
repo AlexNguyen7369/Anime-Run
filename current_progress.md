@@ -475,8 +475,9 @@
 472. 2026-12-03 — Alex Nguyen — Made the boss event hourly and universal (10b373ac): IntervalSeconds 3600 on whole UTC hours, BossCatalog.ForMark hour-seeded boss, hitch starts the hour's boss; summon rotation confirmed already UTC :00/:30 per world; tests red first, offline suite 144 targets red 0, rules audit fix applied.
 473. 2026-12-03 — Alex Nguyen — Recorded the owner's answers (b5a029be) and reworded the Boss Guide When line to "every hour, on the hour, with the same boss on every server" (9768529e): featured Mythic stays pinned, a paid event at the hour skips it; boss_guide green both worlds, offline suite 144 targets red 0.
 474. 2026-12-03 — Alex Nguyen — Studio-verified the hourly universal boss and draft 4 in both worlds: 22/22 server targets (boss_event, boss_mage_event, boss_king_event, boss_guide, boss_paid, sidekick_rotation, late_data, 12 hub_*, spawn_area, plaza_build, plaza_pieces), ui_boss_paid and ui_boss_gate green; both worlds give the same boss for the same hour; nothing saved.
+475. 2026-12-08 — Alex Nguyen — Built the Squad Bonus (design doc 4.50) on feature/alex/squad-bonus: spec docs/SQUAD_BONUS_SPEC.md (b70269c1), red tests (e9410b71, 7a04887a), SquadService plus luck in the additive part, Details line, HUD chip and toast (7e099436); offline suite red 0 in both worlds (W1 72 targets, W2 74), squad 54/54.
 
 ## What's next
-**Owner reviews and merges PR #37 (Sakura Dojo Hub draft 4 plus the hourly universal boss timer) after a re-bake check and saving both places from the synced Studio windows.**
+**Lead runs the Studio check of the Squad Bonus in both worlds (server squad target, ui_squad_chip on desktop and a phone viewport), and the owner answers the spec's Q1-Q3 and approves the chip icon art.**
 
-**Why this is next:** every Studio check for draft 4 and the timer change is green in both worlds, so the branch is ready for the owner's review; merging puts the hourly shared boss and the hub remodel live together.
+**Why this is next:** the chip's position and the Details line can only be checked against the live HUD in Studio, and the owner's answers on the Details list, the paid-luck policy and the chip art decide whether this branch changes before it gets a PR.

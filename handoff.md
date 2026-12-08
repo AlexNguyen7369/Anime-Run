@@ -1,3 +1,9 @@
+## RESUME HERE (2026-12-08, agent 1): Squad Bonus (DD 4.50) BUILT on feature/alex/squad-bonus, Studio check owed
+- Commits: b70269c1 spec (docs/SQUAD_BONUS_SPEC.md), e9410b71 red tests (SquadTests.squad), 7a04887a ui_squad_chip + TestConfig + offline floor 54, 7e099436 code (Server/SquadService, GachaConfig.FRIEND_LUCK/FRIEND_CAP/SquadLuck, GachaService bonusesWithRelics, Main boot step, Client/SquadChip, RollOptions Details line).
+- Offline: W1 71 -> 72 targets, W2 73 -> 74, red 0 both; squad 54/54 both worlds and with SIGNALS=deferred; registration_check 50 fails before and after (pre-existing). stylua clean, selene 0 errors / 19 warnings.
+- Studio (lead): server squad in both worlds; ui_squad_chip on desktop and a phone viewport (chip over the Turbo bar in the hidden LEVEL bar's slot; clear of Speed/Money/Gems and Auto/Upgrade). Studio test players cannot be friends, so a real friend recount needs a live server.
+- Owner questions (spec section 6): Q1 Details per-source luck list?; Q2 bonus given to paid-luck-restricted players (built yes; test squad_restricted_still_gets pins it); Q3 chip position, icon art (Image "" TODO, badge-art branch) and toast text.
+
 ## RESUME HERE (2026-12-03, lead): boss hourly + universal DONE and Studio-green in both worlds (0e6b805a rules, 10b373ac code)
 - Owner: boss every hour on the UTC hour, same boss on every server; summon banner rotates :00/:30 per world. Summon code was already correct (floor(os.time()/1800), per-world Lists); docs now say so. Boss: IntervalSeconds 3600, markAfter grid, BossCatalog.ForMark hour seed, hitch runs the hour's boss. Offline 144/red 0; boss_event times out offline as before (Studio only).
 - Owner answered 2026-12-03 (b5a029be, 9768529e): Mythic stays pinned; paid event at the hour skips it; guide line now "every hour, on the hour, with the same boss on every server".
