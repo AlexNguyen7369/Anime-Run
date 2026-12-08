@@ -171,6 +171,82 @@ function Progression.Build(h)
 		local spawnPad = spawnArea and spawnArea:FindFirstChild("UpgradePad", true)
 		expect(res, "upgrade_no_spawn_area_pad", spawnPad and spawnPad:GetFullName() or "none", "none")
 	end
+	-- Design doc 4.46 as amended 2026-12-08 ("neon dojo trim"), UPGRADE_TREE_SPEC section 5 "Colours": the tree is drawn in
+	-- Shared/UpgradeTreeLook's ink and gold (UiTheme.Trim tokens), each tile in its state's colours; the layout is unchanged
+	-- (tile size, the hex grid positions, the three slanted hex parts) and the tree still opens full screen.
+	function scenarios.ui_upgrades_trim(res)
+		local okLook, Look = pcall(require, Shared:FindFirstChild("UpgradeTreeLook"))
+		h.check(res, "trim_look_module", okLook and type(Look) == "table", true, okLook and type(Look) == "table")
+		if not (okLook and type(Look) == "table") then
+			return
+		end
+		local function same(a, b)
+			return typeof(a) == "Color3"
+				and typeof(b) == "Color3"
+				and math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < 1 / 255
+		end
+		local function colourCheck(name, actual, wanted)
+			h.check(res, name, actual and tostring(actual) or "missing", tostring(wanted), same(actual, wanted))
+		end
+		local world = h.find(Spec.Progression.TreeWorld)
+		local panel = h.find("RacerUpgrades/Panel")
+		colourCheck("trim_backdrop", panel and panel.BackgroundColor3, Look.Backdrop)
+		expect(res, "trim_backdrop_transparency", panel and panel.BackgroundTransparency, Look.BackdropTransparency)
+		local title, balance = h.find("RacerUpgrades/TreeTitle"), h.find("RacerUpgrades/Balance")
+		colourCheck("trim_title_plate", title and title.BackgroundColor3, Look.Plate)
+		colourCheck("trim_balance_plate", balance and balance.BackgroundColor3, Look.Plate)
+		local zoomIn = h.find("RacerUpgrades/ZoomTools/ZoomIn/Face")
+		local gradient = zoomIn and zoomIn:FindFirstChildOfClass("UIGradient")
+		local keys = gradient and gradient.Color.Keypoints or {}
+		colourCheck("trim_zoom_in_top", keys[1] and keys[1].Value, Look.ZoomIn)
+		colourCheck("trim_zoom_in_bottom", keys[#keys] and keys[#keys].Value, Look.ZoomIn)
+		for _, name in { "ZoomIn", "ZoomOut" } do
+			local shadow = h.find("RacerUpgrades/ZoomTools/" .. name .. "/Shadow")
+			colourCheck("trim_" .. string.lower(name) .. "_shadow", shadow and shadow.BackgroundColor3, Look.ZoomShadow)
+		end
+		local truth = state()
+		local seen = {}
+		for _, tile in Tree.Tiles() do
+			local button = world and world:FindFirstChild(tile.Id)
+			if button and button:IsA("GuiButton") then
+				local canBuy, reason = Tree.CanBuy(truth, tile.Id)
+				local owned = reason == "owned"
+				local want = Look.Tile(owned, canBuy, reason)
+				local face = button:FindFirstChild("HexFace1")
+				local edge = button:FindFirstChild("HexEdge1")
+				local shadow = button:FindFirstChild("Shadow1")
+				colourCheck("trim_face_" .. tile.Id, face and face.BackgroundColor3, want.Face)
+				colourCheck("trim_edge_" .. tile.Id, edge and edge.BackgroundColor3, want.Edge)
+				colourCheck("trim_shadow_" .. tile.Id, shadow and shadow.BackgroundColor3, Look.Shadow)
+				-- layout unchanged: the hex grid (UpgradeTreeView STEP_X 122, STEP_Y 106 from the TreeWorld centre)
+				local x = 900 + 122 * (tile.Q + tile.R / 2)
+				local y = 900 + 106 * tile.R
+				h.check(
+					res,
+					"trim_layout_" .. tile.Id,
+					tostring(button.Position),
+					("{0, %g}, {0, %g}"):format(x, y),
+					math.abs(button.Position.X.Offset - x) < 0.5 and math.abs(button.Position.Y.Offset - y) < 0.5
+				)
+				local key = owned and "owned" or canBuy and "buyable" or reason
+				seen[key] = { Face = face and face.BackgroundColor3, Edge = edge and edge.BackgroundColor3 }
+			end
+		end
+		-- Each state on screen reads apart from the others by its face or edge (locked and short share both and differ by
+		-- the "?" and the red price, as before the recolour).
+		for _, pair in { { "owned", "buyable" }, { "owned", "money" }, { "buyable", "money" }, { "buyable", "locked" } } do
+			local a, b = seen[pair[1]], seen[pair[2]]
+			if a and b and a.Face and b.Face and a.Edge and b.Edge then
+				local d = math.max(
+					math.abs(a.Face.R - b.Face.R) + math.abs(a.Face.G - b.Face.G) + math.abs(a.Face.B - b.Face.B),
+					math.abs(a.Edge.R - b.Edge.R) + math.abs(a.Edge.G - b.Edge.G) + math.abs(a.Edge.B - b.Edge.B)
+				)
+				h.check(res, "trim_distinct_" .. pair[1] .. "_" .. pair[2], d, ">= 0.25", d >= 0.25)
+			end
+		end
+		-- Still full screen and still a hex grid of fixed tiles (the open motion and behaviour are ui_upgrades' and clicks')
+		expect(res, "trim_panel_full_screen", panel and tostring(panel.Size), tostring(UDim2.fromScale(1, 1)))
+	end
 	-- retired: ui_workshop_modal (Dojos removed, design doc 4.43, owner 2026-11-11)
 	function scenarios.ui_progression_layout(res)
 		for _, vpSpec in Spec.Viewports do
