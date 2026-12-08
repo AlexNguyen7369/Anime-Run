@@ -22,7 +22,8 @@
 -- ui_fix_team_seconds: every drawn stamina Seconds number of the team row is fully on screen and touches neither the
 --   Turbo bar nor the Auto button (HudChrome AutoSlot), sampled while the active circle grows and bobs.
 -- ui_fix_rebirth_bar (proposed colours): the requirement fill is vermilion (Dojo VermLight to Verm) while the cost is not
---   met and Money green (Palette.Money to MoneyDeep) once it is. Driven by a local RebirthLevel (a level the Money
+--   met; once it is, Money green (Palette.Money to MoneyDeep) when UiTheme.Rebirth.MetFillGreen is on (lead proposal,
+--   awaiting the owner), else still vermilion (the current rule). Driven by a local RebirthLevel (a level the Money
 --   cannot pay, then one it can), put back after, over the server's rebirth_fill Money (twice the first cost, so both
 --   exist on any save); the client never writes Money (the server's income tick would race it).
 local Players = game:GetService("Players")
@@ -456,8 +457,19 @@ function Module.Build(h)
 				local a, b = colours()
 				local still = RebirthConfig.CanRebirth(metLevel, money.Value)
 				h.check(res, "rebirth_met_held", still, true, still)
-				local green = same(a, UiTheme.Palette.Money) and same(b, UiTheme.Palette.MoneyDeep)
-				h.check(res, "rebirth_fill_green_met", tostring(a) .. " " .. tostring(b), "Money MoneyDeep", green)
+				-- Green only behind UiTheme.Rebirth.MetFillGreen (lead proposal, awaiting the owner); off, the current
+				-- rule holds: vermilion when met too (ui_rebirth rebirth_bar_fill_green_when_met, design doc 4.46).
+				local greenOn = UiTheme.Rebirth ~= nil and UiTheme.Rebirth.MetFillGreen == true
+				local ok = if greenOn
+					then same(a, UiTheme.Palette.Money) and same(b, UiTheme.Palette.MoneyDeep)
+					else same(a, D.VermLight) and same(b, D.Verm)
+				h.check(
+					res,
+					"rebirth_fill_met",
+					tostring(a) .. " " .. tostring(b),
+					greenOn and "Money MoneyDeep" or "VermLight Verm",
+					ok
+				)
 			end
 		end)
 		player:SetAttribute("RebirthLevel", before)
