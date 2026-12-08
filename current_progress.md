@@ -483,8 +483,9 @@
 480. 2026-12-08 — Alex Nguyen — Made the Squad chip match the approved art on feature/alex/squad-chip-art: ui_squad_chip red checks first (746c9dbc), then white SQUAD, gold +N% (UiTheme.Palette.Gold) and the icon from HudIcons.Squad, hidden while its id is empty (2ef6db6b); offline red 0 (W1 73 targets / 7590 checks, W2 75 / 7903).
 481. 2026-12-08 — Alex Nguyen — Merged feature/alex/squad-chip-art into feature/alex/squad-badges and corrected SQUAD_BONUS_SPEC's colour names to UiTheme.Palette.Gold and Palette.Panel.
 482. 2026-12-08 — Alex Nguyen — Recorded the owner's answer to Squad Q4: the chip keeps the 4.46 dark grey pill (design doc 4.50, SQUAD_BONUS_SPEC).
+483. 2026-12-08 — Alex Nguyen — Recorded the owner's approval of the five Badges readings as recommended in design doc 4.51, the change log and BADGES_SPEC (4906e5a4).
 
 ## What's next
-**Owner uploads assets/ui/squad/squad_icon_128.png and the id goes into HudIcons.Squad; then the lead's Studio check in both worlds covers ui_squad_chip (gold +N%, icon shown, desktop and phone) together with the squad and badges targets, before the PRs.**
+**Finish the Studio check in both worlds on feature/alex/studio-check-squad-badges: World 1 server targets and ui_squad_chip (desktop 37/37, phone 39/39) passed; still to run are race, rebirth and boss_event with a fake badge adapter in World 1, everything in World 2, and a fix for the phone overlap of the chip with the touch buttons.**
 
-**Why this is next:** the chip code is done and only waits on the uploaded icon id; the Studio run is the last gate before the badges are created and both branches get PRs.
+**Why this is next:** the PRs and the owner's badge creation wait on these live checks.

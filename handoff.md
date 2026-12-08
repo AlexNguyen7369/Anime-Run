@@ -14,7 +14,7 @@
 - Every id is 0: nothing is awarded until the owner approves the icons, creates the 7 badges and pastes the ids into BadgeConfig.IDS (BADGES_SPEC "Owner steps"). No badge created, no Open Cloud call.
 - Offline: Scenarios.badges 64/0 (W1), 65/0 (W2), also with SIGNALS=deferred. Squad Up reads SquadFriends only (agent 1 builds it on feature/alex/squad-bonus).
 - Studio owed: badges in both worlds; boss_event (End("Defeated") hook, times out offline); a live race win and rebirth with a fake adapter.
-- Owner questions: BADGES_SPEC "Readings taken" 1-5 (boss participant, duel wins, auto-sold Mythic, Rift Walker via /world2, exclusive runner).
+- Owner answered 2026-12-08 ("go ahesd off reccomended"): all five readings approved as recommended, recorded in DD 4.51 "Readings", the change log and BADGES_SPEC. No code change (the code already did this).
 
 ## RESUME HERE (2026-12-08, agent-3): badge and Squad chip art drafts DONE, owner approval pending
 - Owner 2026-12-08: "go ahead and create the art icons for me to approve of". Branch feature/alex/badge-art (from feature/alex/squad-badges 3f31eed4). Drafts only; no src/ change, no Studio, no uploads.
