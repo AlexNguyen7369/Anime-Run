@@ -56,9 +56,16 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
   the old HUD's look (DD 4.46 "HUD look": the dark round pill of the top-right pills and the World label: dark
   (18, 18, 21) at 0.12 transparency, fully round corners, white FredokaOne text with a `UiTheme.Outline` outline; the "+N%" in the HUD gold
   `UiTheme.Palette.Gold`, as in the chip art the owner approved 2026-12-08).
-  - Position (**proposed**): centred over the Turbo bar, 6 px above it, in the empty slot of the hidden LEVEL bar.
-    It follows the Turbo bar every frame it moves and scales like it on phones (viewport height 500 or less: 0.8,
-    the Turbo bar's own phone scale). 22 px tall at full size, width fits the text (**proposed**).
+  - Position (**proposed**; lead's phone check 2026-12-08 found the first spot, centred over the Turbo bar, on top
+    of TeamHud's team row, which sits in the retired LEVEL bar's place over the bar): level with the Turbo bar, 8 px to
+    its right, stepping right past anything in the way (on desktop the Upgrade button, so the chip sits just right of
+    it); if that leaves the screen, the same to the left; if that fails too, centred above the bar, stepping up past
+    the team row. Never more than 140 px from the Turbo bar. Clear of: the team row (portraits, glow, stamina arcs and
+    seconds, bonus badge, marker, info card), the Turbo bar, Speed, Money, Gems, the Auto / Upgrade pair, the weather
+    icon and potion bottles, and every visible touch button (Roblox's `TouchGui` controls and `ContextActionGui`
+    buttons). Rechecked every 0.2 s (the active portrait grows and bobs); a spot that is still clear is kept. If no spot
+    is clear it sits right of the bar, and `ui_squad_chip` reports it. Scaled with the Turbo bar (22 px tall at full
+    size, width fits the text).
   - Hidden while `SquadFriends` is 0 or missing. No existing HUD element moves or resizes.
   - Icon: an `ImageLabel` showing `assets/ui/squad/squad_icon_128.png` (approved by the owner 2026-12-08); empty
     until the image is uploaded and its id is set.
@@ -83,6 +90,6 @@ Related: luck parts (`src/server/GachaService.luau` `GachaService.Luck`, `GachaC
   Should Details list every luck source (rebirth, VIP, potions, weather, Relics, Squad)?
 - Q2: VIP's +10% Luck is off for players whose policy restricts paid random items. The Squad Bonus is free, so this
   build gives it to every player. Confirm.
-- Q3: Chip position (over the Turbo bar) and the toast text are proposed (the icon art was approved 2026-12-08).
+- Q3: Chip position (beside the Turbo bar, see section 4) and the toast text are proposed (the icon art was approved 2026-12-08).
 - Q4 (answered by the owner 2026-12-08, "keep the dark grey pill"): the chip keeps the 4.46 dark pill (18, 18, 21) at
   0.12, not the mock's navy.
