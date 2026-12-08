@@ -83,6 +83,15 @@ UiTheme.Trim = {
 	InkDeep = Color3.fromRGB(12, 10, 14),
 }
 
+-- Owned-state text (UI fix pass, owner 2026-12-08; proposed): an owned item's word or name on its plate. Text on Plate is the
+-- Shop's OWNED pill; CardText on Card is an owned Sidekick or Relic name on the Index paper card. Each pair reads >= 4.5:1.
+UiTheme.Owned = {
+	Plate = Color3.fromRGB(47, 19, 22), -- Dojo ink
+	Text = Color3.fromRGB(255, 243, 216), -- Dojo cream
+	Card = Color3.fromRGB(243, 230, 200), -- the Index paper card's lower half (#F3E6C8)
+	CardText = Color3.fromRGB(46, 30, 22), -- scroll ink (#2E1E16)
+}
+
 -- Sakura Dojo pages (design doc 4.45, owner 2026-11-17): Summon and Team Setup share these, matching
 -- Client/SummonShrineTheme. Proposed values.
 UiTheme.Dojo = {

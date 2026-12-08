@@ -246,6 +246,12 @@ local function restOf(instance, property)
 	end
 	return rest
 end
+-- The transparency a running cascade will end on (a GuiObject's BackgroundTransparency, an edge's Transparency), or nil
+-- when none runs on it. DojoHandscroll saves this instead of the faded value it would read mid-cascade (fix pass
+-- 2026-12-08: the Shop's pass cards were restored fully transparent, the scroll's cream paper showing through).
+function UiMotion.Resting(instance)
+	return resting[instance]
+end
 function UiMotion.Cascade(items, edgeName)
 	if UiMotion.Reduced() then
 		return

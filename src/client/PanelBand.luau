@@ -8,11 +8,8 @@ local RunService = game:GetService("RunService")
 local gui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local Band = {}
-local GAP = 8
--- Owner 2026-11-10: panels run larger. The band keeps the HUD clear at its sides (GAP) but the panel may rise over the
--- hidden Race anchor and the top strip by REACH_UP, and sit this close to the TURBO bar.
-local REACH_UP = 24
-local REACH_DOWN = 4
+-- The maths (and the phone band, owner 2026-12-08) live in Shared/PanelBandMath so they run offline.
+local BandMath = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("PanelBandMath"))
 
 -- left, top, right, bottom in IgnoreGuiInset screen offsets, or nil before the HUD exists.
 function Band.Rect()
@@ -42,25 +39,31 @@ function Band.Rect()
 			shopLeft = math.min(shopLeft, child.AbsolutePosition.X)
 		end
 	end
-	-- Both edges use the wider margin so the panel stays centred.
-	local margin = math.max(gridRight, viewport.X - shopLeft) + GAP
-	local right = viewport.X - margin
+	local margin = math.max(gridRight, viewport.X - shopLeft) + BandMath.GAP
 	-- RaceMap is presentation-only and has a fixed anchor. Do not reserve space
 	-- for it here: doing so re-centres the open Backpack/Shop panels whenever a
 	-- race starts, which makes the persistent HUD appear to move.
 	-- The bottom stops above the TURBO LUCK bar and above the Money readout in the bottom-left corner.
-	local bottom = turbo.AbsolutePosition.Y
 	local money = hud:FindFirstChild("Money")
+	local moneyTop = nil
 	if
 		money
 		and money:IsA("GuiObject")
 		and money.Visible
 		and money.AbsolutePosition.X + money.AbsoluteSize.X > margin
 	then
-		bottom = math.min(bottom, money.AbsolutePosition.Y)
+		moneyTop = money.AbsolutePosition.Y
 	end
-	local top = math.max(inset + GAP, race.AbsolutePosition.Y + race.AbsoluteSize.Y + inset + GAP - REACH_UP)
-	return margin, top, right, bottom + inset - REACH_DOWN
+	return BandMath.Rect({
+		ViewportX = viewport.X,
+		ViewportY = viewport.Y,
+		Inset = inset,
+		GridRight = gridRight,
+		ShopLeft = shopLeft,
+		RaceBottom = race.AbsolutePosition.Y + race.AbsoluteSize.Y,
+		TurboTop = turbo.AbsolutePosition.Y,
+		MoneyTop = moneyTop,
+	})
 end
 
 local function shown(object)

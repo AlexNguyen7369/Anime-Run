@@ -149,6 +149,7 @@ and the Shop column". `Client/PanelBand.Rect` (`src/client/PanelBand.luau:18-64`
 | Left / right | 8 px (`GAP`) past the wider of the two columns' inner edges (badges and letters included), same margin both sides so the panel stays centred | `PanelBand.luau:11`, `:32-47` |
 | Top | Race anchor bottom + 8 - 24 (`REACH_UP`, **placeholder**), never above the inset + 8 | `:14`, `:62` |
 | Bottom | TURBO bar top - 4 (`REACH_DOWN`, **placeholder**); above the Money read-out where it reaches into the band | `:15`, `:51-63` |
+| Phone (viewport height <= 500) | Top: inset + 8; bottom: screen bottom - 8 (over the TURBO bar and Money); left and right as above (owner 2026-12-08, **proposed**, `docs/UI_SCROLL_SPEC.md` "Phone band") | `PanelBand.PhoneRect` |
 
 `Band.Fit` keeps a panel centred in the band, at most its max width, never larger than the band and with no minimum
 size (`PanelBand.luau:77-91`). The generated Racer panels use the same rect with their own UIScale
