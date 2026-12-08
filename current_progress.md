@@ -507,8 +507,9 @@
 504. 2026-12-08 — Alex Nguyen — fix-hud-4: phone Rebirth fits without scrolling (rewards left, requirements and REBIRTH right, RebirthMiddle removed) and UiResponsive models fix-hud-3's floor growth (c2282280); offline red 0 both worlds.
 505. 2026-12-08 — Alex Nguyen — Brought ui_layout and its layout model to the DD 4.42 phone panel band on feature/alex/fix-panels-2 (phone top and bottom, phone-only HUD covers, Rebirth Warning model row; 42d4640a); offline red 0 in both worlds.
 506. 2026-12-08 — Alex Nguyen — fix-hud-5: green met Rebirth fill behind UiTheme.Rebirth.MetFillGreen (default off, awaiting owner; red test first) and phone REBIRTH beside the requirements when the panel is too short; offline red 0 both worlds.
+507. 2026-12-08 — Alex Nguyen — Made ui_layout's phone-band covers still require the panel's opaque surface over the HUD (rules audit) and marked the weather icon pending the owner, on feature/alex/fix-panels-3; offline red 0 in both worlds.
 
 ## What's next
-**Lead reruns ui_layout on the iPhone 17 Pro and desktop with feature/alex/fix-panels-2 merged into feature/alex/neon-dojo-trim.**
+**Owner decides whether phone panels may cover the weather icon and the potion bottles (OWNER_QUESTIONS 2026-12-08); then ui_layout gets an active-potion phone state.**
 
-**Why this is next:** the 41 phone failures came from the old band in the test and its model; only a Studio run confirms they clear and that desktop stays unchanged.
+**Why this is next:** both sit inside the taller phone band; until the owner rules, the weather icon is a pending exemption and the bottles are unjudged with a potion active.

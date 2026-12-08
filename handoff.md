@@ -1,3 +1,7 @@
+## RESUME HERE (2026-12-08, agent 2): phone covers keep the surface check, feature/alex/fix-panels-3 (from e668917b)
+- Rules audit fix: K.panelOverPhoneHud runs panelCoverProblem (opaque surface over the whole overlap) after drawsAbove; WeatherIcon in UiSpec.PhoneBand.Covers marked pending owner (OWNER_QUESTIONS 2026-12-08). Offline red 0 (W1 75 / 7643, W2 77 / 7956).
+- Potion bottles (RacerProgression/PotionStatus, DisplayOrder 1) overlap the phone band when a potion is active: on 750x381 their right edge is x 558, bottom y 373, 64x74 each, growing left; band x 137..612, y 66..373. Not in Covers (reported to the lead); ui_layout does not activate a potion, so it was never judged.
+
 ## RESUME HERE (2026-12-08, agent 2): ui_layout phone band on feature/alex/fix-panels-2 (from neon-dojo-trim 2bc9515d)
 - 42d4640a: the layout model's band (UiShopMarket.Band) and ui_layout's band checks use the DD 4.42 phone band (inset + 8 .. bottom - 8, viewport height <= 500); no_overlap exempts, on phones only and only with the panel drawn above, UiSpec.PhoneBand.Covers (Race anchor, TURBO, Money, weather icon). Desktop checks unchanged. UiResponsive Rebirth row now places WarningTitle/Text after the plate's tint bar (agent 1's runtime offset; told agent 1).
 - Index Equip model mismatch (59x8 vs 108x15) is the same stale band (ratio 1.83 = 307/168); expected to clear, not separately changed.
