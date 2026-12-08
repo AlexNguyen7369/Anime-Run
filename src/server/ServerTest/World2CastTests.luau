@@ -502,15 +502,17 @@ function Tests.world2_cast()
 					only = only and (choice.Name == "Solara Dragon" or choice.Name == "Darknez Devill")
 				end
 				secrets[public.SecretId] = true
-				featured = featured and rotation.Mythic[1] == (withArt and "side_general" or nil)
+				-- Owner 2026-12-04: the Mythic rotates among World 2's own (was Belleon in every slot); 1 Legendary, 1 Rare.
+				featured = featured
+					and (if withArt then SIDEKICKS[rotation.Mythic[1]] == "Mythic" else rotation.Mythic[1] == nil)
 				models = models
-					and #rotation.Legendary == (withArt and 2 or 0)
-					and #rotation.Rare == (withArt and 2 or 0)
+					and #rotation.Legendary == (withArt and 1 or 0)
+					and #rotation.Rare == (withArt and 1 or 0)
 					and #rotation.Common == 3
 			end
 			flag(name .. "_only_its_12", only)
 			flag(name .. "_odds_100", hundred)
-			flag(name .. "_featured_belleon", featured)
+			flag(name .. "_mythic_is_world2s", featured)
 			flag(name .. "_tiers", models)
 			flag(name .. "_both_secrets", secrets.side_dragon and secrets.side_dark)
 		end
@@ -530,7 +532,8 @@ function Tests.world2_cast()
 		end
 		flag("rotation_checked", ok, ok and 1 or tostring(err))
 
-		-- World 1's rotation against the algorithm as it was, on the committed 12
+		-- World 1's rotation stays on its own committed 12: 1 of each drawn tier, its Commons, its Secrets (owner 2026-12-04
+		-- replaced the pinned Mythic, so the old draw-order replay is gone).
 		local same, old = true, true
 		local function pool(rarity)
 			local ids = {}
@@ -542,22 +545,17 @@ function Tests.world2_cast()
 			return ids
 		end
 		for slot = SLOT0, SLOT0 + SLOTS do
-			local rng, got = Random.new(slot * 1000003), Rotation.For(slot, 1)
-			rng:NextInteger(1, 3) -- the Mythic draw, replaced by the featured one
-			for _, tier in { "Legendary", "Rare" } do
-				local ids, drawn = pool(tier), {}
-				for _ = 1, 2 do
-					table.insert(drawn, table.remove(ids, rng:NextInteger(1, #ids)))
-				end
-				same = same and H.same(got[tier], drawn)
+			local got = Rotation.For(slot, 1)
+			for _, tier in { "Mythic", "Legendary", "Rare" } do
+				same = same and #got[tier] == 1 and table.find(pool(tier), got[tier][1]) ~= nil
 			end
-			same = same and H.same(got.Mythic, { "side_knight" }) and H.same(got.Common, pool("Common"))
+			same = same and H.same(got.Common, pool("Common"))
 			same = same and (got.Secret == "side_curse" or got.Secret == "side_fox")
 			for id in Rotation.Odds(slot, 1) do
 				old = old and table.find(WORLD1_SIDEKICKS, id) ~= nil
 			end
 		end
-		flag("rotation_world1_unchanged", same)
+		flag("rotation_world1_own_tiers", same)
 		flag("rotation_world1_only_its_12", old)
 	end)
 
