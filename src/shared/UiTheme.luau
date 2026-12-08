@@ -61,6 +61,22 @@ UiTheme.Palette = {
 	Marathoner = Color3.fromRGB(80, 160, 255),
 }
 
+-- Design doc 4.46 "Neon dojo trim" (owner 2026-12-08), docs/UI_NEON_TRIM_SPEC.md section 1. Every value **proposed**.
+UiTheme.Trim = {
+	Lacquer = Color3.fromRGB(58, 22, 40), -- pills, team circles, Turbo track
+	LacquerTransparency = 0.1,
+	Gold = Color3.fromRGB(232, 190, 96), -- the thin rim, the plinths
+	RimThickness = 1.5,
+	Glow = Color3.fromRGB(232, 190, 96), -- soft neon edge on the pills and the Turbo bar only
+	GlowTransparency = 0.55,
+	GlowSize = 6,
+	FillFrom = Color3.fromRGB(255, 214, 90), -- Turbo fill, gold to vermilion
+	FillTo = Color3.fromRGB(200, 48, 44),
+	Alert = Color3.fromRGB(255, 122, 168), -- count badges, sakura pink
+	Ink = Color3.fromRGB(22, 18, 24), -- Upgrades tree: in place of navy
+	InkDeep = Color3.fromRGB(12, 10, 14),
+}
+
 -- Sakura Dojo pages (design doc 4.45, owner 2026-11-17): Summon and Team Setup share these, matching
 -- Client/SummonShrineTheme. Proposed values.
 UiTheme.Dojo = {
