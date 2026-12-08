@@ -34,6 +34,15 @@
 - Owner 2026-12-08: "go ahead and create the art icons for me to approve of". Branch feature/alex/badge-art (from feature/alex/squad-badges 3f31eed4). Drafts only; no src/ change, no Studio, no uploads.
 - 7 badges x 2 variants (V1 Hanko Medallion, V2 Neon Dojo) in assets/ui/badges/drafts/{v1_hanko,v2_neon}/, contact sheets sheet_v1_hanko.png / sheet_v2_neon.png, Squad chip in squad_chip/, README.md there. Scripts: tools/badge_art/ (procedural Pillow/numpy, 4x supersampled). All badges verified circle-safe (alpha 0 beyond r 240).
 - Next: the owner picks V1 or V2 (or per-badge changes); then record the pick in DD 4.51/4.50, and the owner creates the badges.
+## RESUME HERE (2026-12-04, lead): summon banner now really rotates (75a7de97 rules, 2ac55e24 code), on feature/alex/after-pr37
+- Owner found the banner showed the same 5 every slot (each world has exactly 2 Legendaries + 2 Rares, all drawn; Mythic pinned).
+- Owner chose: 1 Mythic/1 Legendary/1 Rare per slot; Mythic unpinned, never back-to-back; banner Legendary/Rare roll at tier odds (2%/24%, Commons unchanged); stage right spot = the Rare.
+- PROPOSED, owner to confirm: the no-repeat rule also for the Legendary and the Rare (with 2 each they strictly alternate).
+- Offline: sidekick_rotation 419, sidekick_pity 202, world2_cast 128, sidekicks 361, all 0 fail both worlds; suite 144/0 red (floors lowered for per-id fan-out). Rules audit fixes applied.
+- OWED: Studio check both worlds (Studio MCP was disconnected) incl. UI stage (Rare aura tint); then PR. Do not save places before the Studio check.
+
+## RESUME HERE (2026-12-03, lead): PR #37 MERGED (cd519a28)
+- Draft 4 and the hourly universal boss timer are on main. Working branch now feature/alex/after-pr37 (same tree as main, so Rojo was not disturbed). Owner: save both places from Studio and publish.
 
 ## RESUME HERE (2026-12-03, lead): boss hourly + universal DONE and Studio-green in both worlds (0e6b805a rules, 10b373ac code)
 - Owner: boss every hour on the UTC hour, same boss on every server; summon banner rotates :00/:30 per world. Summon code was already correct (floor(os.time()/1800), per-world Lists); docs now say so. Boss: IntervalSeconds 3600, markAfter grid, BossCatalog.ForMark hour seed, hitch runs the hour's boss. Offline 144/red 0; boss_event times out offline as before (Studio only).

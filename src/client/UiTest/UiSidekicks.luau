@@ -8,7 +8,7 @@
 -- (UiSpec.Clicks sidekicks_*). sidekick_big_reveal scripts a 10x holding a Mythic and a Secret.
 -- Screen contract (RacerSidekicks.rbxm, Client/SidekickUi): ScreenGui RacerSidekicks; Canvas is the panel PanelSwitch toggles.
 --   Open: workspace holds the local stage SummoningStageLocal, Units/Unit1..3 each with one ActualSidekick model (Unit2 the
---   rotation's Mythic Igriz, Unit1 and Unit3 its Legendaries; no Rares, no rates), labels Canvas/Unit<i> (name) and
+--   rotation's Mythic, Unit1 its Legendary, Unit3 its Rare, owner 2026-12-04; no rates), labels Canvas/Unit<i> (name) and
 --   Canvas/Rarity<i>; the camera is Scriptable, the player cannot walk, Lighting has SummonPreviewActive. Closed: camera,
 --   movement, lighting and HUD are as they were and the stage is gone (SIDEKICK_SPEC "Summon presentation").
 --   Canvas/Balance shows the Gems (HudFormat.Short) with CurrencyGem; Canvas/Once and Canvas/Many show their cost with
@@ -145,11 +145,11 @@ function Module.Build(h)
 		end
 		return rows
 	end
-	-- The Mythic and Legendaries of the rotation: what the stage features (SIDEKICK_SPEC "Summon presentation": "as built is the rule"; no Rares).
-	-- Commons, Rares and the Secret are in the odds dialog only.
+	-- The Mythic, Legendary and Rare of the rotation: what the stage features (SIDEKICK_SPEC "Summon presentation", owner 2026-12-04).
+	-- Commons and the Secret are in the odds dialog only.
 	local function featuredRows(view)
 		local rows = {}
-		for _, rarity in { "Mythic", "Legendary" } do
+		for _, rarity in { "Mythic", "Legendary", "Rare" } do
 			for _, row in rowsOf(view, rarity) do
 				table.insert(rows, row)
 			end
@@ -235,22 +235,19 @@ function Module.Build(h)
 		end
 	end
 
-	-- The galaxy stage: the Mythic Igriz in the centre, the Legendaries beside it, actual 3D models, each one's name and rarity.
-	-- No rates under the names and no Rares (SIDEKICK_SPEC "Summon presentation": "as built is the rule").
+	-- The stage (owner 2026-12-04, SIDEKICK_SPEC "Summon presentation"): the rotation's Legendary left, its Mythic in the centre,
+	-- its Rare right, actual 3D models, each one's name and rarity. No rates under the names.
 	local function checkFeatured(res, canvas)
 		local view = public()
 		check(res, "sidekick_rotation_attribute_readable", view ~= nil, true)
 		if not view then
 			return
 		end
-		local mythic, legendaries = rowsOf(view, "Mythic")[1], rowsOf(view, "Legendary")
-		check(res, "sidekick_featured_mythic_is_igriz", mythic and mythic.Id, Config.FeaturedMythic)
-		-- 4.45 "Summon 1:1 reference": the stage shows the Legendaries sorted by Name.
-		local sorted = table.clone(legendaries)
-		table.sort(sorted, function(a, b)
-			return a.Name < b.Name
-		end)
-		local slots = { [2] = mythic, [1] = sorted[1], [3] = sorted[2] }
+		local mythic, legendaries, rares = rowsOf(view, "Mythic")[1], rowsOf(view, "Legendary"), rowsOf(view, "Rare")
+		check(res, "sidekick_banner_one_mythic", #rowsOf(view, "Mythic"), 1)
+		check(res, "sidekick_banner_one_legendary", #legendaries, 1)
+		check(res, "sidekick_banner_one_rare", #rares, 1)
+		local slots = { [2] = mythic, [1] = legendaries[1], [3] = rares[1] }
 		for index = 1, 3 do
 			local row = slots[index]
 			if row then
@@ -373,7 +370,7 @@ function Module.Build(h)
 		end
 	end
 
-	-- The slot turns while the screen is open: the timer follows with nobody reopening it, and the featured Mythic stays Igriz
+	-- The slot turns while the screen is open: the timer follows with nobody reopening it, and the centre shows the rotation's Mythic (owner 2026-12-04)
 	-- (SIDEKICK_SPEC "Summon presentation"). The odds dialog is built on its press, so only the stage and timer can follow.
 	local function checkSlotChange(res, canvas)
 		local request = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
@@ -397,7 +394,7 @@ function Module.Build(h)
 		end)
 		check(res, "sidekick_slot_change_followed", problem or "followed", "followed")
 		local mythic = public() and rowsOf(public(), "Mythic")[1]
-		check(res, "sidekick_slot_change_mythic_stays_igriz", labelText(canvas, "Unit2"), mythic and mythic.Name)
+		check(res, "sidekick_slot_change_centre_is_rotation_mythic", labelText(canvas, "Unit2"), mythic and mythic.Name)
 		checkScreenHides(res, canvas, public() or before)
 		request:InvokeServer("sidekick_ui_clock:real")
 		local back = waitFor(function()

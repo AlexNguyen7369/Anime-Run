@@ -61,8 +61,8 @@ local GREEN = {
 		{ "Scenarios.roll_anim", 78 },
 		{ "Scenarios.sidekick_attacks", 619 },
 		{ "Scenarios.sidekick_follow", 97 },
-		{ "Scenarios.sidekick_pity", 203 },
-		{ "Scenarios.sidekick_rotation", 421 },
+		{ "Scenarios.sidekick_pity", 202 }, -- owner 2026-12-04: one banner Legendary, so one legendary_random_ check
+		{ "Scenarios.sidekick_rotation", 419 }, -- owner 2026-12-04: 1 Legendary + 1 Rare per slot, so fewer per-id checks; 18 new rule checks
 		{ "Scenarios.sidekicks", 361 },
 		{ "Scenarios.sidekick_tutorial", 54 },
 		{ "Scenarios.slot_items", 21 },
@@ -137,8 +137,8 @@ local GREEN = {
 		{ "Scenarios.roll_anim", 78 },
 		{ "Scenarios.sidekick_attacks", 619 },
 		{ "Scenarios.sidekick_follow", 93 },
-		{ "Scenarios.sidekick_pity", 203 },
-		{ "Scenarios.sidekick_rotation", 421 },
+		{ "Scenarios.sidekick_pity", 202 }, -- owner 2026-12-04: one banner Legendary, so one legendary_random_ check
+		{ "Scenarios.sidekick_rotation", 419 }, -- owner 2026-12-04: 1 Legendary + 1 Rare per slot, so fewer per-id checks; 18 new rule checks
 		{ "Scenarios.sidekicks", 361 },
 		{ "Scenarios.sidekick_tutorial", 54 },
 		{ "Scenarios.slot_items", 21 },

@@ -52,8 +52,8 @@ function Tests.sidekick_pity()
 	end
 	Admin.AllowStudio = true
 
-	-- One slot for most sections, and two whose rotations differ for the carry across a slot change. The Mythic is the
-	-- featured one in every slot (owner 2026-11-12, c4580fb), so the change is a Legendary's place or the Secret.
+	-- One slot for most sections, and two whose rotations differ for the carry across a slot change (owner 2026-12-04: the
+	-- Mythic, Legendary and Rare change every slot).
 	local slotA, slotB, mythicOf, data, store
 	local function at(slot)
 		S.SetClock(function()

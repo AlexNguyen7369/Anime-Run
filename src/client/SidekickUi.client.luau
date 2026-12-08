@@ -142,12 +142,26 @@ local AURAS = {
 	side_brawler = { Template = "side_fox", Color = Color3.fromRGB(225, 40, 50) },
 	side_general = { Template = "side_knight", Color = Color3.fromRGB(125, 75, 255) },
 }
+-- A Rare on the stage's right (owner 2026-12-04) has no template of its own: it wears whichever World 1 Legendary
+-- template the left unit is not using, tinted the Rare colour (SIDEKICK_SPEC "Summon presentation", proposed).
+local function rareAura()
+	local left = featuredRows[1]
+	local leftTemplate = left and (AURAS[left.Id] and AURAS[left.Id].Template or left.Id)
+	return {
+		Template = leftTemplate == "side_ant" and "side_reaper" or "side_ant",
+		Color = SidekickView.RarityColor("Rare"),
+	}
+end
 local function applyAura(unit, id)
-	local aura = AURAS[id]
-	if not LegendaryAuraStyle.Apply(unit, aura and aura.Template or id) then
+	local row = Config.Get(id)
+	local aura = AURAS[id] or (row and row.Rarity == "Rare" and rareAura()) or nil
+	-- Apply skips a template already worn, but the tint can differ (a Rare after a Legendary on one template): tint anyway.
+	local applied = LegendaryAuraStyle.Apply(unit, aura and aura.Template or id)
+	local imported = unit:FindFirstChild("ImportedAura")
+	if not (applied or (aura and imported)) then
 		return false
 	end
-	for _, d in aura and unit.ImportedAura:GetDescendants() or {} do
+	for _, d in aura and imported and imported:GetDescendants() or {} do
 		if d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then
 			d.Color = ColorSequence.new(aura.Color)
 		elseif d:IsA("PointLight") then
@@ -156,7 +170,7 @@ local function applyAura(unit, id)
 			d.FillColor, d.OutlineColor = aura.Color, aura.Color
 		end
 	end
-	return true
+	return applied
 end
 -- Pose the independent mesh groups together, including blade and emissive armor pieces.
 local function poseFeatured(model, id)
@@ -617,7 +631,7 @@ local function refresh()
 end
 local function renderRotation()
 	rotation = SidekickView.Rotation()
-	local mythics, legendaries = {}, {}
+	local mythics, legendaries, rares = {}, {}, {}
 	for _, id in rotation.Ids or {} do
 		local row = Config.Get(id)
 		if row then
@@ -625,14 +639,13 @@ local function renderRotation()
 				table.insert(mythics, row)
 			elseif row.Rarity == "Legendary" then
 				table.insert(legendaries, row)
+			elseif row.Rarity == "Rare" then
+				table.insert(rares, row)
 			end
 		end
 	end
-	-- Presentation order only (4.45 "Summon 1:1 reference": Beroo left, Ryuuk right); the rotation itself is untouched.
-	table.sort(legendaries, function(a, b)
-		return a.Name < b.Name
-	end)
-	featuredRows = { legendaries[1], mythics[1], legendaries[2] }
+	-- Owner 2026-12-04: the slot's Legendary left, its Mythic in the centre, its Rare right.
+	featuredRows = { legendaries[1], mythics[1], rares[1] }
 	local art = featuredRows[2] and SidekickArt[featuredRows[2].Id]
 	canvas.Banner1.UnitArtwork.Image = art and art.Portrait or ""
 	for i = 1, 3 do
