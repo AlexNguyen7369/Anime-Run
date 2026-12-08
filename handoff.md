@@ -1,3 +1,9 @@
+## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds
+- Run on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges), Rojo served from /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). No place saved.
+- Both worlds: squad 54, badges 64 (W1) / 65 (W2), race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 + iPhone 17 Pro 46, ui_sidekicks 213; W1 sidekick_rotation 419, sidekick_pity 202, sidekicks 361; W2 same + world2_cast 128.
+- Live hooks via a runtime Script probe (execute_luau gets its own module copies; inject through a Script): Reborn, BossBreaker, FirstVictory (real auto-race win), W2 join check Reborn/MythicPull/RiftWalker.
+- Owner owes: create the 7 badges (V2 art, assets/ui/badges/final) and send ids; upload assets/ui/squad/squad_icon_128.png and send the id. Then PR.
+
 ## RESUME HERE (2026-12-08, agent 1): ui_squad_chip team-row check covers descendants, feature/alex/squad-chip-test-desc (from 2ae1ae0e)
 - 2ba05935: one check per Level.Team / TeamOverlay child, failing on the first visible non-zero descendant the chip touches (Glow, Seconds, arc segments). Offline red 0 (W1 73 / 7590, W2 75 / 7903). Studio-only test, not run (lead).
 

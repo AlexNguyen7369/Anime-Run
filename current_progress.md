@@ -486,8 +486,9 @@
 483. 2026-12-08 — Alex Nguyen — Recorded the owner's approval of the five Badges readings as recommended in design doc 4.51, the change log and BADGES_SPEC (4906e5a4).
 484. 2026-12-08 — Alex Nguyen — Moved the Squad chip off TeamHud's team row on feature/alex/squad-chip-phone: ui_squad_chip red checks for the team row, touch buttons and status strip (d8731f9b), then a runtime clear spot level with the Turbo bar on its right (else left, else above the row), spec updated (2d0157fc); offline red 0 (W1 73 / 7590, W2 75 / 7903).
 485. 2026-12-08 — Alex Nguyen — Made ui_squad_chip's team-row clearance check every visible descendant (a circle's glow, stamina arcs and seconds) on feature/alex/squad-chip-test-desc (2ba05935); offline red 0 (W1 73 / 7590, W2 75 / 7903).
+486. 2026-12-08 — Alex Nguyen — Studio-verified Squad Bonus and Badges in both worlds on feature/alex/studio-check-squad-badges (with after-pr37): squad 54, badges 64/65, race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 and iPhone 17 Pro 46, live Reborn, BossBreaker, FirstVictory and the World 2 join check (Reborn, MythicPull, RiftWalker) through a fake adapter; no new boot warnings.
 
 ## What's next
-**Lead reruns ui_squad_chip in Studio on desktop and the iPhone 17 Pro viewport (750x381) from feature/alex/squad-chip-phone, then finishes the remaining Studio checks (race, rebirth and boss_event with a fake badge adapter in World 1, everything in World 2).**
+**Open the PR for feature/alex/squad-badges (owner merges), and once the owner creates the 7 badges from assets/ui/badges/final and uploads assets/ui/squad/squad_icon_128.png, put the ids into BadgeConfig.IDS and HudIcons.Squad.**
 
-**Why this is next:** the chip fix can only be confirmed against the live team row and touch controls, and the badges and both PRs wait on the full Studio run.
+**Why this is next:** every check has passed offline and in Studio; awarding badges and showing the chip icon wait only on those owner-made ids.
