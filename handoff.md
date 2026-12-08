@@ -11,6 +11,11 @@
 - Studio owed: badges in both worlds; boss_event (End("Defeated") hook, times out offline); a live race win and rebirth with a fake adapter.
 - Owner questions: BADGES_SPEC "Readings taken" 1-5 (boss participant, duel wins, auto-sold Mythic, Rift Walker via /world2, exclusive runner).
 
+## RESUME HERE (2026-12-08, agent-3): badge and Squad chip art drafts DONE, owner approval pending
+- Owner 2026-12-08: "go ahead and create the art icons for me to approve of". Branch feature/alex/badge-art (from feature/alex/squad-badges 3f31eed4). Drafts only; no src/ change, no Studio, no uploads.
+- 7 badges x 2 variants (V1 Hanko Medallion, V2 Neon Dojo) in assets/ui/badges/drafts/{v1_hanko,v2_neon}/, contact sheets sheet_v1_hanko.png / sheet_v2_neon.png, Squad chip in squad_chip/, README.md there. Scripts: tools/badge_art/ (procedural Pillow/numpy, 4x supersampled). All badges verified circle-safe (alpha 0 beyond r 240).
+- Next: the owner picks V1 or V2 (or per-badge changes); then record the pick in DD 4.51/4.50, and the owner creates the badges.
+
 ## RESUME HERE (2026-12-03, lead): boss hourly + universal DONE and Studio-green in both worlds (0e6b805a rules, 10b373ac code)
 - Owner: boss every hour on the UTC hour, same boss on every server; summon banner rotates :00/:30 per world. Summon code was already correct (floor(os.time()/1800), per-world Lists); docs now say so. Boss: IntervalSeconds 3600, markAfter grid, BossCatalog.ForMark hour seed, hitch runs the hour's boss. Offline 144/red 0; boss_event times out offline as before (Studio only).
 - Owner answered 2026-12-03 (b5a029be, 9768529e): Mythic stays pinned; paid event at the hour skips it; guide line now "every hour, on the hour, with the same boss on every server".
