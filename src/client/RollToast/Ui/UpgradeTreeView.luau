@@ -3,13 +3,15 @@
 local View = {}
 local Components = require(script.Parent.RacerComponents)
 local UiTheme = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("UiTheme"))
+-- Every colour of the tree (design doc 4.46 "neon dojo trim", UPGRADE_TREE_SPEC section 5 "Colours")
+local Look = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("UpgradeTreeLook"))
 local PanelFrame = require(script.Parent.Parent.Parent:WaitForChild("PanelFrame"))
 local AnimeSkin = require(script.Parent.Parent.Parent:WaitForChild("AnimeSkin"))
 local UserInputService = game:GetService("UserInputService")
 local WORLD, MIN_ZOOM, MAX_ZOOM, ZOOM_STEP = 1800, 0.15, 1.6, 0.16
 -- The click box is one row step tall so neighbouring tiles never overlap; the hex art is sized from the width.
 local NODE_WIDTH, NODE_HEIGHT, STEP_X, STEP_Y = 100, 106, 122, 106
-local CYAN, DARK, WHITE = Color3.fromRGB(30, 216, 255), Color3.fromRGB(27, 33, 46), Color3.new(1, 1, 1)
+local WHITE = UiTheme.Palette.White
 local ICONS = {
 	money = "cash",
 	luck = "luck",
@@ -91,12 +93,27 @@ function View.Create(gui, Tree, Format)
 	end
 	-- Title and Money read clear of the hexes that pan under them.
 	for _, line in { refs.TreeTitle, refs.Balance } do
-		line.BackgroundColor3 = UiTheme.Palette.PanelDeep
+		line.BackgroundColor3 = Look.Plate
 		line.BackgroundTransparency = 0.15
 		UiTheme.Corner(line, "M")
 		AnimeSkin.Title(line, line.TextSize)
 	end
 	PanelFrame.PaintClose(refs.Close, refs.CloseLabel)
+	-- The generated chrome (Ui/RacerUpgrades, DO NOT EDIT) bakes the old cyan + face and navy shadows: repaint from the look.
+	local zoomGradient = refs.ZoomIn:FindFirstChildOfClass("UIGradient")
+	if zoomGradient then
+		zoomGradient.Color = ColorSequence.new(Look.ZoomIn)
+	end
+	for _, face in { refs.ZoomIn, refs.ZoomOut } do
+		local shadow = face.Parent:FindFirstChild("Shadow")
+		if shadow then
+			shadow.BackgroundColor3 = Look.ZoomShadow
+			local stroke = shadow:FindFirstChildOfClass("UIStroke")
+			if stroke then
+				stroke.Color = Look.ZoomShadow
+			end
+		end
+	end
 	local closeShadow = refs.Close.Parent:FindFirstChild("Shadow")
 	if closeShadow then
 		closeShadow.Visible = false
@@ -111,8 +128,8 @@ function View.Create(gui, Tree, Format)
 	end)
 	local panel = make("Frame", "Panel", {
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(7, 15, 24),
-		BackgroundTransparency = 0.38,
+		BackgroundColor3 = Look.Backdrop,
+		BackgroundTransparency = Look.BackdropTransparency,
 		BorderSizePixel = 0,
 		Visible = false,
 		ZIndex = 0,
@@ -179,9 +196,9 @@ function View.Create(gui, Tree, Format)
 			AutoButtonColor = false,
 			ZIndex = 3,
 		}, world)
-		hex(button, "Shadow", NODE_WIDTH + 5, Color3.fromRGB(10, 19, 38), 3, 5)
-		local outline = hex(button, "HexEdge", NODE_WIDTH + 3, WHITE, 4)
-		local fills = hex(button, "HexFace", NODE_WIDTH - 3, CYAN, 5)
+		hex(button, "Shadow", NODE_WIDTH + 5, Look.Shadow, 3, 5)
+		local outline = hex(button, "HexEdge", NODE_WIDTH + 3, Look.Start.Edge, 4)
+		local fills = hex(button, "HexFace", NODE_WIDTH - 3, Look.Start.Face, 5)
 		local art = Components.IconArt(button, "Art", icon, UDim2.new(0.5, -32, 0.5, -36), UDim2.fromOffset(64, 64))
 		art.ZIndex = 6
 		local title = label(button, "Text", name, UDim2.fromOffset(2, 12), UDim2.new(1, -4, 0, 46), 19)
@@ -211,11 +228,10 @@ function View.Create(gui, Tree, Format)
 		entry.Art.Visible = not locked
 		local gate = reason == "gated" and ("Reach Track " .. Tree.RequiredTrack(entry.Tile.Id, trackCount)) or nil
 		entry.Price.Text = locked and "" or owned and "OWNED" or gate or Format.MoneyText(Tree.Price(entry.Tile.Id))
-		entry.Price.TextColor3 = owned and Color3.fromRGB(60, 255, 60)
-			or canBuy and Color3.fromRGB(60, 255, 60)
-			or Color3.fromRGB(255, 105, 105)
-		paint(entry.Fills, owned and CYAN or DARK)
-		paint(entry.Outline, owned and WHITE or canBuy and CYAN or Color3.fromRGB(82, 90, 100))
+		local row = Look.Tile(owned, canBuy, reason)
+		entry.Price.TextColor3 = row.Price or entry.Price.TextColor3 -- locked draws no price
+		paint(entry.Fills, row.Face)
+		paint(entry.Outline, row.Edge)
 		entry.Status = owned and "OWNED"
 			or locked and "Previous upgrade required"
 			or gate

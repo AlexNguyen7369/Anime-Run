@@ -159,6 +159,7 @@ UiScenarios.Names = {
 	"ui_billboards",
 	"ui_panels",
 	"ui_upgrades",
+	"ui_upgrades_trim", -- design doc 4.46 "neon dojo trim" (2026-12-08): ink and gold, states apart, layout kept
 	"ui_progression_layout",
 	"ui_progression_hud",
 	"ui_rebirth",

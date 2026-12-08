@@ -4,6 +4,13 @@
 - Offline red 0 W1 73 / 7587, W2 75 / 7900 (identical to base 31320f35); registration 50 fails pre-existing; selene 0 errors / 19 warnings.
 - Studio to judge: glow look of the stand-in image; World label and bonus plate carry two UIStrokes (Contextual text + Border rim); circles' inner rim under the head art.
 
+## RESUME HERE (2026-12-08, agent 2): Upgrades tree recoloured ink and gold (feature/alex/neon-upgrades, from 31320f35)
+- Owner 2026-12-08 "neon dojo trim" (DD 4.46). Commits: 1bf9bba2 spec mapping (UPGRADE_TREE_SPEC 5 "Colours"), 10f2eb5c red tests, 16f2a858 code.
+- Shared/UpgradeTreeLook holds every tree colour from UiTheme tokens (navy -> Trim.Ink/InkDeep, cyan -> Trim.Gold); UpgradeTreeView has no colour literal left and repaints the generated chrome's cyan + face and navy shadows at bind (RacerUpgrades.luau is generated and its ui/specs source is not in the repo).
+- Offline: upgrade_tree_look 39/0 both worlds; suite 150 targets, red only write_hub_registry (build/hub/pieces not in the worktree).
+- Studio owed (lead): ui_upgrades_trim (drawn colours per state, layout positions, full screen) and ui_upgrades.
+- Not in this scope: HudButtonStyle.Upgrades (the HUD button, cyan) and other HUD cyans belong to the HUD recolour step.
+
 ## RESUME HERE (2026-12-08, lead): Squad Bonus + Badges STUDIO-VERIFIED in both worlds
 - Run on feature/alex/studio-check-squad-badges (after-pr37 + squad-badges), Rojo served from /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). No place saved.
 - Both worlds: squad 54, badges 64 (W1) / 65 (W2), race 52, rebirth 69, boss_event 1913, ui_squad_chip desktop 44 + iPhone 17 Pro 46, ui_sidekicks 213; W1 sidekick_rotation 419, sidekick_pity 202, sidekicks 361; W2 same + world2_cast 128.

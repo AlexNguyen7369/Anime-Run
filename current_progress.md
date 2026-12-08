@@ -494,8 +494,9 @@
 491. 2026-12-08 — Alex Nguyen — Merged PRs #38 (summon rotation) and #39 (Squad Bonus and Badges) into main on the owner's word, and recorded the owner's reskin pick "neon dojo trim" (design doc 4.40, 4.46; docs/UI_NEON_TRIM_SPEC.md) with the older specs pointing to it.
 492. 2026-12-08 — Alex Nguyen — Added the UiTheme.Trim tokens for the Neon dojo trim (1b278984; every value proposed) so the HUD and Upgrades recolours share one source.
 493. 2026-12-08 — Alex Nguyen — Built the Neon dojo HUD recolour on feature/alex/neon-hud (red ui_neon_trim first, then Client/NeonTrim: lacquer, gold rim and glow on the pills, World label, Squad chip and Turbo bar, rimmed circles and plates, gold-to-vermilion Turbo fill, sakura badges); offline red 0 in both worlds.
+494. 2026-12-08 — Alex Nguyen — Recoloured the Upgrades tree from navy and cyan to ink and gold through Shared/UpgradeTreeLook (UiTheme.Trim tokens), with the colour mapping in UPGRADE_TREE_SPEC 5 and the tests upgrade_tree_look (39/39 offline, both worlds) and ui_upgrades_trim (1bf9bba2..dfe4d9b6).
 
 ## What's next
-**Run ui_neon_trim, ui_hud_look_by_world and ui_squad_chip in Studio on desktop and the iPhone 17 Pro viewport in both worlds on feature/alex/neon-hud, and take the owner's screenshots (lead).**
+**Studio-check the combined Neon dojo trim on feature/alex/neon-dojo-trim in both worlds (ui_neon_trim, ui_hud_look_by_world, ui_squad_chip, ui_upgrades_trim on desktop and the iPhone 17 Pro) and send the owner screenshots; the plinth icons wait on the owner's approval and upload.**
 
-**Why this is next:** the recolour is Studio-only to verify, and the owner sees the screenshots (and answers spec Q1 glow and Q2 plates) before the PR.
+**Why this is next:** the HUD and Upgrades recolours are merged and offline-green; the owner sees the look before the PR.
