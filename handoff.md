@@ -1,3 +1,11 @@
+## RESUME HERE (2026-12-09, lead): HUD icon uploads on feature/alex/hud-icon-uploads (from main 0a433796)
+- Owner: "go ahead with uploads, the leaderboard art is also approved". Uploaded via Studio MCP upload_image: it takes http URLs only and Studio runs on the Mac, so the files go to Mac ~/AnimeRun-uploads/hud_icons and are served there by `python3 -m http.server 8765 --bind 127.0.0.1` (over ssh mac), stopped afterwards.
+- Ids in assets/ui/hud_neon_plinth/asset.json and assets/ui/squad/asset.json (sha256), wired in Client/RollToast/Ui/HudIcons (Auto = AutoPlay, Summon = Gem). Pills (Daily, Market, Settings) and AutoArrows unchanged.
+- Studio: W1 ui_squad_chip 44/44, ui_neon_trim 82/82; W2 ui_squad_chip 45/45, ui_neon_trim 82/82, ui_layout 905/905 (1271x601); screenshots show every plinth. ContentProvider:PreloadAsync reports Failure even for old working ids in Studio: not a usable check.
+- W1 ui_layout 888/904 at a 1271x408 window (the Studio window got shorter): panels cover the Auto and Upgrade slots. Not caused by this change (same code passes at 601 in W2). Open question for the owner/next pass: short desktop windows (height 408-500) are outside the phone band rule.
+- Badges (7) not created: creating badges is per-universe in the Creator Dashboard and past 5 a day costs Robux; left to the owner.
+- Fourth leaderboard: agent 3 briefed on feature/alex/asc-board (renders first, then export/upload by the lead).
+
 ## RESUME HERE (2026-12-09, lead): owner picks applied, World 2 Studio green, PR #42 ready for owner review
 - Owner "go ahead with recommended" on the PR #42 questions: board art commissioned (no stand-in), titles and colours approved, Auto refusal kept, confirm card restart line (built by agent 2, asc-confirm-restart, merged), no Onboarding key. Still open: what Ascension points buy. Recorded in the change log, OWNER_QUESTIONS, ASCENSION_SPEC 9.3/10.
 - Lead fix: on phones the restart line got 11.7 px of height; STAYS now leaves one line for it (RacerUiController confirm card).
