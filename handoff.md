@@ -6,10 +6,9 @@
   - The lint is now 698 pass, 0 fail.
 - d1bd3d4b covers six files and fixes the `RACE_PROGRESS_MAP_SPEC` line refs.
 - 941f0597 covers `RacerUpgrades` only.
-  - NEEDS OWNER: `UPGRADE_TREE_SPEC:160` calls that file "DO NOT EDIT".
-  - Without this commit the lint stays red on 56 hits in that file.
-- Full suite (no argument): red 1, `write_hub_registry` (hub exports missing in this worktree). Rules audit: pass
-  apart from the owner question above.
+  - Owner 2026-12-09, "Allow it (Recommended)": keep it. `UPGRADE_TREE_SPEC:160` now says "no layout edits;
+    colours come from UiTheme" (861cb6ae).
+- Full suite (no argument): red 1, `write_hub_registry` (hub exports missing in this worktree). Rules audit: pass.
 
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 

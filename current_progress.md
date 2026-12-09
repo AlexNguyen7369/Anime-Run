@@ -516,8 +516,9 @@
 513. 2026-12-08 — Alex Nguyen — Recorded the owner's "go ahead with reccomended" as keeping what is built: trim glow on pills and Turbo bar, team plates in lacquer and rim, Squad Details one luck line, Squad Bonus for every player, chip position and toast as built (design doc 4.46/4.50, change log, specs).
 514. 2026-12-09 — Alex Nguyen — Added design doc 4.52 Ascension and section 7 Analytics from the owner's "go ahead with recommended, start analytics and ascension" (long-term proposals page); specs and builds go to agents 1-3.
 515. 2026-12-09 — Alex Nguyen — Made ui_theme_check green on feature/alex/theme-outline: 192 pasted (18, 22, 43) strokes in seven built Racer/RollShowcase UIs now read UiTheme.Outline (no visual change); RacerUpgrades kept as its own commit pending the owner (UPGRADE_TREE_SPEC says DO NOT EDIT).
+516. 2026-12-09 — Alex Nguyen — Recorded the owner's "Allow it (Recommended)": RacerUpgrades keeps UiTheme.Outline (941f0597), UPGRADE_TREE_SPEC note now "no layout edits; colours come from UiTheme"; ui_theme_check 698 pass, 0 fail.
 
 ## What's next
-**Owner ruling on src/client/Ui/RacerUpgrades.luau: allow the no-visual-change UiTheme.Outline edit (keep commit 941f0597 and reword UPGRADE_TREE_SPEC:160), or keep "DO NOT EDIT" (drop 941f0597; ui_theme_check then needs an owner-approved exception for that file).**
+**Merge feature/alex/theme-outline so ui_theme_check is green on main, then the lead's integration of Analytics with Ascension.**
 
-**Why this is next:** ui_theme_check is green only with that commit; main stays red on the lint until the owner picks.
+**Why this is next:** main's lint is red until this lands, and every later UI change is checked by that lint.
