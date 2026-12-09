@@ -674,6 +674,7 @@ do
 	Asc.ConfirmTitle = make("TextLabel", "ConfirmTitle", confirm, "")
 	Asc.ConfirmResets = make("TextLabel", "ConfirmResets", confirm, Asc.Look.Resets)
 	Asc.ConfirmStays = make("TextLabel", "ConfirmStays", confirm, Asc.Look.Stays)
+	Asc.ConfirmRestart = make("TextLabel", "ConfirmRestart", confirm, Asc.Look.ConfirmRestart)
 	Asc.Yes = make("TextButton", "ConfirmButton", confirm, "CONFIRM")
 	Asc.No = make("TextButton", "CancelButton", confirm, "CANCEL")
 	for _, b in { Asc.Yes, Asc.No } do
@@ -1509,7 +1510,7 @@ function Asc.Layout(g, left, width)
 	g.Role(Asc.Resets, "Body", true)
 	g.Role(Asc.Status, "Body", true)
 	g.Role(Asc.Button, "Item")
-	-- the confirm card over the whole view: title, RESETS, STAYS, then CANCEL and CONFIRM side by side
+	-- the confirm card over the whole view: title, RESETS, STAYS, the restart line, then CANCEL and CONFIRM side by side
 	place(Asc.Confirm, 0, 0, width, H)
 	local cx = textX(Asc.Confirm)
 	local cw = width - cx - inner
@@ -1521,9 +1522,13 @@ function Asc.Layout(g, left, width)
 	local ry = small + headH + small
 	place(Asc.ConfirmResets, cx, ry, cw, lineH)
 	-- STAYS right under RESETS (two lines at most), not spread down to the buttons (lead's screenshots 2026-12-09)
-	place(Asc.ConfirmStays, cx, ry + lineH + small, cw, math.min(2 * lineH, by - small - (ry + lineH + small)))
+	local staysY = ry + lineH + small
+	place(Asc.ConfirmStays, cx, staysY, cw, math.min(2 * lineH, by - small - staysY))
+	-- the restart line under STAYS (owner answer PR #42 Q4), one line, clear of the buttons
+	local restartY = staysY + Asc.ConfirmStays.Size.Y.Offset + small
+	place(Asc.ConfirmRestart, cx, restartY, cw, math.max(0, math.min(lineH, by - small - restartY)))
 	g.Role(Asc.ConfirmTitle, "Section")
-	for _, line in { Asc.ConfirmResets, Asc.ConfirmStays } do
+	for _, line in { Asc.ConfirmResets, Asc.ConfirmStays, Asc.ConfirmRestart } do
 		g.Role(line, "Body", true)
 	end
 	for _, b in { Asc.Yes, Asc.No } do
@@ -1540,6 +1545,7 @@ function Asc.Layout(g, left, width)
 			Asc.ConfirmTitle,
 			Asc.ConfirmResets,
 			Asc.ConfirmStays,
+			Asc.ConfirmRestart,
 		}
 	do
 		t.TextXAlignment = Enum.TextXAlignment.Left

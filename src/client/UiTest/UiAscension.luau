@@ -146,6 +146,25 @@ function Module.Build(h)
 
 	-- The ASCEND view's drawn layout (both scenarios): every shown text and button inside the panel's face, 13 px or more,
 	-- fitting; no button over another, no text over a button outside it; the confirm card (when shown) over the content.
+	-- The restart line (owner answer PR #42 Q4, ASCENSION_SPEC 9.3): drawn with its text, under STAYS, above the
+	-- buttons without touching them, at 13 px or more on screen and fitting its box.
+	local function judgeRestart(res, p, tag)
+		local line = p.Confirm:FindFirstChild("ConfirmRestart")
+		local stays = p.Confirm:FindFirstChild("ConfirmStays")
+		local yes, no = p.Confirm:FindFirstChild("ConfirmButton"), p.Confirm:FindFirstChild("CancelButton")
+		local shown = line ~= nil and drawn(line) and line.Text == Look.ConfirmRestart
+		h.check(res, tag .. "_confirm_restart_shown", line and line.Text, Look.ConfirmRestart, shown)
+		if not (shown and stays and yes and no) then
+			return
+		end
+		local r, s = rectOf(line), rectOf(stays)
+		local top = math.min(rectOf(yes).y0, rectOf(no).y0)
+		local order = r.y0 >= s.y0 + 0.5 and r.y1 <= top + 0.5
+		h.check(res, tag .. "_confirm_restart_between", rstr(r), "under STAYS, above the buttons", order)
+		local px = screenPx(line)
+		h.check(res, tag .. "_confirm_restart_px", px, ">= 13", px >= FLOOR - 0.01)
+		h.check(res, tag .. "_confirm_restart_fits", line.TextFits, true, line.TextFits)
+	end
 	local function judgeLayout(res, p, tag)
 		local face = rectOf(p.Face)
 		local outside, small, cut, hits = {}, {}, {}, {}
@@ -407,6 +426,7 @@ function Module.Build(h)
 			h.check(res, "confirm_lists_resets", resets, Look.Resets, resets == Look.Resets)
 			local _, stays = text(p.Confirm, "ConfirmStays")
 			h.check(res, "confirm_lists_stays", stays, Look.Stays, stays == Look.Stays)
+			judgeRestart(res, p, "desktop")
 			judgeLayout(res, p, "desktop_confirm")
 			task.wait(0.3)
 			local log = spyCalls()
@@ -522,6 +542,7 @@ function Module.Build(h)
 			local confirmStays = p.Confirm:FindFirstChild("ConfirmStays")
 			local listed = confirmStays ~= nil and drawn(confirmStays) and confirmStays.Text == Look.Stays
 			h.check(res, "phone_confirm_lists_stays", listed, true, listed)
+			judgeRestart(res, p, "phone")
 			judgeLayout(res, p, "phone_confirm")
 			local yes, no = p.Confirm:FindFirstChild("ConfirmButton"), p.Confirm:FindFirstChild("CancelButton")
 			local side = yes and no and math.abs(rectOf(yes).y0 - rectOf(no).y0) < 1
