@@ -250,6 +250,21 @@ end
 -- The nearest token for an authored px radius; scale radii (round pills) and 24 px or more are left alone. A tie
 -- (10 between 8 and 12, 14 between 12 and 16) rounds up to the larger token, whatever order UiTheme.Radius was built
 -- in (a dictionary has no fixed order). Tested offline by tools/lune/ui_theme_check.
+-- A footer lacquer plate's width in its panel's units (IndexAnimeStyle Dojo.FooterPlate): the text's width in screen px
+-- turned back into units by the UIScales above it, plus `pad` x 2 a side. TextBounds are screen px and a Size offset is
+-- units, so at a panel UIScale below 1 the plate came out narrower than its text (lead's Studio run 2026-12-09).
+function UiTheme.FooterPlateUnits(textPx, scale, pad)
+	local s = (type(scale) == "number" and scale > 0) and scale or 1
+	return math.ceil((textPx or 0) / s) + 4 * (pad or 14)
+end
+-- Its height in units: the line's box or the text (screen px back to units), whichever is taller, plus `pad`, and never
+-- under 3 px of plate above and below the text on screen (a phone's small UIScale shrinks the pad).
+function UiTheme.FooterPlateHeightUnits(boxUnits, textPx, scale, pad)
+	local s = (type(scale) == "number" and scale > 0) and scale or 1
+	local inner = math.max(boxUnits or 0, math.ceil((textPx or 0) / s))
+	return inner + math.max(pad or 14, math.ceil(6 / s))
+end
+
 function UiTheme.SnapRadius(px)
 	if px <= 0 or px >= 24 then
 		return px

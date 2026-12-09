@@ -153,11 +153,30 @@ do
 		end
 		check("footer_plate_scale_zero_safe", units(88, 0, 10) >= 88 + 40, tostring(units(88, 0, 10)))
 	end
+	local tall = UiTheme.FooterPlateHeightUnits
+	check("footer_plate_height_exposed", type(tall) == "function", "UiTheme.FooterPlateHeightUnits missing")
+	if type(tall) == "function" then
+		-- line box units, text px high, scale, pad: 3 px or more of plate above and below the text on screen
+		for _, case in { { 28, 16, 0.611, 10 }, { 38, 16, 0.45, 10 }, { 47, 16, 0.3, 10 }, { 20, 16, 0.611, 10 } } do
+			local box, text, scale, pad = case[1], case[2], case[3], case[4]
+			local side = (tall(box, text, scale, pad) * scale - text) / 2
+			check(
+				("footer_plate_height_%d_at_%.3f"):format(box, scale),
+				side >= 3 and tall(box, text, scale, pad) >= box + pad,
+				("%.1f px above and below"):format(side)
+			)
+		end
+	end
 	local style = fs.readFile("src/client/IndexAnimeStyle.luau")
 	check(
 		"footer_plate_uses_units",
 		style:find("UiTheme.FooterPlateUnits(", 1, true) ~= nil,
 		"Dojo.FooterPlate does not size by UiTheme.FooterPlateUnits"
+	)
+	check(
+		"footer_plate_uses_height",
+		style:find("UiTheme.FooterPlateHeightUnits(", 1, true) ~= nil,
+		"Dojo.FooterPlate does not size by UiTheme.FooterPlateHeightUnits"
 	)
 end
 
