@@ -514,12 +514,14 @@ UiSpec.Rebirth = {
 	-- Caption = Format with the NEXT rebirth's gain: Multiplier tiles use RebirthConfig.NextMultiplier(RebirthLevel)
 	-- = the luck multi of RebirthLevel + 1 (design doc 4.14), the NEXT TOTAL (x1.5 at level 0, x2 at level 1 ... x10, then x10 per
 	-- rebirth to x100b at 20, the last; owner 2026-10-27 rev. 4, docs/REBIRTH_SPEC.md "Panel"), Next tiles call
-	-- RebirthConfig[Next](RebirthLevel + 1), others read RebirthConfig[Config]. Percent: the value is shown x100, rounded.
+	-- RebirthConfig[Next](RebirthLevel + 1), Points tiles RebirthConfig.NextPoints(RebirthLevel, RebirthBest), others read
+	-- RebirthConfig[Config]. Percent: the value is shown x100, rounded.
 	Tiles = {
 		-- %s = HudFormat.Multi(next multiplier) ("x7.5", HUD spec section 8, owner 2026-10-27; was "x%.2f")
 		{ Name = "LuckReward", Multiplier = true, Format = "%s Luck" },
 		{ Name = "SpeedReward", Next = "SpeedBonus", Percent = true, Format = "+%d%% Speed" }, -- owner 2026-11-03
-		{ Name = "PointReward", Config = "POINTS_PER_REBIRTH", Format = "+%d Stat Point", Plural = "+%d Stat Points" },
+		-- the points the next rebirth gives: none until the level passes RebirthBest (design doc 4.52, RebirthConfig.NextPoints)
+		{ Name = "PointReward", Points = true, Format = "+%d Stat Point", Plural = "+%d Stat Points" },
 	},
 	-- Phones (afff07c): these sections scroll in RebirthMiddle, from Rewards' top to the REBIRTH button's bottom, left of
 	-- the button. There a node is judged by what the scroll window shows of it: clipped to that window for the panel

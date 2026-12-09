@@ -520,6 +520,7 @@
 517. 2026-12-09 — Alex Nguyen — Built Analytics on feature/alex/analytics: docs/ANALYTICS_SPEC.md, Server/AnalyticsEvents (8-step onboarding funnel from saved data with no new key, a Money/Gems economy event for every source and sink, PanelOpened/BossEventEntered/DuelStarted, Ascended hook for integration), Scenarios.analytics, analytics_check and a remote-guard row; both worlds green, rules audit pass.
 518. 2026-12-09 — Alex Nguyen — Made ui_theme_check green on feature/alex/theme-outline: 192 pasted (18, 22, 43) strokes in seven built Racer/RollShowcase UIs now read UiTheme.Outline (no visual change); RacerUpgrades kept as its own commit pending the owner (UPGRADE_TREE_SPEC says DO NOT EDIT).
 519. 2026-12-09 — Alex Nguyen — Recorded the owner's "Allow it (Recommended)": RacerUpgrades keeps UiTheme.Outline (941f0597), UPGRADE_TREE_SPEC note now "no layout edits; colours come from UiTheme"; ui_theme_check 698 pass, 0 fail.
+520. 2026-12-09 — Alex Nguyen — Merged the Ascension server (asc-server aca79558) into feature/alex/asc-ui and made the Rebirth stat-point tile show RebirthConfig.NextPoints (+0 after an Ascend until the level passes RebirthBest), tests first; offline red 0 in both worlds.
 
 ## What's next
 **Merge agent 1's Ascension server (feature/alex/asc-server) with feature/alex/asc-ui and run the Studio checks: ui_ascension, ui_ascension_phone at a phone view, the ascend_* clicks, ui_layout, ui_buttons and ui_settings_profile.**
