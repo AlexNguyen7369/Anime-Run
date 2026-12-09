@@ -464,7 +464,7 @@ stats.Title.Text = "STATS"
 local statsTabBadges = {}
 -- Ascension (design doc 4.52, ASCENSION_SPEC 9): the third tab, ASCEND, is a view of the Rebirth panel. One table holds
 -- its state (this chunk is near Luau's 200-local limit); Asc.Press(from, to) is set with the view below.
-local Asc = { Tabs = {}, View = "Rebirth" }
+local Asc = { Tabs = {}, View = "Rebirth", Rows = {} }
 local function rebirthTabs(refs, selected)
 	local strip = Instance.new("Frame")
 	strip.Name = "RebirthTabs"
@@ -656,6 +656,7 @@ do
 		AnimeSkin.Plate(card, AnimeSkin.Tint.Ready)
 		Asc.Cards[name] = { Card = card, Text = make("TextLabel", name .. "Give", card, "") }
 	end
+	Asc.EffectTitle = make("TextLabel", "EffectTitle", view, "WHEN YOU ASCEND")
 	Asc.Resets = make("TextLabel", "ResetsLine", view, Asc.Look.Resets)
 	Asc.Stays = make("TextLabel", "StaysLine", view, Asc.Look.Stays)
 	Asc.Status = make("TextLabel", "StatusLine", view, "")
@@ -681,7 +682,7 @@ do
 	end
 	AnimeSkin.Button(Asc.Yes, "Go")
 	AnimeSkin.Button(Asc.No, "Idle")
-	for _, heading in { Asc.GivesTitle, Asc.ConfirmTitle } do
+	for _, heading in { Asc.GivesTitle, Asc.EffectTitle, Asc.ConfirmTitle } do
 		heading:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Verm)
 	end
 	for _, d in view:GetDescendants() do
@@ -704,8 +705,15 @@ function Asc.Refresh()
 	local Look = Asc.Look
 	local rank, level = attr("Ascension"), attr("RebirthLevel")
 	local shown = Look.TabVisible(attr("RebirthBest"), rank)
+	local changed = false
 	for _, tab in Asc.Tabs do
+		changed = changed or tab.Visible ~= shown
 		tab.Visible = shown
+	end
+	if changed then
+		for _, refit in Asc.Rows do
+			refit() -- the rows' tab widths follow the shown count now, not only on the deferred Visible signal
+		end
 	end
 	if not shown and Asc.View == "Ascend" then
 		Asc.SetView("Rebirth")
@@ -1268,6 +1276,11 @@ local tabsRow
 function tabsRow(strip, g)
 	place(strip, 56, g.Tabs, g.W - 112, 40)
 	-- two tabs ("PLAYER PROFILE" fits on one line); three (ASCEND shown, ASCENSION_SPEC 9.1) share the row in thirds
+	-- Asc.Refresh refits the row itself when it shows or hides ASCEND (lead's iPhone run 2026-12-09: the rows kept
+	-- the two-tab width with three shown); the Visible watch covers any other change.
+	Asc.Rows[strip] = function()
+		tabsRow(strip, g)
+	end
 	local shown = 0
 	for _, tab in strip:GetChildren() do
 		if tab:IsA("TextButton") then
@@ -1465,8 +1478,17 @@ function Asc.Layout(g, left, width)
 		y += cardH + small
 	end
 	-- right: RESETS, STAYS (desktop), the status line and the ASCEND button at the bottom
+	-- desktop: under a WHEN YOU ASCEND heading (as ASCENDING GIVES on the left), RESETS and STAYS stacked tight at the
+	-- top (lead's screenshots 2026-12-09: they sat a column apart); phones keep the room for the status line
 	local resetsH = g.Phone and 2 * lineH or lineH
-	place(Asc.Resets, rightX, 0, rightW, resetsH)
+	local effectY = 0
+	Asc.EffectTitle.Visible = not g.Phone
+	if not g.Phone then
+		place(Asc.EffectTitle, rightX, 0, rightW, headH)
+		g.Role(Asc.EffectTitle, "Section")
+		effectY = headH + sp
+	end
+	place(Asc.Resets, rightX, effectY, rightW, resetsH)
 	local buttonW = g.Phone and rightW or math.min(rightW, u(160))
 	place(Asc.Button, rightX + rightW - buttonW, H - buttonH, buttonW, buttonH)
 	Asc.Stays.Visible = not g.Phone
@@ -1474,8 +1496,8 @@ function Asc.Layout(g, left, width)
 		local statusY = resetsH + sp
 		place(Asc.Status, rightX, statusY, rightW, H - buttonH - sp - statusY)
 	else
-		local staysY = resetsH + sp
-		place(Asc.Stays, rightX, staysY, rightW, H - buttonH - 2 * sp - staysY)
+		local staysY = effectY + resetsH + small
+		place(Asc.Stays, rightX, staysY, rightW, math.min(2 * lineH, H - buttonH - 2 * sp - staysY))
 		place(Asc.Status, rightX, H - buttonH, rightW - buttonW - gap, buttonH)
 		g.Role(Asc.Stays, "Body", true)
 	end
@@ -1493,7 +1515,8 @@ function Asc.Layout(g, left, width)
 	place(Asc.No, cx + cw - 2 * bw - gap, by, bw, buttonH)
 	local ry = small + headH + small
 	place(Asc.ConfirmResets, cx, ry, cw, lineH)
-	place(Asc.ConfirmStays, cx, ry + lineH + small, cw, by - small - (ry + lineH + small))
+	-- STAYS right under RESETS (two lines at most), not spread down to the buttons (lead's screenshots 2026-12-09)
+	place(Asc.ConfirmStays, cx, ry + lineH + small, cw, math.min(2 * lineH, by - small - (ry + lineH + small)))
 	g.Role(Asc.ConfirmTitle, "Section")
 	for _, line in { Asc.ConfirmResets, Asc.ConfirmStays } do
 		g.Role(line, "Body", true)
@@ -1516,6 +1539,9 @@ function Asc.Layout(g, left, width)
 	do
 		t.TextXAlignment = Enum.TextXAlignment.Left
 		t.TextWrapped = true
+	end
+	for _, t in { Asc.Stays, Asc.ConfirmStays } do
+		t.TextYAlignment = Enum.TextYAlignment.Top -- a short line sits under RESETS, not mid-box
 	end
 	Asc.Show()
 end

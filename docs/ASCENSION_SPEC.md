@@ -174,7 +174,7 @@ titles and colours), `Client/AscensionGlow` (the rank glow). Tests: `Server/Serv
 |---|---|
 | Rank plate (gold tint) | `ASCENSION RANK <rank> / <MAX_RANK>`, the rank title (9.4; "No title yet" at rank 0), `<points> ASCENSION POINT(S)` |
 | ASCENDING GIVES | `x<LUCK_PER_RANK> Luck (Ascension x<LuckMulti(rank + 1)>)` (the Ascension factor only: the rebirth Luck total starts again from rebirth 0) and `+<POINTS_PER_ASCENSION> Ascension Point(s)` |
-| Resets / Stays | `RESETS: Rebirth level, Money` and `STAYS: Everything else, stat points and World 2 included` (DD 4.52 as read by the owner 2026-12-09: everything but the rebirth level and Money stays) |
+| Resets / Stays | under a `WHEN YOU ASCEND` heading (desktop; phones keep the room for the status line), stacked at the top of the right column: `RESETS: Rebirth level, Money` and `STAYS: Everything else, stat points and World 2 included` (DD 4.52 as read by the owner 2026-12-09: everything but the rebirth level and Money stays) |
 | Status line | `Reach rebirth 20 to Ascend (now <level>)` below the level; `Ready to Ascend` when allowed; `Max ascension reached` at `MAX_RANK`; a server reply for 2.5 s after a press |
 | ASCEND button | active only when `AscensionConfig.CanAscend(RebirthLevel, Ascension)`; label `ASCEND`, `MAX` at `MAX_RANK` |
 
