@@ -518,6 +518,7 @@
 515. 2026-12-09 — Alex Nguyen — Built the Ascension UI on feature/alex/asc-ui (ASCENSION_SPEC 9, proposed): ASCEND tab and view in the Rebirth panel with a confirm step, phone layout, profile rank title, client-only rank glow, offline ascension_ui and Studio ui_ascension / ui_ascension_phone tests and ascend_* clicks; offline red 0 in both worlds, rules audit fixes applied.
 516. 2026-12-09 — Alex Nguyen — Renamed the rank 9 Ascension title from "Voidwalker" (another game's term) to the original "Starstrider" (proposed) in Shared/AscensionLook and ASCENSION_SPEC 9.4, at the lead's request.
 517. 2026-12-09 — Alex Nguyen — Merged the Ascension server (asc-server aca79558) into feature/alex/asc-ui and made the Rebirth stat-point tile show RebirthConfig.NextPoints (+0 after an Ascend until the level passes RebirthBest), tests first; offline red 0 in both worlds.
+518. 2026-12-09 — Alex Nguyen — Fixed the ASCEND tab row keeping the two-tab width on phones (explicit refit, exact-thirds check in ui_ascension_phone) and stacked RESETS / STAYS under a WHEN YOU ASCEND heading on desktop, on feature/alex/asc-ui; offline red 0 in both worlds.
 
 ## What's next
 **Merge agent 1's Ascension server (feature/alex/asc-server) with feature/alex/asc-ui and run the Studio checks: ui_ascension, ui_ascension_phone at a phone view, the ascend_* clicks, ui_layout, ui_buttons and ui_settings_profile.**
