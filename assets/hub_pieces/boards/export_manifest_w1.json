@@ -4,9 +4,10 @@
  "Source": "tools/blender/hub/boards/export_boards.py through tools/blender/plaza/piece_export.run (generated; do not edit)",
  "Frame": "Size / Center / Fx 'At' are studs in the piece's own frame as piece_export writes Parts Center: x right, y up, z = Blender -y (the front faces -z). The Open Cloud GLB import recentres each MeshPart on its box and turns the model 180 degrees about Y (Server/PlazaDressing IMPORT_TURN), as for every plaza piece.",
  "Folder": "build/hub/pieces/boards_w1",
- "Tris": 5431,
- "TrisToUpload": 5431,
+ "Tris": 6093,
+ "TrisToUpload": 6093,
  "Upload": [
+  "Board_Ascension",
   "Board_MoneyEarned",
   "Board_RarestCharacter",
   "Board_Rolls",
@@ -18,11 +19,88 @@
   "Move_Aura1",
   "Move_Aura2",
   "Move_Aura3",
+  "Panel_Ascension",
   "Panel_MoneyEarned",
   "Panel_RarestCharacter",
   "Panel_Rolls"
  ],
  "Pieces": {
+  "Board_Ascension": {
+   "File": "build/hub/pieces/boards_w1/Board_Ascension.glb",
+   "Upload": true,
+   "Tris": 650,
+   "Size": [
+    15.64,
+    20.8,
+    3.76
+   ],
+   "Hash": "d1eddbf829589b26",
+   "Parts": {
+    "Body": {
+     "Tris": 614,
+     "Corners": 1200,
+     "Size": [
+      15.639,
+      20.8,
+      3.76
+     ],
+     "Center": [
+      0.0,
+      10.4,
+      0.28
+     ],
+     "SmoothCorners": 0
+    },
+    "Glow_trim": {
+     "Tris": 36,
+     "Corners": 72,
+     "Size": [
+      14.32,
+      0.14,
+      3.07
+     ],
+     "Center": [
+      0.0,
+      15.37,
+      0.235
+     ],
+     "Glow": "#FFC94A",
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_gem": "#A85BE0",
+    "hb_gold": "#F2B53A",
+    "hb_gold2": "#C98E22",
+    "hb_red": "#C8202A",
+    "hb_slate": "#4A4650",
+    "hb_slate2": "#5C5763",
+    "hb_wood": "#8A5A2B",
+    "hb_wood2": "#6B4220",
+    "hb_wood3": "#A06A35"
+   },
+   "Bytes": 46988,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     24.0,
+     3.4,
+     -0.4
+    ]
+   },
+   "Fx": [
+    {
+     "Name": "Fx_CrownSparkle_Ascension",
+     "At": [
+      0.0,
+      20.1,
+      0.9
+     ],
+     "Note": "soft twinkle sparkles round the crown, a few per second"
+    }
+   ],
+   "Moving": []
+  },
   "Board_MoneyEarned": {
    "File": "build/hub/pieces/boards_w1/Board_MoneyEarned.glb",
    "Upload": true,
@@ -80,7 +158,7 @@
    "Placement": {
     "Row": "LeaderboardRow",
     "At": [
-     -16.0,
+     -24.0,
      3.4,
      -0.4
     ]
@@ -156,7 +234,7 @@
    "Placement": {
     "Row": "LeaderboardRow",
     "At": [
-     16.0,
+     8.0,
      3.4,
      -0.4
     ]
@@ -232,7 +310,7 @@
    "Placement": {
     "Row": "LeaderboardRow",
     "At": [
-     0.0,
+     -8.0,
      3.4,
      -0.4
     ]
@@ -611,17 +689,17 @@
    "Upload": true,
    "Tris": 904,
    "Size": [
-    52.0,
+    68.0,
     3.85,
     8.0
    ],
-   "Hash": "e2b64283d0e3fbab",
+   "Hash": "3b02a271983f2a5a",
    "Parts": {
     "Body": {
      "Tris": 856,
      "Corners": 1672,
      "Size": [
-      52.0,
+      68.0,
       3.85,
       8.0
      ],
@@ -636,7 +714,7 @@
      "Tris": 48,
      "Corners": 96,
      "Size": [
-      48.78,
+      64.78,
       0.75,
       0.78
      ],
@@ -661,7 +739,7 @@
     "hb_stone3": "#E8CFC6",
     "hb_wood2": "#6B4220"
    },
-   "Bytes": 64136,
+   "Bytes": 64132,
    "Placement": {
     "Row": "LeaderboardRow",
     "At": [
@@ -672,36 +750,36 @@
    },
    "Fx": [
     {
-     "Name": "Fx_LanternGlow_-24",
+     "Name": "Fx_LanternGlow_-32",
      "At": [
-      -24.0,
+      -32.0,
       2.0,
       3.4
      ],
      "Note": "faint warm flicker (light only, shared with the plaza lanterns)"
     },
     {
-     "Name": "Fx_LanternGlow_-8",
+     "Name": "Fx_LanternGlow_-16",
      "At": [
-      -8.0,
+      -16.0,
       2.0,
       3.4
      ],
      "Note": "faint warm flicker (light only, shared with the plaza lanterns)"
     },
     {
-     "Name": "Fx_LanternGlow_+8",
+     "Name": "Fx_LanternGlow_+16",
      "At": [
-      8.0,
+      16.0,
       2.0,
       3.4
      ],
      "Note": "faint warm flicker (light only, shared with the plaza lanterns)"
     },
     {
-     "Name": "Fx_LanternGlow_+24",
+     "Name": "Fx_LanternGlow_+32",
      "At": [
-      24.0,
+      32.0,
       2.0,
       3.4
      ],
@@ -863,6 +941,49 @@
    ],
    "Note": "origin at the hoop centre, 4.3 above the ground; the client spins it slowly"
   },
+  "Panel_Ascension": {
+   "File": "build/hub/pieces/boards_w1/Panel_Ascension.glb",
+   "Upload": true,
+   "Tris": 12,
+   "Size": [
+    10.0,
+    12.5,
+    0.2
+   ],
+   "Hash": "0ba84000f2dc56ae",
+   "Parts": {
+    "Body": {
+     "Tris": 12,
+     "Corners": 24,
+     "Size": [
+      10.0,
+      12.5,
+      0.2
+     ],
+     "Center": [
+      0.0,
+      7.85,
+      0.1
+     ],
+     "SmoothCorners": 0
+    }
+   },
+   "BodyColours": {
+    "hb_cream": "#F6ECD2"
+   },
+   "Bytes": 3112,
+   "Placement": {
+    "Row": "LeaderboardRow",
+    "At": [
+     24.0,
+     3.4,
+     -0.4
+    ]
+   },
+   "Fx": [],
+   "Moving": [],
+   "Note": "flat cream part (#F6ECD2) for the SurfaceGui 'Board' (Face Front); can be a plain Part of the same size"
+  },
   "Panel_MoneyEarned": {
    "File": "build/hub/pieces/boards_w1/Panel_MoneyEarned.glb",
    "Upload": true,
@@ -897,7 +1018,7 @@
    "Placement": {
     "Row": "LeaderboardRow",
     "At": [
-     -16.0,
+     -24.0,
      3.4,
      -0.4
     ]
@@ -940,7 +1061,7 @@
    "Placement": {
     "Row": "LeaderboardRow",
     "At": [
-     16.0,
+     8.0,
      3.4,
      -0.4
     ]
@@ -983,7 +1104,7 @@
    "Placement": {
     "Row": "LeaderboardRow",
     "At": [
-     0.0,
+     -8.0,
      3.4,
      -0.4
     ]

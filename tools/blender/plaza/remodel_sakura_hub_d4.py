@@ -67,10 +67,17 @@ BOSS = {
 	"B2": {"ra": (-100.0, -89.5), "yaw": 90.0, "label": "nearest fit to 'left of the Shop, toward the rim' (that spot itself does not fit): the same corner, turned 90 degrees so its stairs face the court's side gate 090"},
 }
 BOARDS = {
-	"L1": {"ra": (90.0, -94.0), "yaw": 0.0, "closes": "items - court gate 270", "label": "between the gate ring and the Items stall, across the Items - court gate 270 path"},
+	# L1 moved 2026-12-09 (design doc 4.52, owner "A: move ~9 studs (Recommended)"): the four-board row (68 x 8) misses the lane
+	# and court ring clearances at (90.0, -94.0), world (7.64, -129.91); it stands at world (0.30, -124.33)
+	"L1": {"ra": (90.904, -84.82), "yaw": 0.0, "closes": "items - court gate 270", "label": "between the gate ring and the Items stall, across the Items - court gate 270 path (four boards, moved about 9 studs, owner 2026-12-09)"},
 	"L2": {"ra": (85.5, -108.0), "yaw": -10.0, "closes": "items - court gate 270", "label": "the same path, 14 further back and turned 10 left: less of the row stands behind the Items stall seen from the spawn; it also stands across the gate 270 stub"},
 }
 CFG = {"boss": "B1", "boards": "L1"}
+# The Leaderboards row (design doc 4.52, owner 2026-12-09): four boards on one plinth, 68 x 8 with its lower step (draft 2's
+# piece was the three-board row's 47 x 8); board centres 16 apart, so the post nearest the row's centre on either side is
+# BOARD_POST off it (each board's posts stand 6 from its centre: 8 - 6)
+BOARDS_W = 68.0
+BOARD_POST = 2.0
 
 
 def apply_layout4(_portal=None):
@@ -84,6 +91,7 @@ def apply_layout4(_portal=None):
 	lb = BOARDS[CFG["boards"]]
 	P["boards"]["pos"] = at_ra(*lb["ra"])
 	P["boards"]["yaw"] = lb["yaw"]
+	P["boards"]["w"] = BOARDS_W
 	P["boss"]["label"], P["world"]["label"] = "Boss Gate terrace", "World Portal terrace"
 
 
@@ -151,11 +159,12 @@ def network4(_portal, plateau):
 	if lb["closes"] == "items - court gate 270":
 		# The built row (SpawnArea.Leaderboards: 1-high bases, panels from 5 up, a post 0.8 square each side of every panel at
 		# PanelSize.X / 2 + 1 = 6 from its board's centre, RowBack 0.4 behind the row's line) is solid at walking height only at
-		# its posts, so the last leg runs square on through the post 6 from the middle on the Items side and stops 1.0 behind
-		# the row's line: its round end (radius 3) reaches the footprint's back face (4) and no further.
+		# its posts, so the last leg runs square on through the post nearest the middle on the Items side (BOARD_POST off it;
+		# the three-board row's was 6) and stops 1.0 behind the row's line: its round end (radius 3) reaches the footprint's
+		# back face (4) and no further.
 		bo, bX, bfr = rs.piece_frame("boards")
-		s_ = min((-1, 1), key=lambda k: float(np.linalg.norm(bo + bX * k * 6.0 - np.array(fit))))
-		axis = bo + bX * s_ * 6.0
+		s_ = min((-1, 1), key=lambda k: float(np.linalg.norm(bo + bX * k * BOARD_POST - np.array(fit))))
+		axis = bo + bX * s_ * BOARD_POST
 		bend = tuple(axis + bfr * (dsh.PIECE["boards"]["d"] / 2 + 6.0))  # 6 in front of the row's front face
 		path([fit, bend, tuple(axis - bfr * 1.0)], 6, "garden", name="items - court gate 270 (closed by the Leaderboards)")
 		disc(lf, 9, "plaza", "boards")
@@ -202,7 +211,7 @@ def clear_zones():
 	eyes = [(je[0], je[2]), (0.0, 0.0)]
 	zones = {}
 	old_boards = dict(dsh.PIECE["boards"], pos=OLD["boards"], yaw=0.0)
-	old_boards = dict(old_boards, pos=D3_POS["boards"])
+	old_boards = dict(old_boards, pos=D3_POS["boards"], w=47)  # draft 3's three-board row
 	for k in STALLS:
 		zones[k] = hull(eyes + dsh.piece_poly(dsh.PIECE[k]))
 	zones["boards (draft 3 spot)"] = hull(eyes + dsh.piece_poly(old_boards))

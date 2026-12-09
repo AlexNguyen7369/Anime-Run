@@ -1544,15 +1544,19 @@ local function leaderboards(startCFrame)
 	folder.Name = "Leaderboards"
 	local here = hubLocal("Leaderboards")
 	-- the row's frame (-Z toward the spawn), as Server/PlazaDressing stands the boards' meshes on it (HubPieceAssets Placement
-	-- LeaderboardRow: each board At (-16 / 0 / 16, 3.4, -0.4) in the mesh's frame, whose x runs the other way and whose +Z is
-	-- toward the spawn): the boards stand parallel to the row, MoneyEarned on the viewer's left
+	-- LeaderboardRow: each board At (-24 / -8 / 8 / 24, 3.4, -0.4) in the mesh's frame, whose x runs the other way and whose
+	-- +Z is toward the spawn): the boards stand parallel to the row, centred on it, MoneyEarned on the viewer's left (design
+	-- doc 4.52: four boards, docs/ASCENSION_SPEC.md section 8)
 	local rf = facing(startCFrame, here.X, here.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
 	root(folder, rf)
-	for i, board in LeaderboardConfig.Boards do
-		if board.Placed == false then
-			continue -- not on the hub yet (LeaderboardConfig: the Ascension board waits for the owner's spot)
+	local placed = {}
+	for _, board in LeaderboardConfig.Boards do
+		if board.Placed ~= false then
+			table.insert(placed, board)
 		end
-		local f = rf * CFrame.new(-(i - 2) * B.Spacing, 0, B.RowBack)
+	end
+	for i, board in placed do
+		local f = rf * CFrame.new(-(i - (#placed + 1) / 2) * B.Spacing, 0, B.RowBack)
 		local sign = Instance.new("Model")
 		sign.Name = "Board_" .. board.Id
 		block(sign, "Base", Vector3.new(B.Width - 2, 1, 3), f * CFrame.new(0, 0.5, 0), STONE, Enum.Material.Slate)

@@ -1,3 +1,19 @@
+## RESUME HERE (2026-12-09, lead): PR #43, #44 and #45 merged into main
+- Owner: "go ahead with the merge, update git". #44 merged first; #43's notes and main were merged into #45's branch (notes conflicts only), then #45 merged.
+- Owner next: publish both places; create the 7 badges (art in assets/ui/badges/final) and send the ids; decide on the short-desktop-window layout (W1 ui_layout 888/904 at 1271x408).
+
+## RESUME HERE (2026-12-09, lead): fourth leaderboard uploaded on feature/alex/asc-board-upload (from agent 3's asc-board 8df3a379)
+- Owner: art approved; spot "A: move ~9 studs (Recommended)" (row at (0.30, -124.33), plinth 68 x 8, boards -24 / -8 / 8 / 24).
+- Export: blender export_boards.py --world 1 then 2 (needs build/hub; copied from agent 3's worktree). Uploads via Studio MCP open_cloud_invoke POST /assets/v1/assets (Model, creator userId 232682736), files staged in Mac ~/AnimeRun-uploads/boards_asc: Board_Ascension 120887431776519, Board_Ascension_W2 103223010651507, LeaderboardPlinth 108838151929834, LeaderboardPlinth_W2 73601712552754; all moderation Approved. Panel_Ascension SameAs Panel_MoneyEarned.
+- Rules audit: one fail (boards set 6,093 tris vs proposed 6,000) fixed by raising WRS 4.5 to 6,700 (proposed, dated); IP review passed and signed in the ledger.
+- Offline 158 targets red 0 (write_hub_registry green with build/hub present). Studio both worlds: four boards and the plinth placed with meshes, SurfaceGuis titled; HIGHEST ASCENSION reads "No data yet". Boards look black from the spawn distance (SurfaceGui distance), readable up close, as before.
+- Not done: sightline cover at the new spot (WRS 4.5 "Sightlines").
+
+## RESUME HERE (2026-12-09, agent 3): fourth leaderboard on feature/alex/asc-board (from origin/main 0a433796), pushed
+- Owner "A: move ~9 studs (Recommended)": four boards (HIGHEST ASCENSION, violet crown) on one 68 x 8 plinth, centres -24/-8/8/24, row at (0.30, -124.33). Commits 8cfc9604 (rules, art, renders assets/hub_pieces/boards_asc, red tests), f50eccb3 (code, draft 4 re-export, HubRemodel/HubDressing regenerated).
+- Interim: PlazaDressing.BoardRowReady keeps all four stand-in signs until Board_Ascension and the new plinth are uploaded (HubPieceAssets still -16/0/16).
+- Lead owns: export_boards.py --world 1 then 2, the Mac upload, write_hub_registry, Studio check. Offline suite red 0 (158 targets; build/hub here is a local copy of the repo's).
+- Open: the Leaderboards' sightline cover (WRS 4.5) not re-measured at the new spot.
 ## RESUME HERE (2026-12-09, lead): HUD icon uploads on feature/alex/hud-icon-uploads (from main 0a433796)
 - Owner: "go ahead with uploads, the leaderboard art is also approved". Uploaded via Studio MCP upload_image: it takes http URLs only and Studio runs on the Mac, so the files go to Mac ~/AnimeRun-uploads/hud_icons and are served there by `python3 -m http.server 8765 --bind 127.0.0.1` (over ssh mac), stopped afterwards.
 - Ids in assets/ui/hud_neon_plinth/asset.json and assets/ui/squad/asset.json (sha256), wired in Client/RollToast/Ui/HudIcons (Auto = AutoPlay, Summon = Gem). Pills (Daily, Market, Settings) and AutoArrows unchanged.
@@ -5,6 +21,10 @@
 - W1 ui_layout 888/904 at a 1271x408 window (the Studio window got shorter): panels cover the Auto and Upgrade slots. Not caused by this change (same code passes at 601 in W2). Open question for the owner/next pass: short desktop windows (height 408-500) are outside the phone band rule.
 - Badges (7) not created: creating badges is per-universe in the Creator Dashboard and past 5 a day costs Robux; left to the owner.
 - Fourth leaderboard: agent 3 briefed on feature/alex/asc-board (renders first, then export/upload by the lead).
+## RESUME HERE (2026-12-09, lead): PR #41 and #42 merged into main (0a433796)
+- Owner asked the lead to merge: #41 then #42 (marked ready first). main == the tested analytics-ascension head e97a8f44.
+- Deleted the 168 remote branches fully contained in main (each re-checked with merge-base --is-ancestor). 17 remote branches with work not in main were left alone.
+- Owner next: publish both places; Ascension point perks; fourth board art; plinth icon and Squad icon uploads; 7 badge ids.
 
 ## RESUME HERE (2026-12-09, lead): owner picks applied, World 2 Studio green, PR #42 ready for owner review
 - Owner "go ahead with recommended" on the PR #42 questions: board art commissioned (no stand-in), titles and colours approved, Auto refusal kept, confirm card restart line (built by agent 2, asc-confirm-restart, merged), no Onboarding key. Still open: what Ascension points buy. Recorded in the change log, OWNER_QUESTIONS, ASCENSION_SPEC 9.3/10.

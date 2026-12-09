@@ -19,7 +19,7 @@ World (x, z), the spawn at (0, 0) (= SpawnArea hub-local minus `SpawnArea.CENTRE
 | Name | Value |
 |---|---|
 | `FACING`, `RIGHT` | `Vector2` as above |
-| `Positions[key]` | `Vector2` world: `WorldPortal` (-68.9, 20.9) (replaced 2026-12-02 by DD 4.43 "Sakura Dojo Hub" item 12: (43.5, 120.4), turned -30; `Leaderboards` (27.4, 71.9); WRS 4.5 "Remodel draft 3", **proposed**; replaced 2026-12-02 by DD 4.43 item 13: `WorldPortal` and `WorldPortalTerrace` (-13.88, 111.14) yaw 0, `BossTerrace` and `BossGate` (136.3, 7.17) yaw 0, `Leaderboards` (7.64, -129.91) yaw 0; "Remodel draft 4" below), `RaceGate`, `StartPad`, `Carpet`, `IslandLeft`, `IslandRight`, `Sensei`, `BestRoll`, `BossTerrace`, `WorldPortalTerrace`, `Leaderboards`, `Pedestals`, `Index`, `Market`, `Shop`, `Quests`, `Team`, `Items`, `AltarCourt` (draft 2, within 2.5), plus `BossGate` (the gate on its terrace; `BossGateConfig.SPOT` equals it) |
+| `Positions[key]` | `Vector2` world: `WorldPortal` (-68.9, 20.9) (replaced 2026-12-02 by DD 4.43 "Sakura Dojo Hub" item 12: (43.5, 120.4), turned -30; `Leaderboards` (27.4, 71.9); WRS 4.5 "Remodel draft 3", **proposed**; replaced 2026-12-02 by DD 4.43 item 13: `WorldPortal` and `WorldPortalTerrace` (-13.88, 111.14) yaw 0, `BossTerrace` and `BossGate` (136.3, 7.17) yaw 0, `Leaderboards` (7.64, -129.91) yaw 0 (replaced 2026-12-09 by design doc 4.52, owner "A: move ~9 studs (Recommended)": (0.30, -124.33) yaw 0, four boards, 68 x 8); "Remodel draft 4" below), `RaceGate`, `StartPad`, `Carpet`, `IslandLeft`, `IslandRight`, `Sensei`, `BestRoll`, `BossTerrace`, `WorldPortalTerrace`, `Leaderboards`, `Pedestals`, `Index`, `Market`, `Shop`, `Quests`, `Team`, `Items`, `AltarCourt` (draft 2, within 2.5), plus `BossGate` (the gate on its terrace; `BossGateConfig.SPOT` equals it) |
 | `Sizes[key]` | `Vector2` footprint (across, deep) for the pieces that have one in the draft (`WorldPortalTerrace` 38 x 30, L6) |
 | `Plateau` | `{ Rim = { [angle] = studs } every 15 deg from -180 to 165 (report "Ridge heights reached" Rim column), MinX = -92 }` |
 | `RimAt(angleDeg)` | the rim's distance from the spawn at any angle (within 4 of the 15-degree samples) |
@@ -92,9 +92,9 @@ the client only displays. Data: `Shared/HubRemodel` is regenerated from `assets/
 `Pieces` table gives the moved pieces' `Pos`, `Yaw` and `Front`, which `HubLayout.Positions` / `Yaw` take), and `Shared/HubDressing`
 from `assets/hub_draft4/dressing_w{1,2}.json`; `HubDraft.luau` (test side) holds the numbers below. Tests are written red first:
 - Positions (`hub_layout`, `spawn_area`, `plaza_build`): `WorldPortalTerrace` / `WorldPortal` at (-13.88, 111.14), `BossTerrace` /
-  `BossGate` at (136.3, 7.17) (`BossGateConfig.SPOT` equals it), `Leaderboards` at (7.64, -129.91), each within 1 stud, each yaw 0
+  `BossGate` at (136.3, 7.17) (`BossGateConfig.SPOT` equals it), `Leaderboards` at (7.64, -129.91) (replaced 2026-12-09 by design doc 4.52, owner "A: move ~9 studs (Recommended)": four boards on one 68 x 8 plinth at (0.30, -124.33)), each within 1 stud, each yaw 0
   (its PrimaryPart LookVector within 5 degrees of the direction to the spawn); every other piece at its draft-3 spot.
-- Clearances (`hub_layout`, `hub_road_clearance`): the moved pieces' footprints (terraces with their stairs, the boards' 47 x 8)
+- Clearances (`hub_layout`, `hub_road_clearance`): the moved pieces' footprints (terraces with their stairs, the boards' 47 x 8; since 2026-12-09 the real four-board plinth, 68 x 8)
   at least 2 from every road of both worlds, 3 off the runner lane (`LanePath()`, 1.2 wide), 4 off the court's gate ring wall and
   main gate, 4 off every stall, inside `RimAt`, and not on the spawn plaza.
 - Paths (`hub_paths`): `boss road`, `boss stair foot`, `shop - boss`, `boss - court gate 090`, `portal (the Boss Gate's road)`,
@@ -104,6 +104,12 @@ from `assets/hub_draft4/dressing_w{1,2}.json`; `HubDraft.luau` (test side) holds
 - Path closed by the boards (`hub_paths` `paths_items_gate270_closed`): the Leaderboards' footprint crosses the
   `items - court gate 270` path's centreline, so no walkable paving runs past them along it; Items, side gate 270 (from the
   court walk) and the boards' plaza are still reached on paving.
+- Four boards (2026-12-09, design doc 4.52; `docs/ASCENSION_SPEC.md` section 8; values **proposed**): `hub_leaderboards`
+  `boards_placed_four`, `boards_centred_on_row` (centres -24 / -8 / 8 / 24 seen from the spawn, within 0.1),
+  `boards_mesh_row_waits_for_all` (`PlazaDressing.BoardRowReady`: no LeaderboardRow mesh loads until the plinth and every placed
+  board's `Board_<Id>` are uploaded); `hub_layout`: the Leaderboards leave the right row's front-to-back angle order (they now
+  stand behind the Items stall seen from the spawn, +133.0 against Items' +135) and `hub_order_right_boards_behind_items` asks
+  that they stand on the right, further from the spawn than Items and within 5 degrees of its bearing (**proposed**).
 - Stall sightlines (`hub_dressing` `dressing_sightlines_clear`): for each of Index, Market, Shop, the pedestals, Quests, Team,
   Items, the Leaderboards, the Boss Gate and the World Portal, no dressing copy (its kit part boxes) is inside the clear zone (the
   hull of the walk spawn, the join camera's eye and the piece's footprint, grown by 4); and no ray from the join camera or the
@@ -132,6 +138,8 @@ from `assets/hub_draft4/dressing_w{1,2}.json`; `HubDraft.luau` (test side) holds
   `hub_dressing`: every key has an uploaded hub mesh (`PlazaPieces.HubRow`); every copy (its mesh row's part boxes) >= 2 from
   every road, off the red carpet, the lane (`LanePath()`, 1.2 wide) and every `Stair` part; counts match `Counts`.
 - `LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter" }`; Main starts `LeaderboardService` with it.
+  (Since 2026-12-09, design doc 4.52: `"Ascension"` is listed and placed too, four `Board_<Id>` models centred on the row,
+  `Spacing` 16; `hub_leaderboards` judges all four; `docs/ASCENSION_SPEC.md` section 8.)
   `render` fills `Rank`, `Name`, `Value` (Rolls values end in " rolls"); empty board: `NO_DATA` in Row1, other rows blank.
 - `BossGateConfig.LIVE_IN = { [1] = true, [2] = true }`; `BossGuideConfig.LIVE_IN` stays World 2 only.
 - `PlazaMerchants` adds `ItemsStall` = `leaf_medic`, `QuestsBoard` = `fr_hero`, `TeamAltar` = `sea_captain` (seven rows).

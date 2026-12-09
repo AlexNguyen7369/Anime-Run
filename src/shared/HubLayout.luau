@@ -31,8 +31,10 @@ HubLayout.Positions = {
 	WorldPortal = Vector2.new(-13.88, 111.14), -- on the terrace's centre
 	-- Leaderboards L1, +136 / 130: behind the spawn, right of the Summon altar court, between the gate ring and the Items stall,
 	-- standing across the Items - court gate 270 path, facing the spawn (remodel draft 4, owner 2026-12-02). Was -68 / 77
-	-- (27.4, 71.9), now lawn.
-	Leaderboards = Vector2.new(7.64, -129.91),
+	-- (27.4, 71.9), now lawn. Four boards since 2026-12-09 (design doc 4.52, owner "A: move ~9 studs (Recommended)";
+	-- docs/ASCENSION_SPEC.md section 8): the 68 x 8 row moved about 9 studs from L1's (7.64, -129.91), where it missed the
+	-- runner lane and court ring clearances.
+	Leaderboards = Vector2.new(0.3, -124.33),
 	Pedestals = Vector2.new(-53.3, -38.9),
 	Index = Vector2.new(54.3, 84.0),
 	Market = Vector2.new(110.2, 89.6),
@@ -49,7 +51,7 @@ HubLayout.Sizes = {
 	Carpet = Vector2.new(14, 67),
 	BossTerrace = Vector2.new(40, 30),
 	WorldPortalTerrace = Vector2.new(38, 30),
-	Leaderboards = Vector2.new(47, 8),
+	Leaderboards = Vector2.new(68, 8), -- the four-board plinth with its lower step (47: the three-board row's eaves)
 	Pedestals = Vector2.new(29, 11),
 	Index = Vector2.new(26, 16),
 	Market = Vector2.new(26, 16),

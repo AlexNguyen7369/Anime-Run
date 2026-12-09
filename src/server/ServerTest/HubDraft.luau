@@ -62,13 +62,16 @@ D.Pieces = {
 		Model = "WorldGate",
 	},
 	-- Leaderboards L1: behind the spawn, right of the Summon altar court, between the gate ring and the Items stall, across the
-	-- Items - court gate 270 path, +136.2 / 130.1, facing the spawn. Was -68 / 77 (27.4, 71.9) (draft 3), now lawn.
+	-- Items - court gate 270 path, facing the spawn. Was -68 / 77 (27.4, 71.9) (draft 3), now lawn. Four boards since
+	-- 2026-12-09 (design doc 4.52, owner "A: move ~9 studs (Recommended)"; docs/ASCENSION_SPEC.md section 8): the row's real
+	-- plinth, 68 x 8, moved about 9 studs from L1's (7.64, -129.91) (+136.2 / 130.1, 47 x 8), where it misses the lane and the
+	-- court ring's clearances.
 	Leaderboards = {
-		At = Vector2.new(7.64, -129.91),
-		Angle = 136.2,
-		Dist = 130.1,
+		At = Vector2.new(0.30, -124.33),
+		Angle = 133.0,
+		Dist = 124.3,
 		DistTol = 1,
-		Size = Vector2.new(47, 8),
+		Size = Vector2.new(68, 8),
 		Model = "Leaderboards",
 	},
 	Pedestals = {
@@ -100,9 +103,13 @@ D.Pieces = {
 }
 -- design doc 4.43 item 1: left, front to back; right, front to back (report.md order by angle). Remodel draft 4 (item 13): the
 -- Leaderboards moved behind-right past the Items stall (+136.2) and the Boss Gate to the back-left past the Shop (-134.1), in
--- line with the left row. Was left: Leaderboards, Index, Market, Shop; right: Pedestals, Quests, Team, Items.
+-- line with the left row. Was left: Leaderboards, Index, Market, Shop; right: Pedestals, Quests, Team, Items. Since 2026-12-09
+-- (design doc 4.52, owner "A: move ~9 studs (Recommended)") the four-board row stands behind the Items stall seen from the
+-- spawn (+133.0 / 124.3 against Items' +135 / 112), so it closes the right row from behind, not past it by angle:
+-- BehindItems (hub_layout hub_order_right_boards_behind_items: on the right, further than Items, within AngleGap of it).
 D.LeftRow = { "Index", "Market", "Shop", "BossTerrace" }
-D.RightRow = { "Pedestals", "Quests", "Team", "Items", "Leaderboards" }
+D.RightRow = { "Pedestals", "Quests", "Team", "Items" }
+D.BehindItems = { Key = "Leaderboards", AngleGap = 5 }
 
 -- report.md "Plateau" and "Ridge heights reached": the rim's distance from the spawn every 15 degrees (+ right). Ahead 134,
 -- behind 212.8, left 212.8, right 124; x >= -92 on the right and ahead-right.
@@ -182,6 +189,10 @@ D.RoadClearance = 2
 D.Court = { Floor = 98, Rim = 104, Sunken = 4, Stairs = 50, StairsTol = 2, Tol = 3, StepMax = 1 }
 -- assets/hub_pieces/boards/README.md (B3): each board 15.6 wide at the eaves x 20.8 tall; the panel 10 x 12.5
 D.Board = { Width = 15.6, Height = 20.8, Tol = 1, Rows = 10 }
+-- The four boards' centres along the row, seen from the spawn (+ right), in LeaderboardConfig order (design doc 4.52,
+-- docs/ASCENSION_SPEC.md section 8: Spacing 16, the row centred); CentreTol studs
+D.Board.Centres = { -24, -8, 8, 24 }
+D.Board.CentreTol = 0.1
 -- WRS 4.5 table: 3 octagons, 7 across, 4 apart; aura rings purple, orange, blue; pedestal 1 the left (purple) one seen from the
 -- front (B2)
 D.Pedestal = { Count = 3, Across = 7, Gap = 4, Auras = { "Purple", "Orange", "Blue" }, FaceMin = 0.98 }

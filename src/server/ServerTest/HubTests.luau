@@ -488,6 +488,20 @@ function Tests.hub_layout()
 			end
 			flag("hub_order_" .. side .. "_front_to_back", order)
 		end
+		-- the Leaderboards close the right row from behind the Items stall (D.BehindItems; design doc 4.52 placement)
+		do
+			local tb, sb = along(D.BehindItems.Key)
+			local ti, si = along("Items")
+			local ok = tb ~= nil and ti ~= nil and sb > 0
+			local gap = ok and math.abs(math.deg(math.atan2(sb, tb)) - math.deg(math.atan2(si, ti))) or -1
+			local further = ok and Vector2.new(tb, sb).Magnitude > Vector2.new(ti, si).Magnitude
+			flag(
+				"hub_order_right_boards_behind_items",
+				ok and further and gap <= D.BehindItems.AngleGap,
+				ok and ("%.1f deg, %s"):format(gap, further and "further" or "nearer") or "missing",
+				D.BehindItems.AngleGap
+			)
+		end
 		-- behind: the Summon altar court (item 5); ahead: the gate just before the pad (item 9)
 		local courtAt = spotOf(area:FindFirstChild("AltarCourt"))
 		if courtAt then
@@ -716,8 +730,8 @@ function Tests.hub_leaderboards()
 		local Config = require(Shared.LeaderboardConfig)
 		local Service = require(Server.LeaderboardService)
 		local PlayerData = require(Server.PlayerData)
-		-- the three hub boards, plus design doc 4.52's HIGHEST ASCENSION (owner 2026-12-09), which has no hub spot yet
-		-- (Placed = false, docs/ASCENSION_SPEC.md section 8): the geometry below judges the placed boards only
+		-- the four hub boards: the three of item 2 and design doc 4.52's HIGHEST ASCENSION (owner 2026-12-09, placed on the same
+		-- plinth, docs/ASCENSION_SPEC.md section 8); the geometry below judges the placed boards
 		local all, ids = {}, {}
 		for _, board in Config.Boards do
 			table.insert(all, board.Id)
@@ -732,10 +746,10 @@ function Tests.hub_leaderboards()
 			"MoneyEarned Rolls RarestCharacter Ascension"
 		)
 		flag(
-			"boards_placed_three",
-			table.concat(ids, " ") == "MoneyEarned Rolls RarestCharacter",
+			"boards_placed_four",
+			table.concat(ids, " ") == "MoneyEarned Rolls RarestCharacter Ascension",
 			table.concat(ids, " "),
-			"MoneyEarned Rolls RarestCharacter"
+			"MoneyEarned Rolls RarestCharacter Ascension"
 		)
 		local stores = {}
 		for _, board in Config.Boards do
@@ -829,6 +843,54 @@ function Tests.hub_leaderboards()
 			prev = s or prev
 		end
 		flag("boards_left_to_right_in_config_order", order)
+		-- centred on the row, Spacing apart (design doc 4.52: -24 / -8 / 8 / 24 seen from the spawn, under the meshes'
+		-- LeaderboardRow At)
+		local right = Vector2.new(-D.Pieces.Leaderboards.At.Y, D.Pieces.Leaderboards.At.X).Unit
+		local worstCentre, centres = 0, {}
+		for i, id in ids do
+			local cf = frameOf(boards[id])
+			local s = cf and spot and (flat(cf.Position) - HUB - spot):Dot(right)
+			local want = D.Board.Centres[i]
+			worstCentre = math.max(worstCentre, (s and want) and math.abs(s - want) or math.huge)
+			table.insert(centres, s and ("%.1f"):format(s) or "-")
+		end
+		flag(
+			"boards_centred_on_row",
+			#ids == #D.Board.Centres and worstCentre <= D.Board.CentreTol,
+			table.concat(centres, " "),
+			table.concat(D.Board.Centres, " ")
+		)
+		-- the meshes (Server/PlazaDressing) stand only as a whole row: until every placed board has its uploaded Board_<Id>
+		-- (the four-board export), no LeaderboardRow mesh loads and the stand-ins stay
+		local Dressing = require(Server.PlazaDressing)
+		local ready = type(Dressing.BoardRowReady) == "function" and Dressing.BoardRowReady or nil
+		local function fakeRows(keys)
+			local have = {}
+			for _, k in keys do
+				have[k] = { Asset = 1 }
+			end
+			return function(key)
+				return have[key]
+			end
+		end
+		local three = { "Board_MoneyEarned", "Board_Rolls", "Board_RarestCharacter", "LeaderboardPlinth" }
+		local four = table.clone(three)
+		table.insert(four, "Board_Ascension")
+		flag(
+			"boards_mesh_row_waits_for_all",
+			ready ~= nil
+				and ready(fakeRows(three)) == false
+				and ready(fakeRows({})) == false
+				and ready(fakeRows(four)) == true,
+			ready
+					and ("%s %s %s"):format(
+						tostring(ready(fakeRows(three))),
+						tostring(ready(fakeRows({}))),
+						tostring(ready(fakeRows(four)))
+					)
+				or "no PlazaDressing.BoardRowReady",
+			"false false true"
+		)
 		flag("boards_no_header", find(folder, "BillboardGui") == nil) -- B5
 
 		-- rendering: two columns (B1), " rolls" (B4), "No data yet" on an empty board
@@ -2303,7 +2365,7 @@ movedPieceChecks = function(flag, r, area, L, P, rimFn)
 			and math.max((P.BossGate - P.BossTerrace).Magnitude, (GateConfig.SPOT - P.BossTerrace).Magnitude)
 		or -1
 	flag("hub_boss_gate_on_its_terrace", gateOff >= 0 and gateOff <= 0.01, gateOff, 0.01)
-	-- their clearances (contract "Clearances"): the footprints (terraces with their stairs, the boards' 47 x 8) at least
+	-- their clearances (contract "Clearances"): the footprints (terraces with their stairs, the boards' 68 x 8 plinth) at least
 	-- Clear.Road from every road of both worlds, Clear.Lane off the runner lane strip (1.2 wide), Clear.Court off the court's
 	-- gate ring (SpawnArea.AltarGates' parts), Clear.Stall off every stall's built parts, inside the rim and off the spawn
 	-- plaza
