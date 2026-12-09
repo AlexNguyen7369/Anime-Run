@@ -210,6 +210,9 @@ when all 3 are empty, or when the player loses a track to the NPC.
   rewards, with the speed icon on the speed tile. Luck and speed show the total after the next rebirth; the stat point
   tile shows the points that rebirth gives.
 - Stat points are spent in the Rebirth panel's STATS tab (owner 2026-11-05; 4.40).
+- Since 2026-12-09 (4.52 Ascension): stat points from rebirth, and every rule that reads the rebirth level as a gate
+  or a count (4.36, 4.47 and the others), read the highest rebirth reached (`RebirthBest`); the Luck total, the cruise
+  bonus and the next rebirth's cost read the current level.
 - Money stat point: each Index stat point in Money adds +10% to race payouts, additive with the other stat points
   (placeholder; `GachaConfig.PER_POINT.Money`) (owner 2026-11-30, approved as recommended).
 - Rebirth resets Money.
@@ -898,7 +901,7 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
 - Gate: a World 2 gate stands in the World 1 spawn plaza. It is **locked for everyone** for now ("COMING SOON"); admins
   travel with `/world2` and back with `/world1`. Opening rule (owner 2026-11-24, confirmed): World 1 Track 10 beaten and rebirth >= 5,
   no Money cost, nothing resets.
-- Shared across worlds: Money, Gems, Rebirth, stat points, Index, Copies, Sidekicks, Relics, passes. Per world: `BestTrack`,
+- Shared across worlds: Money, Gems, Rebirth (with Ascension and the highest rebirth, 4.52), stat points, Index, Copies, Sidekicks, Relics, passes. Per world: `BestTrack`,
   `Checkpoint`, `RaceBestTimes` (World 2 saves them under `Worlds.W2`; World 1's layout is unchanged) and the team.
 - 10 tracks, one per new series first, then classic arcs: Frieren, Solo Levelup, One Punch, Dandadan, Kaiju No. 8,
   Saw Man (owner 2026-11-25: Tracks 1 and 6 swapped), then Solo Levelup, One Punch, Frieren, Saw Man (names and enemies **proposed**, `WORLD2_SPEC`). Routes follow
@@ -1075,27 +1078,34 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   Robux-exclusive runner alone (Mythic rarity, never rolled) does not count for Mythic Pull on join.
 
 ### 4.52 Ascension (owner 2026-12-09)
-- Endgame after rebirth 20 (owner 2026-12-09, verbatim "go ahead with recommended, start analytics and ascension", from proposal 3 of
-  https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA; classic prestige, as proposed). A player at rebirth level 20
-  (`RebirthConfig.MAX_LEVEL`) may Ascend from a third Rebirth panel tab, "ASCEND", after a confirm step that lists what
-  resets and what stays. The server decides.
-- Ascending resets the rebirth level to 0 and Money to 0. It keeps characters, the Bag, Sidekicks, Relics, Gems,
-  potions, quests, badges, World 2 access and every saved setting.
-- Highest rebirth (`RebirthBest`, the highest rebirth level ever reached, saved): stat points from rebirth (4.14),
-  the World 2 gate (4.47) and every other unlock or badge that reads the rebirth level use `RebirthBest`, so Ascending
-  never takes away a stat point, an unlock or World 2. Only the rebirth Luck total, the rebirth cruise bonus and the
-  next rebirth's cost use the current level.
-- Each Ascension rank multiplies the character-roll Luck total by 2 (x2 per rank, multiplicative with the rebirth
-  total; **proposed**, `AscensionConfig.LUCK_PER_RANK`). Ranks go up to 10 (**proposed**, `AscensionConfig.MAX_RANK`).
-  Luck only: no cruise (4.13; cruise is already at `MAX_CRUISE` at rebirth 20), never summons (4.36), never Money or
-  Gems. It shows in the roll's Details luck line like the other sources (section 6).
+- Endgame after rebirth 20 (owner 2026-12-09, verbatim "go ahead with recommended, start analytics and ascension", from
+  proposal 3 of https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA; the same day the owner picked the three readings
+  below, each "(Recommended)"). A player at rebirth level 20 (`RebirthConfig.MAX_LEVEL`) may Ascend, in either world
+  (owner 2026-12-09, picked "Shared, Ascend anywhere"), from a third Rebirth panel tab, "ASCEND", after a confirm step that
+  lists what resets and what stays (tab and confirm: `docs/ASCENSION_SPEC.md`). The server decides.
+- Ascending resets the rebirth level to 0 and Money to 0 (Money is shared across worlds, 4.47). Everything else stays:
+  characters, the Index and Copies, the Bag, Sidekicks and summon pity, Relics, Gems, potions, the upgrade tree, stat
+  points and their allocation, owned auras and trails, quests, badges, best track and checkpoints, World 2 access and
+  settings.
+- Highest rebirth (owner 2026-12-09, picked "Keep them"): `RebirthBest`, the highest rebirth level ever reached, is saved.
+  Stat points from rebirth (4.14), the World 2 gate (4.47), the rebirth gates of 4.36 (Summon and Bosses HUD,
+  summon vendor, Boss Gate) and every other unlock or badge that reads the rebirth level use `RebirthBest`, so
+  Ascending never takes away a stat point, an unlock or World 2. Only the rebirth Luck total, the rebirth cruise bonus
+  and the next rebirth's cost use the current level.
+- Each Ascension rank multiplies the character-roll Luck total by 2 (owner 2026-12-09, picked "x2 Luck per rank"; multiplicative
+  with the rebirth total; **proposed**, `AscensionConfig.LUCK_PER_RANK`). Ranks go up to 10 (**proposed**,
+  `AscensionConfig.MAX_RANK`). Luck only: no cruise speed (4.13), never summons (4.36), never Money or Gems. It shows
+  in the roll's Details luck line like the other sources (section 6).
 - Each Ascension gives 1 Ascension point (saved, `AscensionPoints`). Perks bought with points never add speed:
   extra Bag space and cosmetic trails (**proposed**; the perk list and costs come in a later step and need the
   owner; until then points are saved and shown).
-- Shown: the rank as a coloured runner aura (one colour per rank, **proposed**) and a title on the profile; a
-  "HIGHEST ASCENSION" plaza board (store `LB_Ascension_v1`, 4.16 boards). Spec: `docs/ASCENSION_SPEC.md`.
-- Saved data gains `Ascension`, `AscensionPoints` and `RebirthBest` (section 7; old saves: `RebirthBest` starts at the
-  saved rebirth level, the others at 0).
+- Shown: the rank as a coloured rank glow on the runner (one colour per rank, **proposed**; display only, not a 4.13
+  aura: never bought, never equipped, no cruise) and a title on the profile; a fourth plaza board, "HIGHEST
+  ASCENSION" (store `LB_Ascension_v1`; amends 4.43 item 2, which shows the 3 `LeaderboardConfig` boards; it stands on
+  the same plinth, placement and model **proposed**). Spec: `docs/ASCENSION_SPEC.md`.
+- Shared across worlds like Rebirth (4.47): `Ascension`, `AscensionPoints` and `RebirthBest`.
+- Saved data gains `Ascension`, `AscensionPoints` and `RebirthBest` with a `PlayerData` VERSION bump to 20 (section
+  7; old saves: `RebirthBest` starts at the saved rebirth level, the others at 0).
 
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
@@ -1161,7 +1171,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 ## 7. Technical and data requirements
 
 - Rojo project, Luau, `--!nonstrict`, tabs, same layout as IVS (`src/shared`, `src/server`, `src/client`).
-- Save (`PlayerData` VERSION 19; the shipped list is the rule, CORE-11, owner 2026-11-30, approved as recommended): `Money`, `Gems`,
+- Save (`PlayerData` VERSION 19, 20 once 4.52 Ascension ships with `Ascension`, `AscensionPoints` and `RebirthBest`; the shipped list is the rule, CORE-11, owner 2026-11-30, approved as recommended): `Money`, `Gems`,
   `BossCredit`, `LastBossTeam`, `Sidekicks`, `CharacterGear`, `SidekickAutoSell`, `SidekickFreeUsed`, `SidekickPity`,
   `SidekickLegendaryPity`, `Relics`, `RelicGear`, `Cars` (sorted owned character ids; the IVS key name stays), `Copies`,
   `Team = { id1, id2, id3 }`, `Equipped`, `Rolls`, `StatAlloc` (incl. `Stamina`), `AutoSell`, `AutoSellChance`, `Upgrades`,
@@ -1216,6 +1226,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-09: owner, Ascension readings, picked "Keep them (Recommended)" (unlocks and stat points follow the highest rebirth reached), "x2 Luck per rank (Recommended)" and "Shared, Ascend anywhere (Recommended)" (rank, points and highest rebirth shared; Ascend in either world) (4.52, 4.14, 4.47).
 - 2026-12-09: owner, verbatim: "go ahead with recommended, start analytics and ascension", after the long-term proposals page (https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA): adds 4.52 Ascension (classic prestige from rebirth 20, resets rebirth level and Money, x2 Luck per rank up to 10, Ascension points, aura, title, board; unlocks and stat points keep the highest rebirth reached) and section 7 "Analytics" (tracking as listed). Values proposed; saved data gains Ascension, AscensionPoints, RebirthBest.
 - 2026-12-08: owner, verbatim: "go ahead with reccomended", the lead reading "recommended" as keeping what is built: Neon dojo trim Q1, the glow stays on the pills and the Turbo bar; Q2, the team bonus plate and info card take the lacquer and rim (4.46). Squad Bonus Q1, Details keeps one luck line with "Squad Bonus: +N%"; Q2, every player gets the Squad Bonus, policy-restricted ones included; Q3, chip position and toast text as built, still proposed (4.50; SQUAD_BONUS_SPEC section 6, UI_NEON_TRIM_SPEC section 5).
 - 2026-12-08: owner, asked whether to merge the UI fix pass (PR #40) with the lead's six proposals as built, picked "Merge as built (Recommended)": the race map card moves to the right-hand run lane during a race and may shrink to 0.4 (amends 4.46 "positions, sizes ... do not change" for that card only); on phones the compact roll stays in the top 30 % and 8 px clear of the race map; the team-row stamina Seconds sits at its circle's left middle (amends 4.40 "positions unchanged" for that number only); the Rebirth requirement fill stays vermilion when met (green proposal kept off); Server Luck cards are included in "Remove the pills"; on phones an open panel may cover the weather icon and the active potion bottles (4.42 "Panel size"). Values proposed; HUD_LAYOUT_SPEC 5, REBIRTH_SPEC, UI_SCROLL_SPEC "Phone band".
