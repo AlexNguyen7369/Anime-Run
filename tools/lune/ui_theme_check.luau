@@ -111,75 +111,6 @@ do
 	end
 end
 
--- 6. Footer plate (lead's Studio run 2026-12-09: "REBIRTH LEVEL 20" 88 px on a 78 px plate at UIScale 0.611): the plate's
--- width in the panel's units, from the text's screen px and the UIScales above it, holds the text with room on both sides
-do
-	local env = {
-		Enum = roblox.Enum,
-		Font = roblox.Font,
-		Color3 = roblox.Color3,
-		UDim = roblox.UDim,
-		Vector2 = roblox.Vector2,
-		ColorSequence = roblox.ColorSequence,
-		math = math,
-		string = string,
-		table = table,
-		pairs = pairs,
-		ipairs = ipairs,
-	}
-	local UiTheme = luau.load(fs.readFile("src/shared/UiTheme.luau"), { debugName = "UiTheme", environment = env })()
-	local units = UiTheme.FooterPlateUnits
-	check("footer_plate_exposed", type(units) == "function", "UiTheme.FooterPlateUnits missing")
-	if type(units) == "function" then
-		-- text px, the UIScale product, pad: the plate on screen (units x scale) is the text plus pad x 2 x scale a side
-		for _, case in
-			{
-				{ 88, 0.611, 10 }, -- the lead's run: REBIRTH LEVEL 20 at desktop 1271x601
-				{ 80, 0.611, 10 }, -- REBIRTH LEVEL 9
-				{ 88, 1, 10 },
-				{ 88, 0.45, 10 }, -- a phone
-				{ 120, 0.3, 10 },
-				{ 0, 0.611, 10 },
-			}
-		do
-			local text, scale, pad = case[1], case[2], case[3]
-			local onScreen = units(text, scale, pad) * scale
-			local side = (onScreen - text) / 2
-			check(
-				("footer_plate_holds_%d_at_%.3f"):format(text, scale),
-				side >= 2 and math.abs(side - 2 * pad * scale) <= 1,
-				("plate %.1f px for %d px text (%.1f a side)"):format(onScreen, text, side)
-			)
-		end
-		check("footer_plate_scale_zero_safe", units(88, 0, 10) >= 88 + 40, tostring(units(88, 0, 10)))
-	end
-	local tall = UiTheme.FooterPlateHeightUnits
-	check("footer_plate_height_exposed", type(tall) == "function", "UiTheme.FooterPlateHeightUnits missing")
-	if type(tall) == "function" then
-		-- line box units, text px high, scale, pad: 3 px or more of plate above and below the text on screen
-		for _, case in { { 28, 16, 0.611, 10 }, { 38, 16, 0.45, 10 }, { 47, 16, 0.3, 10 }, { 20, 16, 0.611, 10 } } do
-			local box, text, scale, pad = case[1], case[2], case[3], case[4]
-			local side = (tall(box, text, scale, pad) * scale - text) / 2
-			check(
-				("footer_plate_height_%d_at_%.3f"):format(box, scale),
-				side >= 3 and tall(box, text, scale, pad) >= box + pad,
-				("%.1f px above and below"):format(side)
-			)
-		end
-	end
-	local style = fs.readFile("src/client/IndexAnimeStyle.luau")
-	check(
-		"footer_plate_uses_units",
-		style:find("UiTheme.FooterPlateUnits(", 1, true) ~= nil,
-		"Dojo.FooterPlate does not size by UiTheme.FooterPlateUnits"
-	)
-	check(
-		"footer_plate_uses_height",
-		style:find("UiTheme.FooterPlateHeightUnits(", 1, true) ~= nil,
-		"Dojo.FooterPlate does not size by UiTheme.FooterPlateHeightUnits"
-	)
-end
-
 -- 1. Kit fonts: no Gotham, Nunito or Fredoka in the tooltip and the VS banner (design doc 4.46 popups and banners).
 -- Not Client/TeamUi, for good: Team Select keeps Nunito (owner 2026-12-08, "keep Nunito"; design doc 4.45, and
 -- UiSpec.Theme.GuiFontFamilies.RacerTeam). docs/OWNER_QUESTIONS.md 2026-12-08 is answered.
@@ -285,6 +216,75 @@ end
 do
 	local source = files["src/client/SlotPicker.luau"] or ""
 	check("focus_slot_picker", source:find("GuiService.SelectedObject", 1, true) ~= nil, "SlotPicker sets no selection")
+end
+
+-- 6. Footer plate (lead's Studio run 2026-12-09: "REBIRTH LEVEL 20" 88 px on a 78 px plate at UIScale 0.611): the plate's
+-- width in the panel's units, from the text's screen px and the UIScales above it, holds the text with room on both sides
+do
+	local env = {
+		Enum = roblox.Enum,
+		Font = roblox.Font,
+		Color3 = roblox.Color3,
+		UDim = roblox.UDim,
+		Vector2 = roblox.Vector2,
+		ColorSequence = roblox.ColorSequence,
+		math = math,
+		string = string,
+		table = table,
+		pairs = pairs,
+		ipairs = ipairs,
+	}
+	local UiTheme = luau.load(fs.readFile("src/shared/UiTheme.luau"), { debugName = "UiTheme", environment = env })()
+	local units = UiTheme.FooterPlateUnits
+	check("footer_plate_exposed", type(units) == "function", "UiTheme.FooterPlateUnits missing")
+	if type(units) == "function" then
+		-- text px, the UIScale product, pad: the plate on screen (units x scale) is the text plus pad x 2 x scale a side
+		for _, case in
+			{
+				{ 88, 0.611, 10 }, -- the lead's run: REBIRTH LEVEL 20 at desktop 1271x601
+				{ 80, 0.611, 10 }, -- REBIRTH LEVEL 9
+				{ 88, 1, 10 },
+				{ 88, 0.45, 10 }, -- a phone
+				{ 120, 0.3, 10 },
+				{ 0, 0.611, 10 },
+			}
+		do
+			local text, scale, pad = case[1], case[2], case[3]
+			local onScreen = units(text, scale, pad) * scale
+			local side = (onScreen - text) / 2
+			check(
+				("footer_plate_holds_%d_at_%.3f"):format(text, scale),
+				side >= 2 and math.abs(side - 2 * pad * scale) <= 1,
+				("plate %.1f px for %d px text (%.1f a side)"):format(onScreen, text, side)
+			)
+		end
+		check("footer_plate_scale_zero_safe", units(88, 0, 10) >= 88 + 40, tostring(units(88, 0, 10)))
+	end
+	local tall = UiTheme.FooterPlateHeightUnits
+	check("footer_plate_height_exposed", type(tall) == "function", "UiTheme.FooterPlateHeightUnits missing")
+	if type(tall) == "function" then
+		-- line box units, text px high, scale, pad: 3 px or more of plate above and below the text on screen
+		for _, case in { { 28, 16, 0.611, 10 }, { 38, 16, 0.45, 10 }, { 47, 16, 0.3, 10 }, { 20, 16, 0.611, 10 } } do
+			local box, text, scale, pad = case[1], case[2], case[3], case[4]
+			local side = (tall(box, text, scale, pad) * scale - text) / 2
+			check(
+				("footer_plate_height_%d_at_%.3f"):format(box, scale),
+				side >= 3 and tall(box, text, scale, pad) >= box + pad,
+				("%.1f px above and below"):format(side)
+			)
+		end
+	end
+	local style = fs.readFile("src/client/IndexAnimeStyle.luau")
+	check(
+		"footer_plate_uses_units",
+		style:find("UiTheme.FooterPlateUnits(", 1, true) ~= nil,
+		"Dojo.FooterPlate does not size by UiTheme.FooterPlateUnits"
+	)
+	check(
+		"footer_plate_uses_height",
+		style:find("UiTheme.FooterPlateHeightUnits(", 1, true) ~= nil,
+		"Dojo.FooterPlate does not size by UiTheme.FooterPlateHeightUnits"
+	)
 end
 
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))

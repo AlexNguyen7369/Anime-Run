@@ -522,6 +522,16 @@ function Module.Build(h)
 			if not line then
 				return
 			end
+			-- The old plate failed only under a panel UIScale below about 0.72 ((88 + 40) x s < 88 + 4): record the scale,
+			-- so a run in a large window reads as not reproducing the 2026-12-09 case (it passed at any scale either way)
+			local panelScale = scaleOf(line)
+			h.check(
+				res,
+				"rebirth_footer_scale",
+				("%.3f"):format(panelScale),
+				"recorded (below 0.72 reproduces the 2026-12-09 case)",
+				true
+			)
 			for _, level in { 9, 10, 20 } do
 				player:SetAttribute("RebirthLevel", level)
 				task.wait(0.3) -- TextBounds, then the plate's fit
@@ -540,7 +550,9 @@ function Module.Build(h)
 			task.wait(0.3)
 			local gui = playerGui:FindFirstChild(spec[1])
 			local line = gui and gui:FindFirstChild(spec[2], true)
-			if line and isText(line) and drawn(line) then
+			local shown = line ~= nil and isText(line) and drawn(line)
+			h.check(res, spec[1] .. "_footer_found", shown, true, shown)
+			if shown then
 				local wrong = plateGap(line)
 				h.check(res, spec[1] .. "_footer_in_plate", wrong or "inside", "inside", wrong == nil)
 			end
