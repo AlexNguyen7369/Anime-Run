@@ -1,7 +1,7 @@
 --!nonstrict
 -- BRIEF: the Ascension UI's pure rules (design doc 4.52; docs/ASCENSION_SPEC.md section 9, all proposed): when the ASCEND
 -- tab shows, the button's state and status, the view's texts, the confirm title, the profile title line, and the rank
--- titles and aura colours (Shared/AscensionLook). The drawn checks are the Studio UI scenarios ui_ascension and
+-- titles and rank glow colours (Shared/AscensionLook). The drawn checks are the Studio UI scenarios ui_ascension and
 -- ui_ascension_phone (Client/UiTest/UiAscension).
 -- Offline: lune run tools/lune/server_scenarios <1|2> Scenarios.ascension_ui
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -105,10 +105,10 @@ function Tests.ascension_ui()
 	flag("gives_point", text("GivesPointText") == pointWant, text("GivesPointText"), pointWant)
 	flag("confirm_title", text("ConfirmTitle", 3) == "ASCEND TO RANK 4?", text("ConfirmTitle", 3))
 	flag("resets_line", look.Resets == "RESETS: Rebirth level, Money", look.Resets)
-	-- DD 4.52's kept list, every item named
+	-- DD 4.52 (owner readings 2026-12-09): everything but the rebirth level and Money, stat points and World 2 named
 	local stays = type(look.Stays) == "string" and look.Stays or ""
 	local missing = {}
-	for _, item in { "Characters", "Bag", "Sidekicks", "Relics", "Gems", "potions", "quests", "badges", "World 2" } do
+	for _, item in { "Everything else", "stat points", "World 2" } do
 		if not string.find(stays, item, 1, true) then
 			table.insert(missing, item)
 		end

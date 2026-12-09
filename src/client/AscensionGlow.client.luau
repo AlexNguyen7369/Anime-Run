@@ -1,7 +1,7 @@
 --!nonstrict
--- The Ascension rank aura (design doc 4.52 "Shown"; docs/ASCENSION_SPEC.md 9.5, colours proposed in Shared/AscensionLook).
+-- The Ascension rank glow (design doc 4.52 "Shown": display only, not a 4.13 holder, never bought or equipped; docs/ASCENSION_SPEC.md 9.5, colours proposed in Shared/AscensionLook).
 -- Client only, display only: every shown runner copy (RunnerVisual.TAG, any player's) whose owner's Ascension is above 0
--- carries AscensionAura on its torso: a soft rising glow and a small light in the rank's colour. It follows Ascension
+-- carries AscensionGlow on its torso: a soft rising glow and a small light in the rank's colour. It follows Ascension
 -- changes and is gone at rank 0. Reduced motion (Roblox setting or REDUCED EFFECTS) keeps the light, stops the glow.
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
@@ -14,7 +14,7 @@ local RunnerEffects = require(Shared:WaitForChild("RunnerEffects"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 
-local NAME = "AscensionAura"
+local NAME = "AscensionGlow"
 local copies = {} -- [copy Model] = owner Player or false
 local watched = {} -- [Player] = connection
 
@@ -31,22 +31,22 @@ local function torsoOf(copy)
 	return copy.PrimaryPart
 end
 
--- Puts the copy's aura in line with its owner's rank (adds, recolours or removes it).
+-- Puts the copy's glow in line with its owner's rank (adds, recolours or removes it).
 local function paint(copy)
 	local owner = copies[copy]
 	local torso = torsoOf(copy)
-	local aura = torso and torso:FindFirstChild(NAME)
+	local holder = torso and torso:FindFirstChild(NAME)
 	local colour = owner and AscensionLook.Colour(owner:GetAttribute("Ascension"))
 	if not (colour and torso) then
-		if aura then
-			aura:Destroy()
+		if holder then
+			holder:Destroy()
 		end
 		return
 	end
-	if not aura then
-		aura = Instance.new("Attachment")
-		aura.Name = NAME
-		aura.Position = Vector3.new(0, -0.5, 0)
+	if not holder then
+		holder = Instance.new("Attachment")
+		holder.Name = NAME
+		holder.Position = Vector3.new(0, -0.5, 0)
 		local glow = Instance.new("ParticleEmitter")
 		glow.Name = "Glow"
 		glow.Texture = RunnerEffects.TEXTURES.Nebula
@@ -65,16 +65,16 @@ local function paint(copy)
 			NumberSequenceKeypoint.new(0, 0.55),
 			NumberSequenceKeypoint.new(1, 1),
 		})
-		glow.Parent = aura
+		glow.Parent = holder
 		local light = Instance.new("PointLight")
 		light.Name = "Light"
 		light.Range = 8 -- proposed
 		light.Brightness = 1.5
 		light.Shadows = false
-		light.Parent = aura
-		aura.Parent = torso
+		light.Parent = holder
+		holder.Parent = torso
 	end
-	local glow, light = aura:FindFirstChild("Glow"), aura:FindFirstChild("Light")
+	local glow, light = holder:FindFirstChild("Glow"), holder:FindFirstChild("Light")
 	if glow then
 		glow.Color = ColorSequence.new(colour)
 		glow.Enabled = not UiMotion.Reduced()

@@ -1398,7 +1398,7 @@ UiSpec.Announce = {
 }
 
 -- Client scripts that build no ScreenGui but must exist (StarterPlayerScripts.Client).
-UiSpec.ClientScripts = { "RollAnnounce", "BossPrepRun", "AscensionAura" } -- BossPrepRun: display only, judged by nothing here yet; AscensionAura: ui_ascension
+UiSpec.ClientScripts = { "RollAnnounce", "BossPrepRun", "AscensionGlow" } -- BossPrepRun: display only, judged by nothing here yet; AscensionGlow: ui_ascension
 
 -- Remotes the UI fires or listens to (ReplicatedStorage.Remotes, RemoteEvents).
 UiSpec.Remotes = {

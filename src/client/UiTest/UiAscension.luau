@@ -3,7 +3,7 @@
 --   ui_ascension        the ASCEND tab (hidden / shown, both strips, the row fits three), the view's states (below the
 --                       level, ready, max rank) against Shared/AscensionLook and AscensionConfig, the confirm step
 --                       (cancel sends nothing, confirm sends one argument-free Ascend, the reply shows), closing resets
---                       the view, the profile's ASCENSION row and the runner aura (Client/AscensionAura), at the desktop view.
+--                       the view, the profile's ASCENSION row and the runner rank glow (Client/AscensionGlow), at the desktop view.
 --   ui_ascension_phone  the same view at a phone-height game view (<= UiSpec.PhoneMaxHeight; run it there): two
 --                       columns, nothing scrolls, everything inside the panel, 13 px text that fits, no button under
 --                       another or under text, the confirm card over the content.
@@ -403,7 +403,7 @@ function Module.Build(h)
 				h.check(res, "profile_rank_" .. rank, shown, Look.ProfileText(rank), shown == Look.ProfileText(rank))
 			end
 
-			-- 9.5 the aura on this player's shown runners
+			-- 9.5 the rank glow on this player's shown runners
 			local mine = {}
 			for _, copy in CollectionService:GetTagged("VisibleRunner") do
 				if copy:GetAttribute("Owner") == player.UserId and copy.Parent then
@@ -416,7 +416,7 @@ function Module.Build(h)
 				task.wait(0.2)
 				local good, total = 0, 0
 				for _, copy in mine do
-					local aura = copy:FindFirstChild("AscensionAura", true)
+					local aura = copy:FindFirstChild("AscensionGlow", true)
 					total += aura and 1 or 0
 					local light = aura and aura:FindFirstChildWhichIsA("PointLight", true)
 					if light and Look.Colour(rank) and light.Color == Look.Colour(rank) then
@@ -427,10 +427,10 @@ function Module.Build(h)
 			end
 			for _, rank in { 2, 7 } do
 				local good = auras(rank)
-				h.check(res, "aura_colour_rank_" .. rank, good, #mine, #mine > 0 and good == #mine)
+				h.check(res, "glow_colour_rank_" .. rank, good, #mine, #mine > 0 and good == #mine)
 			end
 			local _, left = auras(0)
-			h.check(res, "aura_gone_at_rank_0", left, 0, left == 0)
+			h.check(res, "glow_gone_at_rank_0", left, 0, left == 0)
 		end)
 	end
 

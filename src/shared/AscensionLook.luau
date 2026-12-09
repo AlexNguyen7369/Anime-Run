@@ -1,5 +1,5 @@
 --!nonstrict
--- The Ascension UI's pure rules, titles and aura colours (design doc 4.52; docs/ASCENSION_SPEC.md section 9). Every
+-- The Ascension UI's pure rules, titles and rank glow colours (design doc 4.52; docs/ASCENSION_SPEC.md section 9). Every
 -- wording, title and colour here is proposed. Display only: the server decides every Ascend (AscensionConfig.CanAscend
 -- is its rule; the button only mirrors it).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,7 +23,7 @@ Look.Titles = {
 	"Voidwalker",
 	"Transcendent",
 }
--- The runner aura's colour per rank (ASCENSION_SPEC 9.4, proposed).
+-- The runner rank glow's colour per rank (display only, not a 4.13 aura) (ASCENSION_SPEC 9.4, proposed).
 Look.Colours = {
 	Color3.fromRGB(235, 240, 255), -- moon white
 	Color3.fromRGB(90, 220, 140), -- jade
@@ -38,7 +38,8 @@ Look.Colours = {
 }
 
 Look.Resets = "RESETS: Rebirth level, Money"
-Look.Stays = "STAYS: Characters, Bag, Sidekicks, Relics, Gems, potions, quests, badges, World 2, stat points, settings"
+-- Design doc 4.52 (owner readings 2026-12-09): everything but the rebirth level and Money stays.
+Look.Stays = "STAYS: Everything else, stat points and World 2 included"
 
 local function rank(value)
 	return AscensionConfig.CleanRank(value)
@@ -50,7 +51,7 @@ function Look.Title(value)
 	return r > 0 and Look.Titles[math.min(r, #Look.Titles)] or nil
 end
 
--- The rank's aura colour, nil at rank 0.
+-- The rank glow's colour, nil at rank 0.
 function Look.Colour(value)
 	local r = rank(value)
 	return r > 0 and Look.Colours[math.min(r, #Look.Colours)] or nil
