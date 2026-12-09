@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BigMoney = require(ReplicatedStorage.Shared.BigMoney)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local Config = require(ReplicatedStorage.Shared.BoostConfig)
 
 local BoostService = {}
@@ -164,6 +165,7 @@ function BoostService.Purchase(player, id)
 		end
 		money.Value -= item.Price
 	end
+	AnalyticsEvents.Sink(player, AnalyticsEvents.MONEY, item.Price, AnalyticsEvents.T.Shop, item.Id)
 	BoostService.Add(player, item.Id)
 	return true, BoostService.Count(player, item.Id)
 end

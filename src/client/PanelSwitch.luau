@@ -333,6 +333,18 @@ local function cancelClose(panel)
 	end
 end
 
+-- Design doc 7 "Analytics" (docs/ANALYTICS_SPEC.md "PanelOpened"): tells the server which panel opened. Display only; the
+-- server checks the name and limits the rate, and a missing remote or a failed send changes nothing here.
+local function reportOpened(name)
+	pcall(function()
+		local remotes = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+		local remote = remotes and remotes:FindFirstChild("PanelOpened")
+		if remote and remote:IsA("RemoteEvent") then
+			remote:FireServer(name)
+		end
+	end)
+end
+
 function PanelSwitch.Register(name, panel, accent)
 	panels[name] = panel
 	accents[name] = accent
@@ -345,6 +357,7 @@ function PanelSwitch.Register(name, panel, accent)
 			return
 		end
 		if panel.Visible then
+			reportOpened(name)
 			openMotion(panel)
 			takeFocus(panel)
 			if accents[name] then

@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.DuelConfig)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local RunnerService = require(script.Parent.RunnerService)
 local RaceService = require(script.Parent.RaceService)
 
@@ -227,6 +228,8 @@ function DuelService.Respond(b, accept)
 	end
 	duel.Phase = "Countdown"
 	duel.At = clock()
+	AnalyticsEvents.DuelStarted(duel.A, duel.Track)
+	AnalyticsEvents.DuelStarted(duel.B, duel.Track)
 	for slot, p in { duel.A, duel.B } do
 		p:SetAttribute("DuelActive", true)
 		-- Yields until the avatar is seated in its held runner, so each player is seated on their own thread

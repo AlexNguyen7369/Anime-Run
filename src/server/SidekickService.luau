@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.SidekickConfig)
 local RebirthConfig = require(ReplicatedStorage.Shared.RebirthConfig)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local CharacterCatalog = require(ReplicatedStorage.Shared.CharacterCatalog)
 local GachaService = require(script.Parent.GachaService)
 local MoneyService = require(script.Parent.MoneyService)
@@ -136,14 +137,18 @@ local function summon(player, current, count, cost)
 	if cost > 0 and not MoneyService.SpendGems(player, cost) then
 		return false, "Not enough Gems"
 	end
+	AnalyticsEvents.Sink(player, AnalyticsEvents.GEMS, cost, AnalyticsEvents.T.Shop, "Summon" .. count)
+	if kept > 0 and not current.SidekickFreeUsed then
+		AnalyticsEvents.Step(player, "First Sidekick") -- the free summon, or a paid one before it
+	end
 	current.SidekickPity, current.SidekickLegendaryPity = mythicPity, legendaryPity
 	for _, result in results do
 		if not result.Sold then
 			result.Entry = addEntry(current, result.Id)
 		end
 	end
-	if soldValue > 0 then
-		MoneyService.AddGems(player, soldValue)
+	if soldValue > 0 and MoneyService.AddGems(player, soldValue) ~= nil then
+		AnalyticsEvents.Source(player, AnalyticsEvents.GEMS, soldValue, AnalyticsEvents.T.Shop, "SidekickAutoSell")
 	end
 	publish(player)
 	-- the Summon altar's 2 s moment for everyone near the court (design doc 4.43 "Sakura Dojo Hub" item 9), display only
@@ -226,7 +231,9 @@ function SidekickService.Sell(player, entry)
 		return false, "Take it off first"
 	end
 	table.remove(current.Sidekicks, index)
-	MoneyService.AddGems(player, spec.SellGems)
+	if MoneyService.AddGems(player, spec.SellGems) ~= nil then
+		AnalyticsEvents.Source(player, AnalyticsEvents.GEMS, spec.SellGems, AnalyticsEvents.T.Shop, "SellSidekick")
+	end
 	publish(player)
 	return true, spec.SellGems
 end

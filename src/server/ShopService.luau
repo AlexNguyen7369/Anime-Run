@@ -9,6 +9,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local PolicyService = game:GetService("PolicyService")
 
 local Monetization = require(ReplicatedStorage.Shared.MonetizationConfig)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local CodeConfig = require(script.Parent.CodeConfig)
 local BoostService = require(script.Parent.BoostService)
 local MoneyService = require(script.Parent.MoneyService)
@@ -241,7 +242,11 @@ end
 
 local function processGems(player, purchaseId, pack)
 	return commit(player, purchaseId, function()
-		return MoneyService.AddGems(player, pack.Gems) ~= nil
+		local added = MoneyService.AddGems(player, pack.Gems)
+		if added ~= nil then -- once per receipt: a repeat of a granted receipt never reaches here
+			AnalyticsEvents.Source(player, AnalyticsEvents.GEMS, pack.Gems, AnalyticsEvents.T.IAP, pack.Id)
+		end
+		return added ~= nil
 	end)
 end
 

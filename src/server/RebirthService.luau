@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BigMoney = require(Shared.BigMoney)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local Config = require(Shared.RebirthConfig)
 local HudFormat = require(Shared.HudFormat)
 
@@ -99,11 +100,13 @@ function RebirthService.Rebirth(player)
 		return false, "Reach " .. HudFormat.MoneyText(Config.Requirements(level).Money)
 	end
 	local nextLevel = level + 1
+	local taken = money.Value -- the balance the reset takes: the rebirth's Money sink (docs/ANALYTICS_SPEC.md)
 	money.Value = 0
 	player:SetAttribute("RebirthLevel", nextLevel)
 	require(script.Parent.AscensionService).RaiseBest(player) -- design doc 4.52: RebirthBest = max(best, level)
 	refreshStatPoints(player) -- each rebirth adds RebirthConfig.POINTS_PER_REBIRTH free stat points
 	require(script.Parent.BadgeAwards).Rebirthed(player) -- design doc 4.51: Reborn
+	AnalyticsEvents.Rebirthed(player, nextLevel, taken)
 	local gacha = require(script.Parent.GachaService)
 	if type(gacha.RefreshMultipliers) == "function" then
 		gacha.RefreshMultipliers(player)

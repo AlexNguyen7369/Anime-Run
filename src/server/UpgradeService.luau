@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BigMoney = require(Shared.BigMoney)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local UpgradeTree = require(Shared.UpgradeTree)
 local UpgradeConfig = require(Shared.UpgradeConfig)
 
@@ -55,7 +56,7 @@ local function moneyValue(player)
 	if not money then
 		money = Instance.new("NumberValue") -- as MoneyService.Setup: an IntValue tops out at about 9.2e18
 		money.Name = "Money"
-		money.Value = 0
+		money.Value = 0 -- analytics: not logged (a new, empty leaderstat; nothing is paid or spent)
 		money.Parent = stats
 	end
 	return money
@@ -200,6 +201,7 @@ function UpgradeService.Buy(player, tileId)
 		local money = moneyValue(player)
 		money.Value -= UpgradeTree.Price(tileId)
 	end
+	AnalyticsEvents.Sink(player, AnalyticsEvents.MONEY, UpgradeTree.Price(tileId), AnalyticsEvents.T.Shop, tileId)
 	local entry = Instance.new("StringValue")
 	entry.Name = tileId
 	entry.Value = tileId

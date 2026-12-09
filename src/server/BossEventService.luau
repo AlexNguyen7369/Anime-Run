@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Arena = require(Shared.BossArenaConfig)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local BossCatalog = require(Shared.BossCatalog)
 local BossDodge = require(Shared.BossDodge)
 local BossOsu = require(Shared.BossOsu)
@@ -338,9 +339,23 @@ BossEventService.Hooks = {
 		if not RelicService.GrantChest(player, BossCatalog.Get(boss).Chests[stage]) then
 			return false
 		elseif stage == 1 then
-			return MoneyService.Award(player, Cfg.Phase1Money) ~= nil
+			local shown, paid = MoneyService.Award(player, Cfg.Phase1Money)
+			if shown ~= nil then
+				AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, paid, AnalyticsEvents.T.Gameplay, "BossStage1")
+			end
+			return shown ~= nil
 		end
-		return MoneyService.AddGems(player, Cfg.Phase2Gems) ~= nil
+		local added = MoneyService.AddGems(player, Cfg.Phase2Gems)
+		if added ~= nil then
+			AnalyticsEvents.Source(
+				player,
+				AnalyticsEvents.GEMS,
+				Cfg.Phase2Gems,
+				AnalyticsEvents.T.Gameplay,
+				"BossStage2"
+			)
+		end
+		return added ~= nil
 	end,
 	RewardPopup = function(player, summary)
 		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
@@ -906,6 +921,7 @@ function BossEventService.Join(player)
 	if BossEventService.IsIn(player) then
 		player:SetAttribute("BossTeamDamage", BossEventService.TeamDamage(player))
 	end
+	AnalyticsEvents.BossEventEntered(player, current.Boss and current.Boss.Id)
 	return true
 end
 

@@ -3,6 +3,22 @@
 - Tests: offline Scenarios.ascension_ui (34, both worlds); Studio ui_ascension, ui_ascension_phone (fails state_missing_phone_viewport off a phone view), clicks ascend_tab_opens_view, ascend_button_opens_confirm, ascend_cancel_closes; UiTestSetup ascend_spy proxies Remotes.Ascend (false, "Please wait").
 - ui_ascension needs agent 1's server (Remotes.Ascend) merged first: ascend_spy asserts the remote exists. Studio owed (lead): ui_ascension desktop, ui_ascension_phone on a phone view, the ascend_* clicks, ui_layout, ui_buttons, ui_settings_profile (7 profile cards now).
 - Offline red 0 (W1 76 / 7677, W2 78 / 7990); selene 19 warnings; rules audit run, its blocking item and loosened-test items fixed.
+## RESUME HERE (2026-12-09, agent 3): Analytics built on feature/alex/analytics (from analytics-ascension 9a1db756)
+
+- docs/ANALYTICS_SPEC.md, Server/AnalyticsEvents.luau. Every call is pcall + task.spawn, and no saved key was added
+  (VERSION stays 19).
+  - Funnel steps 1-8 are sent when the saved data shows the step is reached for the first time, at most once per
+    session.
+  - Every Money and Gems source and sink is logged, with file:line in the spec. Race pay, auto sell and race Gems are
+    batched every 60 s.
+- Integration (lead): the Ascend action calls AnalyticsEvents.Ascended(player, newRank, moneyTaken).
+  AnalyticsEvents.Rebirthed reads the Ascension attribute, so check that name, or switch it to RebirthBest.
+- Tests: Scenarios.analytics (FRAMES=1, W1 109, W2 106), tools/lune/analytics_check, and a RemoteGuardTests row
+  (PanelOpened).
+- Full suite: red 2, both from before this work.
+  - ui_theme_check: 384 pasted Racer outline failures, the same count at base 9a1db756.
+  - write_hub_registry: missing hub exports in the worktree.
+- Owner question 2026-12-09: an optional Onboarding saved key for pre-launch players. Nothing is blocked.
 
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 

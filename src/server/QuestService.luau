@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.QuestConfig)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local BoostService = require(script.Parent.BoostService)
 
 local QuestService = {}
@@ -150,7 +151,10 @@ function QuestService.Claim(player, weekly, id)
 	end
 	claimed[id] = 1
 	BoostService.Add(player, quest.Reward, quest.RewardCount)
-	require(script.Parent.MoneyService).AddGems(player, quest.Gems) -- late: MoneyService -> GachaService -> QuestService
+	-- late: MoneyService -> GachaService -> QuestService
+	if require(script.Parent.MoneyService).AddGems(player, quest.Gems) ~= nil then
+		AnalyticsEvents.Source(player, AnalyticsEvents.GEMS, quest.Gems, AnalyticsEvents.T.Gameplay, quest.Id)
+	end
 	publish(player)
 	return true, quest.Reward
 end
