@@ -381,11 +381,11 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		if amount <= 0 then
 			return 0
 		end
-		local shown, paid = MoneyService.Award(player, amount)
+		local shown, awarded = MoneyService.Award(player, amount)
 		if shown == nil then
 			return 0
 		end
-		AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, paid, AnalyticsEvents.T.Gameplay, "RaceWin", true)
+		AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, awarded, AnalyticsEvents.T.Gameplay, "RaceWin", true)
 		amount = math.floor(amount)
 		run.Payouts += 1
 		run.PaidTotal += amount
