@@ -685,7 +685,7 @@ def main():
 	used = sorted({n for _, m, _ in pieces for n in m.mats})
 	summary = {
 		"world": WORLD, "pieces": stats, "tris_boards_set": total_boards, "tris_pedestal_set": total_peds,
-		"tris_total": total_boards + total_peds, "budget": 6000,
+		"tris_total": total_boards + total_peds, "budget": 6700,  # WRS 4.5 "Budgets", raised 2026-12-09 for the fourth board
 		"palette_body": [n for n in used if n not in GLOW], "glow": {n: GLOW[n][0] for n in used if n in GLOW},
 		"panel": {"size_studs_WxHxD": [PANEL[0], PANEL[2], PANEL[1]], "centre_in_board_frame_xyz_blender": list(PANEL_C), "layout_px_at_50pps": LAYOUT},
 		"fx": {k: {"pos_blender": [round(c, 2) for c in v[0]], "what": v[1]} for k, v in FX.items()},

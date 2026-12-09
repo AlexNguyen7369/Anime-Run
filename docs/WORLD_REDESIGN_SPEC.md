@@ -503,7 +503,7 @@ choice 2026-11-30, **proposed**; for the old spot: at the draft 3 spot the terra
 crossing the carpet's head and passing above the altar stairs; 3 runners as today; World 2 cyan.
 
 **Budgets (proposed).** Gates 26,000 triangles of new geometry only; the approved gate meshes (about 20,700) were budgeted
-when they were approved (G1); altar additions about 13,500 per world (A1); boards and pedestals 6,000; stalls
+when they were approved (G1); altar additions about 13,500 per world (A1); boards and pedestals 6,700 (raised 2026-12-09 by the lead from 6,000, still **proposed**: the owner's fourth board, HIGHEST ASCENSION, adds about 660 and the set exports at 6,093 after two-siding); stalls
 14,000; ground 8,000; dressing kit 9,000 (placed as copies); cliffs and waterfalls 18,000. Lantern and crystal glow is
 emissive, not lights: the hub adds no more than 8 lights and stays inside the 24-within-256 budget (RENDERING_SPEC). The remodel's additions have their own budget ("Remodel draft 3", 2026-12-02).
 
