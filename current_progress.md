@@ -521,6 +521,7 @@
 518. 2026-12-09 — Alex Nguyen — Made ui_theme_check green on feature/alex/theme-outline: 192 pasted (18, 22, 43) strokes in seven built Racer/RollShowcase UIs now read UiTheme.Outline (no visual change); RacerUpgrades kept as its own commit pending the owner (UPGRADE_TREE_SPEC says DO NOT EDIT).
 519. 2026-12-09 — Alex Nguyen — Recorded the owner's "Allow it (Recommended)": RacerUpgrades keeps UiTheme.Outline (941f0597), UPGRADE_TREE_SPEC note now "no layout edits; colours come from UiTheme"; ui_theme_check 698 pass, 0 fail.
 520. 2026-12-09 — Alex Nguyen — Merged the Ascension server (asc-server aca79558) into feature/alex/asc-ui and made the Rebirth stat-point tile show RebirthConfig.NextPoints (+0 after an Ascend until the level passes RebirthBest), tests first; offline red 0 in both worlds.
+521. 2026-12-09 — Alex Nguyen — Built the Ascension server on feature/alex/asc-server (design doc 4.52): ASCENSION_SPEC contract, AscensionConfig, Ascend remote with guards, RebirthBest for every unlock and stat point, x2 roll Luck per rank, save VERSION 20, HIGHEST ASCENSION board data; tests first, rules audit fixed, offline red 0 both worlds.
 
 ## What's next
 **Merge agent 1's Ascension server (feature/alex/asc-server) with feature/alex/asc-ui and run the Studio checks: ui_ascension, ui_ascension_phone at a phone view, the ascend_* clicks, ui_layout, ui_buttons and ui_settings_profile.**

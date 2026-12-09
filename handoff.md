@@ -31,6 +31,9 @@
   - Owner 2026-12-09, "Allow it (Recommended)": keep it. `UPGRADE_TREE_SPEC:160` now says "no layout edits;
     colours come from UiTheme" (861cb6ae).
 - Full suite (no argument): red 1, `write_hub_registry` (hub exports missing in this worktree). Rules audit: pass.
+## RESUME HERE (2026-12-09, agent 1): Ascension server on feature/alex/asc-server (from analytics-ascension 2decaa31, merged 9a1db756)
+- 304950ca spec + AscensionConfig; dddab41e red tests; 81d88f26 server; f4896067 VERSION 20 test pins + specs; aca79558 audit fixes. Offline red 0 both worlds; ascension 82/82.
+- Open: agent 2 wires the Rebirth stat point tile to RebirthConfig.NextPoints (RacerUiController is theirs). Board sign: Placed = false until a wider plinth + 4th mesh (owner). Owner questions in ASCENSION_SPEC section 10 (board art, Auto refusal, /wipe). Analytics "first Ascension" event: hook AscensionService.Ascend when analytics lands.
 
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 
