@@ -452,10 +452,6 @@ end)
 local function multiplierText(value)
 	return format.Multi(value)
 end
-rebirth.PointRewardCaption.Text = string.format(
-	rebirthConfig.POINTS_PER_REBIRTH == 1 and "+%d Stat Point" or "+%d Stat Points",
-	rebirthConfig.POINTS_PER_REBIRTH
-)
 -- The place's saved StarterGui copy still says "Money and Speed"; Rebirth resets only Money (design doc 4.14)
 rebirth.WarningText.Text = "Rebirth resets your Money (Robux purchases stay)"
 -- These are the next rebirth's rewards, not unlocked ones.
@@ -574,6 +570,9 @@ local function refreshRebirth()
 	rebirth.LuckRewardCaption.Text = multiplierText(nextMultiplier) .. " Luck"
 	rebirth.SpeedRewardCaption.Text =
 		string.format("+%d%% Speed", math.floor(rebirthConfig.SpeedBonus(level + 1) * 100 + 0.5))
+	-- the points the next rebirth gives: none until the level passes RebirthBest (design doc 4.52 / 4.14)
+	local points = rebirthConfig.NextPoints(level, player:GetAttribute("RebirthBest"))
+	rebirth.PointRewardCaption.Text = string.format(points == 1 and "+%d Stat Point" or "+%d Stat Points", points)
 	local required = rebirthConfig.Requirements(level).Money
 	local maxed = level >= rebirthConfig.MAX_LEVEL
 	local eligible = not maxed and rebirthConfig.CanRebirth(level, money.Value)
@@ -617,6 +616,7 @@ rebirth.RebirthButton.Activated:Connect(function()
 	end)
 end)
 player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshRebirth)
+player:GetAttributeChangedSignal("RebirthBest"):Connect(refreshRebirth)
 money.Changed:Connect(refreshRebirth)
 refreshRebirth()
 
