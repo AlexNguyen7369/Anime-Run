@@ -1293,7 +1293,12 @@ function tabsRow(strip, g)
 			end
 		end
 	end
-	local width = math.min(300, math.floor((g.W - 120) / math.max(2, shown)))
+	-- the strip's width less the list's gaps, shared (lead's iPhone run 2026-12-09: (W - 120) / 3 ignored the second
+	-- gap and AscendTab ran 4.4 px past the strip); two tabs: (W - 120) / 2 as before
+	local n = math.max(2, shown)
+	local list = strip:FindFirstChildOfClass("UIListLayout")
+	local padding = list and list.Padding.Offset or 8
+	local width = math.min(300, math.floor((g.W - 112 - (n - 1) * padding) / n))
 	for _, tab in strip:GetChildren() do
 		if tab:IsA("TextButton") then
 			tab.Size = UDim2.fromOffset(width, 40)

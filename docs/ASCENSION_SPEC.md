@@ -161,7 +161,7 @@ titles and colours), `Client/AscensionGlow` (the rank glow). Tests: `Server/Serv
 
 - A third tab, "ASCEND", in both worlds (DD 4.52, owner 2026-12-09 "Shared, Ascend anywhere"), in the Rebirth panel's tab strip (after REBIRTH and STATS), in both strips (the Rebirth and
   the Stats panel). It is shown once `RebirthBest >= RebirthConfig.MAX_LEVEL` or `Ascension >= 1`
-  (`AscensionLook.TabVisible`); hidden before. Two tabs keep their width; with three, each takes a third of the row.
+  (`AscensionLook.TabVisible`); hidden before. Two tabs keep their width; with three, each takes a third of the row less the two 8-unit gaps.
 - ASCEND is a view of the Rebirth panel (as Settings / Player Profile), not a new panel: it switches the panel's
   content, and the panel opens on the REBIRTH view every time. From the Stats panel it opens the Rebirth panel on the
   ASCEND view. The HUD Rebirth tile still closes the panel from any view.

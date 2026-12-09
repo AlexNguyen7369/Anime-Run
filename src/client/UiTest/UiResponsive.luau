@@ -1767,7 +1767,11 @@ local function racerChrome(out, frame, small, units)
 				shown += 1
 			end
 		end
-		local width = math.min(300, math.floor((W - 120) / math.max(2, shown)))
+		-- the strip less the list's gaps, shared (RacerUiController tabsRow); two tabs: (W - 120) / 2 as before
+		local n = math.max(2, shown)
+		local list = strip and strip:FindFirstChildOfClass("UIListLayout")
+		local padding = list and list.Padding.Offset or 8
+		local width = math.min(300, math.floor((W - 112 - (n - 1) * padding) / n))
 		for _, tab in strip and strip:GetChildren() or {} do
 			if tab:IsA("TextButton") then
 				out[tab] = { Size = UDim2.fromOffset(width, 40) }
