@@ -528,8 +528,9 @@
 525. 2026-12-09 — Alex Nguyen — Fixed the three-tab ASCEND row overflowing the strip on phones (tab width now shares the strip less the list gaps, in the code, the layout model and the ui_ascension width check) on feature/alex/asc-ui.
 526. 2026-12-09 — Alex Nguyen — Integrated Ascension (server, UI), Analytics, the outline token fix, the pulse-hold layout fix and the footer plate fix on feature/alex/analytics-ascension; wired Ascend to analytics; World 1 Studio green on desktop and iPhone 17 Pro (ui_ascension 89/50, ui_layout 905/896, clicks, footer, rebirth); World 2 Studio froze starting play, offline only.
 527. 2026-12-09 — Alex Nguyen — Recorded the owner's Ascension review picks (board art commissioned, titles and colours approved, Auto refusal kept, confirm card restart line, no Onboarding key) in the design doc, OWNER_QUESTIONS and ASCENSION_SPEC.
+528. 2026-12-09 — Alex Nguyen — Merged the Ascend confirm card restart line, made it fit on phones, and ran the Ascension Studio checks green in both worlds (desktop and iPhone 17 Pro).
 
 ## What's next
-**Build the Ascend confirm card's "rebirth Luck and speed bonus restart at level 0" line (agent 2, `feature/alex/asc-confirm-restart`), merge it into PR #42, and run the World 2 Studio checks once its Studio is restarted.**
+**Owner merges PR #41 and then PR #42 (Ascension + Analytics), and decides what Ascension points buy.**
 
-**Why this is next:** the owner's picks are recorded; that line and World 2's Studio check are what's left before PR #42 can merge (Ascension point perks stay an open owner question).
+**Why this is next:** every offline and Studio check in both worlds is green and the owner's picks are built; merging is the owner's, and the Ascension perks are the open rule the points wait on.

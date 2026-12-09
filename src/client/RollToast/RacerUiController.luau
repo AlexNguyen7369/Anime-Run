@@ -1523,7 +1523,8 @@ function Asc.Layout(g, left, width)
 	place(Asc.ConfirmResets, cx, ry, cw, lineH)
 	-- STAYS right under RESETS (two lines at most), not spread down to the buttons (lead's screenshots 2026-12-09)
 	local staysY = ry + lineH + small
-	place(Asc.ConfirmStays, cx, staysY, cw, math.min(2 * lineH, by - small - staysY))
+	-- the restart line's one line is kept first: STAYS gives up the rest (it still holds two 13 px lines on phones)
+	place(Asc.ConfirmStays, cx, staysY, cw, math.min(2 * lineH, by - 2 * small - lineH - staysY))
 	-- the restart line under STAYS (owner answer PR #42 Q4), one line, clear of the buttons
 	local restartY = staysY + Asc.ConfirmStays.Size.Y.Offset + small
 	place(Asc.ConfirmRestart, cx, restartY, cw, math.max(0, math.min(lineH, by - small - restartY)))

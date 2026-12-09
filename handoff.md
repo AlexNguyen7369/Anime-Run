@@ -1,3 +1,10 @@
+## RESUME HERE (2026-12-09, lead): owner picks applied, World 2 Studio green, PR #42 ready for owner review
+- Owner "go ahead with recommended" on the PR #42 questions: board art commissioned (no stand-in), titles and colours approved, Auto refusal kept, confirm card restart line (built by agent 2, asc-confirm-restart, merged), no Onboarding key. Still open: what Ascension points buy. Recorded in the change log, OWNER_QUESTIONS, ASCENSION_SPEC 9.3/10.
+- Lead fix: on phones the restart line got 11.7 px of height; STAYS now leaves one line for it (RacerUiController confirm card).
+- Studio W1 and W2: ui_ascension 93/93 desktop, ui_ascension_phone 54/54 on iPhone 17 Pro. W2 (restarted Studio, id 043dddb2) also: ascend_* clicks 22/23/23, ui_layout 905/896, ui_fix_footer_plate 15/15 both. Click runs need the server setups snapshot, spy and ascend_spy (before each ascend_* click).
+- Offline full run: 158 targets, red only write_hub_registry (no build/hub exports here).
+- Owner: merge PR #41 then #42; Ascension point perks; fourth board art.
+
 ## RESUME HERE (2026-12-09, lead): Ascension + Analytics integrated on feature/alex/analytics-ascension
 
 - Merged: asc-server (agent 1), asc-ui (agent 2), analytics (agent 3), theme-outline (agent 3, owner allowed the RacerUpgrades token edit), fix-pulse-scale (agent 2), fix-footer-plate (agent 1). Ascend calls AnalyticsEvents.Ascended.
