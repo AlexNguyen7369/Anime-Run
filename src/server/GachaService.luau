@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CharacterCatalog = require(Shared.CharacterCatalog)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local BagConfig = require(Shared.BagConfig)
 local GachaConfig = require(Shared.GachaConfig)
 local MarketConfig = require(Shared.MarketConfig)
@@ -405,12 +406,16 @@ local function rollOnce(player, roller, bagLimited)
 	end
 	local emphasized = GachaConfig.IsEmphasized(id, ownedIds(player))
 	player:SetAttribute("Rolls", rollNumber)
+	if rollNumber == 1 then
+		AnalyticsEvents.Step(player, "First Roll")
+	end
 	local soldFor = 0
 	local isNew = false
 	if sell then
 		-- what was paid: the price, or at the cap the room left, possibly $0 (owner 2026-11-30, design doc 4.41)
 		local _, paid = require(script.Parent.MoneyService).Award(player, BagConfig.SELL_PRICE[spec.Rarity])
 		soldFor = paid or 0
+		AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, soldFor, AnalyticsEvents.T.Shop, "AutoSell", true)
 	else
 		isNew = GachaService.Grant(player, id)
 		GachaService.FillTeam(player, id)
@@ -517,9 +522,11 @@ function GachaService.SellSpares(player, id, count)
 		return false, "Invalid amount"
 	end
 	-- a sale: past 2^53 it pays the nearest storable amount, never $0 (owner 2026-11-30, rules audit ECON-08)
-	if require(script.Parent.MoneyService).Award(player, count * price, true) == nil then
+	local shown, paid = require(script.Parent.MoneyService).Award(player, count * price, true)
+	if shown == nil then
 		return false, "Try again"
 	end
+	AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, paid, AnalyticsEvents.T.Shop, "SellSpares")
 	entry:SetAttribute("Copies", copies - count)
 	GachaService.RefreshBag(player)
 	return true, "Sold " .. count
@@ -566,9 +573,11 @@ function GachaService.SellSparesMany(player, ids)
 	if sold == 0 then
 		return false, "No spares to sell"
 	end
-	if require(script.Parent.MoneyService).Award(player, total, true) == nil then -- a sale, as SellSpares
+	local shown, paid = require(script.Parent.MoneyService).Award(player, total, true) -- a sale, as SellSpares
+	if shown == nil then
 		return false, "Try again"
 	end
+	AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, paid, AnalyticsEvents.T.Shop, "SellSpares")
 	for _, entry in rows do
 		entry:SetAttribute("Copies", 0)
 	end
@@ -657,6 +666,7 @@ function GachaService.CheckStarter(player)
 		player:SetAttribute("AutoRoll", false)
 		if #folder(player):GetChildren() == 0 then
 			player:SetAttribute("NeedsStarter", true)
+			AnalyticsEvents.Step(player, "Joined") -- a brand new save (docs/ANALYTICS_SPEC.md "How first is known")
 		end
 	end
 end
@@ -679,6 +689,7 @@ function GachaService.PickStarter(player, id)
 	player:SetAttribute("NeedsStarter", false)
 	player:SetAttribute("Team", id)
 	player:SetAttribute("EquippedCharacter", id)
+	AnalyticsEvents.Step(player, "Starter Picked")
 	return true
 end
 

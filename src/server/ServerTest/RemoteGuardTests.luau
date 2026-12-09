@@ -59,6 +59,7 @@ Tests.HANDLERS = {
 	GemPackBuy = "ShopService",
 	BossUseCredit = "ShopService",
 	PrepareGift = "GiftService",
+	PanelOpened = "AnalyticsEvents", -- design doc 7 "Analytics": display only, a known panel name, rate-limited
 }
 -- Handlers that take no client argument at all: junk can not reach them, and a loaded player's call is a real action.
 Tests.ARGS_IGNORED = {
@@ -84,6 +85,7 @@ local STARTS = {
 	QuestService = "Start",
 	ShopService = "Start",
 	GiftService = "Start",
+	AnalyticsEvents = "Start",
 }
 
 local HUGE_TEXT = string.rep("x", 10000)

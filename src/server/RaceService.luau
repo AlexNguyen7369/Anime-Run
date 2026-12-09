@@ -28,7 +28,9 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local QuestService = require(script.Parent.QuestService)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local BadgeAwards = require(script.Parent.BadgeAwards)
+local WorldConfig = require(Shared.WorldConfig)
 local PathDriver = require(Shared.PathDriver)
 local RunnerFactory = require(Shared.RunnerFactory)
 local NpcConfig = require(Shared.NpcConfig)
@@ -376,9 +378,14 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 	-- Pays `amount` straight into Money (owner 2026-11-10: no run bank) and tells the owner for the "Cashed out +$X"
 	-- notice by the Money counter. Returns what was paid (0 if nothing).
 	local function payOut(amount, trackNumber)
-		if amount <= 0 or MoneyService.Award(player, amount) == nil then
+		if amount <= 0 then
 			return 0
 		end
+		local shown, paid = MoneyService.Award(player, amount)
+		if shown == nil then
+			return 0
+		end
+		AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, paid, AnalyticsEvents.T.Gameplay, "RaceWin", true)
 		amount = math.floor(amount)
 		run.Payouts += 1
 		run.PaidTotal += amount
@@ -503,6 +510,18 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		-- and its first-clear Gems paid on a real win, never skipped by a later BestTrack jump
 		local frozen = typeof(player) == "Instance" and player:GetAttribute("Travelling") == true
 		local win = playerTime < race.NpcTime and not frozen
+		-- Onboarding steps 4 and 5 (docs/ANALYTICS_SPEC.md): a World 1 finish by a player who never won a track
+		if
+			WorldConfig.Id == 1
+			and typeof(player) == "Instance"
+			and not frozen
+			and (player:GetAttribute("BestTrack") or 0) == 0
+		then
+			AnalyticsEvents.Step(player, "First Race")
+			if win then
+				AnalyticsEvents.Step(player, "First Race Won")
+			end
+		end
 		local amount, bonus = 0, 1
 		local bestTime, newBest = RaceTimeService.Best(player, track.Number), false
 		if win then
@@ -517,10 +536,17 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			reachTrack(player, track.Number)
 			rewardTrackWin(track.Number)
 			BadgeAwards.RaceWon(player, track.Number) -- design doc 4.51: First Victory, World 1 Track 10
-			MoneyService.AddGems(
-				player,
-				GemConfig.TrackWin(track.Number) + (firstClear and GemConfig.FirstClear(track.Number) or 0)
-			)
+			local gemsPaid = GemConfig.TrackWin(track.Number) + (firstClear and GemConfig.FirstClear(track.Number) or 0)
+			if MoneyService.AddGems(player, gemsPaid) ~= nil then
+				AnalyticsEvents.Source(
+					player,
+					AnalyticsEvents.GEMS,
+					gemsPaid,
+					AnalyticsEvents.T.Gameplay,
+					"RaceWin",
+					true
+				)
+			end
 		end -- a loss pays nothing and keeps earlier payouts (owner 2026-11-10)
 		local event = {
 			Type = "Result",
@@ -570,6 +596,14 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 				reachTrack(player, entry.Number)
 				local amount = MoneyService.Collect(player, entry.Pad)
 				if amount > 0 then
+					AnalyticsEvents.Source(
+						player,
+						AnalyticsEvents.MONEY,
+						amount,
+						AnalyticsEvents.T.Gameplay,
+						"RacePad",
+						true
+					)
 					run.Payouts += 1
 					run.PaidTotal += amount
 					rewardTrackWin(entry.Number)

@@ -752,3 +752,15 @@ questions itself. They were lead proposals until the owner ruled on them (answer
   from the right, 8 px off the bottom): on a 750x381 phone one active potion sits at about x 494-558, inside the band.
   While a panel is open on a phone, may it cover the active potion bottles too? Lead recommends: yes, same reason.
   Before the answer, neither was exempt for potions (the tests do not yet open a panel with a potion active on phones).
+
+## 2026-12-09 analytics: a saved key for the onboarding funnel? (nothing is blocked)
+The onboarding funnel (design doc 7 "Analytics", `docs/ANALYTICS_SPEC.md` section 2) works without a new saved key. Each
+step is sent when the save shows it is reached for the first time.
+
+Players who started before analytics shipped can still reach a later step without the earlier ones. Most often this is
+step 8, "First Ascension". Roblox then fills in steps 1-7 for them, so the later steps count players who were never new.
+
+Recommended: none for now. Read the funnel against step 1, which counts brand new saves only.
+
+Option: an additive `Onboarding` key, so steps go only to players whose step 1 was sent. That adds to the save list,
+which is your rule (CORE-11), and it would share 4.52's VERSION 20 bump.

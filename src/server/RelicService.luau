@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.RelicConfig)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local BagConfig = require(Shared.BagConfig)
 local CharacterCatalog = require(Shared.CharacterCatalog)
 local SidekickConfig = require(Shared.SidekickConfig)
@@ -161,6 +162,7 @@ function RelicService.Sell(player, entry)
 	if shown == nil then
 		return false, "Try again"
 	end
+	AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, paid, AnalyticsEvents.T.Shop, "SellRelic")
 	table.remove(current.Relics, index)
 	publish(player)
 	return true, paid -- the price, or at the cap what fit (owner 2026-11-30)

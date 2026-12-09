@@ -438,6 +438,14 @@ local bootReport = require(script.Parent.Boot).Run({
 		end,
 	},
 	{
+		Name = "AnalyticsEvents",
+		Required = false,
+		Fn = function()
+			-- design doc 7 "Analytics": Remotes.PanelOpened, the payout flush and the leave flush (docs/ANALYTICS_SPEC.md)
+			require(script.Parent.AnalyticsEvents).Start()
+		end,
+	},
+	{
 		Name = "PassService",
 		Required = true,
 		Fn = function()
