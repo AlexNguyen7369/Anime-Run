@@ -44,7 +44,7 @@ economy, funnel and custom events, patterns). In short:
 | 1 | `Joined` | A brand new save loads in World 1. This is the "spawn": the moment the starter popup is set up | `GachaService.luau:669` (`CheckStarter`) |
 | 2 | `Starter Picked` | The starter pick is accepted | `GachaService.luau:692` (`PickStarter`) |
 | 3 | `First Roll` | The roll that makes `Rolls` 1 | `GachaService.luau:410` (`rollOnce`) |
-| 4 | `First Race` | A race finish, won or lost, in World 1 by a player whose `BestTrack` is 0 | `RaceService.luau:520` (`finishRace`) |
+| 4 | `First Race` | An NPC race finish, won or lost, in World 1 by a player whose `BestTrack` is 0 (`finishRace` runs only for NPC races, so a duel finish never counts) | `RaceService.luau:520` (`finishRace`) |
 | 5 | `First Race Won` | The same finish, won | `RaceService.luau:522` |
 | 6 | `First Sidekick` | A summon that keeps a Sidekick while `SidekickFreeUsed` is still false: the free summon, or a paid one before it | `SidekickService.luau:141` (`summon`) |
 | 7 | `First Rebirth` | A rebirth to level 1 by a player whose `Ascension` attribute is 0 | `RebirthService.luau:107` → `AnalyticsEvents.Rebirthed` |
@@ -147,6 +147,9 @@ The free summon costs 0 and sends no economy event.
   - gifts and the Robux potion products: potions (`GiftService`, `ShopService.ProcessReceipt`).
   - Potions are not a tracked currency (proposed: they could become a third currency later).
 - Admin commands (`AdminService.luau:237-289`, `:576-577`) are not player economy and are not logged.
+- The one-time Workshop refund that a save older than VERSION 19 gets at load (`PlayerData.luau:275`, design doc 4.43) is
+  not logged. It is part of loading the save, not a new payout, and every save it applies to was already migrated
+  before analytics shipped (proposed reading).
 
 `tools/lune/analytics_check.luau` fails if any other Money or Gems change in `src/server` has no `AnalyticsEvents`
 call after it, unless it carries the tag "analytics: not logged" with a reason. It skips `MoneyService`, the load in
