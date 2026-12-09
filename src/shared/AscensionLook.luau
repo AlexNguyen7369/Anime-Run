@@ -40,6 +40,9 @@ Look.Colours = {
 Look.Resets = "RESETS: Rebirth level, Money"
 -- Design doc 4.52 (owner readings 2026-12-09): everything but the rebirth level and Money stays.
 Look.Stays = "STAYS: Everything else, stat points and World 2 included"
+-- Owner answer PR #42 Q4 (2026-12-09): the confirm card says the rebirth bonuses restart. Wording proposed; one short
+-- line (48 characters at most) so it fits the phone card at 13 px.
+Look.ConfirmRestart = "Rebirth Luck and speed bonus restart at level 0"
 
 local function rank(value)
 	return AscensionConfig.CleanRank(value)
