@@ -446,7 +446,7 @@ UiSpec.Settings = {
 	SettingsTab = "RacerSettings/Panel/Face/Header/Face/CategoryTabs/SettingsTab",
 	ProfileTab = "RacerSettings/Panel/Face/Header/Face/CategoryTabs/ProfileTab",
 	ProfileHost = "RacerSettings/Panel/Face/PlayerProfile",
-	ProfileRows = { "TotalRolls", "BestRoll", "CharactersDiscovered", "Speed", "Luck", "SessionTime" },
+	ProfileRows = { "TotalRolls", "BestRoll", "CharactersDiscovered", "Speed", "Luck", "SessionTime", "Ascension" },
 	SoundText = { [true] = "ON", [false] = "OFF" }, -- [sound on]
 	EffectsText = { [true] = "ON", [false] = "OFF" }, -- [ReduceEffects]
 	ProbeVolume = 0.5, -- the test's own Sound (created and destroyed by the sound clicks) must follow the toggle
@@ -1398,7 +1398,7 @@ UiSpec.Announce = {
 }
 
 -- Client scripts that build no ScreenGui but must exist (StarterPlayerScripts.Client).
-UiSpec.ClientScripts = { "RollAnnounce", "BossPrepRun" } -- BossPrepRun: display only, judged by nothing here yet
+UiSpec.ClientScripts = { "RollAnnounce", "BossPrepRun", "AscensionAura" } -- BossPrepRun: display only, judged by nothing here yet; AscensionAura: ui_ascension
 
 -- Remotes the UI fires or listens to (ReplicatedStorage.Remotes, RemoteEvents).
 UiSpec.Remotes = {

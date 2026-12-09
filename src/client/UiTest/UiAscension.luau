@@ -3,7 +3,7 @@
 --   ui_ascension        the ASCEND tab (hidden / shown, both strips, the row fits three), the view's states (below the
 --                       level, ready, max rank) against Shared/AscensionLook and AscensionConfig, the confirm step
 --                       (cancel sends nothing, confirm sends one argument-free Ascend, the reply shows), closing resets
---                       the view, the profile's ASCENSION row and the runner aura, at the desktop view.
+--                       the view, the profile's ASCENSION row and the runner aura (Client/AscensionAura), at the desktop view.
 --   ui_ascension_phone  the same view at a phone-height game view (<= UiSpec.PhoneMaxHeight; run it there): two
 --                       columns, nothing scrolls, everything inside the panel, 13 px text that fits, no button under
 --                       another or under text, the confirm card over the content.

@@ -6538,6 +6538,8 @@ function S.ui_settings_profile(res)
 		CharactersDiscovered = HudFormat.SpeedText(data and #data:GetChildren() or 0),
 		Speed = HudFormat.RateText(type(cruise) == "number" and cruise == cruise and cruise or 0),
 		Luck = string.format("%s · %d pts", HudFormat.Multi(GachaConfig.Multis(allocation).Luck), allocation.Luck),
+		-- the rank title (design doc 4.52, ASCENSION_SPEC 9.5)
+		Ascension = require(ReplicatedStorage.Shared.AscensionLook).ProfileText(attr("Ascension")),
 	}
 	local mismatches = {}
 	for rowName, want in expected do
