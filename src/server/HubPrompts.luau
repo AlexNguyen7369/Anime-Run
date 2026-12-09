@@ -2,11 +2,12 @@
 -- The hub's prompts, decided on the server (Sakura Dojo Hub, owner 2026-11-30: design doc 4.43 items 5, 6 and 8; WRS 4.5;
 -- docs/HUB_BUILD_CONTRACT.md). A prompt the server answers (Shared/HubLayout.Prompts) is sent to the player who pressed it as
 -- { Open = <panel>, Tab = <tab>? } or { Denied = <text> } through Remotes.HubPrompt; the client (Client/HubPrompts) only opens
--- what it is told or shows the text. Eligibility reads the server's own RebirthLevel attribute, never anything a client sends.
+-- what it is told or shows the text. Eligibility reads the server's own RebirthBest (the highest rebirth, design doc 4.52), never anything a client sends.
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HubLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HubLayout"))
+local RebirthConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RebirthConfig"))
 
 local HubPrompts = {}
 HubPrompts.REMOTE = "HubPrompt"
@@ -19,8 +20,9 @@ function HubPrompts.Decide(player, promptName)
 	end
 	if row.Rebirth then
 		local need = HubLayout.Eligibility[row.Rebirth] or 0
-		local level = player:GetAttribute("RebirthLevel")
-		if type(level) ~= "number" or level ~= level or level < need then
+		-- DD 4.52: the highest rebirth ever reached (RebirthBest), never the current level
+		local level = RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+		if level < need then
 			return { Denied = HubLayout.Denied[row.Rebirth] }
 		end
 	end

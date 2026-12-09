@@ -79,6 +79,7 @@ local GREEN = {
 		{ "Scenarios.world2_team", 42 },
 		{ "Scenarios.world2_welcome", 26 },
 		{ "Scenarios.badges", 64 }, -- design doc 4.51 (2026-12-08)
+		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.upgrade_tree_look", 39 }, -- design doc 4.46 "neon dojo trim" (2026-12-08)
 		{ "Scenarios.ascension_ui", 34 }, -- design doc 4.52 Ascension UI (2026-12-09)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
@@ -89,7 +90,7 @@ local GREEN = {
 		{ "Scenarios.hub_paths", 81 }, -- 2026-12-02: remodel draft 4 (design doc 4.43 item 13): gate roads, closed path, old spots
 		{ "Scenarios.hub_terraces", 25 }, -- 2026-12-02: remodel draft 4: 4 terraces, all with steps
 		{ "Scenarios.hub_altar_gates", 16 },
-		{ "Scenarios.hub_leaderboards", 38 },
+		{ "Scenarios.hub_leaderboards", 39 }, -- 2026-12-09: + boards_placed_three (design doc 4.52 Ascension board)
 		{ "Scenarios.hub_pedestals", 20 },
 		{ "Scenarios.hub_altar_court", 22 },
 		{ "Scenarios.hub_altar_eligibility", 28 },
@@ -159,6 +160,7 @@ local GREEN = {
 		{ "Scenarios.world2_team", 43 },
 		{ "Scenarios.world2_welcome", 24 },
 		{ "Scenarios.badges", 65 }, -- design doc 4.51 (2026-12-08)
+		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.upgrade_tree_look", 39 }, -- design doc 4.46 "neon dojo trim" (2026-12-08)
 		{ "Scenarios.ascension_ui", 34 }, -- design doc 4.52 Ascension UI (2026-12-09)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
@@ -169,7 +171,7 @@ local GREEN = {
 		{ "Scenarios.hub_paths", 81 }, -- 2026-12-02: remodel draft 4 (design doc 4.43 item 13): gate roads, closed path, old spots
 		{ "Scenarios.hub_terraces", 25 }, -- 2026-12-02: remodel draft 4: 4 terraces, all with steps
 		{ "Scenarios.hub_altar_gates", 16 },
-		{ "Scenarios.hub_leaderboards", 38 },
+		{ "Scenarios.hub_leaderboards", 39 }, -- 2026-12-09: + boards_placed_three (design doc 4.52 Ascension board)
 		{ "Scenarios.hub_pedestals", 20 },
 		{ "Scenarios.hub_altar_court", 22 },
 		{ "Scenarios.hub_altar_eligibility", 28 },

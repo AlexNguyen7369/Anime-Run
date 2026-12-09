@@ -21,7 +21,7 @@
 --   - World Portal: `near` while this player stands within the sheet's distance of the doorway (eased); locked, the same
 --     full loop under the gate's own locked look (owner 2026-11-30, "Full motion, locked tint"). World 1's gate to World 2
 --     closed for this player (its Portal's Locked attribute, the flag its locked look is built from, or the opening rule
---     unmet: Shared/WorldConfig.MeetsGateRule of BestTrack and RebirthLevel): every emitter of it off, the shards still
+--     unmet: Shared/WorldConfig.MeetsGateRule of BestTrack and RebirthBest, design doc 4.52): every emitter of it off, the shards still
 --     move; on again at once when it opens for them (attribute signals, not the place poll) (owner 2026-11-30).
 --     World 2's gate back to World 1: its violet colours in the sheet's return-gate blue (PortalMotion.Palette, owner
 --     2026-11-30). Its shards' 0.25 size and its smaller particles are the sheet's own (owner 2026-11-30).
@@ -43,6 +43,11 @@ local Layout = require(Shared:WaitForChild("PlazaAssets"))
 local WorldConfig = require(Shared:WaitForChild("WorldConfig"))
 
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 
 local STEP = 1 / 30 -- s between poses (proposed)
 local CULL_DISTANCE = 300 -- studs from the camera (proposed)
@@ -110,10 +115,7 @@ local reduceEffects = UiMotion.ReduceEffects
 -- still arriving), a gate that is open already plays the open loop, not the change.
 local gateOpen, openAt, seenGate = false, nil, false
 local function refreshGate()
-	local open = GateConfig.IsOpen(
-		ReplicatedStorage:GetAttribute(GateConfig.OPEN_ATTRIBUTE),
-		player:GetAttribute("RebirthLevel")
-	)
+	local open = GateConfig.IsOpen(ReplicatedStorage:GetAttribute(GateConfig.OPEN_ATTRIBUTE), rebirthBest())
 	if open and not gateOpen then
 		openAt = seenGate and os.clock() or os.clock() - LONG_OPEN
 	elseif not open then
@@ -123,6 +125,7 @@ local function refreshGate()
 end
 ReplicatedStorage:GetAttributeChangedSignal(GateConfig.OPEN_ATTRIBUTE):Connect(refreshGate)
 player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshGate)
+player:GetAttributeChangedSignal("RebirthBest"):Connect(refreshGate)
 refreshGate()
 
 -- Pieces -----------------------------------------------------------------------------------------------------------------
@@ -447,7 +450,7 @@ local function gateClosed(portal)
 	if portal:GetAttribute("TargetWorld") ~= 2 then
 		return false
 	end
-	return not WorldConfig.MeetsGateRule(player:GetAttribute("BestTrack"), player:GetAttribute("RebirthLevel"))
+	return not WorldConfig.MeetsGateRule(player:GetAttribute("BestTrack"), rebirthBest())
 end
 local function refreshClosed()
 	local state = landmarks.WorldPortal
@@ -467,6 +470,7 @@ local function watchPortal(portal)
 end
 player:GetAttributeChangedSignal("BestTrack"):Connect(refreshClosed)
 player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshClosed)
+player:GetAttributeChangedSignal("RebirthBest"):Connect(refreshClosed)
 
 -- Where each landmark stands now, or nil while its gate is not here
 local function anchorFrames()

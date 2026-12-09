@@ -28,6 +28,11 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 -- The authored page and stage: a missing part warns instead of waiting forever with no message.
 local function need(parent, name)
 	local child = parent and parent:WaitForChild(name, 30)
@@ -578,7 +583,7 @@ local function refresh()
 	)
 	canvas.PityCard2.Track.Progress.Size =
 		UDim2.fromScale(math.clamp((player:GetAttribute("SidekickPity") or 0) / Config.PityCount, 0, 1), 1)
-	local unlocked = (player:GetAttribute("RebirthLevel") or 0) >= Config.UnlockRebirth
+	local unlocked = rebirthBest() >= Config.UnlockRebirth
 	canvas.Once.Active, canvas.Many.Active = unlocked, unlocked
 	canvas.AutoFuse.Visible = unlocked and player:GetAttribute("SidekickFreeUsed") == false
 	canvas.AutoFuseDepth.Visible = canvas.AutoFuse.Visible
@@ -671,7 +676,7 @@ local function requestSummon(count, free)
 	if busy or revealing or not opened or canvas.Modal.Visible or (panels and panels.IsOpen()) then
 		return
 	end
-	if (player:GetAttribute("RebirthLevel") or 0) < Config.UnlockRebirth then
+	if rebirthBest() < Config.UnlockRebirth then
 		setAuto(false)
 		UiFeedback.Play("Denied")
 		toast(string.format("Unlocks at rebirth %d", Config.UnlockRebirth))
@@ -890,7 +895,7 @@ canvas:GetPropertyChangedSignal("Visible"):Connect(function()
 end)
 ReplicatedStorage:GetAttributeChangedSignal("SidekickRotation"):Connect(renderRotation)
 player.AttributeChanged:Connect(function(name)
-	if name == "Gems" or name == "RebirthLevel" or name:sub(1, 8) == "Sidekick" then
+	if name == "Gems" or name == "RebirthLevel" or name == "RebirthBest" or name:sub(1, 8) == "Sidekick" then
 		refresh()
 	end
 	-- A pity count moved: an open Details or Featured Banner follows (design doc 6 "Pity odds on every surface")

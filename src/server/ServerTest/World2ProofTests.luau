@@ -16,7 +16,7 @@ local Server = script.Parent.Parent
 local Tests = {}
 
 local UID = 990262000
-local VERSION = 19 -- PlayerData save version (as SidekickPityTests)
+local VERSION = 20 -- 20: Ascension (design doc 4.52); PlayerData save version (as SidekickPityTests)
 local TENS = 60 -- 600 real rolls of the 10x
 
 function Tests.world2_summon()

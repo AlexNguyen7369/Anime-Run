@@ -3193,7 +3193,7 @@ function Scenarios.data()
 	local function viewed(record)
 		return WorldSave.View(record, WORLD)
 	end
-	local DATA_VERSION = 19 -- docs/SAVE_SPEC.md: VERSION 19 refunds and drops WorkshopLevel, WorkshopStat, Showcase (design doc 4.43); 18 adds BossCredit; 17 adds SidekickPity, SidekickLegendaryPity; 16 adds Relics, RelicGear; 15 adds Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed; 14 Gems; 13 Team; 12 Copies and Showcase; 11 RaceBestTimes
+	local DATA_VERSION = 20 -- docs/SAVE_SPEC.md: VERSION 20 adds Ascension, AscensionPoints, RebirthBest (design doc 4.52); 19 refunds and drops WorkshopLevel, WorkshopStat, Showcase (design doc 4.43); 18 adds BossCredit; 17 adds SidekickPity, SidekickLegendaryPity; 16 adds Relics, RelicGear; 15 adds Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed; 14 Gems; 13 Team; 12 Copies and Showcase; 11 RaceBestTimes
 	local checks = {}
 	local PlayerData = serverModule("PlayerData")
 	local Money = serverModule("MoneyService")
@@ -4857,7 +4857,7 @@ function Scenarios.data()
 		PlayerData.Load(pDoc, 9843)
 		PlayerData.Save(pDoc, 9843)
 		local snapshot = sDoc.data["Player_9843"] or {}
-		flag("save_is_version_19", snapshot.Version == 19, snapshot.Version, 19)
+		flag("save_is_version_20", snapshot.Version == 20, snapshot.Version, 20) -- design doc 7: 20 once 4.52 ships
 		flag("save_has_cars_key", type(snapshot.Cars) == "table" and snapshot.Characters == nil)
 		local sorted = type(snapshot.Cars) == "table"
 		for i = 2, sorted and #snapshot.Cars or 0 do
@@ -4899,7 +4899,7 @@ function Scenarios.data()
 		local recR = sR.data["Player_9901"]
 		local droppedOk = savedR == true
 			and type(recR) == "table"
-			and recR.Version == 19
+			and recR.Version == DATA_VERSION
 			and recR.Money == 100 + refund5
 			and recR.WorkshopLevel == nil
 			and recR.WorkshopStat == nil
@@ -12961,6 +12961,7 @@ Scenarios.catalog = require(script.Parent.CatalogTests).catalog
 Scenarios.world2_cast = require(script.Parent.World2CastTests).world2_cast
 Scenarios.world2_welcome = require(script.Parent.World2WelcomeTests).world2_welcome -- WORLD2_SPEC "Welcome"
 Scenarios.badges = require(script.Parent.BadgeTests).badges -- design doc 4.51, docs/BADGES_SPEC.md
+Scenarios.ascension = require(script.Parent.AscensionTests).ascension -- design doc 4.52, docs/ASCENSION_SPEC.md
 -- design doc 4.46 "neon dojo trim" (2026-12-08), UPGRADE_TREE_SPEC section 5 "Colours"
 Scenarios.upgrade_tree_look = require(script.Parent.UpgradeLookTests).upgrade_tree_look
 Scenarios.ascension_ui = require(script.Parent.AscensionUiTests).ascension_ui -- design doc 4.52 Ascension UI (ASCENSION_SPEC 9), offline half

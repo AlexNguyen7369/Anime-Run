@@ -10,15 +10,19 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("BossGateConfig"))
 local BossGateLook = require(Shared:WaitForChild("BossGateLook"))
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 
 local function refresh()
-	BossGateLook.Apply(
-		Config.IsOpen(ReplicatedStorage:GetAttribute(Config.OPEN_ATTRIBUTE), player:GetAttribute("RebirthLevel"))
-	)
+	BossGateLook.Apply(Config.IsOpen(ReplicatedStorage:GetAttribute(Config.OPEN_ATTRIBUTE), rebirthBest()))
 end
 
 ReplicatedStorage:GetAttributeChangedSignal(Config.OPEN_ATTRIBUTE):Connect(refresh)
 player:GetAttributeChangedSignal("RebirthLevel"):Connect(refresh)
+player:GetAttributeChangedSignal("RebirthBest"):Connect(refresh)
 CollectionService:GetInstanceAddedSignal(Config.CLOSED_TAG):Connect(refresh)
 CollectionService:GetInstanceAddedSignal(Config.OPEN_TAG):Connect(refresh)
 refresh()

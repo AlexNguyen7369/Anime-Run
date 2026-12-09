@@ -2,7 +2,7 @@
 -- The hub's prompts on the client (Sakura Dojo Hub, owner 2026-11-30: design doc 4.43 items 5, 6 and 8; WRS 4.5;
 -- docs/HUB_BUILD_CONTRACT.md). Server/HubPrompts decides every press and sends Remotes.HubPrompt to that player; this only
 -- opens what it is told (PanelSwitch; the Market on the tab it names) or shows the denied text for a moment. It never decides
--- eligibility. The Bosses popup is Client/BossEventUi's own: it opens on the same rule from the replicated RebirthLevel
+-- eligibility. The Bosses popup is Client/BossEventUi's own: it opens on the same rule from the replicated RebirthBest (design doc 4.52)
 -- (BossGateConfig.PromptOpens), so "Bosses" needs nothing here.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

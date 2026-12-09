@@ -693,7 +693,7 @@ function Tests.bigmoney_service()
 			tostring(record.MoneyExact) .. " " .. tostring(record.GemsExact)
 		)
 		flag("save_live_number_is_nearest", record.Money == TWO53 + 4 and record.Gems == 1e18, record.Money, TWO53 + 4)
-		flag("save_live_no_version_bump", record.Version == 19 and record.FutureKey == "kept", record.Version, 19)
+		flag("save_live_no_version_bump", record.Version == 20 and record.FutureKey == "kept", record.Version, 20)
 
 		-- An older build: plays the record on doubles, never reads the text, keeps it
 		local older = session(false, H.copy(record))
@@ -745,7 +745,7 @@ function Tests.bigmoney_service()
 				and plainRecord.Gems == 12345
 				and plainRecord.MoneyExact == "1152921504606846976"
 				and plainRecord.GemsExact == "12345"
-				and plainRecord.Version == 19,
+				and plainRecord.Version == 20,
 			tostring(plainRecord.MoneyExact) .. " " .. tostring(plainRecord.GemsExact)
 		)
 

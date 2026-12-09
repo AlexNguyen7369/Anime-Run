@@ -17,7 +17,7 @@ local Tests = {}
 -- selene: allow(global_usage)
 local LuneMock = shared.LuneMock -- nil outside lune: these scenarios then report the missing seam
 
-local DATA_VERSION = 19
+local DATA_VERSION = 20
 
 -- An in-memory store: `onUpdate(n, key)` runs before each UpdateAsync transform (it may raise, as a store error would);
 -- the transform gets a copy; nil writes nothing.

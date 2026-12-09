@@ -34,6 +34,7 @@ A rebirth gives its rewards at once; nothing is chosen. Numbers from `src/shared
 | Luck | a TOTAL multi per level from the table below (not stacked per rebirth) | owner 2026-10-27 rev. 4 (code); DD 4.14 line 219 "the luck totals table is unchanged" | `RebirthConfig.luau:8-10`, `:28-34` |
 | Cruise | +5% per level, additive with the Speed stat points and the tree's Speed branch; +100% at 20 | **placeholder**, DD 4.14 line 208 | `RebirthConfig.luau:18`, `:37-39` |
 | Stat point | +1 per level | fixed, DD 4.14 line 209 "+1 stat point" | `RebirthConfig.luau:19`, `:51-53` |
+| Highest rebirth (DD 4.52) | stat points, unlocks and badges read `RebirthBest` (`RebirthConfig.Best`), the highest level ever reached; the Luck total, cruise and cost read the current level | DD 4.52 (owner 2026-12-09) | `docs/ASCENSION_SPEC.md` section 6 |
 | Money multi | none (x1) | DD 4.14 lists no Money reward | `RebirthConfig.luau:41-43` |
 
 Luck totals (`RebirthConfig.TOTALS`, `src/shared/RebirthConfig.luau:10`; pinned by `Phase2Tests.luau:856`):

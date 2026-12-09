@@ -1,7 +1,8 @@
 # Ascension
 
 Written 2026-12-09 from design doc 4.52 (owner 2026-12-09, verbatim "go ahead with recommended, start analytics and
-ascension") and its change log line of the same day. The design doc (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top
+ascension"), its change log lines of the same day and the owner's three readings of the same day (4.52 as amended at
+9a1db756: "Keep them", "x2 Luck per rank", "Shared, Ascend anywhere"). The design doc (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top
 rule; this spec never contradicts it. Every number added here is **proposed** unless the rule states it.
 
 This is the contract between the server (agent 1, `feature/alex/asc-server`) and the UI (agent 2,
@@ -10,21 +11,25 @@ This is the contract between the server (agent 1, `feature/alex/asc-server`) and
 
 ## 1. Rule (DD 4.52)
 
-- A player at rebirth level 20 (`RebirthConfig.MAX_LEVEL`) may Ascend, from a third Rebirth panel tab "ASCEND", after a
-  confirm step that lists what resets and what stays. The server decides.
-- Ascending resets the rebirth level to 0 and Money to 0. It keeps characters, the Bag, Sidekicks, Relics, Gems,
-  potions, quests, badges, World 2 access and every saved setting.
-- `RebirthBest` (the highest rebirth level ever reached, saved): stat points from rebirth (4.14), the World 2 gate (4.47)
-  and every other unlock or badge that reads the rebirth level use it. Only the rebirth Luck total, the rebirth cruise
-  bonus and the next rebirth's cost use the current level.
+- A player at rebirth level 20 (`RebirthConfig.MAX_LEVEL`) may Ascend, in either world, from a third Rebirth panel tab
+  "ASCEND", after a confirm step that lists what resets and what stays. The server decides.
+- Ascending resets the rebirth level to 0 and Money to 0. Everything else stays: characters, the Index and Copies, the
+  Bag, Sidekicks and summon pity, Relics, Gems, potions, the upgrade tree, stat points and their allocation, owned auras
+  and trails, quests, badges, best track and checkpoints, World 2 access and settings.
+- `RebirthBest` (the highest rebirth level ever reached, saved): stat points from rebirth (4.14), the World 2 gate (4.47),
+  the rebirth gates of 4.36 (Summon and Bosses HUD, summon vendor, Boss Gate) and every other unlock or badge that reads
+  the rebirth level use it. Only the rebirth Luck total, the rebirth cruise bonus and the next rebirth's cost use the
+  current level.
 - Each rank multiplies the character-roll Luck total by 2 (**proposed**), up to rank 10 (**proposed**). Luck only: no
   cruise, never summons, never Money or Gems. It shows in the roll's Details luck line (section 6).
 - Each Ascension gives 1 Ascension point (saved). Perks come later and need the owner; until then points are saved and
   shown.
-- Shown: a coloured runner aura per rank (**proposed**), a title on the profile, and a "HIGHEST ASCENSION" board (store
-  `LB_Ascension_v1`).
-- Saved data gains `Ascension`, `AscensionPoints` and `RebirthBest` (old saves: `RebirthBest` = the saved rebirth level,
-  the others 0).
+- Shown: a coloured rank glow on the runner per rank (**proposed**; display only, not a 4.13 aura), a title on the
+  profile, and a fourth plaza board "HIGHEST ASCENSION" (store `LB_Ascension_v1`) on the same plinth as the other three
+  (placement and model **proposed**).
+- `Ascension`, `AscensionPoints` and `RebirthBest` are shared across worlds like Rebirth (4.47).
+- Saved data gains `Ascension`, `AscensionPoints` and `RebirthBest` with a `PlayerData` VERSION bump to 20 (old saves:
+  `RebirthBest` = the saved rebirth level, the others 0).
 
 ## 2. AscensionConfig (`src/shared/AscensionConfig.luau`)
 
@@ -41,7 +46,7 @@ This is the contract between the server (agent 1, `feature/alex/asc-server`) and
 | `CanAscend(level, rank)` | `CleanLevel(level) >= RebirthConfig.MAX_LEVEL and CleanRank(rank) < MAX_RANK` | |
 | `Reasons` | the refusal strings of section 5 | **proposed** wording |
 
-Rank titles and aura colours are not in `AscensionConfig`: they are the UI's (section 9, `Shared/AscensionLook`).
+Rank titles and rank glow colours are not in `AscensionConfig`: they are the UI's (section 9, `Shared/AscensionLook`).
 
 ## 3. Saved keys (`PlayerData`, VERSION 20)
 
@@ -54,8 +59,10 @@ Rank titles and aura colours are not in `AscensionConfig`: they are the UI's (se
 - Load: `RebirthBest = max(CleanCount(saved.RebirthBest), RebirthConfig.CleanLevel(saved.RebirthLevel))`, so it is never
   below the level, whatever the save says.
 - Save: all three are written from the player's attributes beside `RebirthLevel`.
-- VERSION 19 -> 20 (`docs/SAVE_SPEC.md` section 4): a server on an older build plays a VERSION 20 save read-only
-  (DD 7 "Read-only session") instead of writing a save without the three keys. Owner question 1 (section 10).
+- VERSION 19 -> 20 (DD 4.52 and section 7; `docs/SAVE_SPEC.md` section 4): a server on an older build plays a VERSION 20
+  save read-only (DD 7 "Read-only session") instead of writing a save without the three keys.
+- Shared across worlds: all three are top-level keys, none is in `WorldConfig.PROGRESS_KEYS`, so `WorldSave.Fold` never
+  moves them under `Worlds.W2`; Ascend works the same in both places.
 - `StatAlloc` is trimmed against index points + `RebirthConfig.Points(RebirthBest)` (`GachaService.Apply`), so an
   Ascended player's spent points stay.
 
@@ -135,8 +142,12 @@ Current level (`RebirthLevel`), DD 4.52's three exceptions:
 
 `LeaderboardConfig.Boards` gains `{ Id = "Ascension", Title = "HIGHEST ASCENSION", Store = "LB_Ascension_v1",
 Placed = false }`, and `LIVE_BOARDS` lists it, so scores (the rank, written when above 0) are written and read from
-now on. `Placed = false`: no sign is built in the hub (`Shared/SpawnArea` skips it) until the owner places a fourth
-board (owner question 2). A row's value reads `Rank n` (**proposed**).
+now on. A row's value reads `Rank n` (**proposed**).
+
+DD 4.52 puts it on the same plinth as the other three (amending 4.43 item 2; placement and model **proposed**). The
+plinth and the three board meshes are one Blender row (`Server/PlazaDressing`, `HubPieceAssets` LeaderboardRow: boards at
+-16 / 0 / 16), so a fourth needs a wider plinth and a fourth board mesh, an art step for the owner to approve. Until it
+lands, `Placed = false` keeps `Shared/SpawnArea` from building a stand-in sign off the end of the plinth.
 
 ## 9. UI (agent 2)
 
@@ -216,9 +227,9 @@ ASCENDING GIVES heading is dropped and its two cards stay.
 
 ## 10. Owner questions
 
-1. Design doc section 7 says "Save (`PlayerData` VERSION 19; the shipped list is the rule ...)" and its key list does not
-   yet name `Ascension`, `AscensionPoints` and `RebirthBest`, which 4.52 adds. This build bumps the save to VERSION 20
-   (the lead's call, 2026-12-09) so an older server plays these saves read-only. Please confirm, and add the three keys
-   and VERSION 20 to section 7.
-2. Where does the fourth board stand on the hub? Until then `HIGHEST ASCENSION` is written and read but has no sign.
-3. Ascend is refused while Auto racing ("Stop Auto before ascending"), as Rebirth is. Keep it?
+1. The fourth board's place on the plinth: the plinth and the three board meshes are one Blender row, so the board needs
+   a wider plinth and a fourth mesh (drafts for approval). Until then `HIGHEST ASCENSION` is written and read but has no
+   sign.
+2. Ascend is refused while Auto racing ("Stop Auto before ascending"), as Rebirth is. Keep it?
+3. `/wipe` (admin) also resets `RebirthBest`, `Ascension` and `AscensionPoints` (**proposed**: a wipe is a full test
+   reset). Keep it?

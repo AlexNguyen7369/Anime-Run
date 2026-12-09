@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 
 local WorldConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WorldConfig"))
+local RebirthConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RebirthConfig"))
 local PlayerData = require(script.Parent.PlayerData)
 
 local WorldTravel = {}
@@ -82,6 +83,11 @@ WorldTravel.World1Best = function(player)
 	return tonumber(player:GetAttribute(WorldConfig.Id == 1 and "BestTrack" or "World1BestTrack")) or 0
 end
 
+-- The rebirth level the gate reads (design doc 4.52): the highest ever reached (RebirthBest)
+local function best(player)
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
+
 -- Design doc 4.47: may `player` enter world `id`? Returns ok, reason (the player's notice when refused). World 1 and
 -- admins always; anyone else needs the gate open (WorldConfig.GATE_OPEN) AND the opening rule: World 1 Track
 -- GATE_TRACK beaten and rebirth >= GATE_REBIRTH (no Money cost, nothing resets). Go and Arrived both ask it.
@@ -99,7 +105,7 @@ function WorldTravel.CanEnter(player, id)
 		reason = "COMING SOON"
 	elseif WorldTravel.World1Best(player) < WorldConfig.GATE_TRACK then
 		reason = "Beat Track " .. WorldConfig.GATE_TRACK
-	elseif (tonumber(player:GetAttribute("RebirthLevel")) or 0) < WorldConfig.GATE_REBIRTH then
+	elseif best(player) < WorldConfig.GATE_REBIRTH then -- DD 4.52: the highest rebirth ever reached
 		reason = "Reach Rebirth " .. WorldConfig.GATE_REBIRTH
 	end
 	return reason == nil, reason, reason ~= nil and adminState == "unknown"

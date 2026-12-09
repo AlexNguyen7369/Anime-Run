@@ -28,6 +28,11 @@ local STEPS = {
 }
 
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 local playerGui = player:WaitForChild("PlayerGui")
 local page = playerGui:WaitForChild("RacerSidekicks")
 local main = page:WaitForChild("Canvas")
@@ -144,7 +149,7 @@ local function frame(dt)
 	local open = PanelSwitch.IsOpen("Sidekicks")
 	-- The page open with a sheet over FreeSummon, or the reveal playing: nothing to point at.
 	local pointless = open and not (free.Visible and main.Visible and page.Enabled and not main.Modal.Visible)
-	if used or (player:GetAttribute("RebirthLevel") or 0) < Config.UnlockRebirth or blocked() or pointless then
+	if used or rebirthBest() < Config.UnlockRebirth or blocked() or pointless then
 		if showing then
 			hide()
 		end

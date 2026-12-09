@@ -19,6 +19,7 @@ local GachaConfig = require(Shared.GachaConfig)
 local MarketConfig = require(Shared.MarketConfig)
 local RaceConfig = require(Shared.RaceConfig)
 local RebirthConfig = require(Shared.RebirthConfig)
+local AscensionConfig = require(Shared.AscensionConfig)
 local RollAnimConfig = require(Shared.RollAnimConfig)
 local SeriesCatalog = require(Shared.SeriesCatalog)
 local StaminaConfig = require(Shared.StaminaConfig)
@@ -109,6 +110,8 @@ function GachaService.Setup(player)
 				or string.match(name, "^Slot%d+Aura$")
 				or string.match(name, "^Slot%d+Trail$")
 				or name == "RebirthLevel"
+				or name == "RebirthBest"
+				or name == "Ascension"
 				or name == "AutoRacing"
 				or string.sub(name, 1, 6) == "Alloc_"
 				or string.sub(name, 1, 16) == "BoostUntil_Speed"
@@ -183,7 +186,9 @@ end
 
 function GachaService.EarnedPoints(player)
 	return GachaConfig.EarnedPoints(GachaService.UniqueCount(player))
-		+ RebirthConfig.Points(player:GetAttribute("RebirthLevel"))
+		+ RebirthConfig.Points(
+			RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+		) -- DD 4.52
 end
 
 function GachaService.FreePoints(player)
@@ -915,6 +920,7 @@ end
 function GachaService.Luck(player)
 	local luck = GachaConfig.Multis(alloc(player), bonusesWithRelics(player)).Luck
 		* RebirthConfig.LuckMulti(player:GetAttribute("RebirthLevel"))
+		* AscensionConfig.LuckMulti(player:GetAttribute("Ascension")) -- DD 4.52: x2 per rank, character rolls only
 		* require(script.Parent.BoostService).Multiplier(player, "Luck")
 		* require(script.Parent.WeatherService).Multipliers().Luck
 	local adminLuck = player:GetAttribute("AdminLuck")
@@ -1049,7 +1055,7 @@ function GachaService.Apply(player, saved)
 	-- RebirthService.Apply runs after this, so count the saved rebirths here or their allocations would be cut
 	local over = allocSum(a)
 		- GachaConfig.EarnedPoints(GachaService.UniqueCount(player))
-		- RebirthConfig.Points(saved.RebirthLevel)
+		- RebirthConfig.Points(RebirthConfig.Best(saved.RebirthBest, saved.RebirthLevel)) -- DD 4.52: the highest rebirth
 	for _, stat in TRIM_ORDER do
 		if over <= 0 then
 			break

@@ -14,12 +14,15 @@ LeaderboardConfig.Boards = {
 	{ Id = "MoneyEarned", Title = "MONEY EARNED", Store = "LB_MoneyEarned_v1" },
 	{ Id = "Rolls", Title = "MOST ROLLS", Store = "LB_Rolls_v1" },
 	{ Id = "RarestCharacter", Title = "RAREST CHARACTER", Store = "LB_RarestCar_v1" },
+	-- design doc 4.52 Ascension (owner 2026-12-09): the rank. Placed = false: written and read, but no sign is built on the
+	-- hub until the owner places a fourth board (docs/ASCENSION_SPEC.md section 8, owner question 2).
+	{ Id = "Ascension", Title = "HIGHEST ASCENSION", Store = "LB_Ascension_v1", Placed = false },
 }
 
 -- The boards back on the hub (Sakura Dojo Hub item 2, owner 2026-11-30; LEADERBOARD_SPEC "Returning"): Main starts the service
 -- with these, so all three are written and read again (the stores above are unchanged). Shared/SpawnArea builds one Board_<Id>
 -- model per board, upper left (Shared/HubLayout Positions.Leaderboards), read left to right in this order.
-LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter" }
+LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter", "Ascension" }
 -- Each board (boards README B3, proposed): eaves Width wide, Height tall over the floor, the Panel PanelSize (w, h)
 -- RowBack: each board's line behind the row's (studs, away from the spawn); the panel's centre PanelUp over the floor and PanelBack
 -- behind the board's line, PanelThick thick (the boards manifest: Placement At z -0.4, panel Center (0, 7.85, 0.1) over a 3.4

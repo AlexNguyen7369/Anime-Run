@@ -400,6 +400,8 @@ AdminService.Commands = {
 		end,
 		Apply = function(p, n)
 			p:SetAttribute("RebirthLevel", RebirthConfig.CleanLevel(n))
+			-- design doc 4.52: RebirthBest follows it up, never down (a lower level here is a test of the current level)
+			p:SetAttribute("RebirthBest", RebirthConfig.Best(p:GetAttribute("RebirthBest"), n))
 			GachaService.RefreshPoints(p)
 			GachaService.RefreshMultipliers(p)
 			return true, string.format("Rebirth %d (x%s Luck)", n, tostring(RebirthConfig.LuckMulti(n)))
@@ -566,7 +568,7 @@ AdminService.Commands = {
 	},
 	wipe = {
 		Usage = "/wipe [player]",
-		Help = "reset Money, Gems, characters, Sidekicks, summon pity, Relics, stat points and upgrades",
+		Help = "reset Money, Gems, characters, Sidekicks, summon pity, Relics, stat points, upgrades and Ascension",
 		Min = 0,
 		Max = 0,
 		Check = function()
@@ -577,6 +579,11 @@ AdminService.Commands = {
 			p:SetAttribute("Gems", 0)
 			p:SetAttribute("BossCredit", 0)
 			p:SetAttribute("RebirthLevel", 0)
+			-- design doc 4.52 (proposed): a wipe is a full test reset, so the highest rebirth and Ascension go too; before
+			-- GachaService.Apply, which counts the stat points from RebirthBest
+			p:SetAttribute("RebirthBest", 0)
+			p:SetAttribute("Ascension", 0)
+			p:SetAttribute("AscensionPoints", 0)
 			local stats = p:FindFirstChild("leaderstats")
 			local rebirth = stats and stats:FindFirstChild("Rebirth")
 			if rebirth then
