@@ -377,6 +377,28 @@
   "Uploaded": "2026-11-30",
   "World": 2
  },
+ "Board_Ascension": {
+  "Asset": "120887431776519",
+  "Hash": "d1eddbf829589b26",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/745783e8-4dc2-4401-a86c-9063acac0b5e",
+  "Reviewed": "2026-12-09 lead (owner approved the art 2026-12-09)",
+  "Set": "boards",
+  "Uploaded": "2026-12-09",
+  "World": 1
+ },
+ "Board_Ascension_W2": {
+  "Asset": "103223010651507",
+  "Hash": "f3fc4d1e07253115",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/9d1fcf6c-c4f8-41d3-a73e-3b98f3c05d69",
+  "Reviewed": "2026-12-09 lead (owner approved the art 2026-12-09)",
+  "Set": "boards",
+  "Uploaded": "2026-12-09",
+  "World": 2
+ },
  "Board_MoneyEarned": {
   "Asset": "88060715745460",
   "Hash": "8f7728b1b1639a99",
@@ -862,25 +884,25 @@
   "World": 1
  },
  "LeaderboardPlinth": {
-  "Asset": "94065723127188",
-  "Hash": "e2b64283d0e3fbab",
+  "Asset": "108838151929834",
+  "Hash": "3b02a271983f2a5a",
   "Kind": "Mesh",
   "Moderation": "Approved",
-  "Op": "operations/c7b22b64-2e2d-46b4-8ddb-414bee58ae86",
-  "Reviewed": "2026-12-01 rules-auditor",
+  "Op": "operations/735f88e9-6b66-49c6-8864-61252d70d795",
+  "Reviewed": "2026-12-09 lead (owner approved the art 2026-12-09)",
   "Set": "boards",
-  "Uploaded": "2026-11-30",
+  "Uploaded": "2026-12-09",
   "World": 1
  },
  "LeaderboardPlinth_W2": {
-  "Asset": "87002819523951",
-  "Hash": "a2b7f91b1223874b",
+  "Asset": "73601712552754",
+  "Hash": "4cc3dde94734da6a",
   "Kind": "Mesh",
   "Moderation": "Approved",
-  "Op": "operations/7783cd08-0a75-404e-873e-8547f1c575f1",
-  "Reviewed": "2026-12-01 rules-auditor",
+  "Op": "operations/26ce8583-4cc6-4317-ab88-0245ae743bb5",
+  "Reviewed": "2026-12-09 lead (owner approved the art 2026-12-09)",
   "Set": "boards",
-  "Uploaded": "2026-11-30",
+  "Uploaded": "2026-12-09",
   "World": 2
  },
  "LilyPad": {
@@ -959,6 +981,18 @@
   "Set": "boards",
   "Uploaded": "2026-11-30",
   "World": 1
+ },
+ "Panel_Ascension": {
+  "Asset": "127537182318930",
+  "Hash": "0ba84000f2dc56ae",
+  "Kind": "Mesh",
+  "Moderation": "Approved",
+  "Op": "operations/4beff706-f6c4-47c9-842e-c53f40478d54",
+  "Reviewed": "2026-12-01 rules-auditor",
+  "Set": "boards",
+  "Uploaded": "2026-11-30",
+  "World": 1,
+  "SameAs": "Panel_MoneyEarned"
  },
  "Panel_MoneyEarned": {
   "Asset": "127537182318930",

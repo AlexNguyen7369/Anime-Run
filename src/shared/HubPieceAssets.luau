@@ -506,12 +506,48 @@ return {
 			Body = { Size = Vector3.new(17.998, 14.610, 1.400), Center = Vector3.new(-19.580, 14.305, -0.700) },
 		},
 	},
+	Board_Ascension = {
+		Asset = 120887431776519,
+		Hash = "d1eddbf829589b26",
+		Set = "boards",
+		Tris = 650,
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(24.000, 3.400, -0.400) },
+		Fx = {
+			Fx_CrownSparkle_Ascension = Vector3.new(0.000, 20.100, 0.900),
+		},
+		Parts = {
+			Body = { Size = Vector3.new(15.639, 20.800, 3.760), Center = Vector3.new(0.000, 10.400, 0.280) },
+			Glow_trim = {
+				Size = Vector3.new(14.320, 0.140, 3.070),
+				Center = Vector3.new(0.000, 15.370, 0.235),
+				Glow = "#FFC94A",
+			},
+		},
+	},
+	Board_Ascension_W2 = {
+		Asset = 103223010651507,
+		Hash = "f3fc4d1e07253115",
+		Set = "boards",
+		Tris = 650,
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(24.000, 3.400, -0.400) },
+		Fx = {
+			Fx_CrownSparkle_Ascension = Vector3.new(0.000, 20.100, 0.900),
+		},
+		Parts = {
+			Body = { Size = Vector3.new(15.639, 20.800, 3.760), Center = Vector3.new(0.000, 10.400, 0.280) },
+			Glow_trim = {
+				Size = Vector3.new(14.320, 0.140, 3.070),
+				Center = Vector3.new(0.000, 15.370, 0.235),
+				Glow = "#3CE6FF",
+			},
+		},
+	},
 	Board_MoneyEarned = {
 		Asset = 88060715745460,
 		Hash = "8f7728b1b1639a99",
 		Set = "boards",
 		Tris = 650,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(-16.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(-24.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_MoneyEarned = Vector3.new(0.000, 20.100, 0.900),
 		},
@@ -529,7 +565,7 @@ return {
 		Hash = "31da5ae27a44d188",
 		Set = "boards",
 		Tris = 650,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(-16.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(-24.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_MoneyEarned = Vector3.new(0.000, 20.100, 0.900),
 		},
@@ -547,7 +583,7 @@ return {
 		Hash = "bf79eed20059a2d2",
 		Set = "boards",
 		Tris = 650,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(16.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(8.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_RarestCharacter = Vector3.new(0.000, 20.100, 0.900),
 		},
@@ -565,7 +601,7 @@ return {
 		Hash = "fc55c757b6f1050d",
 		Set = "boards",
 		Tris = 650,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(16.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(8.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_RarestCharacter = Vector3.new(0.000, 20.100, 0.900),
 		},
@@ -583,7 +619,7 @@ return {
 		Hash = "80243da084461cd6",
 		Set = "boards",
 		Tris = 650,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(-8.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_Rolls = Vector3.new(0.000, 20.100, 0.900),
 		},
@@ -601,7 +637,7 @@ return {
 		Hash = "ee83c043ff5f3388",
 		Set = "boards",
 		Tris = 650,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(-8.000, 3.400, -0.400) },
 		Fx = {
 			Fx_CrownSparkle_Rolls = Vector3.new(0.000, 20.100, 0.900),
 		},
@@ -1512,44 +1548,44 @@ return {
 		},
 	},
 	LeaderboardPlinth = {
-		Asset = 94065723127188,
-		Hash = "e2b64283d0e3fbab",
+		Asset = 108838151929834,
+		Hash = "3b02a271983f2a5a",
 		Set = "boards",
 		Tris = 904,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 0.000, -0.000) },
 		Fx = {
-			["Fx_LanternGlow_+24"] = Vector3.new(24.000, 2.000, 3.400),
-			["Fx_LanternGlow_+8"] = Vector3.new(8.000, 2.000, 3.400),
-			["Fx_LanternGlow_-24"] = Vector3.new(-24.000, 2.000, 3.400),
-			["Fx_LanternGlow_-8"] = Vector3.new(-8.000, 2.000, 3.400),
+			["Fx_LanternGlow_+16"] = Vector3.new(16.000, 2.000, 3.400),
+			["Fx_LanternGlow_+32"] = Vector3.new(32.000, 2.000, 3.400),
+			["Fx_LanternGlow_-16"] = Vector3.new(-16.000, 2.000, 3.400),
+			["Fx_LanternGlow_-32"] = Vector3.new(-32.000, 2.000, 3.400),
 			Fx_PlaqueGlint = Vector3.new(0.000, 2.000, 3.100),
 		},
 		Parts = {
-			Body = { Size = Vector3.new(52.000, 3.850, 8.000), Center = Vector3.new(0.000, 1.925, 0.500) },
+			Body = { Size = Vector3.new(68.000, 3.850, 8.000), Center = Vector3.new(0.000, 1.925, 0.500) },
 			Glow_lamp = {
-				Size = Vector3.new(48.780, 0.750, 0.780),
+				Size = Vector3.new(64.780, 0.750, 0.780),
 				Center = Vector3.new(0.000, 2.700, 3.400),
 				Glow = "#FFD460",
 			},
 		},
 	},
 	LeaderboardPlinth_W2 = {
-		Asset = 87002819523951,
-		Hash = "a2b7f91b1223874b",
+		Asset = 73601712552754,
+		Hash = "4cc3dde94734da6a",
 		Set = "boards",
 		Tris = 904,
 		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 0.000, -0.000) },
 		Fx = {
-			["Fx_LanternGlow_+24"] = Vector3.new(24.000, 2.000, 3.400),
-			["Fx_LanternGlow_+8"] = Vector3.new(8.000, 2.000, 3.400),
-			["Fx_LanternGlow_-24"] = Vector3.new(-24.000, 2.000, 3.400),
-			["Fx_LanternGlow_-8"] = Vector3.new(-8.000, 2.000, 3.400),
+			["Fx_LanternGlow_+16"] = Vector3.new(16.000, 2.000, 3.400),
+			["Fx_LanternGlow_+32"] = Vector3.new(32.000, 2.000, 3.400),
+			["Fx_LanternGlow_-16"] = Vector3.new(-16.000, 2.000, 3.400),
+			["Fx_LanternGlow_-32"] = Vector3.new(-32.000, 2.000, 3.400),
 			Fx_PlaqueGlint = Vector3.new(0.000, 2.000, 3.100),
 		},
 		Parts = {
-			Body = { Size = Vector3.new(52.000, 3.850, 8.000), Center = Vector3.new(0.000, 1.925, 0.500) },
+			Body = { Size = Vector3.new(68.000, 3.850, 8.000), Center = Vector3.new(0.000, 1.925, 0.500) },
 			Glow_lamp = {
-				Size = Vector3.new(48.780, 0.750, 0.780),
+				Size = Vector3.new(64.780, 0.750, 0.780),
 				Center = Vector3.new(0.000, 2.700, 3.400),
 				Glow = "#FFB765",
 			},
@@ -1765,12 +1801,32 @@ return {
 			},
 		},
 	},
+	Panel_Ascension = {
+		Asset = 127537182318930,
+		Hash = "0ba84000f2dc56ae",
+		Set = "boards",
+		Tris = 12,
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(24.000, 3.400, -0.400) },
+		Parts = {
+			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
+		},
+	},
+	Panel_Ascension_W2 = {
+		Asset = 127537182318930,
+		Hash = "0ba84000f2dc56ae",
+		Set = "boards",
+		Tris = 12,
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(24.000, 3.400, -0.400) },
+		Parts = {
+			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
+		},
+	},
 	Panel_MoneyEarned = {
 		Asset = 127537182318930,
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
 		Tris = 12,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(-16.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(-24.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
 		},
@@ -1780,7 +1836,7 @@ return {
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
 		Tris = 12,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(-16.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(-24.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
 		},
@@ -1790,7 +1846,7 @@ return {
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
 		Tris = 12,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(16.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(8.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
 		},
@@ -1800,7 +1856,7 @@ return {
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
 		Tris = 12,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(16.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(8.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
 		},
@@ -1810,7 +1866,7 @@ return {
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
 		Tris = 12,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(-8.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
 		},
@@ -1820,7 +1876,7 @@ return {
 		Hash = "0ba84000f2dc56ae",
 		Set = "boards",
 		Tris = 12,
-		Placement = { Row = "LeaderboardRow", At = Vector3.new(0.000, 3.400, -0.400) },
+		Placement = { Row = "LeaderboardRow", At = Vector3.new(-8.000, 3.400, -0.400) },
 		Parts = {
 			Body = { Size = Vector3.new(10.000, 12.500, 0.200), Center = Vector3.new(0.000, 7.850, 0.100) },
 		},
