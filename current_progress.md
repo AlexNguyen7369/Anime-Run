@@ -515,8 +515,9 @@
 512. 2026-12-08 — Alex Nguyen — Updated handoff.md after PR #40 merged (owner ruling, places saved W1 v1066 / W2 v314, sidekick_rotation flake noted), opened as PR #41.
 513. 2026-12-08 — Alex Nguyen — Recorded the owner's "go ahead with reccomended" as keeping what is built: trim glow on pills and Turbo bar, team plates in lacquer and rim, Squad Details one luck line, Squad Bonus for every player, chip position and toast as built (design doc 4.46/4.50, change log, specs).
 514. 2026-12-09 — Alex Nguyen — Added design doc 4.52 Ascension and section 7 Analytics from the owner's "go ahead with recommended, start analytics and ascension" (long-term proposals page); specs and builds go to agents 1-3.
+515. 2026-12-09 — Alex Nguyen — Built Analytics on feature/alex/analytics: docs/ANALYTICS_SPEC.md, Server/AnalyticsEvents (8-step onboarding funnel from saved data with no new key, a Money/Gems economy event for every source and sink, PanelOpened/BossEventEntered/DuelStarted, Ascended hook for integration), Scenarios.analytics, analytics_check and a remote-guard row; both worlds green, rules audit pass.
 
 ## What's next
-**Build Ascension (agents 1 and 2: ASCENSION_SPEC, server with RebirthBest, Rebirth ASCEND tab, aura, board) and Analytics (agent 3: ANALYTICS_SPEC, AnalyticsService funnel and economy events) on feature/alex/analytics-ascension, tests first, then rules audit and Studio checks.**
+**Integrate feature/alex/analytics with Ascension (feature/alex/asc-server): call AnalyticsEvents.Ascended(player, newRank, moneyTaken) from the Ascend action and confirm the Ascension attribute name used by AnalyticsEvents.Rebirthed, then rerun Scenarios.analytics in both worlds.**
 
-**Why this is next:** the owner approved both on 2026-12-09; Ascension gives players past rebirth 20 a goal and Analytics shows where players drop off before events are built.
+**Why this is next:** the funnel's step 8 and the Ascension Money sink stay silent until the Ascend action calls the hook, and both branches must merge before the shared VERSION 20 save goes out.

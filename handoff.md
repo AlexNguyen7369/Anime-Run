@@ -1,3 +1,20 @@
+## RESUME HERE (2026-12-09, agent 3): Analytics built on feature/alex/analytics (from analytics-ascension 9a1db756)
+
+- docs/ANALYTICS_SPEC.md, Server/AnalyticsEvents.luau. Every call is pcall + task.spawn, and no saved key was added
+  (VERSION stays 19).
+  - Funnel steps 1-8 are sent when the saved data shows the step is reached for the first time, at most once per
+    session.
+  - Every Money and Gems source and sink is logged, with file:line in the spec. Race pay, auto sell and race Gems are
+    batched every 60 s.
+- Integration (lead): the Ascend action calls AnalyticsEvents.Ascended(player, newRank, moneyTaken).
+  AnalyticsEvents.Rebirthed reads the Ascension attribute, so check that name, or switch it to RebirthBest.
+- Tests: Scenarios.analytics (FRAMES=1, W1 109, W2 106), tools/lune/analytics_check, and a RemoteGuardTests row
+  (PanelOpened).
+- Full suite: red 2, both from before this work.
+  - ui_theme_check: 384 pasted Racer outline failures, the same count at base 9a1db756.
+  - write_hub_registry: missing hub exports in the worktree.
+- Owner question 2026-12-09: an optional Onboarding saved key for pre-launch players. Nothing is blocked.
+
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 
 - The Neon dojo trim and the whole UI fix pass are on main. Owner ruled "Merge as built (Recommended)" on the six fix-pass proposals: run lane, phone compact roll and Seconds move approved; green Rebirth fill kept off (UiTheme.Rebirth.MetFillGreen=false); Server Luck pills removed; phone band may cover the weather icon and potions (recorded in design doc 4.40/4.42/4.46 and change log, OWNER_QUESTIONS).
