@@ -17,6 +17,8 @@ local client = script.Parent
 local PanelSwitch = require(client:WaitForChild("PanelSwitch"))
 local Icons = require(client:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("HudIcons"))
 local UiTheme = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("UiTheme"))
+-- the phone band test (height <= 500), shared with Client/PanelBand: the pair hides under a panel there (DD 4.27)
+local BandMath = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("PanelBandMath"))
 local UiFeedback = require(client:WaitForChild("UiFeedback"))
 local UiMotion = require(client:WaitForChild("UiMotion"))
 local NeonTrim = require(client:WaitForChild("NeonTrim"))
@@ -528,14 +530,17 @@ local function refresh()
 	grid.Position = phone and UDim2.new(0, 8, 0.5, -20) or UDim2.new(0, 14, 0.5, -24)
 	shopColumn.Position = phone and UDim2.new(1, -8, 0.5, -20) or UDim2.new(1, -14, 0.5, -24)
 	-- Bottom pair: right beside the LEVEL / TURBO LUCK bars, each icon centred on the gap between the bars. That
-	-- is below the Speed readout, so the wider Speed group never touches them. Where the pair stacks above the bars
-	-- (height <= STACK_MAX_HEIGHT) an open panel fills its place, so there it hides while any panel is open (the
-	-- panel's X and Escape close it); everywhere else it stays drawn.
+	-- is below the Speed readout, so the wider Speed group never touches them. Where the phone band reaches the screen
+	-- bottom (height <= 500, which includes the stacked heights <= STACK_MAX_HEIGHT) an open panel fills its place, so
+	-- there it hides while any panel is open (the panel's X and Escape close it); everywhere else it stays drawn.
 	local hud = gui:FindFirstChild("RacerHud")
 	local level = hud and hud:FindFirstChild("Level")
 	local turbo = hud and hud:FindFirstChild("Turbo")
 	local stacked = camera ~= nil and camera.ViewportSize.Y <= STACK_MAX_HEIGHT
-	autoSlot.Visible = level ~= nil and turbo ~= nil and not (stacked and PanelSwitch.AnyOpen())
+	-- DD 4.27 (owner 2026-12-09): wherever the phone band reaches the screen bottom (height <= PHONE_MAX_HEIGHT, 500),
+	-- an open panel covers the pair's place, so the pair hides while any panel is open (stacked or not)
+	local hideUnderPanel = camera ~= nil and BandMath.IsPhone(camera.ViewportSize.Y)
+	autoSlot.Visible = level ~= nil and turbo ~= nil and not (hideUnderPanel and PanelSwitch.AnyOpen())
 	upgradeSlot.Visible = autoSlot.Visible
 	if autoSlot.Visible then
 		-- AbsolutePosition starts below the top bar; these ScreenGuis ignore the inset, so add it back.

@@ -3836,8 +3836,8 @@ local function hiddenByPanel(path, open, vp)
 	if not rule then
 		return false
 	end
-	if rule == "stacked" then
-		return #open > 0 and vp ~= nil and vp.Y <= UiSpec.HudPair.StackMaxHeight
+	if rule == "phone_band" then
+		return #open > 0 and vp ~= nil and vp.Y <= UiSpec.HudPair.HideMaxHeight
 	end
 	local except = string.match(rule, "^other_than:(.+)$")
 	for _, p in open do
@@ -5031,7 +5031,7 @@ function S.ui_layout(res)
 			for _, panelPath in state.Open do
 				local panel = panelBody(panelPath)
 				for _, key in not UiSpec.FullScreenPanels[panelPath] and { "Race", "Settings" } or {} do
-					-- Design doc 4.40, Client/HudChrome: stacked on a phone, Auto hides under any open panel, so nothing is covered.
+					-- Design doc 4.27, Client/HudChrome: at phone-band heights (<= 500) Auto hides under any open panel, so nothing is covered.
 					if hiddenByPanel(UiSpec.TopControls[key], state.Open, vp) then
 						continue
 					end
@@ -8492,7 +8492,7 @@ function S.ui_panels(res)
 			end
 		end
 		for _, buttonPath in if overlay then {} else persistentPaths do
-			-- (UiSpec.HiddenWhilePanelOpen "stacked": this entry hides by rule at a live stacked phone viewport)
+			-- (UiSpec.HiddenWhilePanelOpen "phone_band": this entry hides by rule at a live phone-band viewport)
 			if hiddenByPanel(buttonPath, { panelPath }, viewport()) then
 				continue
 			end

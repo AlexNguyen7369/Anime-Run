@@ -203,11 +203,12 @@ buttons stay pressable) now shows for every panel and popup without exception, a
 - The compact roll hides while any panel is open; the roll keeps playing (`src/client/RollToast/init.client.luau:850-859`).
 - The Daily `Status` line hides while a panel is open and at heights of 500 or less; a claim's answer shows inside
   the panel instead (`BoostDailyUi.client.luau:260`, `:358-362`).
-- The Auto / Upgrade pair: DD 4.27 (line 360): "At viewport height 400 or less (`StackMaxHeight`) the Auto / Upgrade
-  pair stacks, and it hides while a panel is open. Desktop keeps it drawn." Code: `HudChrome.client.luau:163`,
-  `:528-530`.
+- The Auto / Upgrade pair: DD 4.27: it stacks at viewport height 400 or less (`StackMaxHeight`) and hides while a
+  panel is open at 500 or less (`PanelBandMath.PHONE_MAX_HEIGHT`, the phone band; owner 2026-12-09, was 400). Taller
+  screens keep it drawn. Code: `HudChrome.client.luau` (`stacked`, `hideUnderPanel`); tests: `UiSpec.HiddenWhilePanelOpen`
+  "phone_band".
 
-**Phones and tablets.** DD 4.27 (line 359): "Phone and tablet HUDs shrink; desktop never does ... The Auto / Upgrade
+**Phones and tablets.** DD 4.27: "Phone and tablet HUDs shrink; desktop never does ... The Auto / Upgrade
 pair (4.40) may shrink on 4:3 tablets."
 - Phone = viewport height 500 or less (`PhoneMaxHeight`). The columns scale by 0.68 and sit 8 px from the edges,
   offset -20 (**proposed**) (`HudChrome.client.luau:511-520`).

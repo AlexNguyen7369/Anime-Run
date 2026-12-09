@@ -1,3 +1,11 @@
+## RESUME HERE (2026-12-09, lead): PR #46 merged; publishing on hold
+- Owner 2026-12-09: "i wont be publishing both cases, game is not ready to publish yet, go ahead with the merge". Do not list publishing as a next step until the owner says the game is ready.
+
+## RESUME HERE (2026-12-09, lead): short-window fix on feature/alex/short-window (from main efca315f)
+- Owner: "go ahead and fix the short window layout", picked "Hide Auto/Upgrade (Recommended)". At height <= 500 (PanelBandMath.IsPhone, the phone band) HudChrome hides the Auto/Upgrade pair while a panel is open (was <= 400, the stacked heights). Stacking still <= 400. DD 4.27 + change log, HUD_LAYOUT_SPEC, UI_SCROLL_SPEC; UiSpec rule "phone_band" (HudPair.HideMaxHeight 500).
+- Studio: W1 at 1271x408 ui_layout 894/894 (was 888/904), ui_panels 1146/1146 (hidden_while_open proves the pair hides); W2 at 1271x601 ui_layout 905/905. Offline 158 targets red 0. Rules audit PASS.
+- Gap (audit note): UiSpec.Viewports has no fixed 401-500 size (e.g. 874x402), so the new range is tested only when the live window is in it.
+
 ## RESUME HERE (2026-12-09, lead): PR #43, #44 and #45 merged into main
 - Owner: "go ahead with the merge, update git". #44 merged first; #43's notes and main were merged into #45's branch (notes conflicts only), then #45 merged.
 - Owner next: publish both places; create the 7 badges (art in assets/ui/badges/final) and send the ids; decide on the short-desktop-window layout (W1 ui_layout 888/904 at 1271x408).
