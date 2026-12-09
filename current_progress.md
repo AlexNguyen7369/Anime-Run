@@ -522,6 +522,7 @@
 519. 2026-12-09 — Alex Nguyen — Recorded the owner's "Allow it (Recommended)": RacerUpgrades keeps UiTheme.Outline (941f0597), UPGRADE_TREE_SPEC note now "no layout edits; colours come from UiTheme"; ui_theme_check 698 pass, 0 fail.
 520. 2026-12-09 — Alex Nguyen — Merged the Ascension server (asc-server aca79558) into feature/alex/asc-ui and made the Rebirth stat-point tile show RebirthConfig.NextPoints (+0 after an Ascend until the level passes RebirthBest), tests first; offline red 0 in both worlds.
 521. 2026-12-09 — Alex Nguyen — Built the Ascension server on feature/alex/asc-server (design doc 4.52): ASCENSION_SPEC contract, AscensionConfig, Ascend remote with guards, RebirthBest for every unlock and stat point, x2 roll Luck per rank, save VERSION 20, HIGHEST ASCENSION board data; tests first, rules audit fixed, offline red 0 both worlds.
+522. 2026-12-09 — Alex Nguyen — Made ui_layout measure the engine with every UiMotion pulse at rest (Studio-only UiTestHoldPulses seam, transient_scales_at_rest check, ui_pulse_hold scenario) so the Bosses button pulse no longer fails layout_model_matches_engine by the time of day, on feature/alex/fix-pulse-scale; offline red 0 in both worlds, rules audit passed.
 
 ## What's next
 **Merge agent 1's Ascension server (feature/alex/asc-server) with feature/alex/asc-ui and run the Studio checks: ui_ascension, ui_ascension_phone at a phone view, the ascend_* clicks, ui_layout, ui_buttons and ui_settings_profile.**
