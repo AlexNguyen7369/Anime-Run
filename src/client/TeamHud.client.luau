@@ -52,7 +52,7 @@ local GOLD = Palette.Gold
 local DIM = Palette.TeamDim
 -- Design doc 4.46 "Neon dojo trim" (owner 2026-12-08): the circles' face is lacquer with a thin gold rim inside the team
 -- ring (no glow); the ring keeps its colours; a tired runner's face stays TeamTired. The bonus plate and the info card
--- take the same lacquer and rim while UiTheme.Trim.TeamPlates is on (spec Q2, proposed).
+-- take the same lacquer and rim while UiTheme.Trim.TeamPlates is on (spec Q2, owner 2026-12-08: keep).
 local FACE = UiTheme.Trim.Lacquer
 local TRIM_PLATES = UiTheme.Trim.TeamPlates == true
 local RIM_Z = 6 -- under the head art (7), which breaks out of the circle over the ring as before

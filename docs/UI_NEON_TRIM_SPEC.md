@@ -74,6 +74,8 @@ Proposed tokens, added to `Shared/UiTheme` (no new literals in client code):
 
 ## 5. Owner questions
 
-- Q1: the glow costs some legibility over bright sky; if a screenshot shows it, drop the glow on the pills and keep it
+- Q1 (answered, owner 2026-12-08, verbatim "go ahead with reccomended": keep as built): the glow stays on the pills and the Turbo bar (glow size and strength stay **proposed**).
+  The question was: the glow costs some legibility over bright sky; if a screenshot shows it, drop the glow on the pills and keep it
   only on the Turbo bar?
-- Q2: the team bonus plate and the info card take the circles' lacquer and rim (proposed above), or stay dark?
+- Q2 (answered, owner 2026-12-08, verbatim "go ahead with reccomended": keep as built): the team bonus plate and the info card take the circles' lacquer and rim (`TeamPlates` true).
+  The question was: the team bonus plate and the info card take the circles' lacquer and rim (proposed above), or stay dark?
