@@ -526,8 +526,9 @@
 523. 2026-12-09 — Alex Nguyen — Fixed the footer lacquer plate being narrower than its text under a panel UIScale (REBIRTH LEVEL 20 on every Rebirth view) on feature/alex/fix-footer-plate, with offline and Studio checks written first.
 524. 2026-12-09 — Alex Nguyen — Fixed the ASCEND tab row keeping the two-tab width on phones (explicit refit, exact-thirds check in ui_ascension_phone) and stacked RESETS / STAYS under a WHEN YOU ASCEND heading on desktop, on feature/alex/asc-ui; offline red 0 in both worlds.
 525. 2026-12-09 — Alex Nguyen — Fixed the three-tab ASCEND row overflowing the strip on phones (tab width now shares the strip less the list gaps, in the code, the layout model and the ui_ascension width check) on feature/alex/asc-ui.
+526. 2026-12-09 — Alex Nguyen — Integrated Ascension (server, UI), Analytics, the outline token fix, the pulse-hold layout fix and the footer plate fix on feature/alex/analytics-ascension; wired Ascend to analytics; World 1 Studio green on desktop and iPhone 17 Pro (ui_ascension 89/50, ui_layout 905/896, clicks, footer, rebirth); World 2 Studio froze starting play, offline only.
 
 ## What's next
-**Merge agent 1's Ascension server (feature/alex/asc-server) with feature/alex/asc-ui and run the Studio checks: ui_ascension, ui_ascension_phone at a phone view, the ascend_* clicks, ui_layout, ui_buttons and ui_settings_profile.**
+**Owner review of the Ascension and Analytics PR: the six questions on the review page (board sign art, titles and colours, Ascend during Auto race, luck line wording, analytics Onboarding marker, Ascension point perks), plus a World 2 Studio run once its Studio is restarted.**
 
-**Why this is next:** the UI's Studio scenarios need the real Remotes.Ascend (ascend_spy intercepts it), and the Ascension PR waits on those checks and the owner's answers on the proposed wording, titles and colours.
+**Why this is next:** every World 1 Studio and offline check is green; the owner's answers and World 2's Studio check are what's left before the PR can merge.

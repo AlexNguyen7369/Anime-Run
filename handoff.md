@@ -1,3 +1,11 @@
+## RESUME HERE (2026-12-09, lead): Ascension + Analytics integrated on feature/alex/analytics-ascension
+
+- Merged: asc-server (agent 1), asc-ui (agent 2), analytics (agent 3), theme-outline (agent 3, owner allowed the RacerUpgrades token edit), fix-pulse-scale (agent 2), fix-footer-plate (agent 1). Ascend calls AnalyticsEvents.Ascended.
+- W1 Studio green desktop and iPhone 17 Pro: ui_ascension 89/89, ui_ascension_phone 50/50, ascend_* clicks, ui_layout 905/896, ui_rebirth, ui_fix_footer_plate, ui_settings_profile, ui_buttons (desktop), ui_pulse_hold (desktop).
+- W2 Studio froze in "start play" (DMN_ID_PLAYSERVER not reachable; Assistant plugin updated mid-session, console asks for a Studio restart). W2 ran offline only.
+- Owner questions on the review page: board sign art (Placed=false until a 4th board model), titles/colours, Ascend during Auto race, luck line wording, analytics Onboarding marker, Ascension point perks.
+- The branch also carries PR #41's commits (still open).
+
 ## RESUME HERE (2026-12-09, agent 1): footer plate fix on feature/alex/fix-footer-plate (from analytics-ascension b3141706)
 - 2e3e8403 red checks (ui_theme_check section 6; Studio ui_fix_footer_plate at levels 9/10/20 + Stats/Settings), 75e4e475 fix (UiTheme.FooterPlateUnits/HeightUnits, Dojo.FooterPlate divides by the UIScale product, refits on AbsoluteSize), 2e8d8915 audit advisories. Offline red 0 both worlds. Studio run is the lead's.
 - Open: the UIScale walk is copied in IndexAnimeStyle and RacerUiController (audit advisory 7, not done).
