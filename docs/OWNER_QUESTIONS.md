@@ -753,7 +753,6 @@ questions itself. They were lead proposals until the owner ruled on them (answer
   While a panel is open on a phone, may it cover the active potion bottles too? Lead recommends: yes, same reason.
   Before the answer, neither was exempt for potions (the tests do not yet open a panel with a potion active on phones).
 
-<<<<<<< HEAD
 ## 2026-12-09 analytics: a saved key for the onboarding funnel? (nothing is blocked)
 The onboarding funnel (design doc 7 "Analytics", `docs/ANALYTICS_SPEC.md` section 2) works without a new saved key. Each
 step is sent when the save shows it is reached for the first time.
@@ -765,7 +764,7 @@ Recommended: none for now. Read the funnel against step 1, which counts brand ne
 
 Option: an additive `Onboarding` key, so steps go only to players whose step 1 was sent. That adds to the save list,
 which is your rule (CORE-11), and it would share 4.52's VERSION 20 bump.
-=======
+
 ## 2026-12-09 theme-outline: may RacerUpgrades.luau take the shared outline token? (answered)
 `docs/UPGRADE_TREE_SPEC.md:160` said that `src/client/Ui/RacerUpgrades.luau` (a "Generated once" file) is "DO NOT
 EDIT". Its 28 UIStroke lines pasted `Color3.fromRGB(18, 22, 43)`, which is exactly `UiTheme.Outline`, so
@@ -774,4 +773,3 @@ EDIT". Its 28 UIStroke lines pasted `Color3.fromRGB(18, 22, 43)`, which is exact
 **Answered 2026-12-09:** the owner chose "Allow it (Recommended)". The 28 strokes use the identical shared token
 (commit 941f0597), which `ui_theme_check` counts as 56 hits. The spec note now reads "no layout edits; colours come
 from UiTheme, owner 2026-12-09".
->>>>>>> origin/feature/alex/theme-outline
