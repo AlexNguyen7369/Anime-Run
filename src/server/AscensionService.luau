@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.AscensionConfig)
 local RebirthConfig = require(Shared.RebirthConfig)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 
 local AscensionService = {}
 AscensionService.REMOTE_COOLDOWN = Config.REMOTE_COOLDOWN
@@ -83,6 +84,7 @@ function AscensionService.Ascend(player)
 		return false, R.MaxRank
 	end
 	AscensionService.RaiseBest(player) -- before the level goes to 0
+	local taken = money.Value -- the balance the reset takes: the Ascension's Money sink (docs/ANALYTICS_SPEC.md)
 	money.Value = 0
 	player:SetAttribute("RebirthLevel", 0)
 	player:SetAttribute("Ascension", rank + 1)
@@ -94,6 +96,7 @@ function AscensionService.Ascend(player)
 	local gacha = require(script.Parent.GachaService)
 	gacha.RefreshPoints(player) -- unchanged: stat points come from RebirthBest
 	gacha.RefreshMultipliers(player) -- the rebirth Luck total of level 0
+	AnalyticsEvents.Ascended(player, rank + 1, taken)
 	return true, rank + 1
 end
 

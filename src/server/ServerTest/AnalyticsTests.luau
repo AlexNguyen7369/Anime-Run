@@ -495,6 +495,22 @@ function Tests.analytics()
 		flag("ascension_sinks", #ascRows == 2 and ascRows[1].amount == 5000 and ascRows[1].flow == "Sink")
 		local ascSteps = fake.steps(climber)
 		flag("first_ascension_step_once", #ascSteps == 1 and ascSteps[1] == 8)
+		-- wired (integration): a real Ascend reports its Money sink and step 8
+		local ascension = require(Server.AscensionService)
+		keep(ascension, "REMOTE_COOLDOWN", 0)
+		local ascender = loaded(nil)
+		ascender:SetAttribute("RebirthLevel", rebirthConfig.MAX_LEVEL)
+		setCash(ascender, 777)
+		local ascendedOk = ascension.Ascend(ascender)
+		local wiredRows = fake.find(ascender, "Economy", { sku = "Ascension" })
+		flag(
+			"ascend_wired_sink",
+			ascendedOk == true and #wiredRows == 1 and wiredRows[1].amount == 777 and wiredRows[1].flow == "Sink",
+			#wiredRows,
+			1
+		)
+		local wiredSteps = fake.steps(ascender)
+		flag("ascend_wired_step", #wiredSteps == 1 and wiredSteps[1] == 8)
 
 		-- Quests (Gems source, Gameplay, item = quest id)
 		local quests, QuestConfig = require(Server.QuestService), require(Shared.QuestConfig)
