@@ -348,6 +348,7 @@ local profileRows = {
 	{ "Speed", "CRUISE", "0 studs/s" },
 	{ "Luck", "LUCK STAT", "x1.00" },
 	{ "SessionTime", "TIME THIS SESSION", "0m 00s" },
+	{ "Ascension", "ASCENSION", "None yet" }, -- the rank title (design doc 4.52, ASCENSION_SPEC 9.5)
 }
 local profileValues = {}
 local profileLabels = {} -- row -> { Name, Value }
@@ -430,8 +431,9 @@ local function refreshProfile()
 	profileValues.Speed.Text = format.RateText(cruise())
 	profileValues.Luck.Text = format.Multi(multis.Luck) .. string.format(" · %d pts", allocations.Luck)
 	profileValues.SessionTime.Text = formatDuration(os.time() - sessionStartedAt)
+	profileValues.Ascension.Text = require(Shared.AscensionLook).ProfileText(player:GetAttribute("Ascension"))
 end
-for _, attr in { "Rolls", "Alloc_Luck" } do
+for _, attr in { "Rolls", "Alloc_Luck", "Ascension" } do
 	player:GetAttributeChangedSignal(attr):Connect(refreshProfile)
 end
 data.ChildAdded:Connect(refreshProfile)
@@ -464,6 +466,9 @@ stats.Title.Text = "STATS"
 -- Stats is a category of the Rebirth panel (design doc 4.40): two generated panels, one tab strip in each. The strip
 -- stays a child of the header face (UI tests pin the path); indexFrame places it in the tabs row under the header.
 local statsTabBadges = {}
+-- Ascension (design doc 4.52, ASCENSION_SPEC 9): the third tab, ASCEND, is a view of the Rebirth panel. One table holds
+-- its state (this chunk is near Luau's 200-local limit); Asc.Press(from, to) is set with the view below.
+local Asc = { Tabs = {}, View = "Rebirth" }
 local function rebirthTabs(refs, selected)
 	local strip = Instance.new("Frame")
 	strip.Name = "RebirthTabs"
@@ -476,16 +481,25 @@ local function rebirthTabs(refs, selected)
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
 	layout.Padding = UDim.new(0, 8) -- the Index's tab gap
 	layout.Parent = strip
-	for order, tab in { { "RebirthTab", "REBIRTH", "Rebirth" }, { "StatsTab", "STATS", "Stats" } } do
+	local lit = {}
+	for order, tab in
+		{
+			{ "RebirthTab", "REBIRTH", "Rebirth" },
+			{ "StatsTab", "STATS", "Stats" },
+			{ "AscendTab", "ASCEND", "Ascend" },
+		}
+	do
 		local button = categoryButton(tab[1], tab[2], 96, strip)
 		button.LayoutOrder = order
-		animeTab(button, order)(tab[3] == selected)
+		lit[tab[3]] = animeTab(button, order)
+		lit[tab[3]](tab[3] == selected)
 		button.Activated:Connect(function()
-			if tab[3] ~= selected then
-				UiFeedback.Play("TabSwitch")
-				PanelSwitch.Toggle(tab[3])
-			end
+			Asc.Press(selected, tab[3])
 		end)
+		if tab[3] == "Ascend" then
+			button.Visible = false -- shown from RebirthBest 20 or rank 1 (AscensionLook.TabVisible)
+			table.insert(Asc.Tabs, button)
+		end
 		if tab[3] == "Stats" then
 			local badge = Instance.new("TextLabel")
 			badge.Name = "Badge"
@@ -501,8 +515,9 @@ local function rebirthTabs(refs, selected)
 			table.insert(statsTabBadges, badge)
 		end
 	end
+	return lit
 end
-rebirthTabs(rebirth, "Rebirth")
+Asc.RebirthLit = rebirthTabs(rebirth, "Rebirth")
 rebirthTabs(stats, "Stats")
 -- The HUD tile answers for the whole panel: it closes it from either tab.
 PanelSwitch.SetAction("Rebirth", function()
@@ -604,6 +619,231 @@ end)
 player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshRebirth)
 money.Changed:Connect(refreshRebirth)
 refreshRebirth()
+
+-- The ASCEND view (design doc 4.52; ASCENSION_SPEC 9.2 and 9.3, proposed): rank plate, what Ascending gives, what
+-- resets and stays, the status line and the ASCEND button, and the confirm card. Display only: AscensionLook mirrors
+-- AscensionConfig.CanAscend, and the server decides (Remotes.Ascend, no argument). indexFrame's Rebirth layout places it.
+Asc.Config = require(Shared.AscensionConfig)
+Asc.Look = require(Shared.AscensionLook)
+do
+	local function make(class, name, parent, text)
+		local o = Instance.new(class)
+		o.Name = name
+		o.BackgroundTransparency = 1
+		o.BorderSizePixel = 0
+		if text then
+			o.Text = text
+			o.TextXAlignment = Enum.TextXAlignment.Left
+			o.TextWrapped = true
+		end
+		o.Parent = parent
+		return o
+	end
+	local view = make("Frame", "Ascension", rebirth.Panel)
+	view.Visible = false
+	view.ZIndex = 3
+	Asc.Frame = view
+	local plate = make("Frame", "RankPlate", view)
+	AnimeSkin.Plate(plate, AnimeSkin.Tint.Gold)
+	Asc.Plate = plate
+	Asc.RankLine = make("TextLabel", "RankLine", plate, "")
+	Asc.TitleLine = make("TextLabel", "TitleLine", plate, "")
+	Asc.PointsLine = make("TextLabel", "PointsLine", plate, "")
+	Asc.GivesTitle = make("TextLabel", "GivesTitle", view, "ASCENDING GIVES")
+	Asc.Cards = {}
+	for _, name in { "Luck", "Point" } do
+		local card = make("Frame", name .. "Card", view)
+		AnimeSkin.Plate(card, AnimeSkin.Tint.Ready)
+		Asc.Cards[name] = { Card = card, Text = make("TextLabel", name .. "Give", card, "") }
+	end
+	Asc.Resets = make("TextLabel", "ResetsLine", view, Asc.Look.Resets)
+	Asc.Stays = make("TextLabel", "StaysLine", view, Asc.Look.Stays)
+	Asc.Status = make("TextLabel", "StatusLine", view, "")
+	local button = make("TextButton", "AscendButton", view, "ASCEND")
+	button.TextXAlignment = Enum.TextXAlignment.Center
+	button.AutoButtonColor = false
+	Asc.Button = button
+	-- The confirm card: over the whole content, opaque (a slip), last sibling and above it (ZIndexBehavior Sibling).
+	local confirm = make("Frame", "Confirm", view)
+	confirm.Visible = false
+	confirm.Active = true -- a press on the card never reaches what it covers
+	confirm.ZIndex = 20
+	AnimeSkin.Plate(confirm, AnimeSkin.Tint.Danger)
+	Asc.Confirm = confirm
+	Asc.ConfirmTitle = make("TextLabel", "ConfirmTitle", confirm, "")
+	Asc.ConfirmResets = make("TextLabel", "ConfirmResets", confirm, Asc.Look.Resets)
+	Asc.ConfirmStays = make("TextLabel", "ConfirmStays", confirm, Asc.Look.Stays)
+	Asc.Yes = make("TextButton", "ConfirmButton", confirm, "CONFIRM")
+	Asc.No = make("TextButton", "CancelButton", confirm, "CANCEL")
+	for _, b in { Asc.Yes, Asc.No } do
+		b.TextXAlignment = Enum.TextXAlignment.Center
+		b.AutoButtonColor = false
+	end
+	AnimeSkin.Button(Asc.Yes, "Go")
+	AnimeSkin.Button(Asc.No, "Idle")
+	for _, heading in { Asc.GivesTitle, Asc.ConfirmTitle } do
+		heading:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Verm)
+	end
+	for _, d in view:GetDescendants() do
+		if d:IsA("GuiObject") and d ~= confirm and not confirm:IsAncestorOf(d) and d.ZIndex < 4 then
+			d.ZIndex = 4
+		end
+	end
+	for _, d in confirm:GetDescendants() do
+		if d:IsA("GuiObject") then
+			d.ZIndex = 21
+		end
+	end
+end
+
+Asc.Busy, Asc.Reply = false, nil
+function Asc.Refresh()
+	local function attr(name)
+		return player:GetAttribute(name)
+	end
+	local Look = Asc.Look
+	local rank, level = attr("Ascension"), attr("RebirthLevel")
+	local shown = Look.TabVisible(attr("RebirthBest"), rank)
+	for _, tab in Asc.Tabs do
+		tab.Visible = shown
+	end
+	if not shown and Asc.View == "Ascend" then
+		Asc.SetView("Rebirth")
+	end
+	Asc.RankLine.Text = Look.RankText(rank)
+	Asc.TitleLine.Text = Look.Title(rank) or "No title yet"
+	Asc.PointsLine.Text = Look.PointsText(attr("AscensionPoints"))
+	Asc.Cards.Luck.Text.Text = Look.GivesLuckText(rank)
+	Asc.Cards.Point.Text.Text = Look.GivesPointText()
+	Asc.ConfirmTitle.Text = Look.ConfirmTitle(rank)
+	local state = Look.ButtonState(level, rank)
+	local active = state.Active and not Asc.Busy
+	Asc.Status.Text = Asc.Reply or state.Status
+	Asc.Button.Text = state.Label
+	Asc.Button.Active = active
+	AnimeSkin.Button(Asc.Button, active and "Go" or "Idle")
+	if not state.Active and Asc.Confirm.Visible then
+		Asc.Confirm.Visible = false -- the state changed under the card: nothing left to confirm
+	end
+end
+-- The shown view's parts (again after each layout pass: the generated fit() may set them Visible).
+function Asc.Show()
+	local ascend = Asc.View == "Ascend"
+	for _, part in { rebirth.Warning, rebirth.Rewards, rebirth.Requirements, rebirth.RebirthButton.Parent } do
+		part.Visible = not ascend
+	end
+	Asc.Frame.Visible = ascend
+end
+-- "Rebirth" or "Ascend": which content the Rebirth panel shows (the ASCEND view hides the rebirth parts).
+function Asc.SetView(view)
+	Asc.View = view == "Ascend" and Asc.Tabs[1].Visible and "Ascend" or "Rebirth"
+	Asc.Show()
+	Asc.Confirm.Visible = false
+	for name, setLit in Asc.RebirthLit do
+		setLit(name == Asc.View)
+	end
+end
+-- A tab press in either strip (`from` the panel it is in, `to` the tab's view).
+function Asc.Press(from, to)
+	-- the Rebirth strip's REBIRTH tab switches back from the ASCEND view; a tab of the shown view does nothing
+	if (from == "Stats" and to == "Stats") or (from == "Rebirth" and to == Asc.View) then
+		return
+	end
+	if to == "Ascend" and not Asc.Tabs[1].Visible then
+		return
+	end
+	UiFeedback.Play("TabSwitch")
+	if from == "Stats" then
+		Asc.Pending = to -- the Rebirth panel opens on this view
+		PanelSwitch.Toggle("Rebirth")
+	elseif to == "Stats" then
+		PanelSwitch.Toggle("Stats")
+	else
+		Asc.SetView(to)
+	end
+end
+-- Every open starts on the REBIRTH view (or the one a Stats tab asked for); closing drops the confirm card.
+rebirth.Panel.Parent:GetPropertyChangedSignal("Visible"):Connect(function()
+	if rebirth.Panel.Parent.Visible then
+		local pending = Asc.Pending
+		Asc.Pending = nil
+		Asc.SetView(pending or "Rebirth")
+	else
+		Asc.Confirm.Visible = false
+	end
+end)
+function Asc.OpenConfirm()
+	if not Asc.Button.Active or Asc.Busy then
+		return
+	end
+	Asc.Refresh()
+	Asc.Confirm.Visible = true
+	UiFeedback.Play("Toggle")
+end
+function Asc.Cancel()
+	Asc.Confirm.Visible = false
+end
+function Asc.Send()
+	if not Asc.Confirm.Visible or Asc.Busy then
+		return
+	end
+	Asc.Confirm.Visible = false
+	Asc.Busy = true
+	Asc.Refresh()
+	local ok, success, message = pcall(function()
+		return remotes:WaitForChild(Asc.Config.REMOTE):InvokeServer()
+	end)
+	Asc.Reply = ok and (success and "ASCENDED!" or tostring(message)) or "Connection error"
+	Asc.Busy = false
+	Asc.Refresh()
+	local reply = Asc.Reply
+	task.delay(2.5, function()
+		if Asc.Reply == reply then
+			Asc.Reply = nil
+			Asc.Refresh()
+		end
+	end)
+end
+Asc.Button.Activated:Connect(Asc.OpenConfirm)
+Asc.Yes.Activated:Connect(Asc.Send)
+Asc.No.Activated:Connect(Asc.Cancel)
+for _, name in { "RebirthLevel", "RebirthBest", "Ascension", "AscensionPoints" } do
+	player:GetAttributeChangedSignal(name):Connect(Asc.Refresh)
+end
+Asc.Refresh()
+Asc.SetView("Rebirth")
+-- Studio test seam (Client/UiTest/UiAscension): a LocalScript can not fire Activated, so the scenario presses through
+-- the same handlers. Studio only.
+if RunService:IsStudio() then
+	local folder = Instance.new("Folder")
+	folder.Name = "AscendTest"
+	local pressEvent = Instance.new("BindableEvent")
+	pressEvent.Name = "Press"
+	pressEvent.Parent = folder
+	folder.Parent = rebirth.Gui
+	local actions = {
+		AscendTab = function()
+			Asc.Press("Rebirth", "Ascend")
+		end,
+		RebirthTab = function()
+			Asc.Press("Rebirth", "Rebirth")
+		end,
+		StatsAscendTab = function()
+			Asc.Press("Stats", "Ascend")
+		end,
+		Ascend = Asc.OpenConfirm,
+		Confirm = function()
+			task.spawn(Asc.Send)
+		end,
+		Cancel = Asc.Cancel,
+	}
+	pressEvent.Event:Connect(function(what)
+		local action = actions[what]
+		if action then
+			action()
+		end
+	end)
+end
 
 -- The former Settings auto-roll row is now the local top-down camera toggle.
 local function refreshTopDown()
@@ -1024,9 +1264,23 @@ local function place(gui, x, y, w, h)
 	gui.Position, gui.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
 end
 -- The panel's tab strip into the tabs row: art tabs of one size, captions on one line, 14 px or more on screen.
-local function tabsRow(strip, g)
+local tabsRow
+function tabsRow(strip, g)
 	place(strip, 56, g.Tabs, g.W - 112, 40)
-	local width = math.min(300, math.floor((g.W - 120) / 2)) -- two tabs; "PLAYER PROFILE" fits on one line
+	-- two tabs ("PLAYER PROFILE" fits on one line); three (ASCEND shown, ASCENSION_SPEC 9.1) share the row in thirds
+	local shown = 0
+	for _, tab in strip:GetChildren() do
+		if tab:IsA("TextButton") then
+			shown += tab.Visible and 1 or 0
+			if not tab:GetAttribute("RowWatched") then
+				tab:SetAttribute("RowWatched", true)
+				tab:GetPropertyChangedSignal("Visible"):Connect(function()
+					tabsRow(strip, g)
+				end)
+			end
+		end
+	end
+	local width = math.min(300, math.floor((g.W - 120) / math.max(2, shown)))
 	for _, tab in strip:GetChildren() do
 		if tab:IsA("TextButton") then
 			tab.Size = UDim2.fromOffset(width, 40)
@@ -1163,6 +1417,109 @@ AnimeSkin.Dojo.Fill(rebirth.Bar, AnimeSkin.Dojo.Colors.Track)
 refreshRebirth() -- the fill's colour follows eligibility (paintRebirthFill)
 stats.Points:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Cream)
 AnimeSkin.Dojo.FooterPlate(stats.Points, 10)
+-- The ASCEND view in the Rebirth panel's content area (ASCENSION_SPEC 9.2, 9.6; sizes proposed). Desktop and phone: two
+-- columns, the rank plate and what Ascending gives on the left, resets / stays and the status line with the ASCEND
+-- button on the right; nothing scrolls. Every line holds 13 px text with 6 to spare (4.42). Phones (194 units of
+-- content) show STAYS on the confirm card only, and drop the GIVES heading where even that does not fit.
+function Asc.Layout(g, left, width)
+	local u, frame = g.u, g.Frame
+	local H = g.Height
+	local gap, inner = u(SPACE.Gap), u(SPACE.Inner)
+	local small = math.floor(inner / 2)
+	local lineMin = math.ceil((TEXT_FLOOR + 6) / baseScale(frame))
+	local lineH = math.max(u(TOKEN.Body + 4), lineMin)
+	local headH = math.max(u(TOKEN.Section + 4), lineMin)
+	local buttonH = math.max(u(SPACE.Button), lineMin)
+	local sp = g.Phone and small or inner
+	place(Asc.Frame, left, g.Top, width, H)
+	local colW = math.floor((width - gap) / 2)
+	local rightX = colW + gap
+	local rightW = width - rightX
+	local function textX(plate)
+		local bar = plate:FindFirstChild("AnimePlate")
+		return (bar and bar.Position.X.Offset + bar.Size.X.Offset or 0) + inner
+	end
+	-- left: the rank plate (three lines), then ASCENDING GIVES and its two cards
+	local plateH = 3 * lineH + 2 * small
+	place(Asc.Plate, 0, 0, colW, plateH)
+	local px = textX(Asc.Plate)
+	for i, line in { Asc.RankLine, Asc.TitleLine, Asc.PointsLine } do
+		place(line, px, small + (i - 1) * lineH, colW - px - inner, lineH)
+		g.Role(line, i == 1 and "Item" or "Body", true)
+	end
+	local cardH = g.Phone and lineH or lineH + inner
+	local y = plateH + sp
+	local withHeading = y + headH + sp + 2 * cardH + small <= H
+	Asc.GivesTitle.Visible = withHeading
+	if withHeading then
+		place(Asc.GivesTitle, 0, y, colW, headH)
+		g.Role(Asc.GivesTitle, "Section")
+		y += headH + sp
+	end
+	for _, name in { "Luck", "Point" } do
+		local card = Asc.Cards[name]
+		place(card.Card, 0, y, colW, cardH)
+		local cx = textX(card.Card)
+		place(card.Text, cx, 0, colW - cx - inner, cardH)
+		g.Role(card.Text, "Body", true)
+		y += cardH + small
+	end
+	-- right: RESETS, STAYS (desktop), the status line and the ASCEND button at the bottom
+	local resetsH = g.Phone and 2 * lineH or lineH
+	place(Asc.Resets, rightX, 0, rightW, resetsH)
+	local buttonW = g.Phone and rightW or math.min(rightW, u(160))
+	place(Asc.Button, rightX + rightW - buttonW, H - buttonH, buttonW, buttonH)
+	Asc.Stays.Visible = not g.Phone
+	if g.Phone then
+		local statusY = resetsH + sp
+		place(Asc.Status, rightX, statusY, rightW, H - buttonH - sp - statusY)
+	else
+		local staysY = resetsH + sp
+		place(Asc.Stays, rightX, staysY, rightW, H - buttonH - 2 * sp - staysY)
+		place(Asc.Status, rightX, H - buttonH, rightW - buttonW - gap, buttonH)
+		g.Role(Asc.Stays, "Body", true)
+	end
+	g.Role(Asc.Resets, "Body", true)
+	g.Role(Asc.Status, "Body", true)
+	g.Role(Asc.Button, "Item")
+	-- the confirm card over the whole view: title, RESETS, STAYS, then CANCEL and CONFIRM side by side
+	place(Asc.Confirm, 0, 0, width, H)
+	local cx = textX(Asc.Confirm)
+	local cw = width - cx - inner
+	place(Asc.ConfirmTitle, cx, small, cw, headH)
+	local bw = math.min(u(200), math.floor((cw - gap) / 2))
+	local by = H - small - buttonH
+	place(Asc.Yes, cx + cw - bw, by, bw, buttonH)
+	place(Asc.No, cx + cw - 2 * bw - gap, by, bw, buttonH)
+	local ry = small + headH + small
+	place(Asc.ConfirmResets, cx, ry, cw, lineH)
+	place(Asc.ConfirmStays, cx, ry + lineH + small, cw, by - small - (ry + lineH + small))
+	g.Role(Asc.ConfirmTitle, "Section")
+	for _, line in { Asc.ConfirmResets, Asc.ConfirmStays } do
+		g.Role(line, "Body", true)
+	end
+	for _, b in { Asc.Yes, Asc.No } do
+		g.Role(b, "Item")
+	end
+	for _, t in
+		{
+			Asc.RankLine,
+			Asc.TitleLine,
+			Asc.PointsLine,
+			Asc.Resets,
+			Asc.Stays,
+			Asc.Status,
+			Asc.ConfirmTitle,
+			Asc.ConfirmResets,
+			Asc.ConfirmStays,
+		}
+	do
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		t.TextWrapped = true
+	end
+	Asc.Show()
+end
+
 indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
 	tabsRow(rebirth.Header.RebirthTabs, g)
 	footerLine(rebirth, g, string.format("REBIRTH LEVEL %d", player:GetAttribute("RebirthLevel") or 0))
@@ -1248,6 +1605,7 @@ indexFrame(rebirth, HudIcons.Rebirth.Image, function(g)
 	if rebirthCaption then
 		g.Role(rebirthCaption, "Item")
 	end
+	Asc.Layout(g, 56 + u(SPACE.Inset), g.W - 112 - 2 * u(SPACE.Inset))
 end)
 
 indexFrame(stats, HudIcons.Rebirth.Image, function(g)
@@ -1347,12 +1705,13 @@ indexFrame(settings, HudIcons.Settings.Image, function(g)
 		end
 	end
 	footerLine(settings, g, settingsFooterText(showSettings))
-	-- PLAYER PROFILE (4.46 settings_profile frame): six cards in two columns of three, 12 px apart; each the name
-	-- over its value.
+	-- PLAYER PROFILE (4.46 settings_profile frame): the cards in two columns (seven since ASCENSION, ASCENSION_SPEC
+	-- 9.5: four rows), 12 px apart; each the name over its value.
 	place(profileHost, left, g.Top, width, g.Height)
 	local gap2, pad = u(SPACE.Gap), u(SPACE.Pad)
 	local cardW = math.floor((width - gap2) / 2)
-	local cardH = math.floor((g.Height - 2 * gap2) / 3)
+	local gridRows = math.ceil(#profileRows / 2)
+	local cardH = math.floor((g.Height - (gridRows - 1) * gap2) / gridRows)
 	local textX = pad + u(SPACE.Inner) -- clear of the card's vermilion bar
 	local textW = cardW - textX - pad
 	-- 13 px on screen for the name and the value (4.42): short content (phones) grows the cards and the profile scrolls
