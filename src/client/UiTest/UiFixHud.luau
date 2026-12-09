@@ -26,12 +26,17 @@
 --   kept off by the owner 2026-12-08), else still vermilion (the current rule). Driven by a local RebirthLevel (a level the Money
 --   cannot pay, then one it can), put back after, over the server's rebirth_fill Money (twice the first cost, so both
 --   exist on any save); the client never writes Money (the server's income tick would race it).
+-- ui_fix_footer_plate (design doc 4.46 footer lacquer plate; lead's Studio run 2026-12-09: "REBIRTH LEVEL 20" 88 px wide
+--   on a 78 px plate at 1271x601): with RacerRebirth open at a local RebirthLevel of 9, 10 and 20 (put back after), the
+--   footer line's glyphs lie inside its FooterPlate with PLATE_MARGIN px or more on each side; RacerStats' points line
+--   and RacerSettings' footer are judged as they stand. Desktop and phone (run again under the Device Simulator).
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 
 local FLOOR = 13 -- px on screen (design doc 4.42)
+local PLATE_MARGIN = 2 -- px of plate each side of the footer text (proposed: the least that reads as a plate)
 
 local Module = {}
 
@@ -475,6 +480,84 @@ function Module.Build(h)
 		player:SetAttribute("RebirthLevel", before)
 		restore()
 		h.check(res, "rebirth_bar_ran", ok and "ok" or tostring(err), "ok", ok)
+	end
+
+	-- The plate's room round a footer line's glyphs, in screen px; a string naming what is wrong, or nil.
+	local function plateGap(line)
+		local plate = line.Parent and line.Parent:FindFirstChild("FooterPlate")
+		if not plate then
+			return "no FooterPlate"
+		end
+		if not drawn(plate) then
+			return "FooterPlate hidden"
+		end
+		local g0, g1 = glyphs(line)
+		local p0, p1 = rectOf(plate)
+		local left, right = g0.X - p0.X, p1.X - g1.X
+		local top, bottom = g0.Y - p0.Y, p1.Y - g1.Y
+		local least = math.min(left, right, top, bottom)
+		if least < PLATE_MARGIN - 0.5 then
+			return ("%q %.0fx%.0f on plate %.0fx%.0f (room L %.1f R %.1f T %.1f B %.1f)"):format(
+				line.Text,
+				line.TextBounds.X,
+				line.TextBounds.Y,
+				plate.AbsoluteSize.X,
+				plate.AbsoluteSize.Y,
+				left,
+				right,
+				top,
+				bottom
+			)
+		end
+		return nil
+	end
+
+	function scenarios.ui_fix_footer_plate(res)
+		local before = player:GetAttribute("RebirthLevel")
+		local restore = h.setPanels({ "RacerRebirth/Panel" })
+		local ok, err = pcall(function()
+			local gui = playerGui:FindFirstChild("RacerRebirth")
+			local line = gui and gui:FindFirstChild("AnimeFooterLine", true)
+			h.check(res, "rebirth_footer_found", line ~= nil, true, line ~= nil)
+			if not line then
+				return
+			end
+			-- The old plate failed only under a panel UIScale below about 0.72 ((88 + 40) x s < 88 + 4): record the scale,
+			-- so a run in a large window reads as not reproducing the 2026-12-09 case (it passed at any scale either way)
+			local panelScale = scaleOf(line)
+			h.check(
+				res,
+				"rebirth_footer_scale",
+				("%.3f"):format(panelScale),
+				"recorded (below 0.72 reproduces the 2026-12-09 case)",
+				true
+			)
+			for _, level in { 9, 10, 20 } do
+				player:SetAttribute("RebirthLevel", level)
+				task.wait(0.3) -- TextBounds, then the plate's fit
+				local want = ("REBIRTH LEVEL %d"):format(level)
+				h.check(res, "rebirth_footer_text_" .. level, line.Text, want, line.Text == want)
+				local wrong = plateGap(line)
+				h.check(res, "rebirth_footer_in_plate_" .. level, wrong or "inside", "inside", wrong == nil)
+			end
+		end)
+		player:SetAttribute("RebirthLevel", before)
+		restore()
+		h.check(res, "rebirth_footer_ran", ok and "ok" or tostring(err), "ok", ok)
+		-- the same plate under RacerStats' points and RacerSettings' footer, as they stand
+		for _, spec in { { "RacerStats", "Points" }, { "RacerSettings", "AnimeFooterLine" } } do
+			local back = h.setPanels({ spec[1] .. "/Panel" })
+			task.wait(0.3)
+			local gui = playerGui:FindFirstChild(spec[1])
+			local line = gui and gui:FindFirstChild(spec[2], true)
+			local shown = line ~= nil and isText(line) and drawn(line)
+			h.check(res, spec[1] .. "_footer_found", shown, true, shown)
+			if shown then
+				local wrong = plateGap(line)
+				h.check(res, spec[1] .. "_footer_in_plate", wrong or "inside", "inside", wrong == nil)
+			end
+			back()
+		end
 	end
 
 	return { Scenarios = scenarios }

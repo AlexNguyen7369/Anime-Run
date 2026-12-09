@@ -249,6 +249,7 @@ UiScenarios.Names = {
 	"ui_fix_run_lane",
 	"ui_fix_team_seconds",
 	"ui_fix_rebirth_bar",
+	"ui_fix_footer_plate", -- the footer text inside its lacquer plate at rebirth 9, 10, 20 (lead 2026-12-09)
 	"ui_neon_trim", -- the HUD recolour: lacquer, gold rim, glow, Turbo fill, alert badges (UiNeonTrim; design doc 4.46 "Neon dojo trim")
 	"ui_ascension", -- the ASCEND tab, view, confirm, profile title and rank glow (UiAscension; design doc 4.52, ASCENSION_SPEC 9)
 	"ui_ascension_phone", -- the same view at a phone-height game view (run there; it reports phone_view otherwise)
