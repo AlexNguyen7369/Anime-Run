@@ -199,6 +199,14 @@ UiSpec.Guis = {
 				Count = "stats", -- one per GachaConfig.STATS
 				DisabledWhen = "no_points_or_disabled_stat",
 			},
+			{
+				-- The ASCEND tab (design doc 4.52, ASCENSION_SPEC 9.1): opens the Rebirth panel on its ASCEND view
+				Path = "Panel/Face/Header/Face/RebirthTabs/AscendTab",
+				Does = "local",
+				Effect = "ascend_view",
+				Count = "dynamic",
+				ClickCoverage = "ui_ascension",
+			},
 		},
 		DisabledStats = {}, -- Every implemented stat accepts allocation with free points.
 		-- The header's free-points read-out (RacerStats.ui.json "1 FREE POINT"): exactly the server's StatPoints,
@@ -288,6 +296,36 @@ UiSpec.Guis = {
 				Arg = "none",
 				Text = "REBIRTH",
 				DisabledWhen = "not_eligible",
+			},
+			-- Ascension (design doc 4.52, ASCENSION_SPEC 9): the ASCEND tab (shown from RebirthBest 20 or rank 1, so its
+			-- count depends on the save) switches the panel to the ASCEND view; the view's button opens the confirm card,
+			-- whose CONFIRM asks the server (RemoteFunction Ascend, no argument) and CANCEL closes it. Pressed through the
+			-- panel's test seam in ui_ascension (Remotes.Ascend intercepted by ascend_spy).
+			{
+				Path = "Panel/Face/Header/Face/RebirthTabs/AscendTab",
+				Does = "local",
+				Effect = "ascend_view",
+				Count = "dynamic",
+				ClickCoverage = "ui_ascension",
+			},
+			{
+				Path = "Panel/Face/Ascension/AscendButton",
+				Does = "local",
+				Effect = "ascend_confirm",
+				ClickCoverage = "ui_ascension",
+			},
+			{
+				Path = "Panel/Face/Ascension/Confirm/ConfirmButton",
+				Does = "remote",
+				Remote = "Ascend",
+				Arg = "none",
+				ClickCoverage = "ui_ascension",
+			},
+			{
+				Path = "Panel/Face/Ascension/Confirm/CancelButton",
+				Does = "local",
+				Effect = "ascend_cancel",
+				ClickCoverage = "ui_ascension",
 			},
 		},
 	},

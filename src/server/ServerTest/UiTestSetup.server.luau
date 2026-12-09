@@ -7,7 +7,7 @@
 -- "<id>:<nonce>:<message>" is set first, and Done is still set.
 --
 -- Ids: snapshot, restore, spy, team_states, team_states_clear, team_full, no_passes, sidekick_states, sidekick_pity_due, sidekick_legendary_due, sidekick_big_reveal, sidekick_tutorial_ready, sidekick_tutorial:*, sidekick_follow_*, boss_ui_*, relic_states, relic_states_bare, index_states, daily_unclaimed, daily_claimed, checkpoint_locked, checkpoint_open, defeated_states, showdown_start, showdown_win, quest_incomplete, quest_complete, stat_points, no_stat_points, auto_racing, on_foot, lose_event, cash_out_notice, turbo_next,
--- emphasized_next, auto_roll_on, auto_roll_off, run_visual, rebirth_eligible, rebirth_not_eligible, rebirth_reply_travelling, duel_* (every id: UiSpec.ServerSetup), roll_odds_*, weather_* (rain, night, gold, aurora, clear, clear_event, rain_roll).
+-- emphasized_next, auto_roll_on, auto_roll_off, run_visual, rebirth_eligible, rebirth_not_eligible, rebirth_reply_travelling, ascend_spy, duel_* (every id: UiSpec.ServerSetup), roll_odds_*, weather_* (rain, night, gold, aurora, clear, clear_event, rain_roll).
 -- (Ported from the ServerSetup snippets in Client/UiTest/UiSpec.luau.)
 
 local HttpService = game:GetService("HttpService")
@@ -1497,6 +1497,46 @@ local function restoreRebirthFill(player)
 	setAutoRoll(player, was.autoRoll)
 end
 
+-- ui_ascension (Client/UiTest/UiAscension; ASCENSION_SPEC 9.3): Remotes.Ascend swapped for a same-name proxy that logs
+-- every call (ReplicatedStorage.UiTestAscendSpy attribute Calls, JSON: the argument count of each) and answers
+-- false, "Please wait" (a real refusal string), so no UI test can really Ascend. restore:ascend_spy puts the original back.
+local ascendSpy = nil -- { original, proxy, folder }
+function setups.ascend_spy(_player)
+	if ascendSpy then
+		ascendSpy.folder:SetAttribute("Calls", "[]")
+		return
+	end
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local original = remotes:WaitForChild("Ascend", 5)
+	assert(original and original:IsA("RemoteFunction"), "Remotes.Ascend RemoteFunction required")
+	local folder = Instance.new("Folder")
+	folder.Name = "UiTestAscendSpy"
+	folder:SetAttribute("Calls", "[]")
+	folder.Parent = ReplicatedStorage
+	original.Name = "UiTestOriginal_Ascend"
+	local proxy = Instance.new("RemoteFunction")
+	proxy.Name = "Ascend"
+	proxy:SetAttribute("UiTestIntercepted", true)
+	proxy.OnServerInvoke = function(_caller, ...)
+		local log = HttpService:JSONDecode(folder:GetAttribute("Calls") or "[]")
+		table.insert(log, select("#", ...))
+		folder:SetAttribute("Calls", HttpService:JSONEncode(log))
+		return false, "Please wait"
+	end
+	proxy.Parent = remotes
+	ascendSpy = { original = original, proxy = proxy, folder = folder }
+end
+
+local function restoreAscendSpy()
+	if not ascendSpy then
+		return
+	end
+	ascendSpy.proxy:Destroy()
+	ascendSpy.original.Name = "Ascend"
+	ascendSpy.folder:Destroy()
+	ascendSpy = nil
+end
+
 -- W2-02 (fa-econ2): the intercepted Rebirth answers as the real server does for a travelling player
 -- (RebirthService.Rebirth: false, "Travelling"), so the button's label can be judged on that reply. Needs
 -- 'progression_spy' first; the spy folder (and with it this reply) is gone on 'restore'.
@@ -2063,6 +2103,7 @@ local CLIENT_SETUPS = {
 	hud_unlock = true, -- ui_layout; restore:hud_unlock puts RebirthLevel back
 	team_full = true, -- ui_hitboxes; restore:team_full puts the Team (and a stopped run) back
 	rebirth_fill = true, -- ui_fix_rebirth_bar; restore:rebirth_fill puts Money and AutoRoll back
+	ascend_spy = true, -- ui_ascension(_phone); restore:ascend_spy puts the real Remotes.Ascend back
 }
 local clientBefore = {} -- [Player] = { auto_racing = was racing, auto_roll_on = AutoRoll before }
 local setupRequest = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
@@ -2238,6 +2279,8 @@ setupRequest.OnServerInvoke = function(player, request)
 			restoreTeamFull(player)
 		elseif restoreId == "rebirth_fill" then
 			restoreRebirthFill(player)
+		elseif restoreId == "ascend_spy" then
+			restoreAscendSpy()
 		elseif restoreId == "bag_full_sold" then
 			setups.bag_spares_clear(player)
 		elseif restoreId then

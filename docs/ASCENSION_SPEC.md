@@ -140,8 +140,75 @@ board (owner question 2). A row's value reads `Rank n` (**proposed**).
 
 ## 9. UI (agent 2)
 
-Agent 2 writes this section on `feature/alex/asc-ui`: the ASCEND tab, the confirm step, the aura, the title, phones,
-all values **proposed**.
+Written by agent 2 on `feature/alex/asc-ui` (lead 2026-12-09). Every wording, colour, title and size here is
+**proposed**. Code: `Client/RollToast/RacerUiController` (the tab and the view), `Shared/AscensionLook` (the pure rules,
+titles and colours), `Client/AscensionAura` (the aura). Tests: `Server/ServerTest/AscensionUiTests.luau`
+`ascension_ui` (offline, both worlds) and the Studio UI scenarios `ui_ascension` and `ui_ascension_phone`
+(`Client/UiTest/UiAscension`).
+
+### 9.1 The ASCEND tab
+
+- A third tab, "ASCEND", in the Rebirth panel's tab strip (after REBIRTH and STATS), in both strips (the Rebirth and
+  the Stats panel). It is shown once `RebirthBest >= RebirthConfig.MAX_LEVEL` or `Ascension >= 1`
+  (`AscensionLook.TabVisible`); hidden before. Two tabs keep their width; with three, each takes a third of the row.
+- ASCEND is a view of the Rebirth panel (as Settings / Player Profile), not a new panel: it switches the panel's
+  content, and the panel opens on the REBIRTH view every time. From the Stats panel it opens the Rebirth panel on the
+  ASCEND view. The HUD Rebirth tile still closes the panel from any view.
+- The look is the Rebirth panel's (design doc 4.46 handscroll and neon dojo trim): slips with a tint bar, gold section
+  headings, the vermilion action button.
+
+### 9.2 The ASCEND view
+
+| Part | Shows |
+|---|---|
+| Rank plate (gold tint) | `ASCENSION RANK <rank> / <MAX_RANK>`, the rank title (9.4; "No title yet" at rank 0), `<points> ASCENSION POINT(S)` |
+| ASCENDING GIVES | `x<LUCK_PER_RANK> Luck (total x<LuckMulti(rank + 1)>)` and `+<POINTS_PER_ASCENSION> Ascension Point(s)` |
+| Resets / Stays | `RESETS: Rebirth level, Money` and `STAYS: Characters, Bag, Sidekicks, Relics, Gems, potions, quests, badges, World 2, stat points, settings` (DD 4.52) |
+| Status line | `Reach rebirth 20 to Ascend (now <level>)` below the level; `Ready to Ascend` when allowed; `Max ascension reached` at `MAX_RANK`; a server reply for 2.5 s after a press |
+| ASCEND button | active only when `AscensionConfig.CanAscend(RebirthLevel, Ascension)`; label `ASCEND`, `MAX` at `MAX_RANK` |
+
+The numbers come from `AscensionConfig` and the player's attributes; the client never decides an Ascend.
+
+### 9.3 Confirm step
+
+- Pressing the active ASCEND button opens a confirm card over the view's content (nothing is sent yet):
+  `ASCEND TO RANK <rank + 1>?`, the RESETS and STAYS lines, and two buttons, `CONFIRM` (vermilion) and `CANCEL`.
+- CANCEL closes the card and sends nothing. CONFIRM invokes `Remotes.Ascend` once with no argument and closes the card;
+  the button is idle until the reply, which shows on the status line (`ASCENDED!` on `true`, the reason string on
+  `false`). Leaving the view or closing the panel closes the card.
+
+### 9.4 Rank titles and aura colours (`Shared/AscensionLook`)
+
+| Rank | Title | Aura colour |
+|---|---|---|
+| 1 | Ascended | (235, 240, 255) moon white |
+| 2 | Risen | (90, 220, 140) jade |
+| 3 | Skyborn | (80, 180, 255) sky |
+| 4 | Starwalker | (160, 110, 255) violet |
+| 5 | Stormbound | (60, 230, 230) storm cyan |
+| 6 | Emberheart | (255, 130, 50) ember |
+| 7 | Sunforged | (255, 210, 60) sun gold |
+| 8 | Bloomsoul | (255, 120, 190) blossom |
+| 9 | Voidwalker | (200, 40, 70) crimson |
+| 10 | Transcendent | (255, 245, 200) radiant |
+
+Titles are original words, no anime name (design doc 5). Rank 0: no title, no aura.
+
+### 9.5 Aura and title
+
+- Aura: client only, display only. Every shown runner (`RunnerVisual.TAG` copies, any player's) whose owner's
+  `Ascension` is above 0 carries `AscensionAura` on its torso: a soft rising particle glow and a small light in the
+  rank's colour. It follows `Ascension` changes and is gone at rank 0. Reduced motion (Roblox setting or REDUCED
+  EFFECTS) keeps the light and stops the particles.
+- Title: the Settings Player Profile gains a row `ASCENSION`: `Rank <rank> · <title>`, or `None yet` at rank 0.
+
+### 9.6 Phones
+
+The ASCEND view follows the phone Rebirth layout (fix pass 2026-12-08): nothing scrolls, two columns (rank plate and
+gives on the left; resets, status and button on the right), every text 13 px or more on screen (design doc 4.42). The
+phone content area (194 design units tall) cannot hold the full STAYS list beside the rest at 13 px, so on phones the
+STAYS line shows on the confirm card only (full width, over the content, its two buttons side by side); the confirm
+step is where design doc 4.52 requires the list.
 
 ## 10. Owner questions
 

@@ -249,6 +249,8 @@ UiScenarios.Names = {
 	"ui_fix_team_seconds",
 	"ui_fix_rebirth_bar",
 	"ui_neon_trim", -- the HUD recolour: lacquer, gold rim, glow, Turbo fill, alert badges (UiNeonTrim; design doc 4.46 "Neon dojo trim")
+	"ui_ascension", -- the ASCEND tab, view, confirm, profile title and aura (UiAscension; design doc 4.52, ASCENSION_SPEC 9)
+	"ui_ascension_phone", -- the same view at a phone-height game view (run there; it reports phone_view otherwise)
 	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
 	"ui_boss_guide", -- Gojio's conversation at the boss gate (UiBossGuide; docs/BOSS_GUIDE_SPEC.md)
@@ -374,6 +376,9 @@ UiScenarios.Needs = {
 	ui_hitboxes = { "team_full" },
 	-- Money at twice the first rebirth's cost, so its met and unmet fills hold on any save (UiTestSetup rebirth_fill)
 	ui_fix_rebirth_bar = { "rebirth_fill" },
+	-- Remotes.Ascend intercepted (nothing really Ascends); a shown runner of this player carries the aura
+	ui_ascension = { "ascend_spy", "auto_racing" },
+	ui_ascension_phone = { "ascend_spy" },
 }
 -- Put back right after the scenario that asked (RestoreSetups runs only at the end of a full run), so later scenarios
 -- see the saved RebirthLevel again.
@@ -387,6 +392,7 @@ FX.RESTORE_AFTER = {
 	auto_racing = true,
 	auto_roll_on = true,
 	rebirth_fill = true,
+	ascend_spy = true,
 }
 UiScenarios.Applied = {} -- setup id -> true once asked for (restored by RestoreSetups)
 -- The attribute each state shows on the LocalPlayer once it holds (waited for after the request)
@@ -9361,6 +9367,14 @@ for name, fn in K.squad.Scenarios do
 end
 K.fixHud = require(script.Parent.UiFixHud).Build({ check = check, setPanels = setPanels })
 for name, fn in K.fixHud.Scenarios do
+	S[name] = fn
+end
+K.ascension = require(script.Parent.UiAscension).Build({
+	check = check,
+	setPanels = setPanels,
+	requestSetup = UiScenarios.RequestSetup,
+})
+for name, fn in K.ascension.Scenarios do
 	S[name] = fn
 end
 K.neonTrim = require(script.Parent.UiNeonTrim).Build({ check = check })
