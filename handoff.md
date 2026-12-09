@@ -1,3 +1,59 @@
+## RESUME HERE (2026-12-09, lead): owner picks applied, World 2 Studio green, PR #42 ready for owner review
+- Owner "go ahead with recommended" on the PR #42 questions: board art commissioned (no stand-in), titles and colours approved, Auto refusal kept, confirm card restart line (built by agent 2, asc-confirm-restart, merged), no Onboarding key. Still open: what Ascension points buy. Recorded in the change log, OWNER_QUESTIONS, ASCENSION_SPEC 9.3/10.
+- Lead fix: on phones the restart line got 11.7 px of height; STAYS now leaves one line for it (RacerUiController confirm card).
+- Studio W1 and W2: ui_ascension 93/93 desktop, ui_ascension_phone 54/54 on iPhone 17 Pro. W2 (restarted Studio, id 043dddb2) also: ascend_* clicks 22/23/23, ui_layout 905/896, ui_fix_footer_plate 15/15 both. Click runs need the server setups snapshot, spy and ascend_spy (before each ascend_* click).
+- Offline full run: 158 targets, red only write_hub_registry (no build/hub exports here).
+- Owner: merge PR #41 then #42; Ascension point perks; fourth board art.
+
+## RESUME HERE (2026-12-09, lead): Ascension + Analytics integrated on feature/alex/analytics-ascension
+
+- Merged: asc-server (agent 1), asc-ui (agent 2), analytics (agent 3), theme-outline (agent 3, owner allowed the RacerUpgrades token edit), fix-pulse-scale (agent 2), fix-footer-plate (agent 1). Ascend calls AnalyticsEvents.Ascended.
+- W1 Studio green desktop and iPhone 17 Pro: ui_ascension 89/89, ui_ascension_phone 50/50, ascend_* clicks, ui_layout 905/896, ui_rebirth, ui_fix_footer_plate, ui_settings_profile, ui_buttons (desktop), ui_pulse_hold (desktop).
+- W2 Studio froze in "start play" (DMN_ID_PLAYSERVER not reachable; Assistant plugin updated mid-session, console asks for a Studio restart). W2 ran offline only.
+- Owner questions on the review page: board sign art (Placed=false until a 4th board model), titles/colours, Ascend during Auto race, luck line wording, analytics Onboarding marker, Ascension point perks.
+- The branch also carries PR #41's commits (still open).
+
+## RESUME HERE (2026-12-09, agent 1): footer plate fix on feature/alex/fix-footer-plate (from analytics-ascension b3141706)
+- 2e3e8403 red checks (ui_theme_check section 6; Studio ui_fix_footer_plate at levels 9/10/20 + Stats/Settings), 75e4e475 fix (UiTheme.FooterPlateUnits/HeightUnits, Dojo.FooterPlate divides by the UIScale product, refits on AbsoluteSize), 2e8d8915 audit advisories. Offline red 0 both worlds. Studio run is the lead's.
+- Open: the UIScale walk is copied in IndexAnimeStyle and RacerUiController (audit advisory 7, not done).
+
+## RESUME HERE (2026-12-09, agent 2): Ascension UI on feature/alex/asc-ui (from analytics-ascension 9a1db756 + asc-server 304950ca)
+- ASCENSION_SPEC 9 (proposed): ASCEND is a third Rebirth-panel tab and a view of that panel (not a new ScreenGui), shown from RebirthBest 20 or rank 1, both worlds; rank plate, gives (x2 Luck, Ascension factor only; +1 point), RESETS / STAYS ("Everything else, stat points and World 2 included", per the lead's 9a1db756 reading), status line, ASCEND button mirroring AscensionConfig.CanAscend behind a confirm card. Phones: two columns, nothing scrolls, STAYS on the confirm card only. Profile row ASCENSION (rank + title). Rank glow: Client/AscensionGlow (client only, not a 4.13 aura). Titles and colours in Shared/AscensionLook.
+- Tests: offline Scenarios.ascension_ui (34, both worlds); Studio ui_ascension, ui_ascension_phone (fails state_missing_phone_viewport off a phone view), clicks ascend_tab_opens_view, ascend_button_opens_confirm, ascend_cancel_closes; UiTestSetup ascend_spy proxies Remotes.Ascend (false, "Please wait").
+- agent 1's server (asc-server aca79558) is merged (02f3c2b0); the Rebirth stat-point tile now follows RebirthConfig.NextPoints (b3dfe85b; ui_rebirth and ui_ascension judge it). Offline after the merge: red 0 (W1 77 / 7760, W2 79 / 8073).
+- Before the merge, ui_ascension needed agent 1's server (Remotes.Ascend): ascend_spy asserts the remote exists. Studio owed (lead): ui_ascension desktop, ui_ascension_phone on a phone view, the ascend_* clicks, ui_layout, ui_buttons, ui_settings_profile (7 profile cards now).
+- Offline red 0 (W1 76 / 7677, W2 78 / 7990); selene 19 warnings; rules audit run, its blocking item and loosened-test items fixed.
+## RESUME HERE (2026-12-09, agent 3): Analytics built on feature/alex/analytics (from analytics-ascension 9a1db756)
+
+- docs/ANALYTICS_SPEC.md, Server/AnalyticsEvents.luau. Every call is pcall + task.spawn, and no saved key was added
+  (VERSION stays 19).
+  - Funnel steps 1-8 are sent when the saved data shows the step is reached for the first time, at most once per
+    session.
+  - Every Money and Gems source and sink is logged, with file:line in the spec. Race pay, auto sell and race Gems are
+    batched every 60 s.
+- Integration (lead): the Ascend action calls AnalyticsEvents.Ascended(player, newRank, moneyTaken).
+  AnalyticsEvents.Rebirthed reads the Ascension attribute, so check that name, or switch it to RebirthBest.
+- Tests: Scenarios.analytics (FRAMES=1, W1 109, W2 106), tools/lune/analytics_check, and a RemoteGuardTests row
+  (PanelOpened).
+- Full suite: red 2, both from before this work.
+  - ui_theme_check: 384 pasted Racer outline failures, the same count at base 9a1db756.
+  - write_hub_registry: missing hub exports in the worktree.
+- Owner question 2026-12-09: an optional Onboarding saved key for pre-launch players. Nothing is blocked.
+## RESUME HERE (2026-12-09, agent 3): theme-outline on feature/alex/theme-outline (from analytics-ascension 9a1db756)
+
+- `ui_theme_check` was red on main: 384 hits on 192 lines that paste the stroke colour (18, 22, 43).
+  - That colour is exactly `UiTheme.Outline`, so all 192 now read `UiTheme.Outline`. Nothing changes on screen and
+    nothing is tagged.
+  - The lint is now 698 pass, 0 fail.
+- d1bd3d4b covers six files and fixes the `RACE_PROGRESS_MAP_SPEC` line refs.
+- 941f0597 covers `RacerUpgrades` only.
+  - Owner 2026-12-09, "Allow it (Recommended)": keep it. `UPGRADE_TREE_SPEC:160` now says "no layout edits;
+    colours come from UiTheme" (861cb6ae).
+- Full suite (no argument): red 1, `write_hub_registry` (hub exports missing in this worktree). Rules audit: pass.
+## RESUME HERE (2026-12-09, agent 1): Ascension server on feature/alex/asc-server (from analytics-ascension 2decaa31, merged 9a1db756)
+- 304950ca spec + AscensionConfig; dddab41e red tests; 81d88f26 server; f4896067 VERSION 20 test pins + specs; aca79558 audit fixes. Offline red 0 both worlds; ascension 82/82.
+- Open: agent 2 wires the Rebirth stat point tile to RebirthConfig.NextPoints (RacerUiController is theirs). Board sign: Placed = false until a wider plinth + 4th mesh (owner). Owner questions in ASCENSION_SPEC section 10 (board art, Auto refusal, /wipe). Analytics "first Ascension" event: hook AscensionService.Ascend when analytics lands.
+
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 
 - The Neon dojo trim and the whole UI fix pass are on main. Owner ruled "Merge as built (Recommended)" on the six fix-pass proposals: run lane, phone compact roll and Seconds move approved; green Rebirth fill kept off (UiTheme.Rebirth.MetFillGreen=false); Server Luck pills removed; phone band may cover the weather icon and potions (recorded in design doc 4.40/4.42/4.46 and change log, OWNER_QUESTIONS).

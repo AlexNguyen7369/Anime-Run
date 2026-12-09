@@ -199,6 +199,14 @@ UiSpec.Guis = {
 				Count = "stats", -- one per GachaConfig.STATS
 				DisabledWhen = "no_points_or_disabled_stat",
 			},
+			{
+				-- The ASCEND tab (design doc 4.52, ASCENSION_SPEC 9.1): opens the Rebirth panel on its ASCEND view
+				Path = "Panel/Face/Header/Face/RebirthTabs/AscendTab",
+				Does = "local",
+				Effect = "ascend_view",
+				Count = "dynamic",
+				ClickCoverage = "ui_ascension",
+			},
 		},
 		DisabledStats = {}, -- Every implemented stat accepts allocation with free points.
 		-- The header's free-points read-out (RacerStats.ui.json "1 FREE POINT"): exactly the server's StatPoints,
@@ -288,6 +296,34 @@ UiSpec.Guis = {
 				Arg = "none",
 				Text = "REBIRTH",
 				DisabledWhen = "not_eligible",
+			},
+			-- Ascension (design doc 4.52, ASCENSION_SPEC 9): the ASCEND tab (shown from RebirthBest 20 or rank 1, so its
+			-- count depends on the save) switches the panel to the ASCEND view; the view's button opens the confirm card,
+			-- whose CONFIRM asks the server (RemoteFunction Ascend, no argument) and CANCEL closes it. Pressed through the
+			-- real clicks ascend_* (the tab, ASCEND, CANCEL); CONFIRM through the panel's test seam in ui_ascension
+			-- (Remotes.Ascend intercepted by ascend_spy in both).
+			{
+				Path = "Panel/Face/Header/Face/RebirthTabs/AscendTab",
+				Does = "local",
+				Effect = "ascend_view",
+				Count = "dynamic",
+			},
+			{
+				Path = "Panel/Face/Ascension/AscendButton",
+				Does = "local",
+				Effect = "ascend_confirm",
+			},
+			{
+				Path = "Panel/Face/Ascension/Confirm/ConfirmButton",
+				Does = "remote",
+				Remote = "Ascend",
+				Arg = "none",
+				ClickCoverage = "ui_ascension",
+			},
+			{
+				Path = "Panel/Face/Ascension/Confirm/CancelButton",
+				Does = "local",
+				Effect = "ascend_cancel",
 			},
 		},
 	},
@@ -408,7 +444,7 @@ UiSpec.Settings = {
 	SettingsTab = "RacerSettings/Panel/Face/Header/Face/CategoryTabs/SettingsTab",
 	ProfileTab = "RacerSettings/Panel/Face/Header/Face/CategoryTabs/ProfileTab",
 	ProfileHost = "RacerSettings/Panel/Face/PlayerProfile",
-	ProfileRows = { "TotalRolls", "BestRoll", "CharactersDiscovered", "Speed", "Luck", "SessionTime" },
+	ProfileRows = { "TotalRolls", "BestRoll", "CharactersDiscovered", "Speed", "Luck", "SessionTime", "Ascension" },
 	SoundText = { [true] = "ON", [false] = "OFF" }, -- [sound on]
 	EffectsText = { [true] = "ON", [false] = "OFF" }, -- [ReduceEffects]
 	ProbeVolume = 0.5, -- the test's own Sound (created and destroyed by the sound clicks) must follow the toggle
@@ -478,12 +514,14 @@ UiSpec.Rebirth = {
 	-- Caption = Format with the NEXT rebirth's gain: Multiplier tiles use RebirthConfig.NextMultiplier(RebirthLevel)
 	-- = the luck multi of RebirthLevel + 1 (design doc 4.14), the NEXT TOTAL (x1.5 at level 0, x2 at level 1 ... x10, then x10 per
 	-- rebirth to x100b at 20, the last; owner 2026-10-27 rev. 4, docs/REBIRTH_SPEC.md "Panel"), Next tiles call
-	-- RebirthConfig[Next](RebirthLevel + 1), others read RebirthConfig[Config]. Percent: the value is shown x100, rounded.
+	-- RebirthConfig[Next](RebirthLevel + 1), Points tiles RebirthConfig.NextPoints(RebirthLevel, RebirthBest), others read
+	-- RebirthConfig[Config]. Percent: the value is shown x100, rounded.
 	Tiles = {
 		-- %s = HudFormat.Multi(next multiplier) ("x7.5", HUD spec section 8, owner 2026-10-27; was "x%.2f")
 		{ Name = "LuckReward", Multiplier = true, Format = "%s Luck" },
 		{ Name = "SpeedReward", Next = "SpeedBonus", Percent = true, Format = "+%d%% Speed" }, -- owner 2026-11-03
-		{ Name = "PointReward", Config = "POINTS_PER_REBIRTH", Format = "+%d Stat Point", Plural = "+%d Stat Points" },
+		-- the points the next rebirth gives: none until the level passes RebirthBest (design doc 4.52, RebirthConfig.NextPoints)
+		{ Name = "PointReward", Points = true, Format = "+%d Stat Point", Plural = "+%d Stat Points" },
 	},
 	-- Phones (afff07c): these sections scroll in RebirthMiddle, from Rewards' top to the REBIRTH button's bottom, left of
 	-- the button. There a node is judged by what the scroll window shows of it: clipped to that window for the panel
@@ -1360,7 +1398,7 @@ UiSpec.Announce = {
 }
 
 -- Client scripts that build no ScreenGui but must exist (StarterPlayerScripts.Client).
-UiSpec.ClientScripts = { "RollAnnounce", "BossPrepRun" } -- BossPrepRun: display only, judged by nothing here yet
+UiSpec.ClientScripts = { "RollAnnounce", "BossPrepRun", "AscensionGlow" } -- BossPrepRun: display only, judged by nothing here yet; AscensionGlow: ui_ascension
 
 -- Remotes the UI fires or listens to (ReplicatedStorage.Remotes, RemoteEvents).
 UiSpec.Remotes = {
@@ -2986,6 +3024,88 @@ table.insert(UiSpec.Clicks, {
 	Prepare = rebirthPrepare(true),
 	NeedSetup = { "rebirth_eligible", "spy", "progression_spy" },
 	Expect = { Remote = { Name = "Rebirth", Arg = "none" }, After = { "rebirth_not_optimistic" } },
+})
+---------------------------------------------------------------------------------------------------------------
+-- Ascension clicks (design doc 4.52, ASCENSION_SPEC 9.1 and 9.3): the ASCEND tab, the ASCEND button and CANCEL, pressed
+-- for real, in this order (a KeepPanels chain). The view's state is local attributes the first click's Before sets
+-- (RebirthBest and RebirthLevel at the top level, rank 3) and the last one's restore puts back; the client only
+-- displays them. ascend_spy intercepts Remotes.Ascend, so nothing here can Ascend (CONFIRM is pressed in ui_ascension,
+-- through the panel's seam, with the same proxy).
+table.insert(UiSpec.ServerSetup, {
+	Id = "ascend_spy",
+	What = 'Remotes.Ascend becomes a logging proxy that answers false, "Please wait" (ReplicatedStorage.UiTestAscendSpy '
+		.. "Calls). restore:ascend_spy, or the full restore, puts the real remote back.",
+	When = "before ui_ascension, ui_ascension_phone and the ascend_* clicks; restore after",
+})
+UiSpec.AscensionClicks = { Saved = nil }
+local ASCEND_ATTRS = { RebirthLevel = 20, RebirthBest = 20, Ascension = 3, AscensionPoints = 3 }
+local function ascendState()
+	local player = game:GetService("Players").LocalPlayer
+	local saved = UiSpec.AscensionClicks.Saved
+	if not saved then
+		saved = {}
+		for name in ASCEND_ATTRS do
+			saved[name] = { player:GetAttribute(name) }
+		end
+		UiSpec.AscensionClicks.Saved = saved
+	end
+	for name, value in ASCEND_ATTRS do
+		player:SetAttribute(name, value)
+	end
+end
+local function ascendRestore()
+	local player = game:GetService("Players").LocalPlayer
+	for name, box in UiSpec.AscensionClicks.Saved or {} do
+		player:SetAttribute(name, box[1])
+	end
+	UiSpec.AscensionClicks.Saved = nil
+end
+table.insert(UiSpec.Clicks, {
+	Id = "ascend_tab_opens_view",
+	Gui = "RacerRebirth",
+	Path = "Panel/Face/Header/Face/RebirthTabs/AscendTab",
+	Prepare = (function()
+		local prep = only("RacerRebirth/Panel")
+		prep.Before = function()
+			ascendState()
+			task.wait(0.2) -- the tab shows on the attribute change
+			return nil
+		end
+		prep.LeavePanels = true
+		return prep
+	end)(),
+	NeedSetup = { "ascend_spy" },
+	Expect = { Remote = false, After = { "ascend_view_shown" } },
+})
+table.insert(UiSpec.Clicks, {
+	Id = "ascend_button_opens_confirm",
+	Gui = "RacerRebirth",
+	Path = "Panel/Face/Ascension/AscendButton",
+	Prepare = {
+		KeepPanels = true,
+		LeavePanels = true,
+		TargetActive = true,
+		Before = function()
+			ascendState()
+			return nil
+		end,
+	},
+	NeedSetup = { "ascend_spy" },
+	Expect = { Remote = false, After = { "ascend_confirm_shown" } },
+})
+table.insert(UiSpec.Clicks, {
+	Id = "ascend_cancel_closes",
+	Gui = "RacerRebirth",
+	Path = "Panel/Face/Ascension/Confirm/CancelButton",
+	Prepare = {
+		KeepPanels = true,
+		EndPanels = {},
+		Before = function()
+			return ascendRestore
+		end,
+	},
+	NeedSetup = { "ascend_spy" },
+	Expect = { Remote = false, After = { "ascend_confirm_closed" } },
 })
 -- W2-02 (fa-econ2; WORLD2_SPEC "Undecided arrival"): a travelling player's rebirth is refused with "Travelling"
 -- (RebirthService.Rebirth). The intercepted Rebirth answers that (ServerSetup rebirth_reply_travelling) and the button's

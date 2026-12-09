@@ -15,6 +15,11 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 local playerGui = player:WaitForChild("PlayerGui")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local BossCatalog = require(shared:WaitForChild("BossCatalog"))
@@ -1533,7 +1538,7 @@ do -- its own scope: this file is at Luau's limit of locals
 				bossButton.Visible,
 				PanelSwitch.AnyOpen(),
 				ReplicatedStorage:GetAttribute(BossGateConfig.OPEN_ATTRIBUTE),
-				player:GetAttribute("RebirthLevel")
+				rebirthBest()
 			)
 		then
 			toggleBosses()
@@ -1706,7 +1711,7 @@ local function drawBossButton(phase, inEvent, joinable)
 		end
 	end
 	-- hidden until rebirth 1 (owner 2026-11-20, design doc 4.36); Team keeps its place
-	bossButton.Visible = shown and (player:GetAttribute("RebirthLevel") or 0) >= SidekickConfig.HudFromRebirth
+	bossButton.Visible = shown and rebirthBest() >= SidekickConfig.HudFromRebirth
 	teamButton.Visible = shown -- the second column shows and hides as one (design doc 4.40)
 	bossesOpen = bossesOpen and shown
 	if bossesOpen and not PanelSwitch.AnyOpen() then

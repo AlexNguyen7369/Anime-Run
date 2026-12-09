@@ -173,6 +173,13 @@ to `Shared/PanelBandMath.Rect` (`src/shared/PanelBandMath.luau:23-36`), which ru
 size (`PanelBand.luau:79-94`). The generated Racer panels use the same rect with their own UIScale
 (`RacerUiController.luau:1448-1475`, `fitPanels`). Band panels: `UiSpec.luau:920-933`.
 
+**Footer plates under a panel UIScale (2026-12-09).** A footer lacquer plate (`IndexAnimeStyle` `Dojo.FooterPlate`:
+Rebirth, Stats, Settings, Index, Quests) is sized in its panel's units from the text's screen px divided by the UIScales
+above it (`UiTheme.FooterPlateUnits`, `UiTheme.FooterPlateHeightUnits`): pad x 2 of plate each side of the text, and never
+under 3 px above and below on screen (**proposed**). Before this the plate added screen px to units and was narrower than
+its text under a UIScale below about 0.72 (lead's Studio run: "REBIRTH LEVEL 20" 88 px on a 78 px plate at 1271x601).
+Checks: `tools/lune/ui_theme_check` section 6, Studio `ui_fix_footer_plate` (2 px or more a side, **proposed**).
+
 **Exempt.** Full-screen pages are not in the band and may cover the HUD: the Upgrades tree, Team Setup and the
 Summon page (`UiSpec.luau:1105-1109`; DD 4.33 "Upgrades has no EXIT and hides the HUD buttons while open"; DD 4.45).
 
@@ -289,7 +296,7 @@ presets, each landing at once while reduced (`UiMotion.luau:23-24`):
 | Scroll Dojo panel | unrolls from its centre (DD 4.46 line 811); reduced: a short fade | `PanelSwitch.luau:260-264` |
 | Pop | grows 12% in 0.07 s, back in 0.11 s (about 0.18 s) | `UiMotion.luau:54-79` |
 | SlideIn | from an offset, Back easing, 0.25 s, with fade | `:81-99` |
-| Pulse | loops to a goal and back; stops while reduced | `:140-143` |
+| Pulse | loops to a goal and back; stops while reduced, and in Studio while the LocalPlayer attribute `UiTestHoldPulses` is set (ui_layout measures under it) | `:140-143` |
 | Float | "+$1.2m" rises 46 px and fades over 1.1 s, removed at 1.15 s | `:330-358` |
 | Slam | from scale 1.5 to rest, Back easing, 0.18 s | `:360-377` |
 | Fill | bar tween 0.2 s | `:379-386` |

@@ -34,6 +34,7 @@ A rebirth gives its rewards at once; nothing is chosen. Numbers from `src/shared
 | Luck | a TOTAL multi per level from the table below (not stacked per rebirth) | owner 2026-10-27 rev. 4 (code); DD 4.14 line 219 "the luck totals table is unchanged" | `RebirthConfig.luau:8-10`, `:28-34` |
 | Cruise | +5% per level, additive with the Speed stat points and the tree's Speed branch; +100% at 20 | **placeholder**, DD 4.14 line 208 | `RebirthConfig.luau:18`, `:37-39` |
 | Stat point | +1 per level | fixed, DD 4.14 line 209 "+1 stat point" | `RebirthConfig.luau:19`, `:51-53` |
+| Highest rebirth (DD 4.52) | stat points, unlocks and badges read `RebirthBest` (`RebirthConfig.Best`), the highest level ever reached; the Luck total, cruise and cost read the current level | DD 4.52 (owner 2026-12-09) | `docs/ASCENSION_SPEC.md` section 6 |
 | Money multi | none (x1) | DD 4.14 lists no Money reward | `RebirthConfig.luau:41-43` |
 
 Luck totals (`RebirthConfig.TOTALS`, `src/shared/RebirthConfig.luau:10`; pinned by `Phase2Tests.luau:856`):
@@ -138,7 +139,8 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
   pass") stays built behind that flag, off; turning it on needs the owner (`src/client/RollToast/RacerUiController.luau`, `paintRebirthFill`).
 - Button: REBIRTH, active only when the server's rule (Rules item 1) holds on the shown numbers; "MAX" at level 20.
   It only asks; a success plays the rebirth moment (DD 4.33) (`src/client/RollToast/RacerUiController.luau:561-591`).
-- Footer: "REBIRTH LEVEL n" (`src/client/RollToast/RacerUiController.luau:565-568`).
+- Footer: "REBIRTH LEVEL n" on its lacquer plate, which fits the text at any UIScale (`docs/HUD_LAYOUT_SPEC.md` "Footer
+  plates", Studio check `ui_fix_footer_plate` at levels 9, 10, 20) (`RacerUiController.luau` `refreshRebirth`, `footerLine`).
 
 ## Where the rebirth level gates other things (for reference; rules live in their sections)
 

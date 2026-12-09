@@ -7,6 +7,11 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CharacterPortraits = require(Shared:WaitForChild("CharacterPortraits"))
 local Config = require(Shared:WaitForChild("BossGuideConfig"))
@@ -117,11 +122,7 @@ local function draw()
 end
 
 local function open()
-	if
-		PanelSwitch.IsOpen(NAME)
-		or player:GetAttribute("BossEvent") == true
-		or not Config.Talks(player:GetAttribute("RebirthLevel"))
-	then
+	if PanelSwitch.IsOpen(NAME) or player:GetAttribute("BossEvent") == true or not Config.Talks(rebirthBest()) then
 		return -- already talking, in the arena, or below rebirth 1
 	end
 	pages = Config.Pages(ReplicatedStorage:GetAttribute(Gate.OPEN_ATTRIBUTE) == true)
@@ -171,7 +172,7 @@ end)
 -- His prompt is built off and shows only to a player he talks to. Found again whenever the hub streams back in.
 local function refreshPrompt(d)
 	if d:IsA("ProximityPrompt") and d.Name == Gate.GUIDE_PROMPT then
-		d.Enabled = Config.Talks(player:GetAttribute("RebirthLevel"))
+		d.Enabled = Config.Talks(rebirthBest())
 	end
 end
 local function watch(model)
@@ -186,7 +187,7 @@ workspace.ChildAdded:Connect(watch)
 for _, child in workspace:GetChildren() do
 	watch(child)
 end
-player:GetAttributeChangedSignal("RebirthLevel"):Connect(function()
+local function refreshPrompts()
 	for _, child in workspace:GetChildren() do
 		if child.Name == NAME then
 			for _, d in child:GetDescendants() do
@@ -194,7 +195,9 @@ player:GetAttributeChangedSignal("RebirthLevel"):Connect(function()
 			end
 		end
 	end
-end)
+end
+player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshPrompts)
+player:GetAttributeChangedSignal("RebirthBest"):Connect(refreshPrompts)
 -- Test seams (UiBossGuide): the prompt press and the Next press.
 make("BindableEvent", "Open", root, {}).Event:Connect(open)
 make("BindableEvent", "Advance", root, {}).Event:Connect(advance)

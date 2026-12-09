@@ -25,6 +25,7 @@ local GachaService = require(script.Parent.GachaService)
 local UpgradeService = require(script.Parent.UpgradeService)
 local MarketService = require(script.Parent.MarketService)
 local RebirthService = require(script.Parent.RebirthService)
+local AscensionService = require(script.Parent.AscensionService)
 local BoostService = require(script.Parent.BoostService)
 local DailyLoginService = require(script.Parent.DailyLoginService)
 local QuestService = require(script.Parent.QuestService)
@@ -38,7 +39,7 @@ local ShadowStore = require(script.Parent.ShadowStore)
 local PlayerData = {}
 
 local STORE_NAME = "PlayerStats_v2" -- v2: test saves wiped for the Speed stat scale (owner 2026-10-30); v1 kept untouched
-local VERSION = 19 -- 19: Dojos removed, workshop level prices refunded once (design doc 4.43); 18: BossCredit (docs/BOSS_EVENT_SPEC.md "Paid spawn"); 17: SidekickPity, SidekickLegendaryPity (design doc 4.36); 16: Relics, RelicGear (design doc 4.38); 15: Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed (design doc 4.36); 14: Gems (design doc 4.35); 13: Team of up to 3 ids (docs/TEAM_AND_STAMINA_SPEC.md); 12: car Copies and the workshop Showcase (GachaService); 11: per-track NPC race personal bests
+local VERSION = 20 -- 20: Ascension, AscensionPoints, RebirthBest (design doc 4.52, docs/ASCENSION_SPEC.md); 19: Dojos removed, workshop level prices refunded once (design doc 4.43); 18: BossCredit (docs/BOSS_EVENT_SPEC.md "Paid spawn"); 17: SidekickPity, SidekickLegendaryPity (design doc 4.36); 16: Relics, RelicGear (design doc 4.38); 15: Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed (design doc 4.36); 14: Gems (design doc 4.35); 13: Team of up to 3 ids (docs/TEAM_AND_STAMINA_SPEC.md); 12: car Copies and the workshop Showcase (GachaService); 11: per-track NPC race personal bests
 -- 8: session lock, MoneyEarned, DuelWins; 9: Receipts, Codes (docs/SAVE_SPEC.md)
 local MAX_MONEY = 1e30 -- owner 2026-10-27: World 2 payouts reach about 1e20
 local AUTOSAVE_SECONDS = 60
@@ -238,6 +239,7 @@ function PlayerData.Setup(player)
 	if player:GetAttribute("RebirthLevel") == nil then
 		player:SetAttribute("RebirthLevel", RebirthConfig.DEFAULT_LEVEL)
 	end
+	AscensionService.Setup(player)
 end
 
 -- Returns true if the stats were loaded (or newly created). Yields.
@@ -559,6 +561,7 @@ local function save(player, userId, release, frozen)
 	local shop = ShopService.Snapshot(player)
 	local sidekicks = SidekickService.Snapshot(player)
 	local relics = RelicService.Snapshot(player)
+	local ascension = AscensionService.Snapshot(player)
 	local payload = {
 		Money = cleanInt(money.Value, 0, MAX_MONEY, 0),
 		Gems = cleanInt(player:GetAttribute("Gems"), 0, MAX_MONEY, 0),
@@ -585,6 +588,9 @@ local function save(player, userId, release, frozen)
 		BestTrack = upgrades.BestTrack,
 		TurboCount = upgrades.TurboCount,
 		RebirthLevel = RebirthConfig.CleanLevel(player:GetAttribute("RebirthLevel")),
+		Ascension = ascension.Ascension, -- design doc 4.52
+		AscensionPoints = ascension.AscensionPoints,
+		RebirthBest = ascension.RebirthBest,
 		Boosts = boosts.Boosts,
 		ActiveBoosts = boosts.ActiveBoosts,
 		DailyStreak = daily.DailyStreak,

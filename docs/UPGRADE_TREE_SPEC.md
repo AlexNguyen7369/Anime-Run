@@ -157,8 +157,8 @@ How the effects combine:
 - Colours (owner 2026-12-08, "neon dojo trim", DD 4.46; values **proposed**, `docs/UI_NEON_TRIM_SPEC.md` section 1):
   every colour of the tree comes from `Shared/UpgradeTreeLook`, which is built from `UiTheme` tokens; the view
   (`src/client/RollToast/Ui/UpgradeTreeView.luau`) holds no colour of its own. The generated chrome
-  (`src/client/Ui/RacerUpgrades.luau`, DO NOT EDIT) still bakes its old colours; the view repaints those parts from the
-  look when it binds. Navy becomes `Trim.Ink` / `Trim.InkDeep`, cyan becomes `Trim.Gold`; everything else stays.
+  (`src/client/Ui/RacerUpgrades.luau`, no layout edits; colours come from UiTheme, owner 2026-12-09) still bakes
+  its old colours; the view repaints those parts from the look when it binds. Navy becomes `Trim.Ink` / `Trim.InkDeep`, cyan becomes `Trim.Gold`; everything else stays.
 
 | Part | Before | Now |
 |---|---|---|

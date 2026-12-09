@@ -301,20 +301,31 @@ function Dojo.FooterPlate(line, pad)
 	local parent = line.Parent
 	local plate = parent:FindFirstChild("FooterPlate")
 		or Dojo.Lacquer(make("Frame", "FooterPlate", parent, { AnchorPoint = Vector2.new(0.5, 0.5), Active = false }))
+	-- The UIScales above the plate: TextBounds are screen px, the plate's Size is in its parent's units
+	local function scale()
+		local product, o = 1, parent
+		while o and not o:IsA("LayerCollector") do
+			local s = o:FindFirstChildOfClass("UIScale")
+			if s then
+				product *= s.Scale
+			end
+			o = o.Parent
+		end
+		return product
+	end
 	local function fit()
 		local p = pad or 14
 		plate.ZIndex = math.max(line.ZIndex - 1, 1)
 		plate.Visible = line.Visible and line.Text ~= ""
 		local center = line.Position + UDim2.new(line.Size.X.Scale / 2, line.Size.X.Offset / 2, 0, 0)
 		plate.Position = center + UDim2.new(0, 0, line.Size.Y.Scale / 2, line.Size.Y.Offset / 2)
-		plate.Size = UDim2.new(
-			0,
-			math.min(line.TextBounds.X, line.AbsoluteSize.X) + 4 * p,
-			line.Size.Y.Scale,
-			line.Size.Y.Offset + p
-		)
+		local textPx = math.min(line.TextBounds.X, line.AbsoluteSize.X)
+		local s = scale()
+		local tall = UiTheme.FooterPlateHeightUnits(line.Size.Y.Offset, line.TextBounds.Y, s, p)
+		plate.Size = UDim2.new(0, UiTheme.FooterPlateUnits(textPx, s, p), line.Size.Y.Scale, tall)
 	end
-	for _, prop in { "TextBounds", "Position", "Size", "Visible", "Text" } do
+	-- AbsoluteSize too: a new UIScale (another viewport) can leave TextBounds as they were (text held at its max size)
+	for _, prop in { "TextBounds", "AbsoluteSize", "Position", "Size", "Visible", "Text" } do
 		line:GetPropertyChangedSignal(prop):Connect(fit)
 	end
 	fit()

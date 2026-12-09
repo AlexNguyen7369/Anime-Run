@@ -117,6 +117,7 @@ UiScenarios.Names = {
 	"ui_run_visual",
 	"ui_inventory",
 	"ui_legacy_controls",
+	"ui_pulse_hold", -- the pulse hold ui_layout measures under (UiPulseHold; UiSpec.TransientScales)
 	"ui_layout",
 	"ui_hitboxes",
 	"ui_buttons",
@@ -248,7 +249,10 @@ UiScenarios.Names = {
 	"ui_fix_run_lane",
 	"ui_fix_team_seconds",
 	"ui_fix_rebirth_bar",
+	"ui_fix_footer_plate", -- the footer text inside its lacquer plate at rebirth 9, 10, 20 (lead 2026-12-09)
 	"ui_neon_trim", -- the HUD recolour: lacquer, gold rim, glow, Turbo fill, alert badges (UiNeonTrim; design doc 4.46 "Neon dojo trim")
+	"ui_ascension", -- the ASCEND tab, view, confirm, profile title and rank glow (UiAscension; design doc 4.52, ASCENSION_SPEC 9)
+	"ui_ascension_phone", -- the same view at a phone-height game view (run there; it reports phone_view otherwise)
 	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
 	"ui_boss_guide", -- Gojio's conversation at the boss gate (UiBossGuide; docs/BOSS_GUIDE_SPEC.md)
@@ -295,6 +299,7 @@ K.UNSUPPORTED_LAYOUT = {
 function K.teamIds()
 	return string.split(player:GetAttribute("Team") or "", ",")
 end
+K.UiMotion = require(script.Parent.Parent:WaitForChild("UiMotion"))
 local legacyObserver = nil
 
 ---------------------------------------------------------------------------------------------------------------
@@ -374,6 +379,9 @@ UiScenarios.Needs = {
 	ui_hitboxes = { "team_full" },
 	-- Money at twice the first rebirth's cost, so its met and unmet fills hold on any save (UiTestSetup rebirth_fill)
 	ui_fix_rebirth_bar = { "rebirth_fill" },
+	-- Remotes.Ascend intercepted (nothing really Ascends); a shown runner of this player carries the rank glow
+	ui_ascension = { "ascend_spy", "auto_racing" },
+	ui_ascension_phone = { "ascend_spy" },
 }
 -- Put back right after the scenario that asked (RestoreSetups runs only at the end of a full run), so later scenarios
 -- see the saved RebirthLevel again.
@@ -387,6 +395,7 @@ FX.RESTORE_AFTER = {
 	auto_racing = true,
 	auto_roll_on = true,
 	rebirth_fill = true,
+	ascend_spy = true,
 }
 UiScenarios.Applied = {} -- setup id -> true once asked for (restored by RestoreSetups)
 -- The attribute each state shows on the LocalPlayer once it holds (waited for after the request)
@@ -5203,6 +5212,11 @@ function S.ui_layout(res)
 		repeat
 			renderFrame()
 		until not moving() or os.clock() > restBy
+		-- A running pulse (the Bosses button's PulseScale while an event is joinable, 1.0-1.02) is feedback the model
+		-- counts as 1 (UiSpec.TransientScales): every UiMotion.Pulse rests while UiTestHoldPulses is set (Studio seam),
+		-- so the engine is measured at 1 too; the pulses run again after (lead's Studio run 2026-12-09, BossButton
+		-- 86x96 engine vs 84x94 model)
+		player:SetAttribute(K.UiMotion.HOLD_PULSES, true)
 		-- The real mouse may rest on a HUD button: its HoverScale (RacerMotion, 1.035) is feedback the model counts as 1
 		-- (UiSpec.TransientScales), so the engine is measured at 1 too and the hover is put back after
 		local hovered = {}
@@ -5212,9 +5226,35 @@ function S.ui_layout(res)
 				o.Scale = 1
 			end
 		end
-		if next(hovered) then
-			renderFrame()
+		-- the pulse and hover scales on the measured elements and their ancestors are at rest, as the model counts them
+		-- (MotionScale: the open panels' motion was waited for above). A hover tween put back to 1 may still be
+		-- finishing: waited for briefly (Waits.MotionRest at most), then judged.
+		local function unrested()
+			local out, seen = {}, {}
+			for _, e in elementsFor(state.Open) do
+				local o = effectivelyVisible(e.obj) and e.obj or nil
+				while o and not o:IsA("LayerCollector") do
+					for _, s in o:GetChildren() do
+						if
+							not seen[s]
+							and s:IsA("UIScale")
+							and (s.Name == "PulseScale" or s.Name == "HoverScale")
+							and math.abs(s.Scale - 1) > 1e-3
+						then
+							seen[s] = true
+							table.insert(out, pathOf(s) .. (" %.3f"):format(s.Scale))
+						end
+					end
+					o = o.Parent
+				end
+			end
+			return out
 		end
+		local settleBy = os.clock() + UiSpec.Waits.MotionRest
+		repeat
+			renderFrame()
+		until #unrested() == 0 or os.clock() > settleBy
+		checkList(res, "transient_scales_at_rest_" .. state.Name, unrested())
 		local sim = provider({ Name = "current_sim", Size = viewport() })
 		local worst, worstPath = 0, "none"
 		for _, e in elementsFor(state.Open) do
@@ -5253,6 +5293,7 @@ function S.ui_layout(res)
 				scale.Scale = value
 			end
 		end
+		player:SetAttribute(K.UiMotion.HOLD_PULSES, nil) -- the pulses run again
 		restore()
 	end
 	hudPairChecks(res)
@@ -6532,6 +6573,8 @@ function S.ui_settings_profile(res)
 		CharactersDiscovered = HudFormat.SpeedText(data and #data:GetChildren() or 0),
 		Speed = HudFormat.RateText(type(cruise) == "number" and cruise == cruise and cruise or 0),
 		Luck = string.format("%s · %d pts", HudFormat.Multi(GachaConfig.Multis(allocation).Luck), allocation.Luck),
+		-- the rank title (design doc 4.52, ASCENSION_SPEC 9.5)
+		Ascension = require(ReplicatedStorage.Shared.AscensionLook).ProfileText(attr("Ascension")),
 	}
 	local mismatches = {}
 	for rowName, want in expected do
@@ -9363,6 +9406,21 @@ K.fixHud = require(script.Parent.UiFixHud).Build({ check = check, setPanels = se
 for name, fn in K.fixHud.Scenarios do
 	S[name] = fn
 end
+K.ascension = require(script.Parent.UiAscension).Build({
+	check = check,
+	setPanels = setPanels,
+	requestSetup = UiScenarios.RequestSetup,
+})
+for name, fn in K.ascension.Scenarios do
+	S[name] = fn
+end
+for cond, fn in K.ascension.After do
+	access.After[cond] = fn
+end
+K.pulseHold = require(script.Parent.UiPulseHold).Build({ check = check })
+for name, fn in K.pulseHold.Scenarios do
+	S[name] = fn
+end
 K.neonTrim = require(script.Parent.UiNeonTrim).Build({ check = check })
 for name, fn in K.neonTrim.Scenarios do
 	S[name] = fn
@@ -9780,6 +9838,8 @@ function UiScenarios.Run(name)
 	-- T-09: a scenario that recorded no check of its own (body skipped or emptied) fails.
 	local before = #res.checks
 	local ran, runErr = xpcall(fn, debug.traceback, res)
+	-- ui_layout holds every pulse while it measures (UiMotion.HOLD_PULSES); an error mid-measure never leaves them held
+	player:SetAttribute(K.UiMotion.HOLD_PULSES, nil)
 	local own = #res.checks - before
 	check(res, "scenario_ran", ran and "no error" or tostring(runErr), "no error", ran)
 	check(res, "has_checks", own, ">= 1", own >= 1)

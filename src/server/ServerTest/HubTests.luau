@@ -32,7 +32,8 @@
 --     (the Team stall, prompt OpenTeam), OutlineTrack (the runner lane), Floor* (the plateau's collision stand-ins),
 --     PadLink (the pad's link to Track 1, exempt from the road gap). Every hub piece Model has a PrimaryPart whose
 --     LookVector is its front.
---   Shared/LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter" } (Main starts the service with it).
+--   Shared/LeaderboardConfig.LIVE_BOARDS = { "MoneyEarned", "Rolls", "RarestCharacter", "Ascension" } (Main starts the
+--   service with it; Ascension, design doc 4.52, has no hub sign yet: Placed = false).
 --   Shared/TerrainShape.Height(x, z) includes the hub's outside slope (WRS 4.5 "Mountain ring and outside terrain").
 --
 -- Offline: lune run tools/lune/server_scenarios <1|2> HubTests.hub_layout HubTests.hub_leaderboards HubTests.hub_pedestals
@@ -715,12 +716,23 @@ function Tests.hub_leaderboards()
 		local Config = require(Shared.LeaderboardConfig)
 		local Service = require(Server.LeaderboardService)
 		local PlayerData = require(Server.PlayerData)
-		local ids = {}
+		-- the three hub boards, plus design doc 4.52's HIGHEST ASCENSION (owner 2026-12-09), which has no hub spot yet
+		-- (Placed = false, docs/ASCENSION_SPEC.md section 8): the geometry below judges the placed boards only
+		local all, ids = {}, {}
 		for _, board in Config.Boards do
-			table.insert(ids, board.Id)
+			table.insert(all, board.Id)
+			if board.Placed ~= false then
+				table.insert(ids, board.Id)
+			end
 		end
 		flag(
 			"boards_config_unchanged",
+			table.concat(all, " ") == "MoneyEarned Rolls RarestCharacter Ascension",
+			table.concat(all, " "),
+			"MoneyEarned Rolls RarestCharacter Ascension"
+		)
+		flag(
+			"boards_placed_three",
 			table.concat(ids, " ") == "MoneyEarned Rolls RarestCharacter",
 			table.concat(ids, " "),
 			"MoneyEarned Rolls RarestCharacter"
@@ -731,15 +743,15 @@ function Tests.hub_leaderboards()
 		end
 		flag(
 			"boards_stores_unchanged",
-			table.concat(stores, " ") == "LB_MoneyEarned_v1 LB_Rolls_v1 LB_RarestCar_v1",
+			table.concat(stores, " ") == "LB_MoneyEarned_v1 LB_Rolls_v1 LB_RarestCar_v1 LB_Ascension_v1",
 			table.concat(stores, " ")
 		)
 		local live = type(Config.LIVE_BOARDS) == "table" and table.concat(Config.LIVE_BOARDS, " ") or "missing"
 		flag(
-			"boards_live_all_three",
-			live == "MoneyEarned Rolls RarestCharacter",
+			"boards_live_all_four",
+			live == "MoneyEarned Rolls RarestCharacter Ascension",
 			live,
-			"MoneyEarned Rolls RarestCharacter"
+			"MoneyEarned Rolls RarestCharacter Ascension"
 		)
 
 		-- the models: SpawnArea.Leaderboards/Board_<Id>, each its own model with a Panel and a SurfaceGui "Board". Geometry is

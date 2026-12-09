@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BigMoney = require(Shared.BigMoney)
+local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "Analytics": never blocks or fails an action
 local MarketConfig = require(Shared.MarketConfig)
 local MoneyService = require(script.Parent.MoneyService)
 local BoostService = require(script.Parent.BoostService)
@@ -92,6 +93,7 @@ function MarketService.Purchase(player, kind, id)
 		end
 		money.Value -= item.Price
 	end
+	AnalyticsEvents.Sink(player, AnalyticsEvents.MONEY, item.Price, AnalyticsEvents.T.Shop, kind .. ":" .. id)
 	setCopies(player, kind, id, copies + 1)
 	return true, string.format("Purchased %s • Owned x%d", item.Name, copies + 1)
 end

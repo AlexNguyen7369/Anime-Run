@@ -1549,6 +1549,9 @@ local function leaderboards(startCFrame)
 	local rf = facing(startCFrame, here.X, here.Y, SpawnArea.CENTRE.X, SpawnArea.CENTRE.Y)
 	root(folder, rf)
 	for i, board in LeaderboardConfig.Boards do
+		if board.Placed == false then
+			continue -- not on the hub yet (LeaderboardConfig: the Ascension board waits for the owner's spot)
+		end
 		local f = rf * CFrame.new(-(i - 2) * B.Spacing, 0, B.RowBack)
 		local sign = Instance.new("Model")
 		sign.Name = "Board_" .. board.Id

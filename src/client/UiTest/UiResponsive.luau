@@ -1760,7 +1760,18 @@ local function racerChrome(out, frame, small, units)
 	})
 	function g.tabsRow(rel)
 		local strip = put(rel, placeProps(56, g.Tabs, W - 112, 40))
-		local width = math.min(300, math.floor((W - 120) / 2))
+		-- two tabs; three share the row in thirds (the Rebirth strip's ASCEND tab, ASCENSION_SPEC 9.1)
+		local shown = 0
+		for _, tab in strip and strip:GetChildren() or {} do
+			if tab:IsA("TextButton") and tab.Visible then
+				shown += 1
+			end
+		end
+		-- the strip less the list's gaps, shared (RacerUiController tabsRow); two tabs: (W - 120) / 2 as before
+		local n = math.max(2, shown)
+		local list = strip and strip:FindFirstChildOfClass("UIListLayout")
+		local padding = list and list.Padding.Offset or 8
+		local width = math.min(300, math.floor((W - 112 - (n - 1) * padding) / n))
 		for _, tab in strip and strip:GetChildren() or {} do
 			if tab:IsA("TextButton") then
 				out[tab] = { Size = UDim2.fromOffset(width, 40) }
@@ -1906,10 +1917,12 @@ RUNTIME["RacerSettings/Panel"] = function(out, frame, input)
 	if #plates == 0 then
 		return
 	end
-	-- 4.46 settings_profile: cards in two columns of three, the name over the value
+	-- 4.46 settings_profile: cards in two columns (seven cards since ASCENSION, ASCENSION_SPEC 9.5: four rows), the name
+	-- over the value
 	local pad = u(SPACE.Pad) -- gap: the rows' 12 above
 	local cardW = math.floor((width - gap) / 2)
-	local cardH = math.floor((g.Height - 2 * gap) / 3)
+	local gridRows = math.ceil(#plates / 2)
+	local cardH = math.floor((g.Height - (gridRows - 1) * gap) / gridRows)
 	local textX = pad + u(SPACE.Inner)
 	local textW = cardW - textX - pad
 	-- cards grow to hold 13 px lines (RacerUiController, fix-hud-3)

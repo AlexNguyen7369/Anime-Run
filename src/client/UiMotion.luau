@@ -153,6 +153,15 @@ end
 -- Loops `instance` between its current properties and `goal` (reversing), one way in `period` seconds.
 -- Returns a stop function that puts the starting values back. While reduced nothing loops: the loop follows the setting
 -- as it changes (a pulse made before REDUCED EFFECTS turned on stops and lands on its starting values, design doc 4.20).
+-- Studio test seam: while the LocalPlayer attribute UiTestHoldPulses is true, every Pulse rests at its start values as
+-- under reduced motion (ui_layout measures the engine with the transient scales at 1, as its model counts them,
+-- UiSpec.TransientScales). Studio only; never read in a live game.
+UiMotion.HOLD_PULSES = "UiTestHoldPulses"
+function UiMotion.PulsesHeld()
+	local player = Players.LocalPlayer
+	return RunService:IsStudio() and player ~= nil and player:GetAttribute(UiMotion.HOLD_PULSES) == true
+end
+
 function UiMotion.Pulse(instance, goal, period)
 	local start = {}
 	for property in goal do
@@ -163,7 +172,7 @@ function UiMotion.Pulse(instance, goal, period)
 		if stopped then
 			return
 		end
-		if UiMotion.Reduced() then
+		if UiMotion.Reduced() or UiMotion.PulsesHeld() then
 			if tween then
 				tween:Cancel()
 				tween = nil
@@ -199,6 +208,7 @@ function UiMotion.Pulse(instance, goal, period)
 	local player = Players.LocalPlayer
 	if player then
 		table.insert(connections, player:GetAttributeChangedSignal("ReduceEffects"):Connect(sync))
+		table.insert(connections, player:GetAttributeChangedSignal(UiMotion.HOLD_PULSES):Connect(sync))
 	end
 	pcall(function()
 		table.insert(connections, GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(sync))

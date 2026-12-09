@@ -50,6 +50,7 @@ local UpgradeService = require(script.Parent.UpgradeService)
 local WeatherService = require(script.Parent.WeatherService)
 local MarketService = require(script.Parent.MarketService)
 local RebirthService = require(script.Parent.RebirthService)
+local AscensionService = require(script.Parent.AscensionService)
 local BoostService = require(script.Parent.BoostService)
 local DailyLoginService = require(script.Parent.DailyLoginService)
 local DuelService = require(script.Parent.DuelService)
@@ -404,6 +405,7 @@ local bootReport = require(script.Parent.Boot).Run({
 	},
 	{ Name = "MarketService", Required = true, Fn = MarketService.Start }, -- the spawn-area aura and trail market
 	{ Name = "RebirthService", Required = true, Fn = RebirthService.Start },
+	{ Name = "AscensionService", Required = true, Fn = AscensionService.Start }, -- design doc 4.52
 	{ Name = "BoostService", Required = true, Fn = BoostService.Start },
 	{ Name = "DailyLoginService", Required = true, Fn = DailyLoginService.Start },
 	{ Name = "DuelService", Required = false, Fn = DuelService.Start }, -- player vs player duels, no stake (docs/DUEL_SPEC.md)
@@ -435,6 +437,14 @@ local bootReport = require(script.Parent.Boot).Run({
 		Required = false,
 		Fn = function()
 			require(script.Parent.BadgeAwards).Start() -- milestone badges: join check, Squad Up (design doc 4.51)
+		end,
+	},
+	{
+		Name = "AnalyticsEvents",
+		Required = false,
+		Fn = function()
+			-- design doc 7 "Analytics": Remotes.PanelOpened, the payout flush and the leave flush (docs/ANALYTICS_SPEC.md)
+			require(script.Parent.AnalyticsEvents).Start()
 		end,
 	},
 	{

@@ -18,7 +18,7 @@ rival per track"). It is display only: the server decides the race result, the t
 |---|---|---|
 | Route maths | `src/shared/RaceProgressMap.luau` | Pure functions: route build, progress, point, view projection, status, time format |
 | Map view | `src/client/RaceProgressMap.luau` | Draws the route, YOU and the rival on the HUD's `RaceMap` card |
-| Card layout | `src/client/RollToast/Ui/RacerHud.luau:143-149`, `:244-250` | Generated frame `RaceMap` and its `RaceMapCanvas` |
+| Card layout | `src/client/RollToast/Ui/RacerHud.luau:139-145`, `:232-238` | Generated frame `RaceMap` and its `RaceMapCanvas` |
 | Attach | `src/client/RollToast/RacerUiController.luau:49` | `require(client.RaceProgressMap).Attach(hud)` |
 | Personal bests | `src/server/RaceTimeService.luau` | Server-owned best time per track, saved by `PlayerData` |
 
@@ -97,8 +97,8 @@ and colour is **proposed**.
 
 ## 5. Place on screen
 
-- `RaceMap` is 360 x 260 with its canvas 340 x 196 at (10, 44) (`src/client/RollToast/Ui/RacerHud.luau:143-149`,
-  `:244-250`) (**proposed**).
+- `RaceMap` is 360 x 260 with its canvas 340 x 196 at (10, 44) (`src/client/RollToast/Ui/RacerHud.luau:139-145`,
+  `:232-238`) (**proposed**).
 - Each frame the map is anchored top right, 68 px from the top (64 at viewport height 500 or less), and at least 20 px
   from the right edge (10 on phones). When `HudChrome`'s right column (`ShopColumn`) shows, the map keeps 8 px left of
   it (`src/client/RaceProgressMap.luau:481-499`) (**proposed**). The map never pushes HUD entries (`:496-497`).
