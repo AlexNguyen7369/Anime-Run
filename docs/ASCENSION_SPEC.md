@@ -140,14 +140,30 @@ Current level (`RebirthLevel`), DD 4.52's three exceptions:
 
 ## 8. Board
 
-`LeaderboardConfig.Boards` gains `{ Id = "Ascension", Title = "HIGHEST ASCENSION", Store = "LB_Ascension_v1",
-Placed = false }`, and `LIVE_BOARDS` lists it, so scores (the rank, written when above 0) are written and read from
-now on. A row's value reads `Rank n` (**proposed**).
+`LeaderboardConfig.Boards` gains `{ Id = "Ascension", Title = "HIGHEST ASCENSION", Store = "LB_Ascension_v1" }`, and
+`LIVE_BOARDS` lists it, so scores (the rank, written when above 0) are written and read. A row's value reads `Rank n`
+(**proposed**).
 
-DD 4.52 puts it on the same plinth as the other three (amending 4.43 item 2; placement and model **proposed**). The
-plinth and the three board meshes are one Blender row (`Server/PlazaDressing`, `HubPieceAssets` LeaderboardRow: boards at
--16 / 0 / 16), so a fourth needs a wider plinth and a fourth board mesh, an art step for the owner to approve. Until it
-lands, `Placed = false` keeps `Shared/SpawnArea` from building a stand-in sign off the end of the plinth.
+DD 4.52 puts it on the same plinth as the other three (amending 4.43 item 2). Art (owner 2026-12-09, "the leaderboard
+art is also approved"; renders `assets/hub_pieces/boards_asc/`, builder `tools/blender/hub/boards/build_boards.py`):
+
+- `Board_Ascension` is the same gabled board as the other three (15.6 wide at the eaves, 20.8 tall) with a violet crown
+  (the set's gem colour #A85BE0) and its `Panel_Ascension` (10 x 12.5 x 0.2). Read left to right from the spawn:
+  MONEY EARNED, MOST ROLLS, RAREST CHARACTER, HIGHEST ASCENSION (config order).
+- One `LeaderboardPlinth` for four: 66 wide at the top, 68 x 8 with its lower step, 4 lanterns (none at the centre,
+  where the plaque stands). `HubPieceAssets` LeaderboardRow: board and panel `At` x -24 / -8 / 8 / 24 (y 3.4, z -0.4).
+- `LeaderboardConfig.BOARD.Spacing` stays 16; `Shared/SpawnArea` centres the row on its frame whatever the count
+  (`-(i - (n + 1) / 2) * Spacing`), so the stand-in signs stand under the meshes.
+
+Placement (owner 2026-12-09, verbatim "A: move ~9 studs (Recommended)"; all values **proposed**): a 68 x 8 row fails
+the L1 spot's clearances (1.8 from the runner lane, 0.0 from the court ring, against 3 and 4; at L1 at most about 57
+wide fits), so the row moves to world **(0.30, -124.33)**, yaw 0, facing the spawn (`HubLayout.Positions.Leaderboards`,
+`HubLayout.Sizes.Leaderboards` 68 x 8, `HubRemodel` both worlds). Clearances there (68 x 8): runner lane 3.6, court
+ring 4.2, Items stall 4.3, rim 10.8, roads 49.6 (World 1). The boards' plaza and the closed `items - court gate 270`
+path are re-exported from `tools/blender/plaza/remodel_sakura_hub_d4.py` with the new spot; the closed path's last leg
+meets the row square on through the post nearest the row's centre on the Items side (2 off the centre: the inner post
+of the board there) and stops 1 behind the row's line. The clearance tests measure the real plinth (68 x 8), not the
+old 47 x 8 row of eaves.
 
 ## 9. UI (agent 2)
 
@@ -231,7 +247,7 @@ ASCENDING GIVES heading is dropped and its two cards stay.
 ## 10. Owner answers (2026-12-09, "go ahead with recommended", PR #42 review page)
 
 1. Fourth board: commission the art (a wider plinth and a fourth board mesh, drafts for approval). Until it lands,
-   `HIGHEST ASCENSION` is written and read but has no sign (no stand-in).
+   `HIGHEST ASCENSION` is written and read but has no sign (no stand-in). (Art approved and placed 2026-12-09, section 8.)
 2. The rank titles and glow colours of 9.4 are approved.
 3. Ascend stays refused while Auto racing ("Stop Auto before ascending"), as Rebirth is.
 4. The confirm card says that the rebirth Luck and speed bonus restart at level 0 (9.3; wording **proposed**).

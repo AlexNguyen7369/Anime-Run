@@ -716,8 +716,8 @@ function Tests.hub_leaderboards()
 		local Config = require(Shared.LeaderboardConfig)
 		local Service = require(Server.LeaderboardService)
 		local PlayerData = require(Server.PlayerData)
-		-- the three hub boards, plus design doc 4.52's HIGHEST ASCENSION (owner 2026-12-09), which has no hub spot yet
-		-- (Placed = false, docs/ASCENSION_SPEC.md section 8): the geometry below judges the placed boards only
+		-- the four hub boards: the three of item 2 and design doc 4.52's HIGHEST ASCENSION (owner 2026-12-09, placed on the same
+		-- plinth, docs/ASCENSION_SPEC.md section 8); the geometry below judges the placed boards
 		local all, ids = {}, {}
 		for _, board in Config.Boards do
 			table.insert(all, board.Id)
@@ -732,10 +732,10 @@ function Tests.hub_leaderboards()
 			"MoneyEarned Rolls RarestCharacter Ascension"
 		)
 		flag(
-			"boards_placed_three",
-			table.concat(ids, " ") == "MoneyEarned Rolls RarestCharacter",
+			"boards_placed_four",
+			table.concat(ids, " ") == "MoneyEarned Rolls RarestCharacter Ascension",
 			table.concat(ids, " "),
-			"MoneyEarned Rolls RarestCharacter"
+			"MoneyEarned Rolls RarestCharacter Ascension"
 		)
 		local stores = {}
 		for _, board in Config.Boards do
@@ -829,6 +829,51 @@ function Tests.hub_leaderboards()
 			prev = s or prev
 		end
 		flag("boards_left_to_right_in_config_order", order)
+		-- centred on the row, Spacing apart (design doc 4.52: -24 / -8 / 8 / 24 seen from the spawn, under the meshes'
+		-- LeaderboardRow At)
+		local right = Vector2.new(-D.Pieces.Leaderboards.At.Y, D.Pieces.Leaderboards.At.X).Unit
+		local worstCentre, centres = 0, {}
+		for i, id in ids do
+			local cf = frameOf(boards[id])
+			local s = cf and spot and (flat(cf.Position) - HUB - spot):Dot(right)
+			local want = D.Board.Centres[i]
+			worstCentre = math.max(worstCentre, (s and want) and math.abs(s - want) or math.huge)
+			table.insert(centres, s and ("%.1f"):format(s) or "-")
+		end
+		flag(
+			"boards_centred_on_row",
+			#ids == #D.Board.Centres and worstCentre <= D.Board.CentreTol,
+			table.concat(centres, " "),
+			table.concat(D.Board.Centres, " ")
+		)
+		-- the meshes (Server/PlazaDressing) stand only as a whole row: until every placed board has its uploaded Board_<Id>
+		-- (the four-board export), no LeaderboardRow mesh loads and the stand-ins stay
+		local Dressing = require(Server.PlazaDressing)
+		local ready = type(Dressing.BoardRowReady) == "function" and Dressing.BoardRowReady or nil
+		local function rows(keys)
+			local have = {}
+			for _, k in keys do
+				have[k] = { Asset = 1 }
+			end
+			return function(key)
+				return have[key]
+			end
+		end
+		local three = { "Board_MoneyEarned", "Board_Rolls", "Board_RarestCharacter", "LeaderboardPlinth" }
+		local four = table.clone(three)
+		table.insert(four, "Board_Ascension")
+		flag(
+			"boards_mesh_row_waits_for_all",
+			ready ~= nil and ready(rows(three)) == false and ready(rows({})) == false and ready(rows(four)) == true,
+			ready
+					and ("%s %s %s"):format(
+						tostring(ready(rows(three))),
+						tostring(ready(rows({}))),
+						tostring(ready(rows(four)))
+					)
+				or "no PlazaDressing.BoardRowReady",
+			"false false true"
+		)
 		flag("boards_no_header", find(folder, "BillboardGui") == nil) -- B5
 
 		-- rendering: two columns (B1), " rolls" (B4), "No data yet" on an empty board

@@ -32,12 +32,15 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "blender", "plaza"))
 import build_plaza as bp  # noqa: E402  (M mesh builder, mat, palette)
 
-OUT = os.path.join(ROOT, "assets", "hub_pieces", "boards")
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
 
 def arg(name, default=None):
 	return ARGS[ARGS.index(name) + 1] if name in ARGS else default
+
+
+# --out: where the review renders, mocks and stats go (default the approved set's folder)
+OUT = os.path.abspath(arg("--out", os.path.join(ROOT, "assets", "hub_pieces", "boards")))
 
 
 WORLD = int(arg("--world", "1"))
@@ -67,7 +70,11 @@ BOARDS = [  # LeaderboardConfig.Boards, in sign order, read left to right from t
 	("MoneyEarned", "MONEY EARNED", "hb_gold"),
 	("Rolls", "MOST ROLLS", "hb_silver"),
 	("RarestCharacter", "RAREST CHARACTER", "hb_bronze"),
+	# design doc 4.52 Ascension (owner 2026-12-09, art approved): the fourth board on the same plinth, a violet crown (the
+	# set's gem colour, near ASCENSION_SPEC 9.4's rank 4 violet); --boards 3 builds the approved three-board row
+	("Ascension", "HIGHEST ASCENSION", "hb_gem"),
 ]
+BOARDS = BOARDS[: int(arg("--boards", str(len(BOARDS))))]
 BOARD_W, BOARD_H = 14.0, 20.0  # proposed, WORLD_REDESIGN_SPEC 4.5
 PANEL = (10.0, 0.2, 12.5)  # Panel_<Id>: width x depth x height (studs); centre in the board's frame below
 PANEL_C = (0.0, -0.1, 7.85)
@@ -269,6 +276,8 @@ def plinth(n):
 		for k in range(3):  # gold studs along the field
 			leaf_face(m, Vector((side * (4.0 + k * 0.95), PLAQUE_Z)), (1, 1), 0.36, 0.36, "hb_gold", -2.86)
 	for x in [(k - (n - 1) / 2) * BOARD_STEP + d for k in range(n) for d in (-8,)] + [((n - 1) / 2) * BOARD_STEP + 8]:
+		if abs(x) < 7.0:
+			continue  # an even row puts a gap (and a lantern) at the centre: the plaque stands there
 		lantern(m, x, -3.4, 0.7, s=1.0)
 		FX["Fx_LanternGlow_%+.0f" % x] = ((x, -3.4, 2.0), "faint warm flicker (light only, shared with the plaza lanterns)")
 	FX["Fx_PlaqueGlint"] = ((0, -3.1, PLAQUE_Z), "slow gold glint across the plaque, every few seconds")
@@ -366,6 +375,7 @@ MOCK_ROWS = {
 	"MoneyEarned": ["$4.82Qa", "$1.37Qa", "$918T", "$402T", "$255T", "$97.1T", "$41.6T", "$8.20T", "$2.44T", "$615B"],
 	"Rolls": ["48,210", "31,977", "25,004", "19,880", "12,345", "9,870", "7,402", "5,116", "3,090", "1,204"],
 	"RarestCharacter": ["1 in 25M", "1 in 10M", "1 in 5M", "1 in 2.5M", "1 in 1M", "1 in 750K", "1 in 500K", "1 in 250K", "1 in 100K", "1 in 50K"],
+	"Ascension": ["Rank 10", "Rank 9", "Rank 7", "Rank 6", "Rank 5", "Rank 4", "Rank 3", "Rank 3", "Rank 2", "Rank 1"],
 }
 CROWN_TXT = ["#9A6400", "#5A6472", "#8A4418"]
 CROWN_BAR = ["#F5CF6E", "#CDD5DF", "#E8B48C"]
@@ -752,13 +762,18 @@ def shots(scene, cam, sets, objs):
 
 	todo = []
 	B = (0, 0, 11)
-	todo.append(("boards_hero", lambda: (vis(True, False), look(cam, (-26, -50, 19), (1, 0, 12), 44))))
+	nb = len(BOARDS)
+	half = (nb - 1) / 2 * BOARD_STEP  # the outer boards' centres, +-
+	wide = half / 16  # 1 for the three-board row: its cameras as approved
+	last = half  # the panel close-up shows the last board (the newest)
+	todo.append(("boards_hero", lambda: (vis(True, False), look(cam, (-26 * wide, -50 * wide, 19), (1, 0, 12), 44))))
+	todo.append(("boards_front", lambda: (vis(True, False, True), look(cam, (0, -36 - half * 1.25, 11.5), (0, 0, 11), 40))))
 	if WORLD == 1:
-		todo.append(("boards_side", lambda: (vis(True, False), look(cam, (-62, -14, 14), (-6, 0, 11), 40))))
+		todo.append(("boards_side", lambda: (vis(True, False), look(cam, (-62 * wide, -14, 14), (-6 * wide, 0, 11), 40))))
 		for i, (bid, _, _) in enumerate(BOARDS):
-			x = (i - 1) * BOARD_STEP
+			x = (i - (nb - 1) / 2) * BOARD_STEP
 			todo.append(("board_%s_hero" % bid, lambda x=x: (vis(True, False), look(cam, (x - 12, -28, 13), (x, 0.4, 13), 45))))
-		todo.append(("board_panel_closeup", lambda: (vis(True, False), look(cam, (-16, -19, 11.3), (-16, 0, 11.1), 45))))
+		todo.append(("board_panel_closeup", lambda: (vis(True, False), look(cam, (last, -19, 11.3), (last, 0, 11.1), 45))))
 		todo.append(("boards_scale", lambda: (vis(True, False, True), look(cam, (-26, -44, 8), (-4, 0, 9), 45))))
 		todo.append(("boards_turntable", None))
 		todo.append(("pedestals_side", lambda: (vis(False, True), look(cam, (90 + 40, -18, 10), (90, 2, 2.5), 40))))
@@ -767,14 +782,14 @@ def shots(scene, cam, sets, objs):
 		todo.append(("pedestals_scale", lambda: (vis(False, True, True), look(cam, (90 - 18, -30, 7), (90, 1, 3.5), 45))))
 		todo.append(("pedestals_turntable", None))
 	else:
-		todo.append(("board_panel_closeup", lambda: (vis(True, False), look(cam, (-16, -19, 11.3), (-16, 0, 11.1), 45))))
+		todo.append(("board_panel_closeup", lambda: (vis(True, False), look(cam, (last, -19, 11.3), (last, 0, 11.1), 45))))
 	todo.append(("pedestals_hero", lambda: (vis(False, True), look(cam, (90 - 17, -27, 11), (90, 2, 3), 44))))
 	for name, fn in todo:
 		if want and name not in want:
 			continue
 		if name == "boards_turntable":
 			vis(True, False)
-			turntable(scene, cam, B, 62, 14, name + w)
+			turntable(scene, cam, B, 62 * max(1, wide), 14, name + w)
 		elif name == "pedestals_turntable":
 			vis(False, True)
 			turntable(scene, cam, (90, 2, 3), 40, 14, name + w)
