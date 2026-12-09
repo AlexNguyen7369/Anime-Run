@@ -752,3 +752,12 @@ questions itself. They were lead proposals until the owner ruled on them (answer
   from the right, 8 px off the bottom): on a 750x381 phone one active potion sits at about x 494-558, inside the band.
   While a panel is open on a phone, may it cover the active potion bottles too? Lead recommends: yes, same reason.
   Before the answer, neither was exempt for potions (the tests do not yet open a panel with a potion active on phones).
+
+## 2026-12-09 theme-outline: may RacerUpgrades.luau take the shared outline token? (answered)
+`docs/UPGRADE_TREE_SPEC.md:160` said that `src/client/Ui/RacerUpgrades.luau` (a "Generated once" file) is "DO NOT
+EDIT". Its 28 UIStroke lines pasted `Color3.fromRGB(18, 22, 43)`, which is exactly `UiTheme.Outline`, so
+`ui_theme_check` was red on them.
+
+**Answered 2026-12-09:** the owner chose "Allow it (Recommended)". The 28 strokes use the identical shared token
+(commit 941f0597), which `ui_theme_check` counts as 56 hits. The spec note now reads "no layout edits; colours come
+from UiTheme, owner 2026-12-09".
