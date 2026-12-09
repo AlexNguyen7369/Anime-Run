@@ -1074,6 +1074,29 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   roll counts for Mythic Pull; Rift Walker counts any loaded arrival in World 2, an admin's `/world2` included; the
   Robux-exclusive runner alone (Mythic rarity, never rolled) does not count for Mythic Pull on join.
 
+### 4.52 Ascension (owner 2026-12-09)
+- Endgame after rebirth 20 (owner 2026-12-09, verbatim "go ahead with recommended, start analytics and ascension", from proposal 3 of
+  https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA; classic prestige, as proposed). A player at rebirth level 20
+  (`RebirthConfig.MAX_LEVEL`) may Ascend from a third Rebirth panel tab, "ASCEND", after a confirm step that lists what
+  resets and what stays. The server decides.
+- Ascending resets the rebirth level to 0 and Money to 0. It keeps characters, the Bag, Sidekicks, Relics, Gems,
+  potions, quests, badges, World 2 access and every saved setting.
+- Highest rebirth (`RebirthBest`, the highest rebirth level ever reached, saved): stat points from rebirth (4.14),
+  the World 2 gate (4.47) and every other unlock or badge that reads the rebirth level use `RebirthBest`, so Ascending
+  never takes away a stat point, an unlock or World 2. Only the rebirth Luck total, the rebirth cruise bonus and the
+  next rebirth's cost use the current level.
+- Each Ascension rank multiplies the character-roll Luck total by 2 (x2 per rank, multiplicative with the rebirth
+  total; **proposed**, `AscensionConfig.LUCK_PER_RANK`). Ranks go up to 10 (**proposed**, `AscensionConfig.MAX_RANK`).
+  Luck only: no cruise (4.13; cruise is already at `MAX_CRUISE` at rebirth 20), never summons (4.36), never Money or
+  Gems. It shows in the roll's Details luck line like the other sources (section 6).
+- Each Ascension gives 1 Ascension point (saved, `AscensionPoints`). Perks bought with points never add speed:
+  extra Bag space and cosmetic trails (**proposed**; the perk list and costs come in a later step and need the
+  owner; until then points are saved and shown).
+- Shown: the rank as a coloured runner aura (one colour per rank, **proposed**) and a title on the profile; a
+  "HIGHEST ASCENSION" plaza board (store `LB_Ascension_v1`, 4.16 boards). Spec: `docs/ASCENSION_SPEC.md`.
+- Saved data gains `Ascension`, `AscensionPoints` and `RebirthBest` (section 7; old saves: `RebirthBest` starts at the
+  saved rebirth level, the others at 0).
+
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
 - Characters are **based on real anime characters with tweaked names** (parody look-alikes), e.g. "Narito" for a
@@ -1179,6 +1202,12 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   - Race route: at most 1 + waypoints / 256 replicated instances per route on each client.
   - Runner effects at most 400 particles per runner; the idle duel tick allocates at most 16 KB per 10,000 ticks; a
     world ships at most 64 KB of the other world's theme modules.
+- Analytics (owner 2026-12-09, verbatim "go ahead with recommended, start analytics and ascension", proposal 1 of https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA, tracking approved
+  as listed): the server sends Roblox `AnalyticsService` events: an onboarding funnel (spawn, starter pick, first
+  roll, first race, first race won, first Sidekick, first rebirth, first Ascension), economy events for every Gem
+  and Money source and sink, and a few custom events (panel opened, boss event entered, duel started). Display and
+  gameplay never change; events never block or fail a game action. No personal data beyond what Roblox attaches.
+  Event names and the full list: `docs/ANALYTICS_SPEC.md` (names **proposed**).
 - The server owns stamina, swaps, the race result and every payout. Clients see attributes and remote events only.
 - Join size (owner 2026-11-10): large client-only data that a player needs only in a later phase (the boss pose data `BossRagaPoses`, 264 KB, and the Sidekick attack frames `SidekickAttacks`, 255 KB) is not required at join. It loads on the first boss event or summon reveal that needs it. Generated modules keep their tests as their contract. Per boss (owner 2026-11-12, as more bosses are added): each boss's pose data, models and images load only when that boss is needed, never at join: from 2 minutes before its timed event (**proposed** lead; the next boss is named earlier by `BossEventNextBoss`, but its data is not sent then, because anything delivered stays and would be paid by every later joiner), on a paid spawn, at an arena preview, and for a player who joins while its event runs. When a boss's event ends its delivered data is removed again, unless it is the next boss inside the lead, so a later joiner never pays for a boss that is not about to fight (owner's rule: the join cost does not grow with the number of bosses). A boss's data that is not ready when its event starts must not break the event: the player sees the boss as soon as it arrives (**proposed**: a loading sign on the boss's place until then). The Golden King's A3 arena (4.37) is part of his per-boss data under this rule: its meshes and drawn images load and are removed with his other data, never at join (owner 2026-11-29). So are the Elf Mage's arena C and Big Raga's arena B (owner 2026-11-30, 4.37).
 
@@ -1187,6 +1216,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-09: owner, verbatim: "go ahead with recommended, start analytics and ascension", after the long-term proposals page (https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA): adds 4.52 Ascension (classic prestige from rebirth 20, resets rebirth level and Money, x2 Luck per rank up to 10, Ascension points, aura, title, board; unlocks and stat points keep the highest rebirth reached) and section 7 "Analytics" (tracking as listed). Values proposed; saved data gains Ascension, AscensionPoints, RebirthBest.
 - 2026-12-08: owner, verbatim: "go ahead with reccomended", the lead reading "recommended" as keeping what is built: Neon dojo trim Q1, the glow stays on the pills and the Turbo bar; Q2, the team bonus plate and info card take the lacquer and rim (4.46). Squad Bonus Q1, Details keeps one luck line with "Squad Bonus: +N%"; Q2, every player gets the Squad Bonus, policy-restricted ones included; Q3, chip position and toast text as built, still proposed (4.50; SQUAD_BONUS_SPEC section 6, UI_NEON_TRIM_SPEC section 5).
 - 2026-12-08: owner, asked whether to merge the UI fix pass (PR #40) with the lead's six proposals as built, picked "Merge as built (Recommended)": the race map card moves to the right-hand run lane during a race and may shrink to 0.4 (amends 4.46 "positions, sizes ... do not change" for that card only); on phones the compact roll stays in the top 30 % and 8 px clear of the race map; the team-row stamina Seconds sits at its circle's left middle (amends 4.40 "positions unchanged" for that number only); the Rebirth requirement fill stays vermilion when met (green proposal kept off); Server Luck cards are included in "Remove the pills"; on phones an open panel may cover the weather icon and the active potion bottles (4.42 "Panel size"). Values proposed; HUD_LAYOUT_SPEC 5, REBIRTH_SPEC, UI_SCROLL_SPEC "Phone band".
 - 2026-12-08: owner, verbatim: "approve plinths as is, keep Nunito": the 11 gold-plinth HUD icon drafts are approved unchanged (4.40), and Team Select keeps Nunito rather than switching to Titillium Web and Permanent Marker (4.45).

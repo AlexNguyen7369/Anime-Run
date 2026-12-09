@@ -514,8 +514,9 @@
 511. 2026-12-08 — Alex Nguyen — Recorded the owner's "Merge as built (Recommended)" ruling on the six fix-pass proposals (run lane, phone compact roll, Seconds move approved; green Rebirth fill kept off; Server Luck pills removed; phone band may cover the weather icon and potions) in the design doc 4.40/4.42/4.46 and change log, the specs and OWNER_QUESTIONS; rules audit fixes applied; PR #40 merged to main.
 512. 2026-12-08 — Alex Nguyen — Updated handoff.md after PR #40 merged (owner ruling, places saved W1 v1066 / W2 v314, sidekick_rotation flake noted), opened as PR #41.
 513. 2026-12-08 — Alex Nguyen — Recorded the owner's "go ahead with reccomended" as keeping what is built: trim glow on pills and Turbo bar, team plates in lacquer and rim, Squad Details one luck line, Squad Bonus for every player, chip position and toast as built (design doc 4.46/4.50, change log, specs).
+514. 2026-12-09 — Alex Nguyen — Added design doc 4.52 Ascension and section 7 Analytics from the owner's "go ahead with recommended, start analytics and ascension" (long-term proposals page); specs and builds go to agents 1-3.
 
 ## What's next
-**Owner uploads: the 11 gold-plinth HUD icons and the Squad chip icon, and the 7 badge ids (design doc 4.40, 4.50, 4.51), then wire them in and Studio-check.**
+**Build Ascension (agents 1 and 2: ASCENSION_SPEC, server with RebirthBest, Rebirth ASCEND tab, aura, board) and Analytics (agent 3: ANALYTICS_SPEC, AnalyticsService funnel and economy events) on feature/alex/analytics-ascension, tests first, then rules audit and Studio checks.**
 
-**Why this is next:** the trim and fix pass are on main; the plinth icons, Squad icon and badges still run on placeholders until those assets and ids exist.
+**Why this is next:** the owner approved both on 2026-12-09; Ascension gives players past rebirth 20 a goal and Analytics shows where players drop off before events are built.
