@@ -1,3 +1,7 @@
+## RESUME HERE (2026-12-09, lead): PR #43, #44 and #45 merged into main
+- Owner: "go ahead with the merge, update git". #44 merged first; #43's notes and main were merged into #45's branch (notes conflicts only), then #45 merged.
+- Owner next: publish both places; create the 7 badges (art in assets/ui/badges/final) and send the ids; decide on the short-desktop-window layout (W1 ui_layout 888/904 at 1271x408).
+
 ## RESUME HERE (2026-12-09, lead): fourth leaderboard uploaded on feature/alex/asc-board-upload (from agent 3's asc-board 8df3a379)
 - Owner: art approved; spot "A: move ~9 studs (Recommended)" (row at (0.30, -124.33), plinth 68 x 8, boards -24 / -8 / 8 / 24).
 - Export: blender export_boards.py --world 1 then 2 (needs build/hub; copied from agent 3's worktree). Uploads via Studio MCP open_cloud_invoke POST /assets/v1/assets (Model, creator userId 232682736), files staged in Mac ~/AnimeRun-uploads/boards_asc: Board_Ascension 120887431776519, Board_Ascension_W2 103223010651507, LeaderboardPlinth 108838151929834, LeaderboardPlinth_W2 73601712552754; all moderation Approved. Panel_Ascension SameAs Panel_MoneyEarned.
