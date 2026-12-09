@@ -1,3 +1,9 @@
+## RESUME HERE (2026-12-09, agent 2): Ascension UI on feature/alex/asc-ui (from analytics-ascension 9a1db756 + asc-server 304950ca)
+- ASCENSION_SPEC 9 (proposed): ASCEND is a third Rebirth-panel tab and a view of that panel (not a new ScreenGui), shown from RebirthBest 20 or rank 1, both worlds; rank plate, gives (x2 Luck, Ascension factor only; +1 point), RESETS / STAYS ("Everything else, stat points and World 2 included", per the lead's 9a1db756 reading), status line, ASCEND button mirroring AscensionConfig.CanAscend behind a confirm card. Phones: two columns, nothing scrolls, STAYS on the confirm card only. Profile row ASCENSION (rank + title). Rank glow: Client/AscensionGlow (client only, not a 4.13 aura). Titles and colours in Shared/AscensionLook.
+- Tests: offline Scenarios.ascension_ui (34, both worlds); Studio ui_ascension, ui_ascension_phone (fails state_missing_phone_viewport off a phone view), clicks ascend_tab_opens_view, ascend_button_opens_confirm, ascend_cancel_closes; UiTestSetup ascend_spy proxies Remotes.Ascend (false, "Please wait").
+- ui_ascension needs agent 1's server (Remotes.Ascend) merged first: ascend_spy asserts the remote exists. Studio owed (lead): ui_ascension desktop, ui_ascension_phone on a phone view, the ascend_* clicks, ui_layout, ui_buttons, ui_settings_profile (7 profile cards now).
+- Offline red 0 (W1 76 / 7677, W2 78 / 7990); selene 19 warnings; rules audit run, its blocking item and loosened-test items fixed.
+
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 
 - The Neon dojo trim and the whole UI fix pass are on main. Owner ruled "Merge as built (Recommended)" on the six fix-pass proposals: run lane, phone compact roll and Seconds move approved; green Rebirth fill kept off (UiTheme.Rebirth.MetFillGreen=false); Server Luck pills removed; phone band may cover the weather icon and potions (recorded in design doc 4.40/4.42/4.46 and change log, OWNER_QUESTIONS).
