@@ -488,6 +488,20 @@ function Tests.hub_layout()
 			end
 			flag("hub_order_" .. side .. "_front_to_back", order)
 		end
+		-- the Leaderboards close the right row from behind the Items stall (D.BehindItems; design doc 4.52 placement)
+		do
+			local tb, sb = along(D.BehindItems.Key)
+			local ti, si = along("Items")
+			local ok = tb ~= nil and ti ~= nil and sb > 0
+			local gap = ok and math.abs(math.deg(math.atan2(sb, tb)) - math.deg(math.atan2(si, ti))) or -1
+			local further = ok and Vector2.new(tb, sb).Magnitude > Vector2.new(ti, si).Magnitude
+			flag(
+				"hub_order_right_boards_behind_items",
+				ok and further and gap <= D.BehindItems.AngleGap,
+				ok and ("%.1f deg, %s"):format(gap, further and "further" or "nearer") or "missing",
+				D.BehindItems.AngleGap
+			)
+		end
 		-- behind: the Summon altar court (item 5); ahead: the gate just before the pad (item 9)
 		local courtAt = spotOf(area:FindFirstChild("AltarCourt"))
 		if courtAt then
@@ -850,7 +864,7 @@ function Tests.hub_leaderboards()
 		-- (the four-board export), no LeaderboardRow mesh loads and the stand-ins stay
 		local Dressing = require(Server.PlazaDressing)
 		local ready = type(Dressing.BoardRowReady) == "function" and Dressing.BoardRowReady or nil
-		local function rows(keys)
+		local function fakeRows(keys)
 			local have = {}
 			for _, k in keys do
 				have[k] = { Asset = 1 }
@@ -864,12 +878,15 @@ function Tests.hub_leaderboards()
 		table.insert(four, "Board_Ascension")
 		flag(
 			"boards_mesh_row_waits_for_all",
-			ready ~= nil and ready(rows(three)) == false and ready(rows({})) == false and ready(rows(four)) == true,
+			ready ~= nil
+				and ready(fakeRows(three)) == false
+				and ready(fakeRows({})) == false
+				and ready(fakeRows(four)) == true,
 			ready
 					and ("%s %s %s"):format(
-						tostring(ready(rows(three))),
-						tostring(ready(rows({}))),
-						tostring(ready(rows(four)))
+						tostring(ready(fakeRows(three))),
+						tostring(ready(fakeRows({}))),
+						tostring(ready(fakeRows(four)))
 					)
 				or "no PlazaDressing.BoardRowReady",
 			"false false true"
@@ -2348,7 +2365,7 @@ movedPieceChecks = function(flag, r, area, L, P, rimFn)
 			and math.max((P.BossGate - P.BossTerrace).Magnitude, (GateConfig.SPOT - P.BossTerrace).Magnitude)
 		or -1
 	flag("hub_boss_gate_on_its_terrace", gateOff >= 0 and gateOff <= 0.01, gateOff, 0.01)
-	-- their clearances (contract "Clearances"): the footprints (terraces with their stairs, the boards' 47 x 8) at least
+	-- their clearances (contract "Clearances"): the footprints (terraces with their stairs, the boards' 68 x 8 plinth) at least
 	-- Clear.Road from every road of both worlds, Clear.Lane off the runner lane strip (1.2 wide), Clear.Court off the court's
 	-- gate ring (SpawnArea.AltarGates' parts), Clear.Stall off every stall's built parts, inside the rim and off the spawn
 	-- plaza

@@ -151,7 +151,11 @@ art is also approved"; renders `assets/hub_pieces/boards_asc/`, builder `tools/b
   (the set's gem colour #A85BE0) and its `Panel_Ascension` (10 x 12.5 x 0.2). Read left to right from the spawn:
   MONEY EARNED, MOST ROLLS, RAREST CHARACTER, HIGHEST ASCENSION (config order).
 - One `LeaderboardPlinth` for four: 66 wide at the top, 68 x 8 with its lower step, 4 lanterns (none at the centre,
-  where the plaque stands). `HubPieceAssets` LeaderboardRow: board and panel `At` x -24 / -8 / 8 / 24 (y 3.4, z -0.4).
+  where the plaque stands). After the four-board export and upload, `HubPieceAssets` LeaderboardRow: board and panel
+  `At` x -24 / -8 / 8 / 24 (y 3.4, z -0.4); until then it holds the three-board row's -16 / 0 / 16.
+- Until that upload `Server/PlazaDressing.BoardRowReady` is false (the plinth and every placed board's `Board_<Id>`
+  must be uploaded), so no LeaderboardRow mesh loads: the four stand-in signs show (each with its SurfaceGui), and the
+  three uploaded board meshes wait, since they would not line up with the four-board row.
 - `LeaderboardConfig.BOARD.Spacing` stays 16; `Shared/SpawnArea` centres the row on its frame whatever the count
   (`-(i - (n + 1) / 2) * Spacing`), so the stand-in signs stand under the meshes.
 

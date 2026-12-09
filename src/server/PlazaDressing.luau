@@ -22,6 +22,7 @@ local Look = require(Shared.PlazaLook) -- World 2's colours and lights (design d
 -- the stand-ins stay.
 local HubRows = PlazaPieces.HubAssets
 local HubLayout = require(Shared.HubLayout)
+local LeaderboardConfig = require(Shared.LeaderboardConfig)
 -- The dressing kit's copies for this world (Shared/HubDressing, generated from the layout draft by
 -- tools/blender/hub/write_hub_dressing.py): Placements[key] = { { Pos, Face, Scale } }; empty until that table exists
 local dressingModule = Shared:FindFirstChild("HubDressing")
@@ -95,6 +96,7 @@ local HUB_REPLACES = {
 	Board_MoneyEarned = { "Leaderboards/Board_MoneyEarned" },
 	Board_Rolls = { "Leaderboards/Board_Rolls" },
 	Board_RarestCharacter = { "Leaderboards/Board_RarestCharacter" },
+	Board_Ascension = { "Leaderboards/Board_Ascension" }, -- design doc 4.52 (owner 2026-12-09)
 	GamepassPedestal1 = { "GamepassPedestals/Pedestal1" },
 	GamepassPedestal2 = { "GamepassPedestals/Pedestal2" },
 	GamepassPedestal3 = { "GamepassPedestals/Pedestal3" },
@@ -127,6 +129,23 @@ local HUB_TAKES = {
 
 -- This world's row of a hub mesh (Shared/PlazaPieces.HubRow), nil until uploaded.
 local hubRow = PlazaPieces.HubRow
+
+-- The leaderboard meshes stand only as a whole row (design doc 4.52, docs/ASCENSION_SPEC.md section 8): true when every
+-- placed LeaderboardConfig board has its uploaded Board_<Id>, and the plinth is uploaded. The three-board export's meshes
+-- (At -16 / 0 / 16) do not line up with the four-board row, so until the four-board export lands the stand-ins stay.
+-- lookup: key -> row or nil (default hubRow).
+function PlazaDressing.BoardRowReady(lookup)
+	lookup = lookup or hubRow
+	if not lookup("LeaderboardPlinth") then
+		return false
+	end
+	for _, board in LeaderboardConfig.Boards do
+		if board.Placed ~= false and not lookup("Board_" .. board.Id) then
+			return false
+		end
+	end
+	return true
+end
 
 -- A stand-in model's frame on the floor, turned so a mesh's +Z (its front) faces the spawn.
 local function standFrame(spawnArea, name)
@@ -336,9 +355,13 @@ function PlazaDressing.Start(spawnArea)
 			local plan = PlazaPieces.Plan(Layout, portal ~= nil and portal:GetAttribute("Locked") == true)
 			local pending = 0
 			local hubKeys = {}
+			local boardRow = PlazaDressing.BoardRowReady()
 			for key in HubRows do
 				local base = string.gsub(key, "_W2$", "")
 				local row = hubRow(base)
+				if row and row.Placement and row.Placement.Row == "LeaderboardRow" and not boardRow then
+					row = nil -- not the whole row yet: the stand-ins stay (BoardRowReady)
+				end
 				if row and not hubKeys[base] and not (REMODEL and SKIP_REMODEL[base]) then
 					hubKeys[base] = row
 					plan.Assets["Hub/" .. base] = row -- its own template key: IndexBoard and MarketStall are plaza keys too

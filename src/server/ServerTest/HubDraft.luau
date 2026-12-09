@@ -103,9 +103,13 @@ D.Pieces = {
 }
 -- design doc 4.43 item 1: left, front to back; right, front to back (report.md order by angle). Remodel draft 4 (item 13): the
 -- Leaderboards moved behind-right past the Items stall (+136.2) and the Boss Gate to the back-left past the Shop (-134.1), in
--- line with the left row. Was left: Leaderboards, Index, Market, Shop; right: Pedestals, Quests, Team, Items.
+-- line with the left row. Was left: Leaderboards, Index, Market, Shop; right: Pedestals, Quests, Team, Items. Since 2026-12-09
+-- (design doc 4.52, owner "A: move ~9 studs (Recommended)") the four-board row stands behind the Items stall seen from the
+-- spawn (+133.0 / 124.3 against Items' +135 / 112), so it closes the right row from behind, not past it by angle:
+-- BehindItems (hub_layout hub_order_right_boards_behind_items: on the right, further than Items, within AngleGap of it).
 D.LeftRow = { "Index", "Market", "Shop", "BossTerrace" }
-D.RightRow = { "Pedestals", "Quests", "Team", "Items", "Leaderboards" }
+D.RightRow = { "Pedestals", "Quests", "Team", "Items" }
+D.BehindItems = { Key = "Leaderboards", AngleGap = 5 }
 
 -- report.md "Plateau" and "Ridge heights reached": the rim's distance from the spawn every 15 degrees (+ right). Ahead 134,
 -- behind 212.8, left 212.8, right 124; x >= -92 on the right and ahead-right.

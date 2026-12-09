@@ -2,7 +2,8 @@
 -- The runner lane and the stair boxes of the Sakura Dojo Hub for a World Portal spot, read from the game's own
 -- src/shared/HubLayout.luau (LanePath, terraces, court), so the dressing export checks against what the game will build.
 -- Remodel draft 4, B1 / L1 (owner 2026-12-02, "B1, L1, keep in view, approved"): the World Portal and its terrace at world
--- (-13.88, 111.14), the Boss Gate's terrace at (136.3, 7.17) and the Leaderboards at (7.64, -129.91), all facing the spawn
+-- (-13.88, 111.14), the Boss Gate's terrace at (136.3, 7.17) and the Leaderboards at (0.30, -124.33) (four boards, moved
+-- 2026-12-09, design doc 4.52; L1 was (7.64, -129.91)), all facing the spawn
 -- (tools/blender/plaza/remodel_sakura_hub_d4.py --export; assets/hub_draft4/lane_stairs.json). Was draft 3's candidate A
 -- (43.5, 120.4) turned -30. HubLayout is loaded, never edited; the candidate's positions are set on the loaded copy only (since
 -- the draft 4 build they equal HubLayout's own).
@@ -21,7 +22,7 @@ local CANDIDATE = {
 	WorldPortalTerrace = Vector2.new(-13.88, 111.14),
 	WorldPortal = Vector2.new(-13.88, 111.14),
 	BossTerrace = Vector2.new(136.3, 7.17),
-	Leaderboards = Vector2.new(7.64, -129.91),
+	Leaderboards = Vector2.new(0.3, -124.33),
 	Yaw = 0,
 }
 -- the court's stairs (SpawnArea's AltarCourt: 5 steps, 2 deep, 50 wide, the first 43 from the court centre toward the spawn;

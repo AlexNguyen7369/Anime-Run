@@ -14,9 +14,9 @@ LeaderboardConfig.Boards = {
 	{ Id = "MoneyEarned", Title = "MONEY EARNED", Store = "LB_MoneyEarned_v1" },
 	{ Id = "Rolls", Title = "MOST ROLLS", Store = "LB_Rolls_v1" },
 	{ Id = "RarestCharacter", Title = "RAREST CHARACTER", Store = "LB_RarestCar_v1" },
-	-- design doc 4.52 Ascension (owner 2026-12-09): the rank. Placed = false: written and read, but no sign is built on the
-	-- hub until the owner places a fourth board (docs/ASCENSION_SPEC.md section 8, owner question 2).
-	{ Id = "Ascension", Title = "HIGHEST ASCENSION", Store = "LB_Ascension_v1", Placed = false },
+	-- design doc 4.52 Ascension (owner 2026-12-09): the rank, the fourth board on the same plinth (art and placement: owner
+	-- 2026-12-09, docs/ASCENSION_SPEC.md section 8). A board with Placed = false would be written and read but get no sign.
+	{ Id = "Ascension", Title = "HIGHEST ASCENSION", Store = "LB_Ascension_v1" },
 }
 
 -- The boards back on the hub (Sakura Dojo Hub item 2, owner 2026-11-30; LEADERBOARD_SPEC "Returning"): Main starts the service
