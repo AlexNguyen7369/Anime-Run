@@ -117,6 +117,7 @@ UiScenarios.Names = {
 	"ui_run_visual",
 	"ui_inventory",
 	"ui_legacy_controls",
+	"ui_pulse_hold", -- the pulse hold ui_layout measures under (UiPulseHold; UiSpec.TransientScales)
 	"ui_layout",
 	"ui_hitboxes",
 	"ui_buttons",
@@ -297,6 +298,7 @@ K.UNSUPPORTED_LAYOUT = {
 function K.teamIds()
 	return string.split(player:GetAttribute("Team") or "", ",")
 end
+K.UiMotion = require(script.Parent.Parent:WaitForChild("UiMotion"))
 local legacyObserver = nil
 
 ---------------------------------------------------------------------------------------------------------------
@@ -5209,6 +5211,11 @@ function S.ui_layout(res)
 		repeat
 			renderFrame()
 		until not moving() or os.clock() > restBy
+		-- A running pulse (the Bosses button's PulseScale while an event is joinable, 1.0-1.02) is feedback the model
+		-- counts as 1 (UiSpec.TransientScales): every UiMotion.Pulse rests while UiTestHoldPulses is set (Studio seam),
+		-- so the engine is measured at 1 too; the pulses run again after (lead's Studio run 2026-12-09, BossButton
+		-- 86x96 engine vs 84x94 model)
+		player:SetAttribute(K.UiMotion.HOLD_PULSES, true)
 		-- The real mouse may rest on a HUD button: its HoverScale (RacerMotion, 1.035) is feedback the model counts as 1
 		-- (UiSpec.TransientScales), so the engine is measured at 1 too and the hover is put back after
 		local hovered = {}
@@ -5218,9 +5225,23 @@ function S.ui_layout(res)
 				o.Scale = 1
 			end
 		end
-		if next(hovered) then
-			renderFrame()
+		renderFrame()
+		-- the pulse and hover scales in a shown gui are at rest now, as the model counts them (MotionScale: the
+		-- open panels' motion was waited for above; a pop elsewhere is not measured here)
+		local unrested = {}
+		for _, o in playerGui:GetDescendants() do
+			if
+				o:IsA("UIScale")
+				and (o.Name == "PulseScale" or o.Name == "HoverScale")
+				and math.abs(o.Scale - 1) > 1e-3
+			then
+				local gui = o:FindFirstAncestorWhichIsA("LayerCollector")
+				if gui and gui.Enabled and (not o.Parent:IsA("GuiObject") or effectivelyVisible(o.Parent)) then
+					table.insert(unrested, pathOf(o) .. (" %.3f"):format(o.Scale))
+				end
+			end
 		end
+		checkList(res, "transient_scales_at_rest_" .. state.Name, unrested)
 		local sim = provider({ Name = "current_sim", Size = viewport() })
 		local worst, worstPath = 0, "none"
 		for _, e in elementsFor(state.Open) do
@@ -5259,6 +5280,7 @@ function S.ui_layout(res)
 				scale.Scale = value
 			end
 		end
+		player:SetAttribute(K.UiMotion.HOLD_PULSES, nil) -- the pulses run again
 		restore()
 	end
 	hudPairChecks(res)
@@ -9381,6 +9403,10 @@ for name, fn in K.ascension.Scenarios do
 end
 for cond, fn in K.ascension.After do
 	access.After[cond] = fn
+end
+K.pulseHold = require(script.Parent.UiPulseHold).Build({ check = check })
+for name, fn in K.pulseHold.Scenarios do
+	S[name] = fn
 end
 K.neonTrim = require(script.Parent.UiNeonTrim).Build({ check = check })
 for name, fn in K.neonTrim.Scenarios do
