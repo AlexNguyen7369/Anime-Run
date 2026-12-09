@@ -281,6 +281,10 @@ function Module.Build(h)
 	end
 
 	local function tabsFit(res, strip, tag)
+		-- every shown tab takes min(300, floor((W - 120) / n)) design units, n the shown count (two at least;
+		-- RacerUiController tabsRow, ASCENSION_SPEC 9.1); W the panel's design width (AnimeSkin.Units)
+		local frame = strip:FindFirstAncestor("Panel")
+		local W = frame and frame.Size.X.Offset or 0
 		local tabs = {}
 		for _, t in strip:GetChildren() do
 			if t:IsA("GuiButton") and t.Visible then
@@ -303,6 +307,20 @@ function Module.Build(h)
 			end
 		end
 		h.check(res, "tabs_fit_" .. tag, #bad == 0 and "none" or table.concat(bad, "; "), "none", #bad == 0)
+		local want = math.min(300, math.floor((W - 120) / math.max(2, #tabs)))
+		local widths = {}
+		for _, t in tabs do
+			if t.Size.X.Offset ~= want then
+				table.insert(widths, ("%s %d"):format(t.Name, t.Size.X.Offset))
+			end
+		end
+		h.check(
+			res,
+			"tab_width_" .. tag,
+			#widths == 0 and want or table.concat(widths, "; "),
+			want,
+			W > 0 and #widths == 0
+		)
 		return #tabs
 	end
 
