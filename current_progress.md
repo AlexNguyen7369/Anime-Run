@@ -522,8 +522,9 @@
 519. 2026-12-09 — Alex Nguyen — Recorded the owner's "Allow it (Recommended)": RacerUpgrades keeps UiTheme.Outline (941f0597), UPGRADE_TREE_SPEC note now "no layout edits; colours come from UiTheme"; ui_theme_check 698 pass, 0 fail.
 520. 2026-12-09 — Alex Nguyen — Merged the Ascension server (asc-server aca79558) into feature/alex/asc-ui and made the Rebirth stat-point tile show RebirthConfig.NextPoints (+0 after an Ascend until the level passes RebirthBest), tests first; offline red 0 in both worlds.
 521. 2026-12-09 — Alex Nguyen — Built the Ascension server on feature/alex/asc-server (design doc 4.52): ASCENSION_SPEC contract, AscensionConfig, Ascend remote with guards, RebirthBest for every unlock and stat point, x2 roll Luck per rank, save VERSION 20, HIGHEST ASCENSION board data; tests first, rules audit fixed, offline red 0 both worlds.
+522. 2026-12-09 — Alex Nguyen — Fixed the footer lacquer plate being narrower than its text under a panel UIScale (REBIRTH LEVEL 20 on every Rebirth view) on feature/alex/fix-footer-plate, with offline and Studio checks written first.
 
 ## What's next
-**Merge agent 1's Ascension server (feature/alex/asc-server) with feature/alex/asc-ui and run the Studio checks: ui_ascension, ui_ascension_phone at a phone view, the ascend_* clicks, ui_layout, ui_buttons and ui_settings_profile.**
+**Merge feature/alex/fix-footer-plate into feature/alex/analytics-ascension and run the Studio check ui_fix_footer_plate on desktop 1271x601 and a phone view (record rebirth_footer_scale below 0.72), with the Ascension Studio checks.**
 
-**Why this is next:** the UI's Studio scenarios need the real Remotes.Ascend (ascend_spy intercepts it), and the Ascension PR waits on those checks and the owner's answers on the proposed wording, titles and colours.
+**Why this is next:** the plate fix is proven offline only; the Studio run at a small panel scale is what confirms the reported cut text is gone before the Ascension PR.
