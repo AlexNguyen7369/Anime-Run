@@ -191,7 +191,7 @@ The numbers come from `AscensionConfig` and the player's attributes; the client 
 | 6 | Emberheart | (255, 130, 50) ember |
 | 7 | Sunforged | (255, 210, 60) sun gold |
 | 8 | Bloomsoul | (255, 120, 190) blossom |
-| 9 | Voidwalker | (200, 40, 70) crimson |
+| 9 | Starstrider | (200, 40, 70) crimson |
 | 10 | Transcendent | (255, 245, 200) radiant |
 
 Titles are original words, no anime name (design doc 5). Rank 0: no title, no glow.

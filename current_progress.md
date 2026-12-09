@@ -516,6 +516,7 @@
 513. 2026-12-08 — Alex Nguyen — Recorded the owner's "go ahead with reccomended" as keeping what is built: trim glow on pills and Turbo bar, team plates in lacquer and rim, Squad Details one luck line, Squad Bonus for every player, chip position and toast as built (design doc 4.46/4.50, change log, specs).
 514. 2026-12-09 — Alex Nguyen — Added design doc 4.52 Ascension and section 7 Analytics from the owner's "go ahead with recommended, start analytics and ascension" (long-term proposals page); specs and builds go to agents 1-3.
 515. 2026-12-09 — Alex Nguyen — Built the Ascension UI on feature/alex/asc-ui (ASCENSION_SPEC 9, proposed): ASCEND tab and view in the Rebirth panel with a confirm step, phone layout, profile rank title, client-only rank glow, offline ascension_ui and Studio ui_ascension / ui_ascension_phone tests and ascend_* clicks; offline red 0 in both worlds, rules audit fixes applied.
+516. 2026-12-09 — Alex Nguyen — Renamed the rank 9 Ascension title from "Voidwalker" (another game's term) to the original "Starstrider" (proposed) in Shared/AscensionLook and ASCENSION_SPEC 9.4, at the lead's request.
 
 ## What's next
 **Merge agent 1's Ascension server (feature/alex/asc-server) with feature/alex/asc-ui and run the Studio checks: ui_ascension, ui_ascension_phone at a phone view, the ascend_* clicks, ui_layout, ui_buttons and ui_settings_profile.**

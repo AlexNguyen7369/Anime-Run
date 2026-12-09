@@ -20,7 +20,7 @@ Look.Titles = {
 	"Emberheart",
 	"Sunforged",
 	"Bloomsoul",
-	"Voidwalker",
+	"Starstrider",
 	"Transcendent",
 }
 -- The runner rank glow's colour per rank (display only, not a 4.13 aura) (ASCENSION_SPEC 9.4, proposed).
