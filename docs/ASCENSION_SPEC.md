@@ -151,7 +151,7 @@ lands, `Placed = false` keeps `Shared/SpawnArea` from building a stand-in sign o
 
 ## 9. UI (agent 2)
 
-Written by agent 2 on `feature/alex/asc-ui` (lead 2026-12-09). Every wording, colour, title and size here is
+Written by agent 2 on `feature/alex/asc-ui` (lead 2026-12-09). Every wording, colour, title and size here (except the 9.4 titles and colours, approved by the owner 2026-12-09) is
 **proposed**. Code: `Client/RollToast/RacerUiController` (the tab and the view), `Shared/AscensionLook` (the pure rules,
 titles and colours), `Client/AscensionGlow` (the rank glow). Tests: `Server/ServerTest/AscensionUiTests.luau`
 `ascension_ui` (offline, both worlds) and the Studio UI scenarios `ui_ascension` and `ui_ascension_phone`
@@ -185,12 +185,15 @@ The numbers come from `AscensionConfig` and the player's attributes; the client 
 - Tests: real clicks `ascend_tab_opens_view`, `ascend_button_opens_confirm`, `ascend_cancel_closes` (UiSpec.Clicks);
   CONFIRM through the panel's Studio test seam in `ui_ascension`. Both with `Remotes.Ascend` intercepted (`ascend_spy`).
 - Pressing the active ASCEND button opens a confirm card over the view's content (nothing is sent yet):
-  `ASCEND TO RANK <rank + 1>?`, the RESETS and STAYS lines, and two buttons, `CONFIRM` (vermilion) and `CANCEL`.
+  `ASCEND TO RANK <rank + 1>?`, the RESETS and STAYS lines, a line saying that the rebirth Luck and speed bonus
+  restart at level 0 (owner 2026-12-09, section 10; wording **proposed**), and two buttons, `CONFIRM` (vermilion) and `CANCEL`.
 - CANCEL closes the card and sends nothing. CONFIRM invokes `Remotes.Ascend` once with no argument and closes the card;
   the button is idle until the reply, which shows on the status line (`ASCENDED!` on `true`, the reason string on
   `false`). Leaving the view or closing the panel closes the card.
 
 ### 9.4 Rank titles and rank glow colours (`Shared/AscensionLook`)
+
+Approved by the owner 2026-12-09 ("go ahead with recommended", section 10).
 
 | Rank | Title | Glow colour |
 |---|---|---|
@@ -225,11 +228,14 @@ STAYS line shows on the confirm card only (full width, over the content, its two
 step is where design doc 4.52 requires the list. Where even the left column does not fit (a small phone scale), the
 ASCENDING GIVES heading is dropped and its two cards stay.
 
-## 10. Owner questions
+## 10. Owner answers (2026-12-09, "go ahead with recommended", PR #42 review page)
 
-1. The fourth board's place on the plinth: the plinth and the three board meshes are one Blender row, so the board needs
-   a wider plinth and a fourth mesh (drafts for approval). Until then `HIGHEST ASCENSION` is written and read but has no
-   sign.
-2. Ascend is refused while Auto racing ("Stop Auto before ascending"), as Rebirth is. Keep it?
-3. `/wipe` (admin) also resets `RebirthBest`, `Ascension` and `AscensionPoints` (**proposed**: a wipe is a full test
-   reset). Keep it?
+1. Fourth board: commission the art (a wider plinth and a fourth board mesh, drafts for approval). Until it lands,
+   `HIGHEST ASCENSION` is written and read but has no sign (no stand-in).
+2. The rank titles and glow colours of 9.4 are approved.
+3. Ascend stays refused while Auto racing ("Stop Auto before ascending"), as Rebirth is.
+4. The confirm card says that the rebirth Luck and speed bonus restart at level 0 (9.3; wording **proposed**).
+5. Still open: what Ascension points buy, and their costs.
+
+Not on the review page, still **proposed**: `/wipe` (admin) also resets `RebirthBest`, `Ascension` and
+`AscensionPoints` (a wipe is a full test reset).

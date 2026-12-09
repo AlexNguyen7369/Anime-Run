@@ -1099,7 +1099,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 - Each Ascension gives 1 Ascension point (saved, `AscensionPoints`). Perks bought with points never add speed:
   extra Bag space and cosmetic trails (**proposed**; the perk list and costs come in a later step and need the
   owner; until then points are saved and shown).
-- Shown: the rank as a coloured rank glow on the runner (one colour per rank, **proposed**; display only, not a 4.13
+- Shown: the rank as a coloured rank glow on the runner (one colour per rank; colours and titles approved by the owner 2026-12-09, `docs/ASCENSION_SPEC.md` 9.4; display only, not a 4.13
   aura: never bought, never equipped, no cruise) and a title on the profile; a fourth plaza board, "HIGHEST
   ASCENSION" (store `LB_Ascension_v1`; amends 4.43 item 2, which shows the 3 `LeaderboardConfig` boards; it stands on
   the same plinth, placement and model **proposed**). Spec: `docs/ASCENSION_SPEC.md`.
@@ -1226,6 +1226,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-09: owner, verbatim: "go ahead with recommended", on the PR #42 review page (https://claude.ai/artifact/NDr8Eteaw2pfcMeqCqrFVD): the fourth board waits for commissioned art (a wider plinth and a fourth board; no stand-in sign until then); the rank titles and glow colours of ASCENSION_SPEC 9.4 are approved; Ascend stays refused during Auto race, as Rebirth; the confirm card spells out that the rebirth Luck and speed bonus restart at level 0; no saved Onboarding key (read the onboarding funnel from step 1); what Ascension points buy stays open (4.52, 7).
 - 2026-12-09: owner, Ascension readings, picked "Keep them (Recommended)" (unlocks and stat points follow the highest rebirth reached), "x2 Luck per rank (Recommended)" and "Shared, Ascend anywhere (Recommended)" (rank, points and highest rebirth shared; Ascend in either world) (4.52, 4.14, 4.47).
 - 2026-12-09: owner, verbatim: "go ahead with recommended, start analytics and ascension", after the long-term proposals page (https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA): adds 4.52 Ascension (classic prestige from rebirth 20, resets rebirth level and Money, x2 Luck per rank up to 10, Ascension points, aura, title, board; unlocks and stat points keep the highest rebirth reached) and section 7 "Analytics" (tracking as listed). Values proposed; saved data gains Ascension, AscensionPoints, RebirthBest.
 - 2026-12-08: owner, verbatim: "go ahead with reccomended", the lead reading "recommended" as keeping what is built: Neon dojo trim Q1, the glow stays on the pills and the Turbo bar; Q2, the team bonus plate and info card take the lacquer and rim (4.46). Squad Bonus Q1, Details keeps one luck line with "Squad Bonus: +N%"; Q2, every player gets the Squad Bonus, policy-restricted ones included; Q3, chip position and toast text as built, still proposed (4.50; SQUAD_BONUS_SPEC section 6, UI_NEON_TRIM_SPEC section 5).

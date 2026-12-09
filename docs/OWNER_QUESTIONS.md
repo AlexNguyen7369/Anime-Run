@@ -753,7 +753,7 @@ questions itself. They were lead proposals until the owner ruled on them (answer
   While a panel is open on a phone, may it cover the active potion bottles too? Lead recommends: yes, same reason.
   Before the answer, neither was exempt for potions (the tests do not yet open a panel with a potion active on phones).
 
-## 2026-12-09 analytics: a saved key for the onboarding funnel? (nothing is blocked)
+## 2026-12-09 analytics: a saved key for the onboarding funnel? (answered)
 The onboarding funnel (design doc 7 "Analytics", `docs/ANALYTICS_SPEC.md` section 2) works without a new saved key. Each
 step is sent when the save shows it is reached for the first time.
 
@@ -765,6 +765,8 @@ Recommended: none for now. Read the funnel against step 1, which counts brand ne
 Option: an additive `Onboarding` key, so steps go only to players whose step 1 was sent. That adds to the save list,
 which is your rule (CORE-11), and it would share 4.52's VERSION 20 bump.
 
+**Answered 2026-12-09:** the owner said "go ahead with recommended": no `Onboarding` key; read the funnel against step 1.
+
 ## 2026-12-09 theme-outline: may RacerUpgrades.luau take the shared outline token? (answered)
 `docs/UPGRADE_TREE_SPEC.md:160` said that `src/client/Ui/RacerUpgrades.luau` (a "Generated once" file) is "DO NOT
 EDIT". Its 28 UIStroke lines pasted `Color3.fromRGB(18, 22, 43)`, which is exactly `UiTheme.Outline`, so
@@ -773,3 +775,13 @@ EDIT". Its 28 UIStroke lines pasted `Color3.fromRGB(18, 22, 43)`, which is exact
 **Answered 2026-12-09:** the owner chose "Allow it (Recommended)". The 28 strokes use the identical shared token
 (commit 941f0597), which `ui_theme_check` counts as 56 hits. The spec note now reads "no layout edits; colours come
 from UiTheme, owner 2026-12-09".
+
+## 2026-12-09 Ascension review (PR #42): the owner's picks (answered)
+The owner said "go ahead with recommended" on the review page (https://claude.ai/artifact/NDr8Eteaw2pfcMeqCqrFVD):
+1. Fourth board: commission the art (a wider plinth and a fourth board mesh). `HIGHEST ASCENSION` stays `Placed = false`, no stand-in sign. The art drafts are still to be made and approved.
+2. Rank titles and glow colours (ASCENSION_SPEC 9.4): approved as listed.
+3. Ascend during Auto race: still refused ("Stop Auto before ascending"), as Rebirth is.
+4. Confirm card: it spells out that the rebirth Luck and speed bonus restart at level 0 (wording **proposed**).
+5. Analytics before launch: no saved key (see the analytics entry above).
+6. **Still open:** what Ascension points buy (extra Bag space, trails, other) and their costs. Points are saved and shown until then.
+Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascension` and `AscensionPoints` (a wipe is a full test reset).
