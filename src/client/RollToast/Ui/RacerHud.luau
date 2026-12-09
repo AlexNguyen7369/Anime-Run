@@ -6,6 +6,8 @@
 -- Build(playerGui) creates the ScreenGui and returns refs: refs[<node id>] for every node (buttons: the Face
 -- TextButton, connect .Activated to it), refs.Gui for the ScreenGui.
 
+local UiTheme = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("UiTheme")) -- one outline (docs/HUD_LAYOUT_SPEC.md section 8)
+
 local function new(className, props, parent)
 	local inst = Instance.new(className)
 	for key, value in pairs(props) do
@@ -73,11 +75,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(84, 224, 118), Color3.fromRGB(54, 194, 87)) },
 		v1f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v1f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v1f)
 	local v1l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -119,11 +117,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v1f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v2
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v2)
 	refs["RaceLabel"] = v2
 	table.insert(layouts, {
 		v2,
@@ -182,11 +176,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v3)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v4
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v4)
 	refs["RaceMapTitle"] = v4
 	table.insert(layouts, {
 		v4,
@@ -220,11 +210,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v3)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v5
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v5)
 	refs["RaceMapStatus"] = v5
 	table.insert(layouts, {
 		v5,
@@ -282,11 +268,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v3)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v7
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v7)
 	refs["RaceMapTime"] = v7
 	table.insert(layouts, {
 		v7,
@@ -320,11 +302,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v3)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v8
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v8)
 	refs["RaceMapPB"] = v8
 	table.insert(layouts, {
 		v8,
@@ -407,11 +385,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(57, 221, 255), Color3.fromRGB(26, 190, 224)) },
 		v10f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v10f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v10f)
 	local v10l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -452,11 +426,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v10f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v11
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v11)
 	refs["IndexLabel"] = v11
 	table.insert(layouts, {
 		v11,
@@ -514,11 +484,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(182, 118, 240), Color3.fromRGB(151, 87, 209)) },
 		v12f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v12f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v12f)
 	local v12l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -559,11 +525,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v12f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v13
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v13)
 	refs["StatsLabel"] = v13
 	table.insert(layouts, {
 		v13,
@@ -621,11 +583,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 98, 113), Color3.fromRGB(224, 68, 83)) },
 		v14f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v14f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v14f)
 	local v14l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -666,11 +624,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v14f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v15
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v15)
 	refs["RebirthLabel"] = v15
 	table.insert(layouts, {
 		v15,
@@ -782,11 +736,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 3,
 	}, v16)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v19
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v19)
 	refs["SpeedValue"] = v19
 	table.insert(layouts, {
 		v19,
@@ -898,11 +848,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 3,
 	}, v20)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v23
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v23)
 	refs["MoneyValue"] = v23
 	table.insert(layouts, {
 		v23,
@@ -936,11 +882,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 3,
 	}, v20)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v24
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v24)
 	refs["Unbanked"] = v24
 	table.insert(layouts, {
 		v24,
@@ -996,11 +938,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(59, 68, 93), Color3.fromRGB(28, 38, 62)) },
 		v25f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v25f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v25f)
 	local v25l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -1052,11 +990,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v25f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v27
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v27)
 	refs["LevelLabel"] = v27
 	table.insert(layouts, {
 		v27,
@@ -1112,11 +1046,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(59, 68, 93), Color3.fromRGB(28, 38, 62)) },
 		v28f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v28f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v28f)
 	local v28l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -1168,11 +1098,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v28f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v30
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v30)
 	refs["TurboLabel"] = v30
 	table.insert(layouts, {
 		v30,
@@ -1255,11 +1181,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 185, 71), Color3.fromRGB(224, 155, 40)) },
 		v32f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v32f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v32f)
 	local v32l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -1300,11 +1222,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v32f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v33
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v33)
 	refs["RollViewLabel"] = v33
 	table.insert(layouts, {
 		v33,
@@ -1362,11 +1280,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(84, 224, 118), Color3.fromRGB(54, 194, 87)) },
 		v34f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v34f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v34f)
 	local v34l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -1407,11 +1321,7 @@ function Ui.Build(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v34f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v35
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v35)
 	refs["AutoRollLabel"] = v35
 	table.insert(layouts, {
 		v35,
@@ -1469,11 +1379,7 @@ function Ui.Build(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(59, 68, 93), Color3.fromRGB(28, 38, 62)) },
 		v36f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v36f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v36f)
 	local v36l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -1599,11 +1505,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(84, 224, 118), Color3.fromRGB(54, 194, 87)) },
 		v1f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v1f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v1f)
 	local v1l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -1645,11 +1547,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v1f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v2
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v2)
 	refs["RaceLabel"] = v2
 	table.insert(layouts, {
 		v2,
@@ -1708,11 +1606,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v3)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v4
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v4)
 	refs["RaceMapTitle"] = v4
 	table.insert(layouts, {
 		v4,
@@ -1746,11 +1640,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v3)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v5
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v5)
 	refs["RaceMapStatus"] = v5
 	table.insert(layouts, {
 		v5,
@@ -1808,11 +1698,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v3)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v7
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v7)
 	refs["RaceMapTime"] = v7
 	table.insert(layouts, {
 		v7,
@@ -1846,11 +1732,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v3)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v8
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v8)
 	refs["RaceMapPB"] = v8
 	table.insert(layouts, {
 		v8,
@@ -1933,11 +1815,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(57, 221, 255), Color3.fromRGB(26, 190, 224)) },
 		v10f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v10f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v10f)
 	local v10l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -1978,11 +1856,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v10f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v11
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v11)
 	refs["IndexLabel"] = v11
 	table.insert(layouts, {
 		v11,
@@ -2040,11 +1914,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(182, 118, 240), Color3.fromRGB(151, 87, 209)) },
 		v12f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v12f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v12f)
 	local v12l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -2085,11 +1955,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v12f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v13
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v13)
 	refs["StatsLabel"] = v13
 	table.insert(layouts, {
 		v13,
@@ -2147,11 +2013,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 98, 113), Color3.fromRGB(224, 68, 83)) },
 		v14f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v14f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v14f)
 	local v14l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -2192,11 +2054,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v14f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v15
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v15)
 	refs["RebirthLabel"] = v15
 	table.insert(layouts, {
 		v15,
@@ -2308,11 +2166,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 3,
 	}, v16)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v19
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v19)
 	refs["SpeedValue"] = v19
 	table.insert(layouts, {
 		v19,
@@ -2424,11 +2278,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 3,
 	}, v20)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v23
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v23)
 	refs["MoneyValue"] = v23
 	table.insert(layouts, {
 		v23,
@@ -2462,11 +2312,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 3,
 	}, v20)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v24
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v24)
 	refs["Unbanked"] = v24
 	table.insert(layouts, {
 		v24,
@@ -2522,11 +2368,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(59, 68, 93), Color3.fromRGB(28, 38, 62)) },
 		v25f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v25f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v25f)
 	local v25l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -2578,11 +2420,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v25f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v27
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v27)
 	refs["LevelLabel"] = v27
 	table.insert(layouts, {
 		v27,
@@ -2638,11 +2476,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(59, 68, 93), Color3.fromRGB(28, 38, 62)) },
 		v28f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v28f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v28f)
 	local v28l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -2694,11 +2528,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v28f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v30
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v30)
 	refs["TurboLabel"] = v30
 	table.insert(layouts, {
 		v30,
@@ -2781,11 +2611,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 185, 71), Color3.fromRGB(224, 155, 40)) },
 		v32f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v32f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v32f)
 	local v32l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -2826,11 +2652,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v32f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v33
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v33)
 	refs["RollViewLabel"] = v33
 	table.insert(layouts, {
 		v33,
@@ -2888,11 +2710,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(84, 224, 118), Color3.fromRGB(54, 194, 87)) },
 		v34f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v34f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v34f)
 	local v34l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
@@ -2933,11 +2751,7 @@ function Ui.Bind(playerGui)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 3,
 	}, v34f)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual },
-		v35
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, v35)
 	refs["AutoRollLabel"] = v35
 	table.insert(layouts, {
 		v35,
@@ -2995,11 +2809,7 @@ function Ui.Bind(playerGui)
 		{ Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(59, 68, 93), Color3.fromRGB(28, 38, 62)) },
 		v36f
 	)
-	new(
-		"UIStroke",
-		{ Thickness = 3, Color = Color3.fromRGB(18, 22, 43), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
-		v36f
-	)
+	new("UIStroke", { Thickness = 3, Color = UiTheme.Outline, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, v36f)
 	local v36l = new("Frame", {
 		Name = "Lift",
 		Position = UDim2.fromOffset(4, 2),
