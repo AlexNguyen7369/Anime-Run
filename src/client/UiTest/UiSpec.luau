@@ -1006,6 +1006,7 @@ UiSpec.HudPair = {
 		"HudChrome/ShopColumn",
 	},
 	StackMaxHeight = 400,
+	HideMaxHeight = 500, -- DD 4.27 (owner 2026-12-09): the pair hides under an open panel here (PanelBandMath.PHONE_MAX_HEIGHT)
 	SlotGap = 10,
 	BottomScale = 0.75,
 	IconMid = 36 / 94, -- HudChrome ICON_MID = ICON / 2 / CELL.Y, ICON 72, CELL.Y 94 (design doc 4.40)
@@ -1057,8 +1058,8 @@ UiSpec.RacerPanelBand = {
 -- Elements that are intentionally HIDDEN while a pop-up panel is open (for example,
 -- the old daily/market controls): they are left out of the overlap lists in that
 -- state, and ui_panels proves they really are hidden (Visible false) then.
--- When = "any": any PanelSwitch panel open; "other_than:<panel>": any panel but that one; "stacked": any panel open at
--- a viewport where the Items / Upgrade pair stacks.
+-- When = "any": any PanelSwitch panel open; "other_than:<panel>": any panel but that one; "phone_band": any panel open
+-- at a viewport where the phone band reaches the screen bottom (height <= UiSpec.HudPair.HideMaxHeight).
 -- Elements hidden at a viewport height at or under the value whatever is open: Client/BoostDailyUi refreshChrome shows
 -- Status only while ViewportSize.Y > 500 and no panel is open (the panel half is HiddenWhilePanelOpen below).
 UiSpec.HiddenAtHeight = { ["DailyBoosts/Status"] = 500 }
@@ -1066,10 +1067,11 @@ UiSpec.HiddenWhilePanelOpen = {
 	["DailyBoosts/Status"] = "any",
 	-- Owner 2026-10-28 (docs/HUD_LAYOUT_SPEC.md section 6): the compact roll hides under every panel
 	["RollToast/Toast"] = "any",
-	-- Stacked Auto / Upgrade (height <= UiSpec.HudPair.StackMaxHeight) sit where an open panel goes: Client/HudChrome
-	-- hides them there while any panel is open. "stacked" holds at those viewports only.
-	["HudChrome/AutoSlot/Auto"] = "stacked",
-	["HudChrome/UpgradeSlot/Upgrade"] = "stacked",
+	-- Auto / Upgrade sit where an open panel goes wherever the phone band reaches the screen bottom (height <=
+	-- UiSpec.HudPair.HideMaxHeight, DD 4.27 owner 2026-12-09; was the stacked heights only): Client/HudChrome hides them
+	-- there while any panel is open. "phone_band" holds at those viewports only.
+	["HudChrome/AutoSlot/Auto"] = "phone_band",
+	["HudChrome/UpgradeSlot/Upgrade"] = "phone_band",
 }
 -- Design doc 4.40 (owner 2026-11-10, docs/BOSS_EVENT_SPEC.md): while the local player's attribute BossEvent is true,
 -- Client/HudChrome hides both columns (the six tiles under these prefixes); TopRight and Auto / Upgrade stay. Owner
