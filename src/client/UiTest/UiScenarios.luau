@@ -5225,23 +5225,35 @@ function S.ui_layout(res)
 				o.Scale = 1
 			end
 		end
-		renderFrame()
-		-- the pulse and hover scales in a shown gui are at rest now, as the model counts them (MotionScale: the
-		-- open panels' motion was waited for above; a pop elsewhere is not measured here)
-		local unrested = {}
-		for _, o in playerGui:GetDescendants() do
-			if
-				o:IsA("UIScale")
-				and (o.Name == "PulseScale" or o.Name == "HoverScale")
-				and math.abs(o.Scale - 1) > 1e-3
-			then
-				local gui = o:FindFirstAncestorWhichIsA("LayerCollector")
-				if gui and gui.Enabled and (not o.Parent:IsA("GuiObject") or effectivelyVisible(o.Parent)) then
-					table.insert(unrested, pathOf(o) .. (" %.3f"):format(o.Scale))
+		-- the pulse and hover scales on the measured elements and their ancestors are at rest, as the model counts them
+		-- (MotionScale: the open panels' motion was waited for above). A hover tween put back to 1 may still be
+		-- finishing: waited for briefly (Waits.MotionRest at most), then judged.
+		local function unrested()
+			local out, seen = {}, {}
+			for _, e in elementsFor(state.Open) do
+				local o = effectivelyVisible(e.obj) and e.obj or nil
+				while o and not o:IsA("LayerCollector") do
+					for _, s in o:GetChildren() do
+						if
+							not seen[s]
+							and s:IsA("UIScale")
+							and (s.Name == "PulseScale" or s.Name == "HoverScale")
+							and math.abs(s.Scale - 1) > 1e-3
+						then
+							seen[s] = true
+							table.insert(out, pathOf(s) .. (" %.3f"):format(s.Scale))
+						end
+					end
+					o = o.Parent
 				end
 			end
+			return out
 		end
-		checkList(res, "transient_scales_at_rest_" .. state.Name, unrested)
+		local settleBy = os.clock() + UiSpec.Waits.MotionRest
+		repeat
+			renderFrame()
+		until #unrested() == 0 or os.clock() > settleBy
+		checkList(res, "transient_scales_at_rest_" .. state.Name, unrested())
 		local sim = provider({ Name = "current_sim", Size = viewport() })
 		local worst, worstPath = 0, "none"
 		for _, e in elementsFor(state.Open) do
@@ -9825,6 +9837,8 @@ function UiScenarios.Run(name)
 	-- T-09: a scenario that recorded no check of its own (body skipped or emptied) fails.
 	local before = #res.checks
 	local ran, runErr = xpcall(fn, debug.traceback, res)
+	-- ui_layout holds every pulse while it measures (UiMotion.HOLD_PULSES); an error mid-measure never leaves them held
+	player:SetAttribute(K.UiMotion.HOLD_PULSES, nil)
 	local own = #res.checks - before
 	check(res, "scenario_ran", ran and "no error" or tostring(runErr), "no error", ran)
 	check(res, "has_checks", own, ">= 1", own >= 1)

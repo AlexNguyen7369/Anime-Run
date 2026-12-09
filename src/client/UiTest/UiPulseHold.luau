@@ -36,7 +36,6 @@ function Module.Build(h)
 	local UiMotion = require(script.Parent.Parent:WaitForChild("UiMotion"))
 
 	function scenarios.ui_pulse_hold(res)
-		local before = player:GetAttribute(UiMotion.HOLD_PULSES)
 		player:SetAttribute(UiMotion.HOLD_PULSES, nil)
 		local gui = Instance.new("ScreenGui")
 		gui.Name = "UiTestPulseHold"
@@ -50,7 +49,8 @@ function Module.Build(h)
 		gui.Parent = playerGui
 		local stop
 		local ok, err = pcall(function()
-			-- a reduced-motion session never pulses: nothing to hold, so the check can not be judged
+			-- a reduced-motion session never pulses (REDUCED EFFECTS is on by default at graphics level 1-3, design doc
+			-- 4.20): nothing to hold, so it fails as not judged; run at a higher graphics level
 			local reduced = UiMotion.Reduced()
 			h.check(res, "motion_not_reduced", reduced, false, not reduced)
 			if reduced then
@@ -73,9 +73,11 @@ function Module.Build(h)
 			end
 			h.check(res, "held_through_two_periods", drift, 0, drift == 0)
 			-- the real Bosses button, when an event makes it pulse right now
-			local real = playerGui:FindFirstChild("PulseScale", true)
-			if real and real ~= scale and real:IsA("UIScale") then
-				h.check(res, "real_pulse_held_" .. real.Parent.Name, real.Scale, 1, math.abs(real.Scale - 1) < 1e-3)
+			local column = playerGui:FindFirstChild("RacerSecondColumn")
+			local boss = column and column:FindFirstChild("BossButton", true)
+			local real = boss and boss:FindFirstChild("PulseScale")
+			if real and real:IsA("UIScale") then
+				h.check(res, "bosses_pulse_held", real.Scale, 1, math.abs(real.Scale - 1) < 1e-3)
 			end
 			-- released: it runs again
 			player:SetAttribute(UiMotion.HOLD_PULSES, nil)
@@ -89,7 +91,7 @@ function Module.Build(h)
 			stop()
 		end
 		gui:Destroy()
-		player:SetAttribute(UiMotion.HOLD_PULSES, before)
+		player:SetAttribute(UiMotion.HOLD_PULSES, nil) -- never left held (ui_layout sets it only while it measures)
 	end
 
 	return { Scenarios = scenarios }

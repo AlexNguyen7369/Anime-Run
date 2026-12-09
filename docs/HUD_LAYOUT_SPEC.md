@@ -289,7 +289,7 @@ presets, each landing at once while reduced (`UiMotion.luau:23-24`):
 | Scroll Dojo panel | unrolls from its centre (DD 4.46 line 811); reduced: a short fade | `PanelSwitch.luau:260-264` |
 | Pop | grows 12% in 0.07 s, back in 0.11 s (about 0.18 s) | `UiMotion.luau:54-79` |
 | SlideIn | from an offset, Back easing, 0.25 s, with fade | `:81-99` |
-| Pulse | loops to a goal and back; stops while reduced | `:140-143` |
+| Pulse | loops to a goal and back; stops while reduced, and in Studio while the LocalPlayer attribute `UiTestHoldPulses` is set (ui_layout measures under it) | `:140-143` |
 | Float | "+$1.2m" rises 46 px and fades over 1.1 s, removed at 1.15 s | `:330-358` |
 | Slam | from scale 1.5 to rest, Back easing, 0.18 s | `:360-377` |
 | Fill | bar tween 0.2 s | `:379-386` |
