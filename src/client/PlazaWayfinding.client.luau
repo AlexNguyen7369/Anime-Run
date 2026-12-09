@@ -121,6 +121,11 @@ for _, spec in LABELS do
 end
 
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 local shown = {}
 for _, spec in LABELS do
 	local anchor = Instance.new("Attachment")
@@ -137,7 +142,7 @@ while true do
 	local focus = camera and camera.Focus.Position or Vector3.zero
 	local racing = player:GetAttribute("AutoRacing") == true
 	-- the altar's sign waits for rebirth 1 (owner 2026-11-20, design doc 4.36)
-	local early = (player:GetAttribute("RebirthLevel") or 0) < SidekickConfig.HudFromRebirth
+	local early = rebirthBest() < SidekickConfig.HudFromRebirth
 	for _, label in shown do
 		local flat = (label.Position - focus) * Vector3.new(1, 0, 1)
 		label.Gui.Enabled = not racing

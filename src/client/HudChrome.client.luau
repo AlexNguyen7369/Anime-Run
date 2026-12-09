@@ -7,6 +7,11 @@ local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 local gui = player:WaitForChild("PlayerGui")
 local client = script.Parent
 local PanelSwitch = require(client:WaitForChild("PanelSwitch"))
@@ -241,9 +246,10 @@ for order, slot in SLOTS do
 end
 -- Summon is hidden until rebirth 1; its page unlocks at rebirth 2 (owner 2026-11-20, design doc 4.36).
 local function refreshUnlocks()
-	tiles.Summon.Button.Visible = (player:GetAttribute("RebirthLevel") or 0) >= SidekickConfig.HudFromRebirth
+	tiles.Summon.Button.Visible = rebirthBest() >= SidekickConfig.HudFromRebirth
 end
 player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshUnlocks)
+player:GetAttributeChangedSignal("RebirthBest"):Connect(refreshUnlocks)
 refreshUnlocks()
 
 -- Keybind letters (design doc 4.40): keyboard only; the key does exactly what a click on the tile does.

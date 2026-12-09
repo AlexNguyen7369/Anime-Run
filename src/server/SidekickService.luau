@@ -8,6 +8,7 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.SidekickConfig)
+local RebirthConfig = require(ReplicatedStorage.Shared.RebirthConfig)
 local CharacterCatalog = require(ReplicatedStorage.Shared.CharacterCatalog)
 local GachaService = require(script.Parent.GachaService)
 local MoneyService = require(script.Parent.MoneyService)
@@ -151,7 +152,9 @@ local function summon(player, current, count, cost)
 end
 
 local function unlocked(player)
-	return (player:GetAttribute("RebirthLevel") or 0) >= Config.UnlockRebirth
+	-- DD 4.52: the highest rebirth ever reached (RebirthBest)
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+		>= Config.UnlockRebirth
 end
 
 -- One roll on the clock's slot; the row carries that slot's odds.

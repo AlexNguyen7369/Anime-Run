@@ -47,6 +47,12 @@ function RebirthConfig.NextMultiplier(level)
 	return RebirthConfig.LuckMulti(RebirthConfig.CleanLevel(level) + 1)
 end
 
+-- The rebirth level every unlock, count and badge reads (design doc 4.52, docs/ASCENSION_SPEC.md section 6): the highest
+-- ever reached (RebirthBest), never below the current level. Only the Luck total, the cruise bonus and the cost use the level.
+function RebirthConfig.Best(best, level)
+	return math.max(RebirthConfig.CleanLevel(best), RebirthConfig.CleanLevel(level))
+end
+
 -- Stat points earned from rebirths, added to the character-index points (never saved: derived from the rebirth count)
 function RebirthConfig.Points(level)
 	return RebirthConfig.CleanLevel(level) * RebirthConfig.POINTS_PER_REBIRTH

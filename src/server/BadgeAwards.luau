@@ -12,6 +12,12 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BadgeConfig = require(Shared.BadgeConfig)
 local CharacterCatalog = require(Shared.CharacterCatalog)
 local WorldConfig = require(Shared.WorldConfig)
+local RebirthConfig = require(Shared.RebirthConfig)
+
+-- The rebirth level the Reborn badge reads (design doc 4.52): the highest ever reached (RebirthBest)
+local function rebirthBest(player)
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 
 local BadgeAwards = {}
 
@@ -108,7 +114,7 @@ end
 
 -- Server/RebirthService: a rebirth went through.
 function BadgeAwards.Rebirthed(player)
-	if (tonumber(player:GetAttribute("RebirthLevel")) or 0) >= 1 then
+	if rebirthBest(player) >= 1 then -- DD 4.52: the highest rebirth ever reached
 		BadgeAwards.Award(player, "Reborn")
 	end
 end
@@ -134,7 +140,7 @@ end
 
 -- The join check (design doc 4.51): what the loaded save already shows, plus arriving in World 2 and a squad already here.
 function BadgeAwards.JoinCheck(player)
-	if (tonumber(player:GetAttribute("RebirthLevel")) or 0) >= 1 then
+	if rebirthBest(player) >= 1 then -- DD 4.52: the highest rebirth ever reached
 		BadgeAwards.Award(player, "Reborn")
 	end
 	-- World 2's BestTrack is its own; PlayerData mirrors World 1's as World1BestTrack (as Server/WorldTravel.World1Best)

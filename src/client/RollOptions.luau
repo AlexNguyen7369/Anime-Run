@@ -8,6 +8,7 @@ local player = Players.LocalPlayer
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local BagConfig = require(shared:WaitForChild("BagConfig"))
 local GachaConfig = require(shared:WaitForChild("GachaConfig"))
+local AscensionConfig = require(shared:WaitForChild("AscensionConfig"))
 local OddsFormat = require(shared:WaitForChild("OddsFormat"))
 local UiTheme = require(shared:WaitForChild("UiTheme"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
@@ -277,6 +278,11 @@ local function paintOdds()
 	if squad > 0 then
 		luckLine.Text ..= string.format("   Squad Bonus: +%d%%", math.floor(squad * 100 + 0.5))
 	end
+	-- Ascension (design doc 4.52): x2 per rank, already inside the server's luck; named here while the rank is above 0
+	local ascension = AscensionConfig.LuckMulti(player:GetAttribute("Ascension"))
+	if ascension > 1 then
+		luckLine.Text ..= string.format("   Ascension: x%d", ascension)
+	end
 	lit[1](not showTurbo)
 	lit[2](showTurbo)
 	for order, row in GachaConfig.OddsPercents(luck) do
@@ -328,14 +334,16 @@ function RollOptions.OpenDetails()
 end
 
 -- A friend arriving or leaving changes the luck: reread it so the line and the odds agree (design doc 4.50, 6).
-player:GetAttributeChangedSignal("SquadFriends"):Connect(function()
+local function rereadLuck()
 	if details.Visible then
 		task.delay(0.2, function() -- past GetRollLuck's REMOTE_COOLDOWN
 			readLuck()
 			paintOdds()
 		end)
 	end
-end)
+end
+player:GetAttributeChangedSignal("SquadFriends"):Connect(rereadLuck)
+player:GetAttributeChangedSignal("Ascension"):Connect(rereadLuck) -- design doc 4.52: an Ascend changes the luck
 
 -- Paid luck boosts must show updated odds while active (design doc 6).
 task.spawn(function()

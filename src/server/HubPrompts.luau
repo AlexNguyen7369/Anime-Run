@@ -7,6 +7,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HubLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HubLayout"))
+local RebirthConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RebirthConfig"))
 
 local HubPrompts = {}
 HubPrompts.REMOTE = "HubPrompt"
@@ -19,8 +20,9 @@ function HubPrompts.Decide(player, promptName)
 	end
 	if row.Rebirth then
 		local need = HubLayout.Eligibility[row.Rebirth] or 0
-		local level = player:GetAttribute("RebirthLevel")
-		if type(level) ~= "number" or level ~= level or level < need then
+		-- DD 4.52: the highest rebirth ever reached (RebirthBest), never the current level
+		local level = RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+		if level < need then
 			return { Denied = HubLayout.Denied[row.Rebirth] }
 		end
 	end

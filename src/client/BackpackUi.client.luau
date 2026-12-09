@@ -9,6 +9,11 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
+-- Unlocks read the highest rebirth ever reached (design doc 4.52, docs/ASCENSION_SPEC.md section 6), never the current level
+local RebirthConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RebirthConfig"))
+local function rebirthBest()
+	return RebirthConfig.Best(player:GetAttribute("RebirthBest"), player:GetAttribute("RebirthLevel"))
+end
 local gui = player:WaitForChild("PlayerGui")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local Market = require(shared.MarketConfig)
@@ -1137,10 +1142,11 @@ for order, setLit in g.Tabs(tabButtons) do
 end
 -- Sidekicks and Relics wait for rebirth 1 (owner 2026-11-20, design doc 4.36); they are the row's last two, so no gap opens.
 local function refreshUnlocks()
-	local open = (player:GetAttribute("RebirthLevel") or 0) >= SidekickConfig.HudFromRebirth
+	local open = rebirthBest() >= SidekickConfig.HudFromRebirth
 	tabs.Sidekicks.Button.Visible, tabs.Relics.Button.Visible = open, open
 end
 player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshUnlocks)
+player:GetAttributeChangedSignal("RebirthBest"):Connect(refreshUnlocks)
 refreshUnlocks()
 for _, button in { sortButton, massSell, sellSpares, awaken, massAll, massGo, massCancel } do
 	button.BorderSizePixel = 0

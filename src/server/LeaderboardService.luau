@@ -121,6 +121,7 @@ function LeaderboardService.Scores(player)
 		MoneyEarned = moneyScore(player:GetAttribute("MoneyEarned")),
 		Rolls = whole(player:GetAttribute("Rolls")),
 		RarestCharacter = whole(rarest),
+		Ascension = whole(player:GetAttribute("Ascension")), -- design doc 4.52: the rank; 0 is never written
 	}
 end
 
@@ -188,6 +189,8 @@ local function valueText(board, entry)
 		return HudFormat.MoneyText(moneyFromScore(entry.Score))
 	elseif board.Id == "Rolls" then
 		return HudFormat.Short(entry.Score) .. " rolls"
+	elseif board.Id == "Ascension" then
+		return "Rank " .. tostring(entry.Score) -- proposed (docs/ASCENSION_SPEC.md section 8)
 	end
 	return tostring(entry.Score)
 end
