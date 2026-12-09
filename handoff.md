@@ -1,3 +1,16 @@
+## RESUME HERE (2026-12-09, agent 3): theme-outline on feature/alex/theme-outline (from analytics-ascension 9a1db756)
+
+- `ui_theme_check` was red on main: 384 hits on 192 lines that paste the stroke colour (18, 22, 43).
+  - That colour is exactly `UiTheme.Outline`, so all 192 now read `UiTheme.Outline`. Nothing changes on screen and
+    nothing is tagged.
+  - The lint is now 698 pass, 0 fail.
+- d1bd3d4b covers six files and fixes the `RACE_PROGRESS_MAP_SPEC` line refs.
+- 941f0597 covers `RacerUpgrades` only.
+  - NEEDS OWNER: `UPGRADE_TREE_SPEC:160` calls that file "DO NOT EDIT".
+  - Without this commit the lint stays red on 56 hits in that file.
+- Full suite (no argument): red 1, `write_hub_registry` (hub exports missing in this worktree). Rules audit: pass
+  apart from the owner question above.
+
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 
 - The Neon dojo trim and the whole UI fix pass are on main. Owner ruled "Merge as built (Recommended)" on the six fix-pass proposals: run lane, phone compact roll and Seconds move approved; green Rebirth fill kept off (UiTheme.Rebirth.MetFillGreen=false); Server Luck pills removed; phone band may cover the weather icon and potions (recorded in design doc 4.40/4.42/4.46 and change log, OWNER_QUESTIONS).

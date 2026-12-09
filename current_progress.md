@@ -515,8 +515,9 @@
 512. 2026-12-08 — Alex Nguyen — Updated handoff.md after PR #40 merged (owner ruling, places saved W1 v1066 / W2 v314, sidekick_rotation flake noted), opened as PR #41.
 513. 2026-12-08 — Alex Nguyen — Recorded the owner's "go ahead with reccomended" as keeping what is built: trim glow on pills and Turbo bar, team plates in lacquer and rim, Squad Details one luck line, Squad Bonus for every player, chip position and toast as built (design doc 4.46/4.50, change log, specs).
 514. 2026-12-09 — Alex Nguyen — Added design doc 4.52 Ascension and section 7 Analytics from the owner's "go ahead with recommended, start analytics and ascension" (long-term proposals page); specs and builds go to agents 1-3.
+515. 2026-12-09 — Alex Nguyen — Made ui_theme_check green on feature/alex/theme-outline: 192 pasted (18, 22, 43) strokes in seven built Racer/RollShowcase UIs now read UiTheme.Outline (no visual change); RacerUpgrades kept as its own commit pending the owner (UPGRADE_TREE_SPEC says DO NOT EDIT).
 
 ## What's next
-**Build Ascension (agents 1 and 2: ASCENSION_SPEC, server with RebirthBest, Rebirth ASCEND tab, aura, board) and Analytics (agent 3: ANALYTICS_SPEC, AnalyticsService funnel and economy events) on feature/alex/analytics-ascension, tests first, then rules audit and Studio checks.**
+**Owner ruling on src/client/Ui/RacerUpgrades.luau: allow the no-visual-change UiTheme.Outline edit (keep commit 941f0597 and reword UPGRADE_TREE_SPEC:160), or keep "DO NOT EDIT" (drop 941f0597; ui_theme_check then needs an owner-approved exception for that file).**
 
-**Why this is next:** the owner approved both on 2026-12-09; Ascension gives players past rebirth 20 a goal and Analytics shows where players drop off before events are built.
+**Why this is next:** ui_theme_check is green only with that commit; main stays red on the lint until the owner picks.
