@@ -530,8 +530,9 @@
 527. 2026-12-09 — Alex Nguyen — Recorded the owner's Ascension review picks (board art commissioned, titles and colours approved, Auto refusal kept, confirm card restart line, no Onboarding key) in the design doc, OWNER_QUESTIONS and ASCENSION_SPEC.
 528. 2026-12-09 — Alex Nguyen — Merged the Ascend confirm card restart line, made it fit on phones, and ran the Ascension Studio checks green in both worlds (desktop and iPhone 17 Pro).
 529. 2026-12-09 — Alex Nguyen — Built the fourth plaza leaderboard (HIGHEST ASCENSION, violet crown, one 68 x 8 plinth for four boards) and moved the row to (0.30, -124.33) per the owner's "A: move ~9 studs (Recommended)": rules, red tests, re-exported draft 4 layout, placed and centred boards, mesh row waits for the four-board upload; offline suite red 0.
+530. 2026-12-09 — Alex Nguyen — Exported and uploaded the fourth plaza leaderboard (HIGHEST ASCENSION) and the wider plinth for both worlds, regenerated HubPieceAssets, raised the proposed boards budget to 6,700, and checked the row in Studio.
 
 ## What's next
-**Lead exports the four-board boards set (export_boards.py, both worlds), uploads it through the Mac, writes the hub registry ids and checks the row in Studio.**
+**Owner merges PR #44 (HUD icons) and the fourth leaderboard PR, then publishes both places.**
 
-**Why this is next:** until Board_Ascension and the new plinth are uploaded, PlazaDressing keeps the leaderboard stand-ins, so the approved art only shows once the export and upload land.
+**Why this is next:** both are built, uploaded and green offline and in Studio; merging and publishing are the owner's, and publishing puts Ascension, its board and the new HUD art in front of players.

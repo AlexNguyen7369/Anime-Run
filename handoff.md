@@ -1,3 +1,10 @@
+## RESUME HERE (2026-12-09, lead): fourth leaderboard uploaded on feature/alex/asc-board-upload (from agent 3's asc-board 8df3a379)
+- Owner: art approved; spot "A: move ~9 studs (Recommended)" (row at (0.30, -124.33), plinth 68 x 8, boards -24 / -8 / 8 / 24).
+- Export: blender export_boards.py --world 1 then 2 (needs build/hub; copied from agent 3's worktree). Uploads via Studio MCP open_cloud_invoke POST /assets/v1/assets (Model, creator userId 232682736), files staged in Mac ~/AnimeRun-uploads/boards_asc: Board_Ascension 120887431776519, Board_Ascension_W2 103223010651507, LeaderboardPlinth 108838151929834, LeaderboardPlinth_W2 73601712552754; all moderation Approved. Panel_Ascension SameAs Panel_MoneyEarned.
+- Rules audit: one fail (boards set 6,093 tris vs proposed 6,000) fixed by raising WRS 4.5 to 6,700 (proposed, dated); IP review passed and signed in the ledger.
+- Offline 158 targets red 0 (write_hub_registry green with build/hub present). Studio both worlds: four boards and the plinth placed with meshes, SurfaceGuis titled; HIGHEST ASCENSION reads "No data yet". Boards look black from the spawn distance (SurfaceGui distance), readable up close, as before.
+- Not done: sightline cover at the new spot (WRS 4.5 "Sightlines").
+
 ## RESUME HERE (2026-12-09, agent 3): fourth leaderboard on feature/alex/asc-board (from origin/main 0a433796), pushed
 - Owner "A: move ~9 studs (Recommended)": four boards (HIGHEST ASCENSION, violet crown) on one 68 x 8 plinth, centres -24/-8/8/24, row at (0.30, -124.33). Commits 8cfc9604 (rules, art, renders assets/hub_pieces/boards_asc, red tests), f50eccb3 (code, draft 4 re-export, HubRemodel/HubDressing regenerated).
 - Interim: PlazaDressing.BoardRowReady keeps all four stand-in signs until Board_Ascension and the new plinth are uploaded (HubPieceAssets still -16/0/16).
