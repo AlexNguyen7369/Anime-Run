@@ -515,8 +515,9 @@
 512. 2026-12-08 — Alex Nguyen — Updated handoff.md after PR #40 merged (owner ruling, places saved W1 v1066 / W2 v314, sidekick_rotation flake noted), opened as PR #41.
 513. 2026-12-08 — Alex Nguyen — Recorded the owner's "go ahead with reccomended" as keeping what is built: trim glow on pills and Turbo bar, team plates in lacquer and rim, Squad Details one luck line, Squad Bonus for every player, chip position and toast as built (design doc 4.46/4.50, change log, specs).
 514. 2026-12-09 — Alex Nguyen — Added design doc 4.52 Ascension and section 7 Analytics from the owner's "go ahead with recommended, start analytics and ascension" (long-term proposals page); specs and builds go to agents 1-3.
+515. 2026-12-09 — Alex Nguyen — Built the Ascension server on feature/alex/asc-server (design doc 4.52): ASCENSION_SPEC contract, AscensionConfig, Ascend remote with guards, RebirthBest for every unlock and stat point, x2 roll Luck per rank, save VERSION 20, HIGHEST ASCENSION board data; tests first, rules audit fixed, offline red 0 both worlds.
 
 ## What's next
-**Build Ascension (agents 1 and 2: ASCENSION_SPEC, server with RebirthBest, Rebirth ASCEND tab, aura, board) and Analytics (agent 3: ANALYTICS_SPEC, AnalyticsService funnel and economy events) on feature/alex/analytics-ascension, tests first, then rules audit and Studio checks.**
+**Merge feature/alex/asc-server and feature/alex/asc-ui into feature/alex/analytics-ascension and Studio-check Ascension in both worlds (Ascend at rebirth 20, unlocks kept, roll Details luck line, the stat point tile from RebirthConfig.NextPoints); then the owner's call on the fourth board's plinth art.**
 
-**Why this is next:** the owner approved both on 2026-12-09; Ascension gives players past rebirth 20 a goal and Analytics shows where players drop off before events are built.
+**Why this is next:** the server and UI halves are built and offline-green separately; only a Studio run proves them together, and the HIGHEST ASCENSION sign waits for the board art.

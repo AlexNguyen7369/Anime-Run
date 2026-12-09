@@ -1,3 +1,7 @@
+## RESUME HERE (2026-12-09, agent 1): Ascension server on feature/alex/asc-server (from analytics-ascension 2decaa31, merged 9a1db756)
+- 304950ca spec + AscensionConfig; dddab41e red tests; 81d88f26 server; f4896067 VERSION 20 test pins + specs; aca79558 audit fixes. Offline red 0 both worlds; ascension 82/82.
+- Open: agent 2 wires the Rebirth stat point tile to RebirthConfig.NextPoints (RacerUiController is theirs). Board sign: Placed = false until a wider plinth + 4th mesh (owner). Owner questions in ASCENSION_SPEC section 10 (board art, Auto refusal, /wipe). Analytics "first Ascension" event: hook AscensionService.Ascend when analytics lands.
+
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 
 - The Neon dojo trim and the whole UI fix pass are on main. Owner ruled "Merge as built (Recommended)" on the six fix-pass proposals: run lane, phone compact roll and Seconds move approved; green Rebirth fill kept off (UiTheme.Rebirth.MetFillGreen=false); Server Luck pills removed; phone band may cover the weather icon and potions (recorded in design doc 4.40/4.42/4.46 and change log, OWNER_QUESTIONS).
