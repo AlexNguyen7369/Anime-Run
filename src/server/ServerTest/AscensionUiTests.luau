@@ -114,6 +114,22 @@ function Tests.ascension_ui()
 		end
 	end
 	flag("stays_lists_kept", #missing == 0, #missing == 0 and "all" or table.concat(missing, ","), "all")
+	-- owner answer PR #42 Q4 (2026-12-09): the confirm card says rebirth Luck and the speed bonus restart at level 0
+	local restart = type(look.ConfirmRestart) == "string" and look.ConfirmRestart or ""
+	local restartMissing = {}
+	for _, item in { "Luck", "speed bonus", "level 0" } do
+		if not string.find(restart, item, 1, true) then
+			table.insert(restartMissing, item)
+		end
+	end
+	flag(
+		"confirm_restart_line",
+		#restartMissing == 0,
+		#restartMissing == 0 and restart or ("missing " .. table.concat(restartMissing, ",")),
+		"Luck, speed bonus, level 0"
+	)
+	-- one short line: it must fit the phone card's single line at 13 px (ASCENSION_SPEC 9.3)
+	flag("confirm_restart_short", #restart > 0 and #restart <= 48, #restart, "1..48 chars")
 	flag("profile_none", text("ProfileText", 0) == "None yet", text("ProfileText", 0))
 	local profileWant = "Rank 3 · " .. tostring(titles[3])
 	flag("profile_rank", text("ProfileText", 3) == profileWant, text("ProfileText", 3), profileWant)
