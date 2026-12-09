@@ -300,19 +300,18 @@ UiSpec.Guis = {
 			-- Ascension (design doc 4.52, ASCENSION_SPEC 9): the ASCEND tab (shown from RebirthBest 20 or rank 1, so its
 			-- count depends on the save) switches the panel to the ASCEND view; the view's button opens the confirm card,
 			-- whose CONFIRM asks the server (RemoteFunction Ascend, no argument) and CANCEL closes it. Pressed through the
-			-- panel's test seam in ui_ascension (Remotes.Ascend intercepted by ascend_spy).
+			-- real clicks ascend_* (the tab, ASCEND, CANCEL); CONFIRM through the panel's test seam in ui_ascension
+			-- (Remotes.Ascend intercepted by ascend_spy in both).
 			{
 				Path = "Panel/Face/Header/Face/RebirthTabs/AscendTab",
 				Does = "local",
 				Effect = "ascend_view",
 				Count = "dynamic",
-				ClickCoverage = "ui_ascension",
 			},
 			{
 				Path = "Panel/Face/Ascension/AscendButton",
 				Does = "local",
 				Effect = "ascend_confirm",
-				ClickCoverage = "ui_ascension",
 			},
 			{
 				Path = "Panel/Face/Ascension/Confirm/ConfirmButton",
@@ -325,7 +324,6 @@ UiSpec.Guis = {
 				Path = "Panel/Face/Ascension/Confirm/CancelButton",
 				Does = "local",
 				Effect = "ascend_cancel",
-				ClickCoverage = "ui_ascension",
 			},
 		},
 	},
@@ -3024,6 +3022,88 @@ table.insert(UiSpec.Clicks, {
 	Prepare = rebirthPrepare(true),
 	NeedSetup = { "rebirth_eligible", "spy", "progression_spy" },
 	Expect = { Remote = { Name = "Rebirth", Arg = "none" }, After = { "rebirth_not_optimistic" } },
+})
+---------------------------------------------------------------------------------------------------------------
+-- Ascension clicks (design doc 4.52, ASCENSION_SPEC 9.1 and 9.3): the ASCEND tab, the ASCEND button and CANCEL, pressed
+-- for real, in this order (a KeepPanels chain). The view's state is local attributes the first click's Before sets
+-- (RebirthBest and RebirthLevel at the top level, rank 3) and the last one's restore puts back; the client only
+-- displays them. ascend_spy intercepts Remotes.Ascend, so nothing here can Ascend (CONFIRM is pressed in ui_ascension,
+-- through the panel's seam, with the same proxy).
+table.insert(UiSpec.ServerSetup, {
+	Id = "ascend_spy",
+	What = 'Remotes.Ascend becomes a logging proxy that answers false, "Please wait" (ReplicatedStorage.UiTestAscendSpy '
+		.. "Calls). restore:ascend_spy, or the full restore, puts the real remote back.",
+	When = "before ui_ascension, ui_ascension_phone and the ascend_* clicks; restore after",
+})
+UiSpec.AscensionClicks = { Saved = nil }
+local ASCEND_ATTRS = { RebirthLevel = 20, RebirthBest = 20, Ascension = 3, AscensionPoints = 3 }
+local function ascendState()
+	local player = game:GetService("Players").LocalPlayer
+	local saved = UiSpec.AscensionClicks.Saved
+	if not saved then
+		saved = {}
+		for name in ASCEND_ATTRS do
+			saved[name] = { player:GetAttribute(name) }
+		end
+		UiSpec.AscensionClicks.Saved = saved
+	end
+	for name, value in ASCEND_ATTRS do
+		player:SetAttribute(name, value)
+	end
+end
+local function ascendRestore()
+	local player = game:GetService("Players").LocalPlayer
+	for name, box in UiSpec.AscensionClicks.Saved or {} do
+		player:SetAttribute(name, box[1])
+	end
+	UiSpec.AscensionClicks.Saved = nil
+end
+table.insert(UiSpec.Clicks, {
+	Id = "ascend_tab_opens_view",
+	Gui = "RacerRebirth",
+	Path = "Panel/Face/Header/Face/RebirthTabs/AscendTab",
+	Prepare = (function()
+		local prep = only("RacerRebirth/Panel")
+		prep.Before = function()
+			ascendState()
+			task.wait(0.2) -- the tab shows on the attribute change
+			return nil
+		end
+		prep.LeavePanels = true
+		return prep
+	end)(),
+	NeedSetup = { "ascend_spy" },
+	Expect = { Remote = false, After = { "ascend_view_shown" } },
+})
+table.insert(UiSpec.Clicks, {
+	Id = "ascend_button_opens_confirm",
+	Gui = "RacerRebirth",
+	Path = "Panel/Face/Ascension/AscendButton",
+	Prepare = {
+		KeepPanels = true,
+		LeavePanels = true,
+		TargetActive = true,
+		Before = function()
+			ascendState()
+			return nil
+		end,
+	},
+	NeedSetup = { "ascend_spy" },
+	Expect = { Remote = false, After = { "ascend_confirm_shown" } },
+})
+table.insert(UiSpec.Clicks, {
+	Id = "ascend_cancel_closes",
+	Gui = "RacerRebirth",
+	Path = "Panel/Face/Ascension/Confirm/CancelButton",
+	Prepare = {
+		KeepPanels = true,
+		EndPanels = {},
+		Before = function()
+			return ascendRestore
+		end,
+	},
+	NeedSetup = { "ascend_spy" },
+	Expect = { Remote = false, After = { "ascend_confirm_closed" } },
 })
 -- W2-02 (fa-econ2; WORLD2_SPEC "Undecided arrival"): a travelling player's rebirth is refused with "Travelling"
 -- (RebirthService.Rebirth). The intercepted Rebirth answers that (ServerSetup rebirth_reply_travelling) and the button's

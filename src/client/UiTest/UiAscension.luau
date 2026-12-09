@@ -221,7 +221,19 @@ function Module.Build(h)
 			saved[name] = player:GetAttribute(name)
 		end
 		local spied, spyErr = h.requestSetup("ascend_spy")
-		h.check(res, "ascend_spy_ready", spied and "ok" or tostring(spyErr), "ok", spied == true)
+		local remote = ReplicatedStorage:FindFirstChild("Remotes")
+		remote = remote and remote:FindFirstChild("Ascend")
+		local intercepted = spied == true and remote ~= nil and remote:GetAttribute("UiTestIntercepted") == true
+		h.check(
+			res,
+			"ascend_spy_ready",
+			intercepted and "ok" or tostring(spyErr or "not intercepted"),
+			"ok",
+			intercepted
+		)
+		if not intercepted then
+			return -- never press CONFIRM against the real Remotes.Ascend
+		end
 		local restore = h.setPanels({ "RacerRebirth/Panel" })
 		local ok, err = pcall(function()
 			local p = parts()
@@ -330,6 +342,13 @@ function Module.Build(h)
 				#rebirthParts == 0
 			)
 			h.check(res, "confirm_hidden_at_rest", drawn(p.Confirm), false, not drawn(p.Confirm))
+			-- the REBIRTH tab switches back, and ASCEND again
+			press(p, "RebirthTab")
+			h.check(res, "rebirth_tab_returns", drawn(p.View), false, not drawn(p.View))
+			local warning = p.Face:FindFirstChild("Warning")
+			h.check(res, "rebirth_parts_back", warning and drawn(warning), true, warning ~= nil and drawn(warning))
+			press(p, "AscendTab")
+			h.check(res, "ascend_view_again", drawn(p.View), true, drawn(p.View))
 
 			-- 9.2 states
 			setState(TOP - 1, TOP, 0, 0)
@@ -437,13 +456,12 @@ function Module.Build(h)
 	function scenarios.ui_ascension_phone(res)
 		local camera = workspace.CurrentCamera
 		local height = camera and camera.ViewportSize.Y or 0
+		-- judged only at a phone-height game view (ui-tester resizes the real view); elsewhere it fails as a missing
+		-- state, as the Prepare.PhoneOnly clicks do (state_missing phone_viewport)
+		h.check(res, "state_missing_phone_viewport", height, "<= " .. PHONE_MAX, height > 0 and height <= PHONE_MAX)
 		if height > PHONE_MAX then
-			-- a desktop run: judged only at a phone-height game view (ui-tester resizes the real view, as the
-			-- Prepare.PhoneOnly clicks); this line says it was not judged here
-			h.check(res, "phone_view_skipped_at_desktop", height, "> " .. PHONE_MAX, true)
 			return
 		end
-		h.check(res, "phone_view", height, "<= " .. PHONE_MAX, height > 0)
 		run(res, function(p)
 			setState(TOP, TOP, 3, 3)
 			local three = tabsFit(res, p.Strip, "phone_three")
@@ -484,7 +502,32 @@ function Module.Build(h)
 		end)
 	end
 
-	return { Scenarios = scenarios }
+	-- After the real presses (UiSpec.Clicks ascend_*): the view, the card, nothing sent.
+	local after = {}
+	function after.ascend_view_shown(res)
+		local p = parts()
+		task.wait(0.2)
+		local shown = p.View ~= nil and drawn(p.View)
+		h.check(res, "ascend_tab_press_shows_view", shown, true, shown)
+	end
+	function after.ascend_confirm_shown(res)
+		local p = parts()
+		task.wait(0.2)
+		local shown = p.Confirm ~= nil and drawn(p.Confirm)
+		h.check(res, "ascend_press_opens_confirm", shown, true, shown)
+		local log = spyCalls()
+		h.check(res, "ascend_press_sends_nothing", log and #log, 0, log ~= nil and #log == 0)
+	end
+	function after.ascend_confirm_closed(res)
+		local p = parts()
+		task.wait(0.2)
+		local hidden = p.Confirm ~= nil and not drawn(p.Confirm)
+		h.check(res, "cancel_press_closes_confirm", hidden, true, hidden)
+		local log = spyCalls()
+		h.check(res, "cancel_press_sends_nothing", log and #log, 0, log ~= nil and #log == 0)
+	end
+
+	return { Scenarios = scenarios, After = after }
 end
 
 return Module

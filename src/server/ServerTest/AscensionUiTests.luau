@@ -98,7 +98,7 @@ function Tests.ascension_ui()
 	flag("rank_text", text("RankText", 3) == rankWant, text("RankText", 3), rankWant)
 	flag("points_singular", text("PointsText", 1) == "1 ASCENSION POINT", text("PointsText", 1))
 	flag("points_plural", text("PointsText", 2) == "2 ASCENSION POINTS", text("PointsText", 2))
-	local luckWant = ("x%d Luck (total x%d)"):format(config.LUCK_PER_RANK, config.LuckMulti(3))
+	local luckWant = ("x%d Luck (Ascension x%d)"):format(config.LUCK_PER_RANK, config.LuckMulti(3))
 	flag("gives_luck", text("GivesLuckText", 2) == luckWant, text("GivesLuckText", 2), luckWant)
 	local pointWant = config.POINTS_PER_ASCENSION == 1 and "+1 Ascension Point"
 		or ("+%d Ascension Points"):format(config.POINTS_PER_ASCENSION)

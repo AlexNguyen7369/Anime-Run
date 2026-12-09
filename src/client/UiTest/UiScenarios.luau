@@ -249,7 +249,7 @@ UiScenarios.Names = {
 	"ui_fix_team_seconds",
 	"ui_fix_rebirth_bar",
 	"ui_neon_trim", -- the HUD recolour: lacquer, gold rim, glow, Turbo fill, alert badges (UiNeonTrim; design doc 4.46 "Neon dojo trim")
-	"ui_ascension", -- the ASCEND tab, view, confirm, profile title and aura (UiAscension; design doc 4.52, ASCENSION_SPEC 9)
+	"ui_ascension", -- the ASCEND tab, view, confirm, profile title and rank glow (UiAscension; design doc 4.52, ASCENSION_SPEC 9)
 	"ui_ascension_phone", -- the same view at a phone-height game view (run there; it reports phone_view otherwise)
 	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
@@ -376,7 +376,7 @@ UiScenarios.Needs = {
 	ui_hitboxes = { "team_full" },
 	-- Money at twice the first rebirth's cost, so its met and unmet fills hold on any save (UiTestSetup rebirth_fill)
 	ui_fix_rebirth_bar = { "rebirth_fill" },
-	-- Remotes.Ascend intercepted (nothing really Ascends); a shown runner of this player carries the aura
+	-- Remotes.Ascend intercepted (nothing really Ascends); a shown runner of this player carries the rank glow
 	ui_ascension = { "ascend_spy", "auto_racing" },
 	ui_ascension_phone = { "ascend_spy" },
 }
@@ -9378,6 +9378,9 @@ K.ascension = require(script.Parent.UiAscension).Build({
 })
 for name, fn in K.ascension.Scenarios do
 	S[name] = fn
+end
+for cond, fn in K.ascension.After do
+	access.After[cond] = fn
 end
 K.neonTrim = require(script.Parent.UiNeonTrim).Build({ check = check })
 for name, fn in K.neonTrim.Scenarios do

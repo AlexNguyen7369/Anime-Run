@@ -162,7 +162,7 @@ titles and colours), `Client/AscensionGlow` (the rank glow). Tests: `Server/Serv
 | Part | Shows |
 |---|---|
 | Rank plate (gold tint) | `ASCENSION RANK <rank> / <MAX_RANK>`, the rank title (9.4; "No title yet" at rank 0), `<points> ASCENSION POINT(S)` |
-| ASCENDING GIVES | `x<LUCK_PER_RANK> Luck (total x<LuckMulti(rank + 1)>)` and `+<POINTS_PER_ASCENSION> Ascension Point(s)` |
+| ASCENDING GIVES | `x<LUCK_PER_RANK> Luck (Ascension x<LuckMulti(rank + 1)>)` (the Ascension factor only: the rebirth Luck total starts again from rebirth 0) and `+<POINTS_PER_ASCENSION> Ascension Point(s)` |
 | Resets / Stays | `RESETS: Rebirth level, Money` and `STAYS: Everything else, stat points and World 2 included` (DD 4.52 as read by the owner 2026-12-09: everything but the rebirth level and Money stays) |
 | Status line | `Reach rebirth 20 to Ascend (now <level>)` below the level; `Ready to Ascend` when allowed; `Max ascension reached` at `MAX_RANK`; a server reply for 2.5 s after a press |
 | ASCEND button | active only when `AscensionConfig.CanAscend(RebirthLevel, Ascension)`; label `ASCEND`, `MAX` at `MAX_RANK` |
@@ -171,6 +171,8 @@ The numbers come from `AscensionConfig` and the player's attributes; the client 
 
 ### 9.3 Confirm step
 
+- Tests: real clicks `ascend_tab_opens_view`, `ascend_button_opens_confirm`, `ascend_cancel_closes` (UiSpec.Clicks);
+  CONFIRM through the panel's Studio test seam in `ui_ascension`. Both with `Remotes.Ascend` intercepted (`ascend_spy`).
 - Pressing the active ASCEND button opens a confirm card over the view's content (nothing is sent yet):
   `ASCEND TO RANK <rank + 1>?`, the RESETS and STAYS lines, and two buttons, `CONFIRM` (vermilion) and `CANCEL`.
 - CANCEL closes the card and sends nothing. CONFIRM invokes `Remotes.Ascend` once with no argument and closes the card;
@@ -209,7 +211,8 @@ The ASCEND view follows the phone Rebirth layout (fix pass 2026-12-08): nothing 
 gives on the left; resets, status and button on the right), every text 13 px or more on screen (design doc 4.42). The
 phone content area (194 design units tall) cannot hold the STAYS line beside the rest at 13 px, so on phones the
 STAYS line shows on the confirm card only (full width, over the content, its two buttons side by side); the confirm
-step is where design doc 4.52 requires the list.
+step is where design doc 4.52 requires the list. Where even the left column does not fit (a small phone scale), the
+ASCENDING GIVES heading is dropped and its two cards stay.
 
 ## 10. Owner questions
 

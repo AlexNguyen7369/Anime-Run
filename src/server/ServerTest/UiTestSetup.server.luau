@@ -761,6 +761,7 @@ local function restoreBagRoom(player)
 end
 
 function setups.restore(player)
+	setups.ascend_spy_restore() -- the ascend_* clicks' proxy goes with the full restore too
 	setups.bag_spares_clear(player)
 	restoreBossUi(player)
 	setups.sidekick_tutorial_restore(player)
@@ -1536,6 +1537,7 @@ local function restoreAscendSpy()
 	ascendSpy.folder:Destroy()
 	ascendSpy = nil
 end
+setups.ascend_spy_restore = restoreAscendSpy
 
 -- W2-02 (fa-econ2): the intercepted Rebirth answers as the real server does for a travelling player
 -- (RebirthService.Rebirth: false, "Travelling"), so the button's label can be judged on that reply. Needs

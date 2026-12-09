@@ -745,7 +745,8 @@ function Asc.SetView(view)
 end
 -- A tab press in either strip (`from` the panel it is in, `to` the tab's view).
 function Asc.Press(from, to)
-	if to == from or (from == "Rebirth" and to == Asc.View) then
+	-- the Rebirth strip's REBIRTH tab switches back from the ASCEND view; a tab of the shown view does nothing
+	if (from == "Stats" and to == "Stats") or (from == "Rebirth" and to == Asc.View) then
 		return
 	end
 	if to == "Ascend" and not Asc.Tabs[1].Visible then

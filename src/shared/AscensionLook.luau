@@ -90,10 +90,11 @@ local function whole(n)
 	return n == math.floor(n) and ("%d"):format(n) or ("%.2f"):format(n)
 end
 
--- What the next Ascension gives: the per-rank Luck factor and the total after it.
+-- What the next Ascension gives: the per-rank Luck factor and the Ascension factor after it (the rebirth Luck total
+-- starts again from rebirth 0, design doc 4.52, so the card names only the Ascension part).
 function Look.GivesLuckText(value)
 	local nextRank = math.min(rank(value) + 1, AscensionConfig.MAX_RANK)
-	return ("x%s Luck (total x%s)"):format(
+	return ("x%s Luck (Ascension x%s)"):format(
 		whole(AscensionConfig.LUCK_PER_RANK),
 		whole(AscensionConfig.LuckMulti(nextRank))
 	)
