@@ -42,7 +42,8 @@ Proposed tokens, added to `Shared/UiTheme` (no new literals in client code):
 
 1. Plinth art: every Tab tilt icon that stands on a tab today (the left and right columns, Bosses and Team, Auto and
    Upgrade, Summon, and any other Tab tilt icon in `HudIcons`) redrawn on a gold plinth; the pills' small icons are not
-   redrawn. Drafts to the owner, then upload (the owner or an allowed tool).
+   redrawn. Drafts to the owner, then upload (the owner or an allowed tool). Done: approved 2026-12-08, uploaded
+   2026-12-09 (owner "go ahead with uploads"), ids in `assets/ui/hud_neon_plinth/asset.json` and `HudIcons`.
 2. HUD recolour behind tokens (built 2026-12-08, section 4), with UI tests that read the tokens (pills, circles, Turbo track and fill, alert dots,
    glow present and not covering text, label contrast over the bright sky).
 3. Upgrades tree recolour behind tokens, with its UI test.
