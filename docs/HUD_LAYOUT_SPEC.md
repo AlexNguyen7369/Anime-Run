@@ -208,7 +208,7 @@ buttons stay pressable) now shows for every panel and popup without exception, a
   screens keep it drawn. Code: `HudChrome.client.luau` (`stacked`, `hideUnderPanel`); tests: `UiSpec.HiddenWhilePanelOpen`
   "phone_band".
 
-**Phones and tablets.** DD 4.27 (line 359): "Phone and tablet HUDs shrink; desktop never does ... The Auto / Upgrade
+**Phones and tablets.** DD 4.27: "Phone and tablet HUDs shrink; desktop never does ... The Auto / Upgrade
 pair (4.40) may shrink on 4:3 tablets."
 - Phone = viewport height 500 or less (`PhoneMaxHeight`). The columns scale by 0.68 and sit 8 px from the edges,
   offset -20 (**proposed**) (`HudChrome.client.luau:511-520`).

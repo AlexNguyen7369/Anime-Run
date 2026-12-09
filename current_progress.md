@@ -534,8 +534,9 @@
 531. 2026-12-09 — Alex Nguyen — Uploaded the 11 Neon dojo gold-plinth HUD icons and the Squad icon at the owner's word, wired them into HudIcons with ledgers, and checked them in Studio in both worlds.
 532. 2026-12-09 — Alex Nguyen — Merged PR #41 and PR #42 (Ascension + Analytics) into main at the owner's request and deleted the 168 remote branches already in main.
 533. 2026-12-09 — Alex Nguyen — Merged PR #44 (HUD icons), PR #43 (notes) and PR #45 (fourth leaderboard) into main at the owner's request.
+534. 2026-12-09 — Alex Nguyen — Fixed short screens (401-500 px tall) where panels covered Auto/Upgrade: the pair now hides under an open panel at 500 or less (owner pick), checked in Studio at 1271x408 and 1271x601.
 
 ## What's next
-**Owner publishes both places (Ascension, Analytics, the fourth leaderboard and the gold-plinth HUD icons), then creates the 7 badges and sends their ids.**
+**Owner merges the short-window PR and publishes both places, then creates the 7 badges and sends their ids.**
 
-**Why this is next:** everything built is merged and green; publishing is the owner's and starts the Creator Dashboard analytics, and the badge ids are the last owner-only input still open.
+**Why this is next:** every built change is green offline and in Studio; publishing is the owner's and starts the Creator Dashboard analytics, and the badge ids are the last owner-only input still open.
