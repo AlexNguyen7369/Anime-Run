@@ -529,8 +529,9 @@
 526. 2026-12-09 — Alex Nguyen — Integrated Ascension (server, UI), Analytics, the outline token fix, the pulse-hold layout fix and the footer plate fix on feature/alex/analytics-ascension; wired Ascend to analytics; World 1 Studio green on desktop and iPhone 17 Pro (ui_ascension 89/50, ui_layout 905/896, clicks, footer, rebirth); World 2 Studio froze starting play, offline only.
 527. 2026-12-09 — Alex Nguyen — Recorded the owner's Ascension review picks (board art commissioned, titles and colours approved, Auto refusal kept, confirm card restart line, no Onboarding key) in the design doc, OWNER_QUESTIONS and ASCENSION_SPEC.
 528. 2026-12-09 — Alex Nguyen — Merged the Ascend confirm card restart line, made it fit on phones, and ran the Ascension Studio checks green in both worlds (desktop and iPhone 17 Pro).
+529. 2026-12-09 — Alex Nguyen — Merged PR #41 and PR #42 (Ascension + Analytics) into main at the owner's request and deleted the 168 remote branches already in main.
 
 ## What's next
-**Owner merges PR #41 and then PR #42 (Ascension + Analytics), and decides what Ascension points buy.**
+**Owner publishes both places with Ascension and Analytics, then decides what Ascension points buy (perk list and costs).**
 
-**Why this is next:** every offline and Studio check in both worlds is green and the owner's picks are built; merging is the owner's, and the Ascension perks are the open rule the points wait on.
+**Why this is next:** main now holds Ascension and Analytics with every check green; publishing is the owner's and starts the Creator Dashboard data, and the points are saved but have nothing to spend on until the perks are decided.

@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-09, lead): PR #41 and #42 merged into main (0a433796)
+- Owner asked the lead to merge: #41 then #42 (marked ready first). main == the tested analytics-ascension head e97a8f44.
+- Deleted the 168 remote branches fully contained in main (each re-checked with merge-base --is-ancestor). 17 remote branches with work not in main were left alone.
+- Owner next: publish both places; Ascension point perks; fourth board art; plinth icon and Squad icon uploads; 7 badge ids.
+
 ## RESUME HERE (2026-12-09, lead): owner picks applied, World 2 Studio green, PR #42 ready for owner review
 - Owner "go ahead with recommended" on the PR #42 questions: board art commissioned (no stand-in), titles and colours approved, Auto refusal kept, confirm card restart line (built by agent 2, asc-confirm-restart, merged), no Onboarding key. Still open: what Ascension points buy. Recorded in the change log, OWNER_QUESTIONS, ASCENSION_SPEC 9.3/10.
 - Lead fix: on phones the restart line got 11.7 px of height; STAYS now leaves one line for it (RacerUiController confirm card).
