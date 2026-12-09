@@ -323,6 +323,18 @@ function Module.Build(h)
 			local three = tabsFit(res, p.Strip, "three")
 			h.check(res, "three_tabs_shown", three, 3, three == 3)
 
+			-- After an Ascend (rank 1, level 0, best at the top) a rebirth gives no stat point until the level passes
+			-- RebirthBest (design doc 4.52 / 4.14, RebirthConfig.NextPoints): the REBIRTH view's point tile reads +0
+			setState(0, TOP, 1, 1)
+			local tile = p.Face:FindFirstChild("PointRewardCaption", true)
+			local zero = ("+%d Stat Points"):format(RebirthConfig.NextPoints(0, TOP))
+			h.check(res, "point_tile_after_ascend", tile and tile.Text, zero, tile ~= nil and tile.Text == zero)
+			setState(TOP - 1, TOP - 1, 0, 0)
+			local one = RebirthConfig.NextPoints(TOP - 1, TOP - 1)
+			local oneText = (one == 1 and "+%d Stat Point" or "+%d Stat Points"):format(one)
+			h.check(res, "point_tile_before_best", tile and tile.Text, oneText, tile ~= nil and tile.Text == oneText)
+			setState(0, 0, 1, 1)
+
 			-- The panel opens on the REBIRTH view; the tab switches it
 			h.check(res, "opens_on_rebirth_view", drawn(p.View), false, not drawn(p.View))
 			press(p, "AscendTab")
