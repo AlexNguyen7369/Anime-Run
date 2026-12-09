@@ -19,6 +19,17 @@
   - ui_theme_check: 384 pasted Racer outline failures, the same count at base 9a1db756.
   - write_hub_registry: missing hub exports in the worktree.
 - Owner question 2026-12-09: an optional Onboarding saved key for pre-launch players. Nothing is blocked.
+## RESUME HERE (2026-12-09, agent 3): theme-outline on feature/alex/theme-outline (from analytics-ascension 9a1db756)
+
+- `ui_theme_check` was red on main: 384 hits on 192 lines that paste the stroke colour (18, 22, 43).
+  - That colour is exactly `UiTheme.Outline`, so all 192 now read `UiTheme.Outline`. Nothing changes on screen and
+    nothing is tagged.
+  - The lint is now 698 pass, 0 fail.
+- d1bd3d4b covers six files and fixes the `RACE_PROGRESS_MAP_SPEC` line refs.
+- 941f0597 covers `RacerUpgrades` only.
+  - Owner 2026-12-09, "Allow it (Recommended)": keep it. `UPGRADE_TREE_SPEC:160` now says "no layout edits;
+    colours come from UiTheme" (861cb6ae).
+- Full suite (no argument): red 1, `write_hub_registry` (hub exports missing in this worktree). Rules audit: pass.
 
 ## RESUME HERE (2026-12-08, lead): PR #40 merged to main (0d7adb8f)
 
