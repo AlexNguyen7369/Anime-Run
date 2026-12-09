@@ -537,6 +537,6 @@
 534. 2026-12-09 — Alex Nguyen — Fixed short screens (401-500 px tall) where panels covered Auto/Upgrade: the pair now hides under an open panel at 500 or less (owner pick), checked in Studio at 1271x408 and 1271x601.
 
 ## What's next
-**Owner merges the short-window PR and publishes both places, then creates the 7 badges and sends their ids.**
+**Owner creates the 7 badges and sends their ids; the lead wires them in. Publishing waits until the owner says the game is ready (owner 2026-12-09: "game is not ready to publish yet").**
 
-**Why this is next:** every built change is green offline and in Studio; publishing is the owner's and starts the Creator Dashboard analytics, and the badge ids are the last owner-only input still open.
+**Why this is next:** every built change is merged and green; the badge ids are the last owner-only input still open, and publishing is held by the owner.

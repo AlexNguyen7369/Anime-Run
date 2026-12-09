@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-09, lead): PR #46 merged; publishing on hold
+- Owner 2026-12-09: "i wont be publishing both cases, game is not ready to publish yet, go ahead with the merge". Do not list publishing as a next step until the owner says the game is ready.
+
 ## RESUME HERE (2026-12-09, lead): short-window fix on feature/alex/short-window (from main efca315f)
 - Owner: "go ahead and fix the short window layout", picked "Hide Auto/Upgrade (Recommended)". At height <= 500 (PanelBandMath.IsPhone, the phone band) HudChrome hides the Auto/Upgrade pair while a panel is open (was <= 400, the stacked heights). Stacking still <= 400. DD 4.27 + change log, HUD_LAYOUT_SPEC, UI_SCROLL_SPEC; UiSpec rule "phone_band" (HudPair.HideMaxHeight 500).
 - Studio: W1 at 1271x408 ui_layout 894/894 (was 888/904), ui_panels 1146/1146 (hidden_while_open proves the pair hides); W2 at 1271x601 ui_layout 905/905. Offline 158 targets red 0. Rules audit PASS.
