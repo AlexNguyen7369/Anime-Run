@@ -2,7 +2,7 @@
 -- The hub's prompts, decided on the server (Sakura Dojo Hub, owner 2026-11-30: design doc 4.43 items 5, 6 and 8; WRS 4.5;
 -- docs/HUB_BUILD_CONTRACT.md). A prompt the server answers (Shared/HubLayout.Prompts) is sent to the player who pressed it as
 -- { Open = <panel>, Tab = <tab>? } or { Denied = <text> } through Remotes.HubPrompt; the client (Client/HubPrompts) only opens
--- what it is told or shows the text. Eligibility reads the server's own RebirthLevel attribute, never anything a client sends.
+-- what it is told or shows the text. Eligibility reads the server's own RebirthBest (the highest rebirth, design doc 4.52), never anything a client sends.
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

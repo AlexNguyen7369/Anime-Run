@@ -57,7 +57,7 @@ end
 
 -- The gate's prompt opens the Bosses popup for a player at rebirth 2 or more, with or without an event (the teleport is only in
 -- the event window); below it Server/HubPrompts sends the denied message (Sakura Dojo Hub item 8, WRS 4.5 "Build answers").
--- `rebirth` is the server's replicated RebirthLevel; the popup needs its button shown and no panel over it. `active` is
+-- `rebirth` is the server's replicated RebirthBest (the highest rebirth, design doc 4.52); the popup needs its button shown and no panel over it. `active` is
 -- not used any more (kept in the signature).
 function BossGateConfig.PromptOpens(prompt, buttonVisible, panelOpen, _active, rebirth)
 	return prompt.Name == BossGateConfig.PROMPT

@@ -195,6 +195,32 @@ function Tests.ascension()
 		flag("luck_rank_2_is_x4", near(lb, la * 4), lb, la * 4)
 		local c = fresh(3, 0, config.MAX_RANK, 3)
 		flag("luck_max_rank_x1024", near(gacha.Luck(c), la * 1024), gacha.Luck(c), la * 1024)
+		-- Luck only (DD 4.52): no cruise, never Money (rules audit 2026-12-09: judged on the real multipliers)
+		flag(
+			"rank_never_changes_cruise",
+			near(gacha.CruiseFor(c, "starter"), gacha.CruiseFor(a, "starter")),
+			gacha.CruiseFor(c, "starter"),
+			gacha.CruiseFor(a, "starter")
+		)
+		flag(
+			"rank_never_changes_money",
+			near(gacha.MoneyMulti(c), gacha.MoneyMulti(a)),
+			gacha.MoneyMulti(c),
+			gacha.MoneyMulti(a)
+		)
+
+		-- The Rebirth panel's stat point tile (DD 4.14 "the points that rebirth gives"): with stat points from RebirthBest
+		-- (DD 4.52), the next rebirth gives a point only past the best (RebirthConfig.NextPoints)
+		local np = rebirthConfig.NextPoints
+		flag(
+			"next_rebirth_points",
+			type(np) == "function"
+				and np(0, 0) == rebirthConfig.POINTS_PER_REBIRTH
+				and np(4, 4) == rebirthConfig.POINTS_PER_REBIRTH
+				and np(0, MAX) == 0
+				and np(MAX - 1, MAX) == 0
+				and np(3, nil) == rebirthConfig.POINTS_PER_REBIRTH
+		)
 
 		-- Rebirth after Ascending: RebirthBest = max(best, level), never down
 		local q = fresh(0, rebirthConfig.Requirements(0).Money, 1, MAX)
@@ -259,9 +285,31 @@ function Tests.ascension()
 		else
 			r.metrics.sidekick_source_unreadable = true -- Source reads only with plugin rights (offline: never)
 		end
-		-- and structurally: a summon roll takes only a random generator, so no player's luck can reach it
-		local arity = sidekicks and debug.info(sidekicks.Roll, "a")
-		flag("summon_roll_takes_no_player", arity == 1, tostring(arity), 1)
+		-- and in behaviour (rules audit 2026-12-09): a real summon at rank 0 and at rank 10 hands the roll the same odds
+		-- rows and nothing else (SidekickConfig.Roll captured; its result is the first row, so pity and the bag move alike)
+		if sidekicks then
+			local sidekickConfig = require(Shared.SidekickConfig)
+			local seen = {}
+			H.patch(sidekickConfig, "Roll", function(random, rows, extra)
+				table.insert(seen, { rows = rows, extra = extra, random = typeof(random) })
+				return rows[1]
+			end)
+			local function oddsFor(level)
+				table.clear(seen)
+				local summoner = fresh(MAX, 0, level, MAX)
+				summoner:SetAttribute("Gems", 1e9)
+				sidekicks.Summon(summoner, 1)
+				return seen[1]
+			end
+			local low, high = oddsFor(0), oddsFor(config.MAX_RANK)
+			H.restoreAll()
+			flag(
+				"summon_odds_same_at_any_rank",
+				low ~= nil and high ~= nil and H.same(low.rows, high.rows) and low.extra == nil and high.extra == nil,
+				low and high and "compared" or "no roll captured",
+				"compared"
+			)
+		end
 		local badgeConfig, awards = H.module(Shared, "BadgeConfig"), H.module(Server, "BadgeAwards")
 		if badgeConfig and awards then
 			local given = 0

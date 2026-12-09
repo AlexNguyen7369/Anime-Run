@@ -79,7 +79,7 @@ local GREEN = {
 		{ "Scenarios.world2_team", 42 },
 		{ "Scenarios.world2_welcome", 26 },
 		{ "Scenarios.badges", 64 }, -- design doc 4.51 (2026-12-08)
-		{ "Scenarios.ascension", 79 }, -- design doc 4.52 (2026-12-09)
+		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.upgrade_tree_look", 39 }, -- design doc 4.46 "neon dojo trim" (2026-12-08)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.world_gate_rule", 35 },
@@ -159,7 +159,7 @@ local GREEN = {
 		{ "Scenarios.world2_team", 43 },
 		{ "Scenarios.world2_welcome", 24 },
 		{ "Scenarios.badges", 65 }, -- design doc 4.51 (2026-12-08)
-		{ "Scenarios.ascension", 79 }, -- design doc 4.52 (2026-12-09)
+		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.upgrade_tree_look", 39 }, -- design doc 4.46 "neon dojo trim" (2026-12-08)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.world_gate_rule", 35 },

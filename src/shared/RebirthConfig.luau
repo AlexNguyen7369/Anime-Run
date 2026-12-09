@@ -53,6 +53,13 @@ function RebirthConfig.Best(best, level)
 	return math.max(RebirthConfig.CleanLevel(best), RebirthConfig.CleanLevel(level))
 end
 
+-- The stat points the next rebirth gives (the Rebirth panel's tile, DD 4.14): points come from the highest rebirth (DD 4.52),
+-- so after an Ascend a rebirth gives none until the level passes RebirthBest.
+function RebirthConfig.NextPoints(level, best)
+	local now = RebirthConfig.Best(best, level)
+	return RebirthConfig.Points(math.max(now, RebirthConfig.CleanLevel(level) + 1)) - RebirthConfig.Points(now)
+end
+
 -- Stat points earned from rebirths, added to the character-index points (never saved: derived from the rebirth count)
 function RebirthConfig.Points(level)
 	return RebirthConfig.CleanLevel(level) * RebirthConfig.POINTS_PER_REBIRTH

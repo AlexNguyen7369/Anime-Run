@@ -21,7 +21,7 @@
 --   - World Portal: `near` while this player stands within the sheet's distance of the doorway (eased); locked, the same
 --     full loop under the gate's own locked look (owner 2026-11-30, "Full motion, locked tint"). World 1's gate to World 2
 --     closed for this player (its Portal's Locked attribute, the flag its locked look is built from, or the opening rule
---     unmet: Shared/WorldConfig.MeetsGateRule of BestTrack and RebirthLevel): every emitter of it off, the shards still
+--     unmet: Shared/WorldConfig.MeetsGateRule of BestTrack and RebirthBest, design doc 4.52): every emitter of it off, the shards still
 --     move; on again at once when it opens for them (attribute signals, not the place poll) (owner 2026-11-30).
 --     World 2's gate back to World 1: its violet colours in the sheet's return-gate blue (PortalMotion.Palette, owner
 --     2026-11-30). Its shards' 0.25 size and its smaller particles are the sheet's own (owner 2026-11-30).
