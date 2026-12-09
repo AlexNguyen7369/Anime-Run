@@ -1,0 +1,61 @@
+{
+  "uploaded": "2026-12-09",
+  "by": "Studio MCP upload_image (owner \"go ahead with uploads\", 2026-12-09)",
+  "images": {
+    "AutoPlay": {
+      "file": "assets/ui/hud_neon_plinth/AutoPlay.png",
+      "image": "rbxassetid://117988993522518",
+      "sha256": "b129e07bf0ad097a04f426f243156cdf17bb2df5613a2ab76a88a20b0f3e1526"
+    },
+    "Boss": {
+      "file": "assets/ui/hud_neon_plinth/Boss.png",
+      "image": "rbxassetid://74103836613734",
+      "sha256": "c207738bb668d872ce0959815395d2fca26dd55c17fb4b8db09974765be893d6"
+    },
+    "Gem": {
+      "file": "assets/ui/hud_neon_plinth/Gem.png",
+      "image": "rbxassetid://115631203143040",
+      "sha256": "79cda86093bec994b4551c8eb2913ba0afc70c01531a9f3892f7dcdedaaa5212"
+    },
+    "Index": {
+      "file": "assets/ui/hud_neon_plinth/Index.png",
+      "image": "rbxassetid://89820184212695",
+      "sha256": "49478d4b6fa8c556eadc24323a1bead08f64f1a5109e067dce8a326302a803ed"
+    },
+    "Items": {
+      "file": "assets/ui/hud_neon_plinth/Items.png",
+      "image": "rbxassetid://70990064135672",
+      "sha256": "dfeb787b22234b9d21f8d6e4140d6576236f5dc74e847685a287cfdfb8251040"
+    },
+    "Quests": {
+      "file": "assets/ui/hud_neon_plinth/Quests.png",
+      "image": "rbxassetid://110862513639190",
+      "sha256": "d2ca62a7039ce509dec146cb646fc34829b3c695ce64f1ae9f48e62b1524eea5"
+    },
+    "Rebirth": {
+      "file": "assets/ui/hud_neon_plinth/Rebirth.png",
+      "image": "rbxassetid://76296627106941",
+      "sha256": "4862fbcea2b5c1c8b763407df970d43f4c6b0aba36314a699003082814c048cf"
+    },
+    "Shop": {
+      "file": "assets/ui/hud_neon_plinth/Shop.png",
+      "image": "rbxassetid://82949421246440",
+      "sha256": "a8c0eb656d40945cfc2f8275dc66763df6d5bbb6f7fa17eee47e5cec179823f0"
+    },
+    "Stats": {
+      "file": "assets/ui/hud_neon_plinth/Stats.png",
+      "image": "rbxassetid://101581703607818",
+      "sha256": "9b4189329a9e5fac73806910bf1a320c803107eeaeae6f79a0298767f8e392e3"
+    },
+    "Team_N3": {
+      "file": "assets/ui/hud_neon_plinth/Team_N3.png",
+      "image": "rbxassetid://125724473461220",
+      "sha256": "21b4993e36c5129129c245919187230e24c80e7d5beb3308f56e602bcd56fe72"
+    },
+    "Upgrade": {
+      "file": "assets/ui/hud_neon_plinth/Upgrade.png",
+      "image": "rbxassetid://92535784381552",
+      "sha256": "a922ebdb1caf3663bba82582f368c7afd7e9f171c3d68dbaff1cef2202f9959a"
+    }
+  }
+}
