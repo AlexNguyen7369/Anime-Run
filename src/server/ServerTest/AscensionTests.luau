@@ -151,6 +151,7 @@ function Tests.ascension()
 		p:SetAttribute("MoneyEarned", 9000)
 		p:SetAttribute("DuelWins", 5)
 		p:SetAttribute("Checkpoint", 3)
+		p:SetAttribute("SidekickPity", 17)
 		gacha.RefreshPoints(p)
 		local earnedBefore = gacha.EarnedPoints(p)
 		local freeBefore = p:GetAttribute("StatPoints")
@@ -175,6 +176,7 @@ function Tests.ascension()
 		flag("ascend_keeps_money_earned", p:GetAttribute("MoneyEarned") == 9000, p:GetAttribute("MoneyEarned"), 9000)
 		flag("ascend_keeps_duel_wins", p:GetAttribute("DuelWins") == 5, p:GetAttribute("DuelWins"), 5)
 		flag("ascend_keeps_checkpoint", p:GetAttribute("Checkpoint") == 3, p:GetAttribute("Checkpoint"), 3)
+		flag("ascend_keeps_summon_pity", p:GetAttribute("SidekickPity") == 17, p:GetAttribute("SidekickPity"), 17)
 		-- stat points come from RebirthBest (DD 4.52): none are lost
 		flag("ascend_keeps_earned_points", gacha.EarnedPoints(p) == earnedBefore, gacha.EarnedPoints(p), earnedBefore)
 		flag(
@@ -255,8 +257,11 @@ function Tests.ascension()
 					and string.find(source, ".Luck(", 1, true) == nil
 			)
 		else
-			flag("summons_never_read_ascension_luck", false, "no source", 1)
+			r.metrics.sidekick_source_unreadable = true -- Source reads only with plugin rights (offline: never)
 		end
+		-- and structurally: a summon roll takes only a random generator, so no player's luck can reach it
+		local arity = sidekicks and debug.info(sidekicks.Roll, "a")
+		flag("summon_roll_takes_no_player", arity == 1, tostring(arity), 1)
 		local badgeConfig, awards = H.module(Shared, "BadgeConfig"), H.module(Server, "BadgeAwards")
 		if badgeConfig and awards then
 			local given = 0
@@ -391,6 +396,13 @@ function Tests.ascension()
 			config.MAX_RANK
 		)
 		flag("junk_points_0", junk:GetAttribute("AscensionPoints") == 0, junk:GetAttribute("AscensionPoints"), 0)
+
+		-- Shared across worlds like Rebirth (DD 4.52 as amended 2026-12-09): none of the three is a per-world key
+		local perWorld = {}
+		for _, key in require(Shared.WorldConfig).PROGRESS_KEYS do
+			perWorld[key] = true
+		end
+		flag("keys_shared_across_worlds", not (perWorld.Ascension or perWorld.AscensionPoints or perWorld.RebirthBest))
 
 		-- Board: HIGHEST ASCENSION, store LB_Ascension_v1 (DD 4.52), written and read, no hub sign until placed
 		local lbConfig = require(Shared.LeaderboardConfig)

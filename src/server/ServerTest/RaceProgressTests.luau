@@ -474,7 +474,7 @@ function Tests.race_progress_map()
 		local upgraded = fake.data[data.KeyFor(oldId)]
 		flag(
 			"v10_saved_as_version11_empty_pb",
-			upgraded.Version == 19 and type(bestOf(upgraded)) == "table" and next(bestOf(upgraded)) == nil
+			upgraded.Version == 20 and type(bestOf(upgraded)) == "table" and next(bestOf(upgraded)) == nil
 		)
 		local player = support.player(cleanup, id)
 		flag("v11_loads", data.Load(player, id))
@@ -488,7 +488,7 @@ function Tests.race_progress_map()
 		-- "3" = -1 is no real time, so both go. The live snapshot holds this build's tracks only.
 		flag(
 			"v11_payload_and_release",
-			saved.Version == 19
+			saved.Version == 20
 				and saved.Lock == nil
 				and same(bestOf(saved), { ["1"] = 75.125, ["2"] = 90, ["999"] = 1 })
 		)

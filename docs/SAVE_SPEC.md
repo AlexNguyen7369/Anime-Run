@@ -27,7 +27,7 @@ DD 3 (DD:47): "Session-locked saves through `UpdateAsync`" (carried over from IV
 | DataStore | `PlayerStats_v2` (v1 kept untouched) | `src/server/PlayerData.luau:40` |
 | Key | `Player_<UserId>` | `src/server/PlayerData.luau:201-206` |
 | Studio test key | `Test_<TestSaveKey>_<UserId>` when ReplicatedStorage attribute `TestSaveKey` is set in Studio | `src/server/PlayerData.luau:199-204` |
-| `VERSION` | 19 (fixed: DD:1067 "Save (`PlayerData` VERSION 19; the shipped list is the rule, CORE-11") | `src/server/PlayerData.luau:41` |
+| `VERSION` | 20 (DD 4.52 and DD 7 "Save": "VERSION 19, 20 once 4.52 Ascension ships with `Ascension`, `AscensionPoints` and `RebirthBest`") | `src/server/PlayerData.luau:41` |
 
 ### Load (one `UpdateAsync` per attempt)
 
@@ -130,6 +130,9 @@ Load applies them at `:274-302` (each service's `Apply`); save reads them at `:5
 | `BestTrack` | whole number | 0 | `UpgradeService.luau:262` | `UpgradeService.luau:235` |
 | `TurboCount` | whole number | `Rolls % BASE_TURBO.Every` | `UpgradeService.luau:263-267` | `UpgradeService.luau:236` |
 | `RebirthLevel` | whole number >= 0 | 0 | `RebirthService.luau:46-52` | `PlayerData.luau:587` |
+| `Ascension` | whole number, 0 to `AscensionConfig.MAX_RANK` (DD 4.52) | 0 | `AscensionService.Apply` (from `RebirthService.Apply`) | `AscensionService.Snapshot` |
+| `AscensionPoints` | whole number >= 0 (DD 4.52) | 0 | same | same |
+| `RebirthBest` | whole number >= 0, never below `RebirthLevel` (DD 4.52) | the saved `RebirthLevel` | same | same |
 | `Boosts` | `{ [potionId] = count }`, 0 to 1,000,000, plus category aliases = tier I | all 0 | `BoostService.luau:44-64` | `BoostService.luau:66-84` |
 | `ActiveBoosts` | `{ [potionId] = untilTime }`, only unexpired | `{}` | same | same |
 | `DailyStreak` | whole number, 0 to 7 (`#DailyLoginConfig.Rewards`) | 0 | `DailyLoginService.luau:36-45` | `DailyLoginService.luau:47-56` |
@@ -144,7 +147,7 @@ Load applies them at `:274-302` (each service's `Apply`); save reads them at `:5
 | `Checkpoint` | whole number >= 1 (DD 4.15) | 1 | `PlayerData.luau:299` | `:605` |
 | `RaceBestTimes` | section 2b | `{}` | `RaceTimeService.luau:37-53` | `RaceTimeService.luau:55-61` |
 | `OfflineAt` | `os.time()` of the save | none | never read | `PlayerData.luau:608` |
-| `Version` | 19 | missing = old | `:377`, `:212` | `:609` |
+| `Version` | 20 | missing = old | `:377`, `:212` | `:609` |
 | `Worlds` | section 2c | none | `WorldSave.luau:30-50` | `WorldSave.luau:59-83` |
 | `GiftMailbox`, `GiftReceipts` | section 2d | `{}` | `PlayerData.luau:296`, `:404` | `:640`, `:646` |
 | `Lock`, `SessionSeq` | section 1 | none | `:87-92` | `:626`, `:647-650` |
@@ -231,6 +234,7 @@ A record with no `Version` counts as old (`src/server/PlayerData.luau:209-212`).
 | 17 | `SidekickPity`, `SidekickLegendaryPity` | 0 |
 | 18 | `BossCredit` (`docs/BOSS_EVENT_SPEC.md` "Paid spawn") | 0 |
 | 19 | Dojos removed (DD 4.43): workshop refund, drop `WorkshopLevel`, `WorkshopStat`, `Showcase` | below |
+| 20 | `Ascension`, `AscensionPoints`, `RebirthBest` (DD 4.52, `docs/ASCENSION_SPEC.md` section 3) | 0, 0 and the saved `RebirthLevel`; shared across worlds (top level, never folded) |
 
 The list is from `src/server/PlayerData.luau:41-42` and `Scenarios.luau:3190`.
 
