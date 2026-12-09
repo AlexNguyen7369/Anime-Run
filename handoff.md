@@ -1,3 +1,9 @@
+## RESUME HERE (2026-12-09, agent 3): fourth leaderboard on feature/alex/asc-board (from origin/main 0a433796), pushed
+- Owner "A: move ~9 studs (Recommended)": four boards (HIGHEST ASCENSION, violet crown) on one 68 x 8 plinth, centres -24/-8/8/24, row at (0.30, -124.33). Commits 8cfc9604 (rules, art, renders assets/hub_pieces/boards_asc, red tests), f50eccb3 (code, draft 4 re-export, HubRemodel/HubDressing regenerated).
+- Interim: PlazaDressing.BoardRowReady keeps all four stand-in signs until Board_Ascension and the new plinth are uploaded (HubPieceAssets still -16/0/16).
+- Lead owns: export_boards.py --world 1 then 2, the Mac upload, write_hub_registry, Studio check. Offline suite red 0 (158 targets; build/hub here is a local copy of the repo's).
+- Open: the Leaderboards' sightline cover (WRS 4.5) not re-measured at the new spot.
+
 ## RESUME HERE (2026-12-09, lead): owner picks applied, World 2 Studio green, PR #42 ready for owner review
 - Owner "go ahead with recommended" on the PR #42 questions: board art commissioned (no stand-in), titles and colours approved, Auto refusal kept, confirm card restart line (built by agent 2, asc-confirm-restart, merged), no Onboarding key. Still open: what Ascension points buy. Recorded in the change log, OWNER_QUESTIONS, ASCENSION_SPEC 9.3/10.
 - Lead fix: on phones the restart line got 11.7 px of height; STAYS now leaves one line for it (RacerUiController confirm card).
