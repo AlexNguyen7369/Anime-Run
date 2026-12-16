@@ -42,7 +42,7 @@ when all 3 are empty, or when the player loses a track to the NPC.
 | Auto-roll every 3 s (placeholder), turbo luck every 10th roll x30 (placeholder; x10 until 2026-11-20), rarest-first roll check `min(1, luck / Chance)` | `GachaConfig` |
 | Index: discovering = owning; stat points from unique discoveries; allocations saved, points derived | `GachaService` |
 | Duplicates add `Copies` and pay no Money, unless sold (owner 2026-11-04, 4.36) | IVS 2026-10-22 |
-| Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner 2026-11-03); numbers and the Night Race cap: 4.49 (owner 2026-11-30, approved as recommended) | IVS `docs/WEATHER_EVENTS_SPEC.md` (to be written here from the code for review, 4.49) |
+| Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only characters, not rollable, dropped during their own weather (4.55, owner 2026-12-16), listed in the Index as undiscovered tiles, kept in saves that own them (owner 2026-11-03); numbers and the Night Race cap: 4.49 (owner 2026-11-30, approved as recommended) | IVS `docs/WEATHER_EVENTS_SPEC.md` (to be written here from the code for review, 4.49) |
 | Rebirth resets Money (4.14) | `RebirthService` |
 | Session-locked saves through `UpdateAsync` | `PlayerData` |
 | Server decides every number that matters; the client only displays | IVS "Technical and data requirements" |
@@ -1096,9 +1096,12 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   with the rebirth total; **proposed**, `AscensionConfig.LUCK_PER_RANK`). Ranks go up to 10 (**proposed**,
   `AscensionConfig.MAX_RANK`). Luck only: no cruise speed (4.13), never summons (4.36), never Money or Gems. It shows
   in the roll's Details luck line like the other sources (section 6).
-- Each Ascension gives 1 Ascension point (saved, `AscensionPoints`). Perks bought with points never add speed:
-  extra Bag space and cosmetic trails (**proposed**; the perk list and costs come in a later step and need the
-  owner; until then points are saved and shown).
+- Each Ascension gives 1 Ascension point (saved, `AscensionPoints`). Perks bought with points never add speed.
+  Perk list (owner 2026-12-16, "implement all", recommendation 1 as recommended; costs and sizes **proposed**,
+  `AscensionConfig.PERKS`): "Bag +10", 1 point, +10 character Bag spaces, up to 5 times; three Ascension trails
+  (violet, gold, prism), 1 / 2 / 3 points, owned once and equipped in the normal trail slots like Market trails.
+  Spent points and owned perks are saved in `AscensionPerks` (VERSION 21). Points never refund. Shown in a "PERKS"
+  section of the ASCEND tab (`docs/ASCENSION_SPEC.md`).
 - Shown: the rank as a coloured rank glow on the runner (one colour per rank; colours and titles approved by the owner 2026-12-09, `docs/ASCENSION_SPEC.md` 9.4; display only, not a 4.13
   aura: never bought, never equipped, no cruise) and a title on the profile; a fourth plaza board, "HIGHEST
   ASCENSION" (store `LB_Ascension_v1`; amends 4.43 item 2, which shows the 3 `LeaderboardConfig` boards; it stands on
@@ -1111,6 +1114,57 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 - Shared across worlds like Rebirth (4.47): `Ascension`, `AscensionPoints` and `RebirthBest`.
 - Saved data gains `Ascension`, `AscensionPoints` and `RebirthBest` with a `PlayerData` VERSION bump to 20 (section
   7; old saves: `RebirthBest` starts at the saved rebirth level, the others at 0).
+
+### 4.53 Copies stars (owner 2026-12-16)
+- Every character has a star level from 0 to 5, worked out from its saved `Copies` count (owner 2026-12-16, picked
+  "Stamina stars, keep copies (Recommended)"). Copies are counted, not spent: selling or auto-selling lowers `Copies`
+  and the star level follows. Thresholds are 5 / 15 / 40 / 100 / 250 Copies for stars 1-5 (**proposed**, `StarConfig.THRESHOLDS`).
+- Each star gives that character +5% Stamina (**proposed**, `StarConfig.STAMINA_PER_STAR`, max +25% at 5 stars). It
+  multiplies the character's base Stamina before the other stamina sources (4.6, 4.7), which stack as they do now.
+  Stamina only: never cruise speed (4.13), Luck, Money or Gems. The server decides; no new saved key.
+- Shown: 1-5 small gold stars on the character's Index and Backpack cards, on its Team slot and in its Details, plus
+  "Stars: N (+X% Stamina)" and the Copies needed for the next star. Star art and placement are **proposed**. Spec:
+  `docs/STARS_SPEC.md`.
+
+### 4.54 Ghost races (owner 2026-12-16)
+- On an NPC track the player has already won, a see-through copy of the player's active runner (the ghost) runs at the
+  pace of the player's saved best time on that track (`RaceBestTimes`, VERSION 11; no new saved key) (owner 2026-12-16,
+  "implement all", recommendation 3 as recommended). The ghost runs on the client only, like the NPC rival (section 3),
+  and never changes a result or a payout.
+- A finish faster than the best time shows a short "NEW BEST" toast (text **proposed**). The ghost is never shown in
+  duels, boss events or relay runs. A Settings toggle "Ghost" (default on, **proposed**) hides it; it is a session
+  setting like the track camera (4.12). Ghost look: the runner's model at 0.6 transparency, no aura or trail (**proposed**).
+  Friends' ghosts are not part of this rule. Spec: `docs/GHOST_RACE_SPEC.md`.
+
+### 4.55 Event characters drop during their weather (owner 2026-12-16)
+- Amends section 3's "3 event-only characters, not rollable for now" (owner 2026-12-16, picked "Weather-event drop
+  (Recommended)"): they stay out of rolls, but each NPC track won while that character's own weather event runs (its
+  `Event`: `rain`, `night` or `gold`) has a 1 in 400 chance (**proposed**, `WeatherConfig.EVENT_DROP_CHANCE`) to give
+  that character. Luck never changes this chance (**proposed**). It is free and never bought, so section 6's paid
+  random rules do not apply. The server rolls.
+- A drop follows the normal ownership rules: a first copy discovers it (Index, stat points), a later one adds `Copies`
+  (4.53), and a full Bag follows `docs/BAG_AND_AUTOSELL_SPEC.md`. It shows with the big roll popup (4.40).
+- The Index tile of an undiscovered event character reads "Drops in <event> weather" (text **proposed**). Spec:
+  `docs/WEATHER_EVENTS_SPEC.md` "Event drops".
+
+### 4.56 Series run styles (owner 2026-12-16)
+- Every series gets its own `RunStyle`, like the Leaf series' `NinjaRun` (4.23) (owner 2026-12-16, picked "Animation only
+  (Recommended)"). A style is a pose and stride on the existing rig plus a light client-side accent effect while moving;
+  REDUCED EFFECTS removes the accent; NPCs wearing the character get the pose only.
+- Display only: no stamina, cruise (4.13), Luck or Money effect. A character's own `RunStyle` in its file wins over its
+  series' style; characters with neither use the universal run (4.34). The 12 style names, poses and accents are
+  **proposed** in `docs/CHARACTER_GACHA_SPEC.md` "Series run styles" and wait for the owner's look in Studio.
+
+### 4.57 Relay runs (owner 2026-12-16, rules only; build after 4.53-4.56)
+- Up to 3 players in one server who are Roblox friends of the host (4.50) can start one relay run together from the start
+  pad (owner 2026-12-16, picked "Spec now, build last (Recommended)"). Each player's team runs its own leg: a leg ends
+  when that player's team is exhausted (4.3), and the next player's team takes over on the same track at the same
+  distance. The run ends when the last team is exhausted or a track is lost (section 2).
+- Payout: every player in the relay is paid each won track's full pad value at its finish, with no split (owner
+  2026-12-16). The exhausted share goes to every player too. Each player's own multipliers apply to their own payout.
+- Losing, leaving and Stop: a player who leaves or presses Stop is skipped; the relay goes on with the others. Duels,
+  boss events and ghosts (4.54) never mix with a relay. Invite, lobby, camera and UI are **proposed** in
+  `docs/RELAY_SPEC.md`; the owner reviews the spec before code.
 
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
@@ -1231,6 +1285,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-16: owner, after the lead's seven recommendations, verbatim "continue all, impelemnt through all", then picked "Stamina stars, keep copies (Recommended)", "Animation only (Recommended)", "Weather-event drop (Recommended)" and "Spec now, build last (Recommended)"; the three not asked (Ascension perks, ghost races, onboarding funnel steps) taken as recommended: adds 4.53 Copies stars, 4.54 Ghost races, 4.55 Event characters drop during their weather (amends section 3), 4.56 Series run styles, 4.57 Relay runs (rules only), the 4.52 perk list with VERSION 21, and onboarding funnel steps 9-11 (`docs/ANALYTICS_SPEC.md`).
 - 2026-12-09: owner, asked directly by the lead after the fourth-board renders (`assets/hub_pieces/boards_asc/`), verbatim: "A: move ~9 studs (Recommended)": the four-board row (HIGHEST ASCENSION added on one plinth 68 x 8, centres -24 / -8 / 8 / 24, art as rendered) does not fit the L1 spot (1.8 from the runner lane and 0.0 from the court ring, against 3 and 4), so it moves to world (0.30, -124.33), yaw 0, facing the spawn; the closed Items to gate 270 path and the boards' plaza follow it (4.52, 4.43 items 2 and 13; WORLD_REDESIGN_SPEC 4.5; values **proposed**). The art was approved earlier the same day, verbatim: "the leaderboard art is also approved".
 - 2026-12-09: owner, verbatim: "go ahead and fix the short window layout", then picked "Hide Auto/Upgrade (Recommended)": at viewport height 500 or less the Auto / Upgrade pair hides while a panel is open (was 400 or less), so the taller phone band (4.42) never covers it; screens 401-500 tall (short desktop windows, landscape phones such as 874 x 402) had the panel over the pair (4.27).
 - 2026-12-09: owner, verbatim: "go ahead with recommended", on the PR #42 review page (https://claude.ai/artifact/NDr8Eteaw2pfcMeqCqrFVD): the fourth board waits for commissioned art (a wider plinth and a fourth board; no stand-in sign until then); the rank titles and glow colours of ASCENSION_SPEC 9.4 are approved; Ascend stays refused during Auto race, as Rebirth; the confirm card spells out that the rebirth Luck and speed bonus restart at level 0; no saved Onboarding key (read the onboarding funnel from step 1); what Ascension points buy stays open (4.52, 7).

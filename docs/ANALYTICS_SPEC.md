@@ -49,6 +49,9 @@ economy, funnel and custom events, patterns). In short:
 | 6 | `First Sidekick` | A summon that keeps a Sidekick while `SidekickFreeUsed` is still false: the free summon, or a paid one before it | `SidekickService.luau:141` (`summon`) |
 | 7 | `First Rebirth` | A rebirth to level 1 by a player whose `Ascension` attribute is 0 | `RebirthService.luau:107` → `AnalyticsEvents.Rebirthed` |
 | 8 | `First Ascension` | An Ascension to rank 1 | hook `AnalyticsEvents.Ascended(player, newRank, moneyTaken)`, wired at integration |
+| 9 | `Team Full` | The first time a team holds 3 characters (owner 2026-12-16, **proposed**) | `TeamService` (team set) |
+| 10 | `First Loss` | The first NPC race lost, in World 1, by a player with no rebirth (owner 2026-12-16, **proposed**) | `RaceService` (`finishRace`) |
+| 11 | `First Upgrade` | The first upgrade-tree purchase by a player with no rebirth (owner 2026-12-16, **proposed**) | `UpgradeService` (buy) |
 
 Step numbers never change meaning. A new step is added at the end, because the dashboard keeps its history by number.
 
