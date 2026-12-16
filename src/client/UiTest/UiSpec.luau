@@ -402,6 +402,20 @@ UiSpec.Guis = {
 		Buttons = {},
 		NonInteractive = true,
 	},
+	-- "NEW BEST 0:12.34" (design doc 4.54, docs/GHOST_RACE_SPEC.md 6): TextLabel Toast, disabled at rest; judged by
+	-- ui_ghost_race (UiGhostRace).
+	GhostToast = {
+		Source = "Client/GhostRun",
+		Buttons = {},
+		NonInteractive = true,
+	},
+	-- Squad Bonus chip beside the Turbo bar (design doc 4.50, docs/SQUAD_BONUS_SPEC.md): Frame Chip, display only, hidden
+	-- with no bonus; judged by ui_squad_chip (UiSquad).
+	SquadChip = {
+		Source = "Client/SquadChip",
+		Buttons = {},
+		NonInteractive = true,
+	},
 	-- "CHECKPOINT BONUS x1.2 · $paid" (design doc 4.15): CanvasGroup Popup > TextLabel Bonus, hidden at rest.
 	CheckpointBonusPopup = {
 		Source = "Client/CheckpointBonusPopup",
