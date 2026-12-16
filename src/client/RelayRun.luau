@@ -4,9 +4,10 @@
 -- and the Remotes.Relay messages Handoff and Result it draws:
 --   Banner  "LEG n of m — <name>" at the top of the panel band while RelayState is "Running" (spec 2 step 3)
 --   Flash   a 1 s hand-off flash at each hand-off after the first; display only, nothing waits for it (4.57 (a))
---   Result  the end card: RELAY COMPLETE / RELAY LOST, or YOU'RE OUT for a player out while the others run on; tracks
---           won, money banked; it hides by itself and does not dim (a notice, spec 7). While RelayState is set there is
---           no LoserScreen (Client/NpcRacerView) and no TEAM EXHAUSTED toast (Client/TeamToast): this card replaces them
+--   Result  the end card: RELAY COMPLETE / RELAY LOST, or YOU'RE OUT (Result.Out) for a player out while the others run
+--           on; tracks won, money banked; it hides by itself and dims the world while it shows (4.42, spec 8). While
+--           RelayState is set there is no LoserScreen (Client/NpcRacerView) and no TEAM EXHAUSTED toast
+--           (Client/TeamToast): this card replaces them
 -- FollowUserId() tells Client/RunnerView whose drawn runner the race camera (4.12) follows during a relay; Client/GhostRun
 -- keeps the ghost away while RelayState is set (4.54). OnMessage is also the Studio test seam (UiTest/UiRelayRun): the
 -- server is built in parallel from the same contract. Sizes, colours and times are **proposed** (RELAY_SPEC 2).
@@ -20,6 +21,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudFormat = require(Shared:WaitForChild("HudFormat"))
 local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local PanelBand = require(script.Parent:WaitForChild("PanelBand"))
+local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local Dojo = AnimeSkin.Dojo
@@ -31,7 +33,7 @@ RelayRun.BANNER_FORMAT = "LEG %d of %d — %s" -- RELAY_SPEC 2 step 3
 RelayRun.UNKNOWN_NAME = "Racer" -- a runner no longer in the server
 RelayRun.TITLE_WON = "RELAY COMPLETE"
 RelayRun.TITLE_LOST = "RELAY LOST"
-RelayRun.TITLE_OUT = "YOU'RE OUT" -- this player out (Stop or death) while the others run on (lead 2026-12-16, proposed)
+RelayRun.TITLE_OUT = "YOU'RE OUT" -- Result.Out: taken out (Stop, death or Leave) while the others run on (proposed)
 RelayRun.WON_FORMAT = "Tracks won: %d"
 RelayRun.BANKED_FORMAT = "Banked: %s"
 RelayRun.FLASH_SECONDS = 1 -- design doc 4.57 (a)
@@ -143,6 +145,9 @@ local card = make("Frame", "Result", gui, {
 	ZIndex = 3,
 })
 Dojo.Lacquer(card)
+-- design doc 4.42 "Overlap and dim": the world dim shows for every panel and popup without exception, so it shows while
+-- this card does (the standard PanelDim path; lead 2026-12-16)
+PanelSwitch.DimWith(card)
 local cardScale = scaled(card)
 local title = text("Title", card, SECTION, UiTheme.Scroll.Heading, Dojo.Colors.Gold, true)
 title.Position, title.Size = UDim2.fromOffset(12, 10), UDim2.new(1, -24, 0, 40)
@@ -190,9 +195,9 @@ local function nameOf(userId)
 	return p and p.DisplayName or RelayRun.UNKNOWN_NAME
 end
 
--- A player whose Result came while the relay runs on (Stop, death, or the end) is out: no banner, no camera follow,
--- until RelayState next changes (lead 2026-12-16, contract detail: "the camera must return to normal for them while
--- the others continue").
+-- A player whose Result has come (out by Stop, death or Leave, or the end) is done: no banner, no camera follow, until
+-- RelayState next changes (lead 2026-12-16, contract detail: "the camera must return to normal for them while the
+-- others continue"). The card's title comes from the message (Out, Lost), never from this.
 local out = false
 
 -- The banner from the attributes (the server's truth); hidden outside a running relay.
@@ -239,8 +244,10 @@ local resultToken = 0
 local function showResult(msg)
 	resultToken += 1
 	local token = resultToken
-	-- a lost track ends everyone's run; otherwise a Result while RelayState is still set means this player is out
-	title.Text = msg.Lost == true and RelayRun.TITLE_LOST or out and RelayRun.TITLE_OUT or RelayRun.TITLE_WON
+	-- Out = true: this player was taken out (Stop, death or Leave) while the others run on (lead 2026-12-16 contract)
+	title.Text = msg.Out == true and RelayRun.TITLE_OUT
+		or msg.Lost == true and RelayRun.TITLE_LOST
+		or RelayRun.TITLE_WON
 	won.Text = RelayRun.WON_FORMAT:format(math.max(0, math.floor(tonumber(msg.Won) or 0)))
 	banked.Text = RelayRun.BANKED_FORMAT:format(HudFormat.MoneyText(tonumber(msg.Banked) or 0))
 	layout()
@@ -265,7 +272,7 @@ function RelayRun.OnMessage(msg)
 			showFlash()
 		end
 	elseif msg.Kind == "Result" then
-		out = player:GetAttribute("RelayState") ~= nil
+		out = true
 		flash.Visible = false
 		veil.Visible = false
 		refreshBanner()

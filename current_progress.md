@@ -558,8 +558,9 @@
 555. 2026-12-16 — Alex Nguyen — Relay spec approved by the owner with the lead's answers (NPC never pauses, own-leg checkpoint credit, friends only) written into design doc 4.57 and RELAY_SPEC with the client-server contract.
 556. 2026-12-16 — Alex Nguyen — Built the relay in-run client (LEG banner, 1 s hand-off flash, spectator camera follow, no ghost in a relay, result card) with Studio scenarios ui_relay_run and ui_relay_run_phone; offline red 0, audit PASS (orch/rec7/relay-run c67f9ca8).
 557. 2026-12-16 — Alex Nguyen — Relay client follow-ups: YOU'RE OUT title, hand-off veil in its own full-bleed ScreenGui under every gui, no loser screen or TEAM EXHAUSTED toast in a relay (with Studio seams and checks); offline red 0, audit PASS (orch/rec7/relay-run-2 029d54bc).
+558. 2026-12-16 — Alex Nguyen — Relay result card takes YOU'RE OUT from Result.Out and dims the world while it shows (design doc 4.42); merged with rec7 after relay-out; offline red 0, audit PASS (orch/rec7/relay-run-3 79c2f9a4).
 
 ## What's next
-**Lead merges relay-run-2, adds the end-order contract line (attributes cleared before the final Result), and runs ui_relay_run in Studio on desktop and phone.**
+**Lead merges relay-run-3 and runs ui_relay_run in Studio, desktop and phone, against the real RelayService.**
 
-**Why this is next:** RELAY COMPLETE vs YOU'RE OUT depends on that server order, and the relay deliverable needs its Studio scenarios green before rec7's PR.
+**Why this is next:** the relay deliverable is complete in code on both sides, and its Studio scenarios must be green before rec7's PR.

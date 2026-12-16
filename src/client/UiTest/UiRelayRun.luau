@@ -10,8 +10,9 @@
 --   camera_*   a spectator's camera follows the runner whose Owner is RelayActive, and goes back when the relay ends
 --              (4.12); a fake VisibleRunner of FakeUserId stands in for the other player's drawn runner
 --   ghost_*    no ghost while RelayState is set, and setting it removes one (4.54)
---   result_*   the result card: title, tracks won, money banked (HudFormat.MoneyText), the same text rules, inside the
---              screen; it hides by itself
+--   result_*   the result card: title from the message (Out => YOU'RE OUT, else LOST / COMPLETE, whatever the
+--              attributes), tracks won, money banked (HudFormat.MoneyText), the same text rules, inside the screen; the
+--              world dim shows while it does and goes with it (4.42); it hides by itself
 -- The phone scenario runs the same checks at a phone-height game view (<= UiSpec.RelayRun.PhoneMaxHeight; run it there).
 -- Attributes touched are put back and the fake runner is destroyed.
 local CollectionService = game:GetService("CollectionService")
@@ -139,6 +140,18 @@ function Module.Build(h)
 		end
 		table.sort(hits)
 		h.check(res, tag .. "_over_no_button", table.concat(hits, ","), "", #hits == 0)
+	end
+
+	-- The world dim under the HUD (Client/HudChrome, UiSpec.PanelDimmers): its ScreenGui Enabled and Dim Visible.
+	local function dimOn()
+		local gui = playerGui:FindFirstChild(Spec.PanelDimmers.Gui)
+		local frame = gui and gui:FindFirstChild("Dim")
+		return gui ~= nil
+			and gui:IsA("ScreenGui")
+			and gui.Enabled
+			and frame ~= nil
+			and frame:IsA("GuiObject")
+			and frame.Visible
 	end
 
 	local function waitFor(seconds, fn)
@@ -377,9 +390,9 @@ function Module.Build(h)
 				text ~= nil and text.Text == want
 			)
 
-			-- This player is out (Stop or death) while the others run on: their Result comes with RelayState still set,
-			-- and their banner and camera go back at once (lead 2026-12-16 contract detail)
-			Relay.OnMessage({ Kind = "Result", Won = 1, Banked = 500, Lost = false })
+			-- This player is out (Stop, death or Leave) while the others run on: their Result carries Out = true (lead
+			-- 2026-12-16 contract), and their banner and camera go back at once
+			Relay.OnMessage({ Kind = "Result", Won = 1, Banked = 500, Lost = false, Out = true })
 			frames(3)
 			local outTitle = find(R.ResultTitle)
 			h.check(
@@ -402,6 +415,28 @@ function Module.Build(h)
 				return camera ~= nil and camera.CameraSubject ~= torso
 			end)
 			h.check(res, tag .. "_camera_back_when_out", backOut, true, backOut)
+			-- The title comes from Out, never from the attribute order: an end Result with no Out while the attributes
+			-- are still set is RELAY COMPLETE / RELAY LOST (lead 2026-12-16)
+			Relay.OnMessage({ Kind = "Result", Won = 3, Banked = 900, Lost = false })
+			frames(2)
+			local endTitle = find(R.ResultTitle)
+			h.check(
+				res,
+				tag .. "_end_result_with_attrs_complete",
+				endTitle and endTitle.Text or "missing",
+				R.TitleWon,
+				endTitle ~= nil and endTitle.Text == R.TitleWon
+			)
+			Relay.OnMessage({ Kind = "Result", Won = 3, Banked = 900, Lost = true })
+			frames(2)
+			endTitle = find(R.ResultTitle)
+			h.check(
+				res,
+				tag .. "_end_result_with_attrs_lost",
+				endTitle and endTitle.Text or "missing",
+				R.TitleLost,
+				endTitle ~= nil and endTitle.Text == R.TitleLost
+			)
 			-- then the server clears the attributes
 			for _, name in { "RelayState", "RelayHost", "RelayLeg", "RelayLegs", "RelayActive" } do
 				player:SetAttribute(name, nil)
@@ -426,11 +461,19 @@ function Module.Build(h)
 				"not the relay runner",
 				back
 			)
+			-- the dim must be off before the card shows, so the dim check below is the card's doing (no panel open)
+			Relay.Reset()
+			local dimFree = waitFor(R.Grace, function()
+				return not dimOn()
+			end)
+			h.check(res, tag .. "_dim_off_before_result", dimFree, true, dimFree)
 			-- the relay over for everyone (attributes cleared first): a lost track
 			Relay.OnMessage({ Kind = "Result", Won = 4, Banked = 12345, Lost = true })
 			frames(3)
 			local card = find(R.Result)
 			h.check(res, tag .. "_result_shown", card ~= nil and drawn(card), true, card ~= nil and drawn(card))
+			-- design doc 4.42 "Overlap and dim": the world dim shows for every popup, this card included (lead 2026-12-16)
+			h.check(res, tag .. "_result_dims_world", dimOn(), true, dimOn())
 			local title, won, banked = find(R.ResultTitle), find(R.ResultWon), find(R.ResultBanked)
 			local HudFormat = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudFormat"))
 			h.check(
@@ -468,6 +511,11 @@ function Module.Build(h)
 				local c = find(R.Result)
 				return not (c and drawn(c))
 			end)
+			-- the dim goes with the card (no panel is open in this scenario)
+			local undimmed = waitFor(R.Grace, function()
+				return not dimOn()
+			end)
+			h.check(res, tag .. "_dim_off_after_result", undimmed, true, undimmed)
 			h.check(
 				res,
 				tag .. "_result_hides_by_itself",
