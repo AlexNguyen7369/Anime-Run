@@ -1117,8 +1117,9 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 
 ### 4.53 Copies stars (owner 2026-12-16)
 - Every character has a star level from 0 to 5, worked out from its saved `Copies` count (owner 2026-12-16, picked
-  "Stamina stars, keep copies (Recommended)"). Copies are counted, not spent: selling or auto-selling lowers `Copies`
-  and the star level follows. Thresholds are 5 / 15 / 40 / 100 / 250 Copies for stars 1-5 (**proposed**, `StarConfig.THRESHOLDS`).
+  "Stamina stars, keep copies (Recommended)"). Copies are counted, not spent: selling lowers `Copies` and the star
+  level follows (auto-sell, 4.41, only stops a new copy being added; wording corrected by the lead 2026-12-16). Whether
+  a World 2 Awakening spend (4.47) lowers the star level is an **open question** (as built: yes, `docs/STARS_SPEC.md` 2). Thresholds are 5 / 15 / 40 / 100 / 250 Copies for stars 1-5 (**proposed**, `StarConfig.THRESHOLDS`).
 - Each star gives that character +5% Stamina (**proposed**, `StarConfig.STAMINA_PER_STAR`, max +25% at 5 stars). It
   multiplies the character's base Stamina before the other stamina sources (4.6, 4.7), which stack as they do now.
   Stamina only: never cruise speed (4.13), Luck, Money or Gems. The server decides; no new saved key.
