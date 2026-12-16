@@ -165,6 +165,15 @@ function RunStyles.StrideOf(name)
 	return RunStyles.Pose(name).Stride or 1
 end
 
+-- The stride a runner wearing style `name` draws: the style's own for a player's runner; an NPC gets the pose only
+-- (design doc 4.56), so it keeps the universal run's stride.
+function RunStyles.StrideFor(name, npc)
+	if npc then
+		return RunStyles.UNIVERSAL.Stride
+	end
+	return RunStyles.StrideOf(name)
+end
+
 -- Whether a style's accent shows (design doc 4.56): while moving, never under REDUCED EFFECTS, never on an NPC.
 function RunStyles.AccentOn(moving, reduced, npc)
 	return moving == true and reduced ~= true and npc ~= true

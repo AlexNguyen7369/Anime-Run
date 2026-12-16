@@ -544,8 +544,9 @@
 541. 2026-12-16 — Alex Nguyen — Wired onboarding funnel steps 9-11 (Team Full, First Loss, First Upgrade) through AnalyticsEvents with first detection and no saved key; analytics 130/0 W1 and 126/0 W2, rules audit PASS, merged into feature/alex/rec7.
 542. 2026-12-16 — Alex Nguyen — Event drops say "<Name> dropped in <weather> weather!" with 1 in 400 in the popup and chat (lead ruling, proposed), with tests for a Travelling finish, auto-sell Money, Team and Discoveries; event_drops 59/59 both worlds, merged into feature/alex/rec7.
 543. 2026-12-16 — Alex Nguyen — Fixed the Studio ui_stars scenario: it now picks an owned character of this world and opens the Index, the Backpack Characters view and the Team page itself (test seam TabTest), restoring panels, tab and Copies; merged into feature/alex/rec7.
+544. 2026-12-16 — Alex Nguyen — Made NPCs wearing a styled character draw the pose only at the universal stride (design doc 4.56), fixed the spec line, and listed run_styles and ascension_perks in TestConfig; run_styles 56/0, offline red 0, audit PASS (orch/rec7/npc-pose 5bed45ee).
 
 ## What's next
-**Finish rec7: agent 1's ui_stars Studio fix, agent 2's onboarding funnel steps 9-11 and agent 3's drop wording follow-up; then the lead runs the Studio checks in both worlds, the goal harness and a PR into main with a fresh reviewer.**
+**Lead merges orch/rec7/npc-pose, reruns the goal-level rules audit and ui_stars in Studio, and asks the owner whether the plaza loop runners count as NPCs (pose only).**
 
-**Why this is next:** five of the six built deliverables are merged and green offline; the PR into main needs all six green in Studio in both worlds, and relay runs wait for the owner's spec review.
+**Why this is next:** the goal audit's 4.56 blocking item is fixed on this branch; rec7's PR waits on a clean goal audit and the Studio checks.

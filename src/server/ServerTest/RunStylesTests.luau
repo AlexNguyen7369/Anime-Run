@@ -98,6 +98,19 @@ function Tests.run_styles()
 	flag("pose_of_nil_universal", S.Pose(nil) == S.UNIVERSAL and S.Pose("nope") == S.UNIVERSAL)
 	flag("pose_of_style", S.Pose("BladeStep") == S.STYLES.BladeStep)
 	flag("stride_of_nil_1", S.StrideOf(nil) == 1 and S.StrideOf("BladeStep") == 1.3)
+	-- NPCs wearing the character get the pose only (4.56): the universal stride, whatever the style
+	flag("stride_for_api", type(S.StrideFor) == "function")
+	if type(S.StrideFor) == "function" then
+		flag("stride_for_player", S.StrideFor("BladeStep", false) == 1.3 and S.StrideFor("PlainJog") == 0.9)
+		local npcOff = {}
+		for name in S.STYLES do
+			if S.StrideFor(name, true) ~= S.UNIVERSAL.Stride then
+				table.insert(npcOff, name)
+			end
+		end
+		flag("npc_stride_universal", #npcOff == 0, table.concat(npcOff, ", "))
+		flag("npc_stride_universal_nil", S.StrideFor(nil, true) == S.UNIVERSAL.Stride)
+	end
 
 	-- accents: every series style has one (a Color3 and a real texture, light); NinjaRun and the universal run none
 	local noAccent = {}

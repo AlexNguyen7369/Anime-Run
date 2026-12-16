@@ -79,6 +79,8 @@ return {
 		"badges", -- design doc 4.51, docs/BADGES_SPEC.md: once per key, id 0 never, join check, retry, cached
 		"upgrade_tree_look", -- design doc 4.46 "neon dojo trim": the Upgrades tree in ink and gold, states apart
 		"ascension_ui", -- design doc 4.52, ASCENSION_SPEC 9 (proposed): tab, button, texts, titles, rank glow colours
+		"run_styles", -- design doc 4.56, CHARACTER_GACHA_SPEC "Series run styles": resolution, poses, accent, NPC pose only
+		"ascension_perks", -- design doc 4.52 perk list (owner 2026-12-16), ASCENSION_SPEC 11
 		"ghost_race", -- design doc 4.54, docs/GHOST_RACE_SPEC.md: pace maths, show rules, NEW BEST, no ghost in duels/bosses
 		"event_drops", -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops": matching weather, won track only, 1 in 400 without luck
 		"fix_pass", -- the UI fix pass (owner picks 2026-12-08: phone band maths, gift pills; lead, proposed: owned tokens)

@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-16, agent 1): NPC pose only on orch/rec7/npc-pose (off rec7 2aea7c8d), pushed 5bed45ee
+- DD 4.56 goal-audit fix: RunStyles.StrideFor(name, npc), RunnerVisual.StrideOf(model, npc), NpcRacerView npc=true; spec says pose only. run_styles 56/0 (red first), floor 56. TestConfig: run_styles, ascension_perks. Offline red 0 (W1 84 / 8256, W2 86 / 8567). Audit PASS.
+- Owner question: the PlazaSkyLoop runners (client display only) still draw the series stride; are they NPCs?
 ## RESUME HERE (2026-12-16, agent 1): Series run styles on orch/rec7/run-styles, pushed 241395f1
 - DD 4.56: Shared/RunStyles (universal, NinjaRun unchanged, 12 proposed series styles: pose, stride, accent), SeriesCatalog RunStyle (not leaf), RunnerVisual Cadence/StrideOf, RunStyleFx accent (off under REDUCED EFFECTS; NPC view never attaches fx). Spec CHARACTER_GACHA_SPEC "Series run styles".
 - Tests: Scenarios.run_styles 52/0 both worlds, pinned; UiRunVisual rows keyed by resolved style + each_series_style_drawn. Offline red 0 (W1 80 / 8052, W2 82 / 8362). Audit PASS.

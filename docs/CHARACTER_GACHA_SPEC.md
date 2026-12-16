@@ -69,7 +69,8 @@ files, 4.23). Data and resolution: `Shared/RunStyles`; drawing: `Client/RunnerVi
   (`RunnerVisual.MAX_CADENCE`) still holds. Kept within 0.9-1.3.
 - Accent: one light client-side particle emitter on the player's drawn runner while moving, on top of the streaks and
   dust every run has (4.23, 4.34); at most 8 particles a second (far under the 400 a runner budget). REDUCED EFFECTS
-  turns it off (with the dust). NPCs wearing the character get the pose and stride only: no streaks, dust or accent.
+  turns it off (with the dust). NPCs wearing the character get the pose only (4.56): the universal run's stride and
+  cadence (`RunStyles.StrideFor(name, true)`), no streaks, dust or accent.
 - Display only: no stamina, cruise, Luck or Money effect.
 
 | Series | Style | Lean | Arms back | Splay | Sway | Head up | Leg swing | Stride | Accent (colour, texture) |
