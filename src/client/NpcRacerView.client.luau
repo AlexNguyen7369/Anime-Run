@@ -427,7 +427,7 @@ RunService:BindToRenderStep("NpcRacer", Enum.RenderPriority.Last.Value, function
 	if current and current.Model.Parent then
 		local t = Workspace:GetServerTimeNow() - current.ServerStart
 		local running = t < current.Profile.TotalTime
-		local stride = RunnerVisual.StrideOf(current.Model) -- the worn character's style: pose and stride only (4.56)
+		local stride = RunnerVisual.StrideOf(current.Model, true) -- an NPC: the worn style's pose only, universal stride (4.56)
 		npcPhase = RunnerVisual.Advance(npcPhase, running and current.Profile.Speed or 0, dt, stride)
 		RunnerVisual.Pose(
 			current.Model,

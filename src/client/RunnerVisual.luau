@@ -52,9 +52,10 @@ function RunnerVisual.StyleOf(model)
 	return RunStyles.Resolve(CharacterCatalog.Get(model:GetAttribute("CharacterId")))
 end
 
--- The stride multiplier of the model's style (1 for the universal run or a model with no character).
-function RunnerVisual.StrideOf(model)
-	return RunStyles.StrideOf(model and RunnerVisual.StyleOf(model))
+-- The stride multiplier of the model's style (1 for the universal run or a model with no character). `npc`: an NPC
+-- wearing the character gets the pose only, at the universal stride (design doc 4.56, RunStyles.StrideFor).
+function RunnerVisual.StrideOf(model, npc)
+	return RunStyles.StrideFor(model and RunnerVisual.StyleOf(model), npc)
 end
 
 local function poseOf(model)
