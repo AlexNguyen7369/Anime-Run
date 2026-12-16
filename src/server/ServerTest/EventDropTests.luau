@@ -163,6 +163,85 @@ function Tests.event_drops()
 		drops.OnTrackWon(full, 1)
 		flag("full_bag_still_gets_drop", gacha.Owns(full, "ds_water"))
 
+		-- lead ruling 2026-12-16: a drop never says "rolled" and never shows the catalog odds; it reads
+		-- "<Name> dropped in <weather> weather!" with "1 in 400" (WEATHER_EVENTS_SPEC "Event drops", text proposed)
+		flag("drop_line_api", type(WeatherConfig.DropLine) == "function" and type(WeatherConfig.DropOdds) == "function")
+		if type(WeatherConfig.DropLine) == "function" and type(WeatherConfig.DropOdds) == "function" then
+			local giyo = catalog.Get("ds_water").Name
+			local line = WeatherConfig.DropLine("rain", giyo)
+			flag("drop_line_rain", line == giyo .. " dropped in Rain weather!", line)
+			flag(
+				"drop_line_gold",
+				WeatherConfig.DropLine("gold", "X") == "X dropped in Gold Rush weather!",
+				WeatherConfig.DropLine("gold", "X")
+			)
+			flag("drop_line_no_rolled", line ~= nil and not string.find(string.lower(line), "roll", 1, true), line)
+			flag("drop_odds_1_in_400", WeatherConfig.DropOdds() == "1 in 400", WeatherConfig.DropOdds(), "1 in 400")
+			flag("drop_line_unknown_nil", WeatherConfig.DropLine("nope", "X") == nil)
+		end
+
+		-- the popup and the chat line are told it was a drop, and in which weather
+		local shown, announced = {}, {}
+		local realShow, realAnnounce = gacha.ShowDrop, gacha.Announce
+		gacha.Announce = function(p, id, rolls, drop)
+			table.insert(announced, { Id = id, Drop = drop })
+			return realAnnounce(p, id, rolls, drop)
+		end
+		gacha.ShowDrop = function(p, id, isNew, drop)
+			table.insert(shown, { Id = id, IsNew = isNew, Drop = drop })
+			return realShow(p, id, isNew, drop)
+		end
+		local okShow, showErr = pcall(function()
+			weather.SetEvent("night", at)
+			drops.OnTrackWon(newPlayer(), 1)
+		end)
+		gacha.ShowDrop, gacha.Announce = realShow, realAnnounce
+		flag("show_drop_no_error", okShow, okShow and 1 or tostring(showErr))
+		flag(
+			"popup_told_drop_weather",
+			#shown == 1 and shown[1].Id == "jk_night" and shown[1].Drop == "night",
+			shown[1] and tostring(shown[1].Drop),
+			"night"
+		)
+		flag(
+			"chat_told_drop_weather",
+			#announced == 1 and announced[1].Drop == "night",
+			announced[1] and tostring(announced[1].Drop),
+			"night"
+		)
+
+		-- audit advisory D: a drop pays no Money with auto sell on, leaves the Team and the Discoveries quest alone
+		weather.SetEvent("rain", at)
+		local money = require(Server.MoneyService)
+		local quest = require(Server.QuestService)
+		local seller = newPlayer()
+		gacha.Grant(seller, catalog.All(1)[1].Id)
+		seller.GachaData:GetChildren()[1]:SetAttribute("Copies", 1000)
+		seller:SetAttribute("AutoSell", true)
+		seller:SetAttribute("AutoSellChance", 1e18)
+		local teamBefore = seller:GetAttribute("Team")
+		local moneyBefore = money.Balance(seller)
+		local discoveries = 0
+		local realProgress = quest.Progress
+		quest.Progress = function(p, metric, amount)
+			if metric == "Discoveries" then
+				discoveries += 1
+			end
+			return realProgress(p, metric, amount)
+		end
+		local okSeller, sellerErr = pcall(drops.OnTrackWon, seller, 1)
+		quest.Progress = realProgress
+		flag("seller_drop_no_error", okSeller, okSeller and 1 or tostring(sellerErr))
+		flag("seller_got_drop", gacha.Owns(seller, "ds_water"))
+		flag("auto_sell_drop_pays_no_money", money.Balance(seller) == moneyBefore, money.Balance(seller), moneyBefore)
+		flag(
+			"drop_leaves_team",
+			seller:GetAttribute("Team") == teamBefore,
+			tostring(seller:GetAttribute("Team")),
+			tostring(teamBefore)
+		)
+		flag("drop_no_discoveries_quest", discoveries == 0, discoveries, 0)
+
 		-- only on a WON NPC track: RaceService calls the drop on a win, never on a loss
 		local RaceService = require(Server.RaceService)
 		local factory = require(Shared.RunnerFactory)
@@ -225,6 +304,13 @@ function Tests.event_drops()
 		outcome = race(loser, require(Shared.RaceConfig).MAX_CRUISE - 1)
 		flag("race_loss", outcome == "Lose", outcome, "Lose")
 		flag("lost_track_no_drop", not gacha.Owns(loser, "ds_water"))
+		-- audit advisory D: a finish while Travelling (Server/WorldTravel's freeze) is no win, so no drop
+		local traveller = newPlayer()
+		traveller:SetAttribute("Travelling", true)
+		outcome = race(traveller, 0.001)
+		traveller:SetAttribute("Travelling", nil)
+		flag("travelling_finish_not_a_win", outcome ~= "Win", outcome, "Lose")
+		flag("travelling_finish_no_drop", not gacha.Owns(traveller, "ds_water"))
 	end, debug.traceback)
 	flag("event_drops_completed", ok, ok and 1 or tostring(err))
 	if drops and type(drops.SetRandom) == "function" then
