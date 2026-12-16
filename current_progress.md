@@ -536,8 +536,9 @@
 533. 2026-12-09 — Alex Nguyen — Merged PR #44 (HUD icons), PR #43 (notes) and PR #45 (fourth leaderboard) into main at the owner's request.
 534. 2026-12-09 — Alex Nguyen — Fixed short screens (401-500 px tall) where panels covered Auto/Upgrade: the pair now hides under an open panel at 500 or less (owner pick), checked in Studio at 1271x408 and 1271x601.
 535. 2026-12-16 — Alex Nguyen — Wrote the rules for the seven recommendations (design doc 4.52 perk list, 4.53 Copies stars, 4.54 ghost races, 4.55 event drops, 4.56 series run styles, 4.57 relay rules, funnel steps 9-11) and the relay spec for owner review on feature/alex/rec7.
+536. 2026-12-16 — Alex Nguyen — Built the Ascension perks (Bag +10, violet/gold/prism Ascension trails, PlayerData VERSION 21, PERKS page in the ASCEND tab) on orch/rec7/asc-perks, offline suite red 0 and rules audit PASS.
 
 ## What's next
-**Agents 1-3 build Copies stars, series run styles, Ascension perks, funnel steps 9-11, ghost races and event drops on orch/rec7/<task> branches; the lead merges each into feature/alex/rec7 after green tests and a rules audit.**
+**Agent 2 wires onboarding funnel steps 9-11 (Team Full, First Loss, First Upgrade) through AnalyticsEvents on orch/rec7/funnel; the lead runs the Studio PERKS checks (ui_ascension, ui_ascension_phone) and merges asc-perks into feature/alex/rec7.**
 
-**Why this is next:** the rules are committed, so code can start; the goal harness and the PR into main depend on all six landing, and relay waits for the owner's spec review.
+**Why this is next:** funnel steps 9-11 are the remaining agent-2 task of goal rec7, and the PR into main waits on every rec7 task being merged with Studio green.
