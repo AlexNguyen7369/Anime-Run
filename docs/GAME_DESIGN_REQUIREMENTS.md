@@ -1274,7 +1274,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
     world ships at most 64 KB of the other world's theme modules.
 - Analytics (owner 2026-12-09, verbatim "go ahead with recommended, start analytics and ascension", proposal 1 of https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA, tracking approved
   as listed): the server sends Roblox `AnalyticsService` events: an onboarding funnel (spawn, starter pick, first
-  roll, first race, first race won, first Sidekick, first rebirth, first Ascension), economy events for every Gem
+  roll, first race, first race won, first Sidekick, first rebirth, first Ascension; then team full, first loss and first upgrade, owner 2026-12-16), economy events for every Gem
   and Money source and sink, and a few custom events (panel opened, boss event entered, duel started). Display and
   gameplay never change; events never block or fail a game action. No personal data beyond what Roblox attaches.
   Event names and the full list: `docs/ANALYTICS_SPEC.md` (names **proposed**).

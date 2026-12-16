@@ -541,6 +541,7 @@
 538. 2026-12-16 — Alex Nguyen — Built Ascension perks (design doc 4.52): Bag +10 (1 pt, max 5) and violet/gold/prism trails (1/2/3 pts), PERKS page in the ASCEND view, PlayerData VERSION 21 with AscensionPerks; merged into feature/alex/rec7.
 539. 2026-12-16 — Alex Nguyen — Built Series run styles (design doc 4.56): 12 proposed series styles with pose, stride and a light accent (off under REDUCED EFFECTS, none on NPCs), resolved own > series > universal; run_styles 52/0 both worlds, offline red 0, rules audit PASS (orch/rec7/run-styles 241395f1).
 540. 2026-12-16 — Alex Nguyen — Built event-character weather drops (design doc 4.55): EventDropService 1 in 400 per won track in the matching weather, no luck, normal grant path, big popup, Index drop text; event_drops 43/43 both worlds, merged into feature/alex/rec7.
+541. 2026-12-16 — Alex Nguyen — Wired onboarding funnel steps 9-11 (Team Full, First Loss, First Upgrade) through AnalyticsEvents with first detection and no saved key; analytics 130/0 W1 and 126/0 W2, rules audit PASS, merged into feature/alex/rec7.
 
 ## What's next
 **Finish rec7: agent 1's ui_stars Studio fix, agent 2's onboarding funnel steps 9-11 and agent 3's drop wording follow-up; then the lead runs the Studio checks in both worlds, the goal harness and a PR into main with a fresh reviewer.**
