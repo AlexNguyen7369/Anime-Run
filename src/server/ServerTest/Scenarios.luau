@@ -12968,6 +12968,7 @@ Scenarios.analytics = require(script.Parent.AnalyticsTests).analytics -- design 
 -- design doc 4.46 "neon dojo trim" (2026-12-08), UPGRADE_TREE_SPEC section 5 "Colours"
 Scenarios.upgrade_tree_look = require(script.Parent.UpgradeLookTests).upgrade_tree_look
 Scenarios.ascension_ui = require(script.Parent.AscensionUiTests).ascension_ui -- design doc 4.52 Ascension UI (ASCENSION_SPEC 9), offline half
+Scenarios.relay_ui = require(script.Parent.RelayUiTests).relay_ui -- design doc 4.57 relay lobby UI (RELAY_SPEC 7), offline half
 Scenarios.ghost_race = require(script.Parent.GhostRaceTests).ghost_race -- design doc 4.54, docs/GHOST_RACE_SPEC.md
 Scenarios.event_drops = require(script.Parent.EventDropTests).event_drops -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops"
 Scenarios.fix_pass = require(script.Parent.FixPassTests).fix_pass -- the UI fix pass (started by the owner 2026-12-08), offline half

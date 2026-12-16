@@ -84,3 +84,47 @@ Player attributes (server sets, client reads; all cleared when the relay ends):
 
 Tests: server scenario `relay` (ServerTest + lune target, both worlds); UI scenarios `ui_relay_lobby` (picker, accept
 card, lobby strip) and `ui_relay_run` (LEG banner, hand-off flash, spectator camera, result card), desktop and phone.
+
+## 7. Lobby UI (client; all **proposed**, 2026-12-16, built from section 2 steps 1-2 and the section 6 contract)
+
+Code: `src/client/RelayUi.client.luau` (ScreenGui `RelayUi`) draws; `src/shared/RelayLook.luau` holds its pure rules
+(texts, slots, who may be invited, START, Closed toasts), tested offline by `Scenarios.relay_ui`
+(`src/server/ServerTest/RelayUiTests.luau`). The client decides nothing: every action is a `Remotes.Relay` request the
+server checks again (section 6). Look and sizes follow design doc 4.42 (the Index frame, `AnimeSkin`, the 4.42 text
+sizes: nothing under 13 px, no outline under 16 px).
+
+- **Start-pad prompt.** The client puts a `ProximityPrompt` named `RelayPrompt` (ActionText `Relay`, ObjectText
+  `RELAY RUN`, 12 studs, no hold) on every part tagged `StartPad`. It shows while the player is free (the busy check of
+  section 2 step 3, read from the replicated attributes: `DataLoaded`, not `Travelling`, not `AutoRacing`, `RaceEvent`
+  `Off`, no `DuelActive`, no `BossEvent`, no `RelayState`) or in a lobby (`RelayState` `Lobby`); it opens the Relay
+  panel. Walking onto the pad still starts a solo run as before.
+- **Relay panel** (`RelayUi/RelayPanel`, PanelSwitch `Relay`, title `RELAY RUN`, the duel panels' frame):
+  - the 3-slot strip (`Strip/Slot1..3`) in leg order: `LEG n`, the player's name and a mark: `HOST` (the host),
+    `READY` (accepted), `INVITED` (pending), `OPEN` (empty). Slots fill from `Lobby.Players` (leg order), then
+    `Lobby.Pending`, then open;
+  - for the host (or before any lobby), the friend picker (`Friends`): one `Friend_<userId>` row per Roblox friend in
+    the server who is free and not already in the lobby or pending, by name; each row's press sends `Invite, userId`.
+    With no invites left (3 players and pending in all) the list hides and reads `LOBBY FULL`; with no free friend it
+    reads `NO FREE FRIENDS HERE`;
+  - `START` (host only) sends `Start`; it is lit when at least 1 friend has accepted, else greyed and a press sends
+    nothing;
+  - `LEAVE` (in a lobby) sends `Leave` and closes the panel; the close X only hides the panel (the prompt opens it
+    again).
+  - Each `Lobby` message redraws the strip and opens the panel; `RelayState` `Running` or cleared closes it.
+- **Accept card** (`RelayUi/InvitePanel`, PanelSwitch `RelayInvite`, title `RELAY INVITE`): the duel invite card's style
+  and buttons. Text `<host> invites you to a relay run (<s> s)`, counting down from `Invited.Seconds` (15). `ACCEPT`
+  sends `Respond, true`, `DECLINE` sends `Respond, false`; both close the card. Unanswered, the card closes itself 1 s
+  after the seconds run out, as the duel card does.
+- **Closed toasts** (`RelayUi/Toast`, the duel toast's look and place, 3 s): `Declined` `RELAY DECLINED`, `Timeout`
+  `NO ANSWER`, `HostLeft` `HOST LEFT`, `Busy` `PLAYER IS BUSY`, `NotFriend` `NOT A FRIEND`, `Full` `RELAY FULL`,
+  `Ended` `RELAY ENDED` (sent only when no `Result` follows), any other reason `RELAY CLOSED`. A `Closed` is a notice to
+  its receiver (lead 2026-12-16, from the server build): it always closes the accept card and never closes the panel by
+  itself, so a refused or declined invite leaves the host's lobby open. The toast stays over the Relay panel and hides
+  when any other panel opens.
+- **Lobby clear-down.** Membership is `RelayState` (nil = in no relay; the host gets `Lobby` from the first invite).
+  When it clears, the host's panel stays open and goes back to the no-lobby view (strip all `OPEN`, the picker), so
+  the host can invite again; a guest's panel closes.
+- **Test seam** (Studio only): `RelayUi/RelayTest` holds BindableEvents `Feed` (a server message, plus `TestFriends`
+  for a fake friend list) and `Press` (the buttons' own handlers), and the attributes `Offline` (sends are logged, not
+  fired) and `Sent` (JSON list of the logged sends). Studio scenario `ui_relay_lobby` (`src/client/UiTest/UiRelayLobby.luau`)
+  judges it at the desktop and the phone view.
