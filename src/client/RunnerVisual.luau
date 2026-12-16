@@ -376,7 +376,14 @@ end
 
 -- The local player's visible runner, or nil.
 function RunnerVisual.LocalRunner()
-	local userId = Players.LocalPlayer and Players.LocalPlayer.UserId
+	return RunnerVisual.RunnerOf(Players.LocalPlayer and Players.LocalPlayer.UserId)
+end
+
+-- The drawn runner (tag VisibleRunner) whose Owner is `userId`, or nil (a relay's active runner, design doc 4.57).
+function RunnerVisual.RunnerOf(userId)
+	if type(userId) ~= "number" then
+		return nil
+	end
 	for _, m in CollectionService:GetTagged(RunnerVisual.TAG) do
 		if m:IsA("Model") and m:GetAttribute("Owner") == userId and m:IsDescendantOf(Workspace) then
 			return m

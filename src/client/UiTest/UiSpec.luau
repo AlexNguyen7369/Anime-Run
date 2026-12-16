@@ -5618,4 +5618,36 @@ do
 	table.insert(UiSpec.Clicks, at, click)
 end
 
+-- Relay run, in-run client (design doc 4.57, docs/RELAY_SPEC.md 2 steps 3-5 and 6; Client/RelayRun). ScreenGui RelayRun,
+-- display only: Banner (TextLabel Text, "LEG n of m — <name>") while the LocalPlayer's RelayState is "Running"; Flash
+-- (a 1 s hand-off flash at each Handoff after the first, design doc 4.57 (a): display only, no pause); Result (the
+-- card at the end: Title, Won, Banked). Spectators' cameras follow the runner whose Owner is RelayActive (4.12); no
+-- ghost while RelayState is set (4.54). Judged by ui_relay_run / ui_relay_run_phone (UiRelayRun). Values **proposed**.
+UiSpec.Guis.RelayRun = { Source = "Client/RelayRun", Overlay = true, Buttons = {}, NonInteractive = true }
+UiSpec.RelayRun = {
+	Gui = "RelayRun",
+	Module = "RelayRun", -- StarterPlayerScripts.Client.RelayRun: OnMessage(msg), FollowUserId(), Reset()
+	Banner = "RelayRun/Banner",
+	BannerText = "RelayRun/Banner/Text",
+	Flash = "RelayRun/Flash",
+	Result = "RelayRun/Result",
+	ResultTitle = "RelayRun/Result/Title",
+	ResultWon = "RelayRun/Result/Won",
+	ResultBanked = "RelayRun/Result/Banked",
+	BannerFormat = "LEG %d of %d — %s", -- RELAY_SPEC 2 step 3
+	UnknownName = "Racer", -- a runner no longer in the server
+	TitleWon = "RELAY COMPLETE", -- the last team exhausted
+	TitleLost = "RELAY LOST", -- a track lost
+	WonFormat = "Tracks won: %d",
+	BankedFormat = "Banked: %s", -- HudFormat.MoneyText
+	FlashSeconds = 1, -- design doc 4.57 (a)
+	ResultSeconds = 6, -- s the card shows before it hides by itself (proposed)
+	Grace = 0.5, -- s around the show and hide times
+	TextFloor = 13, -- px on screen, design doc 4.42
+	OutlineFloor = 16, -- px on screen: no outline under it (design doc 4.42)
+	CameraFrames = 30, -- render frames for the camera to take or give back the runner
+	FakeUserId = -99057, -- the fake other relay runner the scenario draws (no real player has a negative id)
+	PhoneMaxHeight = 500,
+}
+
 return UiSpec
