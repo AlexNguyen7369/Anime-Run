@@ -99,9 +99,17 @@ function Tests.relay()
 
 		-- every message a client would get
 		local inbox, raceInbox = {}, {}
+		local attrsAtResult = {} -- player -> whether any Relay* attribute was still set when a Result fired
 		Relay.SetNotify(function(p, msg)
 			inbox[p] = inbox[p] or {}
 			table.insert(inbox[p], msg)
+			if msg.Kind == "Result" then
+				local set = false
+				for _, name in { "RelayState", "RelayHost", "RelayLeg", "RelayLegs", "RelayActive" } do
+					set = set or p:GetAttribute(name) ~= nil
+				end
+				attrsAtResult[p] = set
+			end
 		end)
 		Relay.SetRaceNotify(function(p, event)
 			raceInbox[p] = raceInbox[p] or {}
@@ -527,6 +535,9 @@ function Tests.relay()
 		local finB = last(b, "Result")
 		flag("result_banked_b", finB ~= nil and near(finB.Banked, balance(b) - m0[b], 0.5), finB and finB.Banked)
 		flag("leaver_gets_no_end_result", count(a, "Result") == 0, count(a, "Result"), 0)
+		-- the normal end: no Out, and the attributes are already nil when the Result fires (RELAY_SPEC 6)
+		flag("end_result_no_out", fin ~= nil and fin.Out == nil and finB ~= nil and finB.Out == nil)
+		flag("end_attrs_nil_at_result", attrsAtResult[host] == false and attrsAtResult[b] == false)
 		flag(
 			"end_clears_attributes",
 			host:GetAttribute("RelayState") == nil
@@ -558,6 +569,8 @@ function Tests.relay()
 		finishTrack(h3, 1)
 		local lost = last(e, "Result")
 		flag("loss_ends_relay", Relay.StateOf(h3) == "None" and lost ~= nil and lost.Lost == true and lost.Won == 0)
+		flag("loss_result_no_out", lost ~= nil and lost.Out == nil)
+		flag("loss_attrs_nil_at_result", attrsAtResult[e] == false and attrsAtResult[h3] == false)
 		flag("loss_no_reset", #raceOf(h3, "Reset") == 0, #raceOf(h3, "Reset"), 0)
 		flag("loss_run_stopped", h3Run.Gone == true)
 		flag("loss_next_leg_never_ran", runOf[e] == nil)
@@ -578,6 +591,8 @@ function Tests.relay()
 		out[f] = true -- f pressed Stop while waiting
 		Relay.Tick()
 		flag("waiting_stop_out", Relay.StateOf(f) == "None" and (last(f, "Result") or {}).Lost == false)
+		flag("waiting_stop_result_out_true", (last(f, "Result") or {}).Out == true)
+		flag("out_attrs_nil_at_result", attrsAtResult[f] == false)
 		exhaust(h4)
 		flag(
 			"waiting_stop_skipped",
@@ -590,6 +605,8 @@ function Tests.relay()
 		local gMoney = balance(g)
 		gRun:Destroy()
 		flag("active_stop_gets_result", (last(g, "Result") or {}).Lost == false)
+		flag("active_stop_result_out_true", (last(g, "Result") or {}).Out == true)
+		flag("active_out_attrs_nil_at_result", attrsAtResult[g] == false)
 		flag("stop_end_pays_no_share", balance(g) == gMoney)
 		flag("stop_last_ends", Relay.StateOf(h4) == "None")
 
@@ -606,6 +623,9 @@ function Tests.relay()
 		flag("host_leaving_mid_run_skips", k:GetAttribute("RelayActive") == uid(k) and runOf[k] ~= nil)
 		Relay.Leave(k)
 		flag("leave_last_ends", Relay.StateOf(k) == "None" and k:GetAttribute("RelayState") == nil)
+		-- a remote Leave mid-run is taken out like Stop or death: Out = true, attributes cleared first (lead 2026-12-16)
+		flag("leave_mid_run_result_out_true", (last(k, "Result") or {}).Out == true)
+		flag("leave_mid_run_attrs_nil_at_result", attrsAtResult[k] == false)
 	end, debug.traceback)
 	flag("relay_completed", okAll, okAll and 1 or tostring(err))
 	for _, run in runs do
