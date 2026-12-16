@@ -60,18 +60,28 @@ gui:GetAttributeChangedSignal("Message"):Connect(function()
 	end
 end)
 
-ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RunEvent").OnClientEvent:Connect(function(ev)
+local function onRunEvent(ev)
 	if type(ev) ~= "table" then
 		return
 	end
 	if ev.Kind == "Swap" then
 		local spec = CharacterCatalog.Get(ev.To)
 		show((spec and spec.Name or "Next runner") .. " TAG IN!", 1.5)
-	elseif ev.Kind == "Exhausted" then
+	elseif ev.Kind == "Exhausted" and Players.LocalPlayer:GetAttribute("RelayState") == nil then
+		-- design doc 4.57: in a relay the relay's result card replaces this toast (lead 2026-12-16)
 		show("TEAM EXHAUSTED  +" .. HudFormat.MoneyText(tonumber(ev.Banked) or 0), 3)
 	elseif ev.Kind == "TravelFailed" then -- Server/WorldTravel: the teleport failed, the player stays here
 		show("TRAVEL FAILED, TRY AGAIN", 3)
 	elseif ev.Kind == "WorldGate" and type(ev.Text) == "string" then -- Server/WorldTravel: why the gate refused
 		show(ev.Text, 3)
 	end
-end)
+end
+ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RunEvent").OnClientEvent:Connect(onRunEvent)
+-- Studio-only test seam (UiTest/UiRelayRun): TeamToast/RunEventTest (BindableEvent) passes a fake RunEvent to the same
+-- handler, as BackpackUi's TabTest. Studio only.
+if game:GetService("RunService"):IsStudio() then
+	local seam = Instance.new("BindableEvent")
+	seam.Name = "RunEventTest"
+	seam.Parent = gui
+	seam.Event:Connect(onRunEvent)
+end

@@ -4463,7 +4463,7 @@ UiSpec.Accessibility = {
 	RollWait = 20, -- s to wait for the next auto roll while motion is reduced (ROLL_INTERVAL 3 s + one animation)
 	-- Full-screen ScreenGuis that may bleed under a notch (section 7 "Exempt"); every other player ScreenGui uses
 	-- ScreenInsets = DeviceSafeInsets
-	FullBleed = { PanelDim = true, LoserScreen = true, RollShowcase = true, NpcIndicator = true }, -- NpcIndicator: placed in viewport pixels
+	FullBleed = { PanelDim = true, LoserScreen = true, RollShowcase = true, NpcIndicator = true, RelayFlash = true }, -- NpcIndicator: placed in viewport pixels; RelayFlash: the relay hand-off veil (Client/RelayRun)
 	ProbeGui = "UiTestInsetProbe", -- a ScreenGui the test adds to PlayerGui for one frame (late guis get insets too)
 	-- Gamepad focus: a HUD button selected before a panel opens; closing must give the selection back to it
 	RestoreTarget = "HudChrome/Grid/Index",
@@ -5623,13 +5623,23 @@ end
 -- (a 1 s hand-off flash at each Handoff after the first, design doc 4.57 (a): display only, no pause); Result (the
 -- card at the end: Title, Won, Banked). Spectators' cameras follow the runner whose Owner is RelayActive (4.12); no
 -- ghost while RelayState is set (4.54). Judged by ui_relay_run / ui_relay_run_phone (UiRelayRun). Values **proposed**.
-UiSpec.Guis.RelayRun = { Source = "Client/RelayRun", Overlay = true, Buttons = {}, NonInteractive = true }
+UiSpec.Guis.RelayRun = { Source = "Client/RelayRun", Buttons = {}, NonInteractive = true }
+-- The hand-off flash's veil: its own ScreenGui under every other one (lead 2026-12-16, option A), full screen.
+UiSpec.Guis.RelayFlash = { Source = "Client/RelayRun", Overlay = true, Buttons = {}, NonInteractive = true }
 UiSpec.RelayRun = {
 	Gui = "RelayRun",
 	Module = "RelayRun", -- StarterPlayerScripts.Client.RelayRun: OnMessage(msg), FollowUserId(), Reset()
 	Banner = "RelayRun/Banner",
 	BannerText = "RelayRun/Banner/Text",
-	Flash = "RelayRun/Flash",
+	Flash = "RelayRun/Flash", -- the HAND-OFF! text, at 0.4 height
+	VeilGui = "RelayFlash", -- ScreenGui, DisplayOrder under every other ScreenGui in PlayerGui
+	Veil = "RelayFlash/Veil",
+	-- Studio-only seams to the real handlers: a fake NpcRace event / RunEvent (BindableEvents)
+	LoserScreen = "LoserScreen", -- ScreenGui, Enabled while the loser recap shows
+	RaceEventSeam = "LoserScreen/RaceEventTest",
+	TeamToast = "TeamToast/Toast",
+	RunEventSeam = "TeamToast/RunEventTest",
+	ExhaustedPrefix = "TEAM EXHAUSTED",
 	Result = "RelayRun/Result",
 	ResultTitle = "RelayRun/Result/Title",
 	ResultWon = "RelayRun/Result/Won",
@@ -5638,6 +5648,7 @@ UiSpec.RelayRun = {
 	UnknownName = "Racer", -- a runner no longer in the server
 	TitleWon = "RELAY COMPLETE", -- the last team exhausted
 	TitleLost = "RELAY LOST", -- a track lost
+	TitleOut = "YOU'RE OUT", -- this player out (Stop or death) while the others run on (lead 2026-12-16)
 	WonFormat = "Tracks won: %d",
 	BankedFormat = "Banked: %s", -- HudFormat.MoneyText
 	FlashSeconds = 1, -- design doc 4.57 (a)

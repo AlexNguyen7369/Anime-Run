@@ -228,7 +228,8 @@ join the client keeps collapsing it until it has stayed closed for 3 s, at most 
 - **Safe area.** Every player ScreenGui uses `ScreenInsets = DeviceSafeInsets`, set as it is added
   (`src/client/SafeInsets.client.luau:10-20`).
 - **Exempt.** Full-screen dims and overlays bleed edge to edge (`ScreenInsets.None`): `PanelDim`, `LoserScreen`,
-  `RollShowcase`, `NpcIndicator` (`SafeInsets.client.luau:8`; `UiSpec.luau:4208`).
+  `RollShowcase`, `NpcIndicator`, `RelayFlash` (the relay hand-off veil, `docs/RELAY_SPEC.md` 7) (`SafeInsets.client.luau:8`;
+  `UiSpec.Accessibility.FullBleed`).
 - **Gamepad focus.** On gamepad an opened panel takes the selection and keeps it inside (a selection group); B goes
   through the panel's Back; closing gives the previous selection back (`PanelSwitch.luau:75-166`). Popups outside the
   switch (`Client/ItemMenu`, `Client/RollOptions`) do the same through `Client/PopupFocus`
