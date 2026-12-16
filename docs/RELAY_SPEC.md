@@ -174,11 +174,13 @@ sizes: nothing under 13 px, no outline under 16 px).
   `RelayActive` (the player's own runner on their own leg); it goes back to the avatar when the relay ends or when this
   player's own `Result` arrives (Stop or death: out while the others continue).
 - Ghost: none while `RelayState` is set; setting it removes one (4.54).
-- Result card: RELAY COMPLETE (the last team exhausted) or RELAY LOST (a track lost), or YOU'RE OUT for a player whose
-  `Result` arrives while `RelayState` is still set and the track was not lost (Stop or death, lead 2026-12-16); then
-  "Tracks won: N" and "Banked: $X" (HudFormat). A lacquer card in the middle of the panel band that hides by itself
-  after 6 s and takes no input. It is a notice like the TeamToast, not a panel, so it does not dim the world (lead
-  2026-12-16).
+- Result card: YOU'RE OUT when the `Result` carries `Out = true` (this player taken out by Stop, death or Leave while
+  the others run on; section 6), else RELAY LOST (a track lost) or RELAY COMPLETE (the last team exhausted); the title
+  comes from the message, never from the attribute order (lead 2026-12-16). Then "Tracks won: N" and "Banked: $X"
+  (HudFormat). A lacquer card in the middle of the panel band that hides by itself after 6 s and takes no input. Any
+  `Result` ends this player's banner and camera follow until `RelayState` next changes. While the card shows, the world
+  dim shows behind it through the standard path (`PanelSwitch.DimWith`, `PanelDim`): design doc 4.42 "Overlap and dim",
+  every panel and popup "without exception" (lead 2026-12-16; replaces the earlier no-dim note).
 - While `RelayState` is set (Lobby or Running) no loser screen (`Client/NpcRacerView`) and no TEAM EXHAUSTED toast
   (`Client/TeamToast`) shows: the result card replaces them (lead 2026-12-16).
 - One layout scale, never under 0.82, so the 16 px body (design doc 4.42) stays over 13 px and the outlined text over
