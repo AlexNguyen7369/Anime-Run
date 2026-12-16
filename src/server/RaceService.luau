@@ -523,6 +523,16 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 				AnalyticsEvents.Step(player, "First Race Won")
 			end
 		end
+		-- Onboarding step 10: a World 1 NPC race lost by a player with no rebirth
+		if
+			WorldConfig.Id == 1
+			and typeof(player) == "Instance"
+			and not frozen
+			and not win
+			and AnalyticsEvents.NeverReborn(player)
+		then
+			AnalyticsEvents.Step(player, "First Loss")
+		end
 		local amount, bonus = 0, 1
 		local bestTime, newBest = RaceTimeService.Best(player, track.Number), false
 		if win then

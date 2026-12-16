@@ -35,7 +35,16 @@ AnalyticsEvents.STEPS = {
 	"First Sidekick", -- 6
 	"First Rebirth", -- 7
 	"First Ascension", -- 8 (design doc 4.52; wired at integration through AnalyticsEvents.Ascended)
+	"Team Full", -- 9: a team change that fills the third slot (owner 2026-12-16)
+	"First Loss", -- 10: a World 1 NPC race lost with no rebirth (owner 2026-12-16)
+	"First Upgrade", -- 11: the first upgrade-tree tile bought with no rebirth (owner 2026-12-16)
 }
+
+-- Steps 10 and 11 count only players with no rebirth: RebirthBest 0 (an Ascension needs RebirthBest 20).
+function AnalyticsEvents.NeverReborn(player)
+	return (tonumber(player:GetAttribute("RebirthBest")) or 0) == 0
+		and (tonumber(player:GetAttribute("RebirthLevel")) or 0) == 0
+end
 local STEP_OF = {}
 for step, name in AnalyticsEvents.STEPS do
 	STEP_OF[name] = step

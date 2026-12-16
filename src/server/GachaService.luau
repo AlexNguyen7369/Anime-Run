@@ -393,6 +393,7 @@ function GachaService.FillTeam(player, id)
 	end
 	pendingFill[player] = nil
 	local team = GachaService.TeamList(player)
+	local before = #team
 	for _, want in list do
 		if #team < TEAM_SIZE and owns(player, want) and not table.find(team, want) then
 			table.insert(team, want)
@@ -401,6 +402,9 @@ function GachaService.FillTeam(player, id)
 	local value = table.concat(team, ",")
 	if value ~= player:GetAttribute("Team") then
 		player:SetAttribute("Team", value)
+	end
+	if before < TEAM_SIZE and #team == TEAM_SIZE then
+		AnalyticsEvents.Step(player, "Team Full") -- onboarding step 9 (docs/ANALYTICS_SPEC.md)
 	end
 end
 
@@ -750,8 +754,12 @@ function GachaService.SetTeam(player, ids)
 		return false, "Not a character you own"
 	end
 	GachaService.Setup(player)
+	local before = #GachaService.TeamList(player)
 	player:SetAttribute("Team", table.concat(ids, ","))
 	player:SetAttribute("EquippedCharacter", ids[1])
+	if before < TEAM_SIZE and #ids == TEAM_SIZE then
+		AnalyticsEvents.Step(player, "Team Full") -- onboarding step 9 (docs/ANALYTICS_SPEC.md)
+	end
 	return true, "Team updated"
 end
 
