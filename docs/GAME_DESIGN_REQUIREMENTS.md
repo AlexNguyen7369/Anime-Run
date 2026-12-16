@@ -1166,6 +1166,11 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 - Losing, leaving and Stop: a player who leaves or presses Stop is skipped; the relay goes on with the others. Duels,
   boss events and ghosts (4.54) never mix with a relay. Invite, lobby, camera and UI are **proposed** in
   `docs/RELAY_SPEC.md`; the owner reviews the spec before code.
+- Spec approved (owner 2026-12-16, verbatim "relay spec approved, use your recommended answers, build it"), with the
+  lead's recommended answers: (a) the NPC rival never pauses; the hand-off flash is display only, and the incoming team
+  keeps running from the same distance, so a hand-off costs no time. (b) A player's own checkpoint and `BestTrack`
+  update only for tracks won during their own leg; pad pay still goes to everyone. (c) Only Roblox friends of the host
+  fill a relay; parties (Roblox Party API) are not a lobby source.
 
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
@@ -1287,6 +1292,7 @@ None open here; 4.25 marks its own open question.
 
 ## Change log
 - 2026-12-16: owner, after the lead's seven recommendations, verbatim "continue all, impelemnt through all", then picked "Stamina stars, keep copies (Recommended)", "Animation only (Recommended)", "Weather-event drop (Recommended)" and "Spec now, build last (Recommended)"; the three not asked (Ascension perks, ghost races, onboarding funnel steps) taken as recommended: adds 4.53 Copies stars, 4.54 Ghost races, 4.55 Event characters drop during their weather (amends section 3), 4.56 Series run styles, 4.57 Relay runs (rules only), the 4.52 perk list with VERSION 21, and onboarding funnel steps 9-11 (`docs/ANALYTICS_SPEC.md`).
+- 2026-12-16: owner approved `docs/RELAY_SPEC.md` with the lead's recommended answers (verbatim "relay spec approved, use your recommended answers, build it"): 4.57 gains the NPC-no-pause, own-leg credit and friends-only answers; relay build starts.
 - 2026-12-09: owner, asked directly by the lead after the fourth-board renders (`assets/hub_pieces/boards_asc/`), verbatim: "A: move ~9 studs (Recommended)": the four-board row (HIGHEST ASCENSION added on one plinth 68 x 8, centres -24 / -8 / 8 / 24, art as rendered) does not fit the L1 spot (1.8 from the runner lane and 0.0 from the court ring, against 3 and 4), so it moves to world (0.30, -124.33), yaw 0, facing the spawn; the closed Items to gate 270 path and the boards' plaza follow it (4.52, 4.43 items 2 and 13; WORLD_REDESIGN_SPEC 4.5; values **proposed**). The art was approved earlier the same day, verbatim: "the leaderboard art is also approved".
 - 2026-12-09: owner, verbatim: "go ahead and fix the short window layout", then picked "Hide Auto/Upgrade (Recommended)": at viewport height 500 or less the Auto / Upgrade pair hides while a panel is open (was 400 or less), so the taller phone band (4.42) never covers it; screens 401-500 tall (short desktop windows, landscape phones such as 874 x 402) had the panel over the pair (4.27).
 - 2026-12-09: owner, verbatim: "go ahead with recommended", on the PR #42 review page (https://claude.ai/artifact/NDr8Eteaw2pfcMeqCqrFVD): the fourth board waits for commissioned art (a wider plinth and a fourth board; no stand-in sign until then); the rank titles and glow colours of ASCENSION_SPEC 9.4 are approved; Ascend stays refused during Auto race, as Rebirth; the confirm card spells out that the rebirth Luck and speed bonus restart at level 0; no saved Onboarding key (read the onboarding funnel from step 1); what Ascension points buy stays open (4.52, 7).

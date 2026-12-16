@@ -2,7 +2,7 @@
 
 Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after 4.53-4.56). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it. Values marked **proposed** or
-**open question** are tunable. **Status: for the owner's review. No code until the owner approves this spec.**
+**open question** are tunable. **Status: approved by the owner 2026-12-16 ("relay spec approved, use your recommended answers, build it"); the three open questions are answered below (design doc 4.57).**
 
 ## 1. Rules (from design doc 4.57)
 
@@ -23,7 +23,9 @@ Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after
 2. **Lobby.** Accepted players appear in a 3-slot lobby strip in leg order (host first, then by accept time). The host
    presses START when at least 1 friend has accepted. Leaving the lobby or the server removes that slot.
 3. **Run.** Everyone is moved to the route's start. Only the active leg's runner is on the rail; the other players'
-   cameras follow it (the race camera, 4.12) and their HUD shows "LEG 2 of 3 — <name>". The NPC rival races the
+   cameras follow it (the race camera, 4.12) and their HUD shows "LEG 2 of 3 — <name>". Invites need both players on
+   foot and free, by the same busy check as duel invites (`DUEL_SPEC.md` 2: `RaceEvent` Off, not in a duel, boss event,
+   another relay or Travelling). The NPC rival races the
    active runner exactly as in a solo run (one NPC known time per track; section 3).
 4. **Hand-off.** At the active team's exhaustion the next player's lead runner appears at the same rail distance, with
    a 1 s hand-off flash (no pause in the NPC's time — **open question**: pause the NPC during the flash or not).
@@ -37,17 +39,16 @@ Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after
   checkpoints and payout code stay single-sourced. At each finish it pays every relay player through the same
   cash-out path (4.15 checkpoint, 2.4 notice).
 - Checkpoint and `BestTrack`: each player's own saved values update only for tracks won during their own leg
-  (**proposed**; alternative: all players credit every track — **open question** for the owner).
+  (owner 2026-12-16, design doc 4.57 (b)). Pad pay still goes to every relay player.
 - `RaceBestTimes` (ghost data, 4.54) is never written by a relay finish.
 - Analytics: custom event `RelayStarted` (players count) and `RelayFinished` (tracks won); no funnel step.
-- Remotes: `RelayInvite`, `RelayRespond`, `RelayStart`, `RelayLeave`; the server checks friendship, busy state and
+- Remote: one `Remotes.Relay` RemoteEvent (the duel pattern, section 6); the server checks friendship, busy state and
   the 3-player cap on every call.
 
-## 4. Party API (open question)
+## 4. Party API (answered: not used)
 
-Roblox's Party API (`Player.PartyId`, `SocialService`) can tell when players joined together as a party. Using the
-party as a second way to fill a relay lobby (no friend check needed) would change 4.57's "friends of the host" rule,
-so it needs the owner's word first.
+Only Roblox friends of the host fill a relay (owner 2026-12-16, design doc 4.57 (c)). The Party API is not a lobby
+source.
 
 ## 5. Tests (written red first when the build starts)
 
@@ -56,8 +57,29 @@ so it needs the owner's word first.
   no `RaceBestTimes` write; no relay during duel/boss.
 - UI: invite picker, accept card timeout, lobby strip, LEG banner, result card; desktop and phone.
 
-## Open
+## 6. Contract (server <-> client; lead 2026-12-16, so server and UI are built in parallel)
 
-- NPC pause during the hand-off flash (2.4).
-- Checkpoint / BestTrack credit for tracks won in another player's leg (3).
-- Party API as a lobby source (4).
+Remote `ReplicatedStorage.Remotes.Relay` (RemoteEvent), rate-limited like `Duel`.
+
+Client to server, `FireServer(action, value)`:
+- `"Invite", userId` (host; the friend must be in the server and free; at most 2 pending or accepted)
+- `"Respond", true|false` (the invited player)
+- `"Start"` (host; needs at least 1 accepted)
+- `"Leave"` (anyone in the lobby or run; a host leaving the lobby closes it; mid-run see 1 "skipped")
+
+Server to client, `FireClient(player, msg)` with `msg.Kind`:
+- `Invited` `{ Host = userId, Seconds = 15 }`: show the accept card.
+- `Lobby` `{ Host = userId, Players = { userId... } (leg order), Pending = { userId... } }`: to every lobby member on
+  each change.
+- `Closed` `{ Reason = "Declined" | "Timeout" | "HostLeft" | "Busy" | "NotFriend" | "Full" | "Ended" }`.
+- `Handoff` `{ Leg = n, Legs = m, Player = userId }`: to every relay player at the start and each hand-off.
+- `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false }`: to each player at
+  the end.
+
+Player attributes (server sets, client reads; all cleared when the relay ends):
+- `RelayState` = `"Lobby"` | `"Running"`; `RelayHost` = host userId.
+- `RelayLeg`, `RelayLegs` (numbers) and `RelayActive` (active runner's userId) while Running. Spectators' cameras follow
+  the runner whose `Owner` is `RelayActive`.
+
+Tests: server scenario `relay` (ServerTest + lune target, both worlds); UI scenarios `ui_relay_lobby` (picker, accept
+card, lobby strip) and `ui_relay_run` (LEG banner, hand-off flash, spectator camera, result card), desktop and phone.
