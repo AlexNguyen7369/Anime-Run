@@ -89,8 +89,10 @@ Server to client, `FireClient(player, msg)` with `msg.Kind`:
   each change.
 - `Closed` `{ Reason = "Declined" | "Timeout" | "HostLeft" | "Busy" | "NotFriend" | "Full" | "Ended" }`.
 - `Handoff` `{ Leg = n, Legs = m, Player = userId }`: to every relay player at the start and each hand-off.
-- `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false }`: to each player at
-  the end.
+- `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false, Out = true? }`: to
+  each player at the end. `Out = true` only for a player taken out mid-relay (Stop, death or Leave); the end-of-relay
+  `Result` has no `Out`. At the relay's end the server clears the relay attributes before firing `Result`; a player
+  taken out has theirs cleared before their `Result` too (lead 2026-12-16).
 
 Readings (lead 2026-12-16, approved):
 - `Closed` is a notice to the player it is sent to; whether a player is in a relay is the `RelayState` attribute. A
@@ -104,7 +106,7 @@ Readings (lead 2026-12-16, approved):
 - `Remotes.NpcRace` events of a relay go to every relay player (spectators see the NPC). `Start` has no `BestTime`
   and `Result` has `NewBest = false` (no ghost, 4.54).
 - No `RunEvent` `Exhausted` in a relay: the relay `Result` replaces it. `CashOut` still goes to each paid player.
-- Stop or death mid-relay: that player is out, gets their `Result` at once and no later pay (**proposed**, open for
+- Stop, death or Leave mid-relay: that player is out, gets their `Result` at once and no later pay (**proposed**, open for
   the owner: 4.57 says a player who stops "is skipped" but not whether they are still paid for later wins); if they
   were running, the next player takes over at the same distance.
 
@@ -122,7 +124,8 @@ Code: `src/client/RelayUi.client.luau` (ScreenGui `RelayUi`) draws; `src/shared/
 (texts, slots, who may be invited, START, Closed toasts), tested offline by `Scenarios.relay_ui`
 (`src/server/ServerTest/RelayUiTests.luau`). The client decides nothing: every action is a `Remotes.Relay` request the
 server checks again (section 6). Look and sizes follow design doc 4.42 (the Index frame, `AnimeSkin`, the 4.42 text
-sizes: nothing under 13 px, no outline under 16 px).
+sizes: nothing under 13 px, no outline under 16 px; buttons and friend rows 40 tall in the frame's units, not the duel
+card's 44, lead 2026-12-16).
 
 - **Start-pad prompt.** The client puts a `ProximityPrompt` named `RelayPrompt` (ActionText `Relay`, ObjectText
   `RELAY RUN`, 12 studs, no hold) on every part tagged `StartPad`. It shows while the player is free (the busy check of
@@ -172,7 +175,7 @@ sizes: nothing under 13 px, no outline under 16 px).
   lies between the HUD's 1 and the panels' 2). Under Reduced Motion the veil does not show, only the text.
 - Camera: while `RelayState` is `Running`, the race camera (4.12) follows the drawn runner whose `Owner` is
   `RelayActive` (the player's own runner on their own leg); it goes back to the avatar when the relay ends or when this
-  player's own `Result` arrives (Stop or death: out while the others continue).
+  player's own `Result` arrives (Stop, death or Leave: out while the others continue).
 - Ghost: none while `RelayState` is set; setting it removes one (4.54).
 - Result card: YOU'RE OUT when the `Result` carries `Out = true` (this player taken out by Stop, death or Leave while
   the others run on; section 6), else RELAY LOST (a track lost) or RELAY COMPLETE (the last team exhausted); the title

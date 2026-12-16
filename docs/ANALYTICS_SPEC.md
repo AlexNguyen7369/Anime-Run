@@ -4,8 +4,10 @@ Rule: design doc section 7 "Analytics" (owner 2026-12-09, verbatim "go ahead wit
 ascension", proposal 1 of the long-term proposals page, tracking approved as listed):
 
 > the server sends Roblox `AnalyticsService` events: an onboarding funnel (spawn, starter pick, first roll, first race,
-> first race won, first Sidekick, first rebirth, first Ascension), economy events for every Gem and Money source and
-> sink, and a few custom events (panel opened, boss event entered, duel started). Display and gameplay never change;
+> first race won, first Sidekick, first rebirth, first Ascension; then team full, first loss and first upgrade, owner
+> 2026-12-16), economy events for every Gem and Money source and sink, and a few custom events (panel opened, boss
+> event entered, duel started; relay started and relay finished, from the relay spec the owner approved 2026-12-16,
+> 4.57). Display and gameplay never change;
 > events never block or fail a game action. No personal data beyond what Roblox attaches.
 
 Every event name, step name, transaction type, item id, field value, limit and interval below is **proposed**.
@@ -177,7 +179,7 @@ call after it, unless it carries the tag "analytics: not logged" with a reason. 
 | `PanelOpened` | `Panel - <name>` | A client reports a panel it opened (below) | `AnalyticsEvents.PanelOpened` |
 | `BossEventEntered` | `Boss - <boss id>` | A boss event join went through (also a rejoin) | `BossEventService.luau:924` |
 | `DuelStarted` | `Track - <n>` | An accepted duel starts its countdown: one event for each of the two players | `DuelService.luau:231-232` |
-| `RelayStarted` | `Players - <n>` | A relay run starts (design doc 4.57; **proposed**): one event for each relay player | `RelayService.luau:502` |
+| `RelayStarted` | `Players - <n>` | A relay run starts (design doc 4.57; **proposed**): one event for each relay player | `RelayService.luau:503` |
 | `RelayFinished` | `Tracks - <n>` | A relay run ends: tracks won, one event for each relay player still in it (**proposed**) | `RelayService.luau:335` |
 
 ### PanelOpened remote
@@ -187,7 +189,7 @@ call after it, unless it carries the tag "analytics: not logged" with a reason. 
 - The server sends `PanelOpened` only when all of these hold:
   - the player's save has loaded (`DataLoaded`);
   - the name is in `AnalyticsEvents.PANELS`: `Backpack`, `BossGuide`, `Checkpoints`, `Daily`, `DuelInvite`,
-    `DuelPick`, `Index`, `Market`, `Rebirth`, `Settings`, `Shop`, `Sidekicks`, `Stats`, `Team`, `Upgrades`;
+    `DuelPick`, `Index`, `Market`, `Rebirth`, `Relay`, `RelayInvite`, `Settings`, `Shop`, `Sidekicks`, `Stats`, `Team`, `Upgrades`;
   - the same panel was not reported by this player in the last 10 s (`PANEL_REPEAT`);
   - the player sent fewer than 6 in the last 60 s (`PANEL_PER_MINUTE`).
 - Anything else is dropped without an answer: junk types, unknown names, a 10,000-character string.
@@ -199,9 +201,9 @@ call after it, unless it carries the tag "analytics: not logged" with a reason. 
 - Names:
   - currencies: 2 of 10;
   - funnels: only onboarding, 1 of 10;
-  - steps: 8 of 100;
-  - custom event names: 3 of 100.
-- Field values, all from fixed lists: 15 panels, the boss catalog, the track numbers.
+  - steps: 11 of 100;
+  - custom event names: 5 of 100.
+- Field values, all from fixed lists: 17 panels, the boss catalog, the track numbers.
 - Item ids, all from catalogs: quest ids, pack ids, potion ids, tile ids, Market items, and fixed names.
 - Rate, per player per minute:
   - at most 4 batched payout events (race Money, pad Money, auto sell Money, race Gems);
