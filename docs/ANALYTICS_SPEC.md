@@ -4,8 +4,10 @@ Rule: design doc section 7 "Analytics" (owner 2026-12-09, verbatim "go ahead wit
 ascension", proposal 1 of the long-term proposals page, tracking approved as listed):
 
 > the server sends Roblox `AnalyticsService` events: an onboarding funnel (spawn, starter pick, first roll, first race,
-> first race won, first Sidekick, first rebirth, first Ascension), economy events for every Gem and Money source and
-> sink, and a few custom events (panel opened, boss event entered, duel started). Display and gameplay never change;
+> first race won, first Sidekick, first rebirth, first Ascension; then team full, first loss and first upgrade, owner
+> 2026-12-16), economy events for every Gem and Money source and sink, and a few custom events (panel opened, boss
+> event entered, duel started; relay started and relay finished, from the relay spec the owner approved 2026-12-16,
+> 4.57). Display and gameplay never change;
 > events never block or fail a game action. No personal data beyond what Roblox attaches.
 
 Every event name, step name, transaction type, item id, field value, limit and interval below is **proposed**.
