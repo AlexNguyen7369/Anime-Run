@@ -536,8 +536,9 @@
 533. 2026-12-09 — Alex Nguyen — Merged PR #44 (HUD icons), PR #43 (notes) and PR #45 (fourth leaderboard) into main at the owner's request.
 534. 2026-12-09 — Alex Nguyen — Fixed short screens (401-500 px tall) where panels covered Auto/Upgrade: the pair now hides under an open panel at 500 or less (owner pick), checked in Studio at 1271x408 and 1271x601.
 535. 2026-12-16 — Alex Nguyen — Wrote the rules for the seven recommendations (design doc 4.52 perk list, 4.53 Copies stars, 4.54 ghost races, 4.55 event drops, 4.56 series run styles, 4.57 relay rules, funnel steps 9-11) and the relay spec for owner review on feature/alex/rec7.
+536. 2026-12-16 — Alex Nguyen — Built Series run styles (design doc 4.56): 12 proposed series styles with pose, stride and a light accent (off under REDUCED EFFECTS, none on NPCs), resolved own > series > universal; run_styles 52/0 both worlds, offline red 0, rules audit PASS (orch/rec7/run-styles 241395f1).
 
 ## What's next
-**Agents 1-3 build Copies stars, series run styles, Ascension perks, funnel steps 9-11, ghost races and event drops on orch/rec7/<task> branches; the lead merges each into feature/alex/rec7 after green tests and a rules audit.**
+**Fix the Studio ui_stars scenario on orch/rec7/stars-fix so it opens the Index, the Backpack Characters view and the Team page itself and judges an owned character of this world.**
 
-**Why this is next:** the rules are committed, so code can start; the goal harness and the PR into main depend on all six landing, and relay waits for the owner's spec review.
+**Why this is next:** the lead's Studio run on rec7 failed ui_stars on panel state, and the stars UI gate for 4.53 must pass in Studio before rec7 goes to its PR.
