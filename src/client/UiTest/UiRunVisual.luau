@@ -744,9 +744,13 @@ function UiRunVisual.Build(deps)
 		end
 
 		-- Slot swap mid run, both ways (RunnerService.ApplyCharacter's order): the new slot's look and items on the same run
+		--
+		-- firstOf: the first catalog character drawing `style` (nil: the universal run). A foe_ model has no catalog spec, so it
+		-- never stands in for a slot swap, which re-skins between two Team characters (since 4.56 the first universal row
+		-- is a foe_ model; a starter is the catalog universal row)
 		local function firstOf(style)
 			for _, row in rows do
-				if row.Style == style then
+				if row.Style == style and CharacterCatalog.Get(row.Id) then
 					return row
 				end
 			end
