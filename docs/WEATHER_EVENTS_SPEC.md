@@ -133,8 +133,12 @@ Rule: DD 4.55 (owner 2026-12-16, picked "Weather-event drop (Recommended)"), whi
 - Shown with the big roll popup (DD 4.40): the server sends the player's `RollResult` with emphasized = true (turbo 1,
   nothing sold), and the server-wide announcement (`GachaService.Announce`). Always the big popup: 4.40's rarity bar for
   rolls does not apply to a drop (**proposed**, DD 4.55 asks for the big popup). It moves no `Rolls`, Turbo or roll
-  quest (**proposed**: a drop is not a roll). Open: the popup and the chat line show the catalog odds and the word
-  "rolled"; a drop wording is for the owner.
+  quest (**proposed**: a drop is not a roll).
+- Wording (lead ruling 2026-12-16, text **proposed**): a drop never says "rolled" and never shows the catalog odds. The
+  popup's name line reads "<Name> dropped in <weather> weather!" (`WeatherConfig.DropLine`, e.g. "Giyo dropped in Rain
+  weather!") and its odds line "1 in 400" (`WeatherConfig.DropOdds`, from `EVENT_DROP_CHANCE`). The chat line reads
+  "<player>: <Name> dropped in <weather> weather! (1 in 400)". The server tells both: `RollResult`'s 9th value and
+  `RollAnnounce`'s 5th value carry the weather id of a drop (nil for a roll).
 - Index: an undiscovered event-only character's tile reads "Drops in <weather> weather" in place of its rarity, the
   weather's name in title case: "Drops in Rain weather", "Drops in Night Race weather", "Drops in Gold Rush weather"
   (text **proposed**, `WeatherConfig.DropText`). Discovered tiles are unchanged.
@@ -146,20 +150,24 @@ Rule: DD 4.55 (owner 2026-12-16, picked "Weather-event drop (Recommended)"), whi
 | `EVENT_DROP_CHANCE` | 1 in 400 per won track | `src/shared/WeatherConfig.luau` | **proposed** (DD 4.55) |
 | Luck on the drop | none | `src/server/EventDropService.luau` | **proposed** (DD 4.55) |
 | Index text | "Drops in <weather> weather" | `src/shared/WeatherConfig.luau` | **proposed** (DD 4.55) |
+| Popup and chat text | "<Name> dropped in <weather> weather!", "1 in 400" | `src/shared/WeatherConfig.luau` | **proposed** (lead 2026-12-16) |
 
 Tests: `event_drops` (`src/server/ServerTest/EventDropTests.luau`, a seeded random source): drop only in the matching
 weather, only on a won track, never rollable, the chance passed as 1 in 400 whatever the luck, first copy discovers,
-owned -> Copies + 1, full bag still kept and never sold, the Index text.
+owned -> Copies + 1, full bag still kept and never sold, the Index text; the drop wording (no "rolled", 1 in 400) and the
+weather id told to the popup and chat; a Travelling finish gives no drop; with auto sell on a drop pays no Money; a drop
+leaves the Team and the Discoveries quest unchanged.
 
 ## Displayed odds
 
 - `RollResult` carries the roll's luck (without the turbo multi) as its 6th value
-  (`src/server/GachaService.luau:440-447`), for compatibility.
+  (`src/server/GachaService.luau:454-468`), for compatibility.
 - The roll toasts, the roll announcement and the Index show the catalog odds, `HudFormat.Odds(Chance)`: a roll
-  during Rain keeps its catalog rarity (`src/client/RollToast/init.client.luau:954`,
-  `src/client/RollAnnounce.client.luau:33`; contract `src/client/UiTest/UiSpec.luau:2877-2882`).
+  during Rain keeps its catalog rarity (`src/client/RollToast/init.client.luau:962`,
+  `src/client/RollAnnounce.client.luau:51`; contract `src/client/UiTest/UiSpec.luau:2877-2882`).
 - `HudFormat.Odds(chance, luck)` divides by a luck above 1 and never shows below "1 in 1"; a missing or invalid luck
   counts as 1 (`src/shared/HudFormat.luau:81-92`).
+- That is for a roll. An event drop shows `WeatherConfig.DropOdds` ("1 in 400") instead, see "Event drops".
 
 ## Weather icon
 

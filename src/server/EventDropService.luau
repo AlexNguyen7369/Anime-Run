@@ -46,7 +46,7 @@ function EventDropService.OnTrackWon(player, _trackNumber)
 			if isNew ~= nil then
 				-- like the other non-roll grants: no Discoveries quest, no team fill (WEATHER_EVENTS_SPEC, proposed)
 				GachaService.RefreshBag(player)
-				GachaService.ShowDrop(player, characterId, isNew)
+				GachaService.ShowDrop(player, characterId, isNew, id)
 				dropped = dropped or characterId
 			end
 		end

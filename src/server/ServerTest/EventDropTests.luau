@@ -183,9 +183,9 @@ function Tests.event_drops()
 		-- the popup and the chat line are told it was a drop, and in which weather
 		local shown, announced = {}, {}
 		local realShow, realAnnounce = gacha.ShowDrop, gacha.Announce
-		gacha.Announce = function(p, id, rolls, drop)
+		gacha.Announce = function(p, id, total, drop)
 			table.insert(announced, { Id = id, Drop = drop })
-			return realAnnounce(p, id, rolls, drop)
+			return realAnnounce(p, id, total, drop)
 		end
 		gacha.ShowDrop = function(p, id, isNew, drop)
 			table.insert(shown, { Id = id, IsNew = isNew, Drop = drop })
@@ -309,7 +309,7 @@ function Tests.event_drops()
 		traveller:SetAttribute("Travelling", true)
 		outcome = race(traveller, 0.001)
 		traveller:SetAttribute("Travelling", nil)
-		flag("travelling_finish_not_a_win", outcome ~= "Win", outcome, "Lose")
+		flag("travelling_finish_not_a_win", outcome == "Lose", outcome, "Lose")
 		flag("travelling_finish_no_drop", not gacha.Owns(traveller, "ds_water"))
 	end, debug.traceback)
 	flag("event_drops_completed", ok, ok and 1 or tostring(err))
