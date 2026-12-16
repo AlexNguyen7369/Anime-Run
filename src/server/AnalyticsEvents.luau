@@ -51,10 +51,12 @@ for step, name in AnalyticsEvents.STEPS do
 	STEP_OF[name] = step
 end
 
--- Custom event names (3 of Roblox's 100)
+-- Custom event names (5 of Roblox's 100)
 AnalyticsEvents.PANEL_OPENED = "PanelOpened"
 AnalyticsEvents.BOSS_EVENT_ENTERED = "BossEventEntered"
 AnalyticsEvents.DUEL_STARTED = "DuelStarted"
+AnalyticsEvents.RELAY_STARTED = "RelayStarted"
+AnalyticsEvents.RELAY_FINISHED = "RelayFinished"
 
 -- The panels a client may report (Client/PanelSwitch's registered names). Anything else is refused, so the field's values
 -- stay a short fixed list (the guide: 8,000 field-value combinations per place).
@@ -266,6 +268,16 @@ end)
 -- Server/DuelService.Respond, when an accepted duel starts its countdown: once for each of the two players.
 AnalyticsEvents.DuelStarted = guarded(function(player, trackNumber)
 	custom(player, AnalyticsEvents.DUEL_STARTED, "Track - " .. tostring(math.floor(tonumber(trackNumber) or 0)))
+end)
+
+-- Server/RelayService, when a relay run starts: once for each relay player (design doc 4.57, RELAY_SPEC 3).
+AnalyticsEvents.RelayStarted = guarded(function(player, players)
+	custom(player, AnalyticsEvents.RELAY_STARTED, "Players - " .. tostring(math.floor(tonumber(players) or 0)))
+end)
+
+-- Server/RelayService, when a relay run ends: once for each relay player still in it, with the tracks won.
+AnalyticsEvents.RelayFinished = guarded(function(player, tracks)
+	custom(player, AnalyticsEvents.RELAY_FINISHED, "Tracks - " .. tostring(math.floor(tonumber(tracks) or 0)))
 end)
 
 -- Remotes.PanelOpened: a client reports a panel it opened. Display only, so the server only guards it: a loaded player, a

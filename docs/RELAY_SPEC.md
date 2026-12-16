@@ -45,6 +45,21 @@ Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after
 - Analytics: custom event `RelayStarted` (players count) and `RelayFinished` (tracks won); no funnel step.
 - Remote: one `Remotes.Relay` RemoteEvent (the duel pattern, section 6); the server checks friendship, busy state and
   the 3-player cap on every call.
+- Server notes (all **proposed**, relay server build 2026-12-16):
+  - Each leg is its own `RaceService.NewRun` on that player's held runner, with `options.Relay`. The next leg resumes
+    the same distance, track and race clock (the NPC's `ServerStart` and known time carry over), so the rail, NPC
+    timing and payout code stay single-sourced.
+  - Waiting players are held at Track 1's start (6 studs apart in leg order); a player whose leg ended is held there
+    again until the end.
+  - Win extras of a track (track and first-clear Gems, the win boost, an event drop, the Races quest, badges) go to
+    the active leg's player only, with the checkpoint and `BestTrack`; pad pay goes to everyone (**proposed**, lead
+    reading 2026-12-16, follows 4.57 (b)).
+  - Checkpoint bonus (4.15): a relay is one run from Track 1 for everyone, whatever each player's saved `Checkpoint`,
+    so k counts from Track 1 and a hand-off does not restart it (a hand-off is not a run end); a loss or the end of the
+    relay ends the run (**proposed**, relay server build 2026-12-16).
+  - Friendship (4.50) is checked at `Invite`, again at `Respond` (accept) and for every member at `Start`; busy state and
+    the cap at every call (**proposed** reading of "on every call").
+  - Analytics `RelayStarted` (`Players - n`) and `RelayFinished` (`Tracks - n`) are sent once for each relay player.
 
 ## 4. Party API (answered: not used)
 
@@ -76,6 +91,22 @@ Server to client, `FireClient(player, msg)` with `msg.Kind`:
 - `Handoff` `{ Leg = n, Legs = m, Player = userId }`: to every relay player at the start and each hand-off.
 - `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false }`: to each player at
   the end.
+
+Readings (lead 2026-12-16, approved):
+- `Closed` is a notice to the player it is sent to; whether a player is in a relay is the `RelayState` attribute. A
+  refused `Invite` answers the host with `NotFriend`, `Busy` or `Full` (an open lobby stays). A decline tells the host
+  `Declined`; an invite timeout tells the host and the invitee `Timeout`; a host leaving the lobby tells the others
+  `HostLeft`. A lobby left with no accepted or pending friend closes. `Ended` goes to a player whose relay ends
+  without a `Result`.
+- The host's `RelayState` is `"Lobby"` from the first invite that went out.
+- `Handoff.Leg` is the player's place in the leg order, so a skipped leg jumps (leg 2 skipped: "LEG 3 of 3").
+  `Legs` and `RelayLegs` are the player count at START.
+- `Remotes.NpcRace` events of a relay go to every relay player (spectators see the NPC). `Start` has no `BestTime`
+  and `Result` has `NewBest = false` (no ghost, 4.54).
+- No `RunEvent` `Exhausted` in a relay: the relay `Result` replaces it. `CashOut` still goes to each paid player.
+- Stop or death mid-relay: that player is out, gets their `Result` at once and no later pay (**proposed**, open for
+  the owner: 4.57 says a player who stops "is skipped" but not whether they are still paid for later wins); if they
+  were running, the next player takes over at the same distance.
 
 Player attributes (server sets, client reads; all cleared when the relay ends):
 - `RelayState` = `"Lobby"` | `"Running"`; `RelayHost` = host userId.

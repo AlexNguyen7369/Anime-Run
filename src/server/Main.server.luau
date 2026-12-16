@@ -21,7 +21,7 @@ do
 	local remotes = ReplicatedStorage:FindFirstChild("Remotes") or Instance.new("Folder")
 	remotes.Name = "Remotes"
 	remotes.Parent = ReplicatedStorage
-	for _, name in { "Duel", "BossHits", "AdminMessage", "BossEventChat", "MarketOpen", "HubPrompt" } do
+	for _, name in { "Duel", "Relay", "BossHits", "AdminMessage", "BossEventChat", "MarketOpen", "HubPrompt" } do
 		if not remotes:FindFirstChild(name) then
 			local remote = Instance.new("RemoteEvent")
 			remote.Name = name
@@ -409,6 +409,13 @@ local bootReport = require(script.Parent.Boot).Run({
 	{ Name = "BoostService", Required = true, Fn = BoostService.Start },
 	{ Name = "DailyLoginService", Required = true, Fn = DailyLoginService.Start },
 	{ Name = "DuelService", Required = false, Fn = DuelService.Start }, -- player vs player duels, no stake (docs/DUEL_SPEC.md)
+	{
+		Name = "RelayService",
+		Required = false,
+		Fn = function()
+			require(script.Parent.RelayService).Start() -- relay runs with friends (design doc 4.57, docs/RELAY_SPEC.md)
+		end,
+	},
 	{ Name = "CheckpointService", Required = true, Fn = CheckpointService.Start }, -- the starting track (design doc 4.15)
 	{
 		Name = "SidekickService",
