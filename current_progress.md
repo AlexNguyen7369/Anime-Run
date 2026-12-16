@@ -548,8 +548,9 @@
 545. 2026-12-16 — Alex Nguyen — NPC rivals now get a series style's pose only with the universal stride (design doc 4.56, goal rules audit finding), and run_styles and ascension_perks are listed in TestConfig; run_styles 56/0 both worlds, merged into feature/alex/rec7.
 546. 2026-12-16 — Alex Nguyen — Fixed ui_run_visual's slot swap to pair two catalog characters (starter_db and the first NinjaRun row) instead of the foe_db model; checks unchanged, offline red 0, audit PASS (orch/rec7/runvisual-fix ab4579df).
 547. 2026-12-16 — Alex Nguyen — Added GhostToast and SquadChip to the UiSpec screen inventory (Studio ui_inventory finding; SquadChip was missing on main too); merged into feature/alex/rec7.
+548. 2026-12-16 — Alex Nguyen — Raised the Copies stars on the Index card and Team nameplate to 13 px on screen by flooring StarBadge's text size against the panel UIScales; offline red 0, audit PASS (orch/rec7/stars-size d351a43f).
 
 ## What's next
-**Lead reruns ui_run_visual in Studio (front window, one Studio) on rec7 and on main as the baseline to separate warm-up or throttling from the swap fix.**
+**Lead reruns ui_stars in Studio in both worlds on orch/rec7/stars-size and merges it into rec7 if green.**
 
-**Why this is next:** the first-rows failures look like throttling or warm-up rather than the 4.56 code, and the run-visual gate must be green before rec7's PR.
+**Why this is next:** the stars text floor was the last red check in ui_stars, and rec7's PR waits on a green Studio UI pass.

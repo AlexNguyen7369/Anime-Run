@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-16, agent 1): Copies stars text floor on orch/rec7/stars-size (off rec7 8754449d), pushed d351a43f
+- StarBadge raises its TextSize to 13 px on screen under the panel UIScales; the box fits the stars shown, and it disconnects on Destroying. Offline red 0 (W1 84 / 8256, W2 86 / 8567), ui_theme_check 736/0, audit PASS. Open: phone-size fit untested (A1-A3); owner question: 4.42 "no outline under 16 px" vs STARS_SPEC's dark outline.
 ## RESUME HERE (2026-12-16, agent 1): ui_run_visual swap fix on orch/rec7/runvisual-fix (off rec7 23babdd8), pushed ab4579df
 - The first-8-rows Studio failures were diagnosed as not 4.56 code (row order unchanged; root motion never reads RunStyles); likely throttling or warm-up, and the lead is running main as the baseline. The one real 4.56 change was the swap pair (foe_db): firstOf now takes catalog rows only. Offline red 0 (W1 84 / 8256, W2 86 / 8567). Audit PASS.
 ## RESUME HERE (2026-12-16, agent 1): NPC pose only on orch/rec7/npc-pose (off rec7 2aea7c8d), pushed 5bed45ee
