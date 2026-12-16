@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-16, agent 1): star outline rule on orch/rec7/stars-outline (off rec7 e8db8494), pushed 169c7d40
+- StarBadge outlines the stars only at >= 16 px on screen (design doc 4.42 wins over STARS_SPEC; lead ruling). Spec updated; ui_stars _outlined is two-way. Offline red 0 (W1 84 / 8256, W2 86 / 8567), ui_theme_check 736/0, audit PASS. Lead: Studio rerun and small-phone look.
 ## RESUME HERE (2026-12-16, agent 1): Copies stars text floor on orch/rec7/stars-size (off rec7 8754449d), pushed d351a43f
 - StarBadge raises its TextSize to 13 px on screen under the panel UIScales; the box fits the stars shown, and it disconnects on Destroying. Offline red 0 (W1 84 / 8256, W2 86 / 8567), ui_theme_check 736/0, audit PASS. Open: phone-size fit untested (A1-A3); owner question: 4.42 "no outline under 16 px" vs STARS_SPEC's dark outline.
 ## RESUME HERE (2026-12-16, agent 1): ui_run_visual swap fix on orch/rec7/runvisual-fix (off rec7 23babdd8), pushed ab4579df
