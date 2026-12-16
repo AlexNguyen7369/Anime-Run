@@ -253,6 +253,7 @@ UiScenarios.Names = {
 	"ui_neon_trim", -- the HUD recolour: lacquer, gold rim, glow, Turbo fill, alert badges (UiNeonTrim; design doc 4.46 "Neon dojo trim")
 	"ui_ascension", -- the ASCEND tab, view, confirm, profile title and rank glow (UiAscension; design doc 4.52, ASCENSION_SPEC 9)
 	"ui_ascension_phone", -- the same view at a phone-height game view (run there; it reports phone_view otherwise)
+	"ui_stars", -- Copies stars on the Index card, Backpack card and Team slot (UiStars; design doc 4.53, STARS_SPEC 3)
 	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
 	"ui_ghost_race", -- the ghost runner, its GHOST toggle and the NEW BEST toast (UiGhostRace; design doc 4.54, docs/GHOST_RACE_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
@@ -9420,6 +9421,10 @@ for cond, fn in K.ascension.After do
 end
 K.ghostRace = require(script.Parent.UiGhostRace).Build({ check = check })
 for name, fn in K.ghostRace.Scenarios do
+	S[name] = fn
+end
+K.stars = require(script.Parent.UiStars).Build({ check = check })
+for name, fn in K.stars.Scenarios do
 	S[name] = fn
 end
 K.pulseHold = require(script.Parent.UiPulseHold).Build({ check = check })

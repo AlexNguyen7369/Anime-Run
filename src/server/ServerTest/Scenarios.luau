@@ -12860,6 +12860,7 @@ local STAMINA_SCENARIOS = {
 	boss_event = true,
 	relics = true,
 	awakening = true, -- its run_stamina section measures the stars' share of a run's seconds
+	stars = true, -- its run_stamina section measures the Copies stars' share of a run's seconds (design doc 4.53)
 }
 function Scenarios.Run(name)
 	local trackTest = string.match(name, "^track:(.+)$")
@@ -12975,6 +12976,8 @@ Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- de
 Scenarios.world2_summon = require(script.Parent.World2ProofTests).world2_summon
 Scenarios.boss_models_placed = require(script.Parent.World2ProofTests).boss_models_placed
 Scenarios.awakening = require(script.Parent.AwakeningTests).awakening -- design doc 4.47 Awakening, WORLD2_SPEC "Awakening"
+Scenarios.stars = require(script.Parent.StarsTests).stars -- design doc 4.53 Copies stars, docs/STARS_SPEC.md
+Scenarios.stars_ui = require(script.Parent.StarsTests).stars_ui -- design doc 4.53, STARS_SPEC 3 texts (drawn: Studio ui_stars)
 Scenarios.world2_rewards = require(script.Parent.World2RewardsTests).world2_rewards -- design doc 4.47 World 2 rewards
 Scenarios.world2_skies = require(script.Parent.World2SkyTests).world2_skies -- WORLD2_SPEC "Track skies" (owner question 33)
 Scenarios.world2_lighting = require(script.Parent.World2LightingTests).world2_lighting -- WORLD2_SPEC "Track lighting", brighter tracks

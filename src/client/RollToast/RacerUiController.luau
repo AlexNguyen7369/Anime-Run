@@ -39,6 +39,7 @@ local client = script.Parent:IsA("LocalScript") and script.Parent.Parent or scri
 local PanelSwitch = require(client.PanelSwitch)
 local UiMotion = require(client.UiMotion)
 local UiFeedback = require(client.UiFeedback)
+local StarBadge = require(client.StarBadge)
 local PanelBand = require(client.PanelBand)
 local PanelFrame = require(client.PanelFrame)
 local AnimeSkin = require(client:WaitForChild("AnimeSkin"))
@@ -1158,6 +1159,12 @@ local function refreshIndex()
 		tile.Info.Position = UDim2.new(0, 8, 1, owned and -78 or -48)
 		tile.Name.Position = UDim2.new(0, 8, 1, owned and -62 or -32)
 		tile.Category.Visible = owned
+		-- Copies stars (design doc 4.53, STARS_SPEC 3, proposed): top-left, owned cards only
+		StarBadge.Set(tile.Frame, owned and StarBadge.Count(id, player) or 0, {
+			Position = UDim2.fromOffset(8, 8),
+			TextSize = 18,
+			ZIndex = 8,
+		})
 		Components.TintCard(tile.Frame, tile.Spec, config, owned)
 		tile.Equip.Visible = owned
 		local on = table.find(team, id) ~= nil -- design doc 4.22: green = on the Team, in any of its 3 slots
@@ -1224,6 +1231,22 @@ player:GetAttributeChangedSignal("EquippedCharacter"):Connect(equipAnswered)
 player:GetAttributeChangedSignal("Team"):Connect(equipAnswered)
 data.ChildAdded:Connect(refreshIndex)
 data.ChildRemoved:Connect(refreshIndex)
+-- A Copies change can move a card's stars (design doc 4.53): redraw only when it does
+local shownStars = {}
+local function watchStars(entry)
+	shownStars[entry.Name] = StarBadge.Count(entry.Name, player)
+	entry:GetAttributeChangedSignal("Copies"):Connect(function()
+		local stars = StarBadge.Count(entry.Name, player)
+		if stars ~= shownStars[entry.Name] then
+			shownStars[entry.Name] = stars
+			refreshIndex()
+		end
+	end)
+end
+for _, entry in data:GetChildren() do
+	watchStars(entry)
+end
+data.ChildAdded:Connect(watchStars)
 player:GetAttributeChangedSignal("EquippedCharacter"):Connect(refreshIndex)
 player:GetAttributeChangedSignal("Team"):Connect(refreshIndex)
 player:GetAttributeChangedSignal("BestTrack"):Connect(refreshIndex)

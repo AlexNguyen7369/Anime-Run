@@ -342,7 +342,8 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 									* RelicService.Multi(player, id, "Stamina")
 									* GachaService.AwakenStamina(player, id) -- World 2 stars (1 in World 1)
 							or 1
-						)
+						),
+					GachaService.CopyStars(player, id) -- design doc 4.53 Copies stars (0 for a non-player)
 				)
 			if staminaMode and typeof(player) == "Instance" then -- cleared with the other stamina attributes at run end
 				player:SetAttribute("RunSeconds" .. slot, seconds[slot]) -- the team row's seconds left

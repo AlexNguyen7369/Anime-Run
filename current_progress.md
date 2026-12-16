@@ -537,8 +537,9 @@
 534. 2026-12-09 — Alex Nguyen — Fixed short screens (401-500 px tall) where panels covered Auto/Upgrade: the pair now hides under an open panel at 500 or less (owner pick), checked in Studio at 1271x408 and 1271x601.
 535. 2026-12-16 — Alex Nguyen — Wrote the rules for the seven recommendations (design doc 4.52 perk list, 4.53 Copies stars, 4.54 ghost races, 4.55 event drops, 4.56 series run styles, 4.57 relay rules, funnel steps 9-11) and the relay spec for owner review on feature/alex/rec7.
 536. 2026-12-16 — Alex Nguyen — Built ghost races (design doc 4.54): spec, Shared/GhostRace, Client/GhostRun, GHOST setting and NEW BEST toast, offline ghost_race 45/45 both worlds, rules audit PASS, pushed orch/rec7/ghost.
+537. 2026-12-16 — Alex Nguyen — Built Copies stars (design doc 4.53): +5% base Stamina per star from Copies (5/15/40/100/250, proposed), gold stars on Index, Backpack and Team cards, Details line; offline red 0 both worlds, rules audit PASS (orch/rec7/stars cb054af9).
 
 ## What's next
-**Build event-character weather drops (design doc 4.55) on orch/rec7/event-drops: "Event drops" in docs/WEATHER_EVENTS_SPEC.md, WeatherConfig.EVENT_DROP_CHANCE 400, a server roll on each won NPC track in the matching weather through the normal grant path, the Index tile text, tests red first with an injectable RNG.**
+**Agents 1-3 finish series run styles, onboarding funnel steps 9-11 and event-character weather drops; the lead merges each into feature/alex/rec7, runs the Studio checks owed for stars, ghost races and Ascension perks, then the goal harness and a PR into main with a fresh reviewer.**
 
-**Why this is next:** it is agent 3's second rec7 task, started once ghost races were pushed; the lead's rec7 merge and the PR into main wait on it.
+**Why this is next:** stars, ghost races and Ascension perks are merged; the PR into main needs all six built deliverables green in both worlds, and relay runs wait for the owner's spec review.

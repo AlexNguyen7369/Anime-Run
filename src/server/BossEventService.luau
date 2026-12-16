@@ -477,20 +477,14 @@ local function publishTeam(player, team)
 			"BossTeamCruise" .. slot,
 			spec and GachaService.CruiseFor(player, id, slot, team, nil, true) or nil
 		)
-		player:SetAttribute(
-			"BossTeamStamina" .. slot,
-			spec
-					and math.round(
-						StaminaConfig.Seconds(
-							spec,
-							staminaMulti
-								* SidekickService.StaminaMulti(player, id)
-								* RelicService.Multi(player, id, "Stamina")
-								* GachaService.AwakenStamina(player, id)
-						) * 10
-					) / 10
-				or nil
-		)
+		player:SetAttribute("BossTeamStamina" .. slot, spec and math.round(StaminaConfig.Seconds(
+			spec,
+			staminaMulti
+				* SidekickService.StaminaMulti(player, id)
+				* RelicService.Multi(player, id, "Stamina")
+				* GachaService.AwakenStamina(player, id),
+			GachaService.CopyStars(player, id) -- design doc 4.53
+		) * 10) / 10 or nil)
 	end
 end
 
