@@ -995,6 +995,86 @@ local PROFILES = {
 		},
 	},
 }
+-- Ascension trails (design doc 4.52 perk list, owner 2026-12-16; docs/ASCENSION_SPEC.md 11.6; colours proposed): the
+-- frost trail's shape (a soft band, a hot core, rising sparks and dust) in each trail's own colours, built by the same
+-- ribbon and emitter builder as every Market trail. Looks only: their items carry SpeedMulti 1.
+local function ascensionTrail(band, core, sparks, dust)
+	return {
+		ribbons = {
+			{
+				"Band",
+				half = 0.8,
+				y = -0.75,
+				life = 2.2,
+				tex = "SoftBand",
+				color = band,
+				le = 0.5,
+				br = 2,
+				transparency = { { 0, 0.1 }, { 0.6, 0.35 }, { 1, 1 } },
+				width = { { 0, 1 }, { 1, 0.4 } },
+			},
+			{
+				"Core",
+				half = 0.15,
+				y = -0.72,
+				life = 0.9,
+				tex = "CoreStreak",
+				color = core,
+				le = 1,
+				br = 3,
+				transparency = { { 0, 0 }, { 1, 1 } },
+				width = { { 0, 1 }, { 1, 0 } },
+			},
+		},
+		emitters = {
+			{
+				"Sparks",
+				tex = "Glint",
+				rate = 30,
+				life = { 0.8, 1.4 },
+				speed = { 0.5, 2 },
+				dir = V(0, 1, 0.3),
+				spread = 60,
+				drag = 1.5,
+				acc = V(0, 1.5, 0),
+				size = { { 0, 0 }, { 0.2, 0.9 }, { 1, 0 } },
+				color = sparks,
+				le = 1,
+				br = 3,
+				at = V(0, -0.5, 3),
+				box = V(0.6, 0.1, 0.3),
+			},
+			{
+				"Dust",
+				tex = "Dot",
+				rate = 60,
+				life = { 1, 2 },
+				speed = { 0.3, 1 },
+				spread = 180,
+				size = { { 0, 0.35 }, { 1, 0 } },
+				color = dust,
+				le = 0.8,
+				br = 1.5,
+				at = V(0, -0.5, 3),
+				box = V(0.7, 0.1, 0.3),
+			},
+		},
+	}
+end
+local ASC_VIOLET, ASC_LILAC = rgb(160, 110, 255), rgb(235, 220, 255)
+PROFILES.ascension_violet_trail = ascensionTrail(
+	ASC_VIOLET,
+	ASC_LILAC,
+	{ { 0, WHITE }, { 1, ASC_VIOLET } },
+	{ { 0, ASC_LILAC }, { 1, ASC_VIOLET } }
+)
+PROFILES.ascension_gold_trail = ascensionTrail(
+	GOLDEN,
+	WHITEGOLD,
+	{ { 0, WHITEGOLD }, { 1, AMBER } },
+	{ { 0, WHITEGOLD }, { 1, GOLDEN } }
+)
+PROFILES.ascension_prism_trail = ascensionTrail(HUES, WHITE, HUES, HUES)
 Effects.Profiles = PROFILES
 
 local function nseq(v)

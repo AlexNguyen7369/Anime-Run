@@ -22,8 +22,11 @@ This is the contract between the server (agent 1, `feature/alex/asc-server`) and
   current level.
 - Each rank multiplies the character-roll Luck total by 2 (**proposed**), up to rank 10 (**proposed**). Luck only: no
   cruise, never summons, never Money or Gems. It shows in the roll's Details luck line (section 6).
-- Each Ascension gives 1 Ascension point (saved). Perks come later and need the owner; until then points are saved and
-  shown.
+- Each Ascension gives 1 Ascension point (saved). Perks bought with points never add speed. Perk list (DD 4.52, owner
+  2026-12-16, "implement all", recommendation 1 as recommended; costs and sizes **proposed**): "Bag +10" (1 point, +10
+  character Bag spaces, up to 5 times) and three Ascension trails (violet, gold, prism; 1 / 2 / 3 points, owned once,
+  equipped in the normal trail slots like Market trails). Spent points and owned perks are saved in `AscensionPerks`
+  (VERSION 21). Points never refund. Shown in a "PERKS" section of the ASCEND tab. Server: section 11; UI: 9.7.
 - Shown: a coloured rank glow on the runner per rank (**proposed**; display only, not a 4.13 aura), a title on the
   profile, and a fourth plaza board "HIGHEST ASCENSION" (store `LB_Ascension_v1`) on the same plinth as the other three
   (placement and model **proposed**).
@@ -248,6 +251,29 @@ STAYS line shows on the confirm card only (full width, over the content, its two
 step is where design doc 4.52 requires the list. Where even the left column does not fit (a small phone scale), the
 ASCENDING GIVES heading is dropped and its two cards stay.
 
+### 9.7 PERKS (DD 4.52 perk list, owner 2026-12-16; every wording, size and colour **proposed**)
+
+- The ASCEND view gains a `PERKS` button (vermilion when a perk is affordable, idle otherwise): on desktop at the
+  bottom of the left column, under the GIVES cards; on phones beside the ASCEND button (each half the right column).
+  It is shown whenever the ASCEND tab is.
+- Pressing it opens the PERKS page over the view's content, the same way the confirm card does (an opaque gold slip
+  over the whole content, last sibling, nothing under it takes a press). Nothing scrolls, desktop and phone:
+  - header row: the `PERKS` heading, `<n> POINT(S) TO SPEND` (the unspent `AscensionPoints`; a server reply replaces it
+    for 2.5 s after a press) and a `BACK` button on the right that closes the page;
+  - four perk rows, one under another, config order (`AscensionConfig.PERKS`), each one line: the perk's name, an info
+    line (`+10 Bag spaces · <n>/5 bought` for Bag +10, `Trail · equip it from the Backpack` for a trail), the cost
+    (`<cost> PT` / `PTS`) and a `BUY` button on the right (`AscensionLook.PerkCard`). The PERKS button is vermilion
+    when any perk can be bought (`AscensionLook.AnyPerkAffordable`).
+  - The button reads `BUY` (vermilion, active) when `AscensionConfig.CanBuyPerk` allows it, `BUY` idle when points are
+    short, `OWNED` for an owned trail and `MAX` for a perk bought `Max` times.
+  - A buy takes two presses (points never refund): the first turns that card's button into `SURE?` for 3 s, the
+    second sends `Remotes.AscensionPerkBuy(perkId)` once; the button is idle until the reply.
+- Leaving the ASCEND view, closing the panel or opening the confirm card closes the page.
+- Studio scenarios: `ui_ascension` (desktop) and `ui_ascension_phone` open the page through the panel's test seam
+  (`Perks`, `PerksBack`, `BuyPerk:<id>`) and judge: page over the whole content and opaque, four cards inside it, no
+  overlap, every text >= 13 px on screen, buttons inside their rows, BACK closes it; the buy is intercepted
+  (`ascend_spy` also proxies `Remotes.AscensionPerkBuy`, attribute `PerkCalls`, answering `false, "Please wait"`).
+
 ## 10. Owner answers (2026-12-09, "go ahead with recommended", PR #42 review page)
 
 1. Fourth board: commission the art (a wider plinth and a fourth board mesh, drafts for approval). Until it lands,
@@ -255,7 +281,95 @@ ASCENDING GIVES heading is dropped and its two cards stay.
 2. The rank titles and glow colours of 9.4 are approved.
 3. Ascend stays refused while Auto racing ("Stop Auto before ascending"), as Rebirth is.
 4. The confirm card says that the rebirth Luck and speed bonus restart at level 0 (9.3; wording **proposed**).
-5. Still open: what Ascension points buy, and their costs.
+5. What Ascension points buy: answered 2026-12-16 (DD 4.52 perk list; section 11, 9.7).
 
 Not on the review page, still **proposed**: `/wipe` (admin) also resets `RebirthBest`, `Ascension` and
 `AscensionPoints` (a wipe is a full test reset).
+
+## 11. Perks (DD 4.52 perk list, owner 2026-12-16)
+
+Written 2026-12-16 from DD 4.52 (owner 2026-12-16, "implement all", recommendation 1 as recommended) and the
+2026-12-16 change log line. Costs, sizes, colours, names and wordings are **proposed** unless DD 4.52 states them.
+
+### 11.1 `AscensionConfig.PERKS`
+
+| Id | Name | Kind | Cost (points) | Max buys | Gives |
+|---|---|---|---|---|---|
+| `bag_plus_10` | Bag +10 | `Bag` | 1 | 5 | +10 character Bag spaces per buy (`Bag = 10`) |
+| `ascension_violet_trail` | Violet Ascension Trail | `Trail` | 1 | 1 | a trail, colour (160, 110, 255), accent (235, 220, 255) |
+| `ascension_gold_trail` | Gold Ascension Trail | `Trail` | 2 | 1 | a trail, colour (255, 205, 60), accent (255, 248, 200) |
+| `ascension_prism_trail` | Prism Ascension Trail | `Trail` | 3 | 1 | a trail, colour (255, 255, 255), accent (190, 160, 255); its effect in every hue |
+
+Costs, the Bag size and the buy caps are DD 4.52's (**proposed** there); colours, names and ids are **proposed** here.
+Ids are new and never a Market id. All four together cost 11 points, more than the 10 a player can ever earn
+(`MAX_RANK` x `POINTS_PER_ASCENSION`): a player picks.
+
+| Name | Value | Status |
+|---|---|---|
+| `PERK_REMOTE` | `"AscensionPerkBuy"` | name |
+| `PERK_COOLDOWN` | 0.5 s | **proposed** (as `REMOTE_COOLDOWN`) |
+| `Perk(id)` | the `PERKS` row, nil for any other value | |
+| `CleanPerks(saved)` | `{ Spent, Owned = { [id] = count } }`: unknown ids dropped, counts whole and in 0..`Max`, `Spent` = max(`CleanCount(saved.Spent)`, the cost of what is owned) | |
+| `BagBonus(owned)` | sum of `Bag` x count over owned Bag perks (0..50) | |
+| `CanBuyPerk(points, count, id)` | `true` or `false, reason` (11.3 order after the session checks) | |
+
+### 11.2 Saved key `AscensionPerks` (`PlayerData` VERSION 21)
+
+- `AscensionPerks = { Spent = <whole number>, Owned = { [perkId] = <count> } }`; a save without it (VERSION 20 and
+  older) loads as `{ Spent = 0, Owned = {} }` (DD 4.52: old saves start empty). The only bump of this change: VERSION 20
+  -> 21; a server on an older build plays a VERSION 21 save read-only (DD 7 "Read-only session").
+- Load: `AscensionService.ApplyPerks(player, saved)`, called by `PlayerData` **before** `MarketService.Apply`, so an
+  equipped Ascension trail in `SlotItems` finds its copy and stays on its slot.
+- Save: `AscensionService.PerksSnapshot(player)` from the attributes.
+- Shared across worlds like the other Ascension keys: top level, not in `WorldConfig.PROGRESS_KEYS`.
+- Unspent points stay in `AscensionPoints`; `Spent` only grows; spent + unspent = points ever earned.
+- `/wipe` (admin) also resets `AscensionPerks` (with the other Ascension keys, a full test reset; **proposed**).
+
+### 11.3 Remote `Remotes.AscensionPerkBuy(perkId)` (RemoteFunction)
+
+Checks in this order; each refusal replies `false, reason` and changes nothing (`AscensionConfig.Reasons`):
+
+| Check | Reply |
+|---|---|
+| a second request within `PERK_COOLDOWN` | `"Please wait"` |
+| save not loaded, or failed | `"Data not loaded"` |
+| `Travelling` | `"Travelling"` |
+| `perkId` not a `PERKS` id (any type) | `"Unknown perk"` |
+| bought `Max` times already | `"Already owned"` (a trail, `Max` 1) or `"Max bought"` |
+| unspent `AscensionPoints` below `Cost` | `"Not enough points"` |
+
+On success: `AscensionPoints -= Cost`, `Spent += Cost`, the perk's count + 1; reply `true, <new count>`. Points never
+refund: there is no sell or refund path. Auto racing does not block a buy (it resets nothing).
+
+### 11.4 Attributes (server-set, replicated)
+
+| Attribute | Meaning |
+|---|---|
+| `AscensionPerk_<id>` | times bought (nil at 0) |
+| `AscensionSpent` | points spent |
+| `OwnTrail_<trail id>` | 1 for an owned Ascension trail (the Market's copy attribute, so `MarketConfig.Copies` counts it) |
+
+### 11.5 Bag
+
+`GachaService.BagCap` = `BagConfig.Cap(pass, tree, AscensionConfig.BagBonus(owned))`: +10 per Bag +10 bought, so 50 at
+most on top of `docs/BAG_AND_AUTOSELL_SPEC.md`'s cap. `BagCap` refreshes on a buy.
+
+### 11.6 Trails
+
+- Each Ascension trail is a trail item: `MarketConfig.Get("Trail", id)` finds it (`Perk = true`, `SpeedMulti = 1`,
+  no `Price`), but it is not in `MarketConfig.Items.Trail`, so the Market never lists or sells it
+  (`MarketService.Purchase` refuses it: "Already owned or unavailable") and `OwnedTrails` never saves it (ownership
+  is `AscensionPerks`). Owned once: copies 1.
+- Equipped exactly like a Market trail: `Remotes.MarketEquip("Trail", id, slot)`, `Slot<n>Trail`, `SlotItems`; the
+  Backpack's Trails tab lists it (`MarketConfig.Wearable("Trail")` = the Market's trails, then the owned Ascension
+  trails); `RunnerEffects` builds it with the same ribbon and emitter builder from its profile (a band, a core,
+  rising sparks and dust in its colours; the prism one in every hue).
+- Never speed (DD 4.52): `SpeedMulti = 1`, so `RaceConfig.ItemCruiseMulti` is 1 and cruise is the same with or without
+  it.
+
+### 11.7 Tests
+
+Server `Server/ServerTest/AscensionPerkTests.luau` `ascension_perks` (offline, both worlds): config rows, buy, caps,
+not enough points, unknown perk, refusals change nothing, rate limit, Bag size, trail ownership and equip, no cruise,
+Market never sells them, migration 20 -> 21, round trip, junk cleaned, `/wipe`. UI rules: `ascension_ui`
+(`AscensionLook.PerkCard`, page texts). Studio: `ui_ascension`, `ui_ascension_phone` (9.7).

@@ -289,7 +289,11 @@ function GachaService.BagUsed(player)
 end
 
 function GachaService.BagCap(player)
-	return BagConfig.Cap(PassService.Owns(player, "inventory"), UpgradeService.Bonuses(player).Inventory)
+	return BagConfig.Cap(
+		PassService.Owns(player, "inventory"),
+		UpgradeService.Bonuses(player).Inventory,
+		require(script.Parent.AscensionService).BagBonus(player) -- Bag +10 perks (DD 4.52, ASCENSION_SPEC 11.5)
+	)
 end
 
 function GachaService.BagFull(player)

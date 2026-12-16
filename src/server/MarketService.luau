@@ -71,7 +71,7 @@ end
 
 function MarketService.Purchase(player, kind, id)
 	local item = MarketConfig.Get(kind, id)
-	if not item then
+	if not item or item.Perk then -- an Ascension trail is bought with points only (AscensionService.BuyPerk)
 		return false, "Already owned or unavailable"
 	end
 	if kind == "Potion" then

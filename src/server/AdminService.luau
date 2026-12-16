@@ -584,6 +584,7 @@ AdminService.Commands = {
 			p:SetAttribute("RebirthBest", 0)
 			p:SetAttribute("Ascension", 0)
 			p:SetAttribute("AscensionPoints", 0)
+			require(script.Parent.AscensionService).ApplyPerks(p, {}) -- perks too (ASCENSION_SPEC 11.2, proposed)
 			local stats = p:FindFirstChild("leaderstats")
 			local rebirth = stats and stats:FindFirstChild("Rebirth")
 			if rebirth then

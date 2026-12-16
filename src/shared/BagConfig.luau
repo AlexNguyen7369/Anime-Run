@@ -31,8 +31,9 @@ BagConfig.SELL_PRICE = {
 	Eternal = 25000, -- World 2 (design doc 4.47), proposed
 }
 
-function BagConfig.Cap(hasPass, treeBonus)
-	return BagConfig.BASE + (hasPass and BagConfig.PASS_BONUS or 0) + (treeBonus or 0)
+-- `perkBonus`: the Ascension Bag +10 perks' spaces (design doc 4.52, docs/ASCENSION_SPEC.md 11.5).
+function BagConfig.Cap(hasPass, treeBonus, perkBonus)
+	return BagConfig.BASE + (hasPass and BagConfig.PASS_BONUS or 0) + (treeBonus or 0) + (perkBonus or 0)
 end
 
 -- The whole number a player typed for "1 in N", or nil when it is not one in range.
