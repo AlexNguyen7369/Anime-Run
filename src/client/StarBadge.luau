@@ -24,6 +24,7 @@ end
 -- panel's Fit / BaseScale), so the row's size is raised until it draws at TEXT_FLOOR px. Motion scales (MotionScale,
 -- HoverScale) rest at 1 and are left out, as RacerUiController's floorText does.
 StarBadge.TEXT_FLOOR = 13
+StarBadge.OUTLINE_FLOOR = 16
 local function screenScale(gui)
 	local scale, o = 1, gui
 	while o and not o:IsA("LayerCollector") do
@@ -37,7 +38,7 @@ local function screenScale(gui)
 end
 
 -- The label's size for its asked size and star count: at least TEXT_FLOOR px on screen, the box just wide enough for
--- the stars it shows (so five stars stay inside a card), plus room for the outline.
+-- the stars it shows (so five stars stay inside a card), plus room for an outline (drawn at 16 px or more).
 local function layout(label)
 	local asked = label:GetAttribute("AskedTextSize") or 18
 	local scale = screenScale(label.Parent)
@@ -52,6 +53,20 @@ local function layout(label)
 	local box = UDim2.fromOffset(math.ceil(size * 1.05) * stars + 4, size + 4)
 	if label.Size ~= box then
 		label.Size = box
+	end
+	-- design doc 4.42 "no outline under 16 px" (STARS_SPEC 3): the dark outline only at 16 px or more on screen
+	local edge = label:FindFirstChild("Outline")
+	if size * scale >= StarBadge.OUTLINE_FLOOR - 0.01 then -- the same margin as ui_stars
+		if not edge then
+			edge = Instance.new("UIStroke")
+			edge.Name = "Outline"
+			edge.Color = UiTheme.Outline
+			edge.Thickness = 1.5
+			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+			edge.Parent = label
+		end
+	elseif edge then
+		edge:Destroy()
 	end
 end
 
@@ -115,12 +130,6 @@ function StarBadge.Set(parent, stars, props)
 		label.Font = Enum.Font.GothamBold
 		label.TextColor3 = StarBadge.GOLD
 		label.TextStrokeTransparency = 1
-		local edge = Instance.new("UIStroke")
-		edge.Name = "Outline"
-		edge.Color = UiTheme.Outline
-		edge.Thickness = 1.5
-		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-		edge.Parent = label
 		label.Parent = parent
 	end
 	props = props or {}

@@ -549,8 +549,9 @@
 546. 2026-12-16 — Alex Nguyen — Fixed ui_run_visual's slot swap to pair two catalog characters (starter_db and the first NinjaRun row) instead of the foe_db model; checks unchanged, offline red 0, audit PASS (orch/rec7/runvisual-fix ab4579df).
 547. 2026-12-16 — Alex Nguyen — Added GhostToast and SquadChip to the UiSpec screen inventory (Studio ui_inventory finding; SquadChip was missing on main too); merged into feature/alex/rec7.
 548. 2026-12-16 — Alex Nguyen — Raised the Copies stars on the Index card and Team nameplate to 13 px on screen by flooring StarBadge's text size against the panel UIScales; offline red 0, audit PASS (orch/rec7/stars-size d351a43f).
+549. 2026-12-16 — Alex Nguyen — Copies stars draw their dark outline only at 16 px or more on screen (design doc 4.42), with STARS_SPEC 3 and ui_stars' two-way outline check to match; offline red 0, audit PASS (orch/rec7/stars-outline 169c7d40).
 
 ## What's next
-**Lead reruns ui_stars in Studio in both worlds on orch/rec7/stars-size and merges it into rec7 if green.**
+**Lead reruns ui_stars in Studio in both worlds, plus one small-phone look, on orch/rec7/stars-outline and merges it into rec7 if green.**
 
-**Why this is next:** the stars text floor was the last red check in ui_stars, and rec7's PR waits on a green Studio UI pass.
+**Why this is next:** ui_stars must be green before rec7's PR, and phone sizing of the star rows is still unchecked.

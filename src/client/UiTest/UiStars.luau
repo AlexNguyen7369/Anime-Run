@@ -8,7 +8,7 @@
 --   (RacerIndex/Panel/Face/GridHost/Gallery/<id>), its Backpack card (RacerBackpack/Panel/Items/<id>, Characters view)
 --   and, when it is on the Team, its altar nameplate (RacerTeam/Panel/Altars/Altar<n>/Nameplate) hold a TextLabel
 --   CopyStars with attribute CopyStars = StarConfig.StarLevel(copies) and Text = StarConfig.Glyphs(stars), drawn gold
---   (StarBadge.GOLD) with an outline, text >= 13 px on screen, fitting, inside its card; hidden at 0 stars. An
+--   (StarBadge.GOLD), outlined iff >= 16 px on screen (4.42), text >= 13 px on screen, fitting, inside its card; hidden at 0 stars. An
 --   undiscovered Index card shows no stars. The Details hint line (shown on hover / tap, which a LocalScript can not
 --   drive) is judged offline (Scenarios.stars_ui, StarConfig.DetailsText) and by a screenshot.
 local Players = game:GetService("Players")
@@ -19,6 +19,7 @@ local Catalog = require(Shared:WaitForChild("CharacterCatalog"))
 local StarBadge = require(script.Parent.Parent:WaitForChild("StarBadge"))
 
 local FLOOR = 13 -- px on screen (design doc 4.42)
+local OUTLINE_FLOOR = 16 -- px on screen: no outline under it (design doc 4.42)
 local COPIES = { 0, 4, 5, 40, 250 }
 
 local Module = {}
@@ -84,13 +85,11 @@ function Module.Build(h)
 		local glyphs = StarConfig.Glyphs(want)
 		h.check(res, tag .. "_glyphs", row.Text, glyphs, row.Text == glyphs)
 		h.check(res, tag .. "_gold", row.TextColor3, StarBadge.GOLD, row.TextColor3 == StarBadge.GOLD)
-		h.check(
-			res,
-			tag .. "_outlined",
-			row:FindFirstChildOfClass("UIStroke") ~= nil,
-			true,
-			row:FindFirstChildOfClass("UIStroke") ~= nil
-		)
+		-- design doc 4.42 "no outline under 16 px" (STARS_SPEC 3): the outline is there exactly when the row draws at
+		-- 16 px or more on screen
+		local outlined = row:FindFirstChildOfClass("UIStroke") ~= nil
+		local wantOutline = row.TextSize * scaleOf(row) >= OUTLINE_FLOOR - 0.01
+		h.check(res, tag .. "_outlined", outlined, wantOutline, outlined == wantOutline)
 		if drawn(holder) then
 			h.check(res, tag .. "_shown", drawn(row), true, drawn(row))
 			local px = row.TextSize * scaleOf(row)
