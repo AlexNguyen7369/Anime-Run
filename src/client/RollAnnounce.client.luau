@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CharacterCatalog = require(Shared.CharacterCatalog)
 local GachaConfig = require(Shared.GachaConfig)
 local HudFormat = require(Shared.HudFormat)
+local WeatherConfig = require(Shared.WeatherConfig)
 local announceRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RollAnnounce")
 
 local function escape(str)
@@ -20,7 +21,7 @@ local function general()
 	return channels and channels:FindFirstChild("RBXGeneral")
 end
 
-announceRemote.OnClientEvent:Connect(function(_, displayName, id, rolls)
+announceRemote.OnClientEvent:Connect(function(_, displayName, id, rolls, drop)
 	local spec = CharacterCatalog.Get(id)
 	local channel = general()
 	if not spec or not channel then
@@ -29,6 +30,23 @@ announceRemote.OnClientEvent:Connect(function(_, displayName, id, rolls)
 	local color = (GachaConfig.RARITY_COLORS[spec.Rarity] or Color3.new(1, 1, 1)):ToHex()
 	if spec.Rarity == "Secret" then
 		color = "FFFFFF"
+	end
+	-- An event drop (design doc 4.55, lead ruling 2026-12-16, text proposed): "<player>: <Name> dropped in <weather>
+	-- weather! (1 in 400)", never "rolled" or the catalog odds.
+	local dropLine = type(drop) == "string" and WeatherConfig.DropLine(drop, spec.Name)
+	if dropLine then
+		local rest = string.sub(dropLine, #spec.Name + 1)
+		channel:DisplaySystemMessage(
+			string.format(
+				'%s: <font color="#%s"><b>%s</b></font>%s (%s)',
+				escape(displayName),
+				color,
+				escape(spec.Name),
+				escape(rest),
+				WeatherConfig.DropOdds()
+			)
+		)
+		return
 	end
 	local odds = HudFormat.Odds(spec.Chance)
 	channel:DisplaySystemMessage(

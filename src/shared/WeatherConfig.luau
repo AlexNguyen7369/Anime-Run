@@ -89,6 +89,20 @@ function WeatherConfig.DropText(id)
 	return "Drops in " .. name .. " weather"
 end
 
+-- A drop's popup and chat line (lead ruling 2026-12-16, text proposed): "<Name> dropped in <weather> weather!", never
+-- "rolled", and the drop chance in place of the catalog odds.
+function WeatherConfig.DropLine(id, characterName)
+	local text = WeatherConfig.DropText(id)
+	if not text or type(characterName) ~= "string" then
+		return nil
+	end
+	return characterName .. " dropped in " .. string.sub(text, #"Drops in " + 1) .. "!"
+end
+
+function WeatherConfig.DropOdds()
+	return "1 in " .. tostring(WeatherConfig.EVENT_DROP_CHANCE)
+end
+
 -- What a weather changes, for the HUD card: every multiplier that is not 1, else "NO BONUS".
 function WeatherConfig.Describe(id)
 	local spec = WeatherConfig.Events[id]

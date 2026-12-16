@@ -372,9 +372,10 @@ end
 
 -- Tells everyone in the server about an emphasized roll (Client/RollAnnounce shows it in chat). `rolls` is the
 -- player's Rolls after it. Does nothing for anything that is not a real Player (test fakes).
-function GachaService.Announce(player, id, rolls)
+-- `drop` (optional): the weather id of an event drop (design doc 4.55), so the chat line says it dropped, not rolled.
+function GachaService.Announce(player, id, rolls, drop)
 	if announceRemote and typeof(player) == "Instance" and player:IsA("Player") then
-		announceRemote:FireAllClients(player.UserId, player.DisplayName, id, rolls)
+		announceRemote:FireAllClients(player.UserId, player.DisplayName, id, rolls, drop)
 	end
 end
 
@@ -486,15 +487,18 @@ local function playRoll(player, roll)
 			roll.SoldFor,
 			roll.Luck,
 			GachaService.RollInterval(player),
-			roll.Sold
+			roll.Sold,
+			roll.Drop -- event drop: the weather id (design doc 4.55); nil for a roll
 		)
 	end
 end
 
 -- Event drop (design doc 4.55, docs/WEATHER_EVENTS_SPEC.md "Event drops"): the big roll popup (4.40) for a dropped
 -- character, as an emphasized RollResult with no turbo and nothing sold, plus the server announcement. Moves no Rolls.
-function GachaService.ShowDrop(player, id, isNew)
+-- `drop`: the weather id; the client then says "dropped in <weather> weather" with the drop chance, never "rolled".
+function GachaService.ShowDrop(player, id, isNew, drop)
 	playRoll(player, {
+		Drop = drop,
 		Id = id,
 		IsNew = isNew == true,
 		Turbo = 1,
@@ -503,7 +507,7 @@ function GachaService.ShowDrop(player, id, isNew)
 		Sold = false,
 		Luck = nil,
 	})
-	GachaService.Announce(player, id, cleanCount(player:GetAttribute("Rolls")))
+	GachaService.Announce(player, id, cleanCount(player:GetAttribute("Rolls")), drop)
 end
 
 -- The fifth return value is what auto sell paid for this roll (0 when it was kept; at the cap $0 or the room left), the
