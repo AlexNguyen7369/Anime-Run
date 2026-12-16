@@ -543,6 +543,7 @@
 540. 2026-12-16 — Alex Nguyen — Built event-character weather drops (design doc 4.55): EventDropService 1 in 400 per won track in the matching weather, no luck, normal grant path, big popup, Index drop text; event_drops 43/43 both worlds, merged into feature/alex/rec7.
 541. 2026-12-16 — Alex Nguyen — Wired onboarding funnel steps 9-11 (Team Full, First Loss, First Upgrade) through AnalyticsEvents with first detection and no saved key; analytics 130/0 W1 and 126/0 W2, rules audit PASS, merged into feature/alex/rec7.
 542. 2026-12-16 — Alex Nguyen — Event drops say "<Name> dropped in <weather> weather!" with 1 in 400 in the popup and chat (lead ruling, proposed), with tests for a Travelling finish, auto-sell Money, Team and Discoveries; event_drops 59/59 both worlds, merged into feature/alex/rec7.
+543. 2026-12-16 — Alex Nguyen — Fixed the Studio ui_stars scenario: it now picks an owned character of this world and opens the Index, the Backpack Characters view and the Team page itself (test seam TabTest), restoring panels, tab and Copies; merged into feature/alex/rec7.
 
 ## What's next
 **Finish rec7: agent 1's ui_stars Studio fix, agent 2's onboarding funnel steps 9-11 and agent 3's drop wording follow-up; then the lead runs the Studio checks in both worlds, the goal harness and a PR into main with a fresh reviewer.**

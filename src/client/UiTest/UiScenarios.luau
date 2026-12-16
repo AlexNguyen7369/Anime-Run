@@ -9423,7 +9423,7 @@ K.ghostRace = require(script.Parent.UiGhostRace).Build({ check = check })
 for name, fn in K.ghostRace.Scenarios do
 	S[name] = fn
 end
-K.stars = require(script.Parent.UiStars).Build({ check = check })
+K.stars = require(script.Parent.UiStars).Build({ check = check, setPanels = setPanels })
 for name, fn in K.stars.Scenarios do
 	S[name] = fn
 end

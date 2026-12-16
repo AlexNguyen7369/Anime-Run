@@ -14,7 +14,7 @@ characterFacts). Tests: `Server/ServerTest/StarsTests.luau` `stars` (server, off
 ## 1. Rule (DD 4.53)
 
 - Every character has a star level 0-5 from its saved `Copies` count (the duplicates after the first, as saved; no new
-  saved key). Copies are counted, never spent by stars: selling, mass selling and auto-selling lower `Copies` and the
+  saved key). Copies are counted, never spent by stars: selling and mass selling lower `Copies` (auto-sell, design doc 4.41, only stops a new copy being added) and the
   star level follows.
 - Thresholds: 5 / 15 / 40 / 100 / 250 Copies for stars 1-5 (**proposed**, `StarConfig.THRESHOLDS`).
 - Each star: +5% Stamina for that character (**proposed**, `StarConfig.STAMINA_PER_STAR`; 5 stars = +25%). It multiplies
@@ -36,8 +36,8 @@ characterFacts). Tests: `Server/ServerTest/StarsTests.luau` `stars` (server, off
 - A run reads the stars once, at its start, like every other stamina source: a sale during a run changes the next run.
 - When a write to `Copies` changes the star level of a Team member (a duplicate roll, a sale, a mass sale, a World 2
   Awakening), the server refreshes the Team row (`TeamStamina<n>`) at once.
-- World 2 Awakening (4.47) still spends Copies. **Open question (owner, asked 2026-12-16)**: 4.53 names only selling and
-  auto-selling as lowering Copies; whether Awakening's spend may lower the Copies star level is not in the design doc.
+- World 2 Awakening (4.47) still spends Copies. **Open question (owner, asked 2026-12-16)**: 4.53 names only selling as
+  lowering Copies; whether Awakening's spend may lower the Copies star level is not in the design doc.
   As built until the owner answers: the star level is read from the Copies left (rule 1, "worked out from its saved
   Copies"), so an Awakening can lower it; Awakening stars (`Stars` attribute, World 2) and Copies stars stack. The test
   `w2_awaken_drops_copy_star` pins this reading and changes with the owner's answer.

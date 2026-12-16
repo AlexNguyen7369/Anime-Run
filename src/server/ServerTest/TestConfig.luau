@@ -85,6 +85,8 @@ return {
 		"boss_guide", -- docs/BOSS_GUIDE_SPEC.md: Gojio at the boss gate, text only
 		"world2_team",
 		"awakening", -- design doc 4.47: World 2 stars from Copies, World 1 unchanged
+		"stars", -- design doc 4.53, docs/STARS_SPEC.md: Copies stars, +5% base Stamina per star, Stamina only
+		"stars_ui", -- design doc 4.53, STARS_SPEC 3: Details text and star glyphs (drawn: Studio ui_stars)
 		"world2_rewards", -- WORLD2_SPEC "Rewards": World 2 pad Cash, first-clear Gems per world
 		"world2_skies", -- WORLD2_SPEC "Track skies": four draft skies behind TrackSkyConfig.LIVE, id 0 changes nothing
 		"track_fx", -- WORLD2_SPEC "Track effects (draft)": LIVE off, World 1 untouched, budget caps, dragon clearance

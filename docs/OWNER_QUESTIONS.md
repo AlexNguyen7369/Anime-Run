@@ -790,4 +790,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Approve docs/RELAY_SPEC.md before any relay code (design doc 4.57). Open: NPC pause during the hand-off flash; BestTrack/checkpoint credit for tracks won in another player's leg; Party API as a lobby source (changes 4.57's friends rule).
 - Values taken as recommended while away, all **proposed**: star thresholds 5/15/40/100/250 and +5% Stamina per star; perks Bag +10 (1 pt, max 5) and trails 1/2/3 pts; event drop 1 in 400; Ghost default on; funnel steps 9-11.
 - Stars (4.53) vs World 2 Awakening (4.47): should spending Copies on an Awakening lower the Copies star level? As built: yes (STARS_SPEC 2, open question).
-- Ascension perks: buying a perk is allowed during an Auto race, and /wipe clears perks (both **proposed**, ASCENSION_SPEC 9.7).
+- Ascension perks: buying a perk is allowed during an Auto race, and /wipe clears perks (both **proposed**, ASCENSION_SPEC 11.3).
+- Event drops (4.55) run in both worlds as built; in World 2 the World 1 character has no Index tile and runs at x0.1 cruise. Keep both worlds, or World 1 only? (WEATHER_EVENTS_SPEC "Event drops", open question)
+- Drop wording "<Name> dropped in <weather> weather!" and "1 in 400" in the popup and chat (lead ruling, **proposed**).
+- Ghost: the NEW BEST toast still shows with the Ghost setting off (GHOST_RACE_SPEC, **proposed**).
