@@ -71,6 +71,8 @@ Each step is sent only when the saved data shows that the step is reached for th
   happened (step 10);
 - an upgrade-tree purchase that takes the player's bought tiles from none to one, by a player whose `RebirthBest` is 0
   (step 11).
+- "No rebirth" (steps 10 and 11) is `AnalyticsEvents.NeverReborn`: `RebirthBest` 0 and `RebirthLevel` 0 (the level
+  is checked too for a player whose `RebirthBest` is not set yet; `RebirthBest` is never below it).
 
 `AnalyticsEvents.Step` also sends each step at most once per player per server session.
 

@@ -45,6 +45,7 @@ function AnalyticsEvents.NeverReborn(player)
 	return (tonumber(player:GetAttribute("RebirthBest")) or 0) == 0
 		and (tonumber(player:GetAttribute("RebirthLevel")) or 0) == 0
 end
+
 local STEP_OF = {}
 for step, name in AnalyticsEvents.STEPS do
 	STEP_OF[name] = step
