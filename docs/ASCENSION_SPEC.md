@@ -260,9 +260,10 @@ ASCENDING GIVES heading is dropped and its two cards stay.
   over the whole content, last sibling, nothing under it takes a press). Nothing scrolls, desktop and phone:
   - header row: the `PERKS` heading, `<n> POINT(S) TO SPEND` (the unspent `AscensionPoints`; a server reply replaces it
     for 2.5 s after a press) and a `BACK` button on the right that closes the page;
-  - four perk cards in two rows of two, config order (`AscensionConfig.PERKS`): the perk's name, an info line
-    (`+10 Bag spaces · <n>/5 bought` for Bag +10, `Trail · equip it from the Backpack` for a trail) and, on the
-    right, the cost (`<cost> PT`) and a `BUY` button (`AscensionLook.PerkCard`).
+  - four perk rows, one under another, config order (`AscensionConfig.PERKS`), each one line: the perk's name, an info
+    line (`+10 Bag spaces · <n>/5 bought` for Bag +10, `Trail · equip it from the Backpack` for a trail), the cost
+    (`<cost> PT` / `PTS`) and a `BUY` button on the right (`AscensionLook.PerkCard`). The PERKS button is vermilion
+    when any perk can be bought (`AscensionLook.AnyPerkAffordable`).
   - The button reads `BUY` (vermilion, active) when `AscensionConfig.CanBuyPerk` allows it, `BUY` idle when points are
     short, `OWNED` for an owned trail and `MAX` for a perk bought `Max` times.
   - A buy takes two presses (points never refund): the first turns that card's button into `SURE?` for 3 s, the
@@ -270,7 +271,7 @@ ASCENDING GIVES heading is dropped and its two cards stay.
 - Leaving the ASCEND view, closing the panel or opening the confirm card closes the page.
 - Studio scenarios: `ui_ascension` (desktop) and `ui_ascension_phone` open the page through the panel's test seam
   (`Perks`, `PerksBack`, `BuyPerk:<id>`) and judge: page over the whole content and opaque, four cards inside it, no
-  overlap, every text >= 13 px on screen, buttons inside their cards, BACK closes it; the buy is intercepted
+  overlap, every text >= 13 px on screen, buttons inside their rows, BACK closes it; the buy is intercepted
   (`ascend_spy` also proxies `Remotes.AscensionPerkBuy`, attribute `PerkCalls`, answering `false, "Please wait"`).
 
 ## 10. Owner answers (2026-12-09, "go ahead with recommended", PR #42 review page)

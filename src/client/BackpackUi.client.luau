@@ -866,7 +866,7 @@ function render()
 		if not (Market.Get(kind, chosen) and Market.Copies(player, kind, chosen) > 0) then
 			chosen = nil
 		end
-		for order, item in Market.Items[kind] do
+		for order, item in Market.Wearable(kind) do -- Market items, then owned Ascension trails (ASCENSION_SPEC 11.6)
 			local copies = Market.Copies(player, kind, item.Id)
 			if copies > 0 then
 				shown += 1

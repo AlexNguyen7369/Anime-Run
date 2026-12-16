@@ -3193,7 +3193,7 @@ function Scenarios.data()
 	local function viewed(record)
 		return WorldSave.View(record, WORLD)
 	end
-	local DATA_VERSION = 20 -- docs/SAVE_SPEC.md: VERSION 20 adds Ascension, AscensionPoints, RebirthBest (design doc 4.52); 19 refunds and drops WorkshopLevel, WorkshopStat, Showcase (design doc 4.43); 18 adds BossCredit; 17 adds SidekickPity, SidekickLegendaryPity; 16 adds Relics, RelicGear; 15 adds Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed; 14 Gems; 13 Team; 12 Copies and Showcase; 11 RaceBestTimes
+	local DATA_VERSION = 21 -- 21: AscensionPerks (design doc 4.52 perk list); docs/SAVE_SPEC.md: VERSION 20 adds Ascension, AscensionPoints, RebirthBest (design doc 4.52); 19 refunds and drops WorkshopLevel, WorkshopStat, Showcase (design doc 4.43); 18 adds BossCredit; 17 adds SidekickPity, SidekickLegendaryPity; 16 adds Relics, RelicGear; 15 adds Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed; 14 Gems; 13 Team; 12 Copies and Showcase; 11 RaceBestTimes
 	local checks = {}
 	local PlayerData = serverModule("PlayerData")
 	local Money = serverModule("MoneyService")
@@ -4857,7 +4857,7 @@ function Scenarios.data()
 		PlayerData.Load(pDoc, 9843)
 		PlayerData.Save(pDoc, 9843)
 		local snapshot = sDoc.data["Player_9843"] or {}
-		flag("save_is_version_20", snapshot.Version == 20, snapshot.Version, 20) -- design doc 7: 20 once 4.52 ships
+		flag("save_is_version_21", snapshot.Version == 21, snapshot.Version, 21) -- design doc 4.52: 21 with AscensionPerks (owner 2026-12-16)
 		flag("save_has_cars_key", type(snapshot.Cars) == "table" and snapshot.Characters == nil)
 		local sorted = type(snapshot.Cars) == "table"
 		for i = 2, sorted and #snapshot.Cars or 0 do

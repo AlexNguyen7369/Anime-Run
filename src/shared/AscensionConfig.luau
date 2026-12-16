@@ -40,6 +40,107 @@ function AscensionConfig.CanAscend(level, rank)
 		and AscensionConfig.CleanRank(rank) < AscensionConfig.MAX_RANK
 end
 
+-- Perks (design doc 4.52 perk list, owner 2026-12-16; docs/ASCENSION_SPEC.md section 11). Costs, the Bag size and the
+-- buy caps are the design doc's (proposed there); names, ids and colours are proposed. Perks never add speed: a trail
+-- here is a Market-style trail with SpeedMulti 1 (MarketConfig registers it), never sold for Money.
+AscensionConfig.PERKS = {
+	{
+		Id = "bag_plus_10",
+		Name = "Bag +10",
+		Kind = "Bag",
+		Cost = 1,
+		Max = 5,
+		Bag = 10,
+		Description = "+10 character Bag spaces.",
+	},
+	{
+		Id = "ascension_violet_trail",
+		Name = "Violet Ascension Trail",
+		Kind = "Trail",
+		Cost = 1,
+		Max = 1,
+		Color = Color3.fromRGB(160, 110, 255),
+		Accent = Color3.fromRGB(235, 220, 255),
+		Description = "A violet ribbon earned by Ascending. Looks only, no speed.",
+	},
+	{
+		Id = "ascension_gold_trail",
+		Name = "Gold Ascension Trail",
+		Kind = "Trail",
+		Cost = 2,
+		Max = 1,
+		Color = Color3.fromRGB(255, 205, 60),
+		Accent = Color3.fromRGB(255, 248, 200),
+		Description = "A gold ribbon earned by Ascending. Looks only, no speed.",
+	},
+	{
+		Id = "ascension_prism_trail",
+		Name = "Prism Ascension Trail",
+		Kind = "Trail",
+		Cost = 3,
+		Max = 1,
+		Color = Color3.fromRGB(255, 255, 255),
+		Accent = Color3.fromRGB(190, 160, 255),
+		Description = "A ribbon in every hue earned by Ascending. Looks only, no speed.",
+	},
+}
+AscensionConfig.PERK_REMOTE = "AscensionPerkBuy" -- ReplicatedStorage.Remotes.AscensionPerkBuy (RemoteFunction)
+AscensionConfig.PERK_COOLDOWN = 0.5 -- proposed: seconds between two perk buys (as REMOTE_COOLDOWN)
+
+local perkById = {}
+for _, perk in AscensionConfig.PERKS do
+	perkById[perk.Id] = perk
+end
+
+-- The PERKS row of `id`, nil for anything else.
+function AscensionConfig.Perk(id)
+	return type(id) == "string" and perkById[id] or nil
+end
+
+-- A saved AscensionPerks value, cleaned: { Spent, Owned = { [id] = count } }. Unknown ids go, counts are whole and in
+-- 0..Max, and Spent never reads below what the owned perks cost (points never refund).
+function AscensionConfig.CleanPerks(saved)
+	saved = type(saved) == "table" and saved or {}
+	local owned, cost = {}, 0
+	local list = type(saved.Owned) == "table" and saved.Owned or {}
+	for _, perk in AscensionConfig.PERKS do
+		local n = math.min(AscensionConfig.CleanCount(list[perk.Id]), perk.Max)
+		if n > 0 then
+			owned[perk.Id] = n
+			cost += n * perk.Cost
+		end
+	end
+	return { Spent = math.max(AscensionConfig.CleanCount(saved.Spent), cost), Owned = owned }
+end
+
+-- Extra character Bag spaces from the owned Bag perks (0..50).
+function AscensionConfig.BagBonus(owned)
+	owned = type(owned) == "table" and owned or {}
+	local bonus = 0
+	for _, perk in AscensionConfig.PERKS do
+		if perk.Kind == "Bag" then
+			bonus += math.min(AscensionConfig.CleanCount(owned[perk.Id]), perk.Max) * perk.Bag
+		end
+	end
+	return bonus
+end
+
+-- The buy rule on the shown numbers (after the server's session checks): true, or false and the reason.
+function AscensionConfig.CanBuyPerk(points, count, id)
+	local perk = AscensionConfig.Perk(id)
+	local R = AscensionConfig.Reasons
+	if not perk then
+		return false, R.UnknownPerk
+	end
+	if AscensionConfig.CleanCount(count) >= perk.Max then
+		return false, perk.Max == 1 and R.PerkOwned or R.PerkMax
+	end
+	if AscensionConfig.CleanCount(points) < perk.Cost then
+		return false, R.NoPoints
+	end
+	return true
+end
+
 -- The refusal strings the remote replies with (docs/ASCENSION_SPEC.md "Remote"); the UI shows them as they are.
 AscensionConfig.Reasons = {
 	Wait = "Please wait",
@@ -49,6 +150,11 @@ AscensionConfig.Reasons = {
 	NotReady = "Stats not ready",
 	NotMax = "Reach rebirth " .. RebirthConfig.MAX_LEVEL,
 	MaxRank = "Max ascension",
+	-- perks (section 11.3)
+	UnknownPerk = "Unknown perk",
+	PerkOwned = "Already owned",
+	PerkMax = "Max bought",
+	NoPoints = "Not enough points",
 }
 
 return AscensionConfig

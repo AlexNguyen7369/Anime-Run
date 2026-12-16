@@ -8,7 +8,7 @@
 --                       columns, nothing scrolls, everything inside the panel, 13 px text that fits, no button under
 --                       another or under text, the confirm card over the content.
 --   Both also judge the PERKS page (ASCENSION_SPEC 9.7, DD 4.52 perk list owner 2026-12-16): the PERKS button opens it
---   over the content, four cards inside it that follow AscensionLook.PerkCard, a buy takes two presses and sends one
+--   over the content, four rows inside it that follow AscensionLook.PerkCard, a buy takes two presses and sends one
 --   AscensionPerkBuy(perkId) (intercepted by ascend_spy), BACK closes it.
 -- The view's state is driven by local attributes (RebirthLevel, RebirthBest, Ascension, AscensionPoints), put back
 -- after: the client only displays them. Presses go through the panel's test seam (RacerRebirth/AscendTest/Press, the
@@ -323,7 +323,7 @@ function Module.Build(h)
 		h.check(res, tag .. "_button_label", label, state.Label, label == state.Label)
 	end
 
-	-- 9.7 the PERKS page: opens over the content, four cards from AscensionLook.PerkCard, two presses to buy, BACK.
+	-- 9.7 the PERKS page: opens over the content, four rows from AscensionLook.PerkCard, two presses to buy, BACK.
 	local function judgePerks(res, p, tag)
 		h.check(
 			res,

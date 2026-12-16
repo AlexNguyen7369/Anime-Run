@@ -1,6 +1,7 @@
 --!strict
 -- Money purchases described by the design document's "What Money buys" section.
 local MarketConfig = {}
+local AscensionConfig = require(script.Parent.AscensionConfig)
 local BoostConfig = require(script.Parent.BoostConfig)
 local PayoutCurve = require(script.Parent.PayoutCurve)
 
@@ -112,9 +113,44 @@ for kind, items in MarketConfig.Items do
 	end
 end
 
+-- Ascension trails (design doc 4.52 perk list, owner 2026-12-16; docs/ASCENSION_SPEC.md 11.6): trail items that Get finds
+-- (equip, slots, effects) but not in Items, so the Market never lists or sells them and OwnedTrails never saves them
+-- (their ownership is the AscensionPerks save, AscensionService sets Own<Kind>_<id>). No Price; SpeedMulti 1: perks
+-- never add speed.
+MarketConfig.PerkTrails = {}
+for _, perk in AscensionConfig.PERKS do
+	if perk.Kind == "Trail" then
+		local item = {
+			Id = perk.Id,
+			Name = perk.Name,
+			SpeedMulti = 1,
+			Color = perk.Color,
+			Accent = perk.Accent,
+			Description = perk.Description,
+			Kind = "Trail",
+			Icon = "vector:" .. perk.Id,
+			Perk = true,
+		}
+		assert(byId[perk.Id] == nil, "Ascension trail id is a Market id: " .. perk.Id)
+		byId[perk.Id] = item
+		table.insert(MarketConfig.PerkTrails, item)
+	end
+end
+
 function MarketConfig.Get(kind, id)
 	local item = byId[id]
 	return item and item.Kind == kind and item or nil
+end
+
+-- Every item of `kind` a player may wear in a slot, in order: the Market's, then (trails) the Ascension trails.
+function MarketConfig.Wearable(kind: string): { any }
+	local list = table.clone(MarketConfig.Items[kind] or {})
+	if kind == "Trail" then
+		for _, item in MarketConfig.PerkTrails do
+			table.insert(list, item)
+		end
+	end
+	return list
 end
 
 -- Per team slot aura and trail (design doc 4.13): one of each per slot, server attributes Slot<n>Aura / Slot<n>Trail.
