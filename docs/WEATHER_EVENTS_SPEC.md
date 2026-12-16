@@ -98,11 +98,51 @@ All sky values are **proposed** (`src/shared/WeatherConfig.luau:20-27`, `:35-42`
 - Three event-only characters (DD 3, line 45): Giyo (`ds_water`, `Event = "rain"`), Toje (`jk_night`,
   `Event = "night"`), Rojer (`sea_gold`, `Event = "gold"`) (`src/shared/Characters/ds_water.luau:14`,
   `src/shared/Characters/jk_night.luau:14`, `src/shared/Characters/sea_gold.luau:14`).
-- Not rollable for now, in any weather: a character with an `Event` is left out of the roll list
+- Not rollable, in any weather: a character with an `Event` is left out of the roll list; since DD 4.55 (owner
+  2026-12-16) they drop instead, see "Event drops". The roll list leaves them out
   (`src/shared/CharacterCatalog.luau:118-120`). Pinned by `weather_event_character_eligibility_*`
   (`src/server/ServerTest/Phase2Tests.luau:323-325`).
 - Listed in the Index as undiscovered tiles (they are in `CharacterCatalog.All`), and kept in saves that own them
   (`catalog_saved_ownership_*`, `src/server/ServerTest/Phase2Tests.luau:439`).
+
+## Event drops
+
+Rule: DD 4.55 (owner 2026-12-16, picked "Weather-event drop (Recommended)"), which amends DD 3's "not rollable for now".
+
+- The three event-only characters stay out of every roll (the roll list leaves out any character with an `Event`,
+  `src/shared/CharacterCatalog.luau`; unchanged). They come only from drops.
+- When the player WINS an NPC track (`Server/RaceService` `finishRace`, a win: not a loss, not a frozen finish, never a
+  duel or boss event, which finish no NPC race) while a weather runs (`WeatherService.Current()`), the server rolls once
+  for each event-only character whose `Event` is that weather: `rain` Giyo (`ds_water`), `night` Toje (`jk_night`),
+  `gold` Rojer (`sea_gold`). Clear, Aurora and no weather drop nothing. The same rule in both worlds (DD 4.55 names no
+  world; the Index is shared, DD 4.47).
+- Chance: 1 in `WeatherConfig.EVENT_DROP_CHANCE` = 400 per won track (**proposed**, DD 4.55). Luck never changes it:
+  no weather Luck, potion, pass, stat point, relic or Ascension multiplier (**proposed**, DD 4.55). The roll uses
+  `Server/EventDropService`'s random source (`Random.new()`; tests inject their own with `SetRandom`).
+- Free, never bought: DD 6's paid random rules do not apply (DD 4.55).
+- A drop goes through the normal ownership path, `GachaService.Grant`: a first copy discovers the character (Index,
+  stat points, Discoveries quest progress), a later one adds 1 to `Copies` (DD 4.53 stars follow). It fills an empty
+  Team slot like a kept roll (`GachaService.FillTeam`).
+- Full bag: a drop is a grant that is not a roll, so it ignores the cap and is never auto sold
+  (`docs/BAG_AND_AUTOSELL_SPEC.md` "Full bag", which lists the non-roll grants; drop added there, **proposed** reading).
+- Shown with the big roll popup (DD 4.40): the server sends the player's `RollResult` with emphasized = true (turbo 1,
+  nothing sold), and the server-wide announcement (`GachaService.Announce`). It moves no `Rolls`, Turbo or roll quest
+  (**proposed**: a drop is not a roll).
+- Index: an undiscovered event-only character's tile reads "Drops in <weather> weather" in place of its rarity, the
+  weather's name in title case: "Drops in Rain weather", "Drops in Night Race weather", "Drops in Gold Rush weather"
+  (text **proposed**, `WeatherConfig.DropText`). Discovered tiles are unchanged.
+- Code: `src/server/EventDropService.luau` (`OnTrackWon(player, trackNumber)`, called once from RaceService on a win),
+  `WeatherConfig.EVENT_DROP_CHANCE`, `WeatherConfig.DropText`, `GachaService.ShowDrop`.
+
+| Number | Value | Where | Status |
+|---|---|---|---|
+| `EVENT_DROP_CHANCE` | 1 in 400 per won track | `src/shared/WeatherConfig.luau` | **proposed** (DD 4.55) |
+| Luck on the drop | none | `src/server/EventDropService.luau` | **proposed** (DD 4.55) |
+| Index text | "Drops in <weather> weather" | `src/shared/WeatherConfig.luau` | **proposed** (DD 4.55) |
+
+Tests: `event_drops` (`src/server/ServerTest/EventDropTests.luau`, a seeded random source): drop only in the matching
+weather, only on a won track, never rollable, the chance passed as 1 in 400 whatever the luck, first copy discovers,
+owned -> Copies + 1, full bag still kept and never sold, the Index text.
 
 ## Displayed odds
 
