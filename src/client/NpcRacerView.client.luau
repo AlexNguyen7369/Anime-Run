@@ -385,7 +385,7 @@ local function hideIfDone()
 	end
 end
 
-remote.OnClientEvent:Connect(function(event)
+local function onRaceEvent(event)
 	if type(event) ~= "table" then
 		return
 	end
@@ -402,7 +402,10 @@ remote.OnClientEvent:Connect(function(event)
 		-- overlay alive for its configured duration while the new NPC is rebuilt.
 		hideIfDone()
 	elseif event.Type == "Result" and event.Result == "Lose" then
-		showLoser(event)
+		-- design doc 4.57: in a relay the relay's result card replaces the loser screen (lead 2026-12-16)
+		if player:GetAttribute("RelayState") == nil then
+			showLoser(event)
+		end
 	elseif event.Type == "Reset" then
 		clearNpc()
 		-- Reset is authoritative and immediate, but must not cancel the loser
@@ -419,7 +422,16 @@ remote.OnClientEvent:Connect(function(event)
 		runStart = nil
 		hideLoser()
 	end
-end)
+end
+remote.OnClientEvent:Connect(onRaceEvent)
+-- Studio-only test seam (UiTest/UiRelayRun): LoserScreen/RaceEventTest (BindableEvent) passes a fake NpcRace event to
+-- the same handler, as BackpackUi's TabTest. Studio only.
+if game:GetService("RunService"):IsStudio() then
+	local seam = Instance.new("BindableEvent")
+	seam.Name = "RaceEventTest"
+	seam.Parent = gui
+	seam.Event:Connect(onRaceEvent)
+end
 
 local npcPhase = 0
 -- After the camera moves, or the indicator trails the head by one frame of camera motion.

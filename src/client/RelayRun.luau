@@ -4,7 +4,9 @@
 -- and the Remotes.Relay messages Handoff and Result it draws:
 --   Banner  "LEG n of m — <name>" at the top of the panel band while RelayState is "Running" (spec 2 step 3)
 --   Flash   a 1 s hand-off flash at each hand-off after the first; display only, nothing waits for it (4.57 (a))
---   Result  the end card: RELAY COMPLETE / RELAY LOST, tracks won, money banked; it hides by itself (spec 2 step 5)
+--   Result  the end card: RELAY COMPLETE / RELAY LOST, or YOU'RE OUT for a player out while the others run on; tracks
+--           won, money banked; it hides by itself and does not dim (a notice, spec 7). While RelayState is set there is
+--           no LoserScreen (Client/NpcRacerView) and no TEAM EXHAUSTED toast (Client/TeamToast): this card replaces them
 -- FollowUserId() tells Client/RunnerView whose drawn runner the race camera (4.12) follows during a relay; Client/GhostRun
 -- keeps the ghost away while RelayState is set (4.54). OnMessage is also the Studio test seam (UiTest/UiRelayRun): the
 -- server is built in parallel from the same contract. Sizes, colours and times are **proposed** (RELAY_SPEC 2).
@@ -29,6 +31,7 @@ RelayRun.BANNER_FORMAT = "LEG %d of %d — %s" -- RELAY_SPEC 2 step 3
 RelayRun.UNKNOWN_NAME = "Racer" -- a runner no longer in the server
 RelayRun.TITLE_WON = "RELAY COMPLETE"
 RelayRun.TITLE_LOST = "RELAY LOST"
+RelayRun.TITLE_OUT = "YOU'RE OUT" -- this player out (Stop or death) while the others run on (lead 2026-12-16, proposed)
 RelayRun.WON_FORMAT = "Tracks won: %d"
 RelayRun.BANKED_FORMAT = "Banked: %s"
 RelayRun.FLASH_SECONDS = 1 -- design doc 4.57 (a)
@@ -57,8 +60,8 @@ local old = playerGui:FindFirstChild("RelayRun")
 if old then
 	old:Destroy()
 end
--- DisplayOrder 1: under every panel (2 and up, so an open panel covers it), above the world dim (0); the flash is a
--- light veil, not a modal.
+-- DisplayOrder 1: under every panel (2 and up, so an open panel covers it), above the world dim (0). The flash's veil
+-- is in its own ScreenGui RelayFlash, under everything (see Flash).
 local gui = make("ScreenGui", "RelayRun", playerGui, {
 	ResetOnSpawn = false,
 	IgnoreGuiInset = true,
@@ -100,24 +103,36 @@ local bannerScale = scaled(banner)
 local bannerText = text("Text", banner, SECTION, UiTheme.Scroll.Heading, Dojo.Colors.Gold, true)
 bannerText.Size = UDim2.fromScale(1, 1)
 
--- Flash: a light full-screen veil with HAND-OFF! over it, gone after FLASH_SECONDS (under Reduced Motion the veil does
--- not show, only the text).
-local flash = make("Frame", "Flash", gui, {
+-- Flash: HAND-OFF! at 0.4 height (clear of the HUD columns) over a light full-screen veil, both gone after
+-- FLASH_SECONDS. The veil is its own ScreenGui at VEIL_ORDER, under every other ScreenGui (as the world dim): it tints
+-- only the world, the same every run, and the HUD, panels and popups stay bright (lead 2026-12-16, option A). Under
+-- Reduced Motion the veil does not show, only the text.
+local VEIL_ORDER = -2
+local oldVeil = playerGui:FindFirstChild("RelayFlash")
+if oldVeil then
+	oldVeil:Destroy()
+end
+local veilGui = make("ScreenGui", "RelayFlash", playerGui, {
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = VEIL_ORDER,
+})
+local veil = make("Frame", "Veil", veilGui, {
 	Size = UDim2.fromScale(1, 1),
 	BackgroundColor3 = Color3.new(1, 1, 1),
 	BackgroundTransparency = 0.6,
 	BorderSizePixel = 0,
 	Visible = false,
 	Active = false,
-	ZIndex = 1,
 })
-local flashText = text("Text", flash, FLASH_TEXT, UiTheme.Scroll.Heading, Dojo.Colors.Gold, true)
-flashText.AnchorPoint = Vector2.new(0.5, 0.5)
-flashText.Position = UDim2.fromScale(0.5, 0.4)
-flashText.Size = UDim2.fromOffset(420, 56)
-flashText.Text = "HAND-OFF!"
-flashText.ZIndex = 2
-local flashScale = scaled(flashText)
+local flash = text("Flash", gui, FLASH_TEXT, UiTheme.Scroll.Heading, Dojo.Colors.Gold, true)
+flash.AnchorPoint = Vector2.new(0.5, 0.5)
+flash.Position = UDim2.fromScale(0.5, 0.4)
+flash.Size = UDim2.fromOffset(420, 56)
+flash.Text = "HAND-OFF!"
+flash.Visible = false
+flash.ZIndex = 2
+local flashScale = scaled(flash)
 
 -- Result card: lacquer plate, title over two body lines.
 local card = make("Frame", "Result", gui, {
@@ -201,11 +216,12 @@ local function showFlash()
 	if flashTween then
 		flashTween:Cancel()
 	end
-	flash.BackgroundTransparency = UiMotion.Reduced() and 1 or 0.6
+	veil.BackgroundTransparency = 0.6
+	veil.Visible = not UiMotion.Reduced()
 	flash.Visible = true
 	if not UiMotion.Reduced() then
 		flashTween = TweenService:Create(
-			flash,
+			veil,
 			TweenInfo.new(RelayRun.FLASH_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 			{ BackgroundTransparency = 1 }
 		)
@@ -214,6 +230,7 @@ local function showFlash()
 	task.delay(RelayRun.FLASH_SECONDS, function()
 		if token == flashToken then
 			flash.Visible = false
+			veil.Visible = false
 		end
 	end)
 end
@@ -222,7 +239,8 @@ local resultToken = 0
 local function showResult(msg)
 	resultToken += 1
 	local token = resultToken
-	title.Text = msg.Lost == true and RelayRun.TITLE_LOST or RelayRun.TITLE_WON
+	-- a lost track ends everyone's run; otherwise a Result while RelayState is still set means this player is out
+	title.Text = msg.Lost == true and RelayRun.TITLE_LOST or out and RelayRun.TITLE_OUT or RelayRun.TITLE_WON
 	won.Text = RelayRun.WON_FORMAT:format(math.max(0, math.floor(tonumber(msg.Won) or 0)))
 	banked.Text = RelayRun.BANKED_FORMAT:format(HudFormat.MoneyText(tonumber(msg.Banked) or 0))
 	layout()
@@ -249,6 +267,7 @@ function RelayRun.OnMessage(msg)
 	elseif msg.Kind == "Result" then
 		out = player:GetAttribute("RelayState") ~= nil
 		flash.Visible = false
+		veil.Visible = false
 		refreshBanner()
 		showResult(msg)
 	end
@@ -269,6 +288,7 @@ function RelayRun.Reset()
 	resultToken += 1
 	out = false
 	flash.Visible = false
+	veil.Visible = false
 	card.Visible = false
 	refreshBanner()
 end

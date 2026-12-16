@@ -88,7 +88,9 @@ function Module.Build(h)
 	local function judgeTexts(res, tag, root)
 		local small, overflow, outlined = {}, {}, {}
 		local count = 0
-		for _, d in root:GetDescendants() do
+		local all = root:GetDescendants()
+		table.insert(all, root) -- the root itself may be the text (the HAND-OFF! label)
+		for _, d in all do
 			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and drawn(d) then
 				count += 1
 				local px = d.TextScaled and d.TextBounds.Y or d.TextSize * scaleOf(d)
@@ -274,18 +276,47 @@ function Module.Build(h)
 			end)
 			h.check(res, tag .. "_flash_shown_at_handoff", ("%.2f s"):format(after), "<= " .. R.Grace, shown)
 			flash = find(R.Flash)
-			if flash then
-				local active = {}
-				for _, d in flash:GetDescendants() do
+			local veilGui, veil = find(R.VeilGui), find(R.Veil)
+			local active = {}
+			for _, root in { flash, veilGui } do
+				for _, d in root and root:GetDescendants() or {} do
 					if d:IsA("GuiButton") or (d:IsA("GuiObject") and d.Active) then
 						table.insert(active, d.Name)
 					end
 				end
-				if flash.Active then
-					table.insert(active, flash.Name)
+				if root and root:IsA("GuiObject") and root.Active then
+					table.insert(active, root.Name)
 				end
-				h.check(res, tag .. "_flash_takes_no_input", table.concat(active, ","), "", #active == 0)
 			end
+			h.check(res, tag .. "_flash_takes_no_input", table.concat(active, ","), "", #active == 0)
+			-- the HAND-OFF! text: the text rules, inside the screen, over no HUD button (lead 2026-12-16)
+			if flash and drawn(flash) then
+				judgeTexts(res, tag .. "_flash", flash)
+				judgePlace(res, tag .. "_flash", flash)
+			end
+			-- the veil: its own ScreenGui under every other ScreenGui, so it tints only the world (lead 2026-12-16)
+			h.check(
+				res,
+				tag .. "_veil_gui_exists",
+				veilGui ~= nil and veilGui:IsA("ScreenGui"),
+				true,
+				veilGui ~= nil and veilGui:IsA("ScreenGui")
+			)
+			if veilGui and veilGui:IsA("ScreenGui") then
+				local above = {}
+				for _, g in playerGui:GetChildren() do
+					if g:IsA("ScreenGui") and g ~= veilGui and g.DisplayOrder <= veilGui.DisplayOrder then
+						table.insert(above, ("%s %d"):format(g.Name, g.DisplayOrder))
+					end
+				end
+				table.sort(above)
+				h.check(res, tag .. "_veil_under_every_gui", table.concat(above, ","), "", #above == 0)
+			end
+			local MotionModule = script.Parent.Parent:FindFirstChild("UiMotion")
+			local okMotion, UiMotion = pcall(require, MotionModule)
+			local reduced = okMotion and type(UiMotion) == "table" and UiMotion.Reduced() or false
+			local veilShown = veil ~= nil and drawn(veil)
+			h.check(res, tag .. "_veil_shown_unless_reduced", veilShown, not reduced, veilShown == not reduced)
 			text = find(R.BannerText)
 			want = R.BannerFormat:format(2, 3, R.UnknownName)
 			h.check(
@@ -348,8 +379,16 @@ function Module.Build(h)
 
 			-- This player is out (Stop or death) while the others run on: their Result comes with RelayState still set,
 			-- and their banner and camera go back at once (lead 2026-12-16 contract detail)
-			Relay.OnMessage({ Kind = "Result", Won = 4, Banked = 12345, Lost = true })
+			Relay.OnMessage({ Kind = "Result", Won = 1, Banked = 500, Lost = false })
 			frames(3)
+			local outTitle = find(R.ResultTitle)
+			h.check(
+				res,
+				tag .. "_result_title_out",
+				outTitle and outTitle.Text or "missing",
+				R.TitleOut,
+				outTitle ~= nil and outTitle.Text == R.TitleOut
+			)
 			banner = find(R.Banner)
 			h.check(
 				res,
@@ -387,6 +426,9 @@ function Module.Build(h)
 				"not the relay runner",
 				back
 			)
+			-- the relay over for everyone (attributes cleared first): a lost track
+			Relay.OnMessage({ Kind = "Result", Won = 4, Banked = 12345, Lost = true })
+			frames(3)
 			local card = find(R.Result)
 			h.check(res, tag .. "_result_shown", card ~= nil and drawn(card), true, card ~= nil and drawn(card))
 			local title, won, banked = find(R.ResultTitle), find(R.ResultWon), find(R.ResultBanked)
@@ -433,6 +475,67 @@ function Module.Build(h)
 				"<= " .. (R.ResultSeconds + R.Grace),
 				hid and took <= R.ResultSeconds + R.Grace + 0.1
 			)
+
+			-- While RelayState is set, no LoserScreen and no TEAM EXHAUSTED toast: the relay card replaces them (lead
+			-- 2026-12-16). Fed to the real handlers through their Studio seams; first outside a relay, so the seams
+			-- are shown to work and the checks cannot pass for nothing.
+			local raceSeam, runSeam = find(R.RaceEventSeam), find(R.RunEventSeam)
+			h.check(
+				res,
+				tag .. "_race_event_seam",
+				raceSeam ~= nil and raceSeam:IsA("BindableEvent"),
+				true,
+				raceSeam ~= nil and raceSeam:IsA("BindableEvent")
+			)
+			h.check(
+				res,
+				tag .. "_run_event_seam",
+				runSeam ~= nil and runSeam:IsA("BindableEvent"),
+				true,
+				runSeam ~= nil and runSeam:IsA("BindableEvent")
+			)
+			-- the fake Stop below also clears NpcRacerView's NPC and the ghost: never run this section mid-race
+			local racing = player:GetAttribute("AutoRacing") == true
+			h.check(res, tag .. "_not_racing_for_seams", racing, false, not racing)
+			if raceSeam and runSeam and not racing then
+				local loser = find(R.LoserScreen)
+				local lose = { Type = "Result", Result = "Lose", Track = 1, PlayerTime = 20, NpcTime = 18 }
+				local function loserOn()
+					return loser ~= nil and loser.Enabled == true
+				end
+				local function exhaustedOn()
+					local t = find(R.TeamToast)
+					return t ~= nil and drawn(t) and string.sub(t.Text, 1, #R.ExhaustedPrefix) == R.ExhaustedPrefix
+				end
+				-- outside a relay they show
+				raceSeam:Fire(lose)
+				runSeam:Fire({ Kind = "Exhausted", Banked = 10 })
+				local shownLoser = waitFor(R.Grace, loserOn)
+				local shownToast = waitFor(R.Grace, exhaustedOn)
+				h.check(res, tag .. "_control_loser_shows_outside_relay", shownLoser, true, shownLoser)
+				h.check(res, tag .. "_control_exhausted_shows_outside_relay", shownToast, true, shownToast)
+				raceSeam:Fire({ Type = "Stop" }) -- hides the recap (NpcRacerView hideLoser)
+				waitFor(R.Grace, function()
+					return not loserOn()
+				end)
+				waitFor(4, function()
+					return not exhaustedOn()
+				end)
+				-- in a relay (Lobby or Running) they never show
+				for _, state in { "Running", "Lobby" } do
+					player:SetAttribute("RelayState", state)
+					frames(2)
+					raceSeam:Fire(lose)
+					runSeam:Fire({ Kind = "Exhausted", Banked = 10 })
+					local anyLoser = waitFor(R.Grace, loserOn)
+					local anyToast = waitFor(R.Grace, exhaustedOn)
+					h.check(res, tag .. "_no_loser_screen_" .. string.lower(state), anyLoser, false, not anyLoser)
+					h.check(res, tag .. "_no_exhausted_toast_" .. string.lower(state), anyToast, false, not anyToast)
+					raceSeam:Fire({ Type = "Stop" })
+				end
+				player:SetAttribute("RelayState", nil)
+				frames(2)
+			end
 		end)
 		h.check(res, tag .. "_completed", ok and "ok" or tostring(err), "ok", ok)
 		if fake then
