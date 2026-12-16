@@ -539,8 +539,9 @@
 536. 2026-12-16 — Alex Nguyen — Built ghost races (design doc 4.54): spec, Shared/GhostRace, Client/GhostRun, GHOST setting and NEW BEST toast, offline ghost_race 45/45 both worlds, rules audit PASS, pushed orch/rec7/ghost.
 537. 2026-12-16 — Alex Nguyen — Built Copies stars (design doc 4.53): +5% base Stamina per star from Copies (5/15/40/100/250, proposed), gold stars on Index, Backpack and Team cards, Details line; offline red 0 both worlds, rules audit PASS (orch/rec7/stars cb054af9).
 538. 2026-12-16 — Alex Nguyen — Built Ascension perks (design doc 4.52): Bag +10 (1 pt, max 5) and violet/gold/prism trails (1/2/3 pts), PERKS page in the ASCEND view, PlayerData VERSION 21 with AscensionPerks; merged into feature/alex/rec7.
+539. 2026-12-16 — Alex Nguyen — Fixed the Studio ui_stars scenario to open the Index, Backpack Characters view and Team page itself and judge an owned character of this world, and registered stars in TestConfig; audit PASS (orch/rec7/stars-fix 66ea1c4a).
 
 ## What's next
-**Agents 1-3 finish series run styles, onboarding funnel steps 9-11 and event-character weather drops; the lead merges each into feature/alex/rec7, runs the Studio checks owed for stars, ghost races and Ascension perks, then the goal harness and a PR into main with a fresh reviewer.**
+**Lead reruns ui_stars in Studio on rec7 after merging orch/rec7/stars-fix, then takes the run-style screenshots for the owner.**
 
-**Why this is next:** stars, ghost races and Ascension perks are merged; the PR into main needs all six built deliverables green in both worlds, and relay runs wait for the owner's spec review.
+**Why this is next:** the Copies stars UI gate (4.53) and the owner's look at the 12 proposed run styles (4.56) are the open items before rec7's PR.

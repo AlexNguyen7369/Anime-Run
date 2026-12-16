@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-16, agent 1): ui_stars fix on orch/rec7/stars-fix, pushed 66ea1c4a
+- The lead's W1 Studio run failed ui_stars because it relied on panel state and picked a W2 Team member with no W1 Index tile; this was a test issue (refreshIndex draws stars on every owned tile). UiStars now opens Index / Backpack (TabTest seam, Studio only) / Team itself and restores everything; TestConfig lists stars, stars_ui. Offline red 0 (W1 82 / 8122, W2 84 / 8434). Audit PASS. Studio rerun owed (lead).
 ## RESUME HERE (2026-12-16, lead): goal rec7 on feature/alex/rec7 (worktree /home/dev/AnimeRun/orch/rec7)
 - Owner picked the recommended readings and went away ("continue with loop... until fully implemented"). Rules b6826f66 (design doc 4.52 perks, 4.53-4.57, analytics 9-11).
 - Agents briefed via SendMessage: 1 stars -> run-styles, 2 asc-perks (VERSION 21) -> funnel, 3 ghost -> event-drops; each pushes orch/rec7/<task> and reports; lead merges (merge-tree first), grants Studio one at a time, runs the goal harness, then PR + fresh reviewer.
