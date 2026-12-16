@@ -2,7 +2,7 @@
 
 Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after 4.53-4.56). The design doc
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it. Values marked **proposed** or
-**open question** are tunable. **Status: approved by the owner 2026-12-16 ("relay spec approved, use your recommended answers, build it"); the three open questions are answered below (design doc 4.57).**
+**open question** are tunable. **Status: approved by the owner 2026-12-16 ("relay spec approved, use your recommended answers, build it"); the three former open questions are answered below (design doc 4.57).**
 
 ## 1. Rules (from design doc 4.57)
 
@@ -28,7 +28,8 @@ Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after
    another relay or Travelling). The NPC rival races the
    active runner exactly as in a solo run (one NPC known time per track; section 3).
 4. **Hand-off.** At the active team's exhaustion the next player's lead runner appears at the same rail distance, with
-   a 1 s hand-off flash (no pause in the NPC's time — **open question**: pause the NPC during the flash or not).
+   a 1 s hand-off flash. The flash is display only: the NPC never pauses and the incoming team keeps running from
+   that distance at its own cruise, so a hand-off costs no time (owner 2026-12-16, design doc 4.57 (a)).
 5. **End.** Exhausted (last team) or lost: everyone sees their own result card and returns to the spawn. Auto (4.3)
    does not restart a relay.
 

@@ -555,8 +555,9 @@
 552. 2026-12-16 — Alex Nguyen — Analytics funnel step 9 Team Full limited to World 1 and players with no rebirth (PR #47 review); spec refs re-pointed.
 553. 2026-12-16 — Alex Nguyen — rec7 verified end to end (offline red 0 both worlds, Studio full server and UI runs vs main baselines, no regressions); draft PR #47 opened, fresh review APPROVE; nightly report written.
 554. 2026-12-16 — Alex Nguyen — PR #47 (rec7: Copies stars, Ascension perks, ghost races, event drops, run styles, funnel 9-11, relay spec) merged into main with owner approval (28dbc226).
+555. 2026-12-16 — Alex Nguyen — Relay spec approved by the owner with the lead's answers (NPC never pauses, own-leg checkpoint credit, friends only) written into design doc 4.57 and RELAY_SPEC with the client-server contract.
 
 ## What's next
-**Owner: review docs/RELAY_SPEC.md (NPC pause at hand-off, leg credit, Party lobby) and answer the rec7 questions in nightly-report.md, then build relay runs.**
+**Build relay runs (design doc 4.57, docs/RELAY_SPEC.md): agent 3 the server RelayService and `relay` tests, agent 2 the invite picker, accept card and lobby strip (`ui_relay_lobby`), agent 1 the in-run LEG banner, hand-off flash, spectator camera and result card (`ui_relay_run`); the lead merges and verifies in Studio.**
 
-**Why this is next:** relay runs are the only rec7 deliverable left and cannot be built until the owner settles the spec's open questions; the proposed rec7 values also wait on those answers.
+**Why this is next:** relay runs are the last rec7 deliverable and the owner approved the spec today; the client work depends only on the contract in RELAY_SPEC section 6, so the three parts can run in parallel.
