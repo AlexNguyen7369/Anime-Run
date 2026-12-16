@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
+
 ## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a
 - The cause was stars-size's +4 outline pad on every row. The pad now comes only with the outline (>= 16 px). RosterCard uses StarBadge FitWidth (never under 13 px). The row stays on the cruise line (a top-left move would overlap the Sidekick/Relic captions). Offline red 0 (W1 84 / 8256, W2 86 / 8567), ui_theme_check 736/0, audit PASS. Open: a narrow 5-star card may run under the Multi caption (spec: "left of the cruise"); needs a screenshot.
 ## RESUME HERE (2026-12-16, agent 1): star outline rule on orch/rec7/stars-outline (off rec7 e8db8494), pushed 169c7d40

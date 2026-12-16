@@ -321,3 +321,57 @@
 ### Skipped / not run
 - A phone screenshot of the new Rebirth layout (the harness opens and closes the panel too fast to capture).
 - My floor fix was swept into the doc subagent's commit c9ef95a4 rather than its own commit (pushed history, not rewritten).
+
+## Nightly run 2026-12-16 (rec7, overnight)
+
+Goal rec7, the lead's seven recommendations, owner 2026-12-16. Integration branch `feature/alex/rec7`, draft PR #47 into main.
+
+### Blocked (needs you)
+- **Merge PR #47 into main** (https://github.com/AlexNguyen7369/Anime-Run/pull/47): a fresh reviewer gave MERGE REVIEW: APPROVE with no blocking items. It is not merged because merging was never pre-approved, and the PR stays a draft. Question: may I merge it?
+- **Relay runs (4.57)**: only the rules and `docs/RELAY_SPEC.md` are written, with no code, as you picked. Three questions before the build: does the NPC pause during the hand-off flash; who gets BestTrack and checkpoint credit for tracks won in another player's leg; may a Roblox Party fill the lobby (that changes 4.57's "friends of the host").
+- **Owner questions logged** (`docs/OWNER_QUESTIONS.md`, "2026-12-16 rec7"):
+  - Should a World 2 Awakening spend lower the Copies star level? As built: yes.
+  - Should event drops happen in both worlds? As built: yes. In World 2 the character has no Index tile and runs at x0.1.
+  - Drop wording: "<Name> dropped in <weather> weather!" with "1 in 400" (proposed).
+  - Ghost: the NEW BEST toast still shows with the Ghost setting off (proposed).
+  - Buying a perk is allowed during an Auto race, and /wipe clears perks (proposed).
+  - The 3 plaza sky-loop runners draw the series stride. Should 4.56's NPC "pose only" cover them?
+  - All new numbers are **proposed**: stars 5/15/40/100/250 at +5% each; perks Bag +10 (1 pt, up to 5) and trails 1/2/3 pts; drops 1 in 400; Ghost on by default; the 12 run-style poses.
+- **Funnel step 11 (First Upgrade)**: limited to players with no rebirth, but not to World 1 (steps 9 and 10 are both). Question: World 1 only as well? (proposed)
+- **Run-style look**: the 12 series styles need your eye in Studio: side and front views, REDUCED EFFECTS on and off, one NPC rival.
+
+### Done
+- **Rules** (b6826f66): design doc 4.52 perk list, 4.53-4.57, the section 3 weather row, the section 7 save list (VERSION 21) and Analytics. Verified by a goal-level rules audit; its 2 findings are fixed.
+- **Copies stars** (agent 1; merges 15a6159a, 2aea7c8d, e8db8494, f49eaa9f, ebc6f496). Verified: `stars` 63/65 offline; `ui_stars` green in Studio in both worlds after three Studio-found fixes:
+  - the scenario now sets up its own panels;
+  - the glyphs keep the 13 px floor;
+  - no outline under 16 px (4.42), and the 5-star Backpack row fits its card.
+- **Ascension perks** (agent 2; d1b44741, VERSION 21). Verified: `ascension_perks` 98/98; `ui_ascension` 110/110 in Studio, PERKS page included.
+- **Ghost races** (agent 3; deb33106). Verified: `ghost_race` 45/45; `ui_ghost_race` 21/21 in Studio.
+- **Event-character drops** (agent 3; event-drops + event-drops-2). Verified: `event_drops` 59/59, which covers the drop wording, a Travelling finish, auto-sell Money, Team and Discoveries.
+- **Series run styles** (agent 1; 6201a1a2, npc-pose, runvisual-fix). Verified: `run_styles` 56/56. NPC rivals now get the pose only, and the `ui_run_visual` swap pair is fixed.
+- **Onboarding funnel steps 9-11** (agent 2). Verified: `analytics` 130/126.
+- **Extra fixes found by Studio**:
+  - UiSpec now lists GhostToast and SquadChip (SquadChip was missing on main too).
+  - `boss_paid`'s version pin had been stale since VERSION 20.
+- **PR #47 review fix**: funnel step 9 Team Full now fires only for new World 1 players (agent 2, efd81c97). Verified: analytics 132/128 offline, plus Studio analytics in both worlds (1/0).
+- **Final checks**:
+  - Offline suite: W1 84 targets / W2 86, red 0. stylua clean; selene 19 warnings, same as before.
+  - Studio full server harness: 136/1 in each world. The 1 was the stale pin, now fixed and green in both worlds.
+  - Studio full UI runs against a main baseline at the same window size: no regressions.
+    - World 1: 118/15 vs main 117/14. The extra reds were rerun alone: ui_bag_full and ui_sidekick_attack pass; ui_boss_mage_vfx's random fails also show on main; the ui_roll_anim compact layout is red on main too.
+    - World 2: 126/7 at 1271x599. ui_stars is now green; ui_toast and ui_boss_phase2 pass alone (a slow frame in the full run). The rest are red on main.
+  - Fresh merge review of PR #47: APPROVE, with its own offline run matching.
+- **Devbox and Mac kept awake**: the devbox is a VM with IdleAction=ignore; the Mac has caffeinate -dimsu for 24 h. tmux agent-1/2/3 and main are up.
+
+### Decisions I made for you
+- **Defaults for the 3 items you weren't asked about** (Ascension perks, ghost races, funnel steps): used the recommended ones, all values marked proposed. Revert: drop design doc 4.52 perk list / 4.54 / ANALYTICS_SPEC steps 9-11.
+- **Event-drop wording**: a drop now says it "dropped" with 1 in 400, instead of the roll popup's "rolled" with catalog odds, which misstated how the character was got. Revert: WeatherConfig.DropLine/DropOdds.
+- **Star outline**: stars below 16 px have no outline. Design doc 4.42 overrides STARS_SPEC's outline. Revert: StarBadge layout.
+- **4.53 wording**: corrected "auto-selling lowers Copies" to match 4.41 (auto-sell only stops a new copy). Logged in the design doc.
+- **Studio access**: the Roblox_Studio MCP dropped when the Mac tunnel restarted. I drove the same StudioMCP over the same ssh bridge with a small client, and reconnected both Rojo plugins by clicking Connect. Nothing was saved or published from Studio.
+- **Kept**: agents' progress commits. CLAUDE.md requires them; I merged them and resolved the conflicts by hand.
+
+### Skipped
+- Publishing: on hold (your 2026-12-09 word).
+- Small-phone Studio look at the star rows (Device Simulator), and screenshots of the 12 run styles: not done tonight.

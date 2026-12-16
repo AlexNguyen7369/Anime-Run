@@ -1,7 +1,7 @@
 # Board
 
 ## Doing
-- rec7 (feature/alex/rec7, owner 2026-12-16): agent 1 stars -> run-styles; agent 2 asc-perks -> funnel; agent 3 ghost -> event-drops; lead: relay spec (owner review), merges, Studio, goal PR
+- rec7 (feature/alex/rec7, owner 2026-12-16): six deliverables done and verified; draft PR #47 APPROVED by fresh review, waiting for owner merge; relay runs blocked on owner review of docs/RELAY_SPEC.md
 - world2 w2-cast: 42 World 2 models and drawn portraits (docs/WORLD2_CAST.md), branch orch/world2/cast (drafts done 2026-11-23, 37 of 42 at 7/10; in game on orch/world2/cast-ingame 2026-11-24; Studio run and merge left)
 - u5 / c3 compatibility check: stopped on the owner's word 2026-11-04, not fully verified. UI `[UITEST] END pass=44 fail=0`; server `[CARTEST] END pass=49 fail=1` (`data`, fix 0fa4d06 not run), final server run skipped; audit FAIL, 5 of 6 addressed, not re-audited
 

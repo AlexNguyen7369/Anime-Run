@@ -553,8 +553,9 @@
 550. 2026-12-16 — Alex Nguyen — Kept the 5-star Backpack row inside its card: outline room only when outlined, plus a width fit that never goes under 13 px; offline red 0, audit PASS (orch/rec7/stars-backpack 9d0a021a).
 551. 2026-12-16 — Alex Nguyen — boss_paid rejoin_record_version now expects save VERSION 21 (stale since 20, found by the lead's full Studio server run); SAVE_SPEC VERSION line ref.
 552. 2026-12-16 — Alex Nguyen — Analytics funnel step 9 Team Full limited to World 1 and players with no rebirth (PR #47 review); spec refs re-pointed.
+553. 2026-12-16 — Alex Nguyen — rec7 verified end to end (offline red 0 both worlds, Studio full server and UI runs vs main baselines, no regressions); draft PR #47 opened, fresh review APPROVE; nightly report written.
 
 ## What's next
-**Lead reruns ui_stars in Studio in both worlds (and a small-phone size) on orch/rec7/stars-backpack and merges it into rec7 if green.**
+**Owner: review and merge draft PR #47 (rec7), answer the rec7 questions in nightly-report.md, and review docs/RELAY_SPEC.md so relay runs can be built.**
 
-**Why this is next:** c250_backpack_inside_card was the last red ui_stars check, and rec7's PR waits on a green Studio UI pass.
+**Why this is next:** the six built recommendations are verified and approved by a fresh reviewer but only the owner merges into main; relay runs (the seventh) cannot start until the owner settles the hand-off, credit and Party questions in the spec.
