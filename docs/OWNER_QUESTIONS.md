@@ -794,3 +794,4 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Event drops (4.55) run in both worlds as built; in World 2 the World 1 character has no Index tile and runs at x0.1 cruise. Keep both worlds, or World 1 only? (WEATHER_EVENTS_SPEC "Event drops", open question)
 - Drop wording "<Name> dropped in <weather> weather!" and "1 in 400" in the popup and chat (lead ruling, **proposed**).
 - Ghost: the NEW BEST toast still shows with the Ghost setting off (GHOST_RACE_SPEC, **proposed**).
+- Run styles: the 3 PlazaSkyLoop display runners draw the series stride (not players, not NPC rivals). Should 4.56's "pose only" for NPCs cover them? As built: no (one-argument change if yes).

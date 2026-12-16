@@ -545,6 +545,7 @@
 542. 2026-12-16 — Alex Nguyen — Event drops say "<Name> dropped in <weather> weather!" with 1 in 400 in the popup and chat (lead ruling, proposed), with tests for a Travelling finish, auto-sell Money, Team and Discoveries; event_drops 59/59 both worlds, merged into feature/alex/rec7.
 543. 2026-12-16 — Alex Nguyen — Fixed the Studio ui_stars scenario: it now picks an owned character of this world and opens the Index, the Backpack Characters view and the Team page itself (test seam TabTest), restoring panels, tab and Copies; merged into feature/alex/rec7.
 544. 2026-12-16 — Alex Nguyen — Made NPCs wearing a styled character draw the pose only at the universal stride (design doc 4.56), fixed the spec line, and listed run_styles and ascension_perks in TestConfig; run_styles 56/0, offline red 0, audit PASS (orch/rec7/npc-pose 5bed45ee).
+545. 2026-12-16 — Alex Nguyen — NPC rivals now get a series style's pose only with the universal stride (design doc 4.56, goal rules audit finding), and run_styles and ascension_perks are listed in TestConfig; run_styles 56/0 both worlds, merged into feature/alex/rec7.
 
 ## What's next
 **Lead merges orch/rec7/npc-pose, reruns the goal-level rules audit and ui_stars in Studio, and asks the owner whether the plaza loop runners count as NPCs (pose only).**
