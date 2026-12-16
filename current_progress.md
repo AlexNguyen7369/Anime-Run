@@ -535,8 +535,9 @@
 532. 2026-12-09 — Alex Nguyen — Merged PR #41 and PR #42 (Ascension + Analytics) into main at the owner's request and deleted the 168 remote branches already in main.
 533. 2026-12-09 — Alex Nguyen — Merged PR #44 (HUD icons), PR #43 (notes) and PR #45 (fourth leaderboard) into main at the owner's request.
 534. 2026-12-09 — Alex Nguyen — Fixed short screens (401-500 px tall) where panels covered Auto/Upgrade: the pair now hides under an open panel at 500 or less (owner pick), checked in Studio at 1271x408 and 1271x601.
+535. 2026-12-16 — Alex Nguyen — Built Copies stars (design doc 4.53): +5% base Stamina per star from Copies (5/15/40/100/250, proposed), gold stars on Index, Backpack and Team cards, Details line; offline red 0 both worlds, rules audit PASS (orch/rec7/stars cb054af9).
 
 ## What's next
-**Owner creates the 7 badges and sends their ids; the lead wires them in. Publishing waits until the owner says the game is ready (owner 2026-12-09: "game is not ready to publish yet").**
+**Build Series run styles (design doc 4.56) on orch/rec7/run-styles: one proposed style per series other than leaf in CHARACTER_GACHA_SPEC, SeriesCatalog RunStyle, tests red first.**
 
-**Why this is next:** every built change is merged and green; the badge ids are the last owner-only input still open, and publishing is held by the owner.
+**Why this is next:** it is task B of the lead's rec7 brief, starts after Copies stars was pushed, and the relay runs (4.57) are built only after 4.53-4.56.

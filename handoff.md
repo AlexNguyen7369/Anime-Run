@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-16, agent 1): Copies stars on orch/rec7/stars (from rec7 b6826f66), pushed cb054af9
+- DD 4.53 built: Shared/StarConfig, StaminaConfig.Seconds(spec, multi, stars), GachaService.CopyStars + setCopies (Team row refresh on a star move; Apply refreshes after load); Client/StarBadge on Index card, RosterCard, Team nameplate; Backpack Details line. Spec docs/STARS_SPEC.md (all proposed).
+- Tests: Scenarios.stars (W1 63, W2 65), stars_ui (14), pinned; Studio ui_stars written, not run (lead). AwakeningTests run/boss fixtures now hold equal Copies (same 1.15 check). Offline red 0 (W1 80 / 7965, W2 82 / 8277). Audit PASS.
+- Owner questions (via lead): Q1 does Awakening's Copies spend lower the Copies star (as built: yes; STARS_SPEC 2 open question); Q2 DD 4.53 says auto-sell lowers Copies but 4.41 auto-sell only adds none.
+- Next: task B run-styles (orch/rec7/run-styles off rec7).
 ## RESUME HERE (2026-12-09, lead): PR #46 merged; publishing on hold
 - Owner 2026-12-09: "i wont be publishing both cases, game is not ready to publish yet, go ahead with the merge". Do not list publishing as a next step until the owner says the game is ready.
 
