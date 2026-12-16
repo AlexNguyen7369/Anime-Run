@@ -157,6 +157,7 @@ function RosterCard.new(parent, spec, order, g, picked, note)
 		Position = UDim2.new(0, g.px(U.Pad), 1, -g.px(U.Inner + 30)),
 		TextSize = g.px(RosterCard.SmallLine - 4),
 		ZIndex = 7,
+		FitWidth = true, -- five stars stay inside the card (never under 13 px on screen)
 	})
 	return b, slot
 end

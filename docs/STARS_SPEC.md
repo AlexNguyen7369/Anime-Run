@@ -49,7 +49,9 @@ characterFacts). Tests: `Server/ServerTest/StarsTests.luau` `stars` (server, off
   stars. The client reads the replicated `GachaData.<id>.Copies` and counts the stars with `StarConfig.StarLevel`
   (display only; the server's numbers decide the Stamina).
   - Index card: top-left under the card's top edge, owned cards only (an undiscovered card shows none).
-  - Roster card (Backpack Characters tab, Team panel roster): bottom-left, on the cruise line, left of the cruise.
+  - Roster card (Backpack Characters tab): bottom-left, on the cruise line, left of the cruise; the row is as wide as
+    the card allows (smaller, never under 13 px on screen, to keep five stars inside the card).
+  - Every row is just wide enough for the stars it shows, plus room for the outline only when there is one.
   - Team altar nameplate: centred just under the plate (the plate face has no room beside the rarity: the gear icons
     fill its right side).
 - Details (the Backpack card's hover / tap hint): the facts line, then `Stars: N (+X% Stamina)` and the Copies needed
