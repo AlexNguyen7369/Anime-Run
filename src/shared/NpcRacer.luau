@@ -30,8 +30,9 @@ function NpcRacer.ChainEntries()
 end
 
 -- The NPC's lane on one chain entry { Layout, Origin }, in world space: { Waypoints, Curvature, Length }.
-function NpcRacer.LanePath(entry)
-	local lane = TrackBuilder.RacePath(entry.Layout, -TrackBuilder.LANE_OFFSET)
+-- offset (optional, default -LANE_OFFSET, the NPC's left lane): Client/GhostRun passes LANE_OFFSET, the player's lane.
+function NpcRacer.LanePath(entry, offset)
+	local lane = TrackBuilder.RacePath(entry.Layout, offset or -TrackBuilder.LANE_OFFSET)
 	local waypoints = table.create(#lane.Waypoints)
 	local length = 0
 	for i, p in lane.Waypoints do

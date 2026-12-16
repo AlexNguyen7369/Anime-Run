@@ -79,6 +79,7 @@ return {
 		"badges", -- design doc 4.51, docs/BADGES_SPEC.md: once per key, id 0 never, join check, retry, cached
 		"upgrade_tree_look", -- design doc 4.46 "neon dojo trim": the Upgrades tree in ink and gold, states apart
 		"ascension_ui", -- design doc 4.52, ASCENSION_SPEC 9 (proposed): tab, button, texts, titles, rank glow colours
+		"ghost_race", -- design doc 4.54, docs/GHOST_RACE_SPEC.md: pace maths, show rules, NEW BEST, no ghost in duels/bosses
 		"fix_pass", -- the UI fix pass (owner picks 2026-12-08: phone band maths, gift pills; lead, proposed: owned tokens)
 		"boss_guide", -- docs/BOSS_GUIDE_SPEC.md: Gojio at the boss gate, text only
 		"world2_team",
