@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-16, lead): goal rec7 on feature/alex/rec7 (worktree /home/dev/AnimeRun/orch/rec7)
+- Owner picked the recommended readings and went away ("continue with loop... until fully implemented"). Rules b6826f66 (design doc 4.52 perks, 4.53-4.57, analytics 9-11).
+- Agents briefed via SendMessage: 1 stars -> run-styles, 2 asc-perks (VERSION 21) -> funnel, 3 ghost -> event-drops; each pushes orch/rec7/<task> and reports; lead merges (merge-tree first), grants Studio one at a time, runs the goal harness, then PR + fresh reviewer.
+- Relay: spec only (docs/RELAY_SPEC.md), waits for owner review (OWNER_QUESTIONS 2026-12-16). Publishing stays on hold.
+
 ## RESUME HERE (2026-12-09, lead): PR #46 merged; publishing on hold
 - Owner 2026-12-09: "i wont be publishing both cases, game is not ready to publish yet, go ahead with the merge". Do not list publishing as a next step until the owner says the game is ready.
 

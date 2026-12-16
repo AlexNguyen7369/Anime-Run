@@ -407,3 +407,18 @@ Deliverables:
 - br-game (owner picks 2026-11-29: "portals: tidal3, gyro, gyre3 / closed gyre2; arena A3; spawn L5; budgets yes"; uploads approved 2026-11-29: "Yes, upload when green", i.e. each set uploads after its Studio check with stand-in parts is green, ids recorded in the ledgers): build the picks in game in three streams, bg-arena (A3 meshes as per-boss late data, KING_ARENA_PARTS_MAX to the new budget), bg-spawn (plaza layout L5, four hidden pedestal slots), bg-portals (client replay of the motion sheets, Boss Gate swinging doors). Done when: each stream's red tests are green in Studio in World 1 and World 2, rules audit PASS, uploads recorded, and Studio screenshots of each match the approved drafts.
 - br-game (superseded entry kept for history: after approval, not started): the approved drafts in game. Needs rules first: plaza effect budgets and Reduced Motion, game-pass pedestal slots, the arena's mesh budget against `KING_ARENA_PARTS_MAX`, per-boss late data, and any moved plaza piece.
 Out of scope in phase 1: uploads, game code, test changes, any change to a fixed rule, other bosses' arenas.
+
+## rec7: Seven recommendations: Copies stars, Ascension perks, ghost races, event drops, run styles, funnel, relay (owner 2026-12-16)
+Status: active
+Owner-confirmed: 2026-12-16 ("continue all, impelemnt through all"; picks in the design doc change log; "continue with loop intergations until fully implemented all tasks with 0 regression bugs")
+Branch: feature/alex/rec7
+Deliverables:
+- stars: Copies stars 4.53 (agent 1); done when star/stamina tests green, offline suite red 0, rules audit PASS, Studio UI check
+- run-styles: 12 series run styles 4.56 (agent 1); done when style tests green, Studio shots of all 12 for the owner
+- asc-perks: Ascension perks 4.52, VERSION 21 (agent 2); done when perk/migration tests green, UI desktop+phone in Studio
+- funnel: onboarding steps 9-11 (agent 2); done when analytics tests green
+- ghost: Ghost races 4.54 (agent 3); done when ghost tests green and a live Studio run shows it
+- event-drops: weather drops 4.55 (agent 3); done when drop tests green
+- relay: Relay runs 4.57 (lead); spec docs/RELAY_SPEC.md waits for the owner's review, built last after approval
+- Goal check: full harness on feature/alex/rec7 (both worlds) red 0, then PR into main with a fresh reviewer
+Out of scope: friends' ghosts, Party API lobbies (open question), publishing (on hold).
