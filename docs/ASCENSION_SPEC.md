@@ -298,7 +298,7 @@ Written 2026-12-16 from DD 4.52 (owner 2026-12-16, "implement all", recommendati
 | `bag_plus_10` | Bag +10 | `Bag` | 1 | 5 | +10 character Bag spaces per buy (`Bag = 10`) |
 | `ascension_violet_trail` | Violet Ascension Trail | `Trail` | 1 | 1 | a trail, colour (160, 110, 255), accent (235, 220, 255) |
 | `ascension_gold_trail` | Gold Ascension Trail | `Trail` | 2 | 1 | a trail, colour (255, 205, 60), accent (255, 248, 200) |
-| `ascension_prism_trail` | Prism Ascension Trail | `Trail` | 3 | 1 | a trail, colour (255, 255, 255), accent: every hue |
+| `ascension_prism_trail` | Prism Ascension Trail | `Trail` | 3 | 1 | a trail, colour (255, 255, 255), accent (190, 160, 255); its effect in every hue |
 
 Costs, the Bag size and the buy caps are DD 4.52's (**proposed** there); colours, names and ids are **proposed** here.
 Ids are new and never a Market id. All four together cost 11 points, more than the 10 a player can ever earn
