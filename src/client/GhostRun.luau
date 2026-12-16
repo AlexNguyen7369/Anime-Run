@@ -39,6 +39,7 @@ local function state()
 		Setting = player:GetAttribute(GhostRace.SETTING),
 		DuelActive = player:GetAttribute("DuelActive"),
 		BossEvent = player:GetAttribute("BossEvent"),
+		Relay = player:GetAttribute("RelayState") ~= nil, -- design doc 4.54, 4.57: no ghost in a relay
 	}
 end
 
@@ -215,6 +216,12 @@ for _, name in { "DuelActive", "BossEvent" } do
 		end
 	end)
 end
+-- design doc 4.54, 4.57: a relay (lobby or run) removes the ghost at once
+player:GetAttributeChangedSignal("RelayState"):Connect(function()
+	if player:GetAttribute("RelayState") ~= nil then
+		clear()
+	end
+end)
 
 RunService:BindToRenderStep("GhostRace", Enum.RenderPriority.Last.Value, function(dt)
 	if current and current.Model.Parent then

@@ -556,8 +556,9 @@
 553. 2026-12-16 — Alex Nguyen — rec7 verified end to end (offline red 0 both worlds, Studio full server and UI runs vs main baselines, no regressions); draft PR #47 opened, fresh review APPROVE; nightly report written.
 554. 2026-12-16 — Alex Nguyen — PR #47 (rec7: Copies stars, Ascension perks, ghost races, event drops, run styles, funnel 9-11, relay spec) merged into main with owner approval (28dbc226).
 555. 2026-12-16 — Alex Nguyen — Relay spec approved by the owner with the lead's answers (NPC never pauses, own-leg checkpoint credit, friends only) written into design doc 4.57 and RELAY_SPEC with the client-server contract.
+556. 2026-12-16 — Alex Nguyen — Built the relay in-run client (LEG banner, 1 s hand-off flash, spectator camera follow, no ghost in a relay, result card) with Studio scenarios ui_relay_run and ui_relay_run_phone; offline red 0, audit PASS (orch/rec7/relay-run c67f9ca8).
 
 ## What's next
-**Build relay runs (design doc 4.57, docs/RELAY_SPEC.md): agent 3 the server RelayService and `relay` tests, agent 2 the invite picker, accept card and lobby strip (`ui_relay_lobby`), agent 1 the in-run LEG banner, hand-off flash, spectator camera and result card (`ui_relay_run`); the lead merges and verifies in Studio.**
+**Lead merges relay-run with the lobby (agent 2) and server (agent 3) branches, then runs ui_relay_run in Studio, desktop and phone, against the real RelayService.**
 
-**Why this is next:** relay runs are the last rec7 deliverable and the owner approved the spec today; the client work depends only on the contract in RELAY_SPEC section 6, so the three parts can run in parallel.
+**Why this is next:** the relay deliverable needs the three parallel parts joined and the in-run scenarios green before rec7's PR.

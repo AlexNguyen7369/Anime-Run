@@ -84,3 +84,21 @@ Player attributes (server sets, client reads; all cleared when the relay ends):
 
 Tests: server scenario `relay` (ServerTest + lune target, both worlds); UI scenarios `ui_relay_lobby` (picker, accept
 card, lobby strip) and `ui_relay_run` (LEG banner, hand-off flash, spectator camera, result card), desktop and phone.
+
+## 7. In-run client (all **proposed**; `Client/RelayRun`, agent 1, 2026-12-16)
+
+- Banner: "LEG n of m — <name>" (the active runner's display name, "Racer" when they left) on a lacquer plate with the
+  gold rim at the top centre of the panel band, 26 px heading text with the dark outline, sized to the text; shown while
+  `RelayState` is `Running`, from `RelayLeg`, `RelayLegs` and `RelayActive`. A skipped leg jumps (section 6).
+- Hand-off flash: at each `Handoff` after the first, a light white veil (60% clear, fading out) with "HAND-OFF!" for
+  1 s; display only, it takes no input and nothing waits for it (design doc 4.57 (a)). Under Reduced Motion the veil
+  does not show, only the text.
+- Camera: while `RelayState` is `Running`, the race camera (4.12) follows the drawn runner whose `Owner` is
+  `RelayActive` (the player's own runner on their own leg); it goes back to the avatar when the relay ends or when this
+  player's own `Result` arrives (Stop or death: out while the others continue).
+- Ghost: none while `RelayState` is set; setting it removes one (4.54).
+- Result card: RELAY COMPLETE (the last team exhausted) or RELAY LOST, "Tracks won: N", "Banked: $X" (HudFormat), on a
+  lacquer card in the middle of the panel band; it hides by itself after 6 s and takes no input. It stands in for the
+  exhausted popup in a relay.
+- One layout scale, never under 0.82, so the 16 px body (design doc 4.42) stays over 13 px and the outlined text over 16 px on a phone
+  (4.42). Studio tests: `ui_relay_run`, `ui_relay_run_phone` (`Client/UiTest/UiRelayRun`, `UiSpec.RelayRun`).
