@@ -12979,6 +12979,7 @@ Scenarios.boss_models_placed = require(script.Parent.World2ProofTests).boss_mode
 Scenarios.awakening = require(script.Parent.AwakeningTests).awakening -- design doc 4.47 Awakening, WORLD2_SPEC "Awakening"
 Scenarios.stars = require(script.Parent.StarsTests).stars -- design doc 4.53 Copies stars, docs/STARS_SPEC.md
 Scenarios.stars_ui = require(script.Parent.StarsTests).stars_ui -- design doc 4.53, STARS_SPEC 3 texts (drawn: Studio ui_stars)
+Scenarios.run_styles = require(script.Parent.RunStylesTests).run_styles -- design doc 4.56, CHARACTER_GACHA_SPEC "Series run styles"
 Scenarios.world2_rewards = require(script.Parent.World2RewardsTests).world2_rewards -- design doc 4.47 World 2 rewards
 Scenarios.world2_skies = require(script.Parent.World2SkyTests).world2_skies -- WORLD2_SPEC "Track skies" (owner question 33)
 Scenarios.world2_lighting = require(script.Parent.World2LightingTests).world2_lighting -- WORLD2_SPEC "Track lighting", brighter tracks

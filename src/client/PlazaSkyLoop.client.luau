@@ -177,7 +177,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local ease = math.clamp(dt / TURN_TIME, 0, 1)
 	for _, r in active do
 		r.S = (r.S + SPEED * dt) % lap
-		r.Phase = RunnerVisual.Advance(r.Phase, SPEED, dt)
+		r.Phase = RunnerVisual.Advance(r.Phase, SPEED, dt, RunnerVisual.StrideOf(r.Rig)) -- the style's stride (4.56)
 		local position, dir = along(r.S)
 		local look = r.Look:Lerp(dir, ease)
 		r.Look = look.Magnitude > 1e-3 and look.Unit or dir

@@ -89,6 +89,7 @@ local GREEN = {
 		{ "Scenarios.ascension_ui", 50 }, -- design doc 4.52 Ascension UI (2026-12-09; +2 restart line; +14 perks 2026-12-16)
 		{ "Scenarios.stars", 63 }, -- design doc 4.53 Copies stars (2026-12-16)
 		{ "Scenarios.stars_ui", 14 }, -- design doc 4.53, STARS_SPEC 3 texts (2026-12-16)
+		{ "Scenarios.run_styles", 52 }, -- design doc 4.56 Series run styles (2026-12-16)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
@@ -176,6 +177,7 @@ local GREEN = {
 		{ "Scenarios.ascension_ui", 50 }, -- design doc 4.52 Ascension UI (2026-12-09; +2 restart line; +14 perks 2026-12-16)
 		{ "Scenarios.stars", 65 }, -- design doc 4.53 Copies stars (2026-12-16)
 		{ "Scenarios.stars_ui", 14 }, -- design doc 4.53, STARS_SPEC 3 texts (2026-12-16)
+		{ "Scenarios.run_styles", 52 }, -- design doc 4.56 Series run styles (2026-12-16)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)

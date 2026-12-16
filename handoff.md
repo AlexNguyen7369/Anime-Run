@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-16, agent 1): Series run styles on orch/rec7/run-styles, pushed 241395f1
+- DD 4.56: Shared/RunStyles (universal, NinjaRun unchanged, 12 proposed series styles: pose, stride, accent), SeriesCatalog RunStyle (not leaf), RunnerVisual Cadence/StrideOf, RunStyleFx accent (off under REDUCED EFFECTS; NPC view never attaches fx). Spec CHARACTER_GACHA_SPEC "Series run styles".
+- Tests: Scenarios.run_styles 52/0 both worlds, pinned; UiRunVisual rows keyed by resolved style + each_series_style_drawn. Offline red 0 (W1 80 / 8052, W2 82 / 8362). Audit PASS.
+- Open: boss line/prep runs draw styles at stride 1 (shared team phase, spec says proposed). Studio screenshots of all 12 styles owed (lead).
+- Next: orch/rec7/stars-fix (ui_stars opens its own panels; pick a this-world owned id).
 ## RESUME HERE (2026-12-16, lead): goal rec7 on feature/alex/rec7 (worktree /home/dev/AnimeRun/orch/rec7)
 - Owner picked the recommended readings and went away ("continue with loop... until fully implemented"). Rules b6826f66 (design doc 4.52 perks, 4.53-4.57, analytics 9-11).
 - Agents briefed via SendMessage: 1 stars -> run-styles, 2 asc-perks (VERSION 21) -> funnel, 3 ghost -> event-drops; each pushes orch/rec7/<task> and reports; lead merges (merge-tree first), grants Studio one at a time, runs the goal harness, then PR + fresh reviewer.

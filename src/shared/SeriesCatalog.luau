@@ -1,6 +1,6 @@
 --!nonstrict
 -- The character series and their preset trios (docs/CHARACTER_GACHA_SPEC.md "Series and preset teams", design doc
--- 4.8). Ids are permanent save keys, like character ids.
+-- 4.8). Ids are permanent save keys, like character ids. RunStyle: the series' run (design doc 4.56; Shared/RunStyles).
 local SeriesCatalog = {}
 
 SeriesCatalog.List = {
@@ -11,67 +11,79 @@ SeriesCatalog.List = {
 	},
 	{
 		Id = "db",
+		RunStyle = "PowerSurge", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Dragon Bawl Z",
 		Preset = { Name = "Sayan Pride", Members = { "db_hero", "db_prince", "db_scholar" } },
 	},
 	{
 		Id = "sea",
+		RunStyle = "StretchStride", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "One Peace",
 		Preset = { Name = "Straw Crew", Members = { "sea_captain", "sea_swords", "sea_cook" } },
 	},
 	{
 		Id = "ds",
+		RunStyle = "BreathDash", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Demon Slicer",
 		Preset = { Name = "Kamada Squad", Members = { "ds_hero", "ds_thunder", "ds_boar" } },
 	},
 	{
 		Id = "jk",
+		RunStyle = "HexSprint", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Jujitsu Kaisan",
 		Preset = { Name = "First Years", Members = { "jk_vessel", "jk_shadows", "jk_nails" } },
 	},
 	{
 		Id = "mha",
+		RunStyle = "HeroCharge", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "My Hero Akademia",
 		Preset = { Name = "Class 1-A", Members = { "mha_hero", "mha_blast", "mha_icefire" } },
 	},
 	{
 		Id = "soul",
+		RunStyle = "BladeStep", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Bleech",
 		Preset = { Name = "Substitute Squad", Members = { "soul_substitute", "soul_ice", "soul_fang" } },
 	},
 	-- World 2 (design doc 4.47): preset names proposed
 	{
 		Id = "saw",
+		RunStyle = "ChainRush", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Saw Man",
 		World = 2,
 		Preset = { Name = "Division Four", Members = { "saw_hero", "saw_blood", "saw_fox" } },
 	},
 	{
 		Id = "solo",
+		RunStyle = "ShadowGlide", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Solo Levelup",
 		World = 2,
 		Preset = { Name = "Ajin Guild", Members = { "solo_monarch", "solo_blade", "solo_vice" } },
 	},
 	{
 		Id = "punch",
+		RunStyle = "PlainJog", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "One Punch",
 		World = 2,
 		Preset = { Name = "S-Class", Members = { "punch_psychic", "punch_fist", "punch_cyborg" } },
 	},
 	{
 		Id = "dan",
+		RunStyle = "TurboScramble", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Dandadun",
 		World = 2,
 		Preset = { Name = "Occult Club", Members = { "dan_turbo", "dan_psychic", "dan_idol" } },
 	},
 	{
 		Id = "kaiju",
+		RunStyle = "TitanStride", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Kaijo No. 8",
 		World = 2,
 		Preset = { Name = "Third Division", Members = { "kaiju_hero", "kaiju_ice", "kaiju_axe" } },
 	},
 	{
 		Id = "fr",
+		RunStyle = "MageDrift", -- design doc 4.56, proposed (CHARACTER_GACHA_SPEC "Series run styles")
 		Name = "Frierin",
 		World = 2,
 		Preset = { Name = "Frierin Party", Members = { "fr_mage", "fr_staff", "fr_axe" } },
