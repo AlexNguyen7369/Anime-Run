@@ -547,6 +547,7 @@
 544. 2026-12-16 — Alex Nguyen — Made NPCs wearing a styled character draw the pose only at the universal stride (design doc 4.56), fixed the spec line, and listed run_styles and ascension_perks in TestConfig; run_styles 56/0, offline red 0, audit PASS (orch/rec7/npc-pose 5bed45ee).
 545. 2026-12-16 — Alex Nguyen — NPC rivals now get a series style's pose only with the universal stride (design doc 4.56, goal rules audit finding), and run_styles and ascension_perks are listed in TestConfig; run_styles 56/0 both worlds, merged into feature/alex/rec7.
 546. 2026-12-16 — Alex Nguyen — Fixed ui_run_visual's slot swap to pair two catalog characters (starter_db and the first NinjaRun row) instead of the foe_db model; checks unchanged, offline red 0, audit PASS (orch/rec7/runvisual-fix ab4579df).
+547. 2026-12-16 — Alex Nguyen — Added GhostToast and SquadChip to the UiSpec screen inventory (Studio ui_inventory finding; SquadChip was missing on main too); merged into feature/alex/rec7.
 
 ## What's next
 **Lead reruns ui_run_visual in Studio (front window, one Studio) on rec7 and on main as the baseline to separate warm-up or throttling from the swap fix.**
