@@ -11,6 +11,7 @@ local catalog = require(Shared.CharacterCatalog)
 local config = require(Shared.GachaConfig)
 local format = require(Shared.HudFormat)
 local RaceConfig = require(Shared.RaceConfig)
+local WeatherConfig = require(Shared.WeatherConfig) -- design doc 4.55: Index drop text
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -1130,7 +1131,9 @@ local function refreshIndex()
 		tile.Name.Text = owned and tile.Spec.Name or "???"
 		tile.Art.ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.new(0, 0, 0)
 		tile.Locked.Visible = not owned
-		tile.Info.Text = owned and format.RateText(RaceConfig.Cruise(tile.Spec)) or tile.Spec.Rarity
+		-- Design doc 4.55: an undiscovered event-only character says which weather drops it (WeatherConfig.DropText)
+		local dropText = not owned and tile.Spec.Event and WeatherConfig.DropText(tile.Spec.Event)
+		tile.Info.Text = owned and format.RateText(RaceConfig.Cruise(tile.Spec)) or dropText or tile.Spec.Rarity
 		-- No Equip row on an undiscovered card: its rarity and name drop to the bottom edge.
 		tile.Info.Position = UDim2.new(0, 8, 1, owned and -78 or -48)
 		tile.Name.Position = UDim2.new(0, 8, 1, owned and -62 or -32)

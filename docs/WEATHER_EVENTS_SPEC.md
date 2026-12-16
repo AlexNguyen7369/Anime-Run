@@ -10,9 +10,10 @@ Cited by: `src/shared/WeatherConfig.luau`, `src/server/GachaService.luau`, `src/
 
 Design doc rules:
 
-- DD 3, line 45 (carried over from IVS): "Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only
-  characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner
-  2026-11-03); numbers and the Night Race cap: 4.49 (owner 2026-11-30, approved as recommended)".
+- DD 3, line 45 (carried over from IVS; amended 2026-12-16 by 4.55): "Weather events (Rain, Night Race, Gold Rush,
+  Clear, Aurora); 3 event-only characters, not rollable, dropped during their own weather (4.55, owner 2026-12-16),
+  listed in the Index as undiscovered tiles, kept in saves that own them (owner 2026-11-03); numbers and the Night Race
+  cap: 4.49 (owner 2026-11-30, approved as recommended)".
 - DD 4.49, lines 996-998 (owner 2026-11-30, approved as recommended): "Weather numbers are the shipped
   `WeatherConfig` values (a pick every 15 minutes lasting 3 minutes, 5 events at equal chance; Rain Luck x2; Night
   Race Money x2 and NPC speed x1.25; Gold Rush Money x3; Aurora Luck x1.5 and Money x1.5; **placeholders**), to be
@@ -114,20 +115,26 @@ Rule: DD 4.55 (owner 2026-12-16, picked "Weather-event drop (Recommended)"), whi
 - When the player WINS an NPC track (`Server/RaceService` `finishRace`, a win: not a loss, not a frozen finish, never a
   duel or boss event, which finish no NPC race) while a weather runs (`WeatherService.Current()`), the server rolls once
   for each event-only character whose `Event` is that weather: `rain` Giyo (`ds_water`), `night` Toje (`jk_night`),
-  `gold` Rojer (`sea_gold`). Clear, Aurora and no weather drop nothing. The same rule in both worlds (DD 4.55 names no
-  world; the Index is shared, DD 4.47).
+  `gold` Rojer (`sea_gold`). Clear, Aurora and no weather drop nothing.
+- Worlds (**proposed**, open for the owner): drops happen in both worlds, as DD 4.55 names no world. The three
+  characters are World 1 characters. DD 4.47 says each world's Index lists its own world's characters (so World 2's
+  Index shows no tile and no "Drops in" text for them), while ownership and Copies are shared across worlds; in World 2
+  a World 1 character runs at x0.1 cruise (DD 4.47). The alternative is World 1 only.
 - Chance: 1 in `WeatherConfig.EVENT_DROP_CHANCE` = 400 per won track (**proposed**, DD 4.55). Luck never changes it:
   no weather Luck, potion, pass, stat point, relic or Ascension multiplier (**proposed**, DD 4.55). The roll uses
   `Server/EventDropService`'s random source (`Random.new()`; tests inject their own with `SetRandom`).
 - Free, never bought: DD 6's paid random rules do not apply (DD 4.55).
 - A drop goes through the normal ownership path, `GachaService.Grant`: a first copy discovers the character (Index,
-  stat points, Discoveries quest progress), a later one adds 1 to `Copies` (DD 4.53 stars follow). It fills an empty
-  Team slot like a kept roll (`GachaService.FillTeam`).
+  stat points), a later one adds 1 to `Copies` (DD 4.53 stars follow). Like the other grants that are not rolls
+  (daily, starter, code) it moves no Discoveries quest and does not fill a Team slot (**proposed**; the kept-roll team
+  fill rule covers rolls only).
 - Full bag: a drop is a grant that is not a roll, so it ignores the cap and is never auto sold
   (`docs/BAG_AND_AUTOSELL_SPEC.md` "Full bag", which lists the non-roll grants; drop added there, **proposed** reading).
 - Shown with the big roll popup (DD 4.40): the server sends the player's `RollResult` with emphasized = true (turbo 1,
-  nothing sold), and the server-wide announcement (`GachaService.Announce`). It moves no `Rolls`, Turbo or roll quest
-  (**proposed**: a drop is not a roll).
+  nothing sold), and the server-wide announcement (`GachaService.Announce`). Always the big popup: 4.40's rarity bar for
+  rolls does not apply to a drop (**proposed**, DD 4.55 asks for the big popup). It moves no `Rolls`, Turbo or roll
+  quest (**proposed**: a drop is not a roll). Open: the popup and the chat line show the catalog odds and the word
+  "rolled"; a drop wording is for the owner.
 - Index: an undiscovered event-only character's tile reads "Drops in <weather> weather" in place of its rarity, the
   weather's name in title case: "Drops in Rain weather", "Drops in Night Race weather", "Drops in Gold Rush weather"
   (text **proposed**, `WeatherConfig.DropText`). Discovered tiles are unchanged.
