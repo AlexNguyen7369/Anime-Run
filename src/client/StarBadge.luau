@@ -20,11 +20,94 @@ function StarBadge.Count(id, player)
 	return entry and StarConfig.StarLevel(entry:GetAttribute("Copies")) or 0
 end
 
--- Puts (or updates) the CopyStars row in `parent` for `stars`. `props`: Position, AnchorPoint, TextSize (px, >= 13),
--- ZIndex, TextXAlignment. Returns the label.
+-- Design doc 4.33 / 4.42 "Nothing under 13 px", on screen: a fixed TextSize is drawn times the UIScales above it (a
+-- panel's Fit / BaseScale), so the row's size is raised until it draws at TEXT_FLOOR px. Motion scales (MotionScale,
+-- HoverScale) rest at 1 and are left out, as RacerUiController's floorText does.
+StarBadge.TEXT_FLOOR = 13
+local function screenScale(gui)
+	local scale, o = 1, gui
+	while o and not o:IsA("LayerCollector") do
+		local s = o:FindFirstChildOfClass("UIScale")
+		if s and s.Name ~= "MotionScale" and s.Name ~= "HoverScale" then
+			scale *= s.Scale
+		end
+		o = o.Parent
+	end
+	return scale
+end
+
+-- The label's size for its asked size and star count: at least TEXT_FLOOR px on screen, the box just wide enough for
+-- the stars it shows (so five stars stay inside a card), plus room for the outline.
+local function layout(label)
+	local asked = label:GetAttribute("AskedTextSize") or 18
+	local scale = screenScale(label.Parent)
+	local size = asked
+	if scale > 0 then
+		size = math.max(size, math.ceil(StarBadge.TEXT_FLOOR / scale - 1e-3))
+	end
+	local stars = math.max(1, label:GetAttribute("CopyStars") or 0)
+	if label.TextSize ~= size then
+		label.TextSize = size
+	end
+	local box = UDim2.fromOffset(math.ceil(size * 1.05) * stars + 4, size + 4)
+	if label.Size ~= box then
+		label.Size = box
+	end
+end
+
+-- Re-lays the row out when a UIScale above it changes (a panel re-fit on resize) or it moves.
+local watched = setmetatable({}, { __mode = "k" })
+local function watch(label)
+	local conns = watched[label]
+	if conns then
+		for _, c in conns do
+			c:Disconnect()
+		end
+	end
+	conns = {}
+	watched[label] = conns
+	local o = label.Parent
+	while o and not o:IsA("LayerCollector") do
+		local s = o:FindFirstChildOfClass("UIScale")
+		if s and s.Name ~= "MotionScale" and s.Name ~= "HoverScale" then
+			table.insert(
+				conns,
+				s:GetPropertyChangedSignal("Scale"):Connect(function()
+					if label.Parent then
+						layout(label)
+					end
+				end)
+			)
+		end
+		o = o.Parent
+	end
+	-- a card is rebuilt often (Backpack render): its connections on the panel's long-lived UIScales go with it
+	table.insert(
+		conns,
+		label.Destroying:Connect(function()
+			for _, c in conns do
+				c:Disconnect()
+			end
+			watched[label] = nil
+		end)
+	)
+	table.insert(
+		conns,
+		label.AncestryChanged:Connect(function()
+			if label.Parent then
+				layout(label)
+				watch(label)
+			end
+		end)
+	)
+end
+
+-- Puts (or updates) the CopyStars row in `parent` for `stars`. `props`: Position, AnchorPoint, TextSize (the asked
+-- size in the parent's units; raised to 13 px on screen), ZIndex, TextXAlignment. Returns the label.
 function StarBadge.Set(parent, stars, props)
 	stars = StarConfig.Clean(stars)
 	local label = parent:FindFirstChild(StarBadge.NAME)
+	local fresh = label == nil
 	if not label then
 		label = Instance.new("TextLabel")
 		label.Name = StarBadge.NAME
@@ -41,17 +124,18 @@ function StarBadge.Set(parent, stars, props)
 		label.Parent = parent
 	end
 	props = props or {}
-	local size = math.max(13, props.TextSize or 18)
-	label.TextSize = size
+	label:SetAttribute("AskedTextSize", math.max(StarBadge.TEXT_FLOOR, props.TextSize or 18))
 	label.AnchorPoint = props.AnchorPoint or Vector2.new(0, 0)
 	label.Position = props.Position or UDim2.fromOffset(8, 8)
-	-- wide enough for five stars at this size; the row grows from its anchored side
-	label.Size = UDim2.fromOffset(math.ceil(size * 1.05) * StarConfig.MAX_STARS, size + 4)
 	label.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
 	label.ZIndex = props.ZIndex or 8
 	label.Text = StarConfig.Glyphs(stars)
 	label.Visible = stars > 0
 	label:SetAttribute("CopyStars", stars)
+	layout(label)
+	if fresh then
+		watch(label)
+	end
 	return label
 end
 
