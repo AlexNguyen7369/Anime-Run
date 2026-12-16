@@ -70,6 +70,7 @@ Sizes, timings and colours **proposed**. Approved walkthrough, condensed:
 
 ```
 Stamina = Base(rarity or override)
+        x Stars         (1 + 0.05 x the character's Copies stars 0-5, design doc 4.53, proposed; docs/STARS_SPEC.md)
         x Category      (Sprinter 0.9, Balanced 1, Marathoner 1.1; proposed 2026-11-02)
         x (1 + 0.05 x Alloc_Stamina + upgrade tree Stamina bonus)   (tree: +0.10 per tier, owner 2026-11-03)
         x Potion        (the active Stamina potion tier's multi at run start, else 1)

@@ -377,6 +377,9 @@ function Tests.awakening()
 		else
 			starred.GachaData[slow]:SetAttribute("Stars", 5) -- World 1 ignores it
 		end
+		-- both players hold the same Copies, so the Copies stars (design doc 4.53) cancel out of the ratio
+		plain.GachaData[slow]:SetAttribute("Copies", 0)
+		starred.GachaData[slow]:SetAttribute("Copies", 0)
 		local a, b = runSeconds(plain), runSeconds(starred)
 		local want = W2 and 1.15 or 1
 		flag("run_stamina_scaled", type(a) == "number" and close(b / a, want), b and a and b / a, want)
@@ -412,6 +415,8 @@ function Tests.awakening()
 				elseif starred then
 					p.GachaData[slow]:SetAttribute("Stars", 5) -- World 1 ignores it
 				end
+				-- both players hold the same Copies, so the Copies stars (design doc 4.53) cancel out of the ratio
+				p.GachaData[slow]:SetAttribute("Copies", 0)
 				assert(S.Join(p), "join refused")
 				return p:GetAttribute("BossTeamStamina1")
 			end

@@ -42,6 +42,7 @@ local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local RosterCard = require(script.Parent:WaitForChild("RosterCard"))
 local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
 local SlotPicker = require(script.Parent:WaitForChild("SlotPicker"))
+local StarBadge = require(script.Parent:WaitForChild("StarBadge"))
 local TouchTarget = require(script.Parent:WaitForChild("TouchTarget"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
@@ -1715,6 +1716,14 @@ function render()
 			a.PlateRarity.Text = spec.Rarity
 			a.PlateRarity.TextColor3 = RAR_DARK[spec.Rarity] or RAR_DARK.Common
 			RosterCard.Gear(a.PlateFace, id, player, a.GearY, a.GearSize, views)
+			-- Copies stars (design doc 4.53, STARS_SPEC 3, proposed): centred under the nameplate
+			StarBadge.Set(a.Nameplate, StarBadge.Count(id, player), {
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 1, 2),
+				TextSize = 22,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				ZIndex = 5,
+			})
 			total += RaceConfig.Cruise(spec)
 		else
 			local gearFrame = a.PlateFace:FindFirstChild("Gear")
@@ -2062,6 +2071,21 @@ task.spawn(function()
 	end
 	data.ChildAdded:Connect(changed)
 	data.ChildRemoved:Connect(changed)
+	-- A Copies change that moves a card's Copies stars (design doc 4.53) redraws the open page
+	local function watchStars(entry)
+		local shown = StarBadge.Count(entry.Name, player)
+		entry:GetAttributeChangedSignal("Copies"):Connect(function()
+			local stars = StarBadge.Count(entry.Name, player)
+			if stars ~= shown then
+				shown = stars
+				changed()
+			end
+		end)
+	end
+	for _, entry in data:GetChildren() do
+		watchStars(entry)
+	end
+	data.ChildAdded:Connect(watchStars)
 	local models = ReplicatedStorage:WaitForChild("CharacterModels")
 	if models:GetAttribute("Ready") ~= true then
 		models:GetAttributeChangedSignal("Ready"):Wait()

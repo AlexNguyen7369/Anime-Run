@@ -33,6 +33,7 @@ local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local SlotPicker = require(script.Parent:WaitForChild("SlotPicker"))
 local RosterCard = require(script.Parent:WaitForChild("RosterCard"))
+local StarConfig = require(shared:WaitForChild("StarConfig"))
 local StaminaConfig = require(shared:WaitForChild("StaminaConfig"))
 local SidekickConfig = require(shared:WaitForChild("SidekickConfig"))
 local RelicConfig = require(shared:WaitForChild("RelicConfig"))
@@ -545,14 +546,18 @@ local function characterTile(spec, order)
 	return b
 end
 
+-- The card's Details hint: its facts, then its Copies stars line (design doc 4.53, StarConfig.DetailsText, proposed).
 local function characterFacts(spec)
+	local data = player:FindFirstChild("GachaData")
+	local entry = data and data:FindFirstChild(spec.Id)
 	return string.format(
-		"%s (%s, %s): %s, %.1f s stamina.",
+		"%s (%s, %s): %s, %.1f s stamina. %s",
 		spec.Name,
 		spec.Rarity,
 		spec.Category or "Balanced",
 		HudFormat.RateText(RaceConfig.Cruise(spec)),
-		StaminaConfig.Seconds(spec)
+		StaminaConfig.Seconds(spec),
+		StarConfig.DetailsText(entry and entry:GetAttribute("Copies") or 0)
 	)
 end
 
