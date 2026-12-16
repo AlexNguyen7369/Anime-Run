@@ -27,7 +27,7 @@ DD 3 (DD:47): "Session-locked saves through `UpdateAsync`" (carried over from IV
 | DataStore | `PlayerStats_v2` (v1 kept untouched) | `src/server/PlayerData.luau:40` |
 | Key | `Player_<UserId>` | `src/server/PlayerData.luau:201-206` |
 | Studio test key | `Test_<TestSaveKey>_<UserId>` when ReplicatedStorage attribute `TestSaveKey` is set in Studio | `src/server/PlayerData.luau:199-204` |
-| `VERSION` | 21 (DD 4.52: 20 with `Ascension`, `AscensionPoints` and `RebirthBest`; 21 with `AscensionPerks`, owner 2026-12-16) | `src/server/PlayerData.luau:41` |
+| `VERSION` | 21 (DD 4.52: 20 with `Ascension`, `AscensionPoints` and `RebirthBest`; 21 with `AscensionPerks`, owner 2026-12-16) | `src/server/PlayerData.luau:42` |
 
 ### Load (one `UpdateAsync` per attempt)
 
