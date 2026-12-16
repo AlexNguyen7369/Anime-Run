@@ -535,8 +535,9 @@
 532. 2026-12-09 — Alex Nguyen — Merged PR #41 and PR #42 (Ascension + Analytics) into main at the owner's request and deleted the 168 remote branches already in main.
 533. 2026-12-09 — Alex Nguyen — Merged PR #44 (HUD icons), PR #43 (notes) and PR #45 (fourth leaderboard) into main at the owner's request.
 534. 2026-12-09 — Alex Nguyen — Fixed short screens (401-500 px tall) where panels covered Auto/Upgrade: the pair now hides under an open panel at 500 or less (owner pick), checked in Studio at 1271x408 and 1271x601.
+535. 2026-12-16 — Alex Nguyen — Wrote the rules for the seven recommendations (design doc 4.52 perk list, 4.53 Copies stars, 4.54 ghost races, 4.55 event drops, 4.56 series run styles, 4.57 relay rules, funnel steps 9-11) and the relay spec for owner review on feature/alex/rec7.
 
 ## What's next
-**Owner creates the 7 badges and sends their ids; the lead wires them in. Publishing waits until the owner says the game is ready (owner 2026-12-09: "game is not ready to publish yet").**
+**Agents 1-3 build Copies stars, series run styles, Ascension perks, funnel steps 9-11, ghost races and event drops on orch/rec7/<task> branches; the lead merges each into feature/alex/rec7 after green tests and a rules audit.**
 
-**Why this is next:** every built change is merged and green; the badge ids are the last owner-only input still open, and publishing is held by the owner.
+**Why this is next:** the rules are committed, so code can start; the goal harness and the PR into main depend on all six landing, and relay waits for the owner's spec review.
