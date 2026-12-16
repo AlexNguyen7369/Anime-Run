@@ -285,7 +285,7 @@ local function step(view, now)
 			view.Slide = nil
 		end
 	end
-	view.Phase = RunnerVisual.Advance(view.Phase, rs, dt)
+	view.Phase = RunnerVisual.Advance(view.Phase, rs, dt, RunnerVisual.StrideOf(copy)) -- the style's stride (4.56)
 	local root = feet * CFrame.new(0, RunnerFactory.HIP_HEIGHT, 0)
 	RunnerVisual.Pose(copy, root, view.Phase, rs > 0 and 1 or 0)
 	if dashAt then
