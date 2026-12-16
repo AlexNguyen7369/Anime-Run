@@ -498,7 +498,9 @@ function Tests.analytics()
 		buyAny(broke)
 		flag("refused_upgrade_no_step", #fake.steps(broke) == 0, #fake.steps(broke), 0)
 
-		-- step 9 Team Full (owner 2026-12-16): a team change that takes the team from fewer than 3 to 3
+		-- step 9 Team Full (owner 2026-12-16): a team change that takes the team from fewer than 3 to 3, in World 1, by a
+		-- player with no rebirth (as steps 10 and 11; PR #47 review); World 2 never sends it
+		local fullWant = world == 1 and 1 or 0
 		local trio = {}
 		for _, spec in catalog.All() do
 			if #trio < 3 and spec.Rollable then
@@ -513,10 +515,42 @@ function Tests.analytics()
 		flag("team_two_no_step", setTwo == true and #fake.steps(filler) == 0, #fake.steps(filler), 0)
 		local setThree = gacha.SetTeam(filler, { trio[1], trio[2], trio[3] })
 		local fillSteps = fake.steps(filler)
-		flag("team_full_step", setThree == true and #fillSteps == 1 and fillSteps[1] == 9, #fillSteps, 1)
+		flag(
+			"team_full_step",
+			setThree == true and #fillSteps == fullWant and (fullWant == 0 or fillSteps[1] == 9),
+			#fillSteps,
+			fullWant
+		)
 		gacha.SetTeam(filler, { trio[1] })
 		gacha.SetTeam(filler, { trio[3], trio[2], trio[1] })
-		flag("team_full_once", #fake.steps(filler) == 1, #fake.steps(filler), 1)
+		flag("team_full_once", #fake.steps(filler) == fullWant, #fake.steps(filler), fullWant)
+		-- a reborn player (RebirthBest above 0) who refills a team is not onboarding
+		local rebornFiller = loaded(nil)
+		rebornFiller:SetAttribute("RebirthBest", 1)
+		for _, id in trio do
+			gacha.Grant(rebornFiller, id)
+		end
+		gacha.SetTeam(rebornFiller, { trio[1], trio[2] })
+		local rebornThree = gacha.SetTeam(rebornFiller, { trio[1], trio[2], trio[3] })
+		flag(
+			"reborn_team_full_no_step",
+			rebornThree == true and #fake.steps(rebornFiller) == 0,
+			#fake.steps(rebornFiller),
+			0
+		)
+		local rebornRoll = loaded(nil)
+		rebornRoll:SetAttribute("RebirthLevel", 1)
+		for _, id in trio do
+			gacha.Grant(rebornRoll, id)
+		end
+		gacha.SetTeam(rebornRoll, { trio[1], trio[2] })
+		gacha.FillTeam(rebornRoll, trio[3])
+		flag(
+			"reborn_fill_team_full_no_step",
+			#fake.steps(rebornRoll) == 0 and #gacha.TeamList(rebornRoll) == 3,
+			#fake.steps(rebornRoll),
+			0
+		)
 		-- a save loaded with a full team: reordering it is not a first
 		local fullSave = loaded({ Version = 21, Cars = trio, Team = trio, Rolls = 3 })
 		gacha.SetTeam(fullSave, { trio[3], trio[2], trio[1] })
@@ -533,7 +567,12 @@ function Tests.analytics()
 		gacha.SetTeam(rollFill, { trio[1], trio[2] })
 		gacha.FillTeam(rollFill, trio[3])
 		local rollFillSteps = fake.steps(rollFill)
-		flag("fill_team_full_step", #rollFillSteps == 1 and rollFillSteps[1] == 9, #rollFillSteps, 1)
+		flag(
+			"fill_team_full_step",
+			#rollFillSteps == fullWant and (fullWant == 0 or rollFillSteps[1] == 9),
+			#rollFillSteps,
+			fullWant
+		)
 		flag("upgrade_sink_once", n == 1, n, 1)
 
 		-- Rebirth (Money sink of the whole balance, Gameplay) and the first rebirth step 7, once

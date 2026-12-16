@@ -379,6 +379,14 @@ function GachaService.Announce(player, id, rolls, drop)
 	end
 end
 
+-- Onboarding step 9 (docs/ANALYTICS_SPEC.md): a team change from fewer than 3 to 3, in World 1, by a player with no
+-- rebirth (as steps 10 and 11), so a veteran refilling a team never counts.
+local function teamFullStep(player, before, after)
+	if WorldConfig.Id == 1 and before < TEAM_SIZE and after == TEAM_SIZE and AnalyticsEvents.NeverReborn(player) then
+		AnalyticsEvents.Step(player, "Team Full")
+	end
+end
+
 -- A kept roll fills an empty Team slot, never a filled one (owner 2026-11-20, TEAM_AND_STAMINA_SPEC "Team"). A run's Team
 -- is fixed, so a roll kept while racing waits (session only) until the player is on foot; `id` nil just applies the wait.
 local pendingFill = setmetatable({}, { __mode = "k" }) -- player -> ids, oldest first
@@ -404,9 +412,7 @@ function GachaService.FillTeam(player, id)
 	if value ~= player:GetAttribute("Team") then
 		player:SetAttribute("Team", value)
 	end
-	if before < TEAM_SIZE and #team == TEAM_SIZE then
-		AnalyticsEvents.Step(player, "Team Full") -- onboarding step 9 (docs/ANALYTICS_SPEC.md)
-	end
+	teamFullStep(player, before, #team)
 end
 
 -- One roll at the player's luck, times the Turbo tier's Multi on every turbo roll (UpgradeService.AdvanceTurbo: the
@@ -776,9 +782,7 @@ function GachaService.SetTeam(player, ids)
 	local before = #GachaService.TeamList(player)
 	player:SetAttribute("Team", table.concat(ids, ","))
 	player:SetAttribute("EquippedCharacter", ids[1])
-	if before < TEAM_SIZE and #ids == TEAM_SIZE then
-		AnalyticsEvents.Step(player, "Team Full") -- onboarding step 9 (docs/ANALYTICS_SPEC.md)
-	end
+	teamFullStep(player, before, #ids)
 	return true, "Team updated"
 end
 

@@ -41,15 +41,15 @@ economy, funnel and custom events, patterns). In short:
 
 | Step | Name | Sent when | Where |
 |---|---|---|---|
-| 1 | `Joined` | A brand new save loads in World 1. This is the "spawn": the moment the starter popup is set up | `GachaService.luau:707` (`CheckStarter`) |
-| 2 | `Starter Picked` | The starter pick is accepted | `GachaService.luau:730` (`PickStarter`) |
-| 3 | `First Roll` | The roll that makes `Rolls` 1 | `GachaService.luau:444` (`rollOnce`) |
+| 1 | `Joined` | A brand new save loads in World 1. This is the "spawn": the moment the starter popup is set up | `GachaService.luau:732` (`CheckStarter`) |
+| 2 | `Starter Picked` | The starter pick is accepted | `GachaService.luau:755` (`PickStarter`) |
+| 3 | `First Roll` | The roll that makes `Rolls` 1 | `GachaService.luau:451` (`rollOnce`) |
 | 4 | `First Race` | An NPC race finish, won or lost, in World 1 by a player whose `BestTrack` is 0 (`finishRace` runs only for NPC races, so a duel finish never counts) | `RaceService.luau:521` (`finishRace`) |
 | 5 | `First Race Won` | The same finish, won | `RaceService.luau:523` |
 | 6 | `First Sidekick` | A summon that keeps a Sidekick while `SidekickFreeUsed` is still false: the free summon, or a paid one before it | `SidekickService.luau:141` (`summon`) |
 | 7 | `First Rebirth` | A rebirth to level 1 by a player whose `Ascension` attribute is 0 | `RebirthService.luau:109` → `AnalyticsEvents.luau:317` (`Rebirthed`) |
 | 8 | `First Ascension` | An Ascension to rank 1 | `AnalyticsEvents.luau:326` (`Ascended`, from `AscensionService.Ascend`) |
-| 9 | `Team Full` | The first time a team holds 3 characters (owner 2026-12-16, **proposed**) | `GachaService.luau:761` (`SetTeam`), `GachaService.luau:407` (`FillTeam`, a kept roll) |
+| 9 | `Team Full` | The first time a team holds 3 characters (owner 2026-12-16), in World 1, by a player with no rebirth (PR #47 review, 2026-12-16) (**proposed**) | `GachaService.luau:785` (`SetTeam`), `GachaService.luau:415` (`FillTeam`, a kept roll), both through `teamFullStep` (`:384`) |
 | 10 | `First Loss` | The first NPC race lost, in World 1, by a player with no rebirth (owner 2026-12-16, **proposed**) | `RaceService.luau:534` (`finishRace`) |
 | 11 | `First Upgrade` | The first upgrade-tree purchase by a player with no rebirth (owner 2026-12-16, **proposed**) | `UpgradeService.luau:207` (`Buy`) |
 
@@ -66,12 +66,14 @@ Each step is sent only when the saved data shows that the step is reached for th
 - level 1 with no Ascension (step 7);
 - rank 1 (step 8);
 - a team change (`SetTeam`, or a kept roll filling a slot, `FillTeam`) that takes the team from fewer than 3
-  characters to 3; a load never counts, so a save that already holds a full team never sends it (step 9);
+  characters to 3, in World 1, by a player whose `RebirthBest` is 0; a load never counts, so a save that already holds
+  a full team never sends it, and a veteran who refills a team never does either (step 9, World 1 and no rebirth
+  since the PR #47 review, 2026-12-16, **proposed**);
 - a World 1 NPC race lost (not frozen) by a player whose `RebirthBest` is 0, so neither a rebirth nor an Ascension has
   happened (step 10);
 - an upgrade-tree purchase that takes the player's bought tiles from none to one, by a player whose `RebirthBest` is 0
   (step 11).
-- "No rebirth" (steps 10 and 11) is `AnalyticsEvents.NeverReborn`: `RebirthBest` 0 and `RebirthLevel` 0 (the level
+- "No rebirth" (steps 9, 10 and 11) is `AnalyticsEvents.NeverReborn`: `RebirthBest` 0 and `RebirthLevel` 0 (the level
   is checked too for a player whose `RebirthBest` is not set yet; `RebirthBest` is never below it).
 
 `AnalyticsEvents.Step` also sends each step at most once per player per server session.
@@ -111,9 +113,9 @@ sent. Everything else is sent at once.
 |---|---|---|---|---|
 | Race win pay (NPC race, `payOut`) | Gameplay | `RaceWin` | yes | `RaceService.luau:385` / `:389` |
 | Race pad pay (run with no NPC, `payPads`) | Gameplay | `RacePad` | yes | `RaceService.luau:608` / `:610` |
-| Roll sold by auto sell | Shop | `AutoSell` | yes | `GachaService.luau:450` / `:452` |
-| Spare sale, one character (`SellSpares`) | Shop | `SellSpares` | no | `GachaService.luau:559` / `:563` |
-| Spare sale, many (`SellSparesMany`) | Shop | `SellSpares` | no | `GachaService.luau:610` / `:614` |
+| Roll sold by auto sell | Shop | `AutoSell` | yes | `GachaService.luau:457` / `:459` |
+| Spare sale, one character (`SellSpares`) | Shop | `SellSpares` | no | `GachaService.luau:584` / `:588` |
+| Spare sale, many (`SellSparesMany`) | Shop | `SellSpares` | no | `GachaService.luau:635` / `:639` |
 | Relic sale | Shop | `SellRelic` | no | `RelicService.luau:161` / `:165` |
 | Boss stage 1 pay | Gameplay | `BossStage1` | no | `BossEventService.luau:342` / `:344` |
 
