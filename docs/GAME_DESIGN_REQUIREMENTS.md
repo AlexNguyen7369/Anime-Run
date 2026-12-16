@@ -1230,7 +1230,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 ## 7. Technical and data requirements
 
 - Rojo project, Luau, `--!nonstrict`, tabs, same layout as IVS (`src/shared`, `src/server`, `src/client`).
-- Save (`PlayerData` VERSION 19, 20 once 4.52 Ascension ships with `Ascension`, `AscensionPoints` and `RebirthBest`; the shipped list is the rule, CORE-11, owner 2026-11-30, approved as recommended): `Money`, `Gems`,
+- Save (`PlayerData` VERSION 21: 20 added 4.52 Ascension's `Ascension`, `AscensionPoints` and `RebirthBest`, 21 added the 4.52 perks' `AscensionPerks` (owner 2026-12-16); the shipped list is the rule, CORE-11, owner 2026-11-30, approved as recommended): `Money`, `Gems`,
   `BossCredit`, `LastBossTeam`, `Sidekicks`, `CharacterGear`, `SidekickAutoSell`, `SidekickFreeUsed`, `SidekickPity`,
   `SidekickLegendaryPity`, `Relics`, `RelicGear`, `Cars` (sorted owned character ids; the IVS key name stays), `Copies`,
   `Team = { id1, id2, id3 }`, `Equipped`, `Rolls`, `StatAlloc` (incl. `Stamina`), `AutoSell`, `AutoSellChance`, `Upgrades`,
