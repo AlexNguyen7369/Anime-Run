@@ -64,14 +64,22 @@ Each step is sent only when the saved data shows that the step is reached for th
 - `BestTrack` 0 (steps 4 and 5);
 - `SidekickFreeUsed` false (step 6);
 - level 1 with no Ascension (step 7);
-- rank 1 (step 8).
+- rank 1 (step 8);
+- a team change (`SetTeam`, or a kept roll filling a slot, `FillTeam`) that takes the team from fewer than 3
+  characters to 3; a load never counts, so a save that already holds a full team never sends it (step 9);
+- a World 1 NPC race lost (not frozen) by a player whose `RebirthBest` is 0, so neither a rebirth nor an Ascension has
+  happened (step 10);
+- an upgrade-tree purchase that takes the player's bought tiles from none to one, by a player whose `RebirthBest` is 0
+  (step 11).
 
 `AnalyticsEvents.Step` also sends each step at most once per player per server session.
 
 Repeats can still happen in a few cases, but only across sessions:
 - a player who joins and leaves before picking a starter (step 1);
 - a player who loses races but never wins one (step 4);
-- a paid summon and then the free one (step 6).
+- a paid summon and then the free one (step 6);
+- a player who empties a full team and fills it again in a later session (step 9);
+- a player who loses races in more than one session before a first rebirth (step 10).
 
 Roblox's onboarding funnel counts each step once per player and ignores repeats, so a repeat only costs one event of
 the rate budget. This is why no saved key was added. The save list in design doc 7 is the owner's rule (CORE-11), and

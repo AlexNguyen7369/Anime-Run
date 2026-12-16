@@ -98,7 +98,7 @@ function Tests.analytics()
 
 	-- The guide's limits: at most 10 currencies, 100 custom event names, 100 funnel steps, 3 custom fields
 	flag("two_currencies", A.MONEY == "Money" and A.GEMS == "Gems")
-	flag("steps_8", #A.STEPS == 8, #A.STEPS, 8)
+	flag("steps_11", #A.STEPS == 11, #A.STEPS, 11) -- 9-11: owner 2026-12-16 (docs/ANALYTICS_SPEC.md section 2)
 	local names = {}
 	for _, name in A.STEPS do
 		names[name] = true
@@ -113,10 +113,17 @@ function Tests.analytics()
 			"First Sidekick",
 			"First Rebirth",
 			"First Ascension",
+			"Team Full",
+			"First Loss",
+			"First Upgrade",
 		}
 	do
 		flag("step_named_" .. name, names[name] == true)
 	end
+	-- step numbers never change meaning: the new steps are appended
+	flag("step_9_team_full", A.STEPS[9] == "Team Full", A.STEPS[9])
+	flag("step_10_first_loss", A.STEPS[10] == "First Loss", A.STEPS[10])
+	flag("step_11_first_upgrade", A.STEPS[11] == "First Upgrade", A.STEPS[11])
 	local panels = 0
 	for _ in A.PANELS do
 		panels += 1
@@ -447,7 +454,6 @@ function Tests.analytics()
 		end
 		row, n = one(builder, { flow = "Sink" })
 		flag("upgrade_bought", boughtTile ~= nil)
-		flag("upgrade_sink_once", n == 1, n, 1)
 		flag(
 			"upgrade_sink_shape",
 			boughtTile ~= nil
@@ -456,6 +462,79 @@ function Tests.analytics()
 				and row.sku == boughtTile
 				and row.ending == cash(builder)
 		)
+		-- step 11 (owner 2026-12-16): the purchase that takes the owned tiles from none to one, with no rebirth
+		local builderSteps = fake.steps(builder)
+		flag("first_upgrade_step", #builderSteps == 1 and builderSteps[1] == 11, #builderSteps, 1)
+		local function buyAny(p)
+			for _, tile in tree.Tiles() do
+				local id = type(tile) == "table" and tile.Id or tile
+				if upgrades.Buy(p, id) == true then
+					return id
+				end
+			end
+			return nil
+		end
+		buyAny(builder)
+		flag("second_upgrade_no_step", #fake.steps(builder) == 1, #fake.steps(builder), 1)
+		-- a save that already owns a tile: its next purchase is not a first (no session guard involved)
+		local owner = loaded({ Version = 21, Upgrades = { boughtTile }, Rolls = 1 })
+		setCash(owner, 1e12)
+		local ownerBought = buyAny(owner)
+		flag("owned_tile_save_no_upgrade_step", ownerBought ~= nil and #fake.steps(owner) == 0, #fake.steps(owner), 0)
+		-- a reborn player (RebirthBest above 0) whose tree is empty is not onboarding
+		local rebornBuilder = loaded(nil)
+		rebornBuilder:SetAttribute("RebirthBest", 1)
+		setCash(rebornBuilder, 1e12)
+		local rebornBought = buyAny(rebornBuilder)
+		flag(
+			"reborn_upgrade_no_step",
+			rebornBought ~= nil and #fake.steps(rebornBuilder) == 0,
+			#fake.steps(rebornBuilder),
+			0
+		)
+		-- a refused purchase sends nothing
+		local broke = loaded(nil)
+		setCash(broke, 0)
+		buyAny(broke)
+		flag("refused_upgrade_no_step", #fake.steps(broke) == 0, #fake.steps(broke), 0)
+
+		-- step 9 Team Full (owner 2026-12-16): a team change that takes the team from fewer than 3 to 3
+		local trio = {}
+		for _, spec in catalog.All() do
+			if #trio < 3 and spec.Rollable then
+				table.insert(trio, spec.Id)
+			end
+		end
+		local filler = loaded(nil)
+		for _, id in trio do
+			gacha.Grant(filler, id)
+		end
+		local setTwo = gacha.SetTeam(filler, { trio[1], trio[2] })
+		flag("team_two_no_step", setTwo == true and #fake.steps(filler) == 0, #fake.steps(filler), 0)
+		local setThree = gacha.SetTeam(filler, { trio[1], trio[2], trio[3] })
+		local fillSteps = fake.steps(filler)
+		flag("team_full_step", setThree == true and #fillSteps == 1 and fillSteps[1] == 9, #fillSteps, 1)
+		gacha.SetTeam(filler, { trio[1] })
+		gacha.SetTeam(filler, { trio[3], trio[2], trio[1] })
+		flag("team_full_once", #fake.steps(filler) == 1, #fake.steps(filler), 1)
+		-- a save loaded with a full team: reordering it is not a first
+		local fullSave = loaded({ Version = 21, Cars = trio, Team = trio, Rolls = 3 })
+		gacha.SetTeam(fullSave, { trio[3], trio[2], trio[1] })
+		flag("full_save_reorder_no_step", #fake.steps(fullSave) == 0, #fake.steps(fullSave), 0)
+		-- a refused team change sends nothing
+		local refusedTeam = loaded(nil)
+		gacha.SetTeam(refusedTeam, { trio[1], trio[2], trio[3] }) -- not owned
+		flag("refused_team_no_step", #fake.steps(refusedTeam) == 0, #fake.steps(refusedTeam), 0)
+		-- a kept roll filling the third slot (GachaService.FillTeam) is a team change too
+		local rollFill = loaded(nil)
+		for _, id in trio do
+			gacha.Grant(rollFill, id)
+		end
+		gacha.SetTeam(rollFill, { trio[1], trio[2] })
+		gacha.FillTeam(rollFill, trio[3])
+		local rollFillSteps = fake.steps(rollFill)
+		flag("fill_team_full_step", #rollFillSteps == 1 and rollFillSteps[1] == 9, #rollFillSteps, 1)
+		flag("upgrade_sink_once", n == 1, n, 1)
 
 		-- Rebirth (Money sink of the whole balance, Gameplay) and the first rebirth step 7, once
 		local rebirth, rebirthConfig = require(Server.RebirthService), require(Shared.RebirthConfig)
@@ -727,12 +806,23 @@ function Tests.analytics()
 		local outcome = raceTrack(loser, 1, FAST)
 		raceTrack(loser, 1, FAST)
 		local loserSteps = fake.steps(loser)
-		local wantLoser = world == 1 and 1 or 0
+		-- World 1: step 4 (first race) and step 10 (first loss, owner 2026-12-16), each once over two losses
+		local wantLoser = world == 1 and 2 or 0
 		flag("race_loss_ran", outcome == "Lose", outcome)
 		flag("first_race_step_once_world_" .. world, #loserSteps == wantLoser, #loserSteps, wantLoser)
 		if world == 1 then
 			flag("first_race_step_is_4", loserSteps[1] == 4)
+			flag("first_loss_step_is_10", loserSteps[2] == 10, loserSteps[2], 10)
 		end
+		-- step 10 needs no rebirth: a reborn player's loss is not onboarding (step 4 still follows BestTrack 0)
+		local rebornLoser = loaded(nil)
+		rebornLoser:SetAttribute("RebirthBest", 1)
+		raceTrack(rebornLoser, 1, FAST)
+		local rebornLoss = 0
+		for _, step in fake.steps(rebornLoser) do
+			rebornLoss += step == 10 and 1 or 0
+		end
+		flag("reborn_loss_no_step", rebornLoss == 0, rebornLoss, 0)
 		flag("race_loss_no_economy", #fake.find(loser, "Economy") == 0)
 		local winner = loaded(nil)
 		local m0, gm0 = cash(winner), gems(winner)
@@ -741,6 +831,7 @@ function Tests.analytics()
 		flag("race_win_ran", outcome == "Win" and wonMoney > 0 and wonGems > 0, outcome)
 		local winnerSteps = fake.steps(winner)
 		if world == 1 then
+			-- a win is no loss: no step 10
 			flag("first_win_steps_4_5", #winnerSteps == 2 and winnerSteps[1] == 4 and winnerSteps[2] == 5)
 		else
 			flag("world2_no_race_steps", #winnerSteps == 0, #winnerSteps, 0)
