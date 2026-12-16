@@ -267,6 +267,13 @@ UiSpec.Guis = {
 				Label = "TRACK CAMERA [TrackCamera]",
 			},
 			{
+				-- LocalPlayer attribute GhostRace (design doc 4.54, docs/GHOST_RACE_SPEC.md 7), session-local; unset = ON
+				Path = "Panel/Face/GhostRow/Face/GhostToggle/Face",
+				Does = "local",
+				Effect = "attr:GhostRace",
+				Label = "GHOST [GhostRace]",
+			},
+			{
 				-- Opens Client/RollOptions' Auto Sell popup, the only way in (owner 2026-11-09)
 				Path = "Panel/Face/AutoSellRow/Face/AutoSellToggle/Face",
 				Does = "local",
@@ -2474,6 +2481,33 @@ UiSpec.Clicks = {
 		},
 		NeedSetup = { "spy" },
 		Expect = { Remote = false, After = { "track_camera_flipped", "track_camera_label_follows_attr" } },
+	},
+	-- Ghost races (design doc 4.54, docs/GHOST_RACE_SPEC.md 7): LocalPlayer attribute GhostRace, unset = ON
+	{
+		Id = "ghost_off",
+		Gui = "RacerSettings",
+		Path = "Panel/Face/GhostRow/Face/GhostToggle/Face",
+		Prepare = {
+			Open = { "RacerSettings/Panel" },
+			Showcase = false,
+			AttrNot = { GhostRace = false },
+			LabelIs = "ON",
+		},
+		NeedSetup = { "spy" },
+		Expect = { Remote = false, After = { "ghost_flipped", "ghost_label_follows_attr" } },
+	},
+	{
+		Id = "ghost_on",
+		Gui = "RacerSettings",
+		Path = "Panel/Face/GhostRow/Face/GhostToggle/Face",
+		Prepare = {
+			Open = { "RacerSettings/Panel" },
+			Showcase = false,
+			AttrIs = { GhostRace = false },
+			LabelIs = "OFF",
+		},
+		NeedSetup = { "spy" },
+		Expect = { Remote = false, After = { "ghost_flipped", "ghost_label_follows_attr" } },
 	},
 	-- Compact roll -> enlarged view (docs/ROLL_ANIMATION_SPEC.md). Run these eleven in this order, with
 	-- auto_racing active and AutoRoll on; 'restore' afterwards puts AutoRoll back too. Each needs no_passes first: the creator's

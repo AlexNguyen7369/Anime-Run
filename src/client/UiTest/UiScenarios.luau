@@ -254,6 +254,7 @@ UiScenarios.Names = {
 	"ui_ascension", -- the ASCEND tab, view, confirm, profile title and rank glow (UiAscension; design doc 4.52, ASCENSION_SPEC 9)
 	"ui_ascension_phone", -- the same view at a phone-height game view (run there; it reports phone_view otherwise)
 	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
+	"ui_ghost_race", -- the ghost runner, its GHOST toggle and the NEW BEST toast (UiGhostRace; design doc 4.54, docs/GHOST_RACE_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
 	"ui_boss_guide", -- Gojio's conversation at the boss gate (UiBossGuide; docs/BOSS_GUIDE_SPEC.md)
 	-- Plaza portal motion: World Portal, Race Start and Boss Gate (UiPortalMotion; design doc 4.48, docs/PORTAL_MOTION_SPEC.md)
@@ -9417,6 +9418,10 @@ end
 for cond, fn in K.ascension.After do
 	access.After[cond] = fn
 end
+K.ghostRace = require(script.Parent.UiGhostRace).Build({ check = check })
+for name, fn in K.ghostRace.Scenarios do
+	S[name] = fn
+end
 K.pulseHold = require(script.Parent.UiPulseHold).Build({ check = check })
 for name, fn in K.pulseHold.Scenarios do
 	S[name] = fn
@@ -9895,6 +9900,7 @@ function Click.attrSnapshot()
 		ReduceEffects = attr("ReduceEffects") == true,
 		TopDownView = attr("TopDownView") == true,
 		TrackCamera = attr("TrackCamera") ~= false, -- unset = ON (docs/CAMERA_SPEC.md)
+		GhostRace = attr("GhostRace") ~= false, -- unset = ON (docs/GHOST_RACE_SPEC.md 7)
 		EquippedCharacter = attr("EquippedCharacter"),
 		StatPoints = attr("StatPoints") or 0,
 		Checkpoint = attr("Checkpoint"), -- checkpoint_not_optimistic (was never captured: the check compared to nil)
@@ -10855,6 +10861,14 @@ function UiScenarios.RunClick(id)
 			check(res, cond, attr("TrackCamera"), want, now == want)
 		elseif cond == "track_camera_label_follows_attr" then
 			local want = attr("TrackCamera") ~= false and "ON" or "OFF"
+			local actual = allText(button)
+			check(res, cond, actual, want, actual == want)
+		elseif cond == "ghost_flipped" then
+			local want = not pre.GhostRace
+			local now = attr("GhostRace") ~= false
+			check(res, cond, attr("GhostRace"), want, now == want)
+		elseif cond == "ghost_label_follows_attr" then
+			local want = attr("GhostRace") ~= false and "ON" or "OFF"
 			local actual = allText(button)
 			check(res, cond, actual, want, actual == want)
 		elseif cond == "settings_profile_category" then

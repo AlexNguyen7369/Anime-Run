@@ -1888,7 +1888,7 @@ RUNTIME["RacerSettings/Panel"] = function(out, frame, input)
 	local g = racerChrome(out, frame, input.Small, u)
 	g.tabsRow("Face/Header/Face/CategoryTabs")
 	local left, width = 56 + u(SPACE.Inset), g.W - 112 - 2 * u(SPACE.Inset)
-	local keys = { "Sound", "Effects", "Auto", "TrackCamera", "AutoSell" }
+	local keys = { "Sound", "Effects", "Auto", "TrackCamera", "Ghost", "AutoSell" } -- + GHOST (design doc 4.54)
 	local gap = u(SPACE.Gap)
 	local rowH = math.floor((g.Height - (#keys - 1) * gap) / #keys)
 	local toggleH = math.min(u(SPACE.ButtonSmall), rowH - u(SPACE.Inner))
