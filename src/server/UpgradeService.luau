@@ -202,6 +202,10 @@ function UpgradeService.Buy(player, tileId)
 		money.Value -= UpgradeTree.Price(tileId)
 	end
 	AnalyticsEvents.Sink(player, AnalyticsEvents.MONEY, UpgradeTree.Price(tileId), AnalyticsEvents.T.Shop, tileId)
+	-- onboarding step 11: the tile that takes the bought tiles from none to one, with no rebirth
+	if #folder(player):GetChildren() == 0 and AnalyticsEvents.NeverReborn(player) then
+		AnalyticsEvents.Step(player, "First Upgrade")
+	end
 	local entry = Instance.new("StringValue")
 	entry.Name = tileId
 	entry.Value = tileId
