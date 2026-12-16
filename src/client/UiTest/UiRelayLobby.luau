@@ -7,7 +7,8 @@
 --                   toasts (RelayLook.ClosedText; a declined invite leaves the lobby open), the clear-down (RelayState
 --                   cleared: the host's panel back to the no-lobby view, a guest's closed), and the drawn
 --                   layout at the view it runs in (desktop and phone: run it at both): inside the screen, 13 px text that
---                   fits, no outline under 16 px, no button over another.
+--                   fits, no outline under 16 px, no button over another, every button and friend row 40 tall in the
+--                   frame's units (design doc 4.42; RelayLook.BUTTON_H / ROW_H, the panel's UnitPx attribute).
 -- Nothing reaches the server: the scenario drives Client/RelayUi through its test seam (RelayUi/RelayTest: Feed fakes the
 -- server's Remotes.Relay messages and a friend list, Press runs the buttons' own handlers, Offline logs the sends in the
 -- Sent attribute instead of firing them). RelayState is set locally only and put back after.
@@ -234,6 +235,45 @@ function Module.Build(h)
 		h.checkList(res, tag .. "_buttons_apart", hits)
 	end
 
+	-- Design doc 4.42: buttons 40 tall in the frame's units, so 40 x the frame's px per unit (the card's UnitPx
+	-- attribute, AnimeSkin g.k) x any UIScale above, on screen; within 1.5 px for rounding.
+	local function judgeHeights(res, card, buttons, units, tag)
+		local k = card:GetAttribute("UnitPx")
+		h.check(res, tag .. "_unit_px", k, "a number", type(k) == "number")
+		if type(k) ~= "number" then
+			return
+		end
+		local bad, measured = {}, 0
+		for _, b in buttons do
+			if b and drawn(b) then
+				measured += 1
+				-- every UIScale above, the open tween's and hover's too: AbsoluteSize carries them all
+				local scale, o = 1, b
+				while o and not o:IsA("LayerCollector") do
+					local s = o:FindFirstChildOfClass("UIScale")
+					scale *= s and s.Scale or 1
+					o = o.Parent
+				end
+				local want = math.floor(units * k + 0.5) * scale
+				local got = b.AbsoluteSize.Y
+				if math.abs(got - want) > 1.5 then
+					table.insert(bad, ("%s %.1f px, want %.1f"):format(b.Name, got, want))
+				end
+			end
+		end
+		h.check(res, tag .. "_judged", measured, ">= 1", measured >= 1)
+		h.checkList(res, tag, bad)
+	end
+	local function rowButtons(p)
+		local list = {}
+		for _, c in p.Friends and p.Friends:GetChildren() or {} do
+			if c:IsA("GuiButton") then
+				table.insert(list, c)
+			end
+		end
+		return list
+	end
+
 	function scenarios.ui_relay_lobby(res)
 		local p = parts()
 		h.check(res, "relay_gui", p.Gui and p.Gui.ClassName or "missing", "ScreenGui RelayUi", p.Gui ~= nil)
@@ -275,6 +315,7 @@ function Module.Build(h)
 		judgeStrip(res, p, nil, "relay_no_lobby")
 		local rows, want = friendRows(p), wantRows(nil)
 		h.check(res, "relay_picker_free_friends", rows, want, rows == want)
+		judgeHeights(res, p.Panel, rowButtons(p), Look.ROW_H, "relay_rows_40")
 		h.check(res, "relay_no_lobby_no_start", p.Start and drawn(p.Start), false, not (p.Start and drawn(p.Start)))
 		h.check(res, "relay_no_lobby_no_leave", p.Leave and drawn(p.Leave), false, not (p.Leave and drawn(p.Leave)))
 		press(p, "Invite:" .. FRIENDS[1].UserId)
@@ -309,6 +350,7 @@ function Module.Build(h)
 		feed(p, lobby)
 		judgeStrip(res, p, lobby, "relay_host_ready")
 		h.check(res, "relay_start_lit", p.Start:GetAttribute("Lit"), true, p.Start:GetAttribute("Lit") == true)
+		judgeHeights(res, p.Panel, { p.Start, p.Leave }, Look.BUTTON_H, "relay_buttons_40")
 		press(p, "Start")
 		line = lastSent(p)
 		h.check(res, "relay_start_sends", line, "Start", line == "Start")
@@ -399,6 +441,7 @@ function Module.Build(h)
 		h.check(res, "relay_card_accept", textOf(accept), T.Accept, textOf(accept) == T.Accept)
 		h.check(res, "relay_card_decline", textOf(decline), T.Decline, textOf(decline) == T.Decline)
 		judgeLayout(res, p.Invite, "relay_card")
+		judgeHeights(res, p.Invite, { accept, decline }, Look.BUTTON_H, "relay_card_buttons_40")
 		press(p, "Accept")
 		line = lastSent(p)
 		h.check(res, "relay_accept_sends", line, "Respond,true", line == "Respond,true")

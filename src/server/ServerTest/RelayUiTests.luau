@@ -21,6 +21,9 @@ function Tests.relay_ui()
 	flag("max_players_3", look.MAX_PLAYERS == 3, look.MAX_PLAYERS, 3)
 	flag("max_invites_2", look.MAX_INVITES == 2, look.MAX_INVITES, 2)
 	flag("invite_seconds_15", look.INVITE_SECONDS == 15, look.INVITE_SECONDS, 15)
+	-- design doc 4.42: buttons 40 tall in the frame's units (the duel card's 44 is not copied; docs/BUGS.md)
+	flag("button_h_40", look.BUTTON_H == 40, look.BUTTON_H, 40)
+	flag("row_h_40", look.ROW_H == 40, look.ROW_H, 40)
 
 	-- section 7 texts
 	local T = look.Text or {}

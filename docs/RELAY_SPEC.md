@@ -122,7 +122,8 @@ Code: `src/client/RelayUi.client.luau` (ScreenGui `RelayUi`) draws; `src/shared/
 (texts, slots, who may be invited, START, Closed toasts), tested offline by `Scenarios.relay_ui`
 (`src/server/ServerTest/RelayUiTests.luau`). The client decides nothing: every action is a `Remotes.Relay` request the
 server checks again (section 6). Look and sizes follow design doc 4.42 (the Index frame, `AnimeSkin`, the 4.42 text
-sizes: nothing under 13 px, no outline under 16 px).
+sizes: nothing under 13 px, no outline under 16 px; buttons and friend rows 40 tall in the frame's units, not the duel
+card's 44, lead 2026-12-16).
 
 - **Start-pad prompt.** The client puts a `ProximityPrompt` named `RelayPrompt` (ActionText `Relay`, ObjectText
   `RELAY RUN`, 12 studs, no hold) on every part tagged `StartPad`. It shows while the player is free (the busy check of

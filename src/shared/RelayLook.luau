@@ -9,6 +9,8 @@ RelayLook.MAX_PLAYERS = 3 -- the host and up to 2 friends (design doc 4.57)
 RelayLook.MAX_INVITES = RelayLook.MAX_PLAYERS - 1
 RelayLook.INVITE_SECONDS = 15 -- the accept card when Invited carries no Seconds (RELAY_SPEC 6; the duel card's 15 s)
 RelayLook.PROMPT_DISTANCE = 12 -- studs, the start-pad prompt
+RelayLook.BUTTON_H = 40 -- frame units: design doc 4.42 "Buttons 40 tall" (not the duel card's 44, docs/BUGS.md)
+RelayLook.ROW_H = 40 -- frame units: a friend row is a button too
 
 RelayLook.Text = {
 	Title = "RELAY RUN",

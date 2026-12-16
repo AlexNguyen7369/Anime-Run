@@ -114,11 +114,13 @@ local friendList = make("UIListLayout", "Layout", friends, { SortOrder = Enum.So
 local empty = label("Empty", relayPanel, T.NoFriends)
 local start = button("Start", relayPanel, T.Start)
 local leave = button("Leave", relayPanel, T.Leave)
-local ROW_H, GAP, BUTTON_H, BUTTON_W, STRIP_H = 56, 12, 44, 240, 112
+local ROW_H, BUTTON_H = Look.ROW_H, Look.BUTTON_H -- 40 (design doc 4.42)
+local GAP, BUTTON_W, STRIP_H = 12, 240, 112
 
 -- Design doc 4.42, in the frame's units: the strip across the content top, three slots 12 apart; the picker under it;
--- LEAVE bottom-left and START bottom-right, 44 tall.
+-- LEAVE bottom-left and START bottom-right, 40 tall.
 relayFrame.OnLayout(function(g)
+	relayPanel:SetAttribute("UnitPx", g.k) -- px per frame unit, for ui_relay_lobby's 40-tall check
 	local c = g.Content
 	g.Place(strip, c.X, c.Y, c.W, STRIP_H)
 	local w = (c.W - GAP * (Look.MAX_PLAYERS - 1)) / Look.MAX_PLAYERS
@@ -170,12 +172,13 @@ local inviteText = make("TextLabel", "Text", invitePanel, {
 local accept = button("Accept", invitePanel, T.Accept)
 local decline = button("Decline", invitePanel, T.Decline)
 inviteFrame.OnLayout(function(g)
+	invitePanel:SetAttribute("UnitPx", g.k)
 	local c = g.Content
 	g.Place(inviteText, c.X, c.Y, c.W, 56) -- two Body lines
 	g.Role(inviteText, "Body")
-	local w, y = (c.W - 12) / 2, c.Y + c.H - 44
-	g.Place(accept, c.X, y, w, 44)
-	g.Place(decline, c.X + w + 12, y, w, 44)
+	local w, y = (c.W - 12) / 2, c.Y + c.H - BUTTON_H
+	g.Place(accept, c.X, y, w, BUTTON_H)
+	g.Place(decline, c.X + w + 12, y, w, BUTTON_H)
 	g.Button(accept, "Go")
 	g.Button(decline, "Danger")
 end)
