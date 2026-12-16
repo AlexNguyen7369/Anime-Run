@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-16, agent 1): relay in-run client on orch/rec7/relay-run (off rec7 f70a5871), pushed c67f9ca8
+- Client/RelayRun (banner, flash, result card, FollowUserId, OnMessage seam), RunnerView follows RelayActive, GhostRun hidden in a relay, UiRelayRun + UiSpec entries, RELAY_SPEC 7. Offline red 0 (W1 84 / 8258, W2 86 / 8569), ui_theme_check 738/0, audit PASS. Not run in Studio. Open for the lead: does the result card dim (4.42 popup vs toast); "RELAY COMPLETE" wording for a player who is out; the flash veil shares DisplayOrder 1 with the HUD; check NpcRacerView shows spectators no LoserScreen.
 ## RESUME HERE (2026-12-16, lead): PR #47 (rec7) merged into main by owner approval, merge 28dbc226. rec7 open item: relay runs, blocked on owner review of docs/RELAY_SPEC.md; owner questions in nightly-report.md 2026-12-16.
 
 ## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
