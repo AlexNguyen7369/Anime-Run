@@ -1501,10 +1501,13 @@ end
 -- ui_ascension (Client/UiTest/UiAscension; ASCENSION_SPEC 9.3): Remotes.Ascend swapped for a same-name proxy that logs
 -- every call (ReplicatedStorage.UiTestAscendSpy attribute Calls, JSON: the argument count of each) and answers
 -- false, "Please wait" (a real refusal string), so no UI test can really Ascend. restore:ascend_spy puts the original back.
-local ascendSpy = nil -- { original, proxy, folder }
+-- Remotes.AscensionPerkBuy (ASCENSION_SPEC 9.7) is proxied the same way: attribute PerkCalls logs each call's first
+-- argument (the perk id, or its type when it is not a string), the reply is the same false, "Please wait".
+local ascendSpy = nil -- { original, proxy, folder, perkOriginal, perkProxy }
 function setups.ascend_spy(_player)
 	if ascendSpy then
 		ascendSpy.folder:SetAttribute("Calls", "[]")
+		ascendSpy.folder:SetAttribute("PerkCalls", "[]")
 		return
 	end
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -1525,7 +1528,27 @@ function setups.ascend_spy(_player)
 		return false, "Please wait"
 	end
 	proxy.Parent = remotes
-	ascendSpy = { original = original, proxy = proxy, folder = folder }
+	folder:SetAttribute("PerkCalls", "[]")
+	local perkOriginal = remotes:WaitForChild("AscensionPerkBuy", 5)
+	assert(perkOriginal and perkOriginal:IsA("RemoteFunction"), "Remotes.AscensionPerkBuy RemoteFunction required")
+	perkOriginal.Name = "UiTestOriginal_AscensionPerkBuy"
+	local perkProxy = Instance.new("RemoteFunction")
+	perkProxy.Name = "AscensionPerkBuy"
+	perkProxy:SetAttribute("UiTestIntercepted", true)
+	perkProxy.OnServerInvoke = function(_caller, id)
+		local log = HttpService:JSONDecode(folder:GetAttribute("PerkCalls") or "[]")
+		table.insert(log, type(id) == "string" and id or type(id))
+		folder:SetAttribute("PerkCalls", HttpService:JSONEncode(log))
+		return false, "Please wait"
+	end
+	perkProxy.Parent = remotes
+	ascendSpy = {
+		original = original,
+		proxy = proxy,
+		folder = folder,
+		perkOriginal = perkOriginal,
+		perkProxy = perkProxy,
+	}
 end
 
 local function restoreAscendSpy()
@@ -1534,6 +1557,8 @@ local function restoreAscendSpy()
 	end
 	ascendSpy.proxy:Destroy()
 	ascendSpy.original.Name = "Ascend"
+	ascendSpy.perkProxy:Destroy()
+	ascendSpy.perkOriginal.Name = "AscensionPerkBuy"
 	ascendSpy.folder:Destroy()
 	ascendSpy = nil
 end

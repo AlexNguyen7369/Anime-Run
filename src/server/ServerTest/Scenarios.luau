@@ -12962,6 +12962,7 @@ Scenarios.world2_cast = require(script.Parent.World2CastTests).world2_cast
 Scenarios.world2_welcome = require(script.Parent.World2WelcomeTests).world2_welcome -- WORLD2_SPEC "Welcome"
 Scenarios.badges = require(script.Parent.BadgeTests).badges -- design doc 4.51, docs/BADGES_SPEC.md
 Scenarios.ascension = require(script.Parent.AscensionTests).ascension -- design doc 4.52, docs/ASCENSION_SPEC.md
+Scenarios.ascension_perks = require(script.Parent.AscensionPerkTests).ascension_perks -- design doc 4.52 perk list (owner 2026-12-16), ASCENSION_SPEC 11
 Scenarios.analytics = require(script.Parent.AnalyticsTests).analytics -- design doc 7 "Analytics", docs/ANALYTICS_SPEC.md
 -- design doc 4.46 "neon dojo trim" (2026-12-08), UPGRADE_TREE_SPEC section 5 "Colours"
 Scenarios.upgrade_tree_look = require(script.Parent.UpgradeLookTests).upgrade_tree_look

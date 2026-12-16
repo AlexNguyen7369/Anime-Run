@@ -133,6 +133,47 @@ function Tests.ascension_ui()
 	flag("profile_none", text("ProfileText", 0) == "None yet", text("ProfileText", 0))
 	local profileWant = "Rank 3 · " .. tostring(titles[3])
 	flag("profile_rank", text("ProfileText", 3) == profileWant, text("ProfileText", 3), profileWant)
+
+	-- 9.7 PERKS (DD 4.52 perk list, owner 2026-12-16; wordings proposed): the card mirrors AscensionConfig.CanBuyPerk
+	local perks = type(config.PERKS) == "table" and config.PERKS or {}
+	flag("perks_listed", #perks == 4, #perks, 4)
+	if type(look.PerkCard) == "function" and type(config.CanBuyPerk) == "function" and #perks == 4 then
+		local bag, violet, prism = perks[1], perks[2], perks[4]
+		local c = look.PerkCard(bag.Id, 2, 3)
+		flag("perk_card_name", c.Name == bag.Name, c.Name, bag.Name)
+		flag("perk_card_bag_info", c.Info == "+10 Bag spaces · 2/5 bought", c.Info, "+10 Bag spaces · 2/5 bought")
+		flag("perk_card_cost", c.Cost == "1 PT", c.Cost, "1 PT")
+		flag("perk_card_buy_active", c.Label == "BUY" and c.Active == true)
+		local short = look.PerkCard(prism.Id, 0, 2)
+		flag("perk_card_short_idle", short.Label == "BUY" and short.Active == false and short.Cost == "3 PTS")
+		local owned = look.PerkCard(violet.Id, 1, 9)
+		flag("perk_card_owned", owned.Label == "OWNED" and owned.Active == false, owned.Label, "OWNED")
+		flag("perk_card_trail_info", owned.Info == "Trail · equip it from the Backpack", owned.Info)
+		local full = look.PerkCard(bag.Id, 5, 9)
+		flag("perk_card_max", full.Label == "MAX" and full.Active == false, full.Label, "MAX")
+		local agree = true
+		for _, perk in perks do
+			for count = 0, perk.Max + 1 do
+				for points = 0, 4 do
+					agree = agree
+						and look.PerkCard(perk.Id, count, points).Active
+							== (config.CanBuyPerk(points, count, perk.Id) == true)
+				end
+			end
+		end
+		flag("perk_card_matches_server_rule", agree)
+		flag("perk_card_unknown_nil", look.PerkCard("rainbow_trail", 0, 9) == nil)
+	else
+		flag("perk_card_api", false)
+	end
+	flag("perks_points_one", text("PerkPointsText", 1) == "1 POINT TO SPEND", text("PerkPointsText", 1))
+	flag("perks_points_many", text("PerkPointsText", 4) == "4 POINTS TO SPEND", text("PerkPointsText", 4))
+	flag(
+		"perks_any_affordable",
+		type(look.AnyPerkAffordable) == "function"
+			and look.AnyPerkAffordable(1, {}) == true
+			and look.AnyPerkAffordable(0, {}) == false
+	)
 	return r
 end
 
