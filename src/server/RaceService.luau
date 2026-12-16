@@ -536,6 +536,11 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			local firstClear = track.Number > (player:GetAttribute("BestTrack") or 0)
 			reachTrack(player, track.Number)
 			rewardTrackWin(track.Number)
+			-- design doc 4.55: a won track may drop the running weather's event-only character (Server/EventDropService)
+			local dropOk, dropErr = pcall(require(script.Parent.EventDropService).OnTrackWon, player, track.Number)
+			if not dropOk then
+				warn("EventDrop: " .. tostring(dropErr))
+			end
 			BadgeAwards.RaceWon(player, track.Number) -- design doc 4.51: First Victory, World 1 Track 10
 			local gemsPaid = GemConfig.TrackWin(track.Number) + (firstClear and GemConfig.FirstClear(track.Number) or 0)
 			if MoneyService.AddGems(player, gemsPaid) ~= nil then

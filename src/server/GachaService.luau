@@ -487,6 +487,21 @@ local function playRoll(player, roll)
 	end
 end
 
+-- Event drop (design doc 4.55, docs/WEATHER_EVENTS_SPEC.md "Event drops"): the big roll popup (4.40) for a dropped
+-- character, as an emphasized RollResult with no turbo and nothing sold, plus the server announcement. Moves no Rolls.
+function GachaService.ShowDrop(player, id, isNew)
+	playRoll(player, {
+		Id = id,
+		IsNew = isNew == true,
+		Turbo = 1,
+		Emphasized = true,
+		SoldFor = 0,
+		Sold = false,
+		Luck = nil,
+	})
+	GachaService.Announce(player, id, cleanCount(player:GetAttribute("Rolls")))
+end
+
 -- The fifth return value is what auto sell paid for this roll (0 when it was kept; at the cap $0 or the room left), the
 -- seventh whether auto sell took it.
 function GachaService.Roll(player, roller)
