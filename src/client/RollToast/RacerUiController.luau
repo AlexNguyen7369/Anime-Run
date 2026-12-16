@@ -214,6 +214,16 @@ trackCameraRow.Parent = settings.AutoRow.Parent.Parent
 settings.TrackCameraRow = trackCameraRow.Face
 settings.TrackCameraName = settings.TrackCameraRow.TrackCameraName
 settings.TrackCameraToggle = settings.TrackCameraRow.TrackCameraToggle.Face
+-- GHOST row (design doc 4.54, docs/GHOST_RACE_SPEC.md 7), built the same way, below TRACK CAMERA.
+local ghostRow = settings.AutoRow.Parent:Clone()
+ghostRow.Name = "GhostRow"
+for _, d in ghostRow:GetDescendants() do
+	d.Name = string.gsub(d.Name, "^Auto", "Ghost")
+end
+ghostRow.Parent = settings.AutoRow.Parent.Parent
+settings.GhostRow = ghostRow.Face
+settings.GhostName = settings.GhostRow.GhostName
+settings.GhostToggle = settings.GhostRow.GhostToggle.Face
 
 hud.Gui.DisplayOrder = 1
 local racerPanels = { Index = index, Stats = stats, Settings = settings, Rebirth = rebirth }
@@ -379,7 +389,7 @@ for order, spec in profileRows do
 	profileLabels[row] = { name, value }
 end
 
-local SETTINGS_KEYS = { "Sound", "Effects", "Auto", "TrackCamera", "AutoSell" } -- the Settings tab's rows, in order
+local SETTINGS_KEYS = { "Sound", "Effects", "Auto", "TrackCamera", "Ghost", "AutoSell" } -- the Settings tab's rows, in order
 -- The footer plate's count line for the shown tab.
 local function settingsFooterText(showSettings)
 	return showSettings and (#SETTINGS_KEYS .. " SETTINGS") or (#profileRows .. " PROFILE LINES")
@@ -393,6 +403,7 @@ local function setSettingsCategory(category)
 	settings.EffectsRow.Parent.Visible = showSettings
 	settings.AutoRow.Parent.Visible = showSettings
 	settings.TrackCameraRow.Parent.Visible = showSettings
+	settings.GhostRow.Parent.Visible = showSettings
 	settings.AutoSellRow.Parent.Visible = showSettings
 	profileHost.Visible = not showSettings
 	settingsTabLit(showSettings)
@@ -889,6 +900,18 @@ settings.TrackCameraToggle.Activated:Connect(function()
 	UiFeedback.Play("Toggle")
 end)
 refreshTrackCamera()
+
+-- Ghost (design doc 4.54, docs/GHOST_RACE_SPEC.md 7): LocalPlayer attribute GhostRace, session-local; unset = ON.
+local function refreshGhost()
+	label(settings.GhostName, "GHOST")
+	switch(settings.GhostToggle, player:GetAttribute("GhostRace") ~= false)
+end
+settings.GhostToggle.Activated:Connect(function()
+	player:SetAttribute("GhostRace", player:GetAttribute("GhostRace") == false)
+	refreshGhost()
+	UiFeedback.Play("Toggle")
+end)
+refreshGhost()
 
 -- Optional bird's-eye camera for auto racing. Mouse-wheel zoom changes the
 -- camera height, keeping the runner visible from above instead of using a chase

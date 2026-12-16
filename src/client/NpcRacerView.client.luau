@@ -18,6 +18,7 @@ local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
+local GhostRun = require(script.Parent:WaitForChild("GhostRun")) -- design doc 4.54: the ghost reads the same events
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("NpcRace")
 
 local player = Players.LocalPlayer
@@ -388,6 +389,7 @@ remote.OnClientEvent:Connect(function(event)
 	if type(event) ~= "table" then
 		return
 	end
+	GhostRun.OnRaceEvent(event)
 	if event.Type == "Start" then
 		startNpc(event)
 		if runStart == nil then

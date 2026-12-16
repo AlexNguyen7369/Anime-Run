@@ -25,10 +25,11 @@ recommended). Every value below marked **proposed** is tunable; the rest is the 
 
 ## 3. Pace and path
 - Rail: the player's own lane, `TrackBuilder.RacePath(layout, LANE_OFFSET)` placed at the track's chain origin
-  (`NpcRacer.LanePath(entry, TrackBuilder.LANE_OFFSET)`), the same right-hand lane the player's runner runs.
+  (`NpcRacer.LanePath(entry, TrackBuilder.LANE_OFFSET)`), the same right-hand lane the player's runner runs
+  (**proposed**; 4.54 names no lane).
 - Pace: even along the lane. `t` seconds after `ServerStart` the ghost is at distance `Length x t / BestTime`, so it
   reaches the finish exactly `BestTime` seconds after the start (**proposed**: an even pace, not a replay of the best
-  run). After the finish it stands at the finish line until the next `Start`, `Reset` or `Stop`.
+  run). After the finish it stands at the finish line until the next `Start`, `Reset` or `Stop` (**proposed**).
 - Code: `Shared/GhostRace` (pure maths: `ShouldShow`, `Profile`, `Fraction`, `IsNewBest`), posed with
   `NpcRacer.PoseAt` and `Client/RunnerVisual.Pose` like the NPC (reuses the NPC's rail-follow code).
 
@@ -38,27 +39,29 @@ recommended). Every value below marked **proposed** is tunable; the rest is the 
   own value. No aura, no trail: every ParticleEmitter, Trail, Beam, BillboardGui, Light and the run-style accent is
   removed (**proposed**). No collision, no touch, no query.
 - Named `Ghost_<UserId>`, attribute `IsGhost = true`, parented to Workspace on this client only.
-- No name label and no indicator arrow (the NPC keeps its own, design doc 4.26).
+- No name label and no indicator arrow (**proposed**; the NPC keeps its own, design doc 4.26).
 
 ## 5. When it shows and goes
 - Shown at a `Start` event when `GhostRace.ShouldShow` is true: a positive `BestTime`, the Ghost setting on, not in a
   duel or boss event.
 - Removed at the next `Start` (a new track builds its own ghost), at `Reset` (a loss), at `Stop`, when the setting is
-  turned off (at once, mid-race), and when the player enters a duel or boss event.
+  turned off (at once, mid-race), and when the player enters a duel or boss event (**proposed**, except that 4.54 rules
+  it out of duels and boss events).
 - Turning the setting back on mid-race does not bring the ghost back until the next track's `Start` (**proposed**).
 
 ## 6. NEW BEST toast
 - On a `Result` event with `Result = "Win"` and `NewBest = true` for a track that had a best time at its `Start`
   (`GhostRace.IsNewBest(result, priorBest)`), the client shows a short toast "NEW BEST" (**proposed** text) with the new
-  time, e.g. "NEW BEST 0:12.34". The first win of a track sets a best time but beats none, so it shows no toast.
+  time, e.g. "NEW BEST 0:12.34" (the time after the words is **proposed**). The first win of a track sets a best time but beats none, so it shows no toast.
 - The server decides the best time (`RaceTimeService.Record`); the client only shows the event's values.
-- Toast: ScreenGui `GhostToast` (DisplayOrder 5, under panels), one TextLabel `Toast` at the top centre under the race
-  bar, 2.0 s (**proposed**) then hidden; UiTheme font and stroke; pops with `UiMotion.Pop` (reduced effects: no pop).
+- Toast (all **proposed**): ScreenGui `GhostToast` (DisplayOrder 5, under panels), one TextLabel `Toast` 340 x 44 px,
+  top centre 150 px down (under the race bar), gold, 2.0 s then hidden; UiTheme font and stroke; pops with
+  `UiMotion.Pop` (reduced effects: no pop).
   Shown whether or not the Ghost setting is on (it is about the time, not the ghost) (**proposed**).
 
 ## 7. Setting
 - Settings row GHOST, ON / OFF pill like the other rows, below TRACK CAMERA; the panel keeps its size and fits one more
-  row (`SETTINGS_KEYS` gains "Ghost").
+  row (`SETTINGS_KEYS` gains "Ghost") (row place, upper-case label and panel size **proposed**).
 - Stored as the LocalPlayer attribute `GhostRace`, session-local like `TrackCamera` (4.12) and `TopDownView` (not
   saved). Unset = ON (default ON, **proposed**).
 
