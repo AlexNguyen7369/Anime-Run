@@ -5649,5 +5649,77 @@ UiSpec.RelayRun = {
 	FakeUserId = -99057, -- the fake other relay runner the scenario draws (no real player has a negative id)
 	PhoneMaxHeight = 500,
 }
+---------------------------------------------------------------------------------------------------------------
+-- Relay lobby (design doc 4.57; docs/RELAY_SPEC.md sections 6 and 7, all proposed; Client/RelayUi, Shared/RelayLook).
+-- ScreenGui RelayUi: RelayPanel (Title, Close, Strip/Slot1..3 with Leg / Name / Mark, Friends/Friend_<userId> rows,
+-- Empty, Start, Leave), InvitePanel (Title, Text, Accept, Decline), Toast (TextLabel, never Active), and the Studio test
+-- seam RelayTest (Feed, Press; attributes Offline, Sent). The server drives it with Remotes.Relay messages (Kind
+-- Invited / Lobby / Closed); the buttons answer with Remotes.Relay:FireServer("Invite", userId) / ("Respond", boolean) /
+-- ("Start") / ("Leave"). The buttons need lobby state the fixtures can not make: ui_relay_lobby presses them through
+-- the seam with sends logged, not fired.
+UiSpec.Guis.RelayUi = {
+	Source = "Client/RelayUi",
+	NonInteractiveParts = { "Toast" },
+	Panels = { "RelayPanel", "InvitePanel" },
+	Buttons = {
+		{
+			Path = "RelayPanel/Close",
+			Does = "close_panel",
+			Panel = "RelayUi/RelayPanel",
+			Text = "X",
+			ClickCoverage = "ui_relay_lobby",
+		},
+		{
+			Path = "RelayPanel/Friends/*",
+			Does = "remote",
+			Remote = "Relay",
+			Args = "Invite, <that row's userId>",
+			Count = "dynamic",
+			ClickCoverage = "ui_relay_lobby",
+		},
+		{
+			Path = "RelayPanel/Start",
+			Does = "remote",
+			Remote = "Relay",
+			Args = "Start (lit only with a friend ready)",
+			Text = "START",
+			ClickCoverage = "ui_relay_lobby",
+		},
+		{
+			Path = "RelayPanel/Leave",
+			Does = "remote",
+			Remote = "Relay",
+			Args = "Leave",
+			Text = "LEAVE",
+			ClickCoverage = "ui_relay_lobby",
+		},
+		{
+			Path = "InvitePanel/Accept",
+			Does = "remote",
+			Remote = "Relay",
+			Args = "Respond, true",
+			Text = "ACCEPT",
+			ClickCoverage = "ui_relay_lobby",
+		},
+		{
+			Path = "InvitePanel/Decline",
+			Does = "remote",
+			Remote = "Relay",
+			Args = "Respond, false",
+			Text = "DECLINE",
+			ClickCoverage = "ui_relay_lobby",
+		},
+	},
+}
+for path, name in { ["RelayUi/RelayPanel"] = "Relay", ["RelayUi/InvitePanel"] = "RelayInvite" } do
+	UiSpec.PanelSwitch.Names[path] = name
+	table.insert(UiSpec.AllowOverlap, { path, "RacerHud/Money" })
+end
+table.insert(CLOSED, "RelayUi/RelayPanel")
+table.insert(CLOSED, "RelayUi/InvitePanel")
+-- RelayUi/Toast hides when any other panel opens, but stays over the Relay panel (a declined invite is shown to the host
+-- in the open lobby, RELAY_SPEC 7): judged by ui_relay_lobby, so it is not in HiddenWhilePanelOpen ("any" would be wrong).
+table.insert(UiSpec.ClientScripts, "RelayUi")
+table.insert(UiSpec.Remotes, "Relay") -- Server/RelayService (RELAY_SPEC 6)
 
 return UiSpec
