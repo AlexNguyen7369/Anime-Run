@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-16, agent 1): ui_run_visual swap fix on orch/rec7/runvisual-fix (off rec7 23babdd8), pushed ab4579df
+- The first-8-rows Studio failures were diagnosed as not 4.56 code (row order unchanged; root motion never reads RunStyles); likely throttling or warm-up, and the lead is running main as the baseline. The one real 4.56 change was the swap pair (foe_db): firstOf now takes catalog rows only. Offline red 0 (W1 84 / 8256, W2 86 / 8567). Audit PASS.
 ## RESUME HERE (2026-12-16, agent 1): NPC pose only on orch/rec7/npc-pose (off rec7 2aea7c8d), pushed 5bed45ee
 - DD 4.56 goal-audit fix: RunStyles.StrideFor(name, npc), RunnerVisual.StrideOf(model, npc), NpcRacerView npc=true; spec says pose only. run_styles 56/0 (red first), floor 56. TestConfig: run_styles, ascension_perks. Offline red 0 (W1 84 / 8256, W2 86 / 8567). Audit PASS.
 - Owner question: the PlazaSkyLoop runners (client display only) still draw the series stride; are they NPCs?

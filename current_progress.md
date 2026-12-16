@@ -546,8 +546,9 @@
 543. 2026-12-16 — Alex Nguyen — Fixed the Studio ui_stars scenario: it now picks an owned character of this world and opens the Index, the Backpack Characters view and the Team page itself (test seam TabTest), restoring panels, tab and Copies; merged into feature/alex/rec7.
 544. 2026-12-16 — Alex Nguyen — Made NPCs wearing a styled character draw the pose only at the universal stride (design doc 4.56), fixed the spec line, and listed run_styles and ascension_perks in TestConfig; run_styles 56/0, offline red 0, audit PASS (orch/rec7/npc-pose 5bed45ee).
 545. 2026-12-16 — Alex Nguyen — NPC rivals now get a series style's pose only with the universal stride (design doc 4.56, goal rules audit finding), and run_styles and ascension_perks are listed in TestConfig; run_styles 56/0 both worlds, merged into feature/alex/rec7.
+546. 2026-12-16 — Alex Nguyen — Fixed ui_run_visual's slot swap to pair two catalog characters (starter_db and the first NinjaRun row) instead of the foe_db model; checks unchanged, offline red 0, audit PASS (orch/rec7/runvisual-fix ab4579df).
 
 ## What's next
-**Lead merges orch/rec7/npc-pose, reruns the goal-level rules audit and ui_stars in Studio, and asks the owner whether the plaza loop runners count as NPCs (pose only).**
+**Lead reruns ui_run_visual in Studio (front window, one Studio) on rec7 and on main as the baseline to separate warm-up or throttling from the swap fix.**
 
-**Why this is next:** the goal audit's 4.56 blocking item is fixed on this branch; rec7's PR waits on a clean goal audit and the Studio checks.
+**Why this is next:** the first-rows failures look like throttling or warm-up rather than the 4.56 code, and the run-visual gate must be green before rec7's PR.
