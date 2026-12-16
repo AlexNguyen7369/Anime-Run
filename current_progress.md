@@ -552,6 +552,7 @@
 549. 2026-12-16 — Alex Nguyen — Copies stars draw their dark outline only at 16 px or more on screen (design doc 4.42), with STARS_SPEC 3 and ui_stars' two-way outline check to match; offline red 0, audit PASS (orch/rec7/stars-outline 169c7d40).
 550. 2026-12-16 — Alex Nguyen — Kept the 5-star Backpack row inside its card: outline room only when outlined, plus a width fit that never goes under 13 px; offline red 0, audit PASS (orch/rec7/stars-backpack 9d0a021a).
 551. 2026-12-16 — Alex Nguyen — boss_paid rejoin_record_version now expects save VERSION 21 (stale since 20, found by the lead's full Studio server run); SAVE_SPEC VERSION line ref.
+552. 2026-12-16 — Alex Nguyen — Analytics funnel step 9 Team Full limited to World 1 and players with no rebirth (PR #47 review); spec refs re-pointed.
 
 ## What's next
 **Lead reruns ui_stars in Studio in both worlds (and a small-phone size) on orch/rec7/stars-backpack and merges it into rec7 if green.**
