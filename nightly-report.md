@@ -327,7 +327,7 @@
 Goal rec7, the lead's seven recommendations, owner 2026-12-16. Integration branch `feature/alex/rec7`, draft PR #47 into main.
 
 ### Blocked (needs you)
-- **Merge PR #47 into main** (https://github.com/AlexNguyen7369/Anime-Run/pull/47): a fresh reviewer gave MERGE REVIEW: APPROVE with no blocking items. It is not merged because merging was never pre-approved, and the PR stays a draft. Question: may I merge it?
+- (ANSWERED 2026-12-16 "merge PR 47, approved": merged, 28dbc226.) **Merge PR #47 into main** (https://github.com/AlexNguyen7369/Anime-Run/pull/47): a fresh reviewer gave MERGE REVIEW: APPROVE with no blocking items. It is not merged because merging was never pre-approved, and the PR stays a draft. Question: may I merge it?
 - **Relay runs (4.57)**: only the rules and `docs/RELAY_SPEC.md` are written, with no code, as you picked. Three questions before the build: does the NPC pause during the hand-off flash; who gets BestTrack and checkpoint credit for tracks won in another player's leg; may a Roblox Party fill the lobby (that changes 4.57's "friends of the host").
 - **Owner questions logged** (`docs/OWNER_QUESTIONS.md`, "2026-12-16 rec7"):
   - Should a World 2 Awakening spend lower the Copies star level? As built: yes.
