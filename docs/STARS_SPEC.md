@@ -44,9 +44,10 @@ characterFacts). Tests: `Server/ServerTest/StarsTests.luau` `stars` (server, off
 
 ## 3. Display (all **proposed**)
 
-- Stars: a row of 1-5 small gold "★" (`UiTheme.Palette.Unbanked` gold, dark outline) named `CopyStars`, attribute
-  `CopyStars` = the count; no row at 0 stars. The client reads the replicated `GachaData.<id>.Copies` and counts the stars with
-  `StarConfig.StarLevel` (display only; the server's numbers decide the Stamina).
+- Stars: a row of 1-5 small gold "★" (`UiTheme.Palette.Unbanked` gold; dark outline at 16 px or more on screen, none
+  below: design doc 4.42 "no outline under 16 px") named `CopyStars`, attribute `CopyStars` = the count; no row at 0
+  stars. The client reads the replicated `GachaData.<id>.Copies` and counts the stars with `StarConfig.StarLevel`
+  (display only; the server's numbers decide the Stamina).
   - Index card: top-left under the card's top edge, owned cards only (an undiscovered card shows none).
   - Roster card (Backpack Characters tab, Team panel roster): bottom-left, on the cruise line, left of the cruise.
   - Team altar nameplate: centred just under the plate (the plate face has no room beside the rarity: the gear icons
