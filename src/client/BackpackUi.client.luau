@@ -981,17 +981,37 @@ function render()
 	end
 end
 
+local function pickTab(name)
+	if name ~= current then
+		UiFeedback.Play("TabSwitch")
+	end
+	current = name
+	panel:SetAttribute("Tab", current) -- read by Studio UI tests (UiStars) to put the tab back
+	hintText = ""
+	if name ~= "Characters" then
+		leaveSelect()
+	end
+	render()
+end
+panel:SetAttribute("Tab", current)
 for name, refs in tabs do
 	refs.Button.Activated:Connect(function()
-		if name ~= current then
-			UiFeedback.Play("TabSwitch")
+		pickTab(name)
+	end)
+end
+-- Studio test seam (Client/UiTest/UiStars): a LocalScript can not fire Activated, so the scenario picks a tab through
+-- the same handler. Studio only.
+if game:GetService("RunService"):IsStudio() then
+	local folder = Instance.new("Folder")
+	folder.Name = "TabTest"
+	local press = Instance.new("BindableEvent")
+	press.Name = "Press"
+	press.Parent = folder
+	folder.Parent = panel
+	press.Event:Connect(function(name)
+		if tabs[name] then
+			pickTab(name)
 		end
-		current = name
-		hintText = ""
-		if name ~= "Characters" then
-			leaveSelect()
-		end
-		render()
 	end)
 end
 close.Activated:Connect(function()

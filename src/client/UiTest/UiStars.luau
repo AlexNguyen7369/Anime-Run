@@ -1,7 +1,10 @@
 --!nonstrict
--- Copies stars on screen (design doc 4.53, docs/STARS_SPEC.md 3; look and placement proposed). Runs in either place.
--- ui_stars: one owned character (the Team's first, else any owned) has its replicated GachaData Copies set here locally
---   (display only; the server never sees it) to 0, 4, 5, 40 and 250, then put back. At each value its Index card
+-- Copies stars on screen (design doc 4.53, docs/STARS_SPEC.md 3 and 4; look and placement proposed). Runs in either place.
+-- ui_stars: one owned character with an Index tile in this world (a Team member first, else any) has its replicated
+--   GachaData Copies set here locally
+--   (display only; the server never sees it) to 0, 4, 5, 40 and 250, then put back. The scenario opens each panel
+--   itself (UiScenarios setPanels; the Backpack's Characters view through its TabTest seam) and puts the panels and the
+--   Backpack tab back. At each value its Index card
 --   (RacerIndex/Panel/Face/GridHost/Gallery/<id>), its Backpack card (RacerBackpack/Panel/Items/<id>, Characters view)
 --   and, when it is on the Team, its altar nameplate (RacerTeam/Panel/Altars/Altar<n>/Nameplate) hold a TextLabel
 --   CopyStars with attribute CopyStars = StarConfig.StarLevel(copies) and Text = StarConfig.Glyphs(stars), drawn gold
@@ -99,57 +102,108 @@ function Module.Build(h)
 		end
 	end
 
+	-- Opens only `path` (UiScenarios setPanels), runs fn, puts the panels back, whatever fn does.
+	local function within(res, path, fn)
+		local restore = h.setPanels({ path })
+		local ok, err = pcall(fn)
+		restore()
+		h.check(res, "completed_" .. path, ok and "ok" or tostring(err), "ok", ok)
+	end
+
 	function scenarios.ui_stars(res)
 		local data = player:FindFirstChild("GachaData")
+		-- an owned character with an Index tile in this world (Catalog.All()), a Team member first
 		local team = string.split(player:GetAttribute("Team") or "", ",")
-		local id = team[1] ~= "" and data and data:FindFirstChild(team[1]) and team[1] or nil
-		if not id and data then
-			for _, entry in data:GetChildren() do
-				id = id or (Catalog.Get(entry.Name) and entry.Name) or nil
-			end
+		local indexed = {}
+		for _, spec in Catalog.All() do
+			indexed[spec.Id] = true
 		end
-		h.check(res, "owned_character", id, "an owned id", id ~= nil)
+		local id
+		for _, member in team do
+			id = id or (indexed[member] and data and data:FindFirstChild(member) and member) or nil
+		end
+		for _, spec in data and Catalog.All() or {} do
+			id = id or (data:FindFirstChild(spec.Id) and spec.Id) or nil
+		end
+		h.check(res, "owned_character_of_this_world", id, "an owned id with an Index tile", id ~= nil)
 		if not id then
 			return
 		end
 		local entry = data[id]
 		local before = entry:GetAttribute("Copies")
 		local slot = table.find(team, id)
-		local ok, err = pcall(function()
-			-- an undiscovered Index card carries no stars
+		local function each(fn)
+			for _, copies in COPIES do
+				entry:SetAttribute("Copies", copies)
+				task.wait(0.3) -- the Index redraw, the Backpack's renderSoon, the Team page's render
+				fn("c" .. copies, StarConfig.StarLevel(copies))
+			end
+		end
+
+		-- Index (owned card; an undiscovered card carries none)
+		within(res, "RacerIndex/Panel", function()
 			local gallery = at(playerGui, "RacerIndex/Panel/Face/GridHost/Gallery")
+			h.check(res, "index_gallery", gallery ~= nil, true, gallery ~= nil)
 			local unowned
 			for _, spec in Catalog.All() do
 				unowned = unowned or (not data:FindFirstChild(spec.Id) and spec.Id) or nil
 			end
+			local blank = gallery and unowned and gallery:FindFirstChild(unowned)
 			if gallery and unowned then
-				local row = gallery[unowned]:FindFirstChild(StarBadge.NAME)
+				h.check(res, "undiscovered_tile_exists", blank ~= nil, true, blank ~= nil)
+			end
+			if blank then
+				local row = blank:FindFirstChild(StarBadge.NAME)
 				local none = row == nil or not row.Visible
 				h.check(res, "undiscovered_no_stars", none, true, none)
 			end
-			for _, copies in COPIES do
-				entry:SetAttribute("Copies", copies)
-				task.wait(0.3) -- the Index redraw and the Backpack's renderSoon
-				local want = StarConfig.StarLevel(copies)
-				local tag = "c" .. copies
+			each(function(tag, want)
 				local tile = gallery and gallery:FindFirstChild(id)
 				judge(res, tag .. "_index", tile, want, tile)
-				local grid = at(playerGui, "RacerBackpack/Panel/Items")
-				local card = grid and grid:FindFirstChild(id)
-				if grid and not card then
-					h.check(res, tag .. "_backpack_characters_view", false, "Characters tab shown", false)
-				else
-					judge(res, tag .. "_backpack", card, want, card)
-				end
-				if slot then
-					local plate = at(playerGui, "RacerTeam/Panel/Altars/Altar" .. slot .. "/Nameplate")
-					-- TeamUi redraws an open page when the stars move; a closed page draws on its next open
-					judge(res, tag .. "_team_slot", plate, want, nil)
-				end
+			end)
+		end)
+
+		-- Backpack, on its Characters view (the panel's TabTest seam); the tab it was on is put back
+		within(res, "RacerBackpack/Panel", function()
+			local panel = at(playerGui, "RacerBackpack/Panel")
+			local seam = panel and at(panel, "TabTest/Press")
+			h.check(res, "backpack_tab_seam", seam ~= nil, true, seam ~= nil)
+			if not seam then
+				return
+			end
+			local tab = panel:GetAttribute("Tab")
+			seam:Fire("Characters")
+			task.wait(0.3)
+			local ok, err = pcall(each, function(tag, want)
+				local card = at(panel, "Items/" .. id)
+				judge(res, tag .. "_backpack", card, want, card)
+			end)
+			if tab then
+				seam:Fire(tab)
+				local deadline = os.clock() + 1 -- signals are deferred: pickTab runs after this thread yields
+				repeat
+					task.wait(0.05)
+				until panel:GetAttribute("Tab") == tab or os.clock() > deadline
+				h.check(res, "backpack_tab_put_back", panel:GetAttribute("Tab"), tab, panel:GetAttribute("Tab") == tab)
+			end
+			if not ok then
+				error(err, 0)
 			end
 		end)
+
+		-- Team page: the member's altar nameplate
+		if slot then
+			within(res, "RacerTeam/Panel", function()
+				each(function(tag, want)
+					local plate = at(playerGui, "RacerTeam/Panel/Altars/Altar" .. slot .. "/Nameplate")
+					judge(res, tag .. "_team_slot", plate, want, nil)
+				end)
+			end)
+		else
+			h.check(res, "team_slot", "not on the Team", "skipped", true)
+		end
 		entry:SetAttribute("Copies", before)
-		h.check(res, "completed", ok and "ok" or tostring(err), "ok", ok)
+		h.check(res, "copies_put_back", entry:GetAttribute("Copies"), before, entry:GetAttribute("Copies") == before)
 	end
 
 	return { Scenarios = scenarios }
