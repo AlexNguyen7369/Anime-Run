@@ -27,6 +27,7 @@ local MarketConfig = require(Shared:WaitForChild("MarketConfig"))
 local PhysicsTargets = require(Shared:WaitForChild("PhysicsTargets"))
 local RaceConfig = require(Shared:WaitForChild("RaceConfig"))
 local RunnerFactory = require(Shared:WaitForChild("RunnerFactory"))
+local RunStyles = require(Shared:WaitForChild("RunStyles"))
 
 local cfg = Spec.RunVisual
 local smooth = Spec.RunnerSmooth
@@ -426,7 +427,7 @@ local function watch(out, label, ctx, copy, seconds, minFrames)
 			table.insert(trails, d)
 		end
 	end
-	local cadence = math.min(ctx.Speed / RunnerVisual.STRIDE, RunnerVisual.MAX_CADENCE)
+	local cadence = RunnerVisual.Cadence(ctx.Speed, RunnerVisual.StrideOf(copy)) -- the drawn style's stride (design doc 4.56)
 	local steps, dts = {}, {}
 	local last = {}
 	local prevPos, prevAt, prevPitch = nil, nil, nil
@@ -616,16 +617,19 @@ local function watch(out, label, ctx, copy, seconds, minFrames)
 	end
 end
 
--- Coverage: every model in CharacterModelAssets (30 characters + foe_ models) in the style it really runs, and each
--- starter wearing a model in another style (Karate Kid). Each style goes through every aura and every trail on its own.
+-- Coverage: every model in CharacterModelAssets (the characters + foe_ models) in the style it really runs
+-- (RunStyles.Resolve: own, else its series', else universal; design doc 4.56), and every starter (no series: its own
+-- style or the universal run, whatever model it wears). The universal run and NinjaRun each go through every aura and
+-- every trail on their own; each series style is drawn at least once (each_series_style_drawn).
 local function buildRows()
 	local ids = {}
 	for id in CharacterModelAssets do
 		table.insert(ids, id)
 	end
+	-- every starter: each wears another character's model in its own style (Karate Kid: NinjaRun) or the universal run,
+	-- since a starter has no series (design doc 4.56, CHARACTER_GACHA_SPEC "Series run styles")
 	for _, id in CharacterCatalog.STARTER_PICKS do
-		local spec = CharacterCatalog.Get(id)
-		if spec and spec.RunStyle then
+		if CharacterCatalog.Get(id) then
 			table.insert(ids, id)
 		end
 	end
@@ -633,7 +637,7 @@ local function buildRows()
 	local rows, counts = {}, {}
 	for _, id in ids do
 		local spec = CharacterCatalog.Get(id)
-		local style = spec and spec.RunStyle or nil
+		local style = RunStyles.Resolve(spec) -- the style it draws: own, else its series', else universal (4.56)
 		local key = style or "default"
 		counts[key] = (counts[key] or 0) + 1
 		local auras, trails = MarketConfig.Items.Aura, MarketConfig.Items.Trail
@@ -740,9 +744,13 @@ function UiRunVisual.Build(deps)
 		end
 
 		-- Slot swap mid run, both ways (RunnerService.ApplyCharacter's order): the new slot's look and items on the same run
+		--
+		-- firstOf: the first catalog character drawing `style` (nil: the universal run). A foe_ model has no catalog spec, so it
+		-- never stands in for a slot swap, which re-skins between two Team characters (since 4.56 the first universal row
+		-- is a foe_ model; a starter is the catalog universal row)
 		local function firstOf(style)
 			for _, row in rows do
-				if row.Style == style then
+				if row.Style == style and CharacterCatalog.Get(row.Id) then
 					return row
 				end
 			end
@@ -817,6 +825,16 @@ function UiRunVisual.Build(deps)
 			end
 		end
 		deps.checkList(res, "each_style_each_effect", gaps)
+		-- Series styles (design doc 4.56, proposed): every one is drawn at least once, with its accent among the Market
+		-- effects (the full aura x trail product stays for the universal run and NinjaRun; a fuller one is the owner's call)
+		local missing = {}
+		for name in RunStyles.STYLES do
+			if name ~= "NinjaRun" and not covered[name] then
+				table.insert(missing, name)
+			end
+		end
+		table.sort(missing)
+		deps.checkList(res, "each_series_style_drawn", missing)
 		deps.check(res, "slot_swaps_run", swaps, 2, swaps == 2)
 		renderConn:Disconnect()
 		beatConn:Disconnect()

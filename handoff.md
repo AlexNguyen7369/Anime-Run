@@ -1,3 +1,33 @@
+## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
+
+## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a
+- The cause was stars-size's +4 outline pad on every row. The pad now comes only with the outline (>= 16 px). RosterCard uses StarBadge FitWidth (never under 13 px). The row stays on the cruise line (a top-left move would overlap the Sidekick/Relic captions). Offline red 0 (W1 84 / 8256, W2 86 / 8567), ui_theme_check 736/0, audit PASS. Open: a narrow 5-star card may run under the Multi caption (spec: "left of the cruise"); needs a screenshot.
+## RESUME HERE (2026-12-16, agent 1): star outline rule on orch/rec7/stars-outline (off rec7 e8db8494), pushed 169c7d40
+- StarBadge outlines the stars only at >= 16 px on screen (design doc 4.42 wins over STARS_SPEC; lead ruling). Spec updated; ui_stars _outlined is two-way. Offline red 0 (W1 84 / 8256, W2 86 / 8567), ui_theme_check 736/0, audit PASS. Lead: Studio rerun and small-phone look.
+## RESUME HERE (2026-12-16, agent 1): Copies stars text floor on orch/rec7/stars-size (off rec7 8754449d), pushed d351a43f
+- StarBadge raises its TextSize to 13 px on screen under the panel UIScales; the box fits the stars shown, and it disconnects on Destroying. Offline red 0 (W1 84 / 8256, W2 86 / 8567), ui_theme_check 736/0, audit PASS. Open: phone-size fit untested (A1-A3); owner question: 4.42 "no outline under 16 px" vs STARS_SPEC's dark outline.
+## RESUME HERE (2026-12-16, agent 1): ui_run_visual swap fix on orch/rec7/runvisual-fix (off rec7 23babdd8), pushed ab4579df
+- The first-8-rows Studio failures were diagnosed as not 4.56 code (row order unchanged; root motion never reads RunStyles); likely throttling or warm-up, and the lead is running main as the baseline. The one real 4.56 change was the swap pair (foe_db): firstOf now takes catalog rows only. Offline red 0 (W1 84 / 8256, W2 86 / 8567). Audit PASS.
+## RESUME HERE (2026-12-16, agent 1): NPC pose only on orch/rec7/npc-pose (off rec7 2aea7c8d), pushed 5bed45ee
+- DD 4.56 goal-audit fix: RunStyles.StrideFor(name, npc), RunnerVisual.StrideOf(model, npc), NpcRacerView npc=true; spec says pose only. run_styles 56/0 (red first), floor 56. TestConfig: run_styles, ascension_perks. Offline red 0 (W1 84 / 8256, W2 86 / 8567). Audit PASS.
+- Owner question: the PlazaSkyLoop runners (client display only) still draw the series stride; are they NPCs?
+## RESUME HERE (2026-12-16, agent 1): Series run styles on orch/rec7/run-styles, pushed 241395f1
+- DD 4.56: Shared/RunStyles (universal, NinjaRun unchanged, 12 proposed series styles: pose, stride, accent), SeriesCatalog RunStyle (not leaf), RunnerVisual Cadence/StrideOf, RunStyleFx accent (off under REDUCED EFFECTS; NPC view never attaches fx). Spec CHARACTER_GACHA_SPEC "Series run styles".
+- Tests: Scenarios.run_styles 52/0 both worlds, pinned; UiRunVisual rows keyed by resolved style + each_series_style_drawn. Offline red 0 (W1 80 / 8052, W2 82 / 8362). Audit PASS.
+- Open: boss line/prep runs draw styles at stride 1 (shared team phase, spec says proposed). Studio screenshots of all 12 styles owed (lead).
+- Next: orch/rec7/stars-fix (ui_stars opens its own panels; pick a this-world owned id).
+## RESUME HERE (2026-12-16, agent 1): ui_stars fix on orch/rec7/stars-fix, pushed 66ea1c4a
+- The lead's W1 Studio run failed ui_stars because it relied on panel state and picked a W2 Team member with no W1 Index tile; this was a test issue (refreshIndex draws stars on every owned tile). UiStars now opens Index / Backpack (TabTest seam, Studio only) / Team itself and restores everything; TestConfig lists stars, stars_ui. Offline red 0 (W1 82 / 8122, W2 84 / 8434). Audit PASS. Studio rerun owed (lead).
+## RESUME HERE (2026-12-16, lead): goal rec7 on feature/alex/rec7 (worktree /home/dev/AnimeRun/orch/rec7)
+- Owner picked the recommended readings and went away ("continue with loop... until fully implemented"). Rules b6826f66 (design doc 4.52 perks, 4.53-4.57, analytics 9-11).
+- Agents briefed via SendMessage: 1 stars -> run-styles, 2 asc-perks (VERSION 21) -> funnel, 3 ghost -> event-drops; each pushes orch/rec7/<task> and reports; lead merges (merge-tree first), grants Studio one at a time, runs the goal harness, then PR + fresh reviewer.
+- Relay: spec only (docs/RELAY_SPEC.md), waits for owner review (OWNER_QUESTIONS 2026-12-16). Publishing stays on hold.
+
+## RESUME HERE (2026-12-16, agent 1): Copies stars on orch/rec7/stars (from rec7 b6826f66), pushed cb054af9
+- DD 4.53 built: Shared/StarConfig, StaminaConfig.Seconds(spec, multi, stars), GachaService.CopyStars + setCopies (Team row refresh on a star move; Apply refreshes after load); Client/StarBadge on Index card, RosterCard, Team nameplate; Backpack Details line. Spec docs/STARS_SPEC.md (all proposed).
+- Tests: Scenarios.stars (W1 63, W2 65), stars_ui (14), pinned; Studio ui_stars written, not run (lead). AwakeningTests run/boss fixtures now hold equal Copies (same 1.15 check). Offline red 0 (W1 80 / 7965, W2 82 / 8277). Audit PASS.
+- Owner questions (via lead): Q1 does Awakening's Copies spend lower the Copies star (as built: yes; STARS_SPEC 2 open question); Q2 DD 4.53 says auto-sell lowers Copies but 4.41 auto-sell only adds none.
+- Next: task B run-styles (orch/rec7/run-styles off rec7).
 ## RESUME HERE (2026-12-09, lead): PR #46 merged; publishing on hold
 - Owner 2026-12-09: "i wont be publishing both cases, game is not ready to publish yet, go ahead with the merge". Do not list publishing as a next step until the owner says the game is ready.
 

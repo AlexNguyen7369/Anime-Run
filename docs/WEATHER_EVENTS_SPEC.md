@@ -10,9 +10,10 @@ Cited by: `src/shared/WeatherConfig.luau`, `src/server/GachaService.luau`, `src/
 
 Design doc rules:
 
-- DD 3, line 45 (carried over from IVS): "Weather events (Rain, Night Race, Gold Rush, Clear, Aurora); 3 event-only
-  characters, not rollable for now, listed in the Index as undiscovered tiles, kept in saves that own them (owner
-  2026-11-03); numbers and the Night Race cap: 4.49 (owner 2026-11-30, approved as recommended)".
+- DD 3, line 45 (carried over from IVS; amended 2026-12-16 by 4.55): "Weather events (Rain, Night Race, Gold Rush,
+  Clear, Aurora); 3 event-only characters, not rollable, dropped during their own weather (4.55, owner 2026-12-16),
+  listed in the Index as undiscovered tiles, kept in saves that own them (owner 2026-11-03); numbers and the Night Race
+  cap: 4.49 (owner 2026-11-30, approved as recommended)".
 - DD 4.49, lines 996-998 (owner 2026-11-30, approved as recommended): "Weather numbers are the shipped
   `WeatherConfig` values (a pick every 15 minutes lasting 3 minutes, 5 events at equal chance; Rain Luck x2; Night
   Race Money x2 and NPC speed x1.25; Gold Rush Money x3; Aurora Luck x1.5 and Money x1.5; **placeholders**), to be
@@ -98,21 +99,75 @@ All sky values are **proposed** (`src/shared/WeatherConfig.luau:20-27`, `:35-42`
 - Three event-only characters (DD 3, line 45): Giyo (`ds_water`, `Event = "rain"`), Toje (`jk_night`,
   `Event = "night"`), Rojer (`sea_gold`, `Event = "gold"`) (`src/shared/Characters/ds_water.luau:14`,
   `src/shared/Characters/jk_night.luau:14`, `src/shared/Characters/sea_gold.luau:14`).
-- Not rollable for now, in any weather: a character with an `Event` is left out of the roll list
+- Not rollable, in any weather: a character with an `Event` is left out of the roll list; since DD 4.55 (owner
+  2026-12-16) they drop instead, see "Event drops". The roll list leaves them out
   (`src/shared/CharacterCatalog.luau:118-120`). Pinned by `weather_event_character_eligibility_*`
   (`src/server/ServerTest/Phase2Tests.luau:323-325`).
 - Listed in the Index as undiscovered tiles (they are in `CharacterCatalog.All`), and kept in saves that own them
   (`catalog_saved_ownership_*`, `src/server/ServerTest/Phase2Tests.luau:439`).
 
+## Event drops
+
+Rule: DD 4.55 (owner 2026-12-16, picked "Weather-event drop (Recommended)"), which amends DD 3's "not rollable for now".
+
+- The three event-only characters stay out of every roll (the roll list leaves out any character with an `Event`,
+  `src/shared/CharacterCatalog.luau`; unchanged). They come only from drops.
+- When the player WINS an NPC track (`Server/RaceService` `finishRace`, a win: not a loss, not a frozen finish, never a
+  duel or boss event, which finish no NPC race) while a weather runs (`WeatherService.Current()`), the server rolls once
+  for each event-only character whose `Event` is that weather: `rain` Giyo (`ds_water`), `night` Toje (`jk_night`),
+  `gold` Rojer (`sea_gold`). Clear, Aurora and no weather drop nothing.
+- Worlds (**proposed**, open for the owner): drops happen in both worlds, as DD 4.55 names no world. The three
+  characters are World 1 characters. DD 4.47 says each world's Index lists its own world's characters (so World 2's
+  Index shows no tile and no "Drops in" text for them), while ownership and Copies are shared across worlds; in World 2
+  a World 1 character runs at x0.1 cruise (DD 4.47). The alternative is World 1 only.
+- Chance: 1 in `WeatherConfig.EVENT_DROP_CHANCE` = 400 per won track (**proposed**, DD 4.55). Luck never changes it:
+  no weather Luck, potion, pass, stat point, relic or Ascension multiplier (**proposed**, DD 4.55). The roll uses
+  `Server/EventDropService`'s random source (`Random.new()`; tests inject their own with `SetRandom`).
+- Free, never bought: DD 6's paid random rules do not apply (DD 4.55).
+- A drop goes through the normal ownership path, `GachaService.Grant`: a first copy discovers the character (Index,
+  stat points), a later one adds 1 to `Copies` (DD 4.53 stars follow). Like the other grants that are not rolls
+  (daily, starter, code) it moves no Discoveries quest and does not fill a Team slot (**proposed**; the kept-roll team
+  fill rule covers rolls only).
+- Full bag: a drop is a grant that is not a roll, so it ignores the cap and is never auto sold
+  (`docs/BAG_AND_AUTOSELL_SPEC.md` "Full bag", which lists the non-roll grants; drop added there, **proposed** reading).
+- Shown with the big roll popup (DD 4.40): the server sends the player's `RollResult` with emphasized = true (turbo 1,
+  nothing sold), and the server-wide announcement (`GachaService.Announce`). Always the big popup: 4.40's rarity bar for
+  rolls does not apply to a drop (**proposed**, DD 4.55 asks for the big popup). It moves no `Rolls`, Turbo or roll
+  quest (**proposed**: a drop is not a roll).
+- Wording (lead ruling 2026-12-16, text **proposed**): a drop never says "rolled" and never shows the catalog odds. The
+  popup's name line reads "<Name> dropped in <weather> weather!" (`WeatherConfig.DropLine`, e.g. "Giyo dropped in Rain
+  weather!") and its odds line "1 in 400" (`WeatherConfig.DropOdds`, from `EVENT_DROP_CHANCE`). The chat line reads
+  "<player>: <Name> dropped in <weather> weather! (1 in 400)". The server tells both: `RollResult`'s 9th value and
+  `RollAnnounce`'s 5th value carry the weather id of a drop (nil for a roll).
+- Index: an undiscovered event-only character's tile reads "Drops in <weather> weather" in place of its rarity, the
+  weather's name in title case: "Drops in Rain weather", "Drops in Night Race weather", "Drops in Gold Rush weather"
+  (text **proposed**, `WeatherConfig.DropText`). Discovered tiles are unchanged.
+- Code: `src/server/EventDropService.luau` (`OnTrackWon(player, trackNumber)`, called once from RaceService on a win),
+  `WeatherConfig.EVENT_DROP_CHANCE`, `WeatherConfig.DropText`, `GachaService.ShowDrop`.
+
+| Number | Value | Where | Status |
+|---|---|---|---|
+| `EVENT_DROP_CHANCE` | 1 in 400 per won track | `src/shared/WeatherConfig.luau` | **proposed** (DD 4.55) |
+| Luck on the drop | none | `src/server/EventDropService.luau` | **proposed** (DD 4.55) |
+| Index text | "Drops in <weather> weather" | `src/shared/WeatherConfig.luau` | **proposed** (DD 4.55) |
+| Popup and chat text | "<Name> dropped in <weather> weather!", "1 in 400" | `src/shared/WeatherConfig.luau` | **proposed** (lead 2026-12-16) |
+
+Tests: `event_drops` (`src/server/ServerTest/EventDropTests.luau`, a seeded random source): drop only in the matching
+weather, only on a won track, never rollable, the chance passed as 1 in 400 whatever the luck, first copy discovers,
+owned -> Copies + 1, full bag still kept and never sold, the Index text; the drop wording (no "rolled", 1 in 400) and the
+weather id told to the popup and chat; a Travelling finish gives no drop; with auto sell on a drop pays no Money; a drop
+leaves the Team and the Discoveries quest unchanged.
+
 ## Displayed odds
 
 - `RollResult` carries the roll's luck (without the turbo multi) as its 6th value
-  (`src/server/GachaService.luau:440-447`), for compatibility.
+  (`src/server/GachaService.luau:454-468`), for compatibility.
 - The roll toasts, the roll announcement and the Index show the catalog odds, `HudFormat.Odds(Chance)`: a roll
-  during Rain keeps its catalog rarity (`src/client/RollToast/init.client.luau:954`,
-  `src/client/RollAnnounce.client.luau:33`; contract `src/client/UiTest/UiSpec.luau:2877-2882`).
+  during Rain keeps its catalog rarity (`src/client/RollToast/init.client.luau:962`,
+  `src/client/RollAnnounce.client.luau:51`; contract `src/client/UiTest/UiSpec.luau:2877-2882`).
 - `HudFormat.Odds(chance, luck)` divides by a luck above 1 and never shows below "1 in 1"; a missing or invalid luck
   counts as 1 (`src/shared/HudFormat.luau:81-92`).
+- That is for a roll. An event drop shows `WeatherConfig.DropOdds` ("1 in 400") instead, see "Event drops".
 
 ## Weather icon
 

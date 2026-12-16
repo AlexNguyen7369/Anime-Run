@@ -342,7 +342,8 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 									* RelicService.Multi(player, id, "Stamina")
 									* GachaService.AwakenStamina(player, id) -- World 2 stars (1 in World 1)
 							or 1
-						)
+						),
+					GachaService.CopyStars(player, id) -- design doc 4.53 Copies stars (0 for a non-player)
 				)
 			if staminaMode and typeof(player) == "Instance" then -- cleared with the other stamina attributes at run end
 				player:SetAttribute("RunSeconds" .. slot, seconds[slot]) -- the team row's seconds left
@@ -522,6 +523,16 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 				AnalyticsEvents.Step(player, "First Race Won")
 			end
 		end
+		-- Onboarding step 10: a World 1 NPC race lost by a player with no rebirth
+		if
+			WorldConfig.Id == 1
+			and typeof(player) == "Instance"
+			and not frozen
+			and not win
+			and AnalyticsEvents.NeverReborn(player)
+		then
+			AnalyticsEvents.Step(player, "First Loss")
+		end
 		local amount, bonus = 0, 1
 		local bestTime, newBest = RaceTimeService.Best(player, track.Number), false
 		if win then
@@ -535,6 +546,11 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			local firstClear = track.Number > (player:GetAttribute("BestTrack") or 0)
 			reachTrack(player, track.Number)
 			rewardTrackWin(track.Number)
+			-- design doc 4.55: a won track may drop the running weather's event-only character (Server/EventDropService)
+			local dropOk, dropErr = pcall(require(script.Parent.EventDropService).OnTrackWon, player, track.Number)
+			if not dropOk then
+				warn("EventDrop: " .. tostring(dropErr))
+			end
 			BadgeAwards.RaceWon(player, track.Number) -- design doc 4.51: First Victory, World 1 Track 10
 			local gemsPaid = GemConfig.TrackWin(track.Number) + (firstClear and GemConfig.FirstClear(track.Number) or 0)
 			if MoneyService.AddGems(player, gemsPaid) ~= nil then

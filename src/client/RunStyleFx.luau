@@ -1,11 +1,13 @@
 --!nonstrict
--- Client-side run particles (design doc 4.23, 4.34), on the drawn copy only (Client/RunnerView). They
+-- Client-side run particles (design doc 4.23, 4.34; a series style's accent, 4.56), on the drawn copy only
+-- (Client/RunnerView; an NPC's view never calls this, so NPCs get the pose only). They
 -- go away with the copy, so a tag-in or re-skin swaps them. Values are placeholders; textures are the uploaded set.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RunnerFactory = require(Shared:WaitForChild("RunnerFactory"))
 local RunnerEffects = require(Shared:WaitForChild("RunnerEffects"))
+local RunStyles = require(Shared:WaitForChild("RunStyles"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 
@@ -28,6 +30,7 @@ local function emitter(host, dust, props)
 		p[key] = value
 	end
 	p.Parent = host
+	return p
 end
 
 local function dustProps(color, rate)
@@ -83,9 +86,29 @@ function RunStyleFx.Attach(copy)
 	feet.Parent = torso
 	emitter(feet, true, dustProps(TAN, 20))
 	emitter(feet, true, dustProps(BROWN, 4))
+	-- the style's accent (design doc 4.56, proposed): a few light particles off the torso, off under REDUCED EFFECTS
+	local style = RunStyles.STYLES[RunnerVisual.StyleOf(copy)]
+	local accent = style and style.Accent
+	if accent and TEX[accent.Texture] then
+		local fx = emitter(level, false, {
+			Texture = TEX[accent.Texture],
+			Color = ColorSequence.new(accent.Color),
+			LightEmission = 0.4,
+			Rate = accent.Rate,
+			Lifetime = NumberRange.new(0.3, 0.5),
+			Speed = NumberRange.new(4, 8),
+			EmissionDirection = Enum.NormalId.Back,
+			SpreadAngle = Vector2.new(35, 35),
+			LockedToPart = true,
+			Rotation = NumberRange.new(0, 360),
+			Size = seq(0.6, 0.1),
+			Transparency = seq(0.2, 1),
+		})
+		fx:SetAttribute("Accent", true)
+	end
 end
 
--- Turns the copy's emitters on while it moves; dust stays off under Reduced Motion / REDUCED EFFECTS. Writes only on a change.
+-- Turns the copy's emitters on while it moves; dust and the accent stay off under Reduced Motion / REDUCED EFFECTS. Writes only on a change.
 function RunStyleFx.SetMoving(copy, moving)
 	local reduced = UiMotion.Reduced()
 	local state = moving and (reduced and "streaks" or "all") or "off"
@@ -93,9 +116,14 @@ function RunStyleFx.SetMoving(copy, moving)
 		return
 	end
 	copy:SetAttribute("RunFxState", state)
+	local accentOn = RunStyles.AccentOn(moving, reduced, false)
 	for _, d in copy:GetDescendants() do
 		if d.Name == FX_NAME then
-			d.Enabled = state == "all" or (state == "streaks" and not d:GetAttribute("Dust"))
+			if d:GetAttribute("Accent") then
+				d.Enabled = accentOn
+			else
+				d.Enabled = state == "all" or (state == "streaks" and not d:GetAttribute("Dust"))
+			end
 		end
 	end
 end

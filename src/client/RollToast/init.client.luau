@@ -29,6 +29,7 @@ local CharacterCatalog = require(Shared.CharacterCatalog)
 local GachaConfig = require(Shared.GachaConfig)
 local HudFormat = require(Shared.HudFormat)
 local RaceConfig = require(Shared.RaceConfig)
+local WeatherConfig = require(Shared.WeatherConfig) -- design doc 4.55: event drop text
 local RollAnimConfig = require(Shared.RollAnimConfig)
 local RunnerFactory = require(Shared.RunnerFactory)
 local UiTheme = require(Shared.UiTheme)
@@ -953,7 +954,13 @@ local function revealText(b, roll, seconds)
 	local spec = roll.Spec
 	-- Every landed roll shows the catalog's odds, never the temporary luck the server rolled with, so a boost cannot
 	-- turn a 1 in 100,000 into a misleading 1 in 1. roll.Luck stays in the payload for compatibility.
-	setText(b, spec.Name, HudFormat.Odds(spec.Chance))
+	-- An event drop (design doc 4.55, lead ruling 2026-12-16) says how it came and its drop chance, never the catalog odds.
+	local dropLine = roll.Drop and WeatherConfig.DropLine(roll.Drop, spec.Name)
+	if dropLine then
+		setText(b, dropLine, WeatherConfig.DropOdds())
+	else
+		setText(b, spec.Name, HudFormat.Odds(spec.Chance))
+	end
 	local shown = { b.Odds, b.CharacterName }
 	if b.Full then
 		paintOdds(b, spec)
@@ -1407,7 +1414,7 @@ local function drainRollQueue()
 	playingRoll = false
 end
 
-rollRemote.OnClientEvent:Connect(function(id, isNew, turboMulti, emphasized, scrapMoney, luck, interval, sold)
+rollRemote.OnClientEvent:Connect(function(id, isNew, turboMulti, emphasized, scrapMoney, luck, interval, sold, drop)
 	local spec = CharacterCatalog.Get(id)
 	if not spec then
 		return
@@ -1419,6 +1426,7 @@ rollRemote.OnClientEvent:Connect(function(id, isNew, turboMulti, emphasized, scr
 		Emphasized = emphasized == true,
 		ScrapMoney = type(scrapMoney) == "number" and scrapMoney or 0,
 		Sold = sold == true, -- auto sold, even for $0 at the cap
+		Drop = type(drop) == "string" and drop or nil, -- an event drop's weather id (design doc 4.55)
 		Luck = luck, -- validated by HudFormat.Odds
 		Interval = type(interval) == "number" and interval > 0 and interval or nil,
 	})

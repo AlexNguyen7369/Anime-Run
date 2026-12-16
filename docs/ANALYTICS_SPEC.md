@@ -41,14 +41,17 @@ economy, funnel and custom events, patterns). In short:
 
 | Step | Name | Sent when | Where |
 |---|---|---|---|
-| 1 | `Joined` | A brand new save loads in World 1. This is the "spawn": the moment the starter popup is set up | `GachaService.luau:669` (`CheckStarter`) |
-| 2 | `Starter Picked` | The starter pick is accepted | `GachaService.luau:692` (`PickStarter`) |
-| 3 | `First Roll` | The roll that makes `Rolls` 1 | `GachaService.luau:410` (`rollOnce`) |
-| 4 | `First Race` | An NPC race finish, won or lost, in World 1 by a player whose `BestTrack` is 0 (`finishRace` runs only for NPC races, so a duel finish never counts) | `RaceService.luau:520` (`finishRace`) |
-| 5 | `First Race Won` | The same finish, won | `RaceService.luau:522` |
+| 1 | `Joined` | A brand new save loads in World 1. This is the "spawn": the moment the starter popup is set up | `GachaService.luau:732` (`CheckStarter`) |
+| 2 | `Starter Picked` | The starter pick is accepted | `GachaService.luau:755` (`PickStarter`) |
+| 3 | `First Roll` | The roll that makes `Rolls` 1 | `GachaService.luau:451` (`rollOnce`) |
+| 4 | `First Race` | An NPC race finish, won or lost, in World 1 by a player whose `BestTrack` is 0 (`finishRace` runs only for NPC races, so a duel finish never counts) | `RaceService.luau:521` (`finishRace`) |
+| 5 | `First Race Won` | The same finish, won | `RaceService.luau:523` |
 | 6 | `First Sidekick` | A summon that keeps a Sidekick while `SidekickFreeUsed` is still false: the free summon, or a paid one before it | `SidekickService.luau:141` (`summon`) |
-| 7 | `First Rebirth` | A rebirth to level 1 by a player whose `Ascension` attribute is 0 | `RebirthService.luau:107` → `AnalyticsEvents.Rebirthed` |
-| 8 | `First Ascension` | An Ascension to rank 1 | hook `AnalyticsEvents.Ascended(player, newRank, moneyTaken)`, wired at integration |
+| 7 | `First Rebirth` | A rebirth to level 1 by a player whose `Ascension` attribute is 0 | `RebirthService.luau:109` → `AnalyticsEvents.luau:317` (`Rebirthed`) |
+| 8 | `First Ascension` | An Ascension to rank 1 | `AnalyticsEvents.luau:326` (`Ascended`, from `AscensionService.Ascend`) |
+| 9 | `Team Full` | The first time a team holds 3 characters (owner 2026-12-16), in World 1, by a player with no rebirth (PR #47 review, 2026-12-16) (**proposed**) | `GachaService.luau:785` (`SetTeam`), `GachaService.luau:415` (`FillTeam`, a kept roll), both through `teamFullStep` (`:384`) |
+| 10 | `First Loss` | The first NPC race lost, in World 1, by a player with no rebirth (owner 2026-12-16, **proposed**) | `RaceService.luau:534` (`finishRace`) |
+| 11 | `First Upgrade` | The first upgrade-tree purchase by a player with no rebirth (owner 2026-12-16, **proposed**) | `UpgradeService.luau:207` (`Buy`) |
 
 Step numbers never change meaning. A new step is added at the end, because the dashboard keeps its history by number.
 
@@ -61,14 +64,26 @@ Each step is sent only when the saved data shows that the step is reached for th
 - `BestTrack` 0 (steps 4 and 5);
 - `SidekickFreeUsed` false (step 6);
 - level 1 with no Ascension (step 7);
-- rank 1 (step 8).
+- rank 1 (step 8);
+- a team change (`SetTeam`, or a kept roll filling a slot, `FillTeam`) that takes the team from fewer than 3
+  characters to 3, in World 1, by a player whose `RebirthBest` is 0; a load never counts, so a save that already holds
+  a full team never sends it, and a veteran who refills a team never does either (step 9, World 1 and no rebirth
+  since the PR #47 review, 2026-12-16, **proposed**);
+- a World 1 NPC race lost (not frozen) by a player whose `RebirthBest` is 0, so neither a rebirth nor an Ascension has
+  happened (step 10);
+- an upgrade-tree purchase that takes the player's bought tiles from none to one, by a player whose `RebirthBest` is 0
+  (step 11).
+- "No rebirth" (steps 9, 10 and 11) is `AnalyticsEvents.NeverReborn`: `RebirthBest` 0 and `RebirthLevel` 0 (the level
+  is checked too for a player whose `RebirthBest` is not set yet; `RebirthBest` is never below it).
 
 `AnalyticsEvents.Step` also sends each step at most once per player per server session.
 
 Repeats can still happen in a few cases, but only across sessions:
 - a player who joins and leaves before picking a starter (step 1);
 - a player who loses races but never wins one (step 4);
-- a paid summon and then the free one (step 6).
+- a paid summon and then the free one (step 6);
+- a player who empties a full team and fills it again in a later session (step 9);
+- a player who loses races in more than one session before a first rebirth (step 10).
 
 Roblox's onboarding funnel counts each step once per player and ignores repeats, so a repeat only costs one event of
 the rate budget. This is why no saved key was added. The save list in design doc 7 is the owner's rule (CORE-11), and
@@ -96,11 +111,11 @@ sent. Everything else is sent at once.
 
 | Source | Type | Item | Batched | Change / event |
 |---|---|---|---|---|
-| Race win pay (NPC race, `payOut`) | Gameplay | `RaceWin` | yes | `RaceService.luau:384` / `:388` |
-| Race pad pay (run with no NPC, `payPads`) | Gameplay | `RacePad` | yes | `RaceService.luau:597` / `:599` |
-| Roll sold by auto sell | Shop | `AutoSell` | yes | `GachaService.luau:416` / `:418` |
-| Spare sale, one character (`SellSpares`) | Shop | `SellSpares` | no | `GachaService.luau:525` / `:529` |
-| Spare sale, many (`SellSparesMany`) | Shop | `SellSpares` | no | `GachaService.luau:576` / `:580` |
+| Race win pay (NPC race, `payOut`) | Gameplay | `RaceWin` | yes | `RaceService.luau:385` / `:389` |
+| Race pad pay (run with no NPC, `payPads`) | Gameplay | `RacePad` | yes | `RaceService.luau:608` / `:610` |
+| Roll sold by auto sell | Shop | `AutoSell` | yes | `GachaService.luau:457` / `:459` |
+| Spare sale, one character (`SellSpares`) | Shop | `SellSpares` | no | `GachaService.luau:584` / `:588` |
+| Spare sale, many (`SellSparesMany`) | Shop | `SellSpares` | no | `GachaService.luau:635` / `:639` |
 | Relic sale | Shop | `SellRelic` | no | `RelicService.luau:161` / `:165` |
 | Boss stage 1 pay | Gameplay | `BossStage1` | no | `BossEventService.luau:342` / `:344` |
 
@@ -120,7 +135,7 @@ The amount is what `MoneyService.Award` reports as paid. At the Money cap that i
 
 | Source | Type | Item | Batched | Change / event |
 |---|---|---|---|---|
-| Race win and first clear (one event for their sum) | Gameplay | `RaceWin` | yes | `RaceService.luau:540` / `:541` |
+| Race win and first clear (one event for their sum) | Gameplay | `RaceWin` | yes | `RaceService.luau:551` / `:552` |
 | Quest claim | Gameplay | quest id (e.g. `daily_races`) | no | `QuestService.luau:155` / `:156` |
 | Summon sold by Sidekick auto sell | Shop | `SidekickAutoSell` | no | `SidekickService.luau:149` / `:150` |
 | Sidekick hand sell | Shop | `SellSidekick` | no | `SidekickService.luau:231` / `:232` |
@@ -202,6 +217,8 @@ call after it, unless it carries the tag "analytics: not logged" with a reason. 
   - Batched rows send their sum once at the flush.
   - Each funnel step fires once. Step 1 fires for new saves only. Steps 4 and 5 fire in World 1 only. Step 7 does not
     fire after an Ascension.
+    Step 9 fires on the change that fills the third team slot only; steps 10 and 11 not for a reborn player; step
+    11 not for a save that already owns a tile; a refused action sends no step.
   - A failing service never throws, and a spare sale still pays.
   - The panel remote's guard and rate limit hold.
 - `tools/lune/analytics_check.luau`: the source scan in section 3 and the panel list in section 4.

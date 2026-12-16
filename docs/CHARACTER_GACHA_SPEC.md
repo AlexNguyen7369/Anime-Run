@@ -20,8 +20,8 @@ Relies on `docs/GAME_DESIGN_REQUIREMENTS.md` sections 3, 4.1, 4.5, 4.8, 5 and 6.
 | `Series` | id of the character's series in `Shared/SeriesCatalog` (design doc 4.8) |
 | `Archetype` | ninja, swordsman, mage, brawler, idol, mecha pilot, beast-kin, gunslinger, monk, spirit |
 | `Model` | name under `ReplicatedStorage.CharacterModels`; nil shows the "?" placeholder |
-| `RunStyle` | optional animation set: `Sprint`, `NinjaRun`, `Glide`, `Float`; nil = the universal run (design doc 4.34). Only `NinjaRun` is built (design doc 4.23) |
-| `Event` | optional: `rain`, `night` or `gold`; the character is rollable only during that weather event (IVS `WEATHER_EVENTS_SPEC.md`) |
+| `RunStyle` | optional animation set: a name in `Shared/RunStyles` (`NinjaRun`, design doc 4.23, or a series style, "Series run styles" below); it wins over the series' `RunStyle`; neither = the universal run (design doc 4.34) |
+| `Event` | optional: `rain`, `night` or `gold`; the character is never rolled; it drops on NPC tracks won during that weather (design doc 4.55, `docs/WEATHER_EVENTS_SPEC.md` "Event drops") |
 
 - `starter` is built in: not rollable, not in the Index, `Balanced`, no Series. Kept for old saves.
 - Starter choice (design doc 4.21): built-in `starter_sea` (Ruffy, model `sea_captain`), `starter_leaf` (Karate Kid,
@@ -53,6 +53,48 @@ Relies on `docs/GAME_DESIGN_REQUIREMENTS.md` sections 3, 4.1, 4.5, 4.8, 5 and 6.
 `Shared/SeriesCatalog`: one entry per series, `{ Id, Name, Preset = { Name, Members = { id, id, id } } }`. Ids are
 permanent save-safe keys like character ids and never contain a real name. Every series has 5 characters spread
 over the rarities so a Series bonus is reachable early; each has one preset trio, its anime's famous team.
+
+### Series run styles (design doc 4.56, owner 2026-12-16; every style below **proposed**)
+
+Each series except `leaf` has a `RunStyle` in `Shared/SeriesCatalog` (the Leaf characters keep `NinjaRun` in their own
+files, 4.23). Data and resolution: `Shared/RunStyles`; drawing: `Client/RunnerVisual` (pose, stride) and
+`Client/RunStyleFx` (accent), the same way as `NinjaRun`: only part positions on the blocky rig move.
+
+- Resolution: the character's own `RunStyle` (when it names a style in `RunStyles.STYLES`), else its series'
+  `RunStyle`, else the universal run (4.34). Starter picks and the exclusive have no `Series`, so a starter keeps its
+  own `RunStyle` (Karate Kid: `NinjaRun`) or the universal run, whatever model it wears.
+- Pose: lean (torso forward about the hips), arms back, arm splay, arm sway, head up, leg swing, in degrees. Every lean
+  is at least 28 degrees (the run-visual tilt check, `PhysicsTargets.lap.MinUpYStrict` 0.9, needs more than 25.8).
+- Stride: a multiplier on the stride length (`RunnerVisual.STRIDE`): above 1 a slower, longer step; the cadence cap
+  (`RunnerVisual.MAX_CADENCE`) still holds. Kept within 0.9-1.3.
+- Accent: one light client-side particle emitter on the player's drawn runner while moving, on top of the streaks and
+  dust every run has (4.23, 4.34); at most 8 particles a second (far under the 400 a runner budget). REDUCED EFFECTS
+  turns it off (with the dust). NPCs wearing the character get the pose only (4.56): the universal run's stride and
+  cadence (`RunStyles.StrideFor(name, true)`), no streaks, dust or accent.
+- Display only: no stamina, cruise, Luck or Money effect.
+
+| Series | Style | Lean | Arms back | Splay | Sway | Head up | Leg swing | Stride | Accent (colour, texture) |
+|---|---|---|---|---|---|---|---|---|---|
+| `db` | `PowerSurge` | 30 | 5 | 14 | 45 | 24 | 70 | 1.1 | gold sparks (`Spark`) |
+| `sea` | `StretchStride` | 28 | 0 | 8 | 70 | 20 | 70 | 1.25 | sea-spray blue motes (`Dot`) |
+| `ds` | `BreathDash` | 40 | 30 | 10 | 10 | 32 | 60 | 1.05 | water-blue swirls (`Ring`) |
+| `jk` | `HexSprint` | 36 | 15 | 8 | 40 | 28 | 62 | 1.0 | violet wisps (`VoidWisp`) |
+| `mha` | `HeroCharge` | 32 | 10 | 6 | 55 | 26 | 66 | 1.0 | green sparks (`Bolt`) |
+| `soul` | `BladeStep` | 42 | 28 | 6 | 6 | 34 | 58 | 1.3 | black-and-white afterglow (`CoreStreak`) |
+| `saw` | `ChainRush` | 38 | 5 | 20 | 35 | 26 | 64 | 1.0 | orange sparks (`Spark`) |
+| `solo` | `ShadowGlide` | 40 | 32 | 14 | 8 | 30 | 56 | 1.2 | violet shadow (`Nebula`) |
+| `punch` | `PlainJog` | 28 | 8 | 4 | 40 | 20 | 50 | 0.9 | small white puffs (`Nebula`) |
+| `dan` | `TurboScramble` | 44 | 20 | 16 | 60 | 34 | 68 | 0.9 | cyan flecks (`Glint`) |
+| `kaiju` | `TitanStride` | 30 | 6 | 18 | 30 | 22 | 54 | 1.15 | green-gold glow (`Plasma`) |
+| `fr` | `MageDrift` | 28 | 4 | 10 | 15 | 22 | 48 | 1.1 | soft gold motes (`Glint`) |
+
+Accent RGB values and rates (3-6 particles a second) are in `Shared/RunStyles`, **proposed**. The boss event's line run
+and prep run move a whole team on one stride phase, so their rigs draw each style's pose at stride 1 (proposed; a
+per-rig phase would be a later change). Studio `ui_run_visual` covers the universal run and `NinjaRun` with every aura
+and trail, and draws each series style at least once.
+
+Studio screenshots for the owner (the lead takes them): each style from the side and the front while running, with
+and without REDUCED EFFECTS, and one NPC wearing a series character (pose only).
 
 ## Launch cast (owner-approved 2026-10-28, 30 characters in 6 series)
 
@@ -152,7 +194,7 @@ Placeholder `Chance` (1 in N) and `SpeedMulti` per id (within the bands above; t
 | | | | `db_hero` | 1.6e16 | 1,000 |
 | | | | `jk_strongest` | 5e18 | 2,800 |
 
-Event-only characters (owner 2026-11-03: not rollable for now, undiscovered Index tiles; owner 2026-10-28: in scope; names owner-approved 2026-10-28; odds and multis copied from
+Event-only characters (owner 2026-11-03: not rollable, undiscovered Index tiles; owner 2026-12-16: dropped during their weather, design doc 4.55; owner 2026-10-28: in scope; names owner-approved 2026-10-28; odds and multis copied from
 the IVS event cars). They belong to a series and count toward its Series bonus. Discovery and equipping persist after
 the event.
 

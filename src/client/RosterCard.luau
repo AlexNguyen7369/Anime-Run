@@ -1,7 +1,7 @@
 --!nonstrict
 -- A character's card as the Backpack Characters tab and the Team panel's roster draw it (design doc 4.22 collection
--- card, 4.42 anime look): the card face and art, a Badge line ("TEAM n" in green on a Team member), its cruise and its
--- name, sized in an AnimeSkin.IndexFrame's units (g). Display only: the caller wires the press. Owned() lists the owned
+-- card, 4.42 anime look): the card face and art, a Badge line ("TEAM n" in green on a Team member), its cruise, its
+-- Copies stars (4.53) and its name, sized in an AnimeSkin.IndexFrame's units (g). Display only: the caller wires the press. Owned() lists the owned
 -- characters in the chosen sort.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage:WaitForChild("Shared")
@@ -18,6 +18,7 @@ local RelicConfig = require(shared:WaitForChild("RelicConfig"))
 local SidekickArt = require(shared:WaitForChild("SidekickArt"))
 local SidekickConfig = require(shared:WaitForChild("SidekickConfig"))
 local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
+local StarBadge = require(script.Parent:WaitForChild("StarBadge"))
 local TouchTarget = require(script.Parent:WaitForChild("TouchTarget"))
 local UiTooltip = require(script.Parent:WaitForChild("UiTooltip"))
 
@@ -150,6 +151,14 @@ function RosterCard.new(parent, spec, order, g, picked, note)
 		}),
 		"Item"
 	)
+	-- Copies stars (design doc 4.53, STARS_SPEC 3, proposed): bottom-left on the cruise line
+	StarBadge.Set(b, StarBadge.Count(spec.Id), {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, g.px(U.Pad), 1, -g.px(U.Inner + 30)),
+		TextSize = g.px(RosterCard.SmallLine - 4),
+		ZIndex = 7,
+		FitWidth = true, -- five stars stay inside the card (never under 13 px on screen)
+	})
 	return b, slot
 end
 

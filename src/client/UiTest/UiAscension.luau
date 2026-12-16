@@ -7,6 +7,9 @@
 --   ui_ascension_phone  the same view at a phone-height game view (<= UiSpec.PhoneMaxHeight; run it there): two
 --                       columns, nothing scrolls, everything inside the panel, 13 px text that fits, no button under
 --                       another or under text, the confirm card over the content.
+--   Both also judge the PERKS page (ASCENSION_SPEC 9.7, DD 4.52 perk list owner 2026-12-16): the PERKS button opens it
+--   over the content, four rows inside it that follow AscensionLook.PerkCard, a buy takes two presses and sends one
+--   AscensionPerkBuy(perkId) (intercepted by ascend_spy), BACK closes it.
 -- The view's state is driven by local attributes (RebirthLevel, RebirthBest, Ascension, AscensionPoints), put back
 -- after: the client only displays them. Presses go through the panel's test seam (RacerRebirth/AscendTest/Press, the
 -- buttons' own handlers: a LocalScript can not fire Activated). Remotes.Ascend is the ascend_spy proxy
@@ -19,7 +22,8 @@ local CollectionService = game:GetService("CollectionService")
 
 local FLOOR = 13 -- px on screen (design doc 4.42)
 local PHONE_MAX = 500 -- UiSpec.PhoneMaxHeight
-local ATTRS = { "RebirthLevel", "RebirthBest", "Ascension", "AscensionPoints" }
+local ATTRS = { "RebirthLevel", "RebirthBest", "Ascension", "AscensionPoints", "AscensionSpent" }
+-- the perk counts (AscensionPerk_<id>) are added from AscensionConfig.PERKS in Build
 
 local Module = {}
 
@@ -79,6 +83,12 @@ function Module.Build(h)
 	local Config = require(Shared:WaitForChild("AscensionConfig"))
 	local RebirthConfig = require(Shared:WaitForChild("RebirthConfig"))
 	local TOP, MAX = RebirthConfig.MAX_LEVEL, Config.MAX_RANK
+	local PERKS = Config.PERKS or {}
+	for _, perk in PERKS do
+		if not table.find(ATTRS, "AscensionPerk_" .. perk.Id) then
+			table.insert(ATTRS, "AscensionPerk_" .. perk.Id)
+		end
+	end
 
 	local function settle(n)
 		for _ = 1, n or 3 do
@@ -110,6 +120,8 @@ function Module.Build(h)
 			View = view,
 			Button = view and view:FindFirstChild("AscendButton"),
 			Confirm = view and view:FindFirstChild("Confirm"),
+			PerksButton = view and view:FindFirstChild("PerksButton"),
+			Perks = view and view:FindFirstChild("Perks"),
 			Press = rebirth and at(rebirth, "AscendTest/Press"),
 		}
 	end
@@ -129,10 +141,19 @@ function Module.Build(h)
 		player:SetAttribute("AscensionPoints", points)
 		settle(3)
 	end
-	local function spyCalls()
+	local function spyCalls(attribute)
 		local folder = ReplicatedStorage:FindFirstChild("UiTestAscendSpy")
-		local ok, log = pcall(HttpService.JSONDecode, HttpService, folder and folder:GetAttribute("Calls") or "null")
+		local raw = folder and folder:GetAttribute(attribute or "Calls") or "null"
+		local ok, log = pcall(HttpService.JSONDecode, HttpService, raw)
 		return ok and type(log) == "table" and log or nil
+	end
+	local function setPerks(points, counts)
+		player:SetAttribute("AscensionPoints", points)
+		for _, perk in PERKS do
+			local n = counts[perk.Id] or 0
+			player:SetAttribute("AscensionPerk_" .. perk.Id, n > 0 and n or nil)
+		end
+		settle(3)
 	end
 	local function waitCalls(n, seconds)
 		local deadline = os.clock() + (seconds or 3)
@@ -170,9 +191,12 @@ function Module.Build(h)
 		local outside, small, cut, hits = {}, {}, {}, {}
 		local texts, buttons = {}, {}
 		local confirmShown = p.Confirm and drawn(p.Confirm)
+		-- an open overlay (the confirm card or the PERKS page) hides what it covers: only its own parts are judged for
+		-- overlap
+		local overlay = confirmShown and p.Confirm or (p.Perks and drawn(p.Perks) and p.Perks) or nil
 		for _, d in p.View:GetDescendants() do
 			if d:IsA("GuiObject") and drawn(d) then
-				local underConfirm = confirmShown and not p.Confirm:IsAncestorOf(d) and d ~= p.Confirm
+				local underConfirm = overlay ~= nil and not overlay:IsAncestorOf(d) and d ~= overlay
 				if not inside(rectOf(d), face) then
 					table.insert(outside, d.Name .. rstr(rectOf(d)))
 				end
@@ -299,6 +323,116 @@ function Module.Build(h)
 		h.check(res, tag .. "_button_label", label, state.Label, label == state.Label)
 	end
 
+	-- 9.7 the PERKS page: opens over the content, four rows from AscensionLook.PerkCard, two presses to buy, BACK.
+	local function judgePerks(res, p, tag)
+		h.check(
+			res,
+			tag .. "_perks_button_shown",
+			p.PerksButton and drawn(p.PerksButton),
+			true,
+			p.PerksButton ~= nil and drawn(p.PerksButton)
+		)
+		h.check(
+			res,
+			tag .. "_perks_hidden_at_rest",
+			p.Perks and drawn(p.Perks),
+			false,
+			p.Perks ~= nil and not drawn(p.Perks)
+		)
+		if not (p.PerksButton and p.Perks) then
+			return
+		end
+		local counts = { [PERKS[2] and PERKS[2].Id or "none"] = 1 } -- the violet trail owned
+		setPerks(3, counts)
+		press(p, "Perks")
+		local page = p.Perks
+		h.check(res, tag .. "_perks_opens", drawn(page), true, drawn(page))
+		local covers = true
+		for _, name in { "RankPlate", "ResetsLine", "AscendButton", "PerksButton" } do
+			local node = p.View:FindFirstChild(name)
+			covers = covers and node ~= nil and (not drawn(node) or inside(rectOf(node), rectOf(page)))
+		end
+		h.check(res, tag .. "_perks_covers_content", covers, true, covers)
+		h.check(
+			res,
+			tag .. "_perks_opaque",
+			page.BackgroundTransparency,
+			"<= 0.05",
+			page.BackgroundTransparency <= 0.05
+		)
+		local _, pointsText = text(page, "PerkPoints")
+		h.check(res, tag .. "_perks_points", pointsText, Look.PerkPointsText(3), pointsText == Look.PerkPointsText(3))
+		local cards, bad = {}, {}
+		for _, perk in PERKS do
+			local card = page:FindFirstChild("Card_" .. perk.Id)
+			local want = Look.PerkCard(perk.Id, counts[perk.Id] or 0, 3)
+			if not (card and drawn(card)) then
+				table.insert(bad, perk.Id .. " missing")
+			else
+				table.insert(cards, card)
+				if not inside(rectOf(card), rectOf(page)) then
+					table.insert(bad, perk.Id .. " outside the page")
+				end
+				local buy = card:FindFirstChild("BuyButton")
+				if not (buy and inside(rectOf(buy), rectOf(card))) then
+					table.insert(bad, perk.Id .. " button outside its card")
+				end
+				for name, value in { PerkName = want.Name, PerkInfo = want.Info, PerkCost = want.Cost } do
+					local _, shown = text(card, name)
+					if shown ~= value then
+						table.insert(bad, ("%s %s %q ~= %q"):format(perk.Id, name, shown, value))
+					end
+				end
+				if buy and (buy.Text ~= want.Label or buy.Active ~= want.Active) then
+					table.insert(bad, ("%s button %s/%s"):format(perk.Id, buy.Text, tostring(buy.Active)))
+				end
+			end
+		end
+		for i = 1, #cards do
+			for j = i + 1, #cards do
+				if overlap(rectOf(cards[i]), rectOf(cards[j])) then
+					table.insert(bad, cards[i].Name .. " x " .. cards[j].Name)
+				end
+			end
+		end
+		h.check(res, tag .. "_perk_cards", #bad == 0 and "ok" or table.concat(bad, "; "), "ok", #bad == 0)
+		judgeLayout(res, p, tag .. "_perks")
+		-- a buy takes two presses: the first arms the button (SURE?) and sends nothing, the second sends the id once
+		local bag = PERKS[1] and PERKS[1].Id
+		local bagCard = bag and page:FindFirstChild("Card_" .. bag)
+		local bagBuy = bagCard and bagCard:FindFirstChild("BuyButton")
+		press(p, "BuyPerk:" .. tostring(bag))
+		h.check(
+			res,
+			tag .. "_perk_first_press_arms",
+			bagBuy and bagBuy.Text,
+			"SURE?",
+			bagBuy ~= nil and bagBuy.Text == "SURE?"
+		)
+		task.wait(0.3)
+		local log = spyCalls("PerkCalls")
+		h.check(res, tag .. "_perk_first_press_sends_nothing", log and #log, 0, log ~= nil and #log == 0)
+		press(p, "BuyPerk:" .. tostring(bag))
+		local deadline = os.clock() + 3
+		repeat
+			task.wait(0.05)
+			log = spyCalls("PerkCalls")
+		until (log and #log >= 1) or os.clock() > deadline
+		h.check(res, tag .. "_perk_second_press_sends_one", log and #log, 1, log ~= nil and #log == 1)
+		h.check(res, tag .. "_perk_sends_id", log and log[1], bag, log ~= nil and log[1] == bag)
+		task.wait(0.3)
+		local _, reply = text(page, "PerkPoints")
+		h.check(res, tag .. "_perk_reply_shown", reply, "Please wait", reply == "Please wait")
+		-- an owned trail and a bag bought five times cannot be pressed
+		setPerks(9, { [bag] = 5 })
+		local _, maxLabel = text(page:FindFirstChild("Card_" .. bag), "BuyButton")
+		h.check(res, tag .. "_perk_max_label", maxLabel, "MAX", maxLabel == "MAX")
+		press(p, "PerksBack")
+		h.check(res, tag .. "_perks_back_closes", drawn(page), false, not drawn(page))
+		h.check(res, tag .. "_perks_back_view_stays", drawn(p.View), true, drawn(p.View))
+		setPerks(3, {})
+	end
+
 	local function tabsFit(res, strip, tag)
 		-- every shown tab takes min(300, floor((strip width - (n - 1) x list padding) / n)) design units, n the shown
 		-- count (two at least; RacerUiController tabsRow, ASCENSION_SPEC 9.1), read from the live strip and its list
@@ -409,6 +543,10 @@ function Module.Build(h)
 			judgeLayout(res, p, "desktop")
 			setState(TOP, TOP, MAX, MAX)
 			judgeTexts(res, p, TOP, MAX, MAX, "max")
+			-- 9.7 the PERKS page (desktop)
+			setState(TOP, TOP, 3, 3)
+			judgePerks(res, p, "desktop")
+			setState(TOP, TOP, MAX, MAX)
 
 			-- 9.3 confirm: an inactive button opens nothing
 			press(p, "Ascend")
@@ -552,6 +690,9 @@ function Module.Build(h)
 			setState(TOP - 1, TOP, 0, 0)
 			judgeTexts(res, p, TOP - 1, 0, 0, "phone_below")
 			judgeLayout(res, p, "phone_below")
+			-- 9.7 the PERKS page (phone): nothing scrolls, four cards, 13 px
+			setState(TOP, TOP, 3, 3)
+			judgePerks(res, p, "phone")
 		end)
 	end
 

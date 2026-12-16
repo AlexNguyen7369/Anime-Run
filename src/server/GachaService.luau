@@ -25,6 +25,7 @@ local RollAnimConfig = require(Shared.RollAnimConfig)
 local SeriesCatalog = require(Shared.SeriesCatalog)
 local StaminaConfig = require(Shared.StaminaConfig)
 local AwakeningConfig = require(Shared.AwakeningConfig)
+local StarConfig = require(Shared.StarConfig)
 local WorldConfig = require(Shared.WorldConfig)
 local UpgradeService = require(script.Parent.UpgradeService)
 local PassService = require(script.Parent.PassService)
@@ -215,6 +216,26 @@ function GachaService.Copies(player, id)
 	return entry and cleanCopies(entry:GetAttribute("Copies")) or 0
 end
 
+-- Copies stars of character `id` (design doc 4.53, docs/STARS_SPEC.md): from its Copies, 0 when not owned or no player.
+function GachaService.CopyStars(player, id)
+	if typeof(player) ~= "Instance" then
+		return 0
+	end
+	return StarConfig.StarLevel(GachaService.Copies(player, id))
+end
+
+-- Writes `entry`'s Copies; when that moves the character's Copies stars (4.53) and it is on the Team, the Team row's
+-- stamina follows at once. `noRefresh`: the caller refreshes once after several writes. Returns whether the stars moved.
+local function setCopies(player, entry, copies, noRefresh)
+	local before = StarConfig.StarLevel(cleanCopies(entry:GetAttribute("Copies")))
+	entry:SetAttribute("Copies", copies)
+	local moved = StarConfig.StarLevel(cleanCopies(copies)) ~= before
+	if moved and not noRefresh and table.find(GachaService.TeamList(player), entry.Name) then
+		GachaService.RefreshTeam(player)
+	end
+	return moved
+end
+
 -- Awakening stars of character `id` (design doc 4.47, docs/WORLD2_SPEC.md "Awakening"): its GachaData entry's Stars
 -- attribute in World 2, always 0 in World 1.
 function GachaService.Stars(player, id)
@@ -256,7 +277,7 @@ function GachaService.Awaken(player, id)
 	if copies < cost then
 		return false, "Need " .. cost .. " Copies"
 	end
-	entry:SetAttribute("Copies", copies - cost)
+	setCopies(player, entry, copies - cost, true) -- RefreshTeam below
 	entry:SetAttribute("Stars", stars + 1)
 	GachaService.RefreshBag(player)
 	GachaService.RefreshTeam(player)
@@ -289,7 +310,11 @@ function GachaService.BagUsed(player)
 end
 
 function GachaService.BagCap(player)
-	return BagConfig.Cap(PassService.Owns(player, "inventory"), UpgradeService.Bonuses(player).Inventory)
+	return BagConfig.Cap(
+		PassService.Owns(player, "inventory"),
+		UpgradeService.Bonuses(player).Inventory,
+		require(script.Parent.AscensionService).BagBonus(player) -- Bag +10 perks (DD 4.52, ASCENSION_SPEC 11.5)
+	)
 end
 
 function GachaService.BagFull(player)
@@ -326,7 +351,7 @@ function GachaService.Grant(player, id)
 	local data = GachaService.Setup(player)
 	local entry = data:FindFirstChild(id)
 	if entry then
-		entry:SetAttribute("Copies", cleanCopies(cleanCopies(entry:GetAttribute("Copies")) + 1))
+		setCopies(player, entry, cleanCopies(cleanCopies(entry:GetAttribute("Copies")) + 1))
 		return false
 	end
 	addEntry(data, id)
@@ -347,9 +372,18 @@ end
 
 -- Tells everyone in the server about an emphasized roll (Client/RollAnnounce shows it in chat). `rolls` is the
 -- player's Rolls after it. Does nothing for anything that is not a real Player (test fakes).
-function GachaService.Announce(player, id, rolls)
+-- `drop` (optional): the weather id of an event drop (design doc 4.55), so the chat line says it dropped, not rolled.
+function GachaService.Announce(player, id, rolls, drop)
 	if announceRemote and typeof(player) == "Instance" and player:IsA("Player") then
-		announceRemote:FireAllClients(player.UserId, player.DisplayName, id, rolls)
+		announceRemote:FireAllClients(player.UserId, player.DisplayName, id, rolls, drop)
+	end
+end
+
+-- Onboarding step 9 (docs/ANALYTICS_SPEC.md): a team change from fewer than 3 to 3, in World 1, by a player with no
+-- rebirth (as steps 10 and 11), so a veteran refilling a team never counts.
+local function teamFullStep(player, before, after)
+	if WorldConfig.Id == 1 and before < TEAM_SIZE and after == TEAM_SIZE and AnalyticsEvents.NeverReborn(player) then
+		AnalyticsEvents.Step(player, "Team Full")
 	end
 end
 
@@ -368,6 +402,7 @@ function GachaService.FillTeam(player, id)
 	end
 	pendingFill[player] = nil
 	local team = GachaService.TeamList(player)
+	local before = #team
 	for _, want in list do
 		if #team < TEAM_SIZE and owns(player, want) and not table.find(team, want) then
 			table.insert(team, want)
@@ -377,6 +412,7 @@ function GachaService.FillTeam(player, id)
 	if value ~= player:GetAttribute("Team") then
 		player:SetAttribute("Team", value)
 	end
+	teamFullStep(player, before, #team)
 end
 
 -- One roll at the player's luck, times the Turbo tier's Multi on every turbo roll (UpgradeService.AdvanceTurbo: the
@@ -457,9 +493,27 @@ local function playRoll(player, roll)
 			roll.SoldFor,
 			roll.Luck,
 			GachaService.RollInterval(player),
-			roll.Sold
+			roll.Sold,
+			roll.Drop -- event drop: the weather id (design doc 4.55); nil for a roll
 		)
 	end
+end
+
+-- Event drop (design doc 4.55, docs/WEATHER_EVENTS_SPEC.md "Event drops"): the big roll popup (4.40) for a dropped
+-- character, as an emphasized RollResult with no turbo and nothing sold, plus the server announcement. Moves no Rolls.
+-- `drop`: the weather id; the client then says "dropped in <weather> weather" with the drop chance, never "rolled".
+function GachaService.ShowDrop(player, id, isNew, drop)
+	playRoll(player, {
+		Drop = drop,
+		Id = id,
+		IsNew = isNew == true,
+		Turbo = 1,
+		Emphasized = true,
+		SoldFor = 0,
+		Sold = false,
+		Luck = nil,
+	})
+	GachaService.Announce(player, id, cleanCount(player:GetAttribute("Rolls")), drop)
 end
 
 -- The fifth return value is what auto sell paid for this roll (0 when it was kept; at the cap $0 or the room left), the
@@ -532,7 +586,7 @@ function GachaService.SellSpares(player, id, count)
 		return false, "Try again"
 	end
 	AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, paid, AnalyticsEvents.T.Shop, "SellSpares")
-	entry:SetAttribute("Copies", copies - count)
+	setCopies(player, entry, copies - count)
 	GachaService.RefreshBag(player)
 	return true, "Sold " .. count
 end
@@ -583,8 +637,12 @@ function GachaService.SellSparesMany(player, ids)
 		return false, "Try again"
 	end
 	AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, paid, AnalyticsEvents.T.Shop, "SellSpares")
+	local moved = false
 	for _, entry in rows do
-		entry:SetAttribute("Copies", 0)
+		moved = setCopies(player, entry, 0, true) or moved
+	end
+	if moved then
+		GachaService.RefreshTeam(player)
 	end
 	GachaService.RefreshBag(player)
 	return true, "Sold " .. sold
@@ -721,8 +779,10 @@ function GachaService.SetTeam(player, ids)
 		return false, "Not a character you own"
 	end
 	GachaService.Setup(player)
+	local before = #GachaService.TeamList(player)
 	player:SetAttribute("Team", table.concat(ids, ","))
 	player:SetAttribute("EquippedCharacter", ids[1])
+	teamFullStep(player, before, #ids)
 	return true, "Team updated"
 end
 
@@ -894,20 +954,14 @@ function GachaService.RefreshTeam(player)
 	for slot = 1, TEAM_SIZE do
 		local spec = team[slot] and CharacterCatalog.Get(team[slot])
 		player:SetAttribute("TeamCruise" .. slot, spec and GachaService.CruiseFor(player, team[slot], slot) or nil)
-		player:SetAttribute(
-			"TeamStamina" .. slot,
-			spec
-					and math.round(
-						StaminaConfig.Seconds(
-							spec,
-							staminaMulti
-								* gear.StaminaMulti(player, team[slot])
-								* relics.Multi(player, team[slot], "Stamina")
-								* GachaService.AwakenStamina(player, team[slot])
-						) * 10
-					) / 10
-				or nil
-		)
+		player:SetAttribute("TeamStamina" .. slot, spec and math.round(StaminaConfig.Seconds(
+			spec,
+			staminaMulti
+				* gear.StaminaMulti(player, team[slot])
+				* relics.Multi(player, team[slot], "Stamina")
+				* GachaService.AwakenStamina(player, team[slot]),
+			GachaService.CopyStars(player, team[slot]) -- design doc 4.53
+		) * 10) / 10 or nil)
 	end
 	if player:GetAttribute("AutoRacing") ~= true then
 		player:SetAttribute("Cruise", GachaService.Cruise(player))
@@ -1080,6 +1134,7 @@ function GachaService.Apply(player, saved)
 	end
 
 	refreshPoints(player)
+	GachaService.RefreshTeam(player) -- the loaded Copies move the Team row's stamina (design doc 4.53)
 	GachaService.RefreshBag(player)
 end
 

@@ -18,6 +18,7 @@ local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
+local GhostRun = require(script.Parent:WaitForChild("GhostRun")) -- design doc 4.54: the ghost reads the same events
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("NpcRace")
 
 local player = Players.LocalPlayer
@@ -388,6 +389,7 @@ remote.OnClientEvent:Connect(function(event)
 	if type(event) ~= "table" then
 		return
 	end
+	GhostRun.OnRaceEvent(event)
 	if event.Type == "Start" then
 		startNpc(event)
 		if runStart == nil then
@@ -425,7 +427,8 @@ RunService:BindToRenderStep("NpcRacer", Enum.RenderPriority.Last.Value, function
 	if current and current.Model.Parent then
 		local t = Workspace:GetServerTimeNow() - current.ServerStart
 		local running = t < current.Profile.TotalTime
-		npcPhase = RunnerVisual.Advance(npcPhase, running and current.Profile.Speed or 0, dt)
+		local stride = RunnerVisual.StrideOf(current.Model, true) -- an NPC: the worn style's pose only, universal stride (4.56)
+		npcPhase = RunnerVisual.Advance(npcPhase, running and current.Profile.Speed or 0, dt, stride)
 		RunnerVisual.Pose(
 			current.Model,
 			NpcRacer.PoseAt(current.Path, current.Profile, t),

@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CharacterCatalog = require(Shared:WaitForChild("CharacterCatalog"))
 local PathDriver = require(Shared:WaitForChild("PathDriver"))
 local RunnerFactory = require(Shared:WaitForChild("RunnerFactory"))
+local RunStyles = require(Shared:WaitForChild("RunStyles"))
 
 local RunnerVisual = {}
 
@@ -26,33 +27,35 @@ end
 -- limbs swing about the top of the part (shoulder / hip); arms opposite their leg
 local SWINGS = { LeftArm = 1, RightArm = -1, LeftLeg = -1, RightLeg = 1 }
 
--- Run poses, all placeholders. Forward is -Z, so a negative X angle leans forward / sends arms back.
--- NinjaRun: design doc 4.23.
-local NINJA = {
-	LEAN = math.rad(45), -- torso forward, about the hips
-	ARM_BACK = math.rad(35), -- arms behind the torso
-	ARM_SPLAY = math.rad(12), -- each arm outward
-	ARM_SWAY = math.rad(3),
-	HEAD_UP = math.rad(36), -- head back from the torso, so the eyes look ahead
-	LEG_SWING = math.rad(55),
-}
--- Universal run for every character without a RunStyle: design doc 4.34.
-local SPEED = {
-	LEAN = math.rad(30),
-	ARM_BACK = math.rad(10),
-	ARM_SPLAY = math.rad(6),
-	ARM_SWAY = math.rad(50),
-	HEAD_UP = math.rad(24),
-	LEG_SWING = math.rad(65),
-}
-local STYLES = { NinjaRun = NINJA }
+-- Run poses (Shared/RunStyles, all proposed; degrees there, radians here). Forward is -Z, so a negative X angle leans
+-- forward / sends arms back. NinjaRun: design doc 4.23; series styles: 4.56; the universal run: 4.34.
+local function radians(pose)
+	return {
+		LEAN = math.rad(pose.Lean),
+		ARM_BACK = math.rad(pose.ArmBack),
+		ARM_SPLAY = math.rad(pose.ArmSplay),
+		ARM_SWAY = math.rad(pose.ArmSway),
+		HEAD_UP = math.rad(pose.HeadUp),
+		LEG_SWING = math.rad(pose.LegSwing),
+	}
+end
+local SPEED = radians(RunStyles.UNIVERSAL)
+local STYLES = {}
+for name, pose in RunStyles.STYLES do
+	STYLES[name] = radians(pose)
+end
 local SIDES = { LeftArm = -1, RightArm = 1 }
 local roots = setmetatable({}, { __mode = "k" }) -- model -> the root last posed at
 
--- The character's RunStyle (docs/CHARACTER_GACHA_SPEC.md), or nil.
+-- The character's run style (Shared/RunStyles.Resolve: its own RunStyle, else its series', design doc 4.56), or nil.
 function RunnerVisual.StyleOf(model)
-	local spec = CharacterCatalog.Get(model:GetAttribute("CharacterId"))
-	return spec and spec.RunStyle
+	return RunStyles.Resolve(CharacterCatalog.Get(model:GetAttribute("CharacterId")))
+end
+
+-- The stride multiplier of the model's style (1 for the universal run or a model with no character). `npc`: an NPC
+-- wearing the character gets the pose only, at the universal stride (design doc 4.56, RunStyles.StrideFor).
+function RunnerVisual.StrideOf(model, npc)
+	return RunStyles.StrideFor(model and RunnerVisual.StyleOf(model), npc)
 end
 
 local function poseOf(model)
@@ -113,10 +116,14 @@ function RunnerVisual.Hero(model, root)
 	end
 end
 
--- Advances a stride phase by `speed` studs/s over dt; returns the new phase (radians).
-function RunnerVisual.Advance(phase, speed, dt)
-	local cadence = math.min(math.abs(speed) / RunnerVisual.STRIDE, RunnerVisual.MAX_CADENCE)
-	return (phase + 2 * math.pi * cadence * dt) % (2 * math.pi)
+-- Stride cycles per second at `speed` studs/s for a style's `stride` multiplier (default 1), capped at MAX_CADENCE.
+function RunnerVisual.Cadence(speed, stride)
+	return math.min(math.abs(speed) / (RunnerVisual.STRIDE * (stride or 1)), RunnerVisual.MAX_CADENCE)
+end
+
+-- Advances a stride phase by `speed` studs/s over dt; returns the new phase (radians). `stride`: RunnerVisual.StrideOf.
+function RunnerVisual.Advance(phase, speed, dt, stride)
+	return (phase + 2 * math.pi * RunnerVisual.Cadence(speed, stride) * dt) % (2 * math.pi)
 end
 
 -- The `root` last given to Pose: the runner's unleaned frame, as the Torso leans while running. Nil before the first Pose.

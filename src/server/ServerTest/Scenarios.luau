@@ -3193,7 +3193,7 @@ function Scenarios.data()
 	local function viewed(record)
 		return WorldSave.View(record, WORLD)
 	end
-	local DATA_VERSION = 20 -- docs/SAVE_SPEC.md: VERSION 20 adds Ascension, AscensionPoints, RebirthBest (design doc 4.52); 19 refunds and drops WorkshopLevel, WorkshopStat, Showcase (design doc 4.43); 18 adds BossCredit; 17 adds SidekickPity, SidekickLegendaryPity; 16 adds Relics, RelicGear; 15 adds Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed; 14 Gems; 13 Team; 12 Copies and Showcase; 11 RaceBestTimes
+	local DATA_VERSION = 21 -- 21: AscensionPerks (design doc 4.52 perk list); docs/SAVE_SPEC.md: VERSION 20 adds Ascension, AscensionPoints, RebirthBest (design doc 4.52); 19 refunds and drops WorkshopLevel, WorkshopStat, Showcase (design doc 4.43); 18 adds BossCredit; 17 adds SidekickPity, SidekickLegendaryPity; 16 adds Relics, RelicGear; 15 adds Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed; 14 Gems; 13 Team; 12 Copies and Showcase; 11 RaceBestTimes
 	local checks = {}
 	local PlayerData = serverModule("PlayerData")
 	local Money = serverModule("MoneyService")
@@ -4857,7 +4857,7 @@ function Scenarios.data()
 		PlayerData.Load(pDoc, 9843)
 		PlayerData.Save(pDoc, 9843)
 		local snapshot = sDoc.data["Player_9843"] or {}
-		flag("save_is_version_20", snapshot.Version == 20, snapshot.Version, 20) -- design doc 7: 20 once 4.52 ships
+		flag("save_is_version_21", snapshot.Version == 21, snapshot.Version, 21) -- design doc 4.52: 21 with AscensionPerks (owner 2026-12-16)
 		flag("save_has_cars_key", type(snapshot.Cars) == "table" and snapshot.Characters == nil)
 		local sorted = type(snapshot.Cars) == "table"
 		for i = 2, sorted and #snapshot.Cars or 0 do
@@ -12860,6 +12860,7 @@ local STAMINA_SCENARIOS = {
 	boss_event = true,
 	relics = true,
 	awakening = true, -- its run_stamina section measures the stars' share of a run's seconds
+	stars = true, -- its run_stamina section measures the Copies stars' share of a run's seconds (design doc 4.53)
 }
 function Scenarios.Run(name)
 	local trackTest = string.match(name, "^track:(.+)$")
@@ -12962,10 +12963,13 @@ Scenarios.world2_cast = require(script.Parent.World2CastTests).world2_cast
 Scenarios.world2_welcome = require(script.Parent.World2WelcomeTests).world2_welcome -- WORLD2_SPEC "Welcome"
 Scenarios.badges = require(script.Parent.BadgeTests).badges -- design doc 4.51, docs/BADGES_SPEC.md
 Scenarios.ascension = require(script.Parent.AscensionTests).ascension -- design doc 4.52, docs/ASCENSION_SPEC.md
+Scenarios.ascension_perks = require(script.Parent.AscensionPerkTests).ascension_perks -- design doc 4.52 perk list (owner 2026-12-16), ASCENSION_SPEC 11
 Scenarios.analytics = require(script.Parent.AnalyticsTests).analytics -- design doc 7 "Analytics", docs/ANALYTICS_SPEC.md
 -- design doc 4.46 "neon dojo trim" (2026-12-08), UPGRADE_TREE_SPEC section 5 "Colours"
 Scenarios.upgrade_tree_look = require(script.Parent.UpgradeLookTests).upgrade_tree_look
 Scenarios.ascension_ui = require(script.Parent.AscensionUiTests).ascension_ui -- design doc 4.52 Ascension UI (ASCENSION_SPEC 9), offline half
+Scenarios.ghost_race = require(script.Parent.GhostRaceTests).ghost_race -- design doc 4.54, docs/GHOST_RACE_SPEC.md
+Scenarios.event_drops = require(script.Parent.EventDropTests).event_drops -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops"
 Scenarios.fix_pass = require(script.Parent.FixPassTests).fix_pass -- the UI fix pass (started by the owner 2026-12-08), offline half
 Scenarios.boss_guide = require(script.Parent.BossGuideTests).boss_guide -- docs/BOSS_GUIDE_SPEC.md
 Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- design doc 4.47 Team of 3 in World 2 and its migration
@@ -12973,6 +12977,9 @@ Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- de
 Scenarios.world2_summon = require(script.Parent.World2ProofTests).world2_summon
 Scenarios.boss_models_placed = require(script.Parent.World2ProofTests).boss_models_placed
 Scenarios.awakening = require(script.Parent.AwakeningTests).awakening -- design doc 4.47 Awakening, WORLD2_SPEC "Awakening"
+Scenarios.stars = require(script.Parent.StarsTests).stars -- design doc 4.53 Copies stars, docs/STARS_SPEC.md
+Scenarios.stars_ui = require(script.Parent.StarsTests).stars_ui -- design doc 4.53, STARS_SPEC 3 texts (drawn: Studio ui_stars)
+Scenarios.run_styles = require(script.Parent.RunStylesTests).run_styles -- design doc 4.56, CHARACTER_GACHA_SPEC "Series run styles"
 Scenarios.world2_rewards = require(script.Parent.World2RewardsTests).world2_rewards -- design doc 4.47 World 2 rewards
 Scenarios.world2_skies = require(script.Parent.World2SkyTests).world2_skies -- WORLD2_SPEC "Track skies" (owner question 33)
 Scenarios.world2_lighting = require(script.Parent.World2LightingTests).world2_lighting -- WORLD2_SPEC "Track lighting", brighter tracks

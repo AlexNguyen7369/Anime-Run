@@ -1,6 +1,6 @@
 --!strict
 -- Permanent catalog contract (docs/CHARACTER_GACHA_SPEC.md): Id is a save key, never rename or reuse it.
--- Event-only: rolled only while the "rain" weather event runs (GachaConfig).
+-- Event-only: never rolled; drops on NPC tracks won during the "rain" weather (design doc 4.55, Server/EventDropService).
 return {
 	Id = "ds_water",
 	Name = "Giyo",

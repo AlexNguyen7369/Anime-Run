@@ -535,8 +535,27 @@
 532. 2026-12-09 — Alex Nguyen — Merged PR #41 and PR #42 (Ascension + Analytics) into main at the owner's request and deleted the 168 remote branches already in main.
 533. 2026-12-09 — Alex Nguyen — Merged PR #44 (HUD icons), PR #43 (notes) and PR #45 (fourth leaderboard) into main at the owner's request.
 534. 2026-12-09 — Alex Nguyen — Fixed short screens (401-500 px tall) where panels covered Auto/Upgrade: the pair now hides under an open panel at 500 or less (owner pick), checked in Studio at 1271x408 and 1271x601.
+535. 2026-12-16 — Alex Nguyen — Wrote the rules for the seven recommendations (design doc 4.52 perk list, 4.53 Copies stars, 4.54 ghost races, 4.55 event drops, 4.56 series run styles, 4.57 relay rules, funnel steps 9-11) and the relay spec for owner review on feature/alex/rec7.
+536. 2026-12-16 — Alex Nguyen — Built ghost races (design doc 4.54): spec, Shared/GhostRace, Client/GhostRun, GHOST setting and NEW BEST toast, offline ghost_race 45/45 both worlds, rules audit PASS, pushed orch/rec7/ghost.
+537. 2026-12-16 — Alex Nguyen — Built Copies stars (design doc 4.53): +5% base Stamina per star from Copies (5/15/40/100/250, proposed), gold stars on Index, Backpack and Team cards, Details line; offline red 0 both worlds, rules audit PASS (orch/rec7/stars cb054af9).
+538. 2026-12-16 — Alex Nguyen — Built Ascension perks (design doc 4.52): Bag +10 (1 pt, max 5) and violet/gold/prism trails (1/2/3 pts), PERKS page in the ASCEND view, PlayerData VERSION 21 with AscensionPerks; merged into feature/alex/rec7.
+539. 2026-12-16 — Alex Nguyen — Built Series run styles (design doc 4.56): 12 proposed series styles with pose, stride and a light accent (off under REDUCED EFFECTS, none on NPCs), resolved own > series > universal; run_styles 52/0 both worlds, offline red 0, rules audit PASS (orch/rec7/run-styles 241395f1).
+540. 2026-12-16 — Alex Nguyen — Built event-character weather drops (design doc 4.55): EventDropService 1 in 400 per won track in the matching weather, no luck, normal grant path, big popup, Index drop text; event_drops 43/43 both worlds, merged into feature/alex/rec7.
+541. 2026-12-16 — Alex Nguyen — Wired onboarding funnel steps 9-11 (Team Full, First Loss, First Upgrade) through AnalyticsEvents with first detection and no saved key; analytics 130/0 W1 and 126/0 W2, rules audit PASS, merged into feature/alex/rec7.
+542. 2026-12-16 — Alex Nguyen — Event drops say "<Name> dropped in <weather> weather!" with 1 in 400 in the popup and chat (lead ruling, proposed), with tests for a Travelling finish, auto-sell Money, Team and Discoveries; event_drops 59/59 both worlds, merged into feature/alex/rec7.
+543. 2026-12-16 — Alex Nguyen — Fixed the Studio ui_stars scenario: it now picks an owned character of this world and opens the Index, the Backpack Characters view and the Team page itself (test seam TabTest), restoring panels, tab and Copies; merged into feature/alex/rec7.
+544. 2026-12-16 — Alex Nguyen — Made NPCs wearing a styled character draw the pose only at the universal stride (design doc 4.56), fixed the spec line, and listed run_styles and ascension_perks in TestConfig; run_styles 56/0, offline red 0, audit PASS (orch/rec7/npc-pose 5bed45ee).
+545. 2026-12-16 — Alex Nguyen — NPC rivals now get a series style's pose only with the universal stride (design doc 4.56, goal rules audit finding), and run_styles and ascension_perks are listed in TestConfig; run_styles 56/0 both worlds, merged into feature/alex/rec7.
+546. 2026-12-16 — Alex Nguyen — Fixed ui_run_visual's slot swap to pair two catalog characters (starter_db and the first NinjaRun row) instead of the foe_db model; checks unchanged, offline red 0, audit PASS (orch/rec7/runvisual-fix ab4579df).
+547. 2026-12-16 — Alex Nguyen — Added GhostToast and SquadChip to the UiSpec screen inventory (Studio ui_inventory finding; SquadChip was missing on main too); merged into feature/alex/rec7.
+548. 2026-12-16 — Alex Nguyen — Raised the Copies stars on the Index card and Team nameplate to 13 px on screen by flooring StarBadge's text size against the panel UIScales; offline red 0, audit PASS (orch/rec7/stars-size d351a43f).
+549. 2026-12-16 — Alex Nguyen — Copies stars draw their dark outline only at 16 px or more on screen (design doc 4.42), with STARS_SPEC 3 and ui_stars' two-way outline check to match; offline red 0, audit PASS (orch/rec7/stars-outline 169c7d40).
+550. 2026-12-16 — Alex Nguyen — Kept the 5-star Backpack row inside its card: outline room only when outlined, plus a width fit that never goes under 13 px; offline red 0, audit PASS (orch/rec7/stars-backpack 9d0a021a).
+551. 2026-12-16 — Alex Nguyen — boss_paid rejoin_record_version now expects save VERSION 21 (stale since 20, found by the lead's full Studio server run); SAVE_SPEC VERSION line ref.
+552. 2026-12-16 — Alex Nguyen — Analytics funnel step 9 Team Full limited to World 1 and players with no rebirth (PR #47 review); spec refs re-pointed.
+553. 2026-12-16 — Alex Nguyen — rec7 verified end to end (offline red 0 both worlds, Studio full server and UI runs vs main baselines, no regressions); draft PR #47 opened, fresh review APPROVE; nightly report written.
 
 ## What's next
-**Owner creates the 7 badges and sends their ids; the lead wires them in. Publishing waits until the owner says the game is ready (owner 2026-12-09: "game is not ready to publish yet").**
+**Owner: review and merge draft PR #47 (rec7), answer the rec7 questions in nightly-report.md, and review docs/RELAY_SPEC.md so relay runs can be built.**
 
-**Why this is next:** every built change is merged and green; the badge ids are the last owner-only input still open, and publishing is held by the owner.
+**Why this is next:** the six built recommendations are verified and approved by a fresh reviewer but only the owner merges into main; relay runs (the seventh) cannot start until the owner settles the hand-off, credit and Party questions in the spec.

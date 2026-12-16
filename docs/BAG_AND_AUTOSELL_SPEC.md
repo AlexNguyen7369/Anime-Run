@@ -6,6 +6,8 @@ Relies on `docs/GAME_DESIGN_REQUIREMENTS.md` 3 and 4.36. Numbers are placeholder
 
 - `used` = for each `GachaData` entry, 1 + its `Copies`.
 - `cap` = 80 (owner) + 100 with + Inventory (owner) + 50 per owned Inventory tier (owner), 5 tiers: 430 at most.
+  Plus 10 per Ascension perk "Bag +10" bought, up to 5 (DD 4.52 perk list, owner 2026-12-16; **proposed** sizes;
+  `docs/ASCENSION_SPEC.md` 11.5): 480 at most.
 - Player attributes `BagUsed` and `BagCap`, display only. The server recounts from `GachaData`.
 
 ## Full bag
@@ -15,7 +17,7 @@ Relies on `docs/GAME_DESIGN_REQUIREMENTS.md` 3 and 4.36. Numbers are placeholder
 - `BagFull` attribute is true while full. `AutoRoll` never changes and the loop keeps trying at its normal pace; rolling resumes by itself once there is space.
 - Each auto-roll tick that ends with the bag full fires the `BagFullHit` remote to that player, whether its roll was blocked or sold.
 - A roll tick with extras stops when the bag fills.
-- Grants that are not rolls ignore the cap: starter, pass, daily, code, gift. A save over the cap loses nothing.
+- Grants that are not rolls ignore the cap: starter, pass, daily, code, gift, weather event drop (DD 4.55; drop added 2026-12-16, **proposed** reading, `docs/WEATHER_EVENTS_SPEC.md` "Event drops"). A save over the cap loses nothing.
 
 ## Auto sell
 

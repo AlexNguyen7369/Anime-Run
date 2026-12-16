@@ -33,6 +33,7 @@ local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local SlotPicker = require(script.Parent:WaitForChild("SlotPicker"))
 local RosterCard = require(script.Parent:WaitForChild("RosterCard"))
+local StarConfig = require(shared:WaitForChild("StarConfig"))
 local StaminaConfig = require(shared:WaitForChild("StaminaConfig"))
 local SidekickConfig = require(shared:WaitForChild("SidekickConfig"))
 local RelicConfig = require(shared:WaitForChild("RelicConfig"))
@@ -545,14 +546,18 @@ local function characterTile(spec, order)
 	return b
 end
 
+-- The card's Details hint: its facts, then its Copies stars line (design doc 4.53, StarConfig.DetailsText, proposed).
 local function characterFacts(spec)
+	local data = player:FindFirstChild("GachaData")
+	local entry = data and data:FindFirstChild(spec.Id)
 	return string.format(
-		"%s (%s, %s): %s, %.1f s stamina.",
+		"%s (%s, %s): %s, %.1f s stamina. %s",
 		spec.Name,
 		spec.Rarity,
 		spec.Category or "Balanced",
 		HudFormat.RateText(RaceConfig.Cruise(spec)),
-		StaminaConfig.Seconds(spec)
+		StaminaConfig.Seconds(spec),
+		StarConfig.DetailsText(entry and entry:GetAttribute("Copies") or 0)
 	)
 end
 
@@ -866,7 +871,7 @@ function render()
 		if not (Market.Get(kind, chosen) and Market.Copies(player, kind, chosen) > 0) then
 			chosen = nil
 		end
-		for order, item in Market.Items[kind] do
+		for order, item in Market.Wearable(kind) do -- Market items, then owned Ascension trails (ASCENSION_SPEC 11.6)
 			local copies = Market.Copies(player, kind, item.Id)
 			if copies > 0 then
 				shown += 1
@@ -976,17 +981,37 @@ function render()
 	end
 end
 
+local function pickTab(name)
+	if name ~= current then
+		UiFeedback.Play("TabSwitch")
+	end
+	current = name
+	panel:SetAttribute("Tab", current) -- read by Studio UI tests (UiStars) to put the tab back
+	hintText = ""
+	if name ~= "Characters" then
+		leaveSelect()
+	end
+	render()
+end
+panel:SetAttribute("Tab", current)
 for name, refs in tabs do
 	refs.Button.Activated:Connect(function()
-		if name ~= current then
-			UiFeedback.Play("TabSwitch")
+		pickTab(name)
+	end)
+end
+-- Studio test seam (Client/UiTest/UiStars): a LocalScript can not fire Activated, so the scenario picks a tab through
+-- the same handler. Studio only.
+if game:GetService("RunService"):IsStudio() then
+	local folder = Instance.new("Folder")
+	folder.Name = "TabTest"
+	local press = Instance.new("BindableEvent")
+	press.Name = "Press"
+	press.Parent = folder
+	folder.Parent = panel
+	press.Event:Connect(function(name)
+		if tabs[name] then
+			pickTab(name)
 		end
-		current = name
-		hintText = ""
-		if name ~= "Characters" then
-			leaveSelect()
-		end
-		render()
 	end)
 end
 close.Activated:Connect(function()

@@ -11,6 +11,7 @@ local catalog = require(Shared.CharacterCatalog)
 local config = require(Shared.GachaConfig)
 local format = require(Shared.HudFormat)
 local RaceConfig = require(Shared.RaceConfig)
+local WeatherConfig = require(Shared.WeatherConfig) -- design doc 4.55: Index drop text
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -39,6 +40,7 @@ local client = script.Parent:IsA("LocalScript") and script.Parent.Parent or scri
 local PanelSwitch = require(client.PanelSwitch)
 local UiMotion = require(client.UiMotion)
 local UiFeedback = require(client.UiFeedback)
+local StarBadge = require(client.StarBadge)
 local PanelBand = require(client.PanelBand)
 local PanelFrame = require(client.PanelFrame)
 local AnimeSkin = require(client:WaitForChild("AnimeSkin"))
@@ -214,6 +216,16 @@ trackCameraRow.Parent = settings.AutoRow.Parent.Parent
 settings.TrackCameraRow = trackCameraRow.Face
 settings.TrackCameraName = settings.TrackCameraRow.TrackCameraName
 settings.TrackCameraToggle = settings.TrackCameraRow.TrackCameraToggle.Face
+-- GHOST row (design doc 4.54, docs/GHOST_RACE_SPEC.md 7), built the same way, below TRACK CAMERA.
+local ghostRow = settings.AutoRow.Parent:Clone()
+ghostRow.Name = "GhostRow"
+for _, d in ghostRow:GetDescendants() do
+	d.Name = string.gsub(d.Name, "^Auto", "Ghost")
+end
+ghostRow.Parent = settings.AutoRow.Parent.Parent
+settings.GhostRow = ghostRow.Face
+settings.GhostName = settings.GhostRow.GhostName
+settings.GhostToggle = settings.GhostRow.GhostToggle.Face
 
 hud.Gui.DisplayOrder = 1
 local racerPanels = { Index = index, Stats = stats, Settings = settings, Rebirth = rebirth }
@@ -379,7 +391,7 @@ for order, spec in profileRows do
 	profileLabels[row] = { name, value }
 end
 
-local SETTINGS_KEYS = { "Sound", "Effects", "Auto", "TrackCamera", "AutoSell" } -- the Settings tab's rows, in order
+local SETTINGS_KEYS = { "Sound", "Effects", "Auto", "TrackCamera", "Ghost", "AutoSell" } -- the Settings tab's rows, in order
 -- The footer plate's count line for the shown tab.
 local function settingsFooterText(showSettings)
 	return showSettings and (#SETTINGS_KEYS .. " SETTINGS") or (#profileRows .. " PROFILE LINES")
@@ -393,6 +405,7 @@ local function setSettingsCategory(category)
 	settings.EffectsRow.Parent.Visible = showSettings
 	settings.AutoRow.Parent.Visible = showSettings
 	settings.TrackCameraRow.Parent.Visible = showSettings
+	settings.GhostRow.Parent.Visible = showSettings
 	settings.AutoSellRow.Parent.Visible = showSettings
 	profileHost.Visible = not showSettings
 	settingsTabLit(showSettings)
@@ -664,6 +677,46 @@ do
 	button.TextXAlignment = Enum.TextXAlignment.Center
 	button.AutoButtonColor = false
 	Asc.Button = button
+	-- 9.7 PERKS (design doc 4.52 perk list, owner 2026-12-16): the button and its page over the content (as the confirm
+	-- card): a header (PERKS, points to spend, BACK) and one card per AscensionConfig.PERKS row
+	local perksButton = make("TextButton", "PerksButton", view, "PERKS")
+	perksButton.TextXAlignment = Enum.TextXAlignment.Center
+	perksButton.AutoButtonColor = false
+	Asc.PerksButton = perksButton
+	local page = make("Frame", "Perks", view)
+	page.Visible = false
+	page.Active = true -- a press on the page never reaches what it covers
+	page.ZIndex = 20
+	AnimeSkin.Plate(page, AnimeSkin.Tint.Gold)
+	Asc.Perks = page
+	Asc.PerksTitle = make("TextLabel", "PerksTitle", page, "PERKS")
+	Asc.PerkPoints = make("TextLabel", "PerkPoints", page, "")
+	Asc.Back = make("TextButton", "BackButton", page, "BACK")
+	Asc.PerkCards = {}
+	for _, perk in Asc.Config.PERKS do
+		local card = make("Frame", "Card_" .. perk.Id, page)
+		AnimeSkin.Plate(card, AnimeSkin.Tint.Ready)
+		local c = {
+			Perk = perk,
+			Card = card,
+			Name = make("TextLabel", "PerkName", card, perk.Name),
+			Info = make("TextLabel", "PerkInfo", card, ""),
+			Cost = make("TextLabel", "PerkCost", card, ""),
+			Buy = make("TextButton", "BuyButton", card, "BUY"),
+		}
+		c.Cost.TextXAlignment = Enum.TextXAlignment.Right
+		table.insert(Asc.PerkCards, c)
+	end
+	local pageButtons = { Asc.Back }
+	for _, c in Asc.PerkCards do
+		table.insert(pageButtons, c.Buy)
+	end
+	for _, b in pageButtons do
+		b.TextXAlignment = Enum.TextXAlignment.Center
+		b.AutoButtonColor = false
+	end
+	AnimeSkin.Button(Asc.Back, "Idle")
+	Asc.PerksTitle:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Verm)
 	-- The confirm card: over the whole content, opaque (a slip), last sibling and above it (ZIndexBehavior Sibling).
 	local confirm = make("Frame", "Confirm", view)
 	confirm.Visible = false
@@ -687,13 +740,16 @@ do
 		heading:SetAttribute("DojoTextColor", AnimeSkin.Dojo.Colors.Verm)
 	end
 	for _, d in view:GetDescendants() do
-		if d:IsA("GuiObject") and d ~= confirm and not confirm:IsAncestorOf(d) and d.ZIndex < 4 then
+		local overlay = d == confirm or confirm:IsAncestorOf(d) or d == page or page:IsAncestorOf(d)
+		if d:IsA("GuiObject") and not overlay and d.ZIndex < 4 then
 			d.ZIndex = 4
 		end
 	end
-	for _, d in confirm:GetDescendants() do
-		if d:IsA("GuiObject") then
-			d.ZIndex = 21
+	for _, holder in { confirm, page } do
+		for _, d in holder:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = 21
+			end
 		end
 	end
 end
@@ -734,6 +790,23 @@ function Asc.Refresh()
 	if not state.Active and Asc.Confirm.Visible then
 		Asc.Confirm.Visible = false -- the state changed under the card: nothing left to confirm
 	end
+	-- 9.7 PERKS: the cards follow AscensionLook.PerkCard; a reply shows on the points line for 2.5 s
+	local points, counts = attr("AscensionPoints"), {}
+	for _, c in Asc.PerkCards do
+		counts[c.Perk.Id] = attr("AscensionPerk_" .. c.Perk.Id) or 0
+	end
+	AnimeSkin.Button(Asc.PerksButton, Look.AnyPerkAffordable(points, counts) and "Go" or "Idle")
+	Asc.PerkPoints.Text = Asc.PerkReply or Look.PerkPointsText(points)
+	for _, c in Asc.PerkCards do
+		local card = Look.PerkCard(c.Perk.Id, counts[c.Perk.Id], points)
+		local armed = Asc.PerkArmed == c.Perk.Id and card.Active
+		local buyable = card.Active and not Asc.PerkBusy
+		c.Info.Text = card.Info
+		c.Cost.Text = card.Cost
+		c.Buy.Text = armed and "SURE?" or card.Label
+		c.Buy.Active = buyable
+		AnimeSkin.Button(c.Buy, buyable and "Go" or "Idle")
+	end
 end
 -- The shown view's parts (again after each layout pass: the generated fit() may set them Visible).
 function Asc.Show()
@@ -742,12 +815,14 @@ function Asc.Show()
 		part.Visible = not ascend
 	end
 	Asc.Frame.Visible = ascend
+	Asc.PerksButton.Visible = ascend
 end
 -- "Rebirth" or "Ascend": which content the Rebirth panel shows (the ASCEND view hides the rebirth parts).
 function Asc.SetView(view)
 	Asc.View = view == "Ascend" and Asc.Tabs[1].Visible and "Ascend" or "Rebirth"
 	Asc.Show()
 	Asc.Confirm.Visible = false
+	Asc.ClosePerks()
 	for name, setLit in Asc.RebirthLit do
 		setLit(name == Asc.View)
 	end
@@ -779,12 +854,71 @@ rebirth.Panel.Parent:GetPropertyChangedSignal("Visible"):Connect(function()
 		Asc.SetView(pending or "Rebirth")
 	else
 		Asc.Confirm.Visible = false
+		Asc.ClosePerks()
 	end
 end)
+-- 9.7 the PERKS page. A buy takes two presses (points never refund): the first arms the card's button (SURE?) for 3 s,
+-- the second sends Remotes.AscensionPerkBuy(perkId) once; the server decides.
+Asc.PerkArmed, Asc.PerkBusy, Asc.PerkReply = nil, false, nil
+function Asc.ClosePerks()
+	Asc.Perks.Visible = false
+	Asc.PerkArmed = nil
+end
+function Asc.OpenPerks()
+	if Asc.View ~= "Ascend" then
+		return
+	end
+	Asc.Confirm.Visible = false
+	Asc.PerkArmed = nil
+	Asc.Refresh()
+	Asc.Perks.Visible = true
+	UiFeedback.Play("Toggle")
+end
+function Asc.BuyPerk(id)
+	local card
+	for _, c in Asc.PerkCards do
+		if c.Perk.Id == id then
+			card = c
+		end
+	end
+	if not (card and Asc.Perks.Visible and card.Buy.Active) or Asc.PerkBusy then
+		return
+	end
+	if Asc.PerkArmed ~= id then
+		Asc.PerkArmed = id
+		Asc.Refresh()
+		UiFeedback.Play("Toggle")
+		task.delay(3, function()
+			if Asc.PerkArmed == id then
+				Asc.PerkArmed = nil
+				Asc.Refresh()
+			end
+		end)
+		return
+	end
+	Asc.PerkArmed = nil
+	Asc.PerkBusy = true
+	Asc.Refresh()
+	local ok, success, message = pcall(function()
+		return remotes:WaitForChild(Asc.Config.PERK_REMOTE):InvokeServer(id)
+	end)
+	Asc.PerkReply = ok and (success and ("BOUGHT " .. string.upper(card.Perk.Name)) or tostring(message))
+		or "Connection error"
+	Asc.PerkBusy = false
+	Asc.Refresh()
+	local reply = Asc.PerkReply
+	task.delay(2.5, function()
+		if Asc.PerkReply == reply then
+			Asc.PerkReply = nil
+			Asc.Refresh()
+		end
+	end)
+end
 function Asc.OpenConfirm()
 	if not Asc.Button.Active or Asc.Busy then
 		return
 	end
+	Asc.ClosePerks()
 	Asc.Refresh()
 	Asc.Confirm.Visible = true
 	UiFeedback.Play("Toggle")
@@ -814,10 +948,20 @@ function Asc.Send()
 	end)
 end
 Asc.Button.Activated:Connect(Asc.OpenConfirm)
+Asc.PerksButton.Activated:Connect(Asc.OpenPerks)
+Asc.Back.Activated:Connect(Asc.ClosePerks)
+for _, c in Asc.PerkCards do
+	c.Buy.Activated:Connect(function()
+		Asc.BuyPerk(c.Perk.Id)
+	end)
+end
 Asc.Yes.Activated:Connect(Asc.Send)
 Asc.No.Activated:Connect(Asc.Cancel)
 for _, name in { "RebirthLevel", "RebirthBest", "Ascension", "AscensionPoints" } do
 	player:GetAttributeChangedSignal(name):Connect(Asc.Refresh)
+end
+for _, perk in Asc.Config.PERKS do
+	player:GetAttributeChangedSignal("AscensionPerk_" .. perk.Id):Connect(Asc.Refresh)
 end
 Asc.Refresh()
 Asc.SetView("Rebirth")
@@ -845,11 +989,16 @@ if RunService:IsStudio() then
 			task.spawn(Asc.Send)
 		end,
 		Cancel = Asc.Cancel,
+		Perks = Asc.OpenPerks,
+		PerksBack = Asc.ClosePerks,
 	}
 	pressEvent.Event:Connect(function(what)
 		local action = actions[what]
+		local perkId = type(what) == "string" and string.match(what, "^BuyPerk:(.+)$")
 		if action then
 			action()
+		elseif perkId then
+			task.spawn(Asc.BuyPerk, perkId)
 		end
 	end)
 end
@@ -889,6 +1038,18 @@ settings.TrackCameraToggle.Activated:Connect(function()
 	UiFeedback.Play("Toggle")
 end)
 refreshTrackCamera()
+
+-- Ghost (design doc 4.54, docs/GHOST_RACE_SPEC.md 7): LocalPlayer attribute GhostRace, session-local; unset = ON.
+local function refreshGhost()
+	label(settings.GhostName, "GHOST")
+	switch(settings.GhostToggle, player:GetAttribute("GhostRace") ~= false)
+end
+settings.GhostToggle.Activated:Connect(function()
+	player:SetAttribute("GhostRace", player:GetAttribute("GhostRace") == false)
+	refreshGhost()
+	UiFeedback.Play("Toggle")
+end)
+refreshGhost()
 
 -- Optional bird's-eye camera for auto racing. Mouse-wheel zoom changes the
 -- camera height, keeping the runner visible from above instead of using a chase
@@ -994,11 +1155,19 @@ local function refreshIndex()
 		tile.Name.Text = owned and tile.Spec.Name or "???"
 		tile.Art.ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.new(0, 0, 0)
 		tile.Locked.Visible = not owned
-		tile.Info.Text = owned and format.RateText(RaceConfig.Cruise(tile.Spec)) or tile.Spec.Rarity
+		-- Design doc 4.55: an undiscovered event-only character says which weather drops it (WeatherConfig.DropText)
+		local dropText = not owned and tile.Spec.Event and WeatherConfig.DropText(tile.Spec.Event)
+		tile.Info.Text = owned and format.RateText(RaceConfig.Cruise(tile.Spec)) or dropText or tile.Spec.Rarity
 		-- No Equip row on an undiscovered card: its rarity and name drop to the bottom edge.
 		tile.Info.Position = UDim2.new(0, 8, 1, owned and -78 or -48)
 		tile.Name.Position = UDim2.new(0, 8, 1, owned and -62 or -32)
 		tile.Category.Visible = owned
+		-- Copies stars (design doc 4.53, STARS_SPEC 3, proposed): top-left, owned cards only
+		StarBadge.Set(tile.Frame, owned and StarBadge.Count(id, player) or 0, {
+			Position = UDim2.fromOffset(8, 8),
+			TextSize = 18,
+			ZIndex = 8,
+		})
 		Components.TintCard(tile.Frame, tile.Spec, config, owned)
 		tile.Equip.Visible = owned
 		local on = table.find(team, id) ~= nil -- design doc 4.22: green = on the Team, in any of its 3 slots
@@ -1065,6 +1234,22 @@ player:GetAttributeChangedSignal("EquippedCharacter"):Connect(equipAnswered)
 player:GetAttributeChangedSignal("Team"):Connect(equipAnswered)
 data.ChildAdded:Connect(refreshIndex)
 data.ChildRemoved:Connect(refreshIndex)
+-- A Copies change can move a card's stars (design doc 4.53): redraw only when it does
+local shownStars = {}
+local function watchStars(entry)
+	shownStars[entry.Name] = StarBadge.Count(entry.Name, player)
+	entry:GetAttributeChangedSignal("Copies"):Connect(function()
+		local stars = StarBadge.Count(entry.Name, player)
+		if stars ~= shownStars[entry.Name] then
+			shownStars[entry.Name] = stars
+			refreshIndex()
+		end
+	end)
+end
+for _, entry in data:GetChildren() do
+	watchStars(entry)
+end
+data.ChildAdded:Connect(watchStars)
 player:GetAttributeChangedSignal("EquippedCharacter"):Connect(refreshIndex)
 player:GetAttributeChangedSignal("Team"):Connect(refreshIndex)
 player:GetAttributeChangedSignal("BestTrack"):Connect(refreshIndex)
@@ -1468,7 +1653,9 @@ function Asc.Layout(g, left, width)
 	end
 	local cardH = g.Phone and lineH or lineH + inner
 	local y = plateH + sp
-	local withHeading = y + headH + sp + 2 * cardH + small <= H
+	-- desktop: the PERKS button (9.7) at the bottom of the left column; phones put it beside ASCEND
+	local leftH = g.Phone and H or H - buttonH - sp
+	local withHeading = y + headH + sp + 2 * cardH + small <= leftH
 	Asc.GivesTitle.Visible = withHeading
 	if withHeading then
 		place(Asc.GivesTitle, 0, y, colW, headH)
@@ -1495,8 +1682,14 @@ function Asc.Layout(g, left, width)
 		effectY = headH + sp
 	end
 	place(Asc.Resets, rightX, effectY, rightW, resetsH)
-	local buttonW = g.Phone and rightW or math.min(rightW, u(160))
+	local buttonW = g.Phone and math.floor((rightW - gap) / 2) or math.min(rightW, u(160))
 	place(Asc.Button, rightX + rightW - buttonW, H - buttonH, buttonW, buttonH)
+	if g.Phone then
+		place(Asc.PerksButton, rightX, H - buttonH, buttonW, buttonH)
+	else
+		place(Asc.PerksButton, 0, H - buttonH, math.min(colW, u(160)), buttonH)
+	end
+	g.Role(Asc.PerksButton, "Item")
 	Asc.Stays.Visible = not g.Phone
 	if g.Phone then
 		local statusY = resetsH + sp
@@ -1555,6 +1748,48 @@ function Asc.Layout(g, left, width)
 	for _, t in { Asc.Stays, Asc.ConfirmStays } do
 		t.TextYAlignment = Enum.TextYAlignment.Top -- a short line sits under RESETS, not mid-box
 	end
+	-- 9.7 the PERKS page over the whole view: a header row (PERKS, points to spend, BACK), then one row per perk, one
+	-- under another (name, info, cost, BUY); every line one 13 px line or more, nothing scrolls
+	place(Asc.Perks, 0, 0, width, H)
+	local kx = textX(Asc.Perks)
+	local kw = width - kx - inner
+	local headRow = math.max(headH, lineH)
+	local backW = math.min(u(120), math.floor(kw / 4))
+	local titleW = math.min(u(110), math.floor(kw / 4))
+	place(Asc.PerksTitle, kx, small, titleW, headRow)
+	place(Asc.PerkPoints, kx + titleW + gap, small, kw - titleW - backW - 2 * gap, headRow)
+	place(Asc.Back, kx + kw - backW, small, backW, math.min(buttonH, headRow))
+	g.Role(Asc.PerksTitle, "Section")
+	g.Role(Asc.PerkPoints, "Body", true)
+	g.Role(Asc.Back, "Item")
+	local top = small + headRow + small
+	local n = math.max(1, #Asc.PerkCards)
+	local rowH = math.max(lineH, math.floor((H - small - top - (n - 1) * small) / n))
+	for i, c in Asc.PerkCards do
+		place(c.Card, kx, top + (i - 1) * (rowH + small), kw, rowH)
+		local rx = textX(c.Card)
+		local rw = kw - rx - inner
+		local buyW, costW = math.min(u(120), math.floor(rw / 5)), math.min(u(80), math.floor(rw / 8))
+		local bh = math.min(buttonH, rowH)
+		local textW = rw - buyW - costW - 3 * gap
+		local nameW = math.floor(textW * 0.42)
+		local ly = math.floor((rowH - lineH) / 2)
+		place(c.Name, rx, ly, nameW, lineH)
+		place(c.Info, rx + nameW + gap, ly, textW - nameW, lineH)
+		place(c.Cost, rx + textW + gap, ly, costW, lineH)
+		place(c.Buy, rx + rw - buyW, math.floor((rowH - bh) / 2), buyW, bh)
+		g.Role(c.Name, "Body", true) -- Body may shrink to 13 px to stay on its line (Item may not)
+		g.Role(c.Info, "Body", true)
+		g.Role(c.Cost, "Body", true)
+		g.Role(c.Buy, "Item")
+		for _, t in { c.Name, c.Info } do
+			t.TextXAlignment = Enum.TextXAlignment.Left
+			t.TextWrapped = true
+		end
+		c.Cost.TextXAlignment = Enum.TextXAlignment.Right
+	end
+	Asc.PerksTitle.TextXAlignment = Enum.TextXAlignment.Left
+	Asc.PerkPoints.TextXAlignment = Enum.TextXAlignment.Left
 	Asc.Show()
 end
 

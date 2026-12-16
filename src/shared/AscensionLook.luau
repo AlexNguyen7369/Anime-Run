@@ -112,6 +112,43 @@ function Look.ConfirmTitle(value)
 	return ("ASCEND TO RANK %d?"):format(math.min(rank(value) + 1, AscensionConfig.MAX_RANK))
 end
 
+-- 9.7 PERKS (design doc 4.52 perk list, owner 2026-12-16; wordings proposed). One card's texts and its button state for
+-- a perk bought `count` times with `points` unspent; the button mirrors AscensionConfig.CanBuyPerk. nil for an unknown id.
+function Look.PerkCard(id, count, points)
+	local perk = AscensionConfig.Perk(id)
+	if not perk then
+		return nil
+	end
+	local n = AscensionConfig.CleanCount(count)
+	local info = perk.Kind == "Bag"
+			and ("+%d Bag spaces · %d/%d bought"):format(perk.Bag, math.min(n, perk.Max), perk.Max)
+		or "Trail · equip it from the Backpack"
+	local label = n >= perk.Max and (perk.Max == 1 and "OWNED" or "MAX") or "BUY"
+	return {
+		Name = perk.Name,
+		Info = info,
+		Cost = ("%d PT%s"):format(perk.Cost, perk.Cost == 1 and "" or "S"),
+		Label = label,
+		Active = AscensionConfig.CanBuyPerk(points, n, id) == true,
+	}
+end
+
+function Look.PerkPointsText(points)
+	local n = AscensionConfig.CleanCount(points)
+	return ("%d POINT%s TO SPEND"):format(n, n == 1 and "" or "S")
+end
+
+-- Whether any perk can be bought now (`counts`: { [id] = times bought }); the PERKS button is vermilion then.
+function Look.AnyPerkAffordable(points, counts)
+	counts = type(counts) == "table" and counts or {}
+	for _, perk in AscensionConfig.PERKS do
+		if AscensionConfig.CanBuyPerk(points, counts[perk.Id], perk.Id) == true then
+			return true
+		end
+	end
+	return false
+end
+
 -- The Player Profile's ASCENSION row (9.5).
 function Look.ProfileText(value)
 	local title = Look.Title(value)

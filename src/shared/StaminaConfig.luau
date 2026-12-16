@@ -4,6 +4,8 @@
 -- category multis proposed). Category multis: design doc 4.5.
 -- Player multis (design doc 4.6-4.8, owner 2026-11-03 tree branch): StaminaConfig.Multi.
 
+local StarConfig = require(script.Parent.StarConfig)
+
 local StaminaConfig = {}
 
 StaminaConfig.BASE = {
@@ -64,10 +66,11 @@ function StaminaConfig.Base(spec)
 	return StaminaConfig.BASE[spec.Rarity] or StaminaConfig.BASE.Common
 end
 
--- Effective stamina seconds of a spec for a run: Base x Category x `multi` (StaminaConfig.Multi, default 1).
-function StaminaConfig.Seconds(spec, multi)
+-- Effective stamina seconds of a spec for a run: Base x Copies stars x Category x `multi` (StaminaConfig.Multi, default 1).
+-- `stars`: the character's Copies stars (design doc 4.53, GachaService.CopyStars; nil = 0), on the base before the rest.
+function StaminaConfig.Seconds(spec, multi, stars)
 	local category = type(spec) == "table" and StaminaConfig.CATEGORY[spec.Category] or 1
-	return StaminaConfig.Base(spec) * category * (positive(multi) and multi or 1)
+	return StaminaConfig.Base(spec) * StarConfig.StaminaMulti(stars) * category * (positive(multi) and multi or 1)
 end
 
 return StaminaConfig

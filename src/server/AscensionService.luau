@@ -12,7 +12,9 @@ local AnalyticsEvents = require(script.Parent.AnalyticsEvents) -- design doc 7 "
 
 local AscensionService = {}
 AscensionService.REMOTE_COOLDOWN = Config.REMOTE_COOLDOWN
+AscensionService.PERK_COOLDOWN = Config.PERK_COOLDOWN
 local lastRequest = setmetatable({}, { __mode = "k" })
+local lastPerkRequest = setmetatable({}, { __mode = "k" })
 
 -- Defaults for a player with no save applied yet (idempotent).
 function AscensionService.Setup(player)
@@ -24,6 +26,9 @@ function AscensionService.Setup(player)
 	end
 	if player:GetAttribute("RebirthBest") == nil then
 		player:SetAttribute("RebirthBest", RebirthConfig.CleanLevel(player:GetAttribute("RebirthLevel")))
+	end
+	if player:GetAttribute("AscensionSpent") == nil then
+		player:SetAttribute("AscensionSpent", 0)
 	end
 end
 
@@ -51,6 +56,99 @@ function AscensionService.RaiseBest(player)
 	if player:GetAttribute("RebirthBest") ~= best then
 		player:SetAttribute("RebirthBest", best)
 	end
+end
+
+-- Perks (design doc 4.52 perk list, owner 2026-12-16; docs/ASCENSION_SPEC.md section 11). Attributes: AscensionPerk_<id>
+-- (times bought, nil at 0), AscensionSpent, and Own<Kind>_<id> = 1 for an owned Ascension trail (MarketConfig.Copies).
+local function perkAttr(id)
+	return "AscensionPerk_" .. id
+end
+
+local function ownedPerks(player)
+	local owned = {}
+	for _, perk in Config.PERKS do
+		local n = Config.CleanCount(player:GetAttribute(perkAttr(perk.Id)))
+		if n > 0 then
+			owned[perk.Id] = math.min(n, perk.Max)
+		end
+	end
+	return owned
+end
+AscensionService.OwnedPerks = ownedPerks
+
+-- Extra character Bag spaces (GachaService.BagCap).
+function AscensionService.BagBonus(player)
+	return Config.BagBonus(ownedPerks(player))
+end
+
+local function setPerk(player, perk, n)
+	player:SetAttribute(perkAttr(perk.Id), n > 0 and n or nil)
+	if perk.Kind == "Trail" then
+		player:SetAttribute("Own" .. perk.Kind .. "_" .. perk.Id, n > 0 and 1 or nil)
+		if n == 0 then -- a trail no longer owned comes off every slot
+			local MarketConfig = require(Shared.MarketConfig)
+			for slot = 1, MarketConfig.SLOTS do
+				local attribute = MarketConfig.SlotAttribute(slot, perk.Kind)
+				if player:GetAttribute(attribute) == perk.Id then
+					player:SetAttribute(attribute, nil)
+				end
+			end
+		end
+	end
+end
+
+local function refreshBag(player)
+	if player:FindFirstChild("GachaData") then
+		require(script.Parent.GachaService).RefreshBag(player)
+	end
+end
+
+-- From a save (PlayerData calls it before GachaService.Apply and MarketService.Apply, so the Bag cap and an equipped
+-- Ascension trail see the perks). A save without AscensionPerks (VERSION 20 and older) starts empty (DD 4.52).
+function AscensionService.ApplyPerks(player, saved)
+	saved = type(saved) == "table" and saved or {}
+	local perks = Config.CleanPerks(saved.AscensionPerks)
+	for _, perk in Config.PERKS do
+		setPerk(player, perk, perks.Owned[perk.Id] or 0)
+	end
+	player:SetAttribute("AscensionSpent", perks.Spent)
+	refreshBag(player)
+end
+
+-- The save's AscensionPerks value, from the attributes.
+function AscensionService.PerksSnapshot(player)
+	local owned = ownedPerks(player)
+	return Config.CleanPerks({ Spent = player:GetAttribute("AscensionSpent"), Owned = owned })
+end
+
+-- The perk buy remote (docs/ASCENSION_SPEC.md 11.3). Returns true, newCount or false, reason. Points never refund.
+function AscensionService.BuyPerk(player, id)
+	local R = Config.Reasons
+	local now = os.clock()
+	if lastPerkRequest[player] and now - lastPerkRequest[player] < AscensionService.PERK_COOLDOWN then
+		return false, R.Wait
+	end
+	lastPerkRequest[player] = now
+	if player:GetAttribute("DataFailed") or not player:GetAttribute("DataLoaded") then
+		return false, R.NotLoaded
+	end
+	if player:GetAttribute("Travelling") == true then
+		return false, R.Travelling
+	end
+	local perk = Config.Perk(id)
+	local count = perk and Config.CleanCount(player:GetAttribute(perkAttr(perk.Id))) or 0
+	local points = Config.CleanCount(player:GetAttribute("AscensionPoints"))
+	local allowed, reason = Config.CanBuyPerk(points, count, id)
+	if not allowed then
+		return false, reason
+	end
+	player:SetAttribute("AscensionPoints", points - perk.Cost)
+	player:SetAttribute("AscensionSpent", Config.CleanCount(player:GetAttribute("AscensionSpent")) + perk.Cost)
+	setPerk(player, perk, count + 1)
+	if perk.Kind == "Bag" then
+		refreshBag(player)
+	end
+	return true, count + 1
 end
 
 -- The Ascend remote (docs/ASCENSION_SPEC.md "Remote"). Arguments are ignored. Returns true, newRank or false, reason.
@@ -109,6 +207,12 @@ function AscensionService.Start()
 	remote.Parent = remotes
 	remote.OnServerInvoke = function(player)
 		return AscensionService.Ascend(player) -- whatever else the client sent is dropped
+	end
+	local perkRemote = remotes:FindFirstChild(Config.PERK_REMOTE) or Instance.new("RemoteFunction")
+	perkRemote.Name = Config.PERK_REMOTE
+	perkRemote.Parent = remotes
+	perkRemote.OnServerInvoke = function(player, id)
+		return AscensionService.BuyPerk(player, id) -- the id only; anything else is dropped
 	end
 	Players.PlayerAdded:Connect(AscensionService.Setup)
 	for _, player in Players:GetPlayers() do
