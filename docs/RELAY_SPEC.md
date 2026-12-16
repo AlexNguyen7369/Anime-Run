@@ -89,8 +89,9 @@ Server to client, `FireClient(player, msg)` with `msg.Kind`:
   each change.
 - `Closed` `{ Reason = "Declined" | "Timeout" | "HostLeft" | "Busy" | "NotFriend" | "Full" | "Ended" }`.
 - `Handoff` `{ Leg = n, Legs = m, Player = userId }`: to every relay player at the start and each hand-off.
-- `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false }`: to each player at
-  the end.
+- `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false, Out = true? }`: to
+  each player at the end. `Out = true` only for a player taken out mid-relay (Stop, death or Leave); the end-of-relay
+  `Result` has no `Out`. The `Relay*` attributes are already cleared when any `Result` is sent (lead 2026-12-16).
 
 Readings (lead 2026-12-16, approved):
 - `Closed` is a notice to the player it is sent to; whether a player is in a relay is the `RelayState` attribute. A

@@ -328,7 +328,7 @@ local function finish(relay, lost)
 		return
 	end
 	local members = table.clone(relay.Players)
-	dissolve(relay)
+	dissolve(relay) -- attributes cleared before the Result (RELAY_SPEC 6); the end Result has no Out
 	for _, p in members do
 		notify(p, { Kind = "Result", Won = relay.Won, Banked = relay.Banked[p] or 0, Lost = lost == true })
 		raceNotify(p, { Type = "Stop" })
@@ -345,9 +345,10 @@ local function dropRunning(relay, player, left)
 	end
 	table.remove(relay.Players, i)
 	relayOf[player] = nil
-	clearAttributes(player)
+	clearAttributes(player) -- before the Result, so a client may read either first (RELAY_SPEC 6)
 	if not left then
-		notify(player, { Kind = "Result", Won = relay.Won, Banked = relay.Banked[player] or 0, Lost = false })
+		local msg = { Kind = "Result", Won = relay.Won, Banked = relay.Banked[player] or 0, Lost = false, Out = true }
+		notify(player, msg)
 		raceNotify(player, { Type = "Stop" })
 	end
 end
