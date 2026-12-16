@@ -195,8 +195,15 @@ end
 --          closed lane route, no NPC, no pads, no checkpoint payout. run.Line: slots still running, all draining at once.
 --          At an empty line: run.Waiting, then the full team refills.
 --          { PowerUps = true } (NPC mode; Attach sets it) rolls each track's power-ups (design doc 4.44): run.PowerUps.
+--          { Relay = ctx } (NPC mode) is one leg of a relay run (design doc 4.57, docs/RELAY_SPEC.md 3; Server/RelayService):
+--          ctx.Members() lists the relay players, ctx.Emit(event) sends NpcRace events to all of them, ctx.Paid(p, n)
+--          and ctx.Won(track) count the run, ctx.LegOver(run, state, reason) is called once when the leg ends ("Exhausted",
+--          "Lost", "Stopped" or "Failed"); ctx.Resume = a state starts the leg there (same distance, track and race clock).
+--          A win pays every member the pad value with their own multipliers; the rest of the win (checkpoint, BestTrack,
+--          Gems, boost, drop, quest, badge) is the leg's own player's. No RaceBestTimes, no loss reset, no Exhausted event.
 function RaceService.NewRun(runner, raceRoute, player, options)
 	options = options or {}
+	local relay = type(options.Relay) == "table" and options.Relay or nil
 	runner:SetAttribute("AutoRace", true)
 
 	PlayerData.Setup(player)
@@ -251,7 +258,8 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		end
 	end
 	local duelIndex = nil -- index in raceRoute.Tracks of the duel's track
-	local race = nil -- { Index, Number, Started, NpcTime }
+	local race = nil -- { Index, Number, Started, NpcTime, StartEvent }
+	local pendingIndex = nil -- the track index a hold waits to start (relay hand-off state)
 	local alive = true
 	local paid = {} -- pad entry -> already paid this pass
 	local runTime = 0
@@ -317,7 +325,12 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 				warn("OnRaceEvent: " .. tostring(err))
 			end
 		end
-		if npcRemote and isPlayer(player) then
+		if relay then
+			local ok, err = pcall(relay.Emit, event) -- every relay player sees the NPC (RELAY_SPEC 6)
+			if not ok then
+				warn("Relay Emit: " .. tostring(err))
+			end
+		elseif npcRemote and isPlayer(player) then
 			npcRemote:FireClient(player, event) -- the owner only: nobody else sees this NPC
 		end
 	end
@@ -365,33 +378,49 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			player:SetAttribute("Stamina" .. slot, v and math.round(v * 10) / 10 or nil)
 		end
 	end
-	local function runEvent(event)
-		if options.OnRunEvent then
+	-- `to`: a relay member paid by this run (default the run's own player)
+	local function runEvent(event, to)
+		to = to or player
+		if options.OnRunEvent and to == player then
 			local ok, err = pcall(options.OnRunEvent, event)
 			if not ok then
 				warn("OnRunEvent: " .. tostring(err))
 			end
 		end
-		if runRemote and isPlayer(player) then
-			runRemote:FireClient(player, event)
+		if runRemote and isPlayer(to) then
+			runRemote:FireClient(to, event)
 		end
 	end
 	-- Pays `amount` straight into Money (owner 2026-11-10: no run bank) and tells the owner for the "Cashed out +$X"
-	-- notice by the Money counter. Returns what was paid (0 if nothing).
-	local function payOut(amount, trackNumber)
+	-- notice by the Money counter. Returns what was paid (0 if nothing). `to`: a relay member (default the run's player).
+	local function payOut(amount, trackNumber, to)
+		to = to or player
 		if amount <= 0 then
 			return 0
 		end
-		local shown, awarded = MoneyService.Award(player, amount)
+		local shown, awarded = MoneyService.Award(to, amount)
 		if shown == nil then
 			return 0
 		end
-		AnalyticsEvents.Source(player, AnalyticsEvents.MONEY, awarded, AnalyticsEvents.T.Gameplay, "RaceWin", true)
+		AnalyticsEvents.Source(to, AnalyticsEvents.MONEY, awarded, AnalyticsEvents.T.Gameplay, "RaceWin", true)
 		amount = math.floor(amount)
-		run.Payouts += 1
-		run.PaidTotal += amount
-		runEvent({ Kind = "CashOut", Amount = amount, Track = trackNumber })
+		if to == player then
+			run.Payouts += 1
+			run.PaidTotal += amount
+		end
+		runEvent({ Kind = "CashOut", Amount = amount, Track = trackNumber }, to)
+		if relay then
+			pcall(relay.Paid, to, amount)
+		end
 		return amount
+	end
+	-- The relay players a win or the exhausted share pays (just the run's player outside a relay)
+	local function payees()
+		if not relay then
+			return { player }
+		end
+		local ok, list = pcall(relay.Members)
+		return ok and type(list) == "table" and list or { player }
 	end
 	local showdownToken, showdownOn = 0, false -- showdownOn: this run's ShowdownActive is still up
 	local setCruise, payShare, snapshotCruise -- forward declarations (defined below)
@@ -440,6 +469,7 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 
 	local function startRace(i)
 		local track = raceRoute.Tracks[i]
+		pendingIndex = i
 		if not TrackBuild.IsBuilt(track.Number) then
 			hold(track.Number, function()
 				startRace(i)
@@ -456,6 +486,7 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		if speed ~= profile.Speed then
 			profile = NpcRacer.Profile(track.Npc.Path, speed)
 		end
+		pendingIndex = nil
 		race = { Index = i, Number = track.Number, Started = runTime, NpcTime = profile.TotalTime }
 		run.RaceTrack = track.Number
 		if options.PowerUps then
@@ -464,7 +495,7 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			run.PowerUps = PowerUpConfig.Roll(from, arc[math.clamp(track.FinishIndex, 1, n)] - from)
 			runEvent({ Kind = "PowerUps", Track = track.Number, Route = routeId, List = run.PowerUps })
 		end
-		emit({
+		race.StartEvent = {
 			Type = "Start",
 			Track = track.Number,
 			ServerStart = workspace:GetServerTimeNow(),
@@ -472,8 +503,10 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			Color = cfg.Color,
 			Label = cfg.Label,
 			Model = cfg.Model,
-			BestTime = RaceTimeService.Best(player, track.Number),
-		})
+			-- a relay has no ghost (design doc 4.54): no saved best is sent
+			BestTime = not relay and RaceTimeService.Best(player, track.Number) or nil,
+		}
+		emit(race.StartEvent)
 		if isPlayer(player) then
 			-- The VS banner's moment (design doc 4.28), not the race: Client/SidekickTutorial may show during a normal run.
 			showdownToken += 1
@@ -534,12 +567,27 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			AnalyticsEvents.Step(player, "First Loss")
 		end
 		local amount, bonus = 0, 1
-		local bestTime, newBest = RaceTimeService.Best(player, track.Number), false
+		local bestTime, newBest = nil, false
+		if not relay then
+			bestTime = RaceTimeService.Best(player, track.Number)
+		end
 		if win then
-			bestTime, newBest = RaceTimeService.Record(player, track.Number, playerTime)
+			if not relay then -- a relay finish never writes RaceBestTimes (design doc 4.54, RELAY_SPEC 3)
+				bestTime, newBest = RaceTimeService.Record(player, track.Number, playerTime)
+			end
 			QuestService.Progress(player, "Races")
 			bonus = CheckpointConfig.Bonus(race.Index - startIndex) -- tracks past the checkpoint (design doc 4.15)
-			amount = payOut(track.Pad and math.floor(MoneyService.Quote(player, track.Pad) * bonus) or 0, track.Number)
+			-- every relay player gets the full pad value with their own multipliers (design doc 4.57); solo: the player
+			for _, to in payees() do
+				local paidTo =
+					payOut(track.Pad and math.floor(MoneyService.Quote(to, track.Pad) * bonus) or 0, track.Number, to)
+				if to == player then
+					amount = paidTo
+				end
+			end
+			if relay then
+				pcall(relay.Won, track.Number)
+			end
 			-- Gems are paid here, not in rewardTrackWin: payPads shares it and beats no NPC (design doc 4.35).
 			-- BestTrack is this world's (WorldSave), so World 2 tracks pay first-clear Gems again and neither world's
 			-- clear touches the other's (design doc 4.47 "World 2 rewards", owner 2026-11-24).
@@ -591,6 +639,9 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 				run.Laps += 1
 				run.Finished = true
 			end
+		elseif relay then
+			run.Losses += 1
+			run:EndLeg("Lost") -- a loss ends the relay (design doc 4.57): no reset
 		else
 			run.Losses += 1
 			-- The loser screen is presentation-only; the authoritative runner reset is
@@ -680,7 +731,41 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 	if staminaMode then
 		refill() -- every run starts with full stamina at slot 1
 	end
-	if npcMode and startIndex == 1 then
+	local relayResume = npcMode and relay and type(relay.Resume) == "table" and relay.Resume or nil
+	if relayResume then
+		-- A relay hand-off (design doc 4.57 (a)): the same distance, track and race clock; the NPC never paused
+		dist = math.clamp(tonumber(relayResume.Dist) or 0, 0, arc[n])
+		driver.Index = nearestIndex(PathDriver.SegmentAt(arc, dist, 1))
+		driver.Done = false
+		lastIndex = driver.Index
+		place()
+		publish()
+		run.PowerUps = type(relayResume.PowerUps) == "table" and relayResume.PowerUps or {}
+		local elapsed = nil
+		local track = relayResume.Index and raceRoute.Tracks[relayResume.Index]
+		if track and type(relayResume.Elapsed) == "number" and type(relayResume.NpcTime) == "number" then
+			elapsed = relayResume.Elapsed + math.max(os.clock() - (tonumber(relayResume.At) or os.clock()), 0)
+			race = {
+				Index = relayResume.Index,
+				Number = track.Number,
+				Started = runTime - elapsed,
+				NpcTime = relayResume.NpcTime,
+				StartEvent = relayResume.StartEvent,
+			}
+			run.RaceTrack = track.Number
+			if type(relayResume.StartEvent) == "table" then
+				emit(relayResume.StartEvent) -- the same Start (ServerStart kept): clients keep the NPC where it is
+			end
+			if options.PowerUps then
+				runEvent({ Kind = "PowerUps", Track = track.Number, Route = routeId, List = run.PowerUps })
+			end
+		elseif relayResume.NextIndex and raceRoute.Tracks[relayResume.NextIndex] then
+			startRace(relayResume.NextIndex)
+		else
+			startRace(startIndex)
+		end
+		run.RelayResume = { Dist = dist, Elapsed = elapsed or 0 }
+	elseif npcMode and startIndex == 1 then
 		startRace(1)
 	end
 
@@ -736,7 +821,8 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 
 	-- Exhaustion share (owner 2026-11-01, design doc 4.3): the track being raced when the team tires pays its pad cash
 	-- x covered / track length (x the checkpoint bonus, design doc 4.15) straight into Money (owner 2026-11-10).
-	function payShare()
+	function payShare(payee)
+		payee = payee or player
 		local track = race and raceRoute.Tracks[race.Index]
 		if not (track and track.Pad) then
 			return 0
@@ -748,8 +834,48 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 		end
 		local share = math.clamp((dist - from) / length, 0, 1) * StaminaConfig.EXHAUSTION_SHARE
 		local amount =
-			math.floor(MoneyService.Quote(player, track.Pad) * share * CheckpointConfig.Bonus(race.Index - startIndex))
-		return payOut(amount, track.Number)
+			math.floor(MoneyService.Quote(payee, track.Pad) * share * CheckpointConfig.Bonus(race.Index - startIndex))
+		return payOut(amount, track.Number, payee)
+	end
+
+	-- Relay: the exhausted share for every relay player, each with their own multipliers (design doc 4.57). Returns
+	-- { [player] = paid }.
+	function run:PayShareAll()
+		local out = {}
+		for _, to in payees() do
+			out[to] = payShare(to)
+		end
+		return out
+	end
+
+	-- Relay: where this leg stands, for the next leg to resume (same distance, track and race clock).
+	local function relayState()
+		return {
+			Dist = dist,
+			Index = race and race.Index,
+			Number = race and race.Number,
+			Elapsed = race and runTime - race.Started,
+			NpcTime = race and race.NpcTime,
+			StartEvent = race and race.StartEvent,
+			NextIndex = not race and pendingIndex or nil,
+			PowerUps = run.PowerUps,
+			At = os.clock(),
+		}
+	end
+
+	-- Relay: ends this leg once. The run stops first, then RelayService hears why with the state the next leg resumes.
+	function run:EndLeg(reason)
+		if not relay or run.RelayOver then
+			return
+		end
+		run.RelayOver = true
+		local state = relayState()
+		run.Finished = true
+		run:Destroy()
+		local ok, err = pcall(relay.LegOver, run, state, reason)
+		if not ok then
+			warn("Relay LegOver: " .. tostring(err))
+		end
 	end
 
 	local lastTick = os.clock()
@@ -775,6 +901,10 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			)
 			run.Finished = true
 			runEvent({ Kind = "TrackFailed", Track = number })
+			if relay then
+				run:EndLeg("Failed") -- RelayService ends the relay and sends everyone back
+				return
+			end
 			run:Destroy()
 			if isPlayer(player) then
 				task.defer(function()
@@ -904,6 +1034,10 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 					setSlot(slot + 1)
 					publishStamina()
 					runEvent({ Kind = "Swap", From = team[slot], To = team[slot + 1], Slot = slot + 1 })
+				elseif relay then
+					publishStamina()
+					run:EndLeg("Exhausted") -- the next player's team takes over; the share is paid at the end only
+					return
 				else
 					publishStamina()
 					runEvent({ Kind = "Exhausted", Banked = payShare() }) -- Banked: the share just paid
@@ -1010,13 +1144,21 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 				showdownOn = false
 				player:SetAttribute("ShowdownActive", nil)
 			end
-			if npcMode then
-				emit({ Type = "Stop" })
+			if npcMode and not relay then
+				emit({ Type = "Stop" }) -- a relay's NPC stops when the relay ends (RelayService), not at a hand-off
 			end
 		end
 		if self.Connection then
 			self.Connection:Disconnect()
 			self.Connection = nil
+		end
+		if relay and not run.RelayOver then
+			-- Stop, death, leaving or a removed runner: this player is out, the next one resumes here (design doc 4.57)
+			run.RelayOver = true
+			local ok, err = pcall(relay.LegOver, run, relayState(), "Stopped")
+			if not ok then
+				warn("Relay LegOver: " .. tostring(err))
+			end
 		end
 	end
 	return run

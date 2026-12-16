@@ -12970,6 +12970,7 @@ Scenarios.upgrade_tree_look = require(script.Parent.UpgradeLookTests).upgrade_tr
 Scenarios.ascension_ui = require(script.Parent.AscensionUiTests).ascension_ui -- design doc 4.52 Ascension UI (ASCENSION_SPEC 9), offline half
 Scenarios.ghost_race = require(script.Parent.GhostRaceTests).ghost_race -- design doc 4.54, docs/GHOST_RACE_SPEC.md
 Scenarios.event_drops = require(script.Parent.EventDropTests).event_drops -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops"
+Scenarios.relay = require(script.Parent.RelayTests).relay -- design doc 4.57, docs/RELAY_SPEC.md (server half)
 Scenarios.fix_pass = require(script.Parent.FixPassTests).fix_pass -- the UI fix pass (started by the owner 2026-12-08), offline half
 Scenarios.boss_guide = require(script.Parent.BossGuideTests).boss_guide -- docs/BOSS_GUIDE_SPEC.md
 Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- design doc 4.47 Team of 3 in World 2 and its migration

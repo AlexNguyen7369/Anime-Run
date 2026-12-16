@@ -820,6 +820,9 @@ local function release(player, member, depart)
 end
 
 function BossEventService.Join(player)
+	if player:GetAttribute("RelayState") ~= nil then
+		return false, "In a relay" -- boss events never mix with a relay (design doc 4.57)
+	end
 	if not event then
 		return false, "No event"
 	end

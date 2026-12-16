@@ -1,0 +1,631 @@
+--!nonstrict
+-- BRIEF: design doc 4.57 Relay runs, docs/RELAY_SPEC.md 1-3 and 6 (owner approved 2026-12-16). The server half:
+-- invites only to free friends of the host, the 3-player cap, the lobby and its Closed notices, one leg per player on
+-- RaceService.NewRun's relay option (hand-off at the same distance and race clock, so no time is lost), leaving or
+-- Stop skips, the last exhausted team or a loss ends the run, every player paid each won track's full pad value and
+-- the exhausted share with their own multipliers, checkpoint / BestTrack only for the leg's own player, no
+-- RaceBestTimes write, and the busy checks that keep duels and boss events apart from a relay.
+-- Runners are the test's own (RelayService.Hooks); the UI half is ui_relay_lobby / ui_relay_run (Studio).
+-- Offline: lune run tools/lune/server_scenarios <1|2> Scenarios.relay   (FRAMES=1)
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local H = require(script.Parent.AcceptanceSupport)
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Server = script.Parent.Parent
+local Tests = {}
+local UID = 990157000
+
+local function near(a, b, eps)
+	return type(a) == "number" and type(b) == "number" and math.abs(a - b) <= (eps or 1e-6)
+end
+
+function Tests.relay()
+	local r, flag = H.report("relay")
+	local cleanup, runs = {}, {}
+	local Relay
+	local okAll, err = xpcall(function()
+		Relay = H.module(Server, "RelayService")
+		flag(
+			"relay_api",
+			Relay ~= nil
+				and type(Relay.Invite) == "function"
+				and type(Relay.Respond) == "function"
+				and type(Relay.Launch) == "function"
+				and type(Relay.Leave) == "function"
+				and type(Relay.Tick) == "function"
+				and type(Relay.PlayerLeft) == "function"
+				and type(Relay.OnRemote) == "function"
+				and type(Relay.StateOf) == "function"
+				and type(Relay.Hooks) == "table"
+		)
+		if not Relay then
+			return
+		end
+		flag("invite_seconds_15", Relay.INVITE_SECONDS == 15, Relay.INVITE_SECONDS, 15)
+		flag("cap_is_3", Relay.MAX_PLAYERS == 3, Relay.MAX_PLAYERS, 3)
+
+		local RaceService, gacha = require(Server.RaceService), require(Server.GachaService)
+		local factory, catalog = require(Shared.RunnerFactory), require(Shared.CharacterCatalog)
+		local npcConfig, NpcRacer = require(Shared.NpcConfig), require(Shared.NpcRacer)
+		local times, money = require(Server.RaceTimeService), require(Server.MoneyService)
+		local BigMoney = require(Shared.BigMoney)
+		local Squad, Duel = require(Server.SquadService), require(Server.DuelService)
+		local Analytics = require(Server.AnalyticsEvents)
+		local module = Server.PlayerData:Clone()
+		module.Name, module.Parent = "ServerTestRelayData", Server
+		table.insert(cleanup, module)
+		local data = require(module)
+		data.SetStore(H.store())
+
+		-- analytics into a fake adapter
+		local custom = {}
+		Analytics.SetAdapter({
+			Economy = function() end,
+			Onboarding = function() end,
+			Custom = function(player, name, _, fields)
+				table.insert(custom, { player = player, name = name, field = fields and fields[1] })
+			end,
+		})
+
+		local nextId, byId = UID, {}
+		local function newPlayer()
+			nextId += 1
+			local p = H.player(cleanup, nextId)
+			data.Setup(p)
+			gacha.Setup(p)
+			p:SetAttribute("DataLoaded", true)
+			p:SetAttribute("RaceEvent", "Off")
+			byId[nextId] = p
+			return p
+		end
+		local function uid(p)
+			return p:GetAttribute("UserId")
+		end
+		local function balance(p)
+			return BigMoney.toNumber(money.Balance(p))
+		end
+
+		-- friends: unordered pairs
+		local friends = {}
+		local function befriend(a, b)
+			friends[a] = friends[a] or {}
+			friends[b] = friends[b] or {}
+			friends[a][b], friends[b][a] = true, true
+		end
+		Squad.Reset()
+		Squad.SetFriendCheck(function(a, b)
+			return friends[a] ~= nil and friends[a][b] == true
+		end)
+
+		-- every message a client would get
+		local inbox, raceInbox = {}, {}
+		Relay.SetNotify(function(p, msg)
+			inbox[p] = inbox[p] or {}
+			table.insert(inbox[p], msg)
+		end)
+		Relay.SetRaceNotify(function(p, event)
+			raceInbox[p] = raceInbox[p] or {}
+			table.insert(raceInbox[p], event)
+		end)
+		local function last(p, kind)
+			local list = inbox[p] or {}
+			for i = #list, 1, -1 do
+				if list[i].Kind == kind then
+					return list[i]
+				end
+			end
+			return nil
+		end
+		local function count(p, kind)
+			local n = 0
+			for _, msg in inbox[p] or {} do
+				n += msg.Kind == kind and 1 or 0
+			end
+			return n
+		end
+		local function raceOf(p, kind)
+			local list = {}
+			for _, e in raceInbox[p] or {} do
+				if e.Type == kind then
+					table.insert(list, e)
+				end
+			end
+			return list
+		end
+		local now = 0
+		Relay.SetClock(function()
+			return now
+		end)
+
+		-- the route: three short tracks on a straight line, each with a win pad of Cash 100
+		local points = {}
+		for i = 0, 6 do
+			table.insert(points, Vector3.new(0, 2400, -i * 20))
+		end
+		local lane =
+			{ Waypoints = { points[1], points[1] + Vector3.new(0, 0, -0.01) }, Curvature = { 0, 0 }, Length = 0.01 }
+		local function pad()
+			local part = Instance.new("Part")
+			part.Anchored, part.CanCollide = true, false
+			part.Position = Vector3.new(0, -500, 0)
+			part:SetAttribute("Cash", 100)
+			CollectionService:AddTag(part, "WinPad")
+			part.Parent = workspace
+			table.insert(cleanup, part)
+			return part
+		end
+		local tracks = {}
+		for t = 1, 3 do
+			table.insert(tracks, {
+				Number = t,
+				StartIndex = 2 * t - 1,
+				FinishIndex = 2 * t + 1,
+				Pad = pad(),
+				Npc = { Config = npcConfig.For(t), Path = lane, Profile = NpcRacer.Profile(lane, 1) },
+			})
+		end
+		local route = {
+			Path = { WorldWaypoints = points, Curvature = table.create(#points, 0), Width = 40, Closed = false },
+			Pads = {},
+			Tracks = tracks,
+		}
+
+		-- runners: the test's own, held by Hooks.Hold, run by Hooks.Run on RaceService.NewRun
+		local held, out, released, holds, runOf = {}, {}, {}, {}, {}
+		local legOptions = {} -- player -> extra NewRun options (test hooks)
+		H.patch(Relay.Hooks, "Alive", function(p)
+			return out[p] ~= true
+		end)
+		H.patch(Relay.Hooks, "Find", function(id)
+			return byId[id]
+		end)
+		H.patch(Relay.Hooks, "Hold", function(p, cf)
+			holds[p] = (holds[p] or 0) + 1
+			local runner = held[p]
+			if not runner then
+				runner = factory.build(catalog.All()[1].Id)
+				runner.Name, runner.Parent = "ServerTestRelayRunner", p
+				runner:SetAttribute("Owner", uid(p))
+				held[p] = runner
+			end
+			runner:PivotTo(cf)
+			return true
+		end)
+		H.patch(Relay.Hooks, "Out", function(p)
+			return out[p] == true
+		end)
+		H.patch(Relay.Hooks, "Ready", function(p)
+			return held[p] ~= nil and out[p] ~= true and (runOf[p] == nil or runOf[p].Gone)
+		end)
+		H.patch(Relay.Hooks, "Run", function(p, options)
+			for key, value in legOptions[p] or {} do
+				options[key] = value
+			end
+			options.Route = nil
+			local run = RaceService.NewRun(held[p], route, p, options)
+			local destroy = run.Destroy
+			function run.Destroy(self)
+				self.Gone = true
+				return destroy(self)
+			end
+			runOf[p] = run
+			table.insert(runs, run)
+			return run
+		end)
+		H.patch(Relay.Hooks, "Release", function(p)
+			released[p] = (released[p] or 0) + 1
+		end)
+		local function frame()
+			RunService.PreSimulation:Wait()
+			RunService.PostSimulation:Wait()
+		end
+		-- drains every slot of `p`'s team; returns once the relay moved on (or 6 frames)
+		local function exhaust(p)
+			local run = runOf[p]
+			for _ = 1, 6 do
+				if not run or run.Gone then
+					return
+				end
+				for slot in run.Team do
+					run.Stamina[slot] = 0
+				end
+				frame()
+			end
+		end
+		local function finishTrack(p, number)
+			local run = runOf[p]
+			run.Driver.Index = tracks[number].FinishIndex
+			frame()
+		end
+
+		-- ===== invites: free friends only =====
+		local host, a, b, c, stranger = newPlayer(), newPlayer(), newPlayer(), newPlayer(), newPlayer()
+		befriend(host, a)
+		befriend(host, b)
+		befriend(host, c)
+		local ok, reason = Relay.Invite(host, stranger)
+		flag("invite_not_friend_refused", not ok and reason == "NotFriend", tostring(reason), "NotFriend")
+		flag("invite_not_friend_told", (last(host, "Closed") or {}).Reason == "NotFriend")
+		flag("refused_invite_no_lobby", host:GetAttribute("RelayState") == nil, host:GetAttribute("RelayState"), "nil")
+		ok, reason = Relay.Invite(host, host)
+		flag("invite_self_refused", not ok, tostring(reason), "false")
+		local function busyCase(name, attr, value)
+			a:SetAttribute(attr, value)
+			local okB, why = Relay.Invite(host, a)
+			flag("invite_busy_" .. name, not okB and why == "Busy", tostring(why), "Busy")
+			a:SetAttribute(attr, attr == "RaceEvent" and "Off" or nil)
+		end
+		busyCase("racing", "RaceEvent", "Racing")
+		busyCase("auto", "AutoRacing", true)
+		busyCase("duel", "DuelActive", true)
+		busyCase("boss", "BossEvent", true)
+		busyCase("travelling", "Travelling", true)
+		busyCase("other_relay", "RelayState", "Lobby")
+		out[a] = true
+		ok, reason = Relay.Invite(host, a)
+		flag("invite_dead_refused", not ok and reason == "Busy", tostring(reason), "Busy")
+		out[a] = nil
+		host:SetAttribute("BossEvent", true)
+		ok, reason = Relay.Invite(host, a)
+		flag("invite_busy_host_refused", not ok and reason == "Busy", tostring(reason), "Busy")
+		host:SetAttribute("BossEvent", nil)
+		flag("busy_refusal_sends_no_card", count(a, "Invited") == 0, count(a, "Invited"), 0)
+
+		ok = Relay.Invite(host, a)
+		flag("invite_friend_ok", ok == true)
+		local card = last(a, "Invited")
+		flag("invite_card_sent", card ~= nil and card.Host == uid(host) and card.Seconds == 15)
+		flag("host_state_lobby", host:GetAttribute("RelayState") == "Lobby", host:GetAttribute("RelayState"), "Lobby")
+		flag("invitee_no_state_yet", a:GetAttribute("RelayState") == nil)
+		flag("relay_state_of_invitee", Relay.StateOf(a) == "Invited", Relay.StateOf(a), "Invited")
+		local lobby = last(host, "Lobby")
+		flag(
+			"lobby_lists_pending",
+			lobby ~= nil and lobby.Host == uid(host) and #lobby.Players == 1 and lobby.Pending[1] == uid(a)
+		)
+		ok, reason = Relay.Invite(host, a)
+		flag("invite_twice_refused", not ok, tostring(reason), "false")
+
+		-- cap 3: host + 2
+		flag("invite_second_ok", Relay.Invite(host, b) == true)
+		ok, reason = Relay.Invite(host, c)
+		flag("invite_cap_full", not ok and reason == "Full", tostring(reason), "Full")
+		flag("full_told", (last(host, "Closed") or {}).Reason == "Full")
+		flag("full_lobby_stays", host:GetAttribute("RelayState") == "Lobby")
+
+		-- only the invited player answers; a non-host cannot invite
+		ok = Relay.Respond(c, true)
+		flag("respond_without_invite_refused", not ok)
+		ok = Relay.Invite(a, c)
+		flag("invitee_cannot_invite_others_while_invited", not ok)
+
+		flag("accept_ok", Relay.Respond(a, true) == true)
+		flag(
+			"accepted_state_lobby",
+			a:GetAttribute("RelayState") == "Lobby" and a:GetAttribute("RelayHost") == uid(host)
+		)
+		lobby = last(a, "Lobby")
+		flag(
+			"lobby_to_members_in_leg_order",
+			lobby ~= nil
+				and lobby.Players[1] == uid(host)
+				and lobby.Players[2] == uid(a)
+				and #lobby.Pending == 1
+				and lobby.Pending[1] == uid(b)
+		)
+		-- duels and boss events refuse a relay (lobby) player (DUEL_SPEC 2 busy check, design doc 4.57)
+		local okDuel, duelWhy = Duel.Request(c, a)
+		flag("duel_refuses_relay_player", not okDuel and duelWhy == "Busy", tostring(duelWhy), "Busy")
+		okDuel, duelWhy = Duel.Request(a, c)
+		flag("relay_player_cannot_request_duel", not okDuel and duelWhy == "Busy", tostring(duelWhy), "Busy")
+		local okBoss, bossWhy = require(Server.BossEventService).Join(a)
+		flag("boss_refuses_relay_player", not okBoss and bossWhy == "In a relay", tostring(bossWhy), "In a relay")
+
+		-- a timeout: 15 s
+		now = 14.9
+		Relay.Tick()
+		flag("pending_before_timeout", Relay.StateOf(b) == "Invited")
+		now = 15.1
+		Relay.Tick()
+		flag("invite_timeout_ends", Relay.StateOf(b) == "None", Relay.StateOf(b), "None")
+		flag("timeout_told_invitee", (last(b, "Closed") or {}).Reason == "Timeout")
+		flag("timeout_told_host", (last(host, "Closed") or {}).Reason == "Timeout")
+		ok = Relay.Respond(b, true)
+		flag("late_accept_refused", not ok)
+		lobby = last(host, "Lobby")
+		flag("lobby_after_timeout", lobby ~= nil and #lobby.Pending == 0 and #lobby.Players == 2)
+
+		-- the remote: Invite by userId, then Respond
+		Relay.OnRemote(host, "Invite", uid(b))
+		flag("remote_invite", Relay.StateOf(b) == "Invited", Relay.StateOf(b), "Invited")
+		Relay.OnRemote(b, "Respond", "yes") -- not a boolean: ignored
+		flag("remote_bad_value_ignored", Relay.StateOf(b) == "Invited")
+		now += 1
+		Relay.OnRemote(b, "Respond", true)
+		flag("remote_accept", Relay.StateOf(b) == "Lobby", Relay.StateOf(b), "Lobby")
+
+		-- only the host starts
+		ok = Relay.Launch(a)
+		flag("non_host_cannot_start", not ok)
+
+		-- ===== a decline; a lobby with nobody closes =====
+		local host2, d = newPlayer(), newPlayer()
+		befriend(host2, d)
+		flag("lone_host_cannot_start", not Relay.Launch(host2))
+		Relay.Invite(host2, d)
+		ok = Relay.Launch(host2)
+		flag("start_needs_one_accepted", not ok)
+		Relay.Respond(d, false)
+		flag("decline_told_host", (last(host2, "Closed") or {}).Reason == "Declined")
+		flag("empty_lobby_closes", host2:GetAttribute("RelayState") == nil and Relay.StateOf(host2) == "None")
+		-- friendship is checked again on accept and at the start (RELAY_SPEC 3 "on every call")
+		local host6, x, y = newPlayer(), newPlayer(), newPlayer()
+		befriend(host6, x)
+		befriend(host6, y)
+		Relay.Invite(host6, x)
+		friends[host6][x], friends[x][host6] = false, false -- unfriended while the card was up
+		Squad.Reset() -- a fresh friend check (SquadService caches answers)
+		local okX, whyX = Relay.Respond(x, true)
+		flag("accept_rechecks_friend", not okX and whyX == "NotFriend", tostring(whyX), "NotFriend")
+		flag("unfriended_not_member", x:GetAttribute("RelayState") == nil and Relay.StateOf(x) == "None")
+		Relay.Invite(host6, y)
+		Relay.Respond(y, true)
+		friends[host6][y], friends[y][host6] = false, false
+		Squad.Reset()
+		local okY = Relay.Launch(host6)
+		flag("start_rechecks_friend", not okY and y:GetAttribute("RelayState") == nil)
+		flag("start_unfriended_told", (last(y, "Closed") or {}).Reason == "NotFriend")
+		Relay.Leave(host6)
+
+		-- host leaves the lobby: HostLeft to the others
+		Relay.Invite(host2, d)
+		Relay.Respond(d, true)
+		Relay.Leave(host2)
+		flag("host_left_told", (last(d, "Closed") or {}).Reason == "HostLeft")
+		flag("host_left_clears", d:GetAttribute("RelayState") == nil and d:GetAttribute("RelayHost") == nil)
+
+		-- ===== the run: host, a, b =====
+		b:SetAttribute("Pass_money_2x", true) -- b's own money multiplier differs (own multipliers, design doc 4.57)
+		for _, p in { host, a, b } do
+			legOptions[p] =
+				{ NpcSpeeds = { [1] = 0.001, [2] = 0.001, [3] = 0.001 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		times.Apply(host, { RaceBestTimes = { ["1"] = 1000 } })
+		local m0 = { [host] = balance(host), [a] = balance(a), [b] = balance(b) }
+		ok = Relay.Launch(host)
+		flag("start_ok", ok == true)
+		flag(
+			"running_attributes",
+			host:GetAttribute("RelayState") == "Running"
+				and b:GetAttribute("RelayState") == "Running"
+				and a:GetAttribute("RelayLegs") == 3
+				and a:GetAttribute("RelayLeg") == 1
+				and b:GetAttribute("RelayActive") == uid(host)
+				and b:GetAttribute("RelayHost") == uid(host)
+		)
+		local hand = last(b, "Handoff")
+		flag("handoff_at_start", hand ~= nil and hand.Leg == 1 and hand.Legs == 3 and hand.Player == uid(host))
+		flag("everyone_held_at_start", holds[host] == 1 and holds[a] == 1 and holds[b] == 1)
+		flag("only_host_runs", runOf[host] ~= nil and runOf[a] == nil and runOf[b] == nil)
+		local started = 0
+		for _, row in custom do
+			if row.name == "RelayStarted" and row.field == "Players - 3" then
+				started += 1
+			end
+		end
+		flag("analytics_relay_started", started == 3, started, 3)
+		local starts = raceOf(b, "Start")
+		flag("npc_start_to_spectators", #starts == 1 and starts[1].Track == 1)
+		flag("relay_start_no_best_time", starts[1] ~= nil and starts[1].BestTime == nil)
+		flag("relay_cannot_invite_while_running", not Relay.Invite(host, c))
+		flag("duel_refuses_running_relay", select(2, Duel.Request(c, b)) == "Busy")
+
+		-- track 1 won in the host's leg: everyone paid the full pad value with their own multipliers
+		local quote = {
+			[host] = money.Quote(host, tracks[1].Pad),
+			[a] = money.Quote(a, tracks[1].Pad),
+			[b] = money.Quote(b, tracks[1].Pad),
+		}
+		finishTrack(host, 1)
+		local res = raceOf(a, "Result")[1]
+		flag("track1_won", res ~= nil and res.Result == "Win", res and res.Result, "Win")
+		for name, p in { host = host, a = a, b = b } do
+			local got = balance(p) - m0[p]
+			flag("pad_paid_full_" .. name, near(got, quote[p], 0.5), got, quote[p])
+		end
+		flag("own_multipliers", quote[b] > quote[host], quote[b], quote[host])
+		flag("relay_result_no_new_best", res ~= nil and res.NewBest == false)
+		flag("no_race_best_time_write", times.Best(host, 1) == 1000, times.Best(host, 1), 1000)
+		flag("own_leg_best_track", host:GetAttribute("BestTrack") == 1, host:GetAttribute("BestTrack"), 1)
+		flag("no_credit_to_spectators", (a:GetAttribute("BestTrack") or 0) == 0, a:GetAttribute("BestTrack"), 0)
+
+		-- the host's team tires on track 2: a takes over at the same distance, the race clock running on
+		local hostRun = runOf[host]
+		hostRun.Driver.Index = 4 -- halfway along track 2
+		frame()
+		local starts2 = raceOf(a, "Start")
+		local start2 = starts2[#starts2]
+		local before = { [host] = balance(host), [a] = balance(a), [b] = balance(b) }
+		exhaust(host)
+		flag("host_leg_over", hostRun.Gone == true)
+		local relayA = runOf[a]
+		flag("next_leg_runs", relayA ~= nil and not relayA.Gone)
+		flag(
+			"handoff_attributes",
+			host:GetAttribute("RelayActive") == uid(a) and host:GetAttribute("RelayLeg") == 2,
+			host:GetAttribute("RelayLeg"),
+			2
+		)
+		hand = last(b, "Handoff")
+		flag("handoff_sent", hand ~= nil and hand.Leg == 2 and hand.Legs == 3 and hand.Player == uid(a))
+		local state = Relay.Get(host) and Relay.Get(host).LastHandoff
+		flag("handoff_state_kept", state ~= nil and type(state.Dist) == "number")
+		local resume = relayA and relayA.RelayResume
+		flag(
+			"handoff_same_distance",
+			resume ~= nil and state ~= nil and near(resume.Dist, state.Dist, 1e-6),
+			resume and resume.Dist,
+			state and state.Dist
+		)
+		flag("handoff_same_track", relayA ~= nil and relayA.RaceTrack == 2, relayA and relayA.RaceTrack, 2)
+		flag(
+			"handoff_no_time_lost",
+			resume ~= nil and state ~= nil and resume.Elapsed >= state.Elapsed - 1e-6,
+			resume and resume.Elapsed,
+			state and state.Elapsed
+		)
+		local resent = raceOf(b, "Start")
+		resent = resent[#resent]
+		flag(
+			"npc_never_pauses",
+			resent ~= nil and start2 ~= nil and resent.Track == 2 and resent.ServerStart == start2.ServerStart
+		)
+		flag("no_share_mid_relay", balance(host) == before[host] and balance(b) == before[b])
+		flag("finished_leg_held_again", holds[host] == 2, holds[host], 2)
+		flag("no_exhausted_restart", released[host] == nil)
+
+		-- track 2 won in a's leg: a's own BestTrack, not the host's; the race time covers both legs
+		finishTrack(a, 2)
+		local res2 = raceOf(a, "Result")
+		res2 = res2[#res2]
+		flag("track2_won", res2 ~= nil and res2.Track == 2 and res2.Result == "Win")
+		flag(
+			"track2_time_counts_both_legs",
+			res2 ~= nil and state ~= nil and res2.PlayerTime >= state.Elapsed - 1e-6,
+			res2 and res2.PlayerTime,
+			state and state.Elapsed
+		)
+		flag("own_leg_credit_a", a:GetAttribute("BestTrack") == 2, a:GetAttribute("BestTrack"), 2)
+		flag("host_not_credited_for_a_leg", host:GetAttribute("BestTrack") == 1, host:GetAttribute("BestTrack"), 1)
+		flag("track2_paid_host", balance(host) - before[host] >= money.Quote(host, tracks[2].Pad) - 0.5)
+
+		-- a leaves mid-leg: skipped, b takes over at the same distance
+		local aRun = runOf[a]
+		aRun.Driver.Index = 6 -- halfway along track 3
+		frame()
+		Relay.PlayerLeft(a)
+		flag("leaver_run_stopped", aRun.Gone == true)
+		flag("leaver_skipped_to_b", host:GetAttribute("RelayActive") == uid(b) and host:GetAttribute("RelayLeg") == 3)
+		local bRun = runOf[b]
+		local state3 = Relay.Get(host).LastHandoff
+		flag(
+			"skip_same_distance",
+			bRun ~= nil and bRun.RelayResume ~= nil and near(bRun.RelayResume.Dist, state3.Dist, 1e-6)
+		)
+		flag("leaver_cleared", a:GetAttribute("RelayState") == nil and Relay.StateOf(a) == "None")
+
+		-- b tires: the last team, so the run ends; the exhausted share goes to everyone still in it
+		local preEnd = { [host] = balance(host), [b] = balance(b) }
+		exhaust(b)
+		flag("last_exhausted_ends", Relay.StateOf(host) == "None" and Relay.StateOf(b) == "None")
+		for name, p in { host = host, b = b } do
+			flag("share_paid_" .. name, balance(p) > preEnd[p], balance(p) - preEnd[p], ">0")
+		end
+		local fin = last(host, "Result")
+		flag("result_won_2", fin ~= nil and fin.Won == 2 and fin.Lost == false, fin and fin.Won, 2)
+		flag("result_banked_own", fin ~= nil and near(fin.Banked, balance(host) - m0[host], 0.5), fin and fin.Banked)
+		local finB = last(b, "Result")
+		flag("result_banked_b", finB ~= nil and near(finB.Banked, balance(b) - m0[b], 0.5), finB and finB.Banked)
+		flag("leaver_gets_no_end_result", count(a, "Result") == 0, count(a, "Result"), 0)
+		flag(
+			"end_clears_attributes",
+			host:GetAttribute("RelayState") == nil
+				and b:GetAttribute("RelayLeg") == nil
+				and b:GetAttribute("RelayLegs") == nil
+				and b:GetAttribute("RelayActive") == nil
+				and b:GetAttribute("RelayHost") == nil
+		)
+		flag("end_returns_to_spawn", released[host] == 1 and released[b] == 1)
+		local finished = 0
+		for _, row in custom do
+			if row.name == "RelayFinished" and row.field == "Tracks - 2" then
+				finished += 1
+			end
+		end
+		flag("analytics_relay_finished", finished == 2, finished, 2)
+		flag("no_race_best_time_after_relay", times.Best(a, 2) == nil and times.Best(host, 1) == 1000)
+
+		-- ===== a loss ends the run =====
+		local h3, e = newPlayer(), newPlayer()
+		befriend(h3, e)
+		for _, p in { h3, e } do
+			legOptions[p] = { NpcSpeeds = { [1] = 1000 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		Relay.Invite(h3, e)
+		Relay.Respond(e, true)
+		Relay.Launch(h3)
+		local h3Run = runOf[h3]
+		finishTrack(h3, 1)
+		local lost = last(e, "Result")
+		flag("loss_ends_relay", Relay.StateOf(h3) == "None" and lost ~= nil and lost.Lost == true and lost.Won == 0)
+		flag("loss_no_reset", #raceOf(h3, "Reset") == 0, #raceOf(h3, "Reset"), 0)
+		flag("loss_run_stopped", h3Run.Gone == true)
+		flag("loss_next_leg_never_ran", runOf[e] == nil)
+
+		-- ===== a waiting player who presses Stop is skipped; the stopping runner gets its Result at once =====
+		local h4, f, g = newPlayer(), newPlayer(), newPlayer()
+		befriend(h4, f)
+		befriend(h4, g)
+		for _, p in { h4, f, g } do
+			legOptions[p] =
+				{ NpcSpeeds = { [1] = 0.001, [2] = 0.001, [3] = 0.001 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		Relay.Invite(h4, f)
+		Relay.Invite(h4, g)
+		Relay.Respond(f, true)
+		Relay.Respond(g, true)
+		Relay.Launch(h4)
+		out[f] = true -- f pressed Stop while waiting
+		Relay.Tick()
+		flag("waiting_stop_out", Relay.StateOf(f) == "None" and (last(f, "Result") or {}).Lost == false)
+		exhaust(h4)
+		flag(
+			"waiting_stop_skipped",
+			h4:GetAttribute("RelayActive") == uid(g) and h4:GetAttribute("RelayLeg") == 3,
+			h4:GetAttribute("RelayLeg"),
+			3
+		)
+		-- the active runner presses Stop: its run stops (RunnerService destroys it); nobody is left, the run ends
+		local gRun = runOf[g]
+		local gMoney = balance(g)
+		gRun:Destroy()
+		flag("active_stop_gets_result", (last(g, "Result") or {}).Lost == false)
+		flag("stop_end_pays_no_share", balance(g) == gMoney)
+		flag("stop_last_ends", Relay.StateOf(h4) == "None")
+
+		-- ===== host leaves mid-run: the relay goes on =====
+		local h5, k = newPlayer(), newPlayer()
+		befriend(h5, k)
+		for _, p in { h5, k } do
+			legOptions[p] = { NpcSpeeds = { [1] = 0.001 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		Relay.Invite(h5, k)
+		Relay.Respond(k, true)
+		Relay.Launch(h5)
+		Relay.PlayerLeft(h5)
+		flag("host_leaving_mid_run_skips", k:GetAttribute("RelayActive") == uid(k) and runOf[k] ~= nil)
+		Relay.Leave(k)
+		flag("leave_last_ends", Relay.StateOf(k) == "None" and k:GetAttribute("RelayState") == nil)
+	end, debug.traceback)
+	flag("relay_completed", okAll, okAll and 1 or tostring(err))
+	for _, run in runs do
+		pcall(run.Destroy, run)
+	end
+	pcall(function()
+		require(Server.SquadService).SetFriendCheck(nil)
+		require(Server.SquadService).Reset()
+		require(Server.AnalyticsEvents).SetAdapter(nil)
+		if Relay then
+			Relay.SetNotify(nil)
+			Relay.SetRaceNotify(nil)
+			Relay.SetClock(nil)
+			Relay.Reset()
+		end
+	end)
+	for _, instance in cleanup do
+		instance:Destroy()
+	end
+	return r
+end
+
+return Tests

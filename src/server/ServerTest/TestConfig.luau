@@ -83,6 +83,7 @@ return {
 		"ascension_perks", -- design doc 4.52 perk list (owner 2026-12-16), ASCENSION_SPEC 11
 		"ghost_race", -- design doc 4.54, docs/GHOST_RACE_SPEC.md: pace maths, show rules, NEW BEST, no ghost in duels/bosses
 		"event_drops", -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops": matching weather, won track only, 1 in 400 without luck
+		"relay", -- design doc 4.57, docs/RELAY_SPEC.md: free friends, cap 3, hand-off at the same distance, pay to all, own-leg credit
 		"fix_pass", -- the UI fix pass (owner picks 2026-12-08: phone band maths, gift pills; lead, proposed: owned tokens)
 		"boss_guide", -- docs/BOSS_GUIDE_SPEC.md: Gojio at the boss gate, text only
 		"world2_team",
