@@ -91,7 +91,8 @@ Server to client, `FireClient(player, msg)` with `msg.Kind`:
 - `Handoff` `{ Leg = n, Legs = m, Player = userId }`: to every relay player at the start and each hand-off.
 - `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false, Out = true? }`: to
   each player at the end. `Out = true` only for a player taken out mid-relay (Stop, death or Leave); the end-of-relay
-  `Result` has no `Out`. The `Relay*` attributes are already cleared when any `Result` is sent (lead 2026-12-16).
+  `Result` has no `Out`. At the relay's end the server clears the relay attributes before firing `Result`; a player
+  taken out has theirs cleared before their `Result` too (lead 2026-12-16).
 
 Readings (lead 2026-12-16, approved):
 - `Closed` is a notice to the player it is sent to; whether a player is in a relay is the `RelayState` attribute. A
@@ -105,7 +106,7 @@ Readings (lead 2026-12-16, approved):
 - `Remotes.NpcRace` events of a relay go to every relay player (spectators see the NPC). `Start` has no `BestTime`
   and `Result` has `NewBest = false` (no ghost, 4.54).
 - No `RunEvent` `Exhausted` in a relay: the relay `Result` replaces it. `CashOut` still goes to each paid player.
-- Stop or death mid-relay: that player is out, gets their `Result` at once and no later pay (**proposed**, open for
+- Stop, death or Leave mid-relay: that player is out, gets their `Result` at once and no later pay (**proposed**, open for
   the owner: 4.57 says a player who stops "is skipped" but not whether they are still paid for later wins); if they
   were running, the next player takes over at the same distance.
 
@@ -171,7 +172,7 @@ sizes: nothing under 13 px, no outline under 16 px).
   does not show, only the text.
 - Camera: while `RelayState` is `Running`, the race camera (4.12) follows the drawn runner whose `Owner` is
   `RelayActive` (the player's own runner on their own leg); it goes back to the avatar when the relay ends or when this
-  player's own `Result` arrives (Stop or death: out while the others continue).
+  player's own `Result` arrives (Stop, death or Leave: out while the others continue).
 - Ghost: none while `RelayState` is set; setting it removes one (4.54).
 - Result card: RELAY COMPLETE (the last team exhausted) or RELAY LOST, "Tracks won: N", "Banked: $X" (HudFormat), on a
   lacquer card in the middle of the panel band; it hides by itself after 6 s and takes no input. It stands in for the

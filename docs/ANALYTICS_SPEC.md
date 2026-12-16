@@ -187,7 +187,7 @@ call after it, unless it carries the tag "analytics: not logged" with a reason. 
 - The server sends `PanelOpened` only when all of these hold:
   - the player's save has loaded (`DataLoaded`);
   - the name is in `AnalyticsEvents.PANELS`: `Backpack`, `BossGuide`, `Checkpoints`, `Daily`, `DuelInvite`,
-    `DuelPick`, `Index`, `Market`, `Rebirth`, `Settings`, `Shop`, `Sidekicks`, `Stats`, `Team`, `Upgrades`;
+    `DuelPick`, `Index`, `Market`, `Rebirth`, `Relay`, `RelayInvite`, `Settings`, `Shop`, `Sidekicks`, `Stats`, `Team`, `Upgrades`;
   - the same panel was not reported by this player in the last 10 s (`PANEL_REPEAT`);
   - the player sent fewer than 6 in the last 60 s (`PANEL_PER_MINUTE`).
 - Anything else is dropped without an answer: junk types, unknown names, a 10,000-character string.
@@ -199,9 +199,9 @@ call after it, unless it carries the tag "analytics: not logged" with a reason. 
 - Names:
   - currencies: 2 of 10;
   - funnels: only onboarding, 1 of 10;
-  - steps: 8 of 100;
-  - custom event names: 3 of 100.
-- Field values, all from fixed lists: 15 panels, the boss catalog, the track numbers.
+  - steps: 11 of 100;
+  - custom event names: 5 of 100.
+- Field values, all from fixed lists: 17 panels, the boss catalog, the track numbers.
 - Item ids, all from catalogs: quest ids, pack ids, potion ids, tile ids, Market items, and fixed names.
 - Rate, per player per minute:
   - at most 4 batched payout events (race Money, pad Money, auto sell Money, race Gems);
