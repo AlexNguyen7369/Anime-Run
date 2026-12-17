@@ -171,6 +171,42 @@ function RelayLook.Pickable(friends, lobby, me)
 	return out
 end
 
+-- The start-pad prompts, one per pad (RELAY_SPEC 7): PromptAdd refuses a second prompt for a pad; PromptDrop forgets a
+-- pad's prompt when it is gone (the pad streamed out or was destroyed), only if it is still that prompt (any, when
+-- none is given); PromptList is the live prompts the busy check turns on and off.
+function RelayLook.NewPromptSet()
+	return { byPad = {} }
+end
+
+function RelayLook.PromptOf(set, pad)
+	return set.byPad[pad]
+end
+
+function RelayLook.PromptAdd(set, pad, prompt)
+	if set.byPad[pad] ~= nil then
+		return false
+	end
+	set.byPad[pad] = prompt
+	return true
+end
+
+function RelayLook.PromptDrop(set, pad, prompt)
+	local have = set.byPad[pad]
+	if have == nil or (prompt ~= nil and have ~= prompt) then
+		return false
+	end
+	set.byPad[pad] = nil
+	return true
+end
+
+function RelayLook.PromptList(set)
+	local out = {}
+	for _, prompt in set.byPad do
+		table.insert(out, prompt)
+	end
+	return out
+end
+
 -- The replicated attributes RelayLook.IsFree reads.
 RelayLook.BUSY_ATTRIBUTES =
 	{ "DataLoaded", "Travelling", "AutoRacing", "RaceEvent", "DuelActive", "BossEvent", "RelayState" }

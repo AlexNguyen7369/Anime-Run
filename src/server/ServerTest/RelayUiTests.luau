@@ -185,6 +185,36 @@ function Tests.relay_ui()
 	flag("picker_host", showsPicker({ Host = 10, Players = { 10 }, Pending = {} }, 10) == true)
 	flag("picker_guest_off", showsPicker({ Host = 10, Players = { 10, 20 }, Pending = {} }, 20) == false)
 
+	-- the start-pad prompts, one per pad: a pad that streams out drops its prompt, and coming back makes one new one
+	local newSet = look.NewPromptSet
+	flag(
+		"prompt_set_module",
+		newSet ~= nil
+			and look.PromptAdd ~= nil
+			and look.PromptDrop ~= nil
+			and look.PromptOf ~= nil
+			and look.PromptList ~= nil
+	)
+	if newSet and look.PromptAdd and look.PromptDrop and look.PromptOf and look.PromptList then
+		local set = newSet()
+		local padA, padB = { Name = "PadA" }, { Name = "PadB" }
+		local a1, a2, b1 = { Name = "a1" }, { Name = "a2" }, { Name = "b1" }
+		flag("prompt_set_empty", #look.PromptList(set) == 0, #look.PromptList(set), 0)
+		flag("prompt_add_first", look.PromptAdd(set, padA, a1) == true)
+		flag("prompt_add_dup_refused", look.PromptAdd(set, padA, a2) == false)
+		flag("prompt_dup_keeps_first", look.PromptOf(set, padA) == a1)
+		flag("prompt_add_other_pad", look.PromptAdd(set, padB, b1) == true)
+		flag("prompt_list_two", #look.PromptList(set) == 2, #look.PromptList(set), 2)
+		flag("prompt_drop_stale_ignored", look.PromptDrop(set, padA, a2) == false and look.PromptOf(set, padA) == a1)
+		flag("prompt_drop_streamed_out", look.PromptDrop(set, padA, a1) == true and look.PromptOf(set, padA) == nil)
+		flag("prompt_list_after_drop", #look.PromptList(set) == 1 and look.PromptList(set)[1] == b1)
+		flag("prompt_drop_twice", look.PromptDrop(set, padA, a1) == false)
+		flag("prompt_readd_after_drop", look.PromptAdd(set, padA, a2) == true and look.PromptOf(set, padA) == a2)
+		local listed = look.PromptList(set)
+		flag("prompt_list_no_dead", #listed == 2 and not table.find(listed, a1), #listed, 2)
+		flag("prompt_drop_any", look.PromptDrop(set, padB) == true and #look.PromptList(set) == 1)
+	end
+
 	return r
 end
 

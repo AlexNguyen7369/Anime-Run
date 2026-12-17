@@ -492,13 +492,38 @@ if existing then
 end
 
 -- The start-pad prompt (client only: a Relay button beside walking onto the pad) -------------------------------------
-local prompts = {}
+-- One prompt per pad (RelayLook.PromptAdd): a pad that streams out or leaves the workspace drops and destroys its
+-- prompt, and a pad coming back gets one new prompt.
+local prompts = Look.NewPromptSet()
 local function promptShown()
 	return Look.PromptShown(Look.Attributes(player))
 end
+local function countPrompts()
+	if seam then
+		seam:SetAttribute("Prompts", #Look.PromptList(prompts))
+	end
+end
+local function dropPrompt(pad, prompt)
+	if Look.PromptDrop(prompts, pad, prompt) then
+		countPrompts()
+		task.defer(function()
+			prompt:Destroy()
+		end)
+	end
+end
 local function addPrompt(pad)
-	if not pad:IsA("BasePart") or pad:FindFirstChild("RelayPrompt") then
+	if not pad:IsA("BasePart") or not pad:IsDescendantOf(workspace) then
 		return
+	end
+	local have = Look.PromptOf(prompts, pad)
+	if have and have.Parent == pad then
+		return
+	elseif have then
+		dropPrompt(pad, have)
+	end
+	local stray = pad:FindFirstChild("RelayPrompt")
+	if stray then
+		stray:Destroy()
 	end
 	local prompt = make("ProximityPrompt", "RelayPrompt", pad, {
 		ActionText = T.PromptAction,
@@ -509,15 +534,30 @@ local function addPrompt(pad)
 		Enabled = promptShown(),
 	})
 	prompt.Triggered:Connect(openPanel)
-	table.insert(prompts, prompt)
+	prompt.Destroying:Connect(function()
+		dropPrompt(pad, prompt)
+	end)
+	prompt.AncestryChanged:Connect(function()
+		if prompt.Parent ~= pad or not pad:IsDescendantOf(workspace) then
+			dropPrompt(pad, prompt)
+		end
+	end)
+	Look.PromptAdd(prompts, pad, prompt)
+	countPrompts()
 end
 CollectionService:GetInstanceAddedSignal(SpawnArea.TAG):Connect(addPrompt)
+CollectionService:GetInstanceRemovedSignal(SpawnArea.TAG):Connect(function(pad)
+	local have = Look.PromptOf(prompts, pad)
+	if have then
+		dropPrompt(pad, have)
+	end
+end)
 for _, pad in CollectionService:GetTagged(SpawnArea.TAG) do
 	addPrompt(pad)
 end
 local function refreshPrompts()
 	local on = promptShown()
-	for _, prompt in prompts do
+	for _, prompt in Look.PromptList(prompts) do
 		prompt.Enabled = on
 	end
 end
@@ -527,10 +567,12 @@ end
 
 -- Studio test seam (Client/UiTest/UiRelayLobby): Feed fakes a server message (or TestFriends, a friend list), Press runs
 -- a button's handler (a LocalScript can not fire Activated); with Offline set, sends are logged in Sent, not fired.
+-- Prompts is the number of live start-pad prompts.
 if RunService:IsStudio() then
 	seam = make("Folder", "RelayTest", root, {})
 	seam:SetAttribute("Offline", false)
 	seam:SetAttribute("Sent", "[]")
+	countPrompts()
 	local feedEvent = make("BindableEvent", "Feed", seam, {})
 	local pressEvent = make("BindableEvent", "Press", seam, {})
 	feedEvent.Event:Connect(function(msg)
