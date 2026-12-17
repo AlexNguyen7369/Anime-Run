@@ -93,7 +93,13 @@ function Tests.relay()
 			friends[a][b], friends[b][a] = true, true
 		end
 		Squad.Reset()
+		local duringCheck = nil -- runs once inside the next friend check: what may happen while IsFriend yields
 		Squad.SetFriendCheck(function(a, b)
+			local side = duringCheck
+			duringCheck = nil
+			if side then
+				side()
+			end
 			return friends[a] ~= nil and friends[a][b] == true
 		end)
 
@@ -187,8 +193,15 @@ function Tests.relay()
 		H.patch(Relay.Hooks, "Find", function(id)
 			return byId[id]
 		end)
+		local failHold, holdGate, syncEnd = {}, {}, {}
 		H.patch(Relay.Hooks, "Hold", function(p, cf)
 			holds[p] = (holds[p] or 0) + 1
+			if failHold[p] then
+				error("test: this hold fails")
+			end
+			while holdGate[p] do
+				task.wait() -- a hold still in flight (RunnerService.HoldAt yields)
+			end
 			local runner = held[p]
 			if not runner then
 				runner = factory.build(catalog.All()[1].Id)
@@ -218,6 +231,9 @@ function Tests.relay()
 			end
 			runOf[p] = run
 			table.insert(runs, run)
+			if syncEnd[p] then
+				run:EndLeg(syncEnd[p]) -- a LegOver before NewRun's caller has the run
+			end
 			return run
 		end)
 		H.patch(Relay.Hooks, "Release", function(p)
@@ -547,13 +563,21 @@ function Tests.relay()
 				and b:GetAttribute("RelayHost") == nil
 		)
 		flag("end_returns_to_spawn", released[host] == 1 and released[b] == 1)
-		local finished = 0
-		for _, row in custom do
-			if row.name == "RelayFinished" and row.field == "Tracks - 2" then
-				finished += 1
+		-- RELAY_SPEC 3: once for each relay player, when their relay ends for them (taken out or the end)
+		local function finishedFor(p)
+			local n, field = 0, nil
+			for _, row in custom do
+				if row.name == "RelayFinished" and row.player == p then
+					n += 1
+					field = row.field
+				end
 			end
+			return n, field
 		end
-		flag("analytics_relay_finished", finished == 2, finished, 2)
+		for name, p in { host = host, b = b, a = a } do
+			local n, field = finishedFor(p)
+			flag("analytics_relay_finished_" .. name, n == 1 and field == "Tracks - 2", n, 1)
+		end
 		flag("no_race_best_time_after_relay", times.Best(a, 2) == nil and times.Best(host, 1) == 1000)
 
 		-- ===== a loss ends the run =====
@@ -626,6 +650,121 @@ function Tests.relay()
 		-- a remote Leave mid-run is taken out like Stop or death: Out = true, attributes cleared first (lead 2026-12-16)
 		flag("leave_mid_run_result_out_true", (last(k, "Result") or {}).Out == true)
 		flag("leave_mid_run_attrs_nil_at_result", attrsAtResult[k] == false)
+
+		-- ===== review fixes (PR #48) =====
+		-- 1. the host joins someone else's lobby while the friend check yields: the invite is refused
+		local h8, q8, other8 = newPlayer(), newPlayer(), newPlayer()
+		befriend(h8, q8)
+		befriend(other8, h8)
+		Squad.Reset()
+		duringCheck = function()
+			Relay.Invite(other8, h8)
+			Relay.Respond(h8, true)
+		end
+		local ok8, why8 = Relay.Invite(h8, q8)
+		flag("invite_refused_host_joined_other", not ok8 and why8 == "Busy", tostring(why8), "Busy")
+		flag("invite_no_card_after_host_joined", count(q8, "Invited") == 0, count(q8, "Invited"), 0)
+		flag(
+			"other_lobby_kept",
+			Relay.Get(other8) ~= nil and Relay.Get(h8) == Relay.Get(other8) and Relay.Get(other8).Host == other8
+		)
+		Relay.Leave(other8)
+
+		-- 2. a player answering an invite is busy for other invites until the answer is done
+		local h9, r9, h9b = newPlayer(), newPlayer(), newPlayer()
+		befriend(h9, r9)
+		befriend(h9b, r9)
+		Relay.Invite(h9, r9)
+		Squad.Reset()
+		local second9 = nil
+		duringCheck = function()
+			flag("responding_state_invited", Relay.StateOf(r9) == "Invited", Relay.StateOf(r9), "Invited")
+			second9 = { Relay.Invite(h9b, r9) }
+		end
+		local okR9 = Relay.Respond(r9, true)
+		flag("respond_ok_after_check", okR9 == true)
+		flag("second_invite_while_responding_busy", second9 ~= nil and second9[1] == false and second9[2] == "Busy")
+		flag("responder_in_first_relay", Relay.Get(r9) == Relay.Get(h9) and r9:GetAttribute("RelayState") == "Lobby")
+		now += 100
+		Relay.Tick()
+		flag("tick_keeps_member", Relay.Get(r9) == Relay.Get(h9), Relay.StateOf(r9), "Lobby")
+		Relay.Leave(h9)
+
+		-- 3. the host's hold fails: the first seated player runs leg 1; a hold in flight at the end is released after
+		local h10, s10, t10 = newPlayer(), newPlayer(), newPlayer()
+		befriend(h10, s10)
+		befriend(h10, t10)
+		for _, p in { h10, s10, t10 } do
+			legOptions[p] = { NpcSpeeds = { [1] = 1000 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		Relay.Invite(h10, s10)
+		Relay.Invite(h10, t10)
+		Relay.Respond(s10, true)
+		Relay.Respond(t10, true)
+		failHold[h10] = true
+		holdGate[t10] = true
+		Relay.Launch(h10)
+		flag("host_hold_failed_first_seated_runs", runOf[s10] ~= nil and h10:GetAttribute("RelayActive") == uid(s10))
+		flag(
+			"host_hold_failed_leg_is_place",
+			(last(s10, "Handoff") or {}).Leg == 2,
+			(last(s10, "Handoff") or {}).Leg,
+			2
+		)
+		finishTrack(s10, 1) -- a loss ends the relay while t10's hold is still in flight
+		flag("ended_while_hold_in_flight", Relay.StateOf(t10) == "None")
+		local releasedBefore = released[t10] or 0
+		holdGate[t10] = nil
+		frame()
+		frame()
+		flag(
+			"late_hold_released_again",
+			(released[t10] or 0) == releasedBefore + 1,
+			released[t10] or 0,
+			releasedBefore + 1
+		)
+		failHold[h10] = nil
+
+		-- 4. a LegOver while the leg is still starting (inside NewRun's caller) is not lost
+		local h11, u11 = newPlayer(), newPlayer()
+		befriend(h11, u11)
+		for _, p in { h11, u11 } do
+			legOptions[p] = { NpcSpeeds = { [1] = 0.001 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		Relay.Invite(h11, u11)
+		Relay.Respond(u11, true)
+		syncEnd[h11] = "Lost"
+		Relay.Launch(h11)
+		syncEnd[h11] = nil
+		flag("sync_legover_ends_relay", Relay.StateOf(h11) == "None" and Relay.StateOf(u11) == "None")
+		flag("sync_legover_result_lost", (last(u11, "Result") or {}).Lost == true)
+
+		-- 5. a track that fails to build ends the relay with Failed = true (RELAY_SPEC 6)
+		local h12, v12 = newPlayer(), newPlayer()
+		befriend(h12, v12)
+		for _, p in { h12, v12 } do
+			legOptions[p] = { NpcSpeeds = { [1] = 0.001 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		Relay.Invite(h12, v12)
+		Relay.Respond(v12, true)
+		Relay.Launch(h12)
+		runOf[h12]:EndLeg("Failed")
+		local failed = last(v12, "Result")
+		flag(
+			"failed_result_flag",
+			failed ~= nil and failed.Failed == true and failed.Lost == false and failed.Out == nil
+		)
+		flag("failed_ends_relay", Relay.StateOf(h12) == "None")
+		local normal = last(host, "Result")
+		flag("normal_end_no_failed", normal ~= nil and normal.Failed == nil)
+
+		-- 6. RelayFinished for a player taken out (Stop) and one who left the server, once each
+		local fOut = select(1, finishedFor(f))
+		flag("analytics_finished_stopped_player", fOut == 1, fOut, 1)
+		local gOut = select(1, finishedFor(g))
+		flag("analytics_finished_active_stop", gOut == 1, gOut, 1)
+		local hOut = select(1, finishedFor(h5))
+		flag("analytics_finished_left_server", hOut == 1, hOut, 1)
 	end, debug.traceback)
 	flag("relay_completed", okAll, okAll and 1 or tostring(err))
 	for _, run in runs do

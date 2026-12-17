@@ -182,7 +182,7 @@ function RelayService.StateOf(player)
 	if not relay then
 		return "None"
 	end
-	if relay.Pending[player] then
+	if relay.Pending[player] or (relay.Responding and relay.Responding[player]) then
 		return "Invited"
 	end
 	return relay.State
@@ -206,7 +206,12 @@ end
 
 -- A lobby with no accepted and no pending friend closes; `reason` tells the host.
 local function closeIfEmpty(relay, reason)
-	if relay.State == "Lobby" and #relay.Players <= 1 and next(relay.Pending) == nil then
+	if
+		relay.State == "Lobby"
+		and #relay.Players <= 1
+		and next(relay.Pending) == nil
+		and next(relay.Responding or {}) == nil
+	then
 		dissolve(relay)
 		if reason then
 			notify(relay.Host, { Kind = "Closed", Reason = reason })
@@ -244,10 +249,15 @@ function RelayService.Invite(host, target)
 	if relayOf[target] or target:GetAttribute("RelayState") ~= nil or not free(target) then
 		return refuse("Busy")
 	end
+	local before = relay
 	if not SquadService.IsFriend(host, target) then -- yields: check the state again after
 		return refuse("NotFriend")
 	end
 	relay = relayOf[host]
+	-- the host may have joined (or lost) a lobby while the check yielded: only the host's own lobby takes invites
+	if relay ~= before or (relay and relay.Host ~= host) then
+		return refuse("Busy")
+	end
 	if relayOf[target] or not free(target) or (relay and (relay.Gone or relay.State ~= "Lobby")) then
 		return refuse("Busy")
 	end
@@ -264,6 +274,8 @@ function RelayService.Invite(host, target)
 			Banked = {},
 			Order = {},
 			Left = {},
+			Responding = {}, -- player -> true while their accept is being checked (busy for other invites)
+			Finished = {}, -- player -> true once RelayFinished was sent for them
 		}
 		relayOf[host] = relay
 		host:SetAttribute("RelayState", "Lobby")
@@ -283,17 +295,27 @@ function RelayService.Respond(player, accept)
 		return false, "NoInvite"
 	end
 	relay.Pending[player] = nil
-	relayOf[player] = nil
 	if not accept then
+		relayOf[player] = nil
 		if not closeIfEmpty(relay, "Declined") then
 			notify(relay.Host, { Kind = "Closed", Reason = "Declined" })
 			sendLobby(relay)
 		end
 		return true
 	end
+	-- relayOf[player] stays this relay while the check yields, so no other invite lands meanwhile
+	relay.Responding[player] = true
 	local friend = SquadService.IsFriend(relay.Host, player) -- yields: the state is read again after
-	if relay.Gone or relay.State ~= "Lobby" then
+	relay.Responding[player] = nil
+	local mine = relayOf[player] == relay
+	if mine then
+		relayOf[player] = nil
+	end
+	if not mine or relay.Gone or relay.State ~= "Lobby" then
 		notify(player, { Kind = "Closed", Reason = "Ended" })
+		if not relay.Gone then
+			closeIfEmpty(relay, nil)
+		end
 		return false, "Ended"
 	end
 	if not friend then
@@ -322,17 +344,33 @@ end
 
 local startLeg -- forward declaration
 
--- Ends the run: Result to every player still in it, attributes cleared, everyone back to the spawn.
-local function finish(relay, lost)
+-- RelayFinished once for each relay player, when their relay ends for them (RELAY_SPEC 3)
+local function finishedFor(relay, player)
+	if relay.Finished[player] then
+		return
+	end
+	relay.Finished[player] = true
+	AnalyticsEvents.RelayFinished(player, relay.Won)
+end
+
+-- Ends the run: Result to every player still in it, attributes cleared, everyone back to the spawn. `how` "Lost" or
+-- "Failed" (a track that failed to build, RELAY_SPEC 6) or nil (the last team tired).
+local function finish(relay, how)
 	if relay.Gone then
 		return
 	end
 	local members = table.clone(relay.Players)
 	dissolve(relay) -- attributes cleared before the Result (RELAY_SPEC 6); the end Result has no Out
 	for _, p in members do
-		notify(p, { Kind = "Result", Won = relay.Won, Banked = relay.Banked[p] or 0, Lost = lost == true })
+		notify(p, {
+			Kind = "Result",
+			Won = relay.Won,
+			Banked = relay.Banked[p] or 0,
+			Lost = how == "Lost",
+			Failed = how == "Failed" or nil,
+		})
 		raceNotify(p, { Type = "Stop" })
-		AnalyticsEvents.RelayFinished(p, relay.Won)
+		finishedFor(relay, p)
 		RelayService.Hooks.Release(p)
 	end
 end
@@ -346,6 +384,7 @@ local function dropRunning(relay, player, left)
 	table.remove(relay.Players, i)
 	relayOf[player] = nil
 	clearAttributes(player) -- before the Result, so a client may read either first (RELAY_SPEC 6)
+	finishedFor(relay, player)
 	if not left then
 		local msg = { Kind = "Result", Won = relay.Won, Banked = relay.Banked[player] or 0, Lost = false, Out = true }
 		notify(player, msg)
@@ -371,6 +410,12 @@ local function hold(relay, player)
 	if not ok then
 		warn("RelayService: hold failed: " .. tostring(err))
 	end
+	relay.HoldDone = relay.HoldDone or {}
+	relay.HoldDone[player] = true
+	-- the relay ended (or dropped this player) while the hold was in flight: back on foot now
+	if relay.Gone or not table.find(relay.Players, player) then
+		RelayService.Hooks.Release(player)
+	end
 end
 
 -- The leg after a leg ended: `state` from RaceService (nil for the first leg).
@@ -381,7 +426,7 @@ local function onLegOver(relay, run, state, reason)
 	local runner = relay.Active
 	relay.Run, relay.Active = nil, nil
 	if reason == "Lost" or reason == "Failed" then
-		finish(relay, reason == "Lost")
+		finish(relay, reason)
 		return
 	end
 	relay.LastHandoff = state
@@ -397,7 +442,7 @@ local function onLegOver(relay, run, state, reason)
 	if reason == "Exhausted" then
 		run:PayShareAll() -- the last team tired: the exhausted share to every relay player (design doc 4.57)
 	end
-	finish(relay, false)
+	finish(relay, nil)
 end
 
 -- Starts the first ready player's leg from leg order `from` on. True if one started.
@@ -423,6 +468,11 @@ function startLeg(relay, from, state)
 			end
 			local run
 			function ctx.LegOver(endedRun, legState, reason)
+				if relay.Run == true then
+					-- the leg ended before Hooks.Run returned it: kept and handled once the run is known
+					relay.EarlyLegOver = { legState, reason }
+					return
+				end
 				onLegOver(relay, endedRun, legState, reason)
 			end
 			setRunning(relay)
@@ -430,7 +480,8 @@ function startLeg(relay, from, state)
 			for _, p in relay.Players do
 				notify(p, msg)
 			end
-			relay.Run = true -- a leg is starting (a LegOver from inside NewRun still finds it)
+			relay.Run = true -- a leg is starting; a LegOver meanwhile waits in relay.EarlyLegOver
+			relay.EarlyLegOver = nil
 			local ok, result = pcall(RelayService.Hooks.Run, player, {
 				Npc = true,
 				Loop = true,
@@ -438,9 +489,14 @@ function startLeg(relay, from, state)
 				Relay = ctx,
 			})
 			run = ok and result or nil
+			local early = relay.EarlyLegOver
+			relay.EarlyLegOver = nil
 			if run then
 				if relay.Run == true then
 					relay.Run = run
+				end
+				if early then
+					onLegOver(relay, run, early[1], early[2])
 				end
 				return true
 			end
@@ -473,7 +529,9 @@ function RelayService.Launch(host)
 		end
 		if not friend or not free(p) then
 			table.remove(relay.Players, i)
-			relayOf[p] = nil
+			if relayOf[p] == relay then
+				relayOf[p] = nil
+			end
 			clearAttributes(p)
 			notify(p, { Kind = "Closed", Reason = friend and "Busy" or "NotFriend" })
 		end
@@ -488,7 +546,9 @@ function RelayService.Launch(host)
 	end
 	-- pending invites end with the start
 	for p in relay.Pending do
-		relayOf[p] = nil
+		if relayOf[p] == relay then
+			relayOf[p] = nil
+		end
 		notify(p, { Kind = "Closed", Reason = "Ended" })
 	end
 	table.clear(relay.Pending)
@@ -503,15 +563,35 @@ function RelayService.Launch(host)
 		AnalyticsEvents.RelayStarted(p, relay.Legs)
 	end
 	setRunning(relay)
-	-- Everyone is held at the start; the host's leg starts once the host is seated
-	for _, p in relay.Players do
-		task.spawn(function()
-			hold(relay, p)
-			if p == relay.Host and not relay.Gone and relay.Run == nil and relay.Active == nil then
-				if not startLeg(relay, 1, nil) then
-					finish(relay, false)
+	-- Everyone is held at the start. The first leg goes to the first player in leg order who is seated, once every
+	-- earlier player's hold has finished (normally the host; a failed hold passes it on).
+	relay.HoldDone = {}
+	local function tryFirstLeg()
+		if relay.Gone or relay.Run ~= nil or relay.Active ~= nil or relay.FirstStarted then
+			return
+		end
+		for leg = 1, relay.Legs do
+			local p = relay.Leg_[leg]
+			if p and table.find(relay.Players, p) then
+				if not relay.HoldDone[p] then
+					return -- an earlier player is still being seated
+				end
+				if RelayService.Hooks.Ready(p) then
+					relay.FirstStarted = true
+					if not startLeg(relay, leg, nil) then
+						finish(relay, nil)
+					end
+					return
 				end
 			end
+		end
+		relay.FirstStarted = true
+		finish(relay, nil) -- nobody could be seated
+	end
+	for _, p in table.clone(relay.Players) do
+		task.spawn(function()
+			hold(relay, p)
+			tryFirstLeg()
 		end)
 	end
 	return true
@@ -523,8 +603,9 @@ function RelayService.Leave(player, left)
 	if not relay then
 		return false
 	end
-	if relay.Pending[player] then
+	if relay.Pending[player] or relay.Responding[player] then
 		relay.Pending[player] = nil
+		relay.Responding[player] = nil
 		relayOf[player] = nil
 		if not closeIfEmpty(relay, "Declined") then
 			sendLobby(relay)
@@ -575,7 +656,7 @@ function RelayService.Leave(player, left)
 			RelayService.Hooks.Release(player)
 		end
 		if #relay.Players == 0 then
-			finish(relay, false)
+			finish(relay, nil)
 		end
 	end
 	return true
@@ -595,7 +676,9 @@ function RelayService.Tick()
 				for p, at in table.clone(relay.Pending) do
 					if now - at >= RelayService.INVITE_SECONDS then
 						relay.Pending[p] = nil
-						relayOf[p] = nil
+						if relayOf[p] == relay then
+							relayOf[p] = nil
+						end
 						notify(p, { Kind = "Closed", Reason = "Timeout" })
 						if not closeIfEmpty(relay, "Timeout") then
 							notify(relay.Host, { Kind = "Closed", Reason = "Timeout" })
@@ -610,7 +693,7 @@ function RelayService.Tick()
 					end
 				end
 				if #relay.Players == 0 then
-					finish(relay, false)
+					finish(relay, nil)
 				end
 			end
 		end
