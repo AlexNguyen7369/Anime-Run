@@ -50,7 +50,10 @@ Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after
     the same distance, track and race clock (the NPC's `ServerStart` and known time carry over), so the rail, NPC
     timing and payout code stay single-sourced.
   - Waiting players are held at Track 1's start (6 studs apart in leg order); a player whose leg ended is held there
-    again until the end.
+    again until the end. The first leg goes to the first player in leg order whose hold succeeds (normally the host; a
+    failed hold passes it on, and `Handoff.Leg` is that player's place). A hold still in flight when the relay ends, or
+    when that player is dropped, is released back to the spawn as it lands (**proposed**, PR #48 review 2026-12-16).
+  - A player answering an invite stays busy for other invites until the answer is done (the friend check yields).
   - Win extras of a track (track and first-clear Gems, the win boost, an event drop, the Races quest, badges) go to
     the active leg's player only, with the checkpoint and `BestTrack`; pad pay goes to everyone (**proposed**, lead
     reading 2026-12-16, follows 4.57 (b)).
@@ -59,7 +62,9 @@ Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after
     relay ends the run (**proposed**, relay server build 2026-12-16).
   - Friendship (4.50) is checked at `Invite`, again at `Respond` (accept) and for every member at `Start`; busy state and
     the cap at every call (**proposed** reading of "on every call").
-  - Analytics `RelayStarted` (`Players - n`) and `RelayFinished` (`Tracks - n`) are sent once for each relay player.
+  - Analytics `RelayStarted` (`Players - n`) is sent once for each relay player at the start; `RelayFinished`
+    (`Tracks - n`, the tracks won so far) once for each relay player when their relay ends for them: taken out (Stop,
+    death, Leave or leaving the server) or the end.
 
 ## 4. Party API (answered: not used)
 
@@ -89,9 +94,10 @@ Server to client, `FireClient(player, msg)` with `msg.Kind`:
   each change.
 - `Closed` `{ Reason = "Declined" | "Timeout" | "HostLeft" | "Busy" | "NotFriend" | "Full" | "Ended" }`.
 - `Handoff` `{ Leg = n, Legs = m, Player = userId }`: to every relay player at the start and each hand-off.
-- `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false, Out = true? }`: to
-  each player at the end. `Out = true` only for a player taken out mid-relay (Stop, death or Leave); the end-of-relay
-  `Result` has no `Out`. At the relay's end the server clears the relay attributes before firing `Result`; a player
+- `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false, Out = true?,
+  Failed = true? }`: to each player at the end. `Out = true` only for a player taken out mid-relay (Stop, death or
+  Leave); the end-of-relay `Result` has no `Out`. `Failed = true` only when a track failed to build and ended the
+  relay (`Lost = false`; **proposed**, lead 2026-12-16). At the relay's end the server clears the relay attributes before firing `Result`; a player
   taken out has theirs cleared before their `Result` too (lead 2026-12-16).
 
 Readings (lead 2026-12-16, approved):
