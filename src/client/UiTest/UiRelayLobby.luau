@@ -403,9 +403,12 @@ function Module.Build(h)
 		line = lastSent(p)
 		h.check(res, "relay_start_sends", line, "Start", line == "Start")
 
-		-- full: no rows, LOBBY FULL
+		-- full: no rows, LOBBY FULL. A later Lobby redraws the strip but does not reopen a closed panel (PR #48 review)
+		press(p, "Close")
 		lobby = { Kind = "Lobby", Host = me, Players = { me, FRIENDS[1].UserId }, Pending = { FRIENDS[2].UserId } }
 		feed(p, lobby)
+		h.check(res, "relay_host_update_no_reopen", drawn(p.Panel), false, not drawn(p.Panel))
+		press(p, "Open")
 		judgeStrip(res, p, lobby, "relay_full")
 		rows = friendRows(p)
 		h.check(res, "relay_full_no_rows", rows, "", rows == "")
@@ -425,6 +428,9 @@ function Module.Build(h)
 		line = lastSent(p)
 		h.check(res, "relay_leave_sends", line, "Leave", line == "Leave")
 		h.check(res, "relay_leave_closes", drawn(p.Panel), false, not drawn(p.Panel))
+		player:SetAttribute("RelayState", nil) -- the server ends this player's lobby after Leave
+		settle(3)
+		h.check(res, "relay_left_stays_closed", drawn(p.Panel), false, not drawn(p.Panel))
 
 		-- the guest's view: the strip only
 		lobby = { Kind = "Lobby", Host = FRIENDS[1].UserId, Players = { FRIENDS[1].UserId, me }, Pending = {} }
@@ -436,6 +442,17 @@ function Module.Build(h)
 		h.check(res, "relay_guest_no_start", p.Start and drawn(p.Start), false, not drawn(p.Start))
 		h.check(res, "relay_guest_leave", p.Leave and drawn(p.Leave), true, drawn(p.Leave))
 		judgeLayout(res, p.Panel, "relay_guest_panel")
+		press(p, "Close")
+		local later = {
+			Kind = "Lobby",
+			Host = FRIENDS[1].UserId,
+			Players = { FRIENDS[1].UserId, me },
+			Pending = { FRIENDS[2].UserId },
+		}
+		feed(p, later)
+		h.check(res, "relay_guest_update_no_reopen", drawn(p.Panel), false, not drawn(p.Panel))
+		press(p, "Open")
+		judgeStrip(res, p, later, "relay_guest_update")
 
 		-- the host left: HOST LEFT; the guest's lobby clears (RelayState nil) and the panel closes
 		player:SetAttribute("RelayState", "Lobby")
@@ -501,14 +518,86 @@ function Module.Build(h)
 		h.check(res, "relay_decline_closes", drawn(p.Invite), false, not drawn(p.Invite))
 		-- a Closed closes the card
 		feed(p, { Kind = "Invited", Host = host.UserId, Seconds = 15 })
+		local _, sentBefore = lastSent(p)
 		feed(p, { Kind = "Closed", Reason = "Timeout" })
 		h.check(res, "relay_closed_closes_card", drawn(p.Invite), false, not drawn(p.Invite))
+		local _, sentAfter = lastSent(p)
+		h.check(res, "relay_closed_card_sends_nothing", sentAfter - sentBefore, 0, sentAfter == sentBefore)
 		-- unanswered: the card closes 1 s after its seconds run out
 		feed(p, { Kind = "Invited", Host = host.UserId, Seconds = 1 })
 		task.wait(0.5)
 		h.check(res, "relay_card_waits", drawn(p.Invite), true, drawn(p.Invite))
+		_, sentBefore = lastSent(p)
 		task.wait(2)
 		h.check(res, "relay_card_times_out", drawn(p.Invite), false, not drawn(p.Invite))
+		_, sentAfter = lastSent(p)
+		h.check(res, "relay_timeout_sends_nothing", sentAfter - sentBefore, 0, sentAfter == sentBefore)
+
+		-- dismissed any other way, the live card answers no once: another panel opening over it, then Escape or the X
+		-- (PanelSwitch.Close)
+		local PanelSwitch = require(script.Parent.Parent:WaitForChild("PanelSwitch"))
+		local function dismissed(name, close)
+			feed(p, { Kind = "Invited", Host = host.UserId, Seconds = 15 })
+			local _, n0 = lastSent(p)
+			close()
+			settle(3)
+			local last, n1 = lastSent(p)
+			h.check(res, name, last .. " x" .. (n1 - n0), "Respond,false x1", last == "Respond,false" and n1 == n0 + 1)
+			h.check(res, name .. "_closes", drawn(p.Invite), false, not drawn(p.Invite))
+			PanelSwitch.Close("RelayInvite")
+			settle(3)
+			local _, n2 = lastSent(p)
+			h.check(res, name .. "_once", n2 - n1, 0, n2 == n1)
+		end
+		dismissed("relay_card_other_panel_declines", function()
+			press(p, "Open")
+		end)
+		press(p, "Close")
+		dismissed("relay_card_escape_declines", function()
+			PanelSwitch.Close("RelayInvite")
+		end)
+
+		-- a card held back by another page's close guard (Team Setup's unsaved draft) is not on screen: nothing is sent;
+		-- once it shows, it counts down and ACCEPT answers yes
+		press(p, "Open")
+		PanelSwitch.SetCloseGuard("Relay", function()
+			return true
+		end)
+		local _, g0 = lastSent(p)
+		feed(p, { Kind = "Invited", Host = host.UserId, Seconds = 15 })
+		h.check(res, "relay_card_guard_hidden", drawn(p.Invite), false, not drawn(p.Invite))
+		local _, g1 = lastSent(p)
+		h.check(res, "relay_card_guard_sends_nothing", g1 - g0, 0, g1 == g0)
+		PanelSwitch.SetCloseGuard("Relay", nil)
+		PanelSwitch.ForceClose("Relay")
+		task.wait(1)
+		settle(3)
+		h.check(res, "relay_card_after_guard_shows", drawn(p.Invite), true, drawn(p.Invite))
+		local _, g2 = lastSent(p)
+		h.check(res, "relay_card_after_guard_sends_nothing", g2 - g0, 0, g2 == g0)
+		local shownText = textOf(p.Invite:FindFirstChild("Text"))
+		task.wait(1.2)
+		local laterText = textOf(p.Invite:FindFirstChild("Text"))
+		h.check(res, "relay_card_after_guard_counts", laterText, "~= " .. shownText, laterText ~= shownText)
+		press(p, "Accept")
+		line = lastSent(p)
+		h.check(res, "relay_card_after_guard_accepts", line, "Respond,true", line == "Respond,true")
+
+		-- a Closed that lands while the held-back card waits for its delayed open: the card does not come up afterwards
+		press(p, "Open")
+		PanelSwitch.SetCloseGuard("Relay", function()
+			return true
+		end)
+		feed(p, { Kind = "Invited", Host = host.UserId, Seconds = 15 })
+		PanelSwitch.SetCloseGuard("Relay", nil)
+		local _, c0 = lastSent(p)
+		PanelSwitch.ForceClose("Relay")
+		feed(p, { Kind = "Closed", Reason = "Timeout" })
+		task.wait(1)
+		settle(3)
+		h.check(res, "relay_card_closed_while_held_stays_shut", drawn(p.Invite), false, not drawn(p.Invite))
+		local _, c1 = lastSent(p)
+		h.check(res, "relay_card_closed_while_held_sends_nothing", c1 - c0, 0, c1 == c0)
 
 		-- put everything back
 		press(p, "Reset")
