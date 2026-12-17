@@ -354,7 +354,7 @@ local function finishedFor(relay, player)
 end
 
 -- Ends the run: Result to every player still in it, attributes cleared, everyone back to the spawn. `how` "Lost" or
--- "Failed" (a track that failed to build, RELAY_SPEC 6) or nil (the last team tired).
+-- "Failed" (a track that failed to build, or no player could be seated; RELAY_SPEC 6) or nil (the last team tired).
 local function finish(relay, how)
 	if relay.Gone then
 		return
@@ -579,14 +579,14 @@ function RelayService.Launch(host)
 				if RelayService.Hooks.Ready(p) then
 					relay.FirstStarted = true
 					if not startLeg(relay, leg, nil) then
-						finish(relay, nil)
+						finish(relay, "Failed") -- no leg ever ran (RELAY_SPEC 6)
 					end
 					return
 				end
 			end
 		end
 		relay.FirstStarted = true
-		finish(relay, nil) -- nobody could be seated
+		finish(relay, "Failed") -- nobody could be seated: the relay never ran (RELAY_SPEC 6)
 	end
 	for _, p in table.clone(relay.Players) do
 		task.spawn(function()
