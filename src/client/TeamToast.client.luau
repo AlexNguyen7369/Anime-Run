@@ -10,6 +10,17 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local CharacterCatalog = require(shared.CharacterCatalog)
 local HudFormat = require(shared.HudFormat)
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+-- design doc 4.57: whether the relay's card replaces solo-run feedback now (Client/RelayRun.Suppresses; while a relay
+-- runs, or its card shows). If RelayRun is missing (10 s) or fails to load, a running relay alone counts.
+local okRelay, RelayRun = pcall(function()
+	return require(script.Parent:WaitForChild("RelayRun", 10))
+end)
+local function relaySuppresses()
+	if okRelay and type(RelayRun) == "table" and type(RelayRun.Suppresses) == "function" then
+		return RelayRun.Suppresses()
+	end
+	return Players.LocalPlayer:GetAttribute("RelayState") == "Running"
+end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "TeamToast"
@@ -67,8 +78,9 @@ local function onRunEvent(ev)
 	if ev.Kind == "Swap" then
 		local spec = CharacterCatalog.Get(ev.To)
 		show((spec and spec.Name or "Next runner") .. " TAG IN!", 1.5)
-	elseif ev.Kind == "Exhausted" and Players.LocalPlayer:GetAttribute("RelayState") == nil then
-		-- design doc 4.57: in a relay the relay's result card replaces this toast (lead 2026-12-16)
+	elseif ev.Kind == "Exhausted" and not relaySuppresses() then
+		-- design doc 4.57: while a relay runs its result card replaces this toast; a Lobby player's solo run keeps it
+		-- (lead 2026-12-16)
 		show("TEAM EXHAUSTED  +" .. HudFormat.MoneyText(tonumber(ev.Banked) or 0), 3)
 	elseif ev.Kind == "TravelFailed" then -- Server/WorldTravel: the teleport failed, the player stays here
 		show("TRAVEL FAILED, TRY AGAIN", 3)

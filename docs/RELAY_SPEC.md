@@ -176,15 +176,22 @@ card's 44, lead 2026-12-16).
 - Camera: while `RelayState` is `Running`, the race camera (4.12) follows the drawn runner whose `Owner` is
   `RelayActive` (the player's own runner on their own leg); it goes back to the avatar when the relay ends or when this
   player's own `Result` arrives (Stop, death or Leave: out while the others continue).
-- Ghost: none while `RelayState` is set; setting it removes one (4.54).
+- Ghost: none while `RelayState` is `Running` (or the result card shows); a relay starting to run removes one (4.54). In
+  a relay `Lobby` the player may still run solo from the pad, so the ghost runs there (PR #48 review, lead 2026-12-16).
 - Result card: YOU'RE OUT when the `Result` carries `Out = true` (this player taken out by Stop, death or Leave while
-  the others run on; section 6), else RELAY LOST (a track lost) or RELAY COMPLETE (the last team exhausted); the title
-  comes from the message, never from the attribute order (lead 2026-12-16). Then "Tracks won: N" and "Banked: $X"
-  (HudFormat). A lacquer card in the middle of the panel band that hides by itself after 6 s and takes no input. Any
-  `Result` ends this player's banner and camera follow until `RelayState` next changes. While the card shows, the world
-  dim shows behind it through the standard path (`PanelSwitch.DimWith`, `PanelDim`): design doc 4.42 "Overlap and dim",
-  every panel and popup "without exception" (lead 2026-12-16; replaces the earlier no-dim note).
-- While `RelayState` is set (Lobby or Running) no loser screen (`Client/NpcRacerView`) and no TEAM EXHAUSTED toast
-  (`Client/TeamToast`) shows: the result card replaces them (lead 2026-12-16).
-- One layout scale, never under 0.82, so the 16 px body (design doc 4.42) stays over 13 px and the outlined text over
-  16 px on a phone. Studio tests: `ui_relay_run`, `ui_relay_run_phone` (`Client/UiTest/UiRelayRun`, `UiSpec.RelayRun`).
+  the others run on; section 6), else RELAY ENDED when it carries `Failed = true` (a track failure), else RELAY LOST (a
+  track lost) or RELAY COMPLETE (the last team exhausted): priority Out > Failed > Lost > Complete, RELAY ENDED
+  **proposed** (lead 2026-12-16). The title comes from the message, never from the attribute order (lead 2026-12-16).
+  Then "Tracks won: N" and "Banked: $X" (HudFormat). A lacquer card in the middle of the panel band that hides by itself
+  after 6 s and takes no input. Any `Result` ends this player's banner and camera follow until `RelayState` next
+  changes. While the card shows, the world dim shows behind it through the standard path (`PanelSwitch.DimWith`,
+  `PanelDim`): design doc 4.42 "Overlap and dim", every panel and popup "without exception" (lead 2026-12-16; replaces
+  the earlier no-dim note).
+- While `RelayState` is `Running`, or while the result card shows (a player out, the attributes already cleared), no
+  loser screen (`Client/NpcRacerView`) and no TEAM EXHAUSTED toast (`Client/TeamToast`) shows: the result card replaces
+  them. In a relay `Lobby` both show for the player's solo runs, as outside a relay, since no card replaces them there
+  (PR #48 review, lead 2026-12-16; `Client/RelayRun.Suppresses`). Duels and boss events read 4.57 more widely (the
+  server refuses them while `RelayState` is set, Lobby included), since they are separate activities; the ghost, the
+  loser screen and the toast belong to the solo run itself. The two readings differ on purpose.
+- One layout scale, never under 0.82, so the 16 px body (design doc 4.42) stays over 13 px and the outlined text over 16
+  px on a phone. Studio tests: `ui_relay_run`, `ui_relay_run_phone` (`Client/UiTest/UiRelayRun`, `UiSpec.RelayRun`).

@@ -259,6 +259,28 @@ function Module.Build(h)
 					false,
 					GhostRun.Current() == nil
 				)
+				-- a player in a relay Lobby may still run solo from the pad: the ghost runs there (PR #48 review, lead
+				-- 2026-12-16); only a running relay keeps it away
+				player:SetAttribute("RelayState", "Lobby")
+				frames(2)
+				GhostRun.OnRaceEvent({
+					Type = "Start",
+					Track = 1,
+					ServerStart = Workspace:GetServerTimeNow(),
+					BestTime = 30,
+				})
+				frames(2)
+				local inLobby = GhostRun.Current() ~= nil
+				h.check(res, tag .. "_ghost_shown_in_lobby", inLobby, true, inLobby)
+				player:SetAttribute("RelayState", "Running")
+				frames(3)
+				h.check(
+					res,
+					tag .. "_ghost_removed_when_running",
+					GhostRun.Current() ~= nil,
+					false,
+					GhostRun.Current() == nil
+				)
 			else
 				h.check(res, tag .. "_ghost_module", false, true, false)
 			end
@@ -437,6 +459,30 @@ function Module.Build(h)
 				R.TitleLost,
 				endTitle ~= nil and endTitle.Text == R.TitleLost
 			)
+			-- A track failure (Result.Failed, agent 3): RELAY ENDED; priority Out > Failed > Lost > Complete (lead
+			-- 2026-12-16)
+			for _, case in
+				{
+					{ "failed", { Failed = true }, R.TitleFailed },
+					{ "failed_over_lost", { Failed = true, Lost = true }, R.TitleFailed },
+					{ "out_over_failed", { Failed = true, Lost = true, Out = true }, R.TitleOut },
+				}
+			do
+				local msg = { Kind = "Result", Won = 2, Banked = 300 }
+				for k, v in case[2] do
+					msg[k] = v
+				end
+				Relay.OnMessage(msg)
+				frames(2)
+				local t = find(R.ResultTitle)
+				h.check(
+					res,
+					tag .. "_title_" .. case[1],
+					t and t.Text or "missing",
+					case[3],
+					t ~= nil and t.Text == case[3]
+				)
+			end
 			-- then the server clears the attributes
 			for _, name in { "RelayState", "RelayHost", "RelayLeg", "RelayLegs", "RelayActive" } do
 				player:SetAttribute(name, nil)
@@ -569,18 +615,43 @@ function Module.Build(h)
 				waitFor(4, function()
 					return not exhaustedOn()
 				end)
-				-- in a relay (Lobby or Running) they never show
-				for _, state in { "Running", "Lobby" } do
-					player:SetAttribute("RelayState", state)
-					frames(2)
-					raceSeam:Fire(lose)
-					runSeam:Fire({ Kind = "Exhausted", Banked = 10 })
-					local anyLoser = waitFor(R.Grace, loserOn)
-					local anyToast = waitFor(R.Grace, exhaustedOn)
-					h.check(res, tag .. "_no_loser_screen_" .. string.lower(state), anyLoser, false, not anyLoser)
-					h.check(res, tag .. "_no_exhausted_toast_" .. string.lower(state), anyToast, false, not anyToast)
-					raceSeam:Fire({ Type = "Stop" })
-				end
+				-- while the relay runs they never show: the relay card replaces them
+				player:SetAttribute("RelayState", "Running")
+				frames(2)
+				raceSeam:Fire(lose)
+				runSeam:Fire({ Kind = "Exhausted", Banked = 10 })
+				local anyLoser = waitFor(R.Grace, loserOn)
+				local anyToast = waitFor(R.Grace, exhaustedOn)
+				h.check(res, tag .. "_no_loser_screen_running", anyLoser, false, not anyLoser)
+				h.check(res, tag .. "_no_exhausted_toast_running", anyToast, false, not anyToast)
+				raceSeam:Fire({ Type = "Stop" })
+				-- out with the card showing (the server cleared the attributes before the Result): still none
+				player:SetAttribute("RelayState", nil)
+				frames(2)
+				Relay.OnMessage({ Kind = "Result", Won = 1, Banked = 10, Lost = false, Out = true })
+				frames(2)
+				raceSeam:Fire(lose)
+				runSeam:Fire({ Kind = "Exhausted", Banked = 10 })
+				anyLoser = waitFor(R.Grace, loserOn)
+				anyToast = waitFor(R.Grace, exhaustedOn)
+				h.check(res, tag .. "_no_loser_screen_out_card", anyLoser, false, not anyLoser)
+				h.check(res, tag .. "_no_exhausted_toast_out_card", anyToast, false, not anyToast)
+				raceSeam:Fire({ Type = "Stop" })
+				Relay.Reset()
+				frames(2)
+				-- in a relay Lobby the player may still run solo: both show as outside a relay (PR #48 review)
+				player:SetAttribute("RelayState", "Lobby")
+				frames(2)
+				raceSeam:Fire(lose)
+				runSeam:Fire({ Kind = "Exhausted", Banked = 10 })
+				anyLoser = waitFor(R.Grace, loserOn)
+				anyToast = waitFor(R.Grace, exhaustedOn)
+				h.check(res, tag .. "_loser_screen_shown_in_lobby", anyLoser, true, anyLoser)
+				h.check(res, tag .. "_exhausted_toast_shown_in_lobby", anyToast, true, anyToast)
+				raceSeam:Fire({ Type = "Stop" })
+				waitFor(4, function()
+					return not exhaustedOn()
+				end)
 				player:SetAttribute("RelayState", nil)
 				frames(2)
 			end

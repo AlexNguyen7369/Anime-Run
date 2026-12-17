@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-17, agent 1): relay PR #48 review fixes on orch/rec7/relay-run-4 (off rec7 dedde970), pushed 66821a3a
+- RelayRun.Suppresses (Running or card shown) drives NpcRacerView, TeamToast and GhostRun; a Lobby keeps solo feedback. RELAY ENDED for Result.Failed (Out > Failed > Lost > Complete). Offline red 0 (W1 86 / 8457, W2 88 / 8768), ui_theme_check 744/0, audit PASS. Open: RELAY_SPEC 6 needs Result.Failed (agent 3); RELAY ENDED is also the lobby Closed toast text (owner UI review).
 ## RESUME HERE (2026-12-16, agent 1): relay result card Out + dim on orch/rec7/relay-run-3 (rec7 merged in), pushed 79c2f9a4
 - Title from Result.Out (Stop/death/Leave), else LOST / COMPLETE; PanelSwitch.DimWith(card) (4.42). Section 6 came from relay-out and is untouched here. Offline red 0 on merged code (W1 86 / 8457, W2 88 / 8768), ui_theme_check 744/0, audit PASS. Note: running two offline suites at once times out hub_road_clearance (it passes alone, 8/8).
 ## RESUME HERE (2026-12-16, agent 1): relay client follow-ups on orch/rec7/relay-run-2 (off rec7 8aed0b42), pushed 029d54bc

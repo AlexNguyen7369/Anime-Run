@@ -19,6 +19,17 @@ local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local GhostRun = require(script.Parent:WaitForChild("GhostRun")) -- design doc 4.54: the ghost reads the same events
+-- design doc 4.57: whether the relay's card replaces solo-run feedback now (Client/RelayRun.Suppresses; while a relay
+-- runs, or its card shows). If RelayRun is missing (10 s) or fails to load, a running relay alone counts.
+local okRelay, RelayRun = pcall(function()
+	return require(script.Parent:WaitForChild("RelayRun", 10))
+end)
+local function relaySuppresses()
+	if okRelay and type(RelayRun) == "table" and type(RelayRun.Suppresses) == "function" then
+		return RelayRun.Suppresses()
+	end
+	return Players.LocalPlayer:GetAttribute("RelayState") == "Running"
+end
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("NpcRace")
 
 local player = Players.LocalPlayer
@@ -402,8 +413,9 @@ local function onRaceEvent(event)
 		-- overlay alive for its configured duration while the new NPC is rebuilt.
 		hideIfDone()
 	elseif event.Type == "Result" and event.Result == "Lose" then
-		-- design doc 4.57: in a relay the relay's result card replaces the loser screen (lead 2026-12-16)
-		if player:GetAttribute("RelayState") == nil then
+		-- design doc 4.57: while a relay runs its result card replaces the loser screen; a Lobby player's solo run keeps
+		-- it (lead 2026-12-16)
+		if not relaySuppresses() then
 			showLoser(event)
 		end
 	elseif event.Type == "Reset" then

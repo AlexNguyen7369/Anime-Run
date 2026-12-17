@@ -559,8 +559,9 @@
 556. 2026-12-16 — Alex Nguyen — Built the relay in-run client (LEG banner, 1 s hand-off flash, spectator camera follow, no ghost in a relay, result card) with Studio scenarios ui_relay_run and ui_relay_run_phone; offline red 0, audit PASS (orch/rec7/relay-run c67f9ca8).
 557. 2026-12-16 — Alex Nguyen — Relay client follow-ups: YOU'RE OUT title, hand-off veil in its own full-bleed ScreenGui under every gui, no loser screen or TEAM EXHAUSTED toast in a relay (with Studio seams and checks); offline red 0, audit PASS (orch/rec7/relay-run-2 029d54bc).
 558. 2026-12-16 — Alex Nguyen — Relay result card takes YOU'RE OUT from Result.Out and dims the world while it shows (design doc 4.42); merged with rec7 after relay-out; offline red 0, audit PASS (orch/rec7/relay-run-3 79c2f9a4).
+559. 2026-12-17 — Alex Nguyen — Relay client after the PR #48 review: a relay Lobby keeps the solo-run loser screen, exhausted toast and ghost (suppressed only while Running or the card shows), and Result.Failed titles the card RELAY ENDED; offline red 0, audit PASS (orch/rec7/relay-run-4 66821a3a).
 
 ## What's next
-**Lead merges relay-run-3 and runs ui_relay_run in Studio, desktop and phone, against the real RelayService.**
+**Lead merges relay-run-4 with agent 3's Failed server change (RELAY_SPEC 6 gains Result.Failed) and reruns ui_relay_run in Studio.**
 
-**Why this is next:** the relay deliverable is complete in code on both sides, and its Studio scenarios must be green before rec7's PR.
+**Why this is next:** the RELAY ENDED title only shows once the server sends Failed, and PR #48 waits on the review fixes.

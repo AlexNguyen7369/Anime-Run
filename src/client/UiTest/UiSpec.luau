@@ -5648,6 +5648,7 @@ UiSpec.RelayRun = {
 	UnknownName = "Racer", -- a runner no longer in the server
 	TitleWon = "RELAY COMPLETE", -- the last team exhausted
 	TitleLost = "RELAY LOST", -- a track lost
+	TitleFailed = "RELAY ENDED", -- Result.Failed: the relay ended by a track failure (lead 2026-12-16, proposed)
 	TitleOut = "YOU'RE OUT", -- Result.Out: taken out (Stop, death or Leave) while the others run on (lead 2026-12-16)
 	WonFormat = "Tracks won: %d",
 	BankedFormat = "Banked: %s", -- HudFormat.MoneyText
