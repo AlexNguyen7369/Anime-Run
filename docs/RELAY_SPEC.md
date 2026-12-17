@@ -153,11 +153,19 @@ card's 44, lead 2026-12-16).
     nothing;
   - `LEAVE` (in a lobby) sends `Leave` and closes the panel; the close X only hides the panel (the prompt opens it
     again).
-  - Each `Lobby` message redraws the strip and opens the panel; `RelayState` `Running` or cleared closes it.
+  - Each `Lobby` message redraws the strip. Only the one that makes this player a member (the host's first, a
+    guest's accept) opens the panel; later ones do not reopen it over another panel (`RelayLook.LobbyOpensPanel`;
+    lead, PR #48 review, 2026-12-16). `RelayState` `Running` or cleared closes it.
 - **Accept card** (`RelayUi/InvitePanel`, PanelSwitch `RelayInvite`, title `RELAY INVITE`): the duel invite card's style
   and buttons. Text `<host> invites you to a relay run (<s> s)`, counting down from `Invited.Seconds` (15). `ACCEPT`
-  sends `Respond, true`, `DECLINE` sends `Respond, false`; both close the card. Unanswered, the card closes itself 1 s
-  after the seconds run out, as the duel card does.
+  sends `Respond, true`, `DECLINE` sends `Respond, false`; both close the card. Any other dismissal of a live card
+  (another panel opening over it, Escape, the X) sends `Respond, false` once, so the host does not wait out the 15 s.
+  Unanswered, the card closes itself 1 s after the seconds run out, as the duel card does; that close, and one caused by
+  a `Closed` or by `RelayState` `Running`, sends nothing. A card held back behind another page's close guard (Team
+  Setup's unsaved draft) is not dismissed by that: it shows once the guard is answered, counts down and answers as
+  above; if its invite closes while it waits (a `Closed`, the timeout, `Running`), it does not show. Backing out of
+  the guard's question leaves the invite unanswered until the timeout (open question to the lead).
+  (`RelayLook.CardCloseSends` / `CardAnswer`; lead, PR #48 review, 2026-12-16.)
 - **Closed toasts** (`RelayUi/Toast`, the duel toast's look and place, 3 s): `Declined` `RELAY DECLINED`, `Timeout`
   `NO ANSWER`, `HostLeft` `HOST LEFT`, `Busy` `PLAYER IS BUSY`, `NotFriend` `NOT A FRIEND`, `Full` `RELAY FULL`,
   `Ended` `RELAY ENDED` (sent only when no `Result` follows), any other reason `RELAY CLOSED`. A `Closed` is a notice to

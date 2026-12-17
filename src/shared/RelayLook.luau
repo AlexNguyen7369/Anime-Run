@@ -171,6 +171,34 @@ function RelayLook.Pickable(friends, lobby, me)
 	return out
 end
 
+-- The accept card's answer when it closes (RELAY_SPEC 7): ACCEPT yes; DECLINE or any other dismissal of a live card
+-- (another panel opening, Escape, the X: "Dismiss") no; a Closed, the timeout, Running or a reset none (nil).
+local CARD_SENDS = { Accept = true, Decline = false, Dismiss = false }
+function RelayLook.CardCloseSends(how)
+	return CARD_SENDS[how]
+end
+
+-- The answer a closing card sends: only for an unanswered invite (`pending`), and a dismissal only when the card is on
+-- screen (`shown`; one held back behind another page's close guard is not dismissed). nil sends nothing.
+function RelayLook.CardAnswer(how, pending, shown)
+	if not pending or (how == "Dismiss" and not shown) then
+		return nil
+	end
+	return RelayLook.CardCloseSends(how)
+end
+
+-- Whether `me` is one of the lobby's players (pending invitees are not).
+function RelayLook.IsMember(lobby, me)
+	local players = RelayLook.Members(lobby)
+	return table.find(players, me) ~= nil
+end
+
+-- A Lobby message opens the Relay panel only when it makes `me` a member (the host's first, or a guest's accept);
+-- later ones only redraw it.
+function RelayLook.LobbyOpensPanel(before, after, me)
+	return RelayLook.IsMember(after, me) and not RelayLook.IsMember(before, me)
+end
+
 -- The start-pad prompts, one per pad (RELAY_SPEC 7): PromptAdd refuses a second prompt for a pad; PromptDrop forgets a
 -- pad's prompt when it is gone (the pad streamed out or was destroyed), only if it is still that prompt (any, when
 -- none is given); PromptList is the live prompts the busy check turns on and off.

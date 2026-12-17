@@ -370,6 +370,24 @@ PanelSwitch.OnChange(function()
 end)
 
 local inviteToken = 0
+-- invitePending: an invite is unanswered (its card may still wait behind another page's close guard); inviteLive: its
+-- card is on screen, so its closing is a dismissal. Either answer is sent once (RelayLook.CardCloseSends).
+local invitePending = false
+local inviteLive = false
+
+-- Closes the card; `how` says why: Accept / Decline answer a pending invite, Dismiss a card on screen (once); Closed /
+-- Timeout / Running / Reset do not answer.
+local function closeInvite(how)
+	local answer = Look.CardAnswer(how, invitePending, inviteLive)
+	invitePending = false
+	inviteLive = false
+	inviteToken += 1
+	if answer ~= nil then
+		send("Respond", answer)
+	end
+	PanelSwitch.Close("RelayInvite")
+end
+
 local function showInvite(msg)
 	local seconds = tonumber(msg.Seconds) or Look.INVITE_SECONDS
 	local hostName = nameOf(msg.Host)
@@ -377,9 +395,14 @@ local function showInvite(msg)
 	local token = inviteToken
 	local endsAt = os.clock() + seconds
 	inviteText.Text = Look.InviteText(hostName, seconds)
+	-- pending before the Toggle (a card that shows with nothing pending is shut), live only once it is on screen:
+	-- opening it closes other panels, which is not a dismissal, and a close guard elsewhere can hold it back (it goes
+	-- live when it shows, the OnChange below)
+	invitePending = true
 	if not PanelSwitch.IsOpen("RelayInvite") then
 		PanelSwitch.Toggle("RelayInvite")
 	end
+	inviteLive = PanelSwitch.IsOpen("RelayInvite")
 	UiFeedback.Play("DuelInvite", invitePanel)
 	task.spawn(function()
 		while token == inviteToken and os.clock() < endsAt do
@@ -390,15 +413,23 @@ local function showInvite(msg)
 	-- Unanswered: the card closes 1 s after its seconds run out, as the duel card does (the server's Closed may not come).
 	task.delay(seconds + 1, function()
 		if token == inviteToken then
-			PanelSwitch.Close("RelayInvite")
+			closeInvite("Timeout")
 		end
 	end)
 end
 
-local function closeInvite()
-	inviteToken += 1
-	PanelSwitch.Close("RelayInvite")
-end
+-- Any other way the card on screen closes (another panel opening over it, Escape, the X) answers no; a held-back card
+-- goes live when it shows, or is shut unanswered if its invite closed while it waited (a Closed, the timeout, Running).
+PanelSwitch.OnChange(function()
+	local open = PanelSwitch.IsOpen("RelayInvite")
+	if inviteLive and not open then
+		closeInvite("Dismiss")
+	elseif open and invitePending then
+		inviteLive = true
+	elseif open then
+		PanelSwitch.Close("RelayInvite")
+	end
+end)
 
 local function handle(msg)
 	if type(msg) ~= "table" then
@@ -407,11 +438,17 @@ local function handle(msg)
 	if msg.Kind == "Invited" then
 		showInvite(msg)
 	elseif msg.Kind == "Lobby" then
+		-- only the Lobby that makes this player a member opens the panel; later ones redraw it
+		local opens = Look.LobbyOpensPanel(lobby, msg, player.UserId)
 		lobby = msg
-		openPanel()
+		if opens then
+			openPanel()
+		else
+			render()
+		end
 	elseif msg.Kind == "Closed" then
 		-- a notice to its receiver (RELAY_SPEC 7): the card closes; the lobby is RelayState's to end
-		closeInvite()
+		closeInvite("Closed")
 		local text = Look.ClosedText(msg.Reason)
 		if text then
 			showToast(text)
@@ -424,7 +461,7 @@ player:GetAttributeChangedSignal("RelayState"):Connect(function()
 	local state = player:GetAttribute("RelayState")
 	if state == "Running" then
 		lobby = nil
-		closeInvite()
+		closeInvite("Running")
 		PanelSwitch.Close("Relay")
 	elseif state == nil then
 		local wasHost = lobby ~= nil and lobby.Host == player.UserId
@@ -455,16 +492,14 @@ local actions = {
 		PanelSwitch.Close("Relay")
 	end,
 	Accept = function()
-		send("Respond", true)
-		closeInvite()
+		closeInvite("Accept")
 	end,
 	Decline = function()
-		send("Respond", false)
-		closeInvite()
+		closeInvite("Decline")
 	end,
 	Reset = function()
 		lobby = nil
-		closeInvite()
+		closeInvite("Reset")
 		PanelSwitch.Close("Relay")
 		toastToken += 1
 		toast.Visible = false

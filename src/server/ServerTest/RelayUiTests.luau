@@ -215,6 +215,43 @@ function Tests.relay_ui()
 		flag("prompt_drop_any", look.PromptDrop(set, padB) == true and #look.PromptList(set) == 1)
 	end
 
+	-- the accept card: ACCEPT answers yes, DECLINE or any other dismissal of a live card (another panel, Escape, X)
+	-- answers no; a Closed, the timeout, Running or a reset closes it without an answer (PR #48 review)
+	local cardSends = look.CardCloseSends or function()
+		return "missing"
+	end
+	flag("card_accept_sends_yes", cardSends("Accept") == true)
+	flag("card_decline_sends_no", cardSends("Decline") == false)
+	flag("card_dismiss_sends_no", cardSends("Dismiss") == false)
+	flag("card_closed_sends_nothing", cardSends("Closed") == nil)
+	flag("card_timeout_sends_nothing", cardSends("Timeout") == nil)
+	flag("card_running_sends_nothing", cardSends("Running") == nil)
+	flag("card_reset_sends_nothing", cardSends("Reset") == nil)
+	-- the answer needs an unanswered invite; a dismissal needs the card on screen (one held back behind another
+	-- page's close guard never answers no by itself, and still answers yes on ACCEPT once it shows)
+	local answer = look.CardAnswer or function()
+		return "missing"
+	end
+	flag("card_answer_shown_dismiss", answer("Dismiss", true, true) == false)
+	flag("card_answer_held_dismiss_none", answer("Dismiss", true, false) == nil)
+	flag("card_answer_shown_accept", answer("Accept", true, true) == true)
+	flag("card_answer_answered_none", answer("Accept", false, false) == nil and answer("Decline", false, true) == nil)
+	flag("card_answer_timeout_none", answer("Timeout", true, true) == nil)
+
+	-- a Lobby opens the panel only when it makes this player a member; later ones only redraw it
+	local opens = look.LobbyOpensPanel or function()
+		return "missing"
+	end
+	local hostLobby = { Host = 10, Players = { 10 }, Pending = { 20 } }
+	local joined = { Host = 10, Players = { 10, 20 }, Pending = {} }
+	local third = { Host = 10, Players = { 10, 20 }, Pending = { 30 } }
+	flag("lobby_first_opens_host", opens(nil, hostLobby, 10) == true)
+	flag("lobby_update_no_open_host", opens(hostLobby, joined, 10) == false)
+	flag("lobby_pending_no_open", opens(nil, hostLobby, 20) == false)
+	flag("lobby_accept_opens_guest", opens(hostLobby, joined, 20) == true)
+	flag("lobby_update_no_open_guest", opens(joined, third, 20) == false)
+	flag("lobby_other_no_open", opens(joined, third, 30) == false)
+
 	return r
 end
 
