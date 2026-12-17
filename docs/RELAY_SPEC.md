@@ -96,9 +96,10 @@ Server to client, `FireClient(player, msg)` with `msg.Kind`:
 - `Handoff` `{ Leg = n, Legs = m, Player = userId }`: to every relay player at the start and each hand-off.
 - `Result` `{ Won = tracks won, Banked = this player's money from the relay, Lost = true|false, Out = true?,
   Failed = true? }`: to each player at the end. `Out = true` only for a player taken out mid-relay (Stop, death or
-  Leave); the end-of-relay `Result` has no `Out`. `Failed = true` only when a track failed to build and ended the
-  relay (`Lost = false`; **proposed**, lead 2026-12-16). At the relay's end the server clears the relay attributes before firing `Result`; a player
-  taken out has theirs cleared before their `Result` too (lead 2026-12-16).
+  Leave); the end-of-relay `Result` has no `Out`. `Failed = true`: a track build failure, or no player could be
+  seated (the relay never ran); `Lost = false` (**proposed**, lead 2026-12-16). At the relay's end the server clears
+  the relay attributes before firing `Result`; a player taken out has theirs cleared before their `Result` too
+  (lead 2026-12-16).
 
 Readings (lead 2026-12-16, approved):
 - `Closed` is a notice to the player it is sent to; whether a player is in a relay is the `RelayState` attribute. A
@@ -185,9 +186,9 @@ card's 44, lead 2026-12-16).
 - Ghost: none while `RelayState` is `Running` (or the result card shows); a relay starting to run removes one (4.54). In
   a relay `Lobby` the player may still run solo from the pad, so the ghost runs there (PR #48 review, lead 2026-12-16).
 - Result card: YOU'RE OUT when the `Result` carries `Out = true` (this player taken out by Stop, death or Leave while
-  the others run on; section 6), else RELAY ENDED when it carries `Failed = true` (a track failure), else RELAY LOST (a
-  track lost) or RELAY COMPLETE (the last team exhausted): priority Out > Failed > Lost > Complete, RELAY ENDED
-  **proposed** (lead 2026-12-16). The title comes from the message, never from the attribute order (lead 2026-12-16).
+  the others run on; section 6), else RELAY ENDED when it carries `Failed = true` (a track failure, or no player
+  could be seated), else RELAY LOST (a track lost) or RELAY COMPLETE (the last team exhausted): priority Out >
+  Failed > Lost > Complete, RELAY ENDED **proposed** (lead 2026-12-16). The title comes from the message, never from the attribute order (lead 2026-12-16).
   Then "Tracks won: N" and "Banked: $X" (HudFormat). A lacquer card in the middle of the panel band that hides by itself
   after 6 s and takes no input. Any `Result` ends this player's banner and camera follow until `RelayState` next
   changes. While the card shows, the world dim shows behind it through the standard path (`PanelSwitch.DimWith`,

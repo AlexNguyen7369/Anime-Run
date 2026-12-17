@@ -765,6 +765,22 @@ function Tests.relay()
 		flag("analytics_finished_active_stop", gOut == 1, gOut, 1)
 		local hOut = select(1, finishedFor(h5))
 		flag("analytics_finished_left_server", hOut == 1, hOut, 1)
+
+		-- no player could be seated: the relay never ran, so it ends Failed (RELAY_SPEC 6), not RELAY COMPLETE
+		local h13, w13 = newPlayer(), newPlayer()
+		befriend(h13, w13)
+		Relay.Invite(h13, w13)
+		Relay.Respond(w13, true)
+		failHold[h13], failHold[w13] = true, true
+		Relay.Launch(h13)
+		failHold[h13], failHold[w13] = nil, nil
+		local none = last(w13, "Result")
+		flag("no_seat_ends_relay", Relay.StateOf(h13) == "None" and Relay.StateOf(w13) == "None")
+		flag(
+			"no_seat_result_failed",
+			none ~= nil and none.Failed == true and none.Lost == false and none.Won == 0 and none.Out == nil
+		)
+		flag("no_seat_host_told", (last(h13, "Result") or {}).Failed == true)
 	end, debug.traceback)
 	flag("relay_completed", okAll, okAll and 1 or tostring(err))
 	for _, run in runs do
