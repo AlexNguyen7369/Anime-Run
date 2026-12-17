@@ -561,6 +561,7 @@
 558. 2026-12-16 — Alex Nguyen — Relay result card takes YOU'RE OUT from Result.Out and dims the world while it shows (design doc 4.42); merged with rec7 after relay-out; offline red 0, audit PASS (orch/rec7/relay-run-3 79c2f9a4).
 559. 2026-12-17 — Alex Nguyen — Relay client after the PR #48 review: a relay Lobby keeps the solo-run loser screen, exhausted toast and ghost (suppressed only while Running or the card shows), and Result.Failed titles the card RELAY ENDED; offline red 0, audit PASS (orch/rec7/relay-run-4 66821a3a).
 560. 2026-12-17 — Alex Nguyen — Relay runs built and merged into feature/alex/rec7 (server, lobby and in-run UI, plus every PR #48 review fix); draft PR #48 open, Studio verification pending the Mac tunnel.
+561. 2026-12-17 — Alex Nguyen — PR #48 re-review notes fixed (no writes after a relay loss, host busy check on every invite, accept card declines on any dismissal, lobby panel opens only on joining); unseen-card rule decided; PanelSwitch delayed open logged in BUGS.
 
 ## What's next
 **Verify relay runs in Studio in both worlds (relay, ui_relay_lobby, ui_relay_run and _phone, then the full server and UI runs against main baselines), get a fresh re-review of PR #48, and hand it to the owner to merge.**

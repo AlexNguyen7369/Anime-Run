@@ -164,7 +164,8 @@ card's 44, lead 2026-12-16).
   a `Closed` or by `RelayState` `Running`, sends nothing. A card held back behind another page's close guard (Team
   Setup's unsaved draft) is not dismissed by that: it shows once the guard is answered, counts down and answers as
   above; if its invite closes while it waits (a `Closed`, the timeout, `Running`), it does not show. Backing out of
-  the guard's question leaves the invite unanswered until the timeout (open question to the lead).
+  the guard's question leaves the invite unanswered until the timeout. Lead decision 2026-12-17 (proposed): that is
+  correct, because a card the player never saw is not a decline; the host's 15 s timeout ends it.
   (`RelayLook.CardCloseSends` / `CardAnswer`; lead, PR #48 review, 2026-12-16.)
 - **Closed toasts** (`RelayUi/Toast`, the duel toast's look and place, 3 s): `Declined` `RELAY DECLINED`, `Timeout`
   `NO ANSWER`, `HostLeft` `HOST LEFT`, `Busy` `PLAYER IS BUSY`, `NotFriend` `NOT A FRIEND`, `Full` `RELAY FULL`,
