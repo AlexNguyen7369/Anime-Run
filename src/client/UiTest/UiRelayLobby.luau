@@ -307,6 +307,54 @@ function Module.Build(h)
 		end
 		h.check(res, "relay_start_pads", #pads, ">= 1", #pads >= 1)
 		h.checkList(res, "relay_prompt", promptBad)
+		-- one prompt per pad: a fake pad (client only, far below the map, no touch) streams out and back, loses and
+		-- regains its tag, and is destroyed; the live prompt count (RelayTest.Prompts) never keeps a dead one
+		local function livePrompts()
+			return p.Seam:GetAttribute("Prompts")
+		end
+		local function promptsOn(pad)
+			local n = 0
+			for _, child in pad:GetChildren() do
+				if child.Name == "RelayPrompt" then
+					n += 1
+				end
+			end
+			return n
+		end
+		local promptsBefore = livePrompts()
+		h.check(res, "relay_prompt_count", promptsBefore, #pads, promptsBefore == #pads)
+		local fake = Instance.new("Part")
+		fake.Name = "RelayUiTestPad"
+		fake.Anchored, fake.CanCollide, fake.CanTouch, fake.CanQuery = true, false, false, false
+		fake.Transparency, fake.Size, fake.Position = 1, Vector3.new(4, 1, 4), Vector3.new(0, -400, 0)
+		CollectionService:AddTag(fake, "StartPad")
+		fake.Parent = workspace
+		settle(3)
+		h.check(res, "relay_fake_pad_prompt", promptsOn(fake), 1, promptsOn(fake) == 1)
+		h.check(res, "relay_fake_pad_counted", livePrompts(), promptsBefore + 1, livePrompts() == promptsBefore + 1)
+		fake.Parent = nil -- streamed out
+		settle(3)
+		h.check(res, "relay_stream_out_drops", livePrompts(), promptsBefore, livePrompts() == promptsBefore)
+		h.check(res, "relay_stream_out_destroys", promptsOn(fake), 0, promptsOn(fake) == 0)
+		fake.Parent = workspace -- streamed back in
+		settle(3)
+		h.check(res, "relay_stream_in_one", promptsOn(fake), 1, promptsOn(fake) == 1)
+		h.check(res, "relay_stream_in_counted", livePrompts(), promptsBefore + 1, livePrompts() == promptsBefore + 1)
+		CollectionService:RemoveTag(fake, "StartPad")
+		settle(3)
+		h.check(
+			res,
+			"relay_untag_drops",
+			livePrompts(),
+			promptsBefore,
+			livePrompts() == promptsBefore and promptsOn(fake) == 0
+		)
+		CollectionService:AddTag(fake, "StartPad")
+		settle(3)
+		h.check(res, "relay_retag_one", promptsOn(fake), 1, promptsOn(fake) == 1 and livePrompts() == promptsBefore + 1)
+		fake:Destroy()
+		settle(3)
+		h.check(res, "relay_destroy_drops", livePrompts(), promptsBefore, livePrompts() == promptsBefore)
 
 		-- the panel before any lobby: the strip all open, the free friends, no START or LEAVE
 		press(p, "Open")

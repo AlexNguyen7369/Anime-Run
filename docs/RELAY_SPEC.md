@@ -131,7 +131,9 @@ card's 44, lead 2026-12-16).
   `RELAY RUN`, 12 studs, no hold) on every part tagged `StartPad`. It shows while the player is free (the busy check of
   section 2 step 3, read from the replicated attributes: `DataLoaded`, not `Travelling`, not `AutoRacing`, `RaceEvent`
   `Off`, no `DuelActive`, no `BossEvent`, no `RelayState`) or in a lobby (`RelayState` `Lobby`); it opens the Relay
-  panel. Walking onto the pad still starts a solo run as before.
+  panel. Walking onto the pad still starts a solo run as before. One prompt per pad: a pad that streams out, loses its
+  tag or is destroyed drops its prompt, and a pad that comes back gets one new prompt (`RelayLook.PromptAdd` /
+  `PromptDrop`; PR #48 review, 2026-12-16).
 - **Relay panel** (`RelayUi/RelayPanel`, PanelSwitch `Relay`, title `RELAY RUN`, the duel panels' frame):
   - the 3-slot strip (`Strip/Slot1..3`) in leg order: `LEG n`, the player's name and a mark: `HOST` (the host),
     `READY` (accepted), `INVITED` (pending), `OPEN` (empty). Slots fill from `Lobby.Players` (leg order), then
@@ -160,8 +162,8 @@ card's 44, lead 2026-12-16).
   the host can invite again; a guest's panel closes.
 - **Test seam** (Studio only): `RelayUi/RelayTest` holds BindableEvents `Feed` (a server message, plus `TestFriends`
   for a fake friend list) and `Press` (the buttons' own handlers), and the attributes `Offline` (sends are logged, not
-  fired) and `Sent` (JSON list of the logged sends). Studio scenario `ui_relay_lobby` (`src/client/UiTest/UiRelayLobby.luau`)
-  judges it at the desktop and the phone view.
+  fired), `Sent` (JSON list of the logged sends) and `Prompts` (the live start-pad prompts). Studio scenario
+  `ui_relay_lobby` (`src/client/UiTest/UiRelayLobby.luau`) judges it at the desktop and the phone view.
 
 ## 8. In-run client (all **proposed**; `Client/RelayRun`, agent 1, 2026-12-16)
 
