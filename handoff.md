@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-17, lead): relay complete offline at 48a51417 (red 0 both worlds; relay 159, relay_ui 103), draft PR #48, second fresh review APPROVE, all notes fixed. BLOCKED on the Mac tunnel (127.0.0.1:2222 refused since ~22:16 2026-12-16): Studio runs relay, ui_relay_lobby, ui_relay_run(_phone), full server and UI vs main baselines in both worlds; then mark ready for owner merge. Owner questions: no pay after out; win extras to the active leg only.
+
 ## RESUME HERE (2026-12-17, agent 1): relay PR #48 review fixes on orch/rec7/relay-run-4 (off rec7 dedde970), pushed 66821a3a
 - RelayRun.Suppresses (Running or card shown) drives NpcRacerView, TeamToast and GhostRun; a Lobby keeps solo feedback. RELAY ENDED for Result.Failed (Out > Failed > Lost > Complete). Offline red 0 (W1 86 / 8457, W2 88 / 8768), ui_theme_check 744/0, audit PASS. Open: RELAY_SPEC 6 needs Result.Failed (agent 3); RELAY ENDED is also the lobby Closed toast text (owner UI review).
 ## RESUME HERE (2026-12-16, agent 1): relay result card Out + dim on orch/rec7/relay-run-3 (rec7 merged in), pushed 79c2f9a4
