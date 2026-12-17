@@ -4,13 +4,13 @@
 -- and the Remotes.Relay messages Handoff and Result it draws:
 --   Banner  "LEG n of m — <name>" at the top of the panel band while RelayState is "Running" (spec 2 step 3)
 --   Flash   a 1 s hand-off flash at each hand-off after the first; display only, nothing waits for it (4.57 (a))
---   Result  the end card: RELAY COMPLETE / RELAY LOST, or YOU'RE OUT (Result.Out) for a player out while the others run
---           on; tracks won, money banked; it hides by itself and dims the world while it shows (4.42, spec 8). While
---           RelayState is set there is no LoserScreen (Client/NpcRacerView) and no TEAM EXHAUSTED toast
---           (Client/TeamToast): this card replaces them
--- FollowUserId() tells Client/RunnerView whose drawn runner the race camera (4.12) follows during a relay; Client/GhostRun
--- keeps the ghost away while RelayState is set (4.54). OnMessage is also the Studio test seam (UiTest/UiRelayRun): the
--- server is built in parallel from the same contract. Sizes, colours and times are **proposed** (RELAY_SPEC 2).
+--   Result  the end card: YOU'RE OUT (Result.Out), RELAY ENDED (Result.Failed), RELAY LOST or RELAY COMPLETE; tracks
+--           won, money banked; it hides by itself and dims the world while it shows (4.42, spec 8). While the relay
+--           runs or this card shows (Suppresses()) there is no LoserScreen (Client/NpcRacerView), no TEAM EXHAUSTED
+--           toast (Client/TeamToast) and no ghost (Client/GhostRun, 4.54); in a Lobby they all show for solo runs
+-- FollowUserId() tells Client/RunnerView whose drawn runner the race camera (4.12) follows during a relay. OnMessage is
+-- also the Studio test seam (UiTest/UiRelayRun): the server is built in parallel from the same contract. Sizes, colours
+-- and times are **proposed** (RELAY_SPEC 2).
 -- Nothing here is Active or a button, so no input is ever taken.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,6 +33,7 @@ RelayRun.BANNER_FORMAT = "LEG %d of %d — %s" -- RELAY_SPEC 2 step 3
 RelayRun.UNKNOWN_NAME = "Racer" -- a runner no longer in the server
 RelayRun.TITLE_WON = "RELAY COMPLETE"
 RelayRun.TITLE_LOST = "RELAY LOST"
+RelayRun.TITLE_FAILED = "RELAY ENDED" -- Result.Failed: the relay ended by a track failure (lead 2026-12-16, proposed)
 RelayRun.TITLE_OUT = "YOU'RE OUT" -- Result.Out: taken out (Stop, death or Leave) while the others run on (proposed)
 RelayRun.WON_FORMAT = "Tracks won: %d"
 RelayRun.BANKED_FORMAT = "Banked: %s"
@@ -245,7 +246,9 @@ local function showResult(msg)
 	resultToken += 1
 	local token = resultToken
 	-- Out = true: this player was taken out (Stop, death or Leave) while the others run on (lead 2026-12-16 contract)
+	-- priority Out > Failed > Lost > Complete (lead 2026-12-16)
 	title.Text = msg.Out == true and RelayRun.TITLE_OUT
+		or msg.Failed == true and RelayRun.TITLE_FAILED
 		or msg.Lost == true and RelayRun.TITLE_LOST
 		or RelayRun.TITLE_WON
 	won.Text = RelayRun.WON_FORMAT:format(math.max(0, math.floor(tonumber(msg.Won) or 0)))
@@ -287,6 +290,13 @@ function RelayRun.FollowUserId()
 	end
 	local active = player:GetAttribute("RelayActive")
 	return type(active) == "number" and active or nil
+end
+
+-- Whether the solo-run feedback (the loser screen, the TEAM EXHAUSTED toast, the ghost) stays away: while the relay
+-- runs, or while this card shows (a player out, the attributes already cleared). In a relay Lobby the player may still
+-- run solo from the pad, so it all shows there (PR #48 review, lead 2026-12-16).
+function RelayRun.Suppresses()
+	return player:GetAttribute("RelayState") == "Running" or card.Visible
 end
 
 -- Hides everything (tests; a fresh relay).

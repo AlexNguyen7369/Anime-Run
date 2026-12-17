@@ -19,6 +19,17 @@ local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 
+-- design doc 4.57: whether the relay's card replaces solo-run feedback now (Client/RelayRun.Suppresses; while a relay
+-- runs, or its card shows). If RelayRun is missing (10 s) or fails to load, a running relay alone counts.
+local okRelay, RelayRun = pcall(function()
+	return require(script.Parent:WaitForChild("RelayRun", 10))
+end)
+local function relaySuppresses()
+	if okRelay and type(RelayRun) == "table" and type(RelayRun.Suppresses) == "function" then
+		return RelayRun.Suppresses()
+	end
+	return Players.LocalPlayer:GetAttribute("RelayState") == "Running"
+end
 local player = Players.LocalPlayer
 local GhostRun = {}
 
@@ -39,7 +50,7 @@ local function state()
 		Setting = player:GetAttribute(GhostRace.SETTING),
 		DuelActive = player:GetAttribute("DuelActive"),
 		BossEvent = player:GetAttribute("BossEvent"),
-		Relay = player:GetAttribute("RelayState") ~= nil, -- design doc 4.54, 4.57: no ghost in a relay
+		Relay = relaySuppresses(), -- design doc 4.54, 4.57: no ghost while a relay runs (a Lobby player's solo run keeps it)
 	}
 end
 
@@ -216,9 +227,9 @@ for _, name in { "DuelActive", "BossEvent" } do
 		end
 	end)
 end
--- design doc 4.54, 4.57: a relay (lobby or run) removes the ghost at once
+-- design doc 4.54, 4.57: a relay starting to run removes the ghost at once (not a Lobby: the player may run solo)
 player:GetAttributeChangedSignal("RelayState"):Connect(function()
-	if player:GetAttribute("RelayState") ~= nil then
+	if player:GetAttribute("RelayState") == "Running" then
 		clear()
 	end
 end)
