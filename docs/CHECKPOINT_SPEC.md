@@ -81,8 +81,8 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 ## 4. Runs: start, loss, loop
 
 - Every NPC run starts on `RaceService.StartTrackFor(player)` = the effective checkpoint
-  (`src/server/RaceService.luau:989`, `:993-997`). A start past Track 1 jumps the runner to that track
-  (`:665-667`).
+  (`src/server/RaceService.luau:1202`, `:1207-1210`). A start past Track 1 jumps the runner to that track
+  (`:532-533`).
 - Loss: the runner goes back to the start of the checkpoint track at once, stamina refills from slot 1, and a `Reset`
   event names the checkpoint track and the lost track (`src/server/RaceService.luau:534-544`).
 - Win on the last track: the run loops back to the checkpoint track (`src/server/RaceService.luau:524-529`). This is the
