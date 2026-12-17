@@ -795,3 +795,5 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Drop wording "<Name> dropped in <weather> weather!" and "1 in 400" in the popup and chat (lead ruling, **proposed**).
 - Ghost: the NEW BEST toast still shows with the Ghost setting off (GHOST_RACE_SPEC, **proposed**).
 - Run styles: the 3 PlazaSkyLoop display runners draw the series stride (not players, not NPC rivals). Should 4.56's "pose only" for NPCs cover them? As built: no (one-argument change if yes).
+- 2026-12-16 relay (proposed, RELAY_SPEC 6): a player who presses Stop or dies mid-relay is out and is paid nothing for later wins. Should a stopped player still get the pad pay for tracks the others win after they leave?
+- 2026-12-16 relay (proposed, RELAY_SPEC 3): a won track's extras (Gems, win boost, event drop, Races quest, badges) go to the active leg's player only; pad pay goes to everyone.

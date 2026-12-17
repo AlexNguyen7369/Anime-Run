@@ -19,6 +19,16 @@ local RunnerFactory = require(Shared.RunnerFactory)
 local BossWaitCamera = require(script.Parent.BossWaitCamera)
 local RunnerVisual = require(script.Parent.RunnerVisual)
 local RunStyleFx = require(script.Parent.RunStyleFx)
+-- design doc 4.57: whose runner the camera follows in a relay. A failure there never stops the runners or the camera.
+local okRelay, RelayRun = pcall(require, script.Parent.RelayRun)
+if not okRelay then
+	warn("RunnerView: RelayRun failed to load: " .. tostring(RelayRun))
+	RelayRun = {
+		FollowUserId = function()
+			return nil
+		end,
+	}
+end
 
 local SERVER_TAG = "RunnerRig" -- Server/RunnerService.RUNNER_TAG
 local CORRECT_RATE = 2 -- 1/s: how fast the drawn distance closes on the published one (no visible jump)
@@ -340,7 +350,9 @@ local function stepAll(localOnly)
 	local camera = Workspace.CurrentCamera
 	local eye = camera and camera.CFrame.Position
 	for _, view in views do
-		local mine = view.Rig:GetAttribute("Owner") == player.UserId
+		local owner = view.Rig:GetAttribute("Owner")
+		-- a relay's active runner is stepped like this player's own: the camera rides it (design doc 4.57)
+		local mine = owner == player.UserId or (owner ~= nil and owner == RelayRun.FollowUserId())
 		if localOnly and not mine then
 			continue
 		end
@@ -495,7 +507,9 @@ RunService:BindToRenderStep("RunnerView", Enum.RenderPriority.Camera.Value - 1, 
 		fovBefore = nil
 	end
 	local rising = camera and riseCameraOn(camera)
-	local mine = player:GetAttribute("AutoRacing") == true and RunnerVisual.LocalRunner()
+	-- in a relay the camera follows the active runner (RelayActive), whoever's it is (design doc 4.57, RELAY_SPEC 2 step 3)
+	local relayRunner = RunnerVisual.RunnerOf(RelayRun.FollowUserId())
+	local mine = relayRunner or (player:GetAttribute("AutoRacing") == true and RunnerVisual.LocalRunner())
 	local torso = mine and mine.PrimaryPart
 	followed = nil
 	if camera and torso then

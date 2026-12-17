@@ -1,3 +1,13 @@
+## RESUME HERE (2026-12-17, agent 1): relay PR #48 review fixes on orch/rec7/relay-run-4 (off rec7 dedde970), pushed 66821a3a
+- RelayRun.Suppresses (Running or card shown) drives NpcRacerView, TeamToast and GhostRun; a Lobby keeps solo feedback. RELAY ENDED for Result.Failed (Out > Failed > Lost > Complete). Offline red 0 (W1 86 / 8457, W2 88 / 8768), ui_theme_check 744/0, audit PASS. Open: RELAY_SPEC 6 needs Result.Failed (agent 3); RELAY ENDED is also the lobby Closed toast text (owner UI review).
+## RESUME HERE (2026-12-16, agent 1): relay result card Out + dim on orch/rec7/relay-run-3 (rec7 merged in), pushed 79c2f9a4
+- Title from Result.Out (Stop/death/Leave), else LOST / COMPLETE; PanelSwitch.DimWith(card) (4.42). Section 6 came from relay-out and is untouched here. Offline red 0 on merged code (W1 86 / 8457, W2 88 / 8768), ui_theme_check 744/0, audit PASS. Note: running two offline suites at once times out hub_road_clearance (it passes alone, 8/8).
+## RESUME HERE (2026-12-16, agent 1): relay client follow-ups on orch/rec7/relay-run-2 (off rec7 8aed0b42), pushed 029d54bc
+- YOU'RE OUT; RelayFlash veil at DisplayOrder -2, full bleed; no LoserScreen / TEAM EXHAUSTED while RelayState is set (Studio seams RaceEventTest, RunEventTest). Offline red 0 (W1 84 / 8258, W2 86 / 8569), ui_theme_check 738/0, audit PASS. Open: the end-order contract line (server clears attributes before the final Result); the owner should confirm the no-dim reading of 4.42.
+## RESUME HERE (2026-12-16, agent 1): relay in-run client on orch/rec7/relay-run (off rec7 f70a5871), pushed c67f9ca8
+- Client/RelayRun (banner, flash, result card, FollowUserId, OnMessage seam), RunnerView follows RelayActive, GhostRun hidden in a relay, UiRelayRun + UiSpec entries, RELAY_SPEC 7. Offline red 0 (W1 84 / 8258, W2 86 / 8569), ui_theme_check 738/0, audit PASS. Not run in Studio. Open for the lead: does the result card dim (4.42 popup vs toast); "RELAY COMPLETE" wording for a player who is out; the flash veil shares DisplayOrder 1 with the HUD; check NpcRacerView shows spectators no LoserScreen.
+## RESUME HERE (2026-12-16, lead): PR #47 (rec7) merged into main by owner approval, merge 28dbc226. rec7 open item: relay runs, blocked on owner review of docs/RELAY_SPEC.md; owner questions in nightly-report.md 2026-12-16.
+
 ## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
 
 ## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a

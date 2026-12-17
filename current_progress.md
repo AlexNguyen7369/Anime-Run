@@ -554,8 +554,16 @@
 551. 2026-12-16 — Alex Nguyen — boss_paid rejoin_record_version now expects save VERSION 21 (stale since 20, found by the lead's full Studio server run); SAVE_SPEC VERSION line ref.
 552. 2026-12-16 — Alex Nguyen — Analytics funnel step 9 Team Full limited to World 1 and players with no rebirth (PR #47 review); spec refs re-pointed.
 553. 2026-12-16 — Alex Nguyen — rec7 verified end to end (offline red 0 both worlds, Studio full server and UI runs vs main baselines, no regressions); draft PR #47 opened, fresh review APPROVE; nightly report written.
+554. 2026-12-16 — Alex Nguyen — PR #47 (rec7: Copies stars, Ascension perks, ghost races, event drops, run styles, funnel 9-11, relay spec) merged into main with owner approval (28dbc226).
+555. 2026-12-16 — Alex Nguyen — Relay spec approved by the owner with the lead's answers (NPC never pauses, own-leg checkpoint credit, friends only) written into design doc 4.57 and RELAY_SPEC with the client-server contract.
+556. 2026-12-16 — Alex Nguyen — Built the relay in-run client (LEG banner, 1 s hand-off flash, spectator camera follow, no ghost in a relay, result card) with Studio scenarios ui_relay_run and ui_relay_run_phone; offline red 0, audit PASS (orch/rec7/relay-run c67f9ca8).
+557. 2026-12-16 — Alex Nguyen — Relay client follow-ups: YOU'RE OUT title, hand-off veil in its own full-bleed ScreenGui under every gui, no loser screen or TEAM EXHAUSTED toast in a relay (with Studio seams and checks); offline red 0, audit PASS (orch/rec7/relay-run-2 029d54bc).
+558. 2026-12-16 — Alex Nguyen — Relay result card takes YOU'RE OUT from Result.Out and dims the world while it shows (design doc 4.42); merged with rec7 after relay-out; offline red 0, audit PASS (orch/rec7/relay-run-3 79c2f9a4).
+559. 2026-12-17 — Alex Nguyen — Relay client after the PR #48 review: a relay Lobby keeps the solo-run loser screen, exhausted toast and ghost (suppressed only while Running or the card shows), and Result.Failed titles the card RELAY ENDED; offline red 0, audit PASS (orch/rec7/relay-run-4 66821a3a).
+560. 2026-12-17 — Alex Nguyen — Relay runs built and merged into feature/alex/rec7 (server, lobby and in-run UI, plus every PR #48 review fix); draft PR #48 open, Studio verification pending the Mac tunnel.
+561. 2026-12-17 — Alex Nguyen — PR #48 re-review notes fixed (no writes after a relay loss, host busy check on every invite, accept card declines on any dismissal, lobby panel opens only on joining); unseen-card rule decided; PanelSwitch delayed open logged in BUGS.
 
 ## What's next
-**Owner: review and merge draft PR #47 (rec7), answer the rec7 questions in nightly-report.md, and review docs/RELAY_SPEC.md so relay runs can be built.**
+**Verify relay runs in Studio in both worlds (relay, ui_relay_lobby, ui_relay_run and _phone, then the full server and UI runs against main baselines), get a fresh re-review of PR #48, and hand it to the owner to merge.**
 
-**Why this is next:** the six built recommendations are verified and approved by a fresh reviewer but only the owner merges into main; relay runs (the seventh) cannot start until the owner settles the hand-off, credit and Party questions in the spec.
+**Why this is next:** relay is the last rec7 deliverable; the code is complete and green offline, but the camera, hold and hand-off only show in Studio, and the PR's own merge condition requires those runs.
