@@ -980,6 +980,9 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			local last = race.Index == #raceRoute.Tracks
 			if driver.Index >= track.FinishIndex or (last and driver.Done) then
 				finishRace() -- decided before this tick's drain: a loss on the same tick wins (spec)
+				if run.RelayOver then
+					return -- a relay loss ended this leg (EndLeg): nothing may touch the ended run
+				end
 			end
 		end
 		if run.Waiting then
