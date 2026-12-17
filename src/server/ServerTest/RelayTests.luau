@@ -590,7 +590,30 @@ function Tests.relay()
 		Relay.Respond(e, true)
 		Relay.Launch(h3)
 		local h3Run = runOf[h3]
+		-- nothing touches the ended run after its EndLeg (PR #48 re-review): no runner attribute write after the Result
+		local h3Runner = held[h3]
+		local writesAfter = {}
+		local watch = h3Runner.AttributeChanged:Connect(function(name)
+			if attrsAtResult[h3] ~= nil then -- set when h3's Result was sent
+				table.insert(writesAfter, name)
+			end
+		end)
 		finishTrack(h3, 1)
+		frame()
+		watch:Disconnect()
+		flag("loss_saw_result", attrsAtResult[h3] ~= nil)
+		flag(
+			"no_runner_write_after_endleg",
+			#writesAfter == 0,
+			#writesAfter > 0 and table.concat(writesAfter, ",") or 0,
+			0
+		)
+		flag(
+			"ended_runner_no_track",
+			h3Runner:GetAttribute("RunTrack") == nil,
+			h3Runner:GetAttribute("RunTrack"),
+			"nil"
+		)
 		local lost = last(e, "Result")
 		flag("loss_ends_relay", Relay.StateOf(h3) == "None" and lost ~= nil and lost.Lost == true and lost.Won == 0)
 		flag("loss_result_no_out", lost ~= nil and lost.Out == nil)
@@ -650,6 +673,21 @@ function Tests.relay()
 		-- a remote Leave mid-run is taken out like Stop or death: Out = true, attributes cleared first (lead 2026-12-16)
 		flag("leave_mid_run_result_out_true", (last(k, "Result") or {}).Out == true)
 		flag("leave_mid_run_attrs_nil_at_result", attrsAtResult[k] == false)
+
+		-- a host whose lobby is open but who started a solo run is busy for invites (PR #48 re-review)
+		local h14, z14, z14b = newPlayer(), newPlayer(), newPlayer()
+		befriend(h14, z14)
+		befriend(h14, z14b)
+		Relay.Invite(h14, z14)
+		h14:SetAttribute("AutoRacing", true)
+		h14:SetAttribute("RaceEvent", "Racing")
+		local ok14, why14 = Relay.Invite(h14, z14b)
+		flag("lobby_host_racing_invite_busy", not ok14 and why14 == "Busy", tostring(why14), "Busy")
+		flag("lobby_host_racing_no_card", count(z14b, "Invited") == 0, count(z14b, "Invited"), 0)
+		h14:SetAttribute("AutoRacing", nil)
+		h14:SetAttribute("RaceEvent", "Off")
+		flag("lobby_host_free_again_invites", Relay.Invite(h14, z14b) == true)
+		Relay.Leave(h14)
 
 		-- ===== review fixes (PR #48) =====
 		-- 1. the host joins someone else's lobby while the friend check yields: the invite is refused

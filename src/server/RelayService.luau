@@ -234,7 +234,9 @@ function RelayService.Invite(host, target)
 	if relay and (relay.Host ~= host or relay.State ~= "Lobby") then
 		return false, "NotHost" -- only a host in a lobby invites
 	end
-	if not relay and not free(host) then
+	-- every invite checks the host too: a host whose lobby is open counts as free, but not one who started a solo
+	-- run, a duel or a boss event since (free() does not read the host's own RelayState)
+	if not free(host) then
 		return refuse("Busy")
 	end
 	if relay then
