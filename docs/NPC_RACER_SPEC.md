@@ -55,17 +55,17 @@ formula `BASE_SPEED x SPEED_GROWTH ^ (n - 1)` (:71).
 - Recommended speed on the Tracks panel: `math.floor(Speed) + 1` (`src/shared/NpcConfig.luau:79-81`; DD 4.15:230,
   "proposed").
 - Weather: at each race start the speed is multiplied by the current weather's `NpcSpeed`, then capped at
-  `MAX_CRUISE - 1` = 799 studs/s (**proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:428-429`). Only Night
+  `MAX_CRUISE - 1` = 799 studs/s (**proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:453-454`). Only Night
   Race changes it, x1.25 (`src/shared/WeatherConfig.luau:34`; **placeholder**, DD 4.49:996-997): Track 10 in a Night
   Race runs 779 x 1.25 = 974, capped to 799.
-- A test hook `options.NpcSpeeds[n]` replaces the speed (`src/server/RaceService.luau:425`).
+- A test hook `options.NpcSpeeds[n]` replaces the speed (`src/server/RaceService.luau:450`).
 
 ## 3. Path and track time
 
 - The enemy runs the LEFT lane: the race path shifted `-TrackBuilder.LANE_OFFSET` (10 studs; the player runs +10, right)
-  (`src/shared/NpcRacer.luau:33-44`, `src/shared/TrackBuilder.luau:38`).
+  (`src/shared/NpcRacer.luau:34-45`, `src/shared/TrackBuilder.luau:39`).
 - No physics. `NpcRacer.Profile` gives the time at every waypoint, so the track time is known at the start
-  (`src/shared/NpcRacer.luau:47-63`). It keeps the IVS corner limit: in a curve the speed is at most
+  (`src/shared/NpcRacer.luau:48-64`). It keeps the IVS corner limit: in a curve the speed is at most
   `sqrt(GRIP_MU x g x GRIP_FRACTION / curvature)`, `GRIP_MU = 1.2`, `GRIP_FRACTION = 0.55` (:16-18, :49-53; carried
   from IVS "so NPC track times are unchanged", DD 3). See Open for the wording question.
 - Enemies have no stamina (`docs/NPC_RIVAL_SPEC.md`).
@@ -101,7 +101,7 @@ Events go only to the owning player (`npcRemote:FireClient(player, event)`, :301
 - On `Start` the previous enemy is removed and a new one is built in this client's Workspace only (:130-147, :143).
   Lanes are built once from the same chain as the server (:26-30). The event's Speed, Color, Label and Model win over
   the local config (:137-140).
-- The model (`NpcRacer.BuildModel`, `src/shared/NpcRacer.luau:105-126`) is the runner rig in the enemy's model, or a
+- The model (`NpcRacer.BuildModel`, `src/shared/NpcRacer.luau:106-127`) is the runner rig in the enemy's model, or a
   clone from `ReplicatedStorage.NpcModels`; its own name label is removed; every part is anchored, with CanCollide,
   CanTouch and CanQuery off (:91-100). It is named `NPC_<Label>` with attributes `IsNpc` and `TrackNumber` (:121-123).
 - Each render step after the camera, the pose is `NpcRacer.PoseAt(path, profile, serverNow - ServerStart)`; the run
@@ -114,7 +114,7 @@ Events go only to the owning player (`npcRemote:FireClient(player, event)`, :301
 
 ## Loser screen (owner 2026-10-27)
 
-Shown on a `Result` with `Result = "Lose"` (`src/client/NpcRacerView.client.luau:402-403`). Non-interactive overlay.
+Shown on a `Result` with `Result = "Lose"` (`src/client/NpcRacerView.client.luau:404-405`). Non-interactive overlay.
 
 | Item | Value | Ref | Status |
 |---|---|---|---|
@@ -145,28 +145,28 @@ Rows, top to bottom (:251-259, :327-333):
 
 ## 6. Tests
 
-- `src/server/ServerTest/Scenarios.luau:6657` ("NPC racer + multiplayer pass-through"): NPC per player, left lane,
+- `src/server/ServerTest/Scenarios.luau:6663` ("NPC racer + multiplayer pass-through"): NPC per player, left lane,
   loss resets, payouts kept, pass-through. Test numbers (`NPC_SLOW` 5, `NPC_FAST` 60, lose screen 1 s) are test values
   (:6674-6681).
-- `src/client/UiTest/UiSpec.luau:4355` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1812`, :1835, :7422:
+- `src/client/UiTest/UiSpec.luau:4583` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1859`, :1835, :7422:
   the loser recap and its timing.
 - `docs/NPC_RIVAL_SPEC.md` "Tests": `npc`, `ui_billboards`.
-- Weather cap: `npc_weather_cap` (`src/server/ServerTest/Scenarios.luau:12752`, `src/server/ServerTest/GemTests.luau:404-407`).
+- Weather cap: `npc_weather_cap` (`src/server/ServerTest/Scenarios.luau:12895`, `src/server/ServerTest/GemTests.luau:408-411`).
 
 ## Open
 
 - Fixed (commit c4bc1f5c): CORE-02 / ECON-02. `startRace` caps the enemy at `RaceConfig.MAX_CRUISE - 1` (799,
-  **proposed**) after the weather multiplier (`src/server/RaceService.luau:428-429`); tests
+  **proposed**) after the weather multiplier (`src/server/RaceService.luau:453-454`); tests
   `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
-  (`src/server/ServerTest/GemTests.luau:404-407`).
+  (`src/server/ServerTest/GemTests.luau:408-411`).
 - Wording question, not a DD conflict: `docs/NPC_RIVAL_SPEC.md` says enemies "run the whole track at their speed", but
   `NpcRacer.Profile` slows them in tight curves (`src/shared/NpcRacer.luau:16-18`, :50-53), while the player's runner
   holds cruise everywhere (DD 3:41). Owner to confirm the corner limit stays. Still open.
 - Wording question: `docs/NPC_RIVAL_SPEC.md` says "A loss plays out to the finish, then the loser screen shows ... and
   the player goes back". Code decides at the player's finish, resets the runner at once and shows the loser screen as
-  an overlay during the next race (`src/server/RaceService.luau:536-544`, `src/client/NpcRacerView.client.luau:399-414`).
+  an overlay during the next race (`src/server/RaceService.luau:596-604`, `src/client/NpcRacerView.client.luau:401-416`).
   The comment `src/shared/NpcConfig.luau:15` ("before the player is sent back to the spawn") is stale. Still open.
-- Dormant test hook: `options.LoseScreenSeconds` is listed (`src/server/RaceService.luau:171`) but nothing in
+- Dormant test hook: `options.LoseScreenSeconds` is listed (`src/server/RaceService.luau:190`) but nothing in
   RaceService reads it. Still open.
 - W2-06 (optional): the comment `src/shared/NpcConfig.luau:45` ("the per-world cruise table keeps the studs/s band")
   should read "one rarity table plus the per-world carry factor" (DD 4.47:878-880). Still open.

@@ -64,14 +64,14 @@ Design doc rules:
 
 - `WeatherService.Multipliers()` gives `{ Luck, Money, NpcSpeed }` of the current weather, all 1 with none
   (`src/server/WeatherService.luau:46-49`). The server reads them; clients only display.
-- Luck: multiplies `GachaService.Luck`, so every roll in the server uses it (`src/server/GachaService.luau:911-916`).
+- Luck: multiplies `GachaService.Luck`, so every roll in the server uses it (`src/server/GachaService.luau:985-991`).
   Luck from weather is free.
-- Money: multiplies `GachaService.MoneyMulti` (`src/server/GachaService.luau:903-909`), which scales track pad pay
-  (`src/server/MoneyService.luau:302`, `:314`).
+- Money: multiplies `GachaService.MoneyMulti` (`src/server/GachaService.luau:977-983`), which scales track pad pay
+  (`src/server/MoneyService.luau:303`, `:315`).
 - NPC speed: at each race start the enemy's speed is multiplied by `NpcSpeed`
-  (`src/server/RaceService.luau:425-428`). After the multiplier the speed is capped at `MAX_CRUISE - 1` = 799
+  (`src/server/RaceService.luau:450-453`). After the multiplier the speed is capped at `MAX_CRUISE - 1` = 799
   studs/s (**proposed**, DD 4.49:999-1001), so weather never lifts an enemy to `MAX_CRUISE`
-  (`src/server/RaceService.luau:429`).
+  (`src/server/RaceService.luau:454`).
 - A weather change applies to the next roll, the next payout and the next race start.
 
 ## Sky
@@ -80,9 +80,9 @@ Design doc rules:
   white), `Atmosphere` (Color, Density, Haze), `Terrain.Clouds` (Cover, Density, Color) and `Sky.StarCount` from its
   `Sky` entry (`src/server/WeatherService.luau:25-39`). No uploaded skybox textures.
 - Clear and "none" restore the exact baseline that `WeatherService.Start` saved (`src/server/WeatherService.luau:87-113`).
-  The lighting baseline is applied before the snapshot (`src/server/Main.server.luau:189`, `:204`).
+  The lighting baseline is applied before the snapshot (`src/server/Main.server.luau:190`, `:205`).
 - Clients mix the weather into the biome look at `WEATHER_MIX` 0.5 (**placeholder**,
-  `src/shared/BiomeEnvironment.luau:23`), never underground and never in the boss arena
+  `src/shared/BiomeEnvironment.luau:24`), never underground and never in the boss arena
   (`src/client/BiomeEnvironment.client.luau:245-246`; `docs/BIOME_ENVIRONMENT_SPEC.md`).
 
 | Id | ClockTime | Brightness | Look (`Sky`) |
@@ -102,9 +102,9 @@ All sky values are **proposed** (`src/shared/WeatherConfig.luau:20-27`, `:35-42`
 - Not rollable, in any weather: a character with an `Event` is left out of the roll list; since DD 4.55 (owner
   2026-12-16) they drop instead, see "Event drops". The roll list leaves them out
   (`src/shared/CharacterCatalog.luau:118-120`). Pinned by `weather_event_character_eligibility_*`
-  (`src/server/ServerTest/Phase2Tests.luau:323-325`).
+  (`src/server/ServerTest/Phase2Tests.luau:355-357`).
 - Listed in the Index as undiscovered tiles (they are in `CharacterCatalog.All`), and kept in saves that own them
-  (`catalog_saved_ownership_*`, `src/server/ServerTest/Phase2Tests.luau:439`).
+  (`catalog_saved_ownership_*`, `src/server/ServerTest/Phase2Tests.luau:475`).
 
 ## Event drops
 
@@ -161,10 +161,10 @@ leaves the Team and the Discoveries quest unchanged.
 ## Displayed odds
 
 - `RollResult` carries the roll's luck (without the turbo multi) as its 6th value
-  (`src/server/GachaService.luau:454-468`), for compatibility.
+  (`src/server/GachaService.luau:485-499`), for compatibility.
 - The roll toasts, the roll announcement and the Index show the catalog odds, `HudFormat.Odds(Chance)`: a roll
   during Rain keeps its catalog rarity (`src/client/RollToast/init.client.luau:962`,
-  `src/client/RollAnnounce.client.luau:51`; contract `src/client/UiTest/UiSpec.luau:2877-2882`).
+  `src/client/RollAnnounce.client.luau:51`; contract `src/client/UiTest/UiSpec.luau:2996-3001`).
 - `HudFormat.Odds(chance, luck)` divides by a luck above 1 and never shows below "1 in 1"; a missing or invalid luck
   counts as 1 (`src/shared/HudFormat.luau:81-92`).
 - That is for a roll. An event drop shows `WeatherConfig.DropOdds` ("1 in 400") instead, see "Event drops".
@@ -172,7 +172,7 @@ leaves the Team and the Discoveries quest unchanged.
 ## Weather icon
 
 `Client/ProgressionUi` (`RacerProgression/WeatherIcon`), display only. It replaced the old `WeatherBanner`
-(`src/client/UiTest/UiSpec.luau:2604`).
+(`src/client/UiTest/UiSpec.luau:2746`).
 
 - A 44 x 44 icon button at the bottom right, 8 px from the right and bottom edges; on phones (viewport height <= 500)
   its right edge is 140 px in. The potion status row sits left of it (`src/client/ProgressionUi.client.luau:86-90`,
@@ -181,7 +181,7 @@ leaves the Team and the Discoveries quest unchanged.
 - A card (200 x 74, above the icon) shows Title (the name, in the event colour), Stats (`WeatherConfig.Describe`:
   every multiplier that is not 1 as "LUCK x2", "MONEY x2", "NPC SPEED x1.25", joined by " • ", else "NO BONUS") and
   Time ("<n>s left", empty with no weather) (`src/client/ProgressionUi.client.luau:91-103`, `:345-348`;
-  `src/shared/WeatherConfig.luau:76-86`).
+  `src/shared/WeatherConfig.luau:106-116`).
 - Hover shows the card; a tap or click pins or unpins it (`src/client/ProgressionUi.client.luau:104-121`).
 - Refreshed every 0.25 s from the replicated attributes (`src/client/ProgressionUi.client.luau:333-348`).
 
@@ -196,24 +196,24 @@ leaves the Team and the Discoveries quest unchanged.
 ## Admin
 
 `/weather <clear|rain|night|gold|aurora|off>` sets the server weather; `off` ends it
-(`src/server/AdminService.luau:449-468`; `docs/ADMIN_COMMANDS_SPEC.md`).
+(`src/server/AdminService.luau:451-470`; `docs/ADMIN_COMMANDS_SPEC.md`).
 
 ## Tests
 
-- `weather` scenario (`src/server/ServerTest/Phase2Tests.luau:51`): API, exact multipliers per event, Luck and Money
+- `weather` scenario (`src/server/ServerTest/Phase2Tests.luau:77`): API, exact multipliers per event, Luck and Money
   reaching gacha and pads, NPC speed at race start, expiry, refused bad input, rolls in every weather, event-only
-  eligibility, schedule numbers (`:442-452`), sky (`:592`).
-- UI: `ui_weather`, the `weather_card_*` clicks, `weather_rain_roll` (`src/client/UiTest/UiProgression.luau:259`,
-  `:433-438`; `src/client/UiTest/UiSpec.luau:2602`).
+  eligibility, schedule numbers (`:478-488`), sky (`:628`).
+- UI: `ui_weather`, the `weather_card_*` clicks, `weather_rain_roll` (`src/client/UiTest/UiProgression.luau:543`,
+  `:717-722`; `src/client/UiTest/UiSpec.luau:2744`).
 - Named by the 2026-11-30 rulings: `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
-  (`src/server/ServerTest/GemTests.luau:404-407`).
+  (`src/server/ServerTest/GemTests.luau:408-411`).
 
 ## Open
 
 - Fixed (commit c4bc1f5c): CORE-02 / ECON-02. After the weather multiplier the enemy's speed is capped at
-  `RaceConfig.MAX_CRUISE - 1` (799, **proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:428-429`); tests
+  `RaceConfig.MAX_CRUISE - 1` (799, **proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:453-454`); tests
   `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
-  (`src/server/ServerTest/GemTests.luau:404-407`).
+  (`src/server/ServerTest/GemTests.luau:408-411`).
 - Stale comments, not behaviour: `src/shared/Characters/ds_water.luau:3`, `jk_night.luau:3` and `sea_gold.luau:3`
   say "rolled only while the ... weather event runs", and `docs/CHARACTER_GACHA_SPEC.md:24` says "rollable only during
   that weather event". DD 3, line 45: "not rollable for now". The code does not roll them

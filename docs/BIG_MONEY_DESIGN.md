@@ -97,20 +97,20 @@ two keys are additive.
 
 The exact store remembers the double it last wrote. Any other code that writes the leaderstat or the attribute (a value
 that differs from that double) is taken as the new exact balance. So a direct set stays correct:
-- `RebirthService.luau:101` `money.Value = 0`, `AdminService.luau:280` `/gems` set, `:567-568` the reset, `UpgradeService.luau:57` creation at 0.
+- `RebirthService.luau:104` `money.Value = 0`, `AdminService.luau:280` `/gems` set, `:569-570` the reset, `UpgradeService.luau:58` creation at 0.
 - Rebirth (D7, done in phase 2, commit b6ccdac5): with LIVE on, `RebirthService` compares the exact balance
   (`MoneyService.Balance`) with the exact requirement, so a balance $1 short is refused; with LIVE off it still
   compares the shown double (`CanRebirth(level, money.Value)`).
-- `SidekickService.luau:185` pre-check `(Gems) < cost`: only a fast refusal; `SpendGems` decides exactly.
-- `UpgradeService.luau:92` `state().Money` (CanBuy, the buyable badge) reads the double: the badge only; `Buy` decides.
+- `SidekickService.luau:195` pre-check `(Gems) < cost`: only a fast refusal; `SpendGems` decides exactly.
+- `UpgradeService.luau:93` `state().Money` (CanBuy, the buyable badge) reads the double: the badge only; `Buy` decides.
 - `LeaderboardService.luau` `MoneyEarned` board: unchanged, log-scaled above 9e18 (owner-approved, 4.41).
 - A path added later that does `money.Value -= x` keeps today's rounding for that one step (no worse than today).
 
 ### Client: unchanged (the client only displays)
 
-`RacerUiController.luau:554-559, 1367-1368, 1451-1453, 1501` (HUD Money and Gems, count-up, gain pop), `ProgressionUi
-.client.luau:292`, `MarketUi.client.luau:426`, `SummonPanels.luau:789`, `SidekickUi.client.luau:551`, `ArrivalState
-.luau:21`, `UiFeedback.luau:171`, `PanelBand.luau:53`. They read `leaderstats.Money.Value` and the `Gems` attribute,
+`RacerUiController.luau:591-597, 2091-2092, 2175-2177, 2225` (HUD Money and Gems, count-up, gain pop), `ProgressionUi
+.client.luau:292`, `MarketUi.client.luau:426`, `SummonPanels.luau:752`, `SidekickUi.client.luau:574`, `ArrivalState
+.luau:21`, `UiFeedback.luau:171`, `PanelBand.luau:47`. They read `leaderstats.Money.Value` and the `Gems` attribute,
 which keep their meaning (the nearest double) and are shown as short text ("$9.01Qa"). Known cosmetic quirk past 2^53:
 the "+$X" gain pop is the difference of two doubles, so a $2 sale at 2^60 shows no pop (the Money is still paid).
 

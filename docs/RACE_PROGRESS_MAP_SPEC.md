@@ -19,11 +19,11 @@ rival per track"). It is display only: the server decides the race result, the t
 | Route maths | `src/shared/RaceProgressMap.luau` | Pure functions: route build, progress, point, view projection, status, time format |
 | Map view | `src/client/RaceProgressMap.luau` | Draws the route, YOU and the rival on the HUD's `RaceMap` card |
 | Card layout | `src/client/RollToast/Ui/RacerHud.luau:139-145`, `:232-238` | Generated frame `RaceMap` and its `RaceMapCanvas` |
-| Attach | `src/client/RollToast/RacerUiController.luau:49` | `require(client.RaceProgressMap).Attach(hud)` |
+| Attach | `src/client/RollToast/RacerUiController.luau:51` | `require(client.RaceProgressMap).Attach(hud)` |
 | Personal bests | `src/server/RaceTimeService.luau` | Server-owned best time per track, saved by `PlayerData` |
 
 `NpcRacerView` (loser screen) also uses `RaceProgressMap.FormatTime` for its time lines
-(`src/client/NpcRacerView.client.luau:329-332`).
+(`src/client/NpcRacerView.client.luau:330-333`).
 
 ## 2. Progress
 
@@ -93,7 +93,7 @@ and colour is **proposed**.
 - A lead change (AHEAD to BEHIND or back, a tie in between kept) plays the `EnemyPass` feedback on the pill, with sound
   only when the player takes the lead (`:284-295`; `docs/UI_FEEDBACK_SPEC.md`).
 - Time format: `mm:ss.cc`, centiseconds floored (`src/shared/RaceProgressMap.luau:153-156`). The clock is server time
-  minus the race's `ServerStart` (`src/client/RaceProgressMap.luau:524`).
+  minus the race's `ServerStart` (`src/client/RaceProgressMap.luau:566`).
 
 ## 5. Place on screen
 
@@ -101,7 +101,7 @@ and colour is **proposed**.
   `:232-238`) (**proposed**).
 - Each frame the map is anchored top right, 68 px from the top (64 at viewport height 500 or less), and at least 20 px
   from the right edge (10 on phones). When `HudChrome`'s right column (`ShopColumn`) shows, the map keeps 8 px left of
-  it (`src/client/RaceProgressMap.luau:481-499`) (**proposed**). The map never pushes HUD entries (`:496-497`).
+  it (`src/client/RaceProgressMap.luau:488-541`) (**proposed**). The map never pushes HUD entries (`:496-497`).
 - The World label sits right of the map, above the right column (`src/client/WorldHud.client.luau:3-5`; DD 4.47).
 
 ## 6. When it shows
@@ -114,21 +114,21 @@ and colour is **proposed**.
   `HUD_LAYOUT_SPEC` section 10).
 - While shown, it is visible only when the racer HUD is enabled and the roll showcase (`RollShowcase`) is not open
   (`:279-282`).
-- The headshot loads in its own thread so a slow thumbnail never delays a draw (`:528-545`).
+- The headshot loads in its own thread so a slow thumbnail never delays a draw (`:570-587`).
 
 ## 7. Personal bests
 
 - A best time is kept per track, per player, by the server only (`src/server/RaceTimeService.luau`). Only a won race
-  records a time, and only when it beats the old one (`src/server/RaceService.luau:488-493`;
+  records a time, and only when it beats the old one (`src/server/RaceService.luau:513-518`;
   `src/server/RaceTimeService.luau:68-80`). A lost race, a stop, a track jump, a finish while `Travelling` (World 2
-  freeze) and a finish with no NPC record nothing (`src/server/RaceService.luau:482-493`; RaceProgressTests
+  freeze) and a finish with no NPC record nothing (`src/server/RaceService.luau:507-518`; RaceProgressTests
   "incomplete_stop_no_pb", "jump_no_pb", "non_npc_finish_no_pb").
 - Valid time: a finite number above 0 on a track of `TrackRegistry.Chain()`; keys are track numbers as strings
   (`src/server/RaceTimeService.luau:12-22`).
-- The `Start` event carries only this player's best for that track (`BestTime`; `src/server/RaceService.luau:450`); the
-  `Result` event carries `BestTime` and `NewBest` (`:506-516`).
+- The `Start` event carries only this player's best for that track (`BestTime`; `src/server/RaceService.luau:475`); the
+  `Result` event carries `BestTime` and `NewBest` (`:566-576`).
 - Saved as `RaceBestTimes` (DD 7 "Save"); World 2 keeps its own under `Worlds.W2` (DD 4.47 line 865). Unknown track
-  keys of another build with a real time are kept on save (`src/server/PlayerData.luau:512-532`; DD 7 "Unknown ids are
+  keys of another build with a real time are kept on save (`src/server/PlayerData.luau:516-536`; DD 7 "Unknown ids are
   kept").
 - Published read-only as player attributes `RaceBest<track>` (`src/server/RaceTimeService.luau:24-28`). DD 4.29
   (lines 387-389): "No new saved data: it reads `BestTrack` and the race best times, published read-only as player
@@ -140,7 +140,7 @@ and colour is **proposed**.
   monotonic window, aspect-preserving `Normalized`, `ViewPoint`, edge clamp, status 1%, time format, `TimeAt`),
   records (win-only, faster only, per player, per track) and persistence (old saves load, atomic save, round trip).
 - `ui_race_progress_map` (`src/client/UiTest/UiRaceProgressMap.luau`): look per `UiSpec.RaceMapLook`
-  (`src/client/UiTest/UiSpec.luau:4366-4371`), show / hide rules, PB text, status pill, showcase and HUD hiding,
+  (`src/client/UiTest/UiSpec.luau:4594-4599`), show / hide rules, PB text, status pill, showcase and HUD hiding,
   clean-up.
 
 ## Open

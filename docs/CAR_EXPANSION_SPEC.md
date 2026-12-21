@@ -4,12 +4,12 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiContracts.luau:564`, `src/client/UiTest/UiSpec.luau:3553`,
-`src/client/UiTest/UiScenarios.luau:6178`.
+Cited by: `src/client/UiTest/UiContracts.luau:572`, `src/client/UiTest/UiSpec.luau:3768`,
+`src/client/UiTest/UiScenarios.luau:6289`.
 
 Name mapping: the file keeps its IVS name. In IVS it covered car icons and car model detail; in Anime Run car ->
 character, so it covers the art each character shows on its Index and Backpack card (DD 3 header, "rename only: car ->
-character"; `src/client/UiTest/UiSpec.luau:3555`).
+character"; `src/client/UiTest/UiSpec.luau:3770`).
 
 ## Rule
 
@@ -36,7 +36,7 @@ What a card's art (`Art`) is today:
 | No portrait yet | `ViewportFrame` holding the character's runner rig (`RunnerFactory.build(id)`), framed on the upper body | `src/client/RollToast/Ui/RacerComponents.luau:145-189`, `:234` |
 
 - The rig in the ViewportFrame is a Model with Head, Torso, 2 arms and 2 legs, attribute `CharacterId` = id, and nothing
-  car-shaped (`src/client/UiTest/UiContracts.luau:592-594`; `docs/WORLD_REDESIGN_SPEC.md` section 2). Its name label is
+  car-shaped (`src/client/UiTest/UiContracts.luau:600-602`; `docs/WORLD_REDESIGN_SPEC.md` section 2). Its name label is
   removed; the card shows the name (`src/client/RollToast/Ui/RacerComponents.luau:153-156`).
 - Portrait size on a card: the top 3/4, `fromScale(1, 0.75)` (`CARD_PORTRAIT_HEIGHT`, **placeholder**,
   `src/client/RollToast/Ui/RacerComponents.luau:39`). On an Index tile `IndexAnimeStyle` sets the portrait 0.86 of
@@ -45,26 +45,26 @@ What a card's art (`Art`) is today:
   index-card-text-under-13). Sizes are **proposed** (DD
   4.22: "Sizes, colours and cell counts are **proposed** placeholders").
 - Used by: the Index gallery (`Components.BakeIndex`, `src/client/RollToast/Ui/RacerComponents.luau:335`), Backpack
-  cards (`src/client/RosterCard.luau:117`), the item menu picker (`src/client/ItemMenu.luau:452`). The Team page, the
+  cards (`src/client/RosterCard.luau:118`), the item menu picker (`src/client/ItemMenu.luau:452`). The Team page, the
   starter choice and the roll toast read `Components.PortraitImage` directly.
 
 ## Car icons (silhouette)
 
-- Index, undiscovered (owner 2026-10-20 per `src/client/UiTest/UiScenarios.luau:6178`): the art is the character's own
+- Index, undiscovered (owner 2026-10-20 per `src/client/UiTest/UiScenarios.luau:6289`): the art is the character's own
   art made black (`ImageColor3` = black), a ViewportFrame of its rig or, with a portrait, that ImageLabel. A "?" lock
   marker shows, the name reads "???", Equip and the category are hidden, rarity and odds show
-  (`src/client/RollToast/Ui/RacerComponents.luau:335-348`, `src/client/RollToast/RacerUiController.luau:731-743`).
+  (`src/client/RollToast/Ui/RacerComponents.luau:335-348`, `src/client/RollToast/RacerUiController.luau:1152-1172`).
 - Index, discovered: the art is drawn in full colour (`ImageColor3` = white); name, cruise, category and Equip show
-  (`src/client/RollToast/RacerUiController.luau:734-743`).
+  (`src/client/RollToast/RacerUiController.luau:1155-1172`).
 - Backpack cards list owned characters only, so they never show a silhouette.
 - Checks: `ui_character_icons` (`index_tiles_runner_art`, `index_silhouette_state`,
-  `src/client/UiTest/UiContracts.luau:958-999`), `ui_backpack_characters` and the `index_states` checks in
-  `ui_index` (`src/client/UiTest/UiScenarios.luau:6089`). A tile's rig must arrive within `ModelWait` 5 s
-  (`src/client/UiTest/UiSpec.luau:3603`, **proposed**).
+  `src/client/UiTest/UiContracts.luau:966-1007`), `ui_backpack_characters` and the `index_states` checks in
+  `ui_index` (`src/client/UiTest/UiScenarios.luau:6200`). A tile's rig must arrive within `ModelWait` 5 s
+  (`src/client/UiTest/UiSpec.luau:3818`, **proposed**).
 
 ## Open
 
 - An undiscovered Index card also shows "???" in its name line (`src/client/RollToast/Ui/RacerComponents.luau:346`,
-  `src/client/RollToast/RacerUiController.luau:734`; required by `src/client/UiTest/UiScenarios.luau:6174-6176`).
+  `src/client/RollToast/RacerUiController.luau:1155`; required by `src/client/UiTest/UiScenarios.luau:6285-6287`).
   DD 4.22 (line 302) lists "a black silhouette with "?", rarity and public odds" and adds the name only when
   discovered. The "???" reveals nothing, but the DD does not list it. Owner to confirm. No ruling id.

@@ -70,13 +70,13 @@ Rules the code keeps:
   spin during the 1 s press lock; it only fires `Remotes.SetAutoRace` (`:389-467`). Spin 200 deg/s, ease 3.5/s and the
   triangle's 8% breathing are **proposed** (`:412-414`). Under reduced motion a still ring replaces the spin (`:430`).
 - In a boss event both columns hide; the pills and the Auto / Upgrade pair stay (DD 4.40 line 574;
-  `HudChrome.client.luau:609-611`). The Team button hides with them (`UiSpec.luau:1103`).
+  `HudChrome.client.luau:609-611`). The Team button hides with them (`UiSpec.luau:1106`).
 - While the full-screen Upgrades tree is open the columns and the pills hide; the pair stays (`HudChrome.client.luau:606-611`).
   While the roll showcase is up the whole `HudChrome` hides (`:603-605`).
 - Hover is scale only: hover 1.035, press 0.97, release back to 1, never an outline box. DD 4.20 (line 269):
   "hover grows, press shrinks, release pops back (sizes stay the HUD layout rule's 1.035 / 0.97, orchestrator
   default); disabled buttons do not move." Code: `src/client/RollToast/Ui/RacerMotion.luau:62`, `:76`;
-  `UiSpec.luau:1165`.
+  `UiSpec.luau:1168`.
 - The look of every entry is the DD 4.46 "HUD look" (line 844): "the 4.40 Tab tilt icons with white outlined labels
   and key letters and no tile frame, dark round top-right pills, Money and Gems as gradient numbers with no plate ...
   Positions, sizes, key letters, badges and behaviour do not change (4.40, `HUD_LAYOUT_SPEC`)." Recoloured since
@@ -93,7 +93,7 @@ Rules the code keeps:
 - Hand-built panels take the shared frame `PanelFrame.Attach` (`src/client/PanelFrame.luau:131`): the panel is marked
   `PanelFrame`, takes the opaque theme body and, since DD 4.46, the Scroll Dojo handscroll (`PanelFrame.luau:2-3`).
   Users: Market (`src/client/MarketUi.client.luau:599-600`), Shop (`src/client/ShopUi.client.luau:718-719`),
-  Checkpoints (`src/client/UiTest/UiContracts.luau:87-88`), Daily (`src/client/BoostDailyUi.client.luau:129`).
+  Checkpoints (`src/client/UiTest/UiContracts.luau:88-89`), Daily (`src/client/BoostDailyUi.client.luau:129`).
 - One frame for every panel and popup: DD 4.42 "Wider panels" (line 601): "every panel and popup frame is 1200 x 620
   design units". Code: `src/client/IndexAnimeStyle.luau:27` (`W = 1200, H = 620`; phone frame 650 x 420, **proposed**).
   The Items panel is 50 units taller (DD 4.46 "Items", **proposed**; `UiSpec.luau:989`).
@@ -108,7 +108,7 @@ Buying and equipping go to the server (`MarketPurchase`, `MarketEquip`). On phon
 ## 3. Items (Backpack) and the Index header
 
 - Items tabs: Misc (potions), Trails, Auras, Characters, Sidekicks, Relics (`src/client/BackpackUi.client.luau:137`).
-  It opens on Characters (`:265`). Sidekicks and Relics show from rebirth 1 (DD 4.36 line 438; `:1170`).
+  It opens on Characters (`:265`). Sidekicks and Relics show from rebirth 1 (DD 4.36 line 438; `:1172`).
 - A potion tile asks the server to use one; a trail or aura tile picks it and the team slot buttons put it on a slot
   (DD 4.13 per-slot auras and trails); a character tile shows its details and spares; the Team is set in the Team
   panel, not here (DD 4.40 line 575, 4.45) (`BackpackUi.client.luau:2-8`).
@@ -171,7 +171,7 @@ to `Shared/PanelBandMath.Rect` (`src/shared/PanelBandMath.luau:30-43`), which ru
 
 `Band.Fit` keeps a panel centred in the band, at most its max width, never larger than the band and with no minimum
 size (`PanelBand.luau:79-94`). The generated Racer panels use the same rect with their own UIScale
-(`RacerUiController.luau:2101-2134`, `fitPanels`). Band panels: `UiSpec.luau:979-992`.
+(`RacerUiController.luau:2101-2134`, `fitPanels`). Band panels: `UiSpec.luau:979-995`.
 
 **Footer plates under a panel UIScale (2026-12-09).** A footer lacquer plate (`IndexAnimeStyle` `Dojo.FooterPlate`:
 Rebirth, Stats, Settings, Index, Quests) is sized in its panel's units from the text's screen px divided by the UIScales
@@ -181,7 +181,7 @@ its text under a UIScale below about 0.72 (lead's Studio run: "REBIRTH LEVEL 20"
 Checks: `tools/lune/ui_theme_check` section 6, Studio `ui_fix_footer_plate` (2 px or more a side, **proposed**).
 
 **Exempt.** Full-screen pages are not in the band and may cover the HUD: the Upgrades tree, Team Setup and the
-Summon page (`UiSpec.luau:1175-1179`; DD 4.33 "Upgrades has no EXIT and hides the HUD buttons while open"; DD 4.45).
+Summon page (`UiSpec.luau:1178-1182`; DD 4.33 "Upgrades has no EXIT and hides the HUD buttons while open"; DD 4.45).
 
 **Overlap and dim.** DD 4.42 (line 596): "an open panel or popup may overlap the HUD buttons of the second left
 column (Bosses, Team) and draws above them ... Every open panel and popup dims the world behind it, lightly: the
@@ -197,7 +197,7 @@ buttons stay pressable) now shows for every panel and popup without exception, a
   read-only (`src/client/ReadOnlyNotice.client.luau:1-16`; sizes **proposed**). Rules: `docs/SAVE_SPEC.md` section 5.
 - A panel's own backdrop is a non-interactive Frame, so the HUD stays clickable; a click that no GUI handled closes
   the panel (DD 4.33 "panels close on outside click (Duel excluded)"; `src/client/PanelFrame.luau:199-201`).
-  Transparent full-screen click-catchers are not "visible buttons" (`UiSpec.luau:4480-4481`).
+  Transparent full-screen click-catchers are not "visible buttons" (`UiSpec.luau:4507-4508`).
 
 **Hidden while a panel is open.**
 - The compact roll hides while any panel is open; the roll keeps playing (`src/client/RollToast/init.client.luau:854-870`).
@@ -231,7 +231,7 @@ join the client keeps collapsing it until it has stayed closed for 3 s, at most 
 - **Safe area.** Every player ScreenGui uses `ScreenInsets = DeviceSafeInsets`, set as it is added
   (`src/client/SafeInsets.client.luau:10-20`).
 - **Exempt.** Full-screen dims and overlays bleed edge to edge (`ScreenInsets.None`): `PanelDim`, `LoserScreen`,
-  `RollShowcase`, `NpcIndicator` (`SafeInsets.client.luau:8`; `UiSpec.luau:4476`).
+  `RollShowcase`, `NpcIndicator` (`SafeInsets.client.luau:8`; `UiSpec.luau:4503`).
 - **Gamepad focus.** On gamepad an opened panel takes the selection and keeps it inside (a selection group); B goes
   through the panel's Back; closing gives the previous selection back (`PanelSwitch.luau:78-169`). Popups outside the
   switch (`Client/ItemMenu`, `Client/RollOptions`) do the same through `Client/PopupFocus`
@@ -285,7 +285,7 @@ own formatter (section "Open").
   `MoneyDeep` gradient (`RacerUiController.luau:63-68`); Gems are blue (`:69-71`).
 - The shown numbers count up towards the server's values through `HudFormat.Approach` (`RacerUiController.luau:2167-2179`):
   smooth, at rate 8 per second (**placeholder**, `HudFormat.luau:6`), never overshooting, never counting down while
-  the value rises. The text may trail the server by about one 0.5 s step, never lead it (`UiScenarios.luau:5878-5879`).
+  the value rises. The text may trail the server by about one 0.5 s step, never lead it (`UiScenarios.luau:5847-5848`).
 - A payout shows "Cashed out +$X" by the Money counter (DD 4.40 line 576; DD 2 step 4).
 
 ## 10. Motion presets
@@ -309,7 +309,7 @@ presets, each landing at once while reduced (`UiMotion.luau:36-37`):
 - DD 4.46 (line 811) replaces 4.20's panel open and close "for every redesigned panel and popup". A panel without a
   handscroll still uses the 0.9 / 0.95 scale.
 - Banners: the duel result is a mini banner, green on a win, red on a loss, navy otherwise
-  (`src/client/DuelUi.client.luau:199-204`); the loser card keeps the 1200 x 620 aspect
+  (`src/client/DuelUi.client.luau:165-170`); the loser card keeps the 1200 x 620 aspect
   (`src/client/NpcRacerView.client.luau:150-153`). Their look is DD 4.46 (paper slips, lacquer plates).
 - `HudFormat.GainText`: one decimal below 10 (".0" dropped), else `SpeedText` (`HudFormat.luau:32-38`). Dormant with
   the Speed read-out (DD 4.13).
@@ -341,5 +341,5 @@ presets, each landing at once while reduced (`UiMotion.luau:36-37`):
   height 500 or less (`HudChrome.client.luau:523-529`); a tablet taller than 500 keeps full size, only the Auto /
   Upgrade pair may shrink. Question for the owner: is that the rule?
 - Panel open scale (comment only, from `docs/OWNER_QUESTIONS.md`): DD 4.20 line 267 "scale 0.9 -> 1". Code uses 0.9
-  (`src/client/PanelSwitch.luau:274`; `UiSpec.luau:1573`), but the comment at `src/client/UiTest/UiSpec.luau:70`
+  (`src/client/PanelSwitch.luau:274`; `UiSpec.luau:1576`), but the comment at `src/client/UiTest/UiSpec.luau:70`
   still says 0.92. No behaviour differs.

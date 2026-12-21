@@ -45,16 +45,16 @@ This spec covers only what the dressing builder and its two client helpers do. "
 - Each theme (`Shared/BiomeThemes[key]`) has `DisplayName`, `Ground` (Color, Material), `Sky` (Color tint), `Gate`
   (Color, Material, optional Glow, Skip, Index), and prop layers `Rhythm`, `Landmarks`, `Horizon`, optional `Scatter`,
   `Blocks`, `Particles`, `FightScene`, `Tunnel`, `Placed` / `Lights` / `Heroes` (World 2 drafts). Checked by
-  `EnvironmentTests.luau:530-553`.
+  `EnvironmentTests.luau:559-582`.
 - A prop def has `Name`, `Size`, `Parts` (fallback parts), and optional `Mesh` (ledger key), `Hero`, `At`, `Pad`,
   `Glow`, `Tag`, `CastShadow`, `ImportTurn`.
 - No real character, series or place names in theme data, and no asset id inherited from IVS
-  (`EnvironmentTests.luau:555-577`; DD 5).
+  (`EnvironmentTests.luau:584-606`; DD 5).
 
-## 3. Build (`BiomeDressing.Build`, `src/shared/BiomeDressing.luau:855`)
+## 3. Build (`BiomeDressing.Build`, `src/shared/BiomeDressing.luau:942`)
 
 Deterministic: the same inputs give the same prop names and CFrames (no randomness; `hash` at :603 gives variety;
-pinned by `deterministic_<n>`, `EnvironmentTests.luau:589-595`).
+pinned by `deterministic_<n>`, `EnvironmentTests.luau:618-624`).
 
 Order of work inside one track:
 1. An `Environment` folder under the track model; attribute `Biome` set (:861-864).
@@ -108,7 +108,7 @@ Order of work inside one track:
 
 - City skyscrapers (Track 6): the old IVS rule (detailed part-built towers, 25+ parts, glass bands, neon crown) is
   retired; Track 6's heroes are uploaded meshes with a part fallback, and Track 6 keeps one street-wall row (owner
-  2026-11-03) (`EnvironmentTests.luau:776-779`, :1104-1105). Track 6 has no particles (BIOME_ENVIRONMENT_SPEC 7).
+  2026-11-03) (`EnvironmentTests.luau:805-808`, :1104-1105). Track 6 has no particles (BIOME_ENVIRONMENT_SPEC 7).
 - Night biomes (4, 5, 9) and Track 7 tint only their own props and ground; dressing creates no Atmosphere, Sky or
   Clouds and never changes `Lighting` (TRACKS_AND_BIOMES_SPEC "Biomes"; DD 4.9).
 
@@ -127,15 +127,15 @@ Order of work inside one track:
 
 ## 4. Prune (`BiomeDressing.Prune`, :1211)
 
-- Runs after the chain is built (`Main.server.luau:239-243`) and twice for each late track
-  (`Main.server.luau:415-416`).
+- Runs after the chain is built (`Main.server.luau:255-259`) and twice for each late track
+  (`Main.server.luau:521-522`).
 - Removes every `Environment` child whose parts, each grown by `CLEARANCE` in its own axes, touch a blocker: any track's
   `Road`, `Walls`, `Checkpoint` and `WinPad`, and the spawn area (`extra`, tested as vertical columns at any height)
   (:1117-1200).
 - World 2 draft placements (`Placed_`) skip every track's Road and Walls (the draft has its own 24+ stud clearance,
   owner 2026-11-23 / 2026-11-24) but still keep off checkpoints, pads and the spawn area; the pieces of one cut prop go
   together (:1202-1234).
-- Pinned by `EnvironmentTests.luau:814` on (a probe on Track 1's road is pruned, one high above survives) and the
+- Pinned by `EnvironmentTests.luau:843` on (a probe on Track 1's road is pruned, one high above survives) and the
   `clearance_value` check (:499).
 
 ## 5. Snap to terrain (`BiomeDressing.SnapToTerrain`, :1487)
@@ -157,7 +157,7 @@ Follows BIOME_ENVIRONMENT_SPEC 3.2. Summary of what the code does:
 Two mesh paths, both with a part fallback so the world is complete with no assets (BIOME_ENVIRONMENT_SPEC 4.2).
 
 1. Uploaded meshes (lane A/B/D, BIOME_ENVIRONMENT_SPEC 4.1-4.4): a def with `Mesh = "<AssetKey>"` gets one MeshPart from
-   `BiomeDressing.Assets` (the server registry `Server/BiomeAssets`, set at `Main.server.luau:63`) when its ledger row is
+   `BiomeDressing.Assets` (the server registry `Server/BiomeAssets`, set at `Main.server.luau:64`) when its ledger row is
    usable; otherwise its `Parts` are built (:179-192, :212-226).
 2. Baked EditableMesh props (lane C, near the camera only):
    - Data: `Shared/BiomeMeshData/<Biome>` modules, read by `BiomeDressing.MeshFor` (:52-61). Format
@@ -189,7 +189,7 @@ Two mesh paths, both with a part fallback so the world is complete with no asset
 copies never move.
 
 - A theme def with `Tag = "BiomeSpin"` or `"BiomeBob"` gets the tag and a `BasePivot` attribute, its rest pose
-  (`BiomeDressing.luau:259-262`; updated after snapping, :1561-1563, :1773-1775).
+  (`BiomeDressing.luau:290-293`; updated after snapping, :1561-1563, :1773-1775).
 - BiomeSpin: turns about its vertical axis. BiomeBob: bobs up and down and rocks, like a moored ship, phase offset by
   its X position (`BiomeAmbience.client.luau:84-92`).
 - Only props within `AMBIENCE_DISTANCE` of the camera move; the near list is refreshed every `NEAR_INTERVAL`, and near
@@ -217,12 +217,12 @@ Dressing builds everything on the server; the client switches the heavy layers (
 
 ## 7. Acceptance (harness scenario `environment`)
 
-`EnvironmentTests.environment` (`EnvironmentTests.luau:490`), registered as `Scenarios.environment`
-(`Scenarios.luau:12733`). It builds the chain twice, unparented, and checks for every chain track:
+`EnvironmentTests.environment` (`EnvironmentTests.luau:519`), registered as `Scenarios.environment`
+(`Scenarios.luau:12876`). It builds the chain twice, unparented, and checks for every chain track:
 - an `Environment` folder and the `Biome` attribute; the theme pieces of section 2;
 - every BasePart anchored with `CanCollide`, `CanTouch` and `CanQuery` false;
 - after `Prune`, no prop within `CLEARANCE` of any road, wall, checkpoint, pad or spawn-area part;
-- the part count within the length-scaled budget (`EnvironmentTests.luau:885-886`);
+- the part count within the length-scaled budget (`EnvironmentTests.luau:919-920`);
 - two builds give the same prop names and CFrames;
 - a gate on the first straight with the biome sign facing the runner (Track 1: the torii within 150 studs; the pagoda gate once the Sakura Dojo Hub lands)
   (:892-951);
@@ -238,7 +238,7 @@ The on-demand dev scenarios `terrain_built` (:1305), `tunnel_clear` (:1487), `zo
 ## Open
 
 - DD 7 line 1099: "No one-part Model wrappers around props." `place` wraps every prop in a `Model`, one MeshPart or one
-  part included (`src/shared/BiomeDressing.luau:171-270`), and each ground patch is a one-part `Patch_` Model
+  part included (`src/shared/BiomeDressing.luau:202-301`), and each ground patch is a one-part `Patch_` Model
   (:651-654). BIOME_ENVIRONMENT_SPEC 8 still says "Dressing models default to `Nonatomic`". Ruling "Perf: Model
   wrappers" (PERF-04, owner 2026-11-30); code fix not landed.
 - DD 4.25 line 366 and DD 7 line 1095-1096: a late track build yields "at least once per 200 props and no stretch over

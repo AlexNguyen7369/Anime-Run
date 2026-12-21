@@ -46,9 +46,9 @@ economy, funnel and custom events, patterns). In short:
 | 3 | `First Roll` | The roll that makes `Rolls` 1 | `GachaService.luau:451` (`rollOnce`) |
 | 4 | `First Race` | An NPC race finish, won or lost, in World 1 by a player whose `BestTrack` is 0 (`finishRace` runs only for NPC races, so a duel finish never counts) | `RaceService.luau:521` (`finishRace`) |
 | 5 | `First Race Won` | The same finish, won | `RaceService.luau:523` |
-| 6 | `First Sidekick` | A summon that keeps a Sidekick while `SidekickFreeUsed` is still false: the free summon, or a paid one before it | `SidekickService.luau:141` (`summon`) |
-| 7 | `First Rebirth` | A rebirth to level 1 by a player whose `Ascension` attribute is 0 | `RebirthService.luau:109` → `AnalyticsEvents.luau:317` (`Rebirthed`) |
-| 8 | `First Ascension` | An Ascension to rank 1 | `AnalyticsEvents.luau:326` (`Ascended`, from `AscensionService.Ascend`) |
+| 6 | `First Sidekick` | A summon that keeps a Sidekick while `SidekickFreeUsed` is still false: the free summon, or a paid one before it | `SidekickService.luau:142` (`summon`) |
+| 7 | `First Rebirth` | A rebirth to level 1 by a player whose `Ascension` attribute is 0 | `RebirthService.luau:109` → `AnalyticsEvents.luau:318` (`Rebirthed`) |
+| 8 | `First Ascension` | An Ascension to rank 1 | `AnalyticsEvents.luau:327` (`Ascended`, from `AscensionService.Ascend`) |
 | 9 | `Team Full` | The first time a team holds 3 characters (owner 2026-12-16), in World 1, by a player with no rebirth (PR #47 review, 2026-12-16) (**proposed**) | `GachaService.luau:785` (`SetTeam`), `GachaService.luau:415` (`FillTeam`, a kept roll), both through `teamFullStep` (`:384`) |
 | 10 | `First Loss` | The first NPC race lost, in World 1, by a player with no rebirth (owner 2026-12-16, **proposed**) | `RaceService.luau:534` (`finishRace`) |
 | 11 | `First Upgrade` | The first upgrade-tree purchase by a player with no rebirth (owner 2026-12-16, **proposed**) | `UpgradeService.luau:207` (`Buy`) |
@@ -112,7 +112,7 @@ sent. Everything else is sent at once.
 | Source | Type | Item | Batched | Change / event |
 |---|---|---|---|---|
 | Race win pay (NPC race, `payOut`) | Gameplay | `RaceWin` | yes | `RaceService.luau:385` / `:389` |
-| Race pad pay (run with no NPC, `payPads`) | Gameplay | `RacePad` | yes | `RaceService.luau:608` / `:610` |
+| Race pad pay (run with no NPC, `payPads`) | Gameplay | `RacePad` | yes | `RaceService.luau:613` / `:615` |
 | Roll sold by auto sell | Shop | `AutoSell` | yes | `GachaService.luau:457` / `:459` |
 | Spare sale, one character (`SellSpares`) | Shop | `SellSpares` | no | `GachaService.luau:584` / `:588` |
 | Spare sale, many (`SellSparesMany`) | Shop | `SellSpares` | no | `GachaService.luau:635` / `:639` |
@@ -128,17 +128,17 @@ The amount is what `MoneyService.Award` reports as paid. At the Money cap that i
 | Market aura or trail | Shop | `<Kind>:<id>` (e.g. `Aura:azure_aura`) | `MarketService.luau:86` (exact) and `:94` / `:96` |
 | Potion (Shop page and Market potions) | Shop | potion id | `BoostService.luau:159` and `:166` / `:168` |
 | Upgrade tile | Shop | tile id | `UpgradeService.luau:197` and `:202` / `:204` |
-| Rebirth (the reset takes the whole balance) | Gameplay | `Rebirth` | `RebirthService.luau:103` / `:107` (`AnalyticsEvents.Rebirthed`) |
+| Rebirth (the reset takes the whole balance) | Gameplay | `Rebirth` | `RebirthService.luau:104` / `:109` (`AnalyticsEvents.Rebirthed`) |
 | Ascension (the reset takes Money, design doc 4.52) | Gameplay | `Ascension` | hook `AnalyticsEvents.Ascended`, wired at integration |
 
 ### Gems sources
 
 | Source | Type | Item | Batched | Change / event |
 |---|---|---|---|---|
-| Race win and first clear (one event for their sum) | Gameplay | `RaceWin` | yes | `RaceService.luau:551` / `:552` |
+| Race win and first clear (one event for their sum) | Gameplay | `RaceWin` | yes | `RaceService.luau:556` / `:557` |
 | Quest claim | Gameplay | quest id (e.g. `daily_races`) | no | `QuestService.luau:155` / `:156` |
-| Summon sold by Sidekick auto sell | Shop | `SidekickAutoSell` | no | `SidekickService.luau:149` / `:150` |
-| Sidekick hand sell | Shop | `SellSidekick` | no | `SidekickService.luau:231` / `:232` |
+| Summon sold by Sidekick auto sell | Shop | `SidekickAutoSell` | no | `SidekickService.luau:150` / `:151` |
+| Sidekick hand sell | Shop | `SellSidekick` | no | `SidekickService.luau:234` / `:235` |
 | Boss stage 2 pay | Gameplay | `BossStage2` | no | `BossEventService.luau:348` / `:350` |
 | Robux Gem pack | IAP | pack id (`gems_1000` ...) | no | `ShopService.luau:245` / `:247` |
 
@@ -150,7 +150,7 @@ duplicate of the Monetization dashboard: it records what the Robux bought.
 
 | Sink | Type | Item | Change / event |
 |---|---|---|---|
-| Sidekick summon, 1x or 10x | Shop | `Summon1`, `Summon10` | `SidekickService.luau:136` / `:139` |
+| Sidekick summon, 1x or 10x | Shop | `Summon1`, `Summon10` | `SidekickService.luau:137` / `:140` |
 
 The free summon costs 0 and sends no economy event.
 
@@ -161,8 +161,8 @@ The free summon costs 0 and sends no economy event.
   - codes: potions (`ShopService.Redeem`, `CodeConfig.luau:3` "Codes never pay Money");
   - gifts and the Robux potion products: potions (`GiftService`, `ShopService.ProcessReceipt`).
   - Potions are not a tracked currency (proposed: they could become a third currency later).
-- Admin commands (`AdminService.luau:237-289`, `:576-577`) are not player economy and are not logged.
-- The one-time Workshop refund that a save older than VERSION 19 gets at load (`PlayerData.luau:275`, design doc 4.43) is
+- Admin commands (`AdminService.luau:237-289`, `:578-579`) are not player economy and are not logged.
+- The one-time Workshop refund that a save older than VERSION 19 gets at load (`PlayerData.luau:277`, design doc 4.43) is
   not logged. It is part of loading the save, not a new payout, and every save it applies to was already migrated
   before analytics shipped (proposed reading).
 
@@ -175,7 +175,7 @@ call after it, unless it carries the tag "analytics: not logged" with a reason. 
 | Event | Field 01 | Sent when | Where |
 |---|---|---|---|
 | `PanelOpened` | `Panel - <name>` | A client reports a panel it opened (below) | `AnalyticsEvents.PanelOpened` |
-| `BossEventEntered` | `Boss - <boss id>` | A boss event join went through (also a rejoin) | `BossEventService.luau:924` |
+| `BossEventEntered` | `Boss - <boss id>` | A boss event join went through (also a rejoin) | `BossEventService.luau:918` |
 | `DuelStarted` | `Track - <n>` | An accepted duel starts its countdown: one event for each of the two players | `DuelService.luau:231-232` |
 
 ### PanelOpened remote
