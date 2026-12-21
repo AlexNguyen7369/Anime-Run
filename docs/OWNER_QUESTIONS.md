@@ -828,3 +828,16 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   side_reindeer. boss_golem (QUAD loft) likely has the same twist, not fixed.
 - Question: re-render, review and re-upload these 11 (before/after sheet: assets/review/block_normals_2026-12-21/),
   and should boss_golem's loft be fixed the same way?
+
+## Bag cap with the shared roster (2026-12-21, agent 4 sweep L18; BUGS ui-bagfull-fixture-shared-roster)
+- The roster is shared across worlds (4.47): 90 characters, 47 World 1 (3 event-only) and 43 World 2. Each distinct
+  character counts 1 toward the bag (cap 80), and BAG_AND_AUTOSELL_SPEC lets players sell spares only, never a last copy.
+- So a collector owning more than 80 distinct characters, with no Inventory pass or upgrade, can never roll with Auto
+  Sell off.
+- Question: intended (buy Inventory or upgrade), or should the bag count only this world's cast, or should a
+  character's first copy not count toward the cap?
+
+## Event-only character models (2026-12-21, agent 4 L15 audit)
+- Regular characters may share a model (jk_patch wears foe_jk2). The Studio test `weather_variant_own_model_*`
+  requires each event-only character (ds_water, jk_night, sea_gold) to use its own model; no spec line says so.
+- Question: may an event-only character share another character's model?
