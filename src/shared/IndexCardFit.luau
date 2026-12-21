@@ -57,7 +57,7 @@ end
 
 -- The Index's other card pages (docs/BUGS.md index-sidekick-relic-card-name-width, leftovers L37; proposed): the
 -- SidekicksPage and RelicsPage tiles take the same card (IndexAnimeStyle fitPage) at RacerComponents fitCells' width
--- (7 across, 3 on a phone, no cap: the same 143 / 166 units at these frames). Their names are longer (Relics to 24
+-- (7 across, 3 on a phone, no cap: the same 143 / 166 units at these frames). Their names are longer (Relics to 20
 -- letters), so each page grows by its own longest name, with its own most lines.
 Fit.PageLines = { Gallery = 2, SidekicksPage = 3, RelicsPage = 4 } -- proposed: the most lines a name may take
 function Fit.GrowFor(names, variant, most)
