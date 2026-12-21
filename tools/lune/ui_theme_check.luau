@@ -452,7 +452,8 @@ do
 	check("inventory_side_tabs_14", inventory:find("limit.MinTextSize = 14", 1, true) ~= nil)
 	local team = fs.readFile("src/client/TeamUi.client.luau")
 	check("team_fit_text_floor", team:find("MinTextSize = TEXT_FLOOR", 1, true) ~= nil)
-	check("team_tabs_floored", team:find("math.ceil(TAB_FLOOR / k)", 1, true) ~= nil)
+	-- (L22: the tabs' floor is the page-wide floorText, tabs at TAB_FLOOR)
+	check("team_tabs_floored", team:find("(isTab[d] and TAB_FLOOR or TEXT_FLOOR) / floorK", 1, true) ~= nil)
 	check("team_floors_13_14", team:find("local TEXT_FLOOR, TAB_FLOOR = 13, 14", 1, true) ~= nil)
 end
 
@@ -507,6 +508,23 @@ do
 		local _, floors = index:gsub("cardText%(", "")
 		check("card_texts_floored", floors >= 5, floors .. " cardText( (helper + name, info, odds, equip)")
 	end
+end
+
+-- 11. Team page fixed text (L22, docs/BUGS.md team-fixed-text-under-13): every fixed-size text on the page is drawn
+-- times the Fit scale k = window height / 1080, so each is raised to ceil(13 / k) (tabs 14) where its own size is
+-- smaller, at layout and as texts are added; no inline rich-text size is a bare literal. The drawn sizes are Studio's
+-- (ui_fix_text_floor's Team block at a short window).
+do
+	local team = fs.readFile("src/client/TeamUi.client.luau")
+	check("team_floor_text_fn", team:find("local function floorText(d)", 1, true) ~= nil)
+	check("team_floor_on_add", team:find("panel.DescendantAdded:Connect", 1, true) ~= nil)
+	check(
+		"team_floor_in_layout",
+		team:find("floorK = k\n%s*for _, d in panel:GetDescendants%(%) do\n%s*floorText%(d%)") ~= nil
+	)
+	check("team_no_literal_rich_size", team:find('size="%d') == nil, "an inline <font size> literal")
+	check("team_cruise_rebuilt_on_layout", team:find("floorText%(d%)\n%s*end\n%s*cruiseText%(%)") ~= nil)
+	check("team_tabs_listed", team:find("for _, b in tabButtons do\n%s*isTab%[b%] = true") ~= nil)
 end
 
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))

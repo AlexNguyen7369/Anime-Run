@@ -1259,6 +1259,56 @@ local trayItems = { tabs, sortButton, search }
 -- Sort follow the right edge, the roster takes the width.
 local trayFull = UDim2.new() -- the tray's unrolled size (the open animation grows it to this)
 local W = STAGE_W
+-- Design doc 4.42 "Nothing under 13 px", tab text 14 (docs/BUGS.md team-fixed-text-under-13, team-text-floor): every
+-- fixed-size text on the page is drawn times the Fit scale k, so each keeps its own size (its base, remembered in the
+-- TeamBaseTextSize attribute, and followed when the code sets a new one) and is raised to ceil(floor / k) where that is
+-- larger: TextSize x k stays 13 px (tabs 14) or more at any window height. Scaled texts have fitText's constraint.
+local floorK = 1
+local isTab = {}
+for _, b in tabButtons do
+	isTab[b] = true
+end
+local function floorText(d)
+	if not (d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox")) or d.TextScaled then
+		return
+	end
+	local own = d:GetAttribute("TeamBaseTextSize")
+	if not own then
+		own = d.TextSize
+		d:SetAttribute("TeamBaseTextSize", own)
+		d:GetPropertyChangedSignal("TextSize"):Connect(function()
+			local want = d:GetAttribute("TeamFlooredTextSize")
+			if d.TextSize ~= want then -- the page's own code set a new size: that is the base now
+				d:SetAttribute("TeamBaseTextSize", d.TextSize)
+				floorText(d)
+			end
+		end)
+	end
+	local size = math.max(own, math.ceil((isTab[d] and TAB_FLOOR or TEXT_FLOOR) / floorK))
+	d:SetAttribute("TeamFlooredTextSize", size)
+	d.TextSize = size
+end
+-- The Cruise line: its inline <font size> is drawn times k too, so it is floored as floorText does and rebuilt by
+-- layout() as well as by render() (a window resized while the page is open)
+local cruiseValue = nil
+local function cruiseText()
+	if cruiseValue == nil then
+		return
+	end
+	cruiseTotal.Text = string.format(
+		'Cruise: <font family="rbxasset://fonts/families/Kalam.json" size="%d">%s</font>',
+		math.max(34, math.ceil(TEXT_FLOOR / floorK)),
+		HudFormat.RateText(cruiseValue)
+	)
+end
+panel.DescendantAdded:Connect(function(d)
+	task.defer(function()
+		if d.Parent then
+			floorText(d)
+		end
+	end)
+end)
+
 local function layout()
 	local size = root.AbsoluteSize
 	if size.Y <= 0 or size.X <= 0 then
@@ -1266,10 +1316,11 @@ local function layout()
 	end
 	local k = size.Y / DESIGN_H
 	fit.Scale = k
-	-- the tabs' fixed text, drawn times k, stays 14 px or more on screen
-	for _, b in tabButtons do
-		b.TextSize = math.max(textSize(KALAM, 32), math.ceil(TAB_FLOOR / k))
+	floorK = k
+	for _, d in panel:GetDescendants() do
+		floorText(d)
 	end
+	cruiseText()
 	W = size.X / k
 	panel.Size = UDim2.fromOffset(W, DESIGN_H)
 	local spare = W - STAGE_W
@@ -1763,10 +1814,8 @@ function render()
 	count.Text = string.format("%d / %d", n, SLOTS)
 	fill.Size = UDim2.fromScale(n / SLOTS, 1)
 	-- Cruise where the reference shows Lv. and Power (4.45 open question; display only, the draft's members summed).
-	cruiseTotal.Text = string.format(
-		'Cruise: <font family="rbxasset://fonts/families/Kalam.json" size="34">%s</font>',
-		HudFormat.RateText(total)
-	)
+	cruiseValue = total
+	cruiseText()
 	local changed = dirty()
 	-- An off button dulls its paper and ink (Ink owns the transparencies).
 	for button, on in { [deploy] = changed and n > 0, [quick] = n < SLOTS } do
