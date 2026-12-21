@@ -9868,30 +9868,24 @@ function UiScenarios.DismissWelcome()
 	player:SetAttribute("World2WelcomeShow", nil)
 end
 
--- The Daily Rewards popup (Client/BoostDailyUi) opens by itself once per UTC day, up to a second after the save loads,
--- while today's reward is unclaimed; it counts as an open panel (docs/BUGS.md ui-harness-daily-popup). Closed before a
--- run the way a player closes it (PanelSwitch "Daily"); after that it stays closed for the day. A bounded wait first
--- lets a pending auto-open happen, so it cannot open in the middle of a scenario. Scenarios that check the Daily view
--- open it themselves (setPanels).
+-- The Daily Rewards popup (Client/BoostDailyUi) opens by itself once per UTC day while today's reward is unclaimed; it
+-- counts as an open panel (docs/BUGS.md ui-harness-daily-popup). Closed before a run the way a player closes it
+-- (PanelSwitch "Daily"). Its auto-open can be held for a long time (save not known, a new player's first run not over,
+-- any panel or dimming popup open), so no wait is long enough (docs/BUGS.md ui-harness-daily-late-open): instead today's
+-- auto-open is marked done on its ScreenGui (AutoShownDay, kept there so a UI test can set it), the state a player
+-- reaches by closing it, so it cannot open in the middle of a scenario. "Daily" opens at once (no page wash), so the
+-- auto-open marks the day and shows the popup in one step and none is ever half-way. Scenarios that check the Daily
+-- view open it themselves (setPanels).
 -- (No chunk-level local here: this chunk is at Luau's 200-local limit.)
 function UiScenarios.DismissDaily()
-	local autoOpenWait = 2.5 -- s: BoostDailyUi checks once a second
 	local gui = player:FindFirstChildOfClass("PlayerGui")
-	local backdrop = gui and gui:FindFirstChild("DailyBoosts") and gui.DailyBoosts:FindFirstChild("ModalBackdrop")
+	local screen = gui and gui:FindFirstChild("DailyBoosts")
+	local backdrop = screen and screen:FindFirstChild("ModalBackdrop")
 	if not (backdrop and backdrop:IsA("GuiObject")) then
 		return
 	end
-	local today = math.floor(os.time() / 86400)
-	if
-		not backdrop.Visible
-		and player:GetAttribute("DataLoaded") == true
-		and player:GetAttribute("DailyLast") ~= today
-	then
-		local deadline = os.clock() + autoOpenWait
-		while not backdrop.Visible and os.clock() < deadline do
-			task.wait(0.05)
-		end
-	end
+	-- Always, claimed or not: a later fixture that unclaims today (daily_unclaimed) must not re-arm the auto-open mid-run
+	screen:SetAttribute("AutoShownDay", math.floor(os.time() / 86400))
 	if backdrop.Visible then
 		local switch = panelSwitch()
 		if switch and type(switch.Close) == "function" then

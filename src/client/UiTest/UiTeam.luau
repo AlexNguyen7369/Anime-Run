@@ -778,60 +778,78 @@ function Module.Build(h)
 		checkButton(res)
 		checkPlace(res)
 		local restore = h.setPanels({ T.Panel })
-		checkPanel(res)
-		-- The altars, footer and roster show the Team the server set (A, B; altar 3 empty), unchanged: Ready, Deploy off
-		local applied = setup(res, "team_states")
-		if applied then
-			local ids = fixtureIds()
-			local ab = ids[1] and ids[2] and (ids[1] .. "," .. ids[2]) or "?"
-			check(res, "team_fixture_set", waitIs(team, ab), ab)
-			restore()
-			-- The fixture changed the saved Team under the open page, so its close stops on the Deploy / Discard question
-			-- (docs/BUGS.md ui-team-page-left-open: the page then stayed open, the reopen below counted it as open before,
-			-- and the last restore left Team open over ui_sidekicks). Answer it as Discard does, then reopen.
-			if panelSwitch().IsOpen(T.PanelSwitchName) then
-				panelSwitch().ForceClose(T.PanelSwitchName)
-			end
-			check(
-				res,
-				"team_closed_before_reopen",
-				waitIs(function()
-					return shown(h.find(T.Panel))
-				end, false),
-				false
-			)
-			restore = h.setPanels({ T.Panel }) -- reopen: the draft is the saved Team on open
-			checkDraft(res, "team_ab", { ids[1], ids[2] }, T.Ready, false)
-			local tab = h.find(T.Tabs .. "/Characters")
-			check(res, "team_characters_tab_active", tab and tab:GetAttribute("Active"), true)
-			local wrong = waitIs(function()
-				return #rosterProblems({ ids[1], ids[2] }) == 0
-			end, true)
-			h.checkList(res, "team_ab_roster", wrong and {} or rosterProblems({ ids[1], ids[2] }))
-			-- 112999f: a gamepad starts on the first altar (FirstFocus), not on Close; only Altar1 carries it
-			local firstFocus = {}
-			for _, d in h.find(T.Panel) and h.find(T.Panel):GetDescendants() or {} do
-				if d:IsA("GuiButton") and d:GetAttribute("FirstFocus") then
-					table.insert(firstFocus, d.Name)
+		local applied, relicsSet = false, false
+		-- docs/BUGS.md ui-team-page-left-open follow-up: the teardown below runs even when the body throws, so an error
+		-- never leaves the Team page open over the next scenario; the error is raised again after it (scenario_ran fails).
+		-- Studio seam: the player attribute UiTestTeamThrow makes the body throw right after the reopen.
+		local ran, err = xpcall(function()
+			checkPanel(res)
+			-- The altars, footer and roster show the Team the server set (A, B; altar 3 empty), unchanged: Ready, Deploy off
+			applied = setup(res, "team_states")
+			if applied then
+				local ids = fixtureIds()
+				local ab = ids[1] and ids[2] and (ids[1] .. "," .. ids[2]) or "?"
+				check(res, "team_fixture_set", waitIs(team, ab), ab)
+				restore()
+				-- The fixture changed the saved Team under the open page, so its close stops on the Deploy / Discard question
+				-- (docs/BUGS.md ui-team-page-left-open: the page then stayed open, the reopen below counted it as open before,
+				-- and the last restore left Team open over ui_sidekicks). Answer it as Discard does, then reopen.
+				if panelSwitch().IsOpen(T.PanelSwitchName) then
+					panelSwitch().ForceClose(T.PanelSwitchName)
 				end
-			end
-			check(res, "team_first_focus_is_altar1", table.concat(firstFocus, ","), "Altar1")
-			for n = 1, SIZE do
-				local a = altar(n)
 				check(
 					res,
-					"team_altar" .. n .. "_remove_hidden_at_open",
-					shown(a and a:FindFirstChild("Remove")),
+					"team_closed_before_reopen",
+					waitIs(function()
+						return shown(h.find(T.Panel))
+					end, false),
 					false
 				)
+				restore = h.setPanels({ T.Panel }) -- reopen: the draft is the saved Team on open
+				if player:GetAttribute("UiTestTeamThrow") == true then
+					error("UiTestTeamThrow: thrown after the reopen (Studio seam)", 0)
+				end
+				checkDraft(res, "team_ab", { ids[1], ids[2] }, T.Ready, false)
+				local tab = h.find(T.Tabs .. "/Characters")
+				check(res, "team_characters_tab_active", tab and tab:GetAttribute("Active"), true)
+				local wrong = waitIs(function()
+					return #rosterProblems({ ids[1], ids[2] }) == 0
+				end, true)
+				h.checkList(res, "team_ab_roster", wrong and {} or rosterProblems({ ids[1], ids[2] }))
+				-- 112999f: a gamepad starts on the first altar (FirstFocus), not on Close; only Altar1 carries it
+				local firstFocus = {}
+				for _, d in h.find(T.Panel) and h.find(T.Panel):GetDescendants() or {} do
+					if d:IsA("GuiButton") and d:GetAttribute("FirstFocus") then
+						table.insert(firstFocus, d.Name)
+					end
+				end
+				check(res, "team_first_focus_is_altar1", table.concat(firstFocus, ","), "Altar1")
+				for n = 1, SIZE do
+					local a = altar(n)
+					check(
+						res,
+						"team_altar" .. n .. "_remove_hidden_at_open",
+						shown(a and a:FindFirstChild("Remove")),
+						false
+					)
+				end
+				relicsSet = setup(res, "relic_states")
+				if relicsSet then
+					task.wait(0.5)
+					checkGear(res, { ids[1], ids[2] })
+					setup(res, "restore:relic_states")
+					relicsSet = false
+				end
 			end
-			if setup(res, "relic_states") then
-				task.wait(0.5)
-				checkGear(res, { ids[1], ids[2] })
-				setup(res, "restore:relic_states")
-			end
-		end
+		end, debug.traceback)
 		restore()
+		if not ran and panelSwitch().IsOpen(T.PanelSwitchName) then
+			-- the body stopped part way: its draft may differ from the saved Team, so answer the question as Discard does
+			panelSwitch().ForceClose(T.PanelSwitchName)
+		end
+		if relicsSet then
+			setup(res, "restore:relic_states") -- the body threw between setting the relics and putting them back
+		end
 		-- After the close: put back while the page is open, the saved Team would differ from its A, B draft, and the
 		-- close would stop on ConfirmClose (the panel stays open for the next scenario)
 		if applied then
@@ -846,6 +864,9 @@ function Module.Build(h)
 			end, false),
 			false
 		)
+		if not ran then
+			error(err, 0)
+		end
 	end
 
 	-- Entry points (design doc 4.45). The presses themselves are clicks (open_summon, summon_key_g, open_team_minibar).
