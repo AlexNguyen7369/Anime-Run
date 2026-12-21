@@ -187,6 +187,24 @@ function RelayLook.CardAnswer(how, pending, shown)
 	return RelayLook.CardCloseSends(how)
 end
 
+-- What the accept card does as it shows: "live" for an unanswered invite (`pending`); "shut" when its invite closed while
+-- the card was held back behind another page's close guard (`closedWhileHeld`: it never comes up); otherwise "keep", a
+-- card opened with no invite (the UI tests open every panel), which stays open as the duel card does and sends nothing.
+function RelayLook.CardOnShow(pending, closedWhileHeld)
+	if pending then
+		return "live"
+	elseif closedWhileHeld then
+		return "shut"
+	end
+	return "keep"
+end
+
+-- As an invite closes: whether its card was still held back (unanswered `pending`, never `live`, not `open` on screen),
+-- so the delayed open that may still come is shut. A dismissed live card was never held back.
+function RelayLook.CardClosedWhileHeld(pending, live, open)
+	return pending == true and not live and not open
+end
+
 -- Whether `me` is one of the lobby's players (pending invitees are not).
 function RelayLook.IsMember(lobby, me)
 	local players = RelayLook.Members(lobby)
