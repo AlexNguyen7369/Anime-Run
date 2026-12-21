@@ -78,6 +78,7 @@ local GREEN = {
 		{ "Scenarios.world2_skies", 8 },
 		{ "Scenarios.world2_summon", 21 },
 		{ "Scenarios.world2_team", 42 },
+		{ "Scenarios.weather_variant_models", 4 }, -- new 2026-12-21 (L15: weather_variant_own_model_* lookup fixtures)
 		{ "Scenarios.world2_welcome", 26 },
 		{ "Scenarios.badges", 64 }, -- design doc 4.51 (2026-12-08)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
@@ -167,6 +168,7 @@ local GREEN = {
 		{ "Scenarios.world2_skies", 81 },
 		{ "Scenarios.world2_summon", 21 },
 		{ "Scenarios.world2_team", 43 },
+		{ "Scenarios.weather_variant_models", 4 }, -- new 2026-12-21 (L15: weather_variant_own_model_* lookup fixtures)
 		{ "Scenarios.world2_welcome", 24 },
 		{ "Scenarios.badges", 65 }, -- design doc 4.51 (2026-12-08)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
