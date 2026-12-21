@@ -2,6 +2,8 @@
 #   Blender -b --factory-startup --python tools/blender/build_boss_event.py -- build [<id> ...]
 #   Blender -b --factory-startup --python tools/blender/build_boss_event.py -- sheet
 #   Blender -b --factory-startup --python tools/blender/build_boss_event.py -- export <id> ...
+#   Blender -b --factory-startup --python-exit-code 1 --python tools/blender/build_boss_event.py -- check [<id> ...]
+# check builds each model's meshes only (no save, no render) and exits 1 if a convex solid has a face pointing inward.
 # export reads assets/characters_avatar/<id>/<id>.blend and writes build/avatar_glb/<id>.glb for upload_avatar.py.
 # avatar_merge.py keeps only meshes under an R15 name and avatar_paint.py always makes 6 body blocks, so these models do
 # not use them: each is a set of named parts with their origin at the joint, faceted solids on one ramp texture
@@ -44,6 +46,22 @@ def lerp(a, b, t):
 	return a + (b - a) * t
 
 
+class InwardFaces(RuntimeError):
+	"""A convex solid with a face whose normal points into it (docs/BUGS.md sidekick-block-normals): the baked light
+	swaps its lit and dark sides, or the face drops out of a render. Raised by Model.add, so the build fails."""
+
+
+def inward_faces(faces, centre):
+	"""The faces (bmesh) of a convex solid whose normal does not point away from `centre`: normal . (face centre - centre)
+	not above zero. A self-crossing face (a ring out of order) has a near-zero normal and counts too."""
+	return [f for f in faces if f.normal.length < 0.5 or f.normal.dot(f.calc_center_median() - centre) <= 1e-9]
+
+
+# Model.block's ring, clockwise seen from above: the corners' points are written (+x+y), (-x+y), (-x-y), (+x-y), each pair
+# in the wrong order for a walk round the ring, so swap within each pair, then reverse.
+BLOCK_RING = (6, 7, 4, 5, 2, 3, 0, 1)
+
+
 class Model:
 	def __init__(self, cid, ramps, parts, pose=None, a=0.5, b=0.42, atlas_h=256, neon=(), glow=1.25, light=LIGHT):
 		"""parts = name -> (joint position, parent name or None). pose = name -> display rotation in degrees. a, b = default paint level and facet contrast. neon = parts drawn emissive, at glow strength. light = the baked light direction."""
@@ -53,9 +71,10 @@ class Model:
 		self.uv = {n: b.loops.layers.uv.new("UVMap") for n, b in self.bm.items()}
 		self.count = 0
 
-	def add(self, part, ramp, verts, faces, a=None, b=None, g=0.08, tone=0.03, jit=0.0, extra=None, smooth=False, keep=False):
+	def add(self, part, ramp, verts, faces, a=None, b=None, g=0.08, tone=0.03, jit=0.0, extra=None, smooth=False, keep=False, convex=False):
 		"""One solid. One light value per triangle from its normal, a soft height gradient inside: hard facets, soft paint.
-		smooth: the light value follows vertex normals instead, on smooth-shaded faces. keep: trust the winding, for open surfaces."""
+		smooth: the light value follows vertex normals instead, on smooth-shaded faces. keep: trust the winding, for open surfaces.
+		convex: the solid is convex, so every face must point away from its centre; one that does not fails the build (InwardFaces)."""
 		self.count += 1
 		a, b = self.a if a is None else a, self.b if b is None else b
 		rng = random.Random(f"{self.cid}{self.count}")
@@ -65,6 +84,14 @@ class Model:
 			tmp.faces.new([vs[i] for i in f])
 		if not keep:
 			bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces[:])
+		if convex:
+			tmp.normal_update()
+			centre = sum((v.co for v in tmp.verts), Vector()) / len(tmp.verts)
+			bad = inward_faces(tmp.faces, centre)
+			if bad:
+				count = len(tmp.faces)
+				tmp.free()
+				raise InwardFaces(f"{self.cid} {part} solid {self.count}: {len(bad)} of {count} faces point inward")
 		bmesh.ops.triangulate(tmp, faces=tmp.faces[:])
 		for v in tmp.verts:
 			if jit:
@@ -95,7 +122,11 @@ class Model:
 		return verts, faces
 
 	def block(self, part, ramp, x, y, z1, z0, hw, hd, ch=0.05, flare=0.0, mids=(), **kw):
-		"""A chunky chamfered box from z1 down to z0. flare widens the bottom; mids add rows, more big planes under jit."""
+		"""A chunky chamfered box from z1 down to z0. flare widens the bottom; mids add rows, more big planes under jit.
+		Each corner writes its two chamfer points in the order below, which is not their order round the ring (a loft over
+		it crosses itself). The faces walk the ring as BLOCK_RING gives it, clockwise seen from above, so every face points out
+		by construction and recalc_face_normals is not needed (docs/BUGS.md sidekick-block-normals). The points keep their
+		order, so a jittered block moves exactly as before."""
 		rows = [(z1, hw - ch, hd - ch), (z1 - ch, hw, hd)]
 		rows += [(m, hw + flare * (z1 - m) / (z1 - z0), hd + flare * (z1 - m) / (z1 - z0)) for m in mids]
 		rows += [(z0 + ch, hw + flare, hd + flare), (z0, hw + flare - ch, hd + flare - ch)]
@@ -103,7 +134,15 @@ class Model:
 		for z, w, d in rows:
 			c = 0.2 * min(w, d)
 			rings.append([(x + qx * w + ax * c, y + qy * d + ay * c, z) for qx, qy, cs in ((1, 1, ((-1, 0), (0, -1))), (-1, 1, ((0, -1), (1, 0))), (-1, -1, ((1, 0), (0, 1))), (1, -1, ((0, 1), (-1, 0)))) for ax, ay in cs])
-		self.add(part, ramp, *self._loft(rings), **kw)
+		verts = [p for r in rings for p in r]
+		n, last = len(BLOCK_RING), len(rings) - 1
+
+		def at(i, k):
+			return i * n + BLOCK_RING[k % n]
+
+		faces = [(at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)) for i in range(last) for k in range(n)]  # sides
+		faces += [[at(0, k) for k in reversed(range(n))], [at(last, k) for k in range(n)]]  # top up, bottom down
+		self.add(part, ramp, verts, faces, keep=True, convex=True, **kw)
 
 	def path(self, part, ramp, pts, hw, hd=None, n=8, **kw):
 		"""A loft along a polyline. hw is across (lateral), hd the other way; scalars or one per point. n = 4 or 8: boxy; other n: round."""
@@ -1405,6 +1444,21 @@ def export_glb(cid):
 	print(f"EXPORTED {cid} tris={tris} {os.path.getsize(path)} bytes")
 
 
+def check(ids):
+	"""Builds each model's meshes (no save, no render) and returns 1 if any convex solid has an inward face, else 0."""
+	failed = 0
+	for cid in ids or sorted({*BUILDS, *MODELS}):
+		build_avatar.reset()
+		try:
+			m = (BUILDS.get(cid) or MODELS[cid])()
+			print(f"CHECK ok {cid} solids={getattr(m, 'count', '?')}")
+		except InwardFaces as e:
+			failed += 1
+			print(f"CHECK FAIL {e}")
+	print(f"CHECK models_failed={failed}")
+	return 1 if failed else 0
+
+
 def main():
 	argv = sys.argv[sys.argv.index("--") + 1 :]
 	if argv[0] == "build":
@@ -1415,6 +1469,8 @@ def main():
 	elif argv[0] == "export":
 		for cid in argv[1:]:
 			export_glb(cid)
+	elif argv[0] == "check":
+		sys.exit(check(argv[1:]))
 
 
 if __name__ == "__main__":
