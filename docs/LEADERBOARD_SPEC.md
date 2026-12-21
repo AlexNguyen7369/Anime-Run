@@ -14,9 +14,9 @@ Design doc rules:
   are left untouched." "The Best Roll pedestal stays and keeps showing the server's best roll." "Speed Doubler game
   passes are removed for now".
 - DD 4.13, line 192 (owner 2026-11-01): removed "the Speed leaderboard".
-- DD 4.43, line 616 (owner 2026-11-11): the Best Roll building stands on the showpiece ring at (83.9, 3.1), front
+- DD 4.43, line 620 (owner 2026-11-11): the Best Roll building stands on the showpiece ring at (83.9, 3.1), front
   facing the spawn. (Spot replaced 2026-11-30 by DD 4.43 "Sakura Dojo Hub" item 1: beside the Race Start gate opposite the
-  Sensei.)
+  Sensei, at world (-42.0, 84.1) (`docs/WORLD_REDESIGN_SPEC.md` 4.5, **proposed**).)
 - DD 4.43 "Sakura Dojo Hub" item 2 (owner 2026-11-30): the leaderboards return as new board models; the logic and stores
   are kept (replaces DD 4.16's removal).
 - DD 7, line 1085 (owner 2026-11-30, approved as recommended): `docs/LEADERBOARD_SPEC.md` is written from the code for
@@ -85,10 +85,10 @@ The pedestal stays and shows the best roll (DD 4.16, line 244).
 - Built by `Shared/SpawnArea` as `Workspace.SpawnArea.BestRoll` (`src/shared/SpawnArea.luau:2109-2171`): a round
   three-layer stone platform with a gold stripe (`Pedestal`, `Stripe`, `Top`), a `CharacterMount` attachment on top,
   and a `Stats` billboard with `Title` "BEST ROLL EVER", `Odds`, `Character` and `Player`.
-- Placed at its ring slot, world (83.9, 3.1) (`src/shared/LeaderboardConfig.luau:25-35`; DD 4.43, line 616). Under DD 4.43
-  "Hub layout H1" (owner 2026-11-30) Best Roll keeps its place; the Shop it once faced moved into the Market cluster
-  behind the spawn. Replaced 2026-11-30 by DD 4.43 "Sakura Dojo Hub" item 1: Best Roll moves beside the Race Start gate,
-  opposite the Sensei (`docs/WORLD_REDESIGN_SPEC.md` 4.5, **proposed**).
+- Placed beside the Race Start gate, flanking its left end opposite the Sensei, at world (-42.0, 84.1) (DD 4.43 "Sakura
+  Dojo Hub" item 1, owner 2026-11-30; `docs/WORLD_REDESIGN_SPEC.md` 4.5 and `assets/hub_draft/report.md` "Positions
+  (draft 2)", **proposed**; `src/shared/HubLayout.luau:23`, `src/shared/LeaderboardConfig.luau:44-46`). Was its ring
+  slot at (83.9, 3.1) (DD 4.43 "Spawn showpiece", owner 2026-11-11), kept under "Hub layout H1" (owner 2026-11-30).
 - Filled by `LeaderboardService` from row 1 of the `RarestCharacter` board (`src/server/LeaderboardService.luau:227-254`):
   `Odds` = "1 in <Chance>" (`HudFormat.Odds`), `Character` = the catalog character with that `Chance`, `Player` =
   "by <name>"; `NO_DATA` with no row. The character's runner rig stands on the mount at `MODEL_SCALE`, its name label
@@ -99,7 +99,7 @@ The pedestal stays and shows the best roll (DD 4.16, line 244).
 
 | Number | Value | Where | Status |
 |---|---|---|---|
-| Position (world) | (83.9, 3.1) | `src/shared/LeaderboardConfig.luau:28` | fixed (DD 4.43:616, the arrangement); size **proposed** |
+| Position (world) | (-42.0, 84.1); was (83.9, 3.1) | `src/shared/HubLayout.luau:23`, `src/shared/LeaderboardConfig.luau:44-46` | beside the gate opposite the Sensei fixed (DD 4.43 "Sakura Dojo Hub" item 1); coordinates and size **proposed** (WRS 4.5) |
 | `RADIUS` | 9 studs | `src/shared/LeaderboardConfig.luau:47` | **proposed** |
 | `HEIGHT` | 2 studs | `src/shared/LeaderboardConfig.luau:48` | **proposed** |
 | `MODEL_SCALE` | 3.5 | `src/shared/LeaderboardConfig.luau:49` | **proposed** |
