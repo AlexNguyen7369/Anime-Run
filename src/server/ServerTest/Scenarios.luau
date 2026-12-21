@@ -13057,6 +13057,10 @@ do
 	Scenarios.duel_countdown_forfeit_no_win = security.duel_countdown_forfeit_no_win -- S-09, design doc 4.49
 	Scenarios.duel_pick_cancel = security.duel_pick_cancel -- U05 (server side), design doc 4.49
 	Scenarios.duel_held_target_and_target_left = security.duel_held_target_and_target_left -- design doc 4.49 (owner 2026-11-30)
+	-- S-12, an Edit-mode manual run only (lead 2026-12-21, L20d): it reads Script.Source, which needs plugin security, so
+	-- no Play harness list can run it and it is in no TestConfig list. Its rule is checked offline on every full suite run by
+	-- tools/lune/harness_guard_check. Run it by hand from an Edit-mode command: require ServerTest.Scenarios, then
+	-- .harness_scripts_guard_studio().
 	Scenarios.harness_scripts_guard_studio = security.harness_scripts_guard_studio
 	Scenarios.boss_dodge_huge_index_refused = security.boss_dodge_huge_index_refused
 	Scenarios.auto_toggle_burst_limited = security.auto_toggle_burst_limited
