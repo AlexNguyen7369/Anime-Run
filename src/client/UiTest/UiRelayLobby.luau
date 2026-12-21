@@ -16,6 +16,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
 local CollectionService = game:GetService("CollectionService")
 
 local FLOOR = 13 -- px on screen (design doc 4.42)
@@ -82,6 +83,8 @@ function Module.Build(h)
 	local player = Players.LocalPlayer
 	local playerGui = player:WaitForChild("PlayerGui")
 	local Look = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RelayLook"))
+	local UiSpec = require(script.Parent:WaitForChild("UiSpec"))
+	local PanelSwitch = require(script.Parent.Parent:WaitForChild("PanelSwitch"))
 	local T = Look.Text
 
 	local function settle(n)
@@ -113,13 +116,46 @@ function Module.Build(h)
 			Toast = gui and gui:FindFirstChild("Toast"),
 		}
 	end
-	local function feed(p, msg)
-		p.Feed:Fire(msg)
+	-- The harness's motion waits (UiSpec.Waits, as setPanels): a panel that opened (the handscroll unroll and ink-in,
+	-- design doc 4.46, and its first fit in the band) is measured once PanelMotion has passed; one that is closing must be
+	-- hidden within PanelClose (its roll-up), so a close check never reads it mid-roll. Bounded; the checks still assert.
+	local function openNow()
+		return { Relay = PanelSwitch.IsOpen("Relay"), RelayInvite = PanelSwitch.IsOpen("RelayInvite") }
+	end
+	local function settleMotion(p, before)
+		settle(1) -- the seam's BindableEvents run deferred (Workspace.SignalBehavior): let the handler act first
+		local reduced = GuiService.ReducedMotionEnabled or player:GetAttribute("ReduceEffects") == true
+		local now = openNow()
+		if not reduced and ((now.Relay and not before.Relay) or (now.RelayInvite and not before.RelayInvite)) then
+			task.wait(UiSpec.Waits.PanelMotion)
+		end
+		local deadline = os.clock() + UiSpec.Waits.PanelClose
+		while
+			os.clock() < deadline
+			and (
+				(p.Panel.Visible and not PanelSwitch.IsOpen("Relay"))
+				or (p.Invite.Visible and not PanelSwitch.IsOpen("RelayInvite"))
+			)
+		do
+			task.wait()
+		end
 		settle(3)
 	end
+	local function feed(p, msg)
+		local before = openNow()
+		p.Feed:Fire(msg)
+		settleMotion(p, before)
+	end
 	local function press(p, what)
+		local before = openNow()
 		p.Press:Fire(what)
-		settle(3)
+		settleMotion(p, before)
+	end
+	-- Runs fn (a close or open outside the seam: PanelSwitch, RelayState) and settles the same way.
+	local function acted(p, fn)
+		local before = openNow()
+		fn()
+		settleMotion(p, before)
 	end
 	local function sent(p)
 		local ok, log = pcall(HttpService.JSONDecode, HttpService, p.Seam:GetAttribute("Sent") or "[]")
@@ -128,7 +164,14 @@ function Module.Build(h)
 	local function lastSent(p)
 		local log = sent(p)
 		local last = log[#log]
-		return last and table.concat(last, ",") or "none", #log
+		if not last then
+			return "none", #log
+		end
+		local words = {}
+		for i, v in last do
+			words[i] = tostring(v) -- Respond carries a boolean
+		end
+		return table.concat(words, ","), #log
 	end
 	local function nameOf(id)
 		if id == player.UserId then
@@ -428,8 +471,9 @@ function Module.Build(h)
 		line = lastSent(p)
 		h.check(res, "relay_leave_sends", line, "Leave", line == "Leave")
 		h.check(res, "relay_leave_closes", drawn(p.Panel), false, not drawn(p.Panel))
-		player:SetAttribute("RelayState", nil) -- the server ends this player's lobby after Leave
-		settle(3)
+		acted(p, function()
+			player:SetAttribute("RelayState", nil) -- the server ends this player's lobby after Leave
+		end)
 		h.check(res, "relay_left_stays_closed", drawn(p.Panel), false, not drawn(p.Panel))
 
 		-- the guest's view: the strip only
@@ -462,16 +506,18 @@ function Module.Build(h)
 		h.check(res, "relay_closed_toast", textOf(p.Toast), Look.ClosedText("HostLeft"), toastOk)
 		h.check(res, "relay_closed_alone_keeps_panel", drawn(p.Panel), true, drawn(p.Panel))
 		judgeLayout(res, p.Toast, "relay_toast")
-		player:SetAttribute("RelayState", nil)
-		settle(3)
+		acted(p, function()
+			player:SetAttribute("RelayState", nil)
+		end)
 		h.check(res, "relay_guest_cleared_closes", drawn(p.Panel), false, not drawn(p.Panel))
 
 		-- the host's lobby clears (nobody accepted or pending): the panel stays, back to the no-lobby view
 		lobby = { Kind = "Lobby", Host = me, Players = { me }, Pending = { FRIENDS[1].UserId } }
 		player:SetAttribute("RelayState", "Lobby")
 		feed(p, lobby)
-		player:SetAttribute("RelayState", nil)
-		settle(3)
+		acted(p, function()
+			player:SetAttribute("RelayState", nil)
+		end)
 		h.check(res, "relay_host_cleared_keeps_panel", drawn(p.Panel), true, drawn(p.Panel))
 		judgeStrip(res, p, nil, "relay_host_cleared")
 		rows, want = friendRows(p), wantRows(nil)
@@ -486,8 +532,9 @@ function Module.Build(h)
 
 		-- Running closes the panel
 		feed(p, { Kind = "Lobby", Host = me, Players = { me, FRIENDS[1].UserId }, Pending = {} })
-		player:SetAttribute("RelayState", "Running")
-		settle(3)
+		acted(p, function()
+			player:SetAttribute("RelayState", "Running")
+		end)
 		h.check(res, "relay_running_closes_panel", drawn(p.Panel), false, not drawn(p.Panel))
 		player:SetAttribute("RelayState", nil)
 
@@ -535,17 +582,16 @@ function Module.Build(h)
 
 		-- dismissed any other way, the live card answers no once: another panel opening over it, then Escape or the X
 		-- (PanelSwitch.Close)
-		local PanelSwitch = require(script.Parent.Parent:WaitForChild("PanelSwitch"))
 		local function dismissed(name, close)
 			feed(p, { Kind = "Invited", Host = host.UserId, Seconds = 15 })
 			local _, n0 = lastSent(p)
-			close()
-			settle(3)
+			acted(p, close)
 			local last, n1 = lastSent(p)
 			h.check(res, name, last .. " x" .. (n1 - n0), "Respond,false x1", last == "Respond,false" and n1 == n0 + 1)
 			h.check(res, name .. "_closes", drawn(p.Invite), false, not drawn(p.Invite))
-			PanelSwitch.Close("RelayInvite")
-			settle(3)
+			acted(p, function()
+				PanelSwitch.Close("RelayInvite")
+			end)
 			local _, n2 = lastSent(p)
 			h.check(res, name .. "_once", n2 - n1, 0, n2 == n1)
 		end
