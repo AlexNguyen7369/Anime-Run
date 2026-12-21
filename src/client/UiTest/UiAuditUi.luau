@@ -625,10 +625,11 @@ function Audit.Build(h)
 
 	---------------------------------------------------------------------------------------------------------------
 	-- U08: the once-a-second auto-open (BoostDailyUi) calls showDaily -> PanelSwitch.Toggle("Daily") whenever today is
-	-- unclaimed and it has not auto-opened today, whatever panel is open. Its "already shown today" flag is a script
-	-- local, so the test re-arms it the way a new UTC day does: with Shop open and DailyLast = yesterday (local, never
-	-- replicated), BoostDailyUi is restarted (its old ScreenGui destroyed first, so its loops end), and its first tick
-	-- sees an unclaimed day it has not shown. NeedsStarter must be off (a new player's popup is held until the first run).
+	-- unclaimed and it has not auto-opened today, whatever panel is open. Its "already shown today" flag is the
+	-- DailyBoosts ScreenGui's AutoShownDay attribute (UiScenarios.DismissDaily sets it to today before every run), so the
+	-- test re-arms it the way a new UTC day does: with Shop open and DailyLast = yesterday (local, never replicated),
+	-- BoostDailyUi is restarted (its old ScreenGui destroyed first, so its loops end; the new one starts at -1), and its
+	-- first tick sees an unclaimed day it has not shown. NeedsStarter must be off (a new player's popup is held until the first run).
 	function scenarios.ui_daily_auto_open_waits_for_panel(res)
 		h.waitGuis()
 		local scripts = player:FindFirstChildOfClass("PlayerScripts")

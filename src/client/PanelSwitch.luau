@@ -22,6 +22,9 @@ local openedAt = {}
 local closeGuards = {} -- name -> fn() returning true to keep the panel open (it asks the player first)
 local backs = {} -- name -> fn() returning true when Back closed one of the panel's own overlays instead
 local afterGuard = nil -- the page asked for while another page's close guard asked first: it opens after that closes
+-- { Name } of the page ForceClose opens once the closing page's wash covers; a Close of that page or any newer open
+-- request drops it, so a page shut in that window never flashes open (docs/BUGS.md panelswitch-delayed-open-not-cancelled)
+local delayedOpen = nil
 local OPEN_GUARD = 0.3
 local changed = Instance.new("BindableEvent")
 PanelSwitch.Changed = changed.Event -- fires after any panel opens or closes (deferred)
@@ -394,6 +397,13 @@ function PanelSwitch.Toggle(name)
 		return true
 	end
 	if open then
+		-- The newest open request wins: a page still waiting to open after ForceClose or under its own wash is dropped.
+		delayedOpen = nil
+		for other, p in panels do
+			if other ~= name and wanted[other] and not p.Visible then
+				wanted[other] = false -- its delayed apply sees this and does nothing
+			end
+		end
 		-- Another open page with an unsaved draft asks first (Team Setup's Deploy / Discard, design doc 4.45);
 		-- this page opens once that one closes (Deploy or Discard).
 		afterGuard = nil
@@ -477,7 +487,13 @@ function PanelSwitch.ForceClose(name)
 	local pending = afterGuard
 	afterGuard = nil
 	if pending and pending ~= name then
+		local token = { Name = pending }
+		delayedOpen = token
 		task.delay(UiTransition.Cover(), function() -- under the closing page's wash
+			if delayedOpen ~= token then
+				return -- closed, or another page asked for, in the meantime
+			end
+			delayedOpen = nil
 			if not PanelSwitch.IsOpen(pending) then
 				PanelSwitch.Toggle(pending)
 			end
@@ -505,6 +521,16 @@ function PanelSwitch.Close(name)
 	-- never opens later.
 	if afterGuard == name then
 		afterGuard = nil
+	end
+	if delayedOpen and delayedOpen.Name == name then
+		delayedOpen = nil -- the same for a page ForceClose is about to open
+	end
+	-- Asked open but not shown yet (a Sakura page waits for its wash to cover): dropped before it ever shows.
+	local panel = panels[name]
+	if panel and wanted[name] and not panel.Visible then
+		wanted[name] = false
+		notify()
+		return
 	end
 	-- wanted false while still shown: a close is already under way (two Escape handlers), so it runs once.
 	if PanelSwitch.IsOpen(name) and wanted[name] then

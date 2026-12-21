@@ -403,6 +403,8 @@ if not only then
 	tool("altar_motion_test", "lune", { "run", "tools/lune/altar_motion_test" })
 	-- the loading screen preloads the model a team member wears, a shared one too (docs/BUGS.md loading-shared-model)
 	tool("loading_screen_test", "lune", { "run", "tools/lune/loading_screen_test" })
+	-- PanelSwitch's delayed opens are dropped by a Close or a newer open (docs/BUGS.md panelswitch-delayed-open-not-cancelled)
+	tool("panel_switch_test", "lune", { "run", "tools/lune/panel_switch_test" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
 	tool("write_hub_dressing --check", "python3", { "tools/blender/hub/write_hub_dressing.py", "--check" })
 	tool("write_hub_remodel --check", "python3", { "tools/blender/hub/write_hub_remodel.py", "--check" })
