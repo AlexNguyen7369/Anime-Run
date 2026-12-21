@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-21, agent 1): relay W1 endleg-write fix on orch/rec7/relay-endleg-write (off rec7 1cc9c479), pushed 01f147fa
+- Cause: finishTrack's jump takes a Speed power-up in the same step before the loss Result; with deferred signals the watcher saw that write after the Result. Product clean. The check now uses an attribute snapshot at the Result (red-proved with injected publish and RunHold writes); offline relay row pinned to SIGNALS=deferred, floor 160. Offline red 0 (W1 86 / 8521, W2 88 / 8832), audit PASS. Studio unrun (tunnel down). L14 portrait-outline paused at WIP 50cc6cd7 (77 of 87 portraits would change; list in agent scratch).
+
 ## RESUME HERE (2026-12-17, lead): relay complete offline at 48a51417 (red 0 both worlds; relay 159, relay_ui 103), draft PR #48, second fresh review APPROVE, all notes fixed. BLOCKED on the Mac tunnel (127.0.0.1:2222 refused since ~22:16 2026-12-16): Studio runs relay, ui_relay_lobby, ui_relay_run(_phone), full server and UI vs main baselines in both worlds; then mark ready for owner merge. Owner questions: no pay after out; win extras to the active leg only.
 
 ## RESUME HERE (2026-12-17, agent 1): relay PR #48 review fixes on orch/rec7/relay-run-4 (off rec7 dedde970), pushed 66821a3a

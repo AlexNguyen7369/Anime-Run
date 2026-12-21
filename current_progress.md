@@ -563,8 +563,9 @@
 560. 2026-12-17 — Alex Nguyen — Relay runs built and merged into feature/alex/rec7 (server, lobby and in-run UI, plus every PR #48 review fix); draft PR #48 open, Studio verification pending the Mac tunnel.
 561. 2026-12-17 — Alex Nguyen — PR #48 re-review notes fixed (no writes after a relay loss, host busy check on every invite, accept card declines on any dismissal, lobby panel opens only on joining); unseen-card rule decided; PanelSwitch delayed open logged in BUGS.
 562. 2026-12-21 — Alex Nguyen — Relay Studio run: server relay 159/160 in both worlds (test left 7 Relay.Hooks patched); fixed and the lune runner now mirrors the Studio patches_restored check (7de54b5a); lobby and W1 banner Studio fails delegated to agents 2 and 3.
+563. 2026-12-21 — Alex Nguyen — Relay W1 Studio fail (no_runner_write_after_endleg) traced to a same-step power-up write seen late under deferred signals; the check now judges runner attributes by value at the Result, and the offline relay row runs deferred like Studio (160/0 x10 both worlds).
 
 ## What's next
-**Fix the relay Studio failures (ui_relay_lobby 87/10 in both worlds; ui_relay_run banner over the roll toast at 1271x406), then re-run relay, the relay UI scenarios and the full server and UI runs in both worlds against the main baselines, and hand PR #48 to the owner.**
+**Run relay in Studio World 1 twice (expect 160/0) once the Mac tunnel is back, then the remaining relay UI and full runs in both worlds, and hand PR #48 to the owner.**
 
-**Why this is next:** PR #48 (relay, the last rec7 deliverable) stays a draft until it is green in Studio; the owner's merge depends on it.
+**Why this is next:** the W1 relay fail was the last known blocker on PR #48; only Studio can confirm the fix, and the owner's merge depends on it.
