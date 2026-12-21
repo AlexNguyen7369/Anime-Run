@@ -6,7 +6,7 @@ Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/server/ServerTest/TestConfig.luau:206`, `src/server/ServerTest/SpeedProbeTests.luau:2`,
 `src/server/ServerTest/SpeedProbeTests.luau:25`, `src/server/ServerTest/Scenarios.luau:3082`,
-`src/server/ServerTest/Scenarios.luau:12955`.
+`src/server/ServerTest/Scenarios.luau:13001`.
 
 Related specs (this file does not repeat them): `docs/WORLD_REDESIGN_SPEC.md` (World 1 layout, DD 4.10),
 `docs/WORLD2_SPEC.md` (World 2: place, save, travel, gate, tracks, cast; DD 4.47). Where this spec and WORLD2_SPEC

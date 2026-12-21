@@ -5,7 +5,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/UpgradeConfig.luau:3`, `src/shared/UpgradeTree.luau:3`, `src/server/UpgradeService.luau:2`,
-`src/server/Main.server.luau:218`, `src/server/ServerTest/Scenarios.luau:4068`, `:6121`, `:11440`, `:11544`.
+`src/server/Main.server.luau:218`, `src/server/ServerTest/Scenarios.luau:4068`, `:6121`, `:11472`, `:11576`.
 
 This file says how the tree is built. Every number and rule (bonuses, prices, gate, turbo tiers, UI colours, refusal
 reasons) lives in `docs/UPGRADE_TREE_SPEC.md`; where a number is needed here, this file names the spec section instead

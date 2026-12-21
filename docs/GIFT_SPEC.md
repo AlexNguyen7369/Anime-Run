@@ -126,7 +126,7 @@ used for gifts (`docs/SAVE_SPEC.md` 2a).
   an offline recipient. A `purchaseId` already there is not written again (`src/server/PlayerData.luau:414-445`).
 - Claim: every save runs `GiftMailbox.Merge`. Each mailbox entry not yet in the session's known `GiftReceipts` adds its
   potions to `Boosts` and is marked in `GiftReceipts` in the same write. No grant happens inside the transform
-  (`src/server/GiftMailbox.luau:20-47`, `src/server/PlayerData.luau:649`, `:649`). An entry that would lift a potion past
+  (`src/server/GiftMailbox.luau:20-47`, `src/server/PlayerData.luau:625`, `:649`). An entry that would lift a potion past
   1,000,000 (**proposed**) waits (`src/server/GiftMailbox.luau:28-34`).
 - The known receipts come from the load and from each successful save (`src/server/PlayerData.luau:300`, `:679`), so a
   failed claim save is applied once by a later save.

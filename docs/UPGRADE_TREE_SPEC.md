@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/shared/UpgradeConfig.luau:2`, `src/server/ServerTest/Scenarios.luau:6065`, `:11440`, `:11481`, `:11545`,
+Cited by: `src/shared/UpgradeConfig.luau:2`, `src/server/ServerTest/Scenarios.luau:6065`, `:11472`, `:11513`, `:11577`,
 `src/client/UiTest/UiProgression.luau:70`, `src/client/UiTest/UiSpec.luau:1172`, `:2777`, `:2799`, `:2906`,
 `src/client/UiTest/UiScenarios.luau:5056`, `:5310`.
 

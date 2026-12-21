@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/ServerTest/ShopPurchaseTests.luau:2` (sections 1-4), `src/server/ServerTest/Scenarios.luau:12875`,
+Cited by: `src/server/ServerTest/ShopPurchaseTests.luau:2` (sections 1-4), `src/server/ServerTest/Scenarios.luau:12908`,
 `src/client/UiTest/UiSpec.luau:926` (section 3).
 
 `docs/MONETIZATION_SPEC.md` is the parent spec for passes, ownership, odds and restricted players. It says it

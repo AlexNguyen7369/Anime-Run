@@ -5,7 +5,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/server/AdminService.luau:5`, `src/server/Main.server.luau:465`, `src/server/RunnerService.luau:464`,
-`src/server/ServerTest/Scenarios.luau:9618` (`Scenarios.admin`), `src/shared/VfxArea.luau:2`,
+`src/server/ServerTest/Scenarios.luau:9624` (`Scenarios.admin`), `src/shared/VfxArea.luau:2`,
 `src/client/VfxShowcase.client.luau:2`.
 
 IVS names: `/give <carId>` and `/equip <carId>` keep the IVS word "car"; here a car id is a character id.
@@ -13,7 +13,7 @@ IVS names: `/give <carId>` and `/equip <carId>` keep the IVS word "car"; here a 
 ## 1. Purpose and trust
 
 Chat commands for the owner to set up test states without the Studio command bar. Brief (user, 2026-10-01, quoted at
-`src/server/ServerTest/Scenarios.luau:9619-9620`): "chat admin commands so the owner can set stats while testing
+`src/server/ServerTest/Scenarios.luau:9625-9626`): "chat admin commands so the owner can set stats while testing
 instead of using the Studio command bar. Server-only; non-admins can never change anything."
 
 - The server parses and runs every command (`AdminService.Run`, `src/server/AdminService.luau:788`). The only remote

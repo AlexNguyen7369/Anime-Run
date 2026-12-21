@@ -102,7 +102,7 @@ that differs from that double) is taken as the new exact balance. So a direct se
   (`MoneyService.Balance`) with the exact requirement, so a balance $1 short is refused; with LIVE off it still
   compares the shown double (`CanRebirth(level, money.Value)`).
 - `SidekickService.luau:195` pre-check `(Gems) < cost`: only a fast refusal; `SpendGems` decides exactly.
-- `UpgradeService.luau:93` `state().Money` (CanBuy, the buyable badge) reads the double: the badge only; `Buy` decides.
+- `UpgradeService.luau:94` `state().Money` (CanBuy, the buyable badge) reads the double: the badge only; `Buy` decides.
 - `LeaderboardService.luau` `MoneyEarned` board: unchanged, log-scaled above 9e18 (owner-approved, 4.41).
 - A path added later that does `money.Value -= x` keeps today's rounding for that one step (no worse than today).
 

@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiContracts.luau:572`, `src/client/UiTest/UiSpec.luau:3768`,
+Cited by: `src/client/UiTest/UiContracts.luau:572`, `src/client/UiTest/UiSpec.luau:3835`,
 `src/client/UiTest/UiScenarios.luau:6289`.
 
 Name mapping: the file keeps its IVS name. In IVS it covered car icons and car model detail; in Anime Run car ->

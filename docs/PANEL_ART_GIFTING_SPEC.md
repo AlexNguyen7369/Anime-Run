@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/ServerTest/RunnerEffectTests.luau:2-4`, `src/server/ServerTest/Scenarios.luau:12957`.
+Cited by: `src/server/ServerTest/RunnerEffectTests.luau:2-4`, `src/server/ServerTest/Scenarios.luau:13003`.
 
 The name comes from IVS, where this spec covered Market art, gifting and the car's aura and trail effects (car ->
 character: IVS "chassis" is the runner's root part, IVS `EquippedAura` / `EquippedTrail` are now the per-slot

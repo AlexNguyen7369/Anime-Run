@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiSpec.luau:874` (whole spec), `:899` (section 1), `:919` (section 2 "Owned"), `:3218`;
+Cited by: `src/client/UiTest/UiSpec.luau:874` (whole spec), `:899` (section 1), `:919` (section 2 "Owned"), `:3284`;
 `src/client/UiTest/UiShopMarket.luau:2`; `src/server/ServerTest/ShopPurchaseTests.luau:3` and `:235` (section 2).
 
 `docs/MONETIZATION_SPEC.md` is the parent spec: pass effects, ownership (`Server/PassService`), odds disclosure and
