@@ -12975,6 +12975,7 @@ Scenarios.ghost_race = require(script.Parent.GhostRaceTests).ghost_race -- desig
 Scenarios.event_drops = require(script.Parent.EventDropTests).event_drops -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops"
 Scenarios.fix_pass = require(script.Parent.FixPassTests).fix_pass -- the UI fix pass (started by the owner 2026-12-08), offline half
 Scenarios.index_card_fit = require(script.Parent.IndexCardFitTests).index_card_fit -- the Index card name at 13 px (BUGS index-card-name-width)
+Scenarios.index_card_pages_fit = require(script.Parent.IndexCardPagesTests).index_card_pages_fit -- Sidekick / Relic cards at 13 px (BUGS index-sidekick-relic-card-name-width)
 Scenarios.boss_hud_fit = require(script.Parent.BossHudFitTests).boss_hud_fit -- the boss Team HUD at 13 px (BOSS_EVENT_SPEC "Team HUD", BUGS boss-prep-text-fits)
 Scenarios.duel_band = require(script.Parent.DuelBandTests).duel_band -- the duel panels in the shared band (DUEL_SPEC 3, owner 2026-12-21)
 Scenarios.boss_guide = require(script.Parent.BossGuideTests).boss_guide -- docs/BOSS_GUIDE_SPEC.md

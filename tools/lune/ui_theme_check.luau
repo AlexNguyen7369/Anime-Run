@@ -748,5 +748,43 @@ do
 	)
 end
 
+-- 17. The Index's Sidekick and Relic card pages (docs/BUGS.md index-sidekick-relic-card-name-width, leftovers L37;
+-- Shared/IndexCardFit.PageGrow, proposed): each page's name row and cell grow for its own longest name, and the ui_layout
+-- grid model follows. Scenarios.index_card_pages_fit judges the numbers.
+do
+	local index = fs.readFile("src/client/IndexAnimeStyle.luau")
+	check(
+		"index_pages_grow_in_place",
+		index:find('local grow = page == "Gallery" and nameGrow() or pageGrow(page)', 1, true) ~= nil
+	)
+	check("index_pages_cell_grows", index:find("CARD%.Desktop%)%.Cell\n%s*%+ pageGrow%(pageName%)") ~= nil)
+	check(
+		"index_pages_world_names",
+		index:find("IndexCardFit.PageGrow(page, WorldConfig.Id, variant, SidekickConfig, RelicConfig)", 1, true) ~= nil
+	)
+	local responsive = fs.readFile("src/client/UiTest/UiResponsive.luau")
+	check(
+		"index_pages_model_grow",
+		responsive:find("cells.Grow[variant] = fit.PageGrow(page, world, variant, sidekicks, relics)", 1, true) ~= nil
+	)
+	for _, page in { "SidekicksPage", "RelicsPage" } do
+		check(
+			"index_pages_model_own_table_" .. page,
+			responsive:find('["RacerIndex/Panel/Face/GridHost/' .. page .. '"] = table.clone(CARD_PAGE_CELLS)', 1, true)
+				~= nil
+		)
+	end
+	-- the pages list what RacerComponents builds: this world's Sidekick set and the boss drops; every boss's relics
+	local comps = fs.readFile("src/client/RollToast/Ui/RacerComponents.luau")
+	check(
+		"index_pages_sidekick_source",
+		comps:find("for _, list in { SidekickConfig.List, SidekickConfig.BossDrops } do", 1, true) ~= nil
+	)
+	check(
+		"index_pages_relic_source",
+		comps:find("for _, boss in RelicConfig.Order do\n%s*for _, row in RelicConfig.Bosses%[boss%] do") ~= nil
+	)
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)
