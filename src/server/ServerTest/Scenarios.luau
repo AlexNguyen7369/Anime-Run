@@ -12971,6 +12971,7 @@ Scenarios.ascension_ui = require(script.Parent.AscensionUiTests).ascension_ui --
 Scenarios.ghost_race = require(script.Parent.GhostRaceTests).ghost_race -- design doc 4.54, docs/GHOST_RACE_SPEC.md
 Scenarios.event_drops = require(script.Parent.EventDropTests).event_drops -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops"
 Scenarios.fix_pass = require(script.Parent.FixPassTests).fix_pass -- the UI fix pass (started by the owner 2026-12-08), offline half
+Scenarios.duel_band = require(script.Parent.DuelBandTests).duel_band -- the duel panels' area (DUEL_SPEC 3, BUGS duel-panels-text-under-13)
 Scenarios.boss_guide = require(script.Parent.BossGuideTests).boss_guide -- docs/BOSS_GUIDE_SPEC.md
 Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- design doc 4.47 Team of 3 in World 2 and its migration
 -- deliverables w2-summon, w2-boss: Summon gives this place's Sidekick set with shared pity; boss models are in the place

@@ -7,6 +7,11 @@
 --   may shrink to anything). Roblox fits scaled text in the drawn box and clamps it there, so that minimum is screen px
 --   already: the lead's Studio run (2026-12-08, Rebirth at UIScale 0.611) had the footer line's 28-unit box at 17.1 px
 --   with MinTextSize 22 and TextFits false, which only a 22 px (not 22 x 0.611) minimum explains.
+--   The duel panels (docs/BUGS.md duel-panels-text-under-13; lead 2026-12-21): with DuelUi/PickPanel, then
+--   DuelUi/InvitePanel open, every drawn text reads at 13 px or more as DRAWN (their Index frame's roles keep
+--   AnimeSkin's px(10) minimum, a separate bug: docs/BUGS.md index-frame-min-text-size): a fixed TextSize times its
+--   UIScales; a scaled text the largest whole size up to its MaxTextSize at which it fits its box, as Roblox draws it.
+--   Opening and closing PickPanel sends a stray "Cancel" that DuelService answers NoRequest (no duel is pending).
 -- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its
 --   alignment) lie inside every clipping ancestor; the WARNING title's first letter starts clear of its plate's tint
 --   bar (AnimePlate), which is drawn in the title's own vermilion.
@@ -34,6 +39,7 @@ local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
+local TextService = game:GetService("TextService")
 
 local FLOOR = 13 -- px on screen (design doc 4.42)
 local PLATE_MARGIN = 2 -- px of plate each side of the footer text (proposed: the least that reads as a plate)
@@ -74,6 +80,50 @@ local function screenPx(t)
 		return limit and limit.MinTextSize or 1 -- screen px (see the header), not times the UIScales
 	end
 	return t.TextSize * scale
+end
+-- The text's box on screen, its UIPadding taken off.
+local function textBox(t)
+	local size = t.AbsoluteSize
+	local pad = t:FindFirstChildOfClass("UIPadding")
+	if pad then
+		local scale = scaleOf(t)
+		local w = pad.PaddingLeft.Scale * size.X + pad.PaddingLeft.Offset * scale
+		w += pad.PaddingRight.Scale * size.X + pad.PaddingRight.Offset * scale
+		local hgt = pad.PaddingTop.Scale * size.Y + pad.PaddingTop.Offset * scale
+		hgt += pad.PaddingBottom.Scale * size.Y + pad.PaddingBottom.Offset * scale
+		size -= Vector2.new(w, hgt)
+	end
+	return size
+end
+local function fitsAt(t, px, box)
+	local params = Instance.new("GetTextBoundsParams")
+	params.Text, params.Font, params.Size = t.Text, t.FontFace, px
+	params.Width = t.TextWrapped and box.X or 1e6
+	local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+	return ok and bounds.X <= box.X + 0.5 and bounds.Y <= box.Y + 0.5
+end
+-- The size a text is drawn at, in screen px: a fixed TextSize times every UIScale above it; a scaled text the largest
+-- whole size from its MinTextSize up to its MaxTextSize (screen px, see the header) at which it fits its box.
+local function drawnPx(t)
+	if not t.TextScaled then
+		return t.TextSize * scaleOf(t)
+	end
+	local limit = t:FindFirstChildOfClass("UITextSizeConstraint")
+	local lo, hi = limit and limit.MinTextSize or 1, math.min(limit and limit.MaxTextSize or 100, 100)
+	local box = textBox(t)
+	if fitsAt(t, hi, box) then
+		return hi
+	end
+	lo = math.floor(lo)
+	while hi - lo > 1 do
+		local mid = math.floor((lo + hi) / 2)
+		if fitsAt(t, mid, box) then
+			lo = mid
+		else
+			hi = mid
+		end
+	end
+	return lo
 end
 -- Where the glyphs are drawn: TextBounds placed in the box by the alignment (padding included).
 local function glyphs(t)
@@ -150,6 +200,28 @@ function Module.Build(h)
 				h.check(res, "RacerSettings_profile_texts_found", count, ">= 1", count >= 1)
 				list(res, "RacerSettings_profile_text_13px", small)
 			end
+			restore()
+		end
+		-- The duel panels, as drawn (see the header)
+		for _, path in { "DuelUi/PickPanel", "DuelUi/InvitePanel" } do
+			local restore = h.setPanels({ path })
+			task.wait(0.3) -- the layout passes are deferred
+			local gui = playerGui:FindFirstChild("DuelUi")
+			local panel = gui and gui:FindFirstChild(string.match(path, "/(.+)$"))
+			local tag = string.gsub(path, "/", "_")
+			local small, count = {}, 0
+			for _, d in panel and panel:GetDescendants() or {} do
+				if isText(d) and drawn(d) and d.AbsoluteSize.X > 0 then
+					count += 1
+					local px = drawnPx(d)
+					if px < FLOOR - 0.01 then
+						table.insert(small, ("%s %q %.1fpx"):format(d:GetFullName(), d.Text, px))
+					end
+				end
+			end
+			h.check(res, tag .. "_shown", panel ~= nil and drawn(panel), true, panel ~= nil and drawn(panel))
+			h.check(res, tag .. "_texts_found", count, ">= 1", count >= 1)
+			list(res, tag .. "_drawn_text_13px", small)
 			restore()
 		end
 	end

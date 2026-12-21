@@ -1565,9 +1565,11 @@ simRect = function(obj, ctx)
 			-- (The workshop rate label RacerProgression/WorkshopRate is retired: no idle gain, design doc 4.19, owner 2026-11-03.)
 			local isRacerPanel = UiResponsive.IsRacerPanel(path)
 			local bandMax = UiSpec.BandPanels[path] -- Client/PanelBand.Fit panels (Shop, Market)
+			-- Client/DuelUi fits its panels in the band below Race and above TURBO (DUEL_SPEC 3, PanelBandMath.DuelArea)
+			local duelPanel = UiSpec.Duel.Panels[path] ~= nil
 			local wanted = {}
 			-- The Racer panels read the same PanelBand.Rect as the Band.Fit panels (RacerUiController.fitPanels)
-			if bandMax or isRacerPanel then
+			if bandMax or isRacerPanel or duelPanel then
 				wanted = {
 					Race = UiSpec.Band.Race,
 					Turbo = UiSpec.Band.Turbo,
@@ -1609,10 +1611,13 @@ simRect = function(obj, ctx)
 			local fitted = nil
 			if missing then
 				ctx.unsupported[path] = "missing runtime layout dependency"
-			elseif bandMax or isRacerPanel then
+			elseif bandMax or isRacerPanel or duelPanel then
 				local money = findPath(UiSpec.Band.Money)
 				dependencies.MoneyShown = money ~= nil and money:IsA("GuiObject") and money.Visible
-				if bandMax then
+				if duelPanel then
+					-- the frame's AnimeAspect is applied below (the duel panels' FitWithinMaxSize)
+					fitted = UiShopMarket.DuelFit(ctx.vp, dependencies, FX.AnimeSkin.Units.W, nil)
+				elseif bandMax then
 					-- the frame's AnimeAspect (AnimeSkin.IndexFrame; QuestAnimeStyle parents it only while Quests show)
 					local aspect = obj:FindFirstChild("AnimeAspect")
 					local ratio = nil
