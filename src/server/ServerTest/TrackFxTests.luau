@@ -228,7 +228,7 @@ function Tests.track_fx()
 
 	-- The drafts ship only where they are used: World 1 does not ship BiomeThemes/World2 (default.project.json
 	-- globIgnorePaths, audit PERF-15). There only the draft-prop lookup is skipped, and recorded as skipped (metric
-	-- draft_anchors, flag world1_draft_anchors_skipped_not_shipped); the rest of each row is still checked
+	-- draft_anchors; the shipping itself is tools/lune/world1_ships_check); the rest of each row is still checked
 	-- (<key>_rows_in_caps_drafts_not_shipped). Wherever the folder is present (World 2, and the offline mock, which
 	-- mounts all of src/shared) the check is <key>_anchors_are_draft_props, as before; World 2 never skips.
 	-- In World 1 an empty BiomeThemes/World2 folder counts as missing: it holds no ModuleScript, so it ships no theme
@@ -245,8 +245,10 @@ function Tests.track_fx()
 	end
 	local skipAnchors = require(Shared.WorldConfig).Id == 1 and (drafts == nil or not shipsModules(drafts))
 	if skipAnchors then
-		r.metrics.draft_anchors = "skipped: World 1 ships no BiomeThemes/World2 (PERF-15)"
-		flag("world1_draft_anchors_skipped_not_shipped", true)
+		-- No flag here (audit T-11: a skip is not a pass). That World 1 ships no BiomeThemes/World2 is asserted from the
+		-- build config offline: tools/lune/world1_ships_check (L20c, lead 2026-12-21).
+		r.metrics.draft_anchors =
+			"skipped: World 1 ships no BiomeThemes/World2 (PERF-15; tools/lune/world1_ships_check)"
 	end
 	-- Each track: worst case of its caps in budget, anchors name draft props, dragons and motion capped
 	for key, track in Config.Tracks do

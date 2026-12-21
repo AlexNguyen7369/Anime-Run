@@ -14,6 +14,7 @@ local RaceConfig = require(Shared.RaceConfig)
 local Monetization = require(Shared.MonetizationConfig)
 local Daily = require(Shared.DailyLoginConfig)
 local Spec = require(script.Parent.UiSpec)
+local WorldConfig = require(Shared.WorldConfig)
 local Handscroll = require(script.Parent.Parent:WaitForChild("DojoHandscroll"))
 
 local Contracts = {}
@@ -253,9 +254,15 @@ function Contracts.Build(h)
 		scenarios.ui_checkpoints(res)
 	end
 
-	-- docs/CHARACTER_GACHA_SPEC.md "Launch cast": every catalog character has its Index tile with its public odds and
-	-- Order; Count / Rarities are for the 44 regular characters, the event-only ones (Event set) are checked apart.
+	-- docs/CHARACTER_GACHA_SPEC.md "Launch cast" / "World 2 cast": every catalog character of this place's world has its
+	-- Index tile with its public odds and Order; Count / Rarities are for the world's regular characters
+	-- (UiSpec.CharacterCastByWorld), the event-only ones (Event set) are checked apart.
 	function scenarios.ui_catalog_manifest(res)
+		local castSpec = Spec.CharacterCastByWorld[WorldConfig.Id]
+		check(res, "cast_spec_for_world", castSpec ~= nil, true)
+		if not castSpec then
+			return
+		end
 		local cast = Catalog.All()
 		local restore = h.setPanels({ "RacerIndex/Panel" })
 		h.frames(2)
@@ -279,7 +286,7 @@ function Contracts.Build(h)
 				"cast_base_rollable_" .. entry.Id,
 				entry.Rollable == true
 					and entry.GamepassId == nil
-					and (entry.Event == nil or Spec.CharacterCast.Events[entry.Id] == entry.Event),
+					and (entry.Event == nil or castSpec.Events[entry.Id] == entry.Event),
 				true
 			)
 			if tile then
@@ -289,25 +296,26 @@ function Contracts.Build(h)
 				check(res, "cast_tile_order_" .. entry.Id, tile.LayoutOrder, entry.Order)
 			end
 		end
-		check(res, "cast_count", regular, Spec.CharacterCast.Count)
-		for id, event in Spec.CharacterCast.Events do
+		check(res, "cast_count", regular, castSpec.Count)
+		for id, event in castSpec.Events do
 			check(res, "cast_event_character_" .. id, events[id], event)
 			events[id] = nil
 		end
 		check(res, "cast_no_other_event_characters", next(events) == nil, true)
-		for rarity, amount in Spec.CharacterCast.Rarities do
+		for rarity, amount in castSpec.Rarities do
 			check(res, "cast_rarity_" .. rarity, rarities[rarity] or 0, amount)
 			rarities[rarity] = nil
 		end
 		check(res, "cast_no_other_rarities", next(rarities) == nil, true)
 		h.checkList(res, "cast_tiles_present", missing)
+		-- the catch-all is Chance = 1 (owner 2026-11-03; CharacterCatalog: "the catch-all (Chance = 1) last"), not nil
 		local catchalls = {}
 		for _, character in Catalog.All() do
-			if character.Chance == nil then
+			if character.Chance == 1 then
 				table.insert(catchalls, character.Id)
 			end
 		end
-		check(res, "index_single_original_catchall", table.concat(catchalls, ","), "sea_navigator")
+		check(res, "index_single_original_catchall", table.concat(catchalls, ","), castSpec.CatchAll)
 		check(res, "index_excludes_starter", h.find(root .. Catalog.STARTER_ID) == nil, true)
 		restore()
 	end

@@ -142,12 +142,27 @@ end
 
 -- T-31: every After handler is used by a click
 local spec = uiText[UI .. "/UiSpec.luau"] or ""
+-- Clicks UiSpec takes from another UiTest module (`require(...("<Module>")).Click`, e.g. LifecycleUiAuditTests): the
+-- names in that module's own `.Click = { ... }` table's After list count as listed too (L20c, lead 2026-12-21).
+local moduleAfter = {}
+for module in string.gmatch(spec, 'require%(script%.Parent:WaitForChild%("([%w_]+)"%)%)%.Click') do
+	local src = uiText[UI .. "/" .. module .. ".luau"] or ""
+	local block = string.match(src, "\n[%w_]+%.Click = (%b{})")
+	for list in string.gmatch(block or "", "After = (%b{})") do
+		for name in string.gmatch(list, '"([%w_]+)"') do
+			moduleAfter[name] = module
+		end
+	end
+end
+local function clickListed(name)
+	return string.find(spec, '"' .. name .. '"', 1, true) ~= nil or moduleAfter[name] ~= nil
+end
 for path, src in uiText do
 	for name in string.gmatch(src, "\n%s*after%.([%w_]+) = function") do
-		check("after_used_" .. name, string.find(spec, '"' .. name .. '"', 1, true) ~= nil, "no click lists it")
+		check("after_used_" .. name, clickListed(name), "no click lists it")
 	end
 	for name in string.gmatch(src, "\n%s*function after%.([%w_]+)%(") do
-		check("after_used_" .. name, string.find(spec, '"' .. name .. '"', 1, true) ~= nil, "no click lists it")
+		check("after_used_" .. name, clickListed(name), "no click lists it")
 	end
 	local _ = path
 end

@@ -62,7 +62,7 @@ local function refresh()
 		shown = nil
 	end
 	shownKey = key
-	local source = id and models:FindFirstChild(id)
+	local source = key and models:FindFirstChild(key) -- key, not id: nothing while the spot is streamed out (BUGS altar-model-shown-while-streamed-out)
 	if not source then
 		return
 	end
