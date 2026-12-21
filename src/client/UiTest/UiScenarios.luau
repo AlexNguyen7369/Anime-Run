@@ -9835,10 +9835,8 @@ function UiScenarios.DismissDaily()
 	if not (backdrop and backdrop:IsA("GuiObject")) then
 		return
 	end
-	local today = math.floor(os.time() / 86400)
-	if player:GetAttribute("DailyLast") ~= today then
-		screen:SetAttribute("AutoShownDay", today)
-	end
+	-- Always, claimed or not: a later fixture that unclaims today (daily_unclaimed) must not re-arm the auto-open mid-run
+	screen:SetAttribute("AutoShownDay", math.floor(os.time() / 86400))
 	if backdrop.Visible then
 		local switch = panelSwitch()
 		if switch and type(switch.Close) == "function" then
