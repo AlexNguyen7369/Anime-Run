@@ -872,8 +872,10 @@ function Tests.relay()
 		Relay.Invite(h15, s15)
 		Relay.Respond(s15, true)
 		local releasedH15 = released[h15] or 0
+		local releasedAtLeave15 = nil -- released[h15] right after Leave, before the run they would get exists
 		duringRun[h15] = function()
 			Relay.Leave(h15)
+			releasedAtLeave15 = released[h15] or 0
 		end
 		holdGate[h15] = true -- s15 is seated first, so a next leg can start when h15's ends
 		Relay.Launch(h15)
@@ -895,6 +897,22 @@ function Tests.relay()
 			released[h15] or 0,
 			"> " .. releasedH15
 		)
+		-- back on foot after the run was ended too (the Leave's release came before that run existed)
+		flag(
+			"leave_while_leg_starts_released_after_run",
+			releasedAtLeave15 ~= nil and (released[h15] or 0) > releasedAtLeave15,
+			released[h15] or 0,
+			"> " .. tostring(releasedAtLeave15)
+		)
+		-- RELAY_SPEC 6: Leave mid-relay is out with one Result (Out) at once; the others go on, no end Result yet
+		local out15 = last(h15, "Result")
+		flag(
+			"leave_while_leg_starts_one_out_result",
+			count(h15, "Result") == 1 and out15 ~= nil and out15.Out == true,
+			count(h15, "Result"),
+			1
+		)
+		flag("leave_while_leg_starts_others_go_on", count(s15, "Result") == 0, count(s15, "Result"), 0)
 		Relay.Leave(s15)
 
 		-- the last player leaves while the leg is created: the relay ends and the run is still ended, never attached
@@ -905,12 +923,20 @@ function Tests.relay()
 		end
 		Relay.Invite(h16, s16)
 		Relay.Respond(s16, true)
+		local releasedAtLeave16 = nil
 		duringRun[h16] = function()
 			Relay.Leave(s16)
 			Relay.Leave(h16)
+			releasedAtLeave16 = released[h16] or 0
 		end
 		Relay.Launch(h16)
 		flag("last_leave_while_leg_starts_run_ended", runOf[h16] ~= nil and runOf[h16].Gone == true)
+		flag(
+			"last_leave_while_leg_starts_released_after_run",
+			releasedAtLeave16 ~= nil and (released[h16] or 0) > releasedAtLeave16,
+			released[h16] or 0,
+			"> " .. tostring(releasedAtLeave16)
+		)
 		flag("last_leave_while_leg_starts_relay_over", Relay.StateOf(h16) == "None" and Relay.StateOf(s16) == "None")
 	end, debug.traceback)
 	flag("relay_completed", okAll, okAll and 1 or tostring(err))

@@ -246,6 +246,9 @@ function Tests.relay_ui()
 	flag("card_show_pending_live", onShow(true, false) == "live", onShow(true, false), "live")
 	flag("card_show_closed_while_held_shut", onShow(false, true) == "shut", onShow(false, true), "shut")
 	flag("card_show_no_invite_stays", onShow(false, false) == "keep", onShow(false, false), "keep")
+	-- an unanswered invite always comes up, whatever an earlier invite's card left behind (RELAY_SPEC 7: only that
+	-- held-back card is shut)
+	flag("card_show_pending_wins_over_held", onShow(true, true) == "live", onShow(true, true), "live")
 	-- closedWhileHeld, worked out as an invite closes: only an unanswered one whose card never went live and is not on
 	-- screen (still held back); a dismissed live card (another panel, Escape) was not held, so a later open is not shut
 	local held = look.CardClosedWhileHeld or function()
@@ -259,6 +262,8 @@ function Tests.relay_ui()
 		tostring(held(false, false, false)) .. "/" .. tostring(held(true, false, true)),
 		"false/false"
 	)
+	-- a live card on screen as its invite closes was never held back
+	flag("card_held_not_live_on_screen", held(true, true, true) == false, held(true, true, true), false)
 
 	-- a Lobby opens the panel only when it makes this player a member; later ones only redraw it
 	local opens = look.LobbyOpensPanel or function()
