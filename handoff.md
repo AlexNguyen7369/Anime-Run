@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-21, agent 1): leftovers L1 client bugs on orch/leftovers/client-bugs (off leftovers 9df8208a), pushed e389d639
+- All four bugs were already fixed by 9fa7618b (equip refined by 8d2959a8). Added Studio scenario ui_leftover_client_bugs plus seams DailyBoosts/StatusTest and RacerIndex/IndexTest (Studio only), and a stroke check in effectProblems. Offline red 0 (W1 84 / 8258, W2 86 / 8569), ui_theme_check 737/0, audit PASS. Studio runs owed: ui_leftover_client_bugs, ui_index, ui_roll_emphasized. Open: the Index does not check that slots 2-3 keep EQUIP with the green border.
 ## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
 
 ## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a
