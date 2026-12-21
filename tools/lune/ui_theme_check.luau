@@ -554,5 +554,39 @@ do
 	)
 end
 
+-- 13. The boss Team HUD at the 13 px floor (docs/BUGS.md boss-prep-text-fits; BOSS_EVENT_SPEC "Team HUD"): since the
+-- shared chrome floors every role at 13 px (section 8), a role box sized in plain units overflows at a small scale. The
+-- grid's cells and the footer plate are sized by Shared/BossHudFit from the frame's scale; Scenarios.boss_hud_fit judges
+-- the numbers at the UI tests' windows with the client's texts, which must match the client's.
+do
+	local boss = fs.readFile("src/client/BossEventUi.client.luau")
+	check("boss_hud_cells_fit", boss:find("BossHudFit.CellSize(g.k, cellNames, g.Small)", 1, true) ~= nil)
+	check(
+		"boss_hud_plate_fit",
+		boss:find("BossHudFit.PlateSize(g.k, { NOTE_TEXT, TEAM_WARNING_TEXT }, g.W, c.W, g.Small)", 1, true) ~= nil
+	)
+	local place = boss:match("local function placeCell%(cell%)(.-)\nend") or ""
+	check(
+		"boss_hud_name_row_from_fit",
+		place:find("cellFit.Caption", 1, true) ~= nil and place:find("UnitSize.Caption", 1, true) == nil
+	)
+	check("boss_hud_no_fixed_cells", boss:find("CELL_W", 1, true) == nil and boss:find("CELL_H", 1, true) == nil)
+	check("boss_hud_names_relayout", boss:find("cellNames = names", 1, true) ~= nil)
+	local test = fs.readFile("src/server/ServerTest/BossHudFitTests.luau")
+	for _, name in { "NOTE_TEXT", "TEAM_WARNING_TEXT" } do
+		local value = boss:match("local " .. name .. ' = "([^"]+)"')
+		check(
+			"boss_hud_test_" .. string.lower(name),
+			value ~= nil and test:find("local " .. name .. ' = "' .. value .. '"', 1, true) ~= nil,
+			tostring(value)
+		)
+	end
+	check(
+		"boss_hud_test_width",
+		boss:find("HUD_WIDTH, BOSSES_WIDTH = 560 * WIDE, 820 * WIDE", 1, true) ~= nil
+			and test:find("local HUD_WIDTH = 820 * FRAME.W / 920", 1, true) ~= nil
+	)
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)
