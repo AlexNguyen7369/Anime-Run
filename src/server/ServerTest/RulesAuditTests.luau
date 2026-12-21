@@ -188,9 +188,52 @@ function Tests.make(_deps)
 		end
 		table.sort(ids)
 		flag("world2_ids_found", #ids >= 40, #ids, 40)
+		-- Owner 2026-11-30 (design doc 5 "World 2 ids kept", rulings-2026-11-30 CORE-04): these 34 ids stay as they are
+		-- (ids are save keys: no rename, no migration). They are allowed by name; every other World 2 id is still checked.
+		local KEPT = {
+			dan_granny = true,
+			kaiju = true,
+			kaiju_axe = true,
+			kaiju_blade = true,
+			kaiju_captain = true,
+			kaiju_hero = true,
+			kaiju_ice = true,
+			kaiju_nine = true,
+			punch = true,
+			punch_cyborg = true,
+			punch_fist = true,
+			punch_monster = true,
+			punch_psychic = true,
+			punch_rider = true,
+			punch_serpent = true,
+			punch_speed = true,
+			punch_void = true,
+			saw = true,
+			saw_blood = true,
+			saw_bomb = true,
+			saw_control = true,
+			saw_fox = true,
+			saw_hero = true,
+			saw_katana = true,
+			saw_nervous = true,
+			solo = true,
+			solo_ant = true,
+			solo_beast = true,
+			solo_blade = true,
+			solo_flame = true,
+			solo_goliath = true,
+			solo_mage = true,
+			solo_monarch = true,
+			solo_vice = true,
+		}
+		local kept = 0
+		for _ in KEPT do
+			kept += 1
+		end
+		flag("world2_kept_ids_are_the_34", kept == 34, kept, 34)
 		local bad = {}
 		for _, id in ids do
-			if catalogTests.realNameIn(string.lower(id), W2_SOURCE_WORDS) then
+			if not KEPT[id] and catalogTests.realNameIn(string.lower(id), W2_SOURCE_WORDS) then
 				table.insert(bad, id)
 			end
 		end

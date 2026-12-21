@@ -7,8 +7,8 @@
 --        ManualScenarios, a Needs or OnDemand row);
 --   T-31 every UI After handler (`after.<name>`) is used by a click in UiSpec.luau;
 --   T-11 no `flag("<name>", true)` literal pass in either test folder;
---   T-20 every src/client/*.client.luau and src/server/*Service.luau is named in at least one test file, or is in
---        UNTESTED with a reason.
+--   T-20 every src/client/*.client.luau and src/server/*Service.luau is named in at least one test file (ServerTest,
+--        UiTest, or a tools/lune test that offline_suite runs), or is in UNTESTED with a reason.
 -- Run from the repo root:  lune run tools/lune/registration_check       exit 1 on any failed check.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -166,6 +166,14 @@ end
 local testText = {}
 for _, dir in { SERVER, UI } do
 	for _, path in files(dir, "%.luau$") do
+		table.insert(testText, read(path))
+	end
+end
+-- The offline tests of client scripts in tools/lune (run as tool("<name>", "lune", { "run", "tools/lune/<name>" })), but
+-- only those offline_suite runs: a file there that no run reaches names nothing (2026-12-21, L20).
+for name in string.gmatch(suite, '"run", "tools/lune/([%w_]+)"') do
+	local path = "tools/lune/" .. name .. ".luau"
+	if fs.isFile(path) then
 		table.insert(testText, read(path))
 	end
 end

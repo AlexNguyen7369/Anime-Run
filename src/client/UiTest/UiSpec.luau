@@ -3499,7 +3499,12 @@ table.insert(UiSpec.Clicks, {
 	Path = "TopRight/Daily",
 	Prepare = { Closed = CLOSED, Showcase = false },
 	NeedSetup = { "daily_unclaimed", "spy", "progression_spy" },
-	Expect = { Panels = { [DAILY] = true }, Remote = false, After = { "daily_rewards_view" } },
+	-- daily_shows_server_streak: the cards' completion marks and Claim follow DailyStreak / DailyLast (L20b: in no click since the fork)
+	Expect = {
+		Panels = { [DAILY] = true },
+		Remote = false,
+		After = { "daily_rewards_view", "daily_shows_server_streak" },
+	},
 })
 table.insert(UiSpec.Clicks, {
 	Id = "daily_claim",
@@ -3519,7 +3524,12 @@ table.insert(UiSpec.Clicks, {
 	-- Starts closed (the Daily pill toggles: pressing it with Daily open closes it), then the click opens it
 	Prepare = { Closed = CLOSED, Showcase = false },
 	NeedSetup = { "daily_claimed", "spy", "progression_spy" },
-	Expect = { Panels = { [DAILY] = true }, Remote = false, After = { "daily_rewards_view" } },
+	-- daily_shows_server_streak: the cards' completion marks and Claim follow DailyStreak / DailyLast (L20b: in no click since the fork)
+	Expect = {
+		Panels = { [DAILY] = true },
+		Remote = false,
+		After = { "daily_rewards_view", "daily_shows_server_streak" },
+	},
 })
 table.insert(UiSpec.Clicks, {
 	Id = "daily_claim_claimed_fires_nothing",

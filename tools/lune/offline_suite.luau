@@ -116,6 +116,27 @@ local GREEN = {
 		{ "Scenarios.world_travel", 27 },
 		{ "WorldIdTests.world_id_race", 4 },
 		{ "RemoteGuardTests.remote_guards", 162 }, -- new 2026-11-29 (T-01)
+		-- L20b (2026-12-21): registered in Scenarios.luau but in no list until now; today's counts
+		{ "Scenarios.passes_finished_signal_needs_ownership", 7, { FRAMES = "1" } }, -- waits a Heartbeat (SecurityAuditTests:186)
+		{ "Scenarios.equip_mid_run_keeps_slot_cruise", 7 },
+		{ "Scenarios.boss_gear_locked_in_event", 18 },
+		{ "Scenarios.gift_forged_cancel_keeps_route", 5 },
+		{ "Scenarios.gift_pending_prepare_no_write", 4 },
+		{ "Scenarios.bag_sell_many_refuses_dictionary", 9 },
+		{ "Scenarios.duel_target_free_while_picking", 15 },
+		{ "Scenarios.duel_countdown_forfeit_no_win", 14 },
+		{ "Scenarios.duel_pick_cancel", 13 },
+		{ "Scenarios.duel_held_target_and_target_left", 16 },
+		{ "Scenarios.boss_dodge_huge_index_refused", 12 },
+		{ "Scenarios.rules_audit_names", 3 },
+		{ "Scenarios.rules_audit_arith", 146 },
+		{ "Scenarios.rules_audit_boss", 10 },
+		{ "Scenarios.bigmoney", 25 },
+		{ "Scenarios.bigmoney_service", 81 },
+		{ "Scenarios.bigmoney_live", 146 },
+		{ "Scenarios.perf_route_payload", 3 },
+		{ "Scenarios.perf_runner_particles", 2 },
+		{ "Scenarios.perf_duel_idle_alloc", 2 },
 	},
 	[2] = {
 		{ "Scenarios.admin_rank", 16 },
@@ -209,6 +230,27 @@ local GREEN = {
 		{ "World2TrackTests.world2_tracks", 121 },
 		{ "WorldIdTests.world_id_race", 4 },
 		{ "RemoteGuardTests.remote_guards", 162 }, -- new 2026-11-29 (T-01)
+		-- L20b (2026-12-21): registered in Scenarios.luau but in no list until now; today's counts
+		{ "Scenarios.passes_finished_signal_needs_ownership", 7, { FRAMES = "1" } }, -- waits a Heartbeat (SecurityAuditTests:186)
+		{ "Scenarios.equip_mid_run_keeps_slot_cruise", 7 },
+		{ "Scenarios.boss_gear_locked_in_event", 18 },
+		{ "Scenarios.gift_forged_cancel_keeps_route", 5 },
+		{ "Scenarios.gift_pending_prepare_no_write", 4 },
+		{ "Scenarios.bag_sell_many_refuses_dictionary", 9 },
+		{ "Scenarios.duel_target_free_while_picking", 15 },
+		{ "Scenarios.duel_countdown_forfeit_no_win", 14 },
+		{ "Scenarios.duel_pick_cancel", 13 },
+		{ "Scenarios.duel_held_target_and_target_left", 16 },
+		{ "Scenarios.boss_dodge_huge_index_refused", 12 },
+		{ "Scenarios.rules_audit_names", 3 },
+		{ "Scenarios.rules_audit_arith", 146 },
+		{ "Scenarios.rules_audit_boss", 10 },
+		{ "Scenarios.bigmoney", 25 },
+		{ "Scenarios.bigmoney_service", 81 },
+		{ "Scenarios.bigmoney_live", 146 },
+		{ "Scenarios.perf_route_payload", 3 },
+		{ "Scenarios.perf_runner_particles", 2 },
+		{ "Scenarios.perf_duel_idle_alloc", 2 },
 	},
 }
 
@@ -257,6 +299,10 @@ local EXCLUDED = {
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 14/32)",
 		["Scenarios.altar_motion"] = "needs Client/PortalMotion, which the server mock does not mount (src/client); its checks run offline in tools/lune/altar_motion_test (a tool below, green)",
 		["Scenarios.sound_groups_live"] = "live Workspace after join and a race: no player, no WorldSfx (ImpactSounds.server not run) and no built track offline (red 3/3); its offline half is tools/lune/sound_group_check",
+		["Scenarios.auto_toggle_burst_limited"] = "mock signal has no Once (RunnerService:377) (red 2/1); in TestConfig.Scenarios for Studio (L20b)",
+		["Scenarios.harness_scripts_guard_studio"] = "reads Script.Source, which needs plugin security (an Edit-mode command run) (red 0/3); in no TestConfig list (L20b)",
+		["Scenarios.perf_build_stall"] = "reads the live tracks Main.server builds (Studio only, PerfAuditTests header) (red 0/1); TestConfig.OnDemand (L20b)",
+		["Scenarios.perf_terrain_budget"] = "waits for TerrainReady (Studio only, PerfAuditTests header) (red 0/1); TestConfig.OnDemand (L20b)",
 	},
 	[2] = {
 		["Scenarios.tunnel_clear"] = "World 1 only (audit T-11): World 2 has no tunnel; Studio reports it as SKIP (TestConfig.World1Only)",
@@ -299,6 +345,10 @@ local EXCLUDED = {
 		["Scenarios.zone_switch"] = "needs TerrainReady and the plaza attributes (not built offline) (red 6/40)",
 		["Scenarios.altar_motion"] = "needs Client/PortalMotion, which the server mock does not mount (src/client); its checks run offline in tools/lune/altar_motion_test (a tool below, green)",
 		["Scenarios.sound_groups_live"] = "live Workspace after join and a race: no player, no WorldSfx (ImpactSounds.server not run) and no built track offline (red 3/3); its offline half is tools/lune/sound_group_check",
+		["Scenarios.auto_toggle_burst_limited"] = "mock signal has no Once (RunnerService:377) (red 2/1); in TestConfig.Scenarios for Studio (L20b)",
+		["Scenarios.harness_scripts_guard_studio"] = "reads Script.Source, which needs plugin security (an Edit-mode command run) (red 0/3); in no TestConfig list (L20b)",
+		["Scenarios.perf_build_stall"] = "reads the live tracks Main.server builds (Studio only, PerfAuditTests header) (red 0/1); TestConfig.OnDemand (L20b)",
+		["Scenarios.perf_terrain_budget"] = "waits for TerrainReady (Studio only, PerfAuditTests header) (red 0/1); TestConfig.OnDemand (L20b)",
 	},
 }
 
@@ -411,6 +461,12 @@ if not only then
 	tool("loading_screen_test", "lune", { "run", "tools/lune/loading_screen_test" })
 	-- PanelSwitch's delayed opens are dropped by a Close or a newer open (docs/BUGS.md panelswitch-delayed-open-not-cancelled)
 	tool("panel_switch_test", "lune", { "run", "tools/lune/panel_switch_test" })
+	-- the VIP title shows only for the pass and hides while running; its chat tag only for the pass (design doc 4.35; L20)
+	tool("vip_title_test", "lune", { "run", "tools/lune/vip_title_test" })
+	-- admin replies in chat are escaped, one message a line, bad payloads dropped (docs/ADMIN_COMMANDS_SPEC.md; L20)
+	tool("admin_chat_test", "lune", { "run", "tools/lune/admin_chat_test" })
+	-- TrackFxRun starts TrackFx only after game.Loaded; IndexAnimeController styles RacerIndex after its tabs (L20)
+	tool("client_launchers_test", "lune", { "run", "tools/lune/client_launchers_test" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
 	tool("write_hub_dressing --check", "python3", { "tools/blender/hub/write_hub_dressing.py", "--check" })
 	tool("write_hub_remodel --check", "python3", { "tools/blender/hub/write_hub_remodel.py", "--check" })
