@@ -17,6 +17,13 @@ function Math.IsPhone(viewportY)
 	return type(viewportY) == "number" and viewportY <= Math.PHONE_MAX_HEIGHT
 end
 
+-- Design doc 4.27: where the phone band reaches the screen bottom (height <= PHONE_MAX_HEIGHT) an open panel covers the
+-- bottom HUD, so the Auto / Upgrade pair (owner 2026-12-09, Client/HudChrome) and the team row (owner 2026-12-21,
+-- Client/TeamHud) hide while any panel is open. One condition for both; taller screens keep them drawn.
+function Math.HideUnderPanel(viewportY, anyOpen)
+	return Math.IsPhone(viewportY) and anyOpen == true
+end
+
 -- m: { ViewportX, ViewportY, Inset, GridRight, ShopLeft (column inner edges, badges included), RaceBottom, TurboTop (the HUD's
 -- AbsolutePosition Y, under the top bar), MoneyTop (nil unless the Money read-out reaches into the band) }. Returns left,
 -- top, right, bottom in IgnoreGuiInset screen offsets.
