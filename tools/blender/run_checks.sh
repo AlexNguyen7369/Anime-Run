@@ -36,5 +36,6 @@ run() { # name, then the script and its arguments
 }
 run portrait_outline tools/blender/portrait/test_outline.py
 run boss_event_normals tools/blender/build_boss_event.py -- check
+run w2_vertex_colours tools/blender/world2/color_test.py
 echo "[BLENDER_CHECKS] failed=$failed"
 [ "$failed" -eq 0 ]
