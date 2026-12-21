@@ -23,6 +23,14 @@ function Tests.relay()
 	local r, flag = H.report("relay")
 	local cleanup, runs = {}, {}
 	local Relay
+	-- every Relay.Hooks entry this test replaces, with its original; put back at the end (Harness patches_restored)
+	local hookOld = {}
+	local function hook(key, fn)
+		local old = H.patch(Relay.Hooks, key, fn)
+		if hookOld[key] == nil then
+			hookOld[key] = { old }
+		end
+	end
 	local okAll, err = xpcall(function()
 		Relay = H.module(Server, "RelayService")
 		flag(
@@ -187,14 +195,14 @@ function Tests.relay()
 		-- runners: the test's own, held by Hooks.Hold, run by Hooks.Run on RaceService.NewRun
 		local held, out, released, holds, runOf = {}, {}, {}, {}, {}
 		local legOptions = {} -- player -> extra NewRun options (test hooks)
-		H.patch(Relay.Hooks, "Alive", function(p)
+		hook("Alive", function(p)
 			return out[p] ~= true
 		end)
-		H.patch(Relay.Hooks, "Find", function(id)
+		hook("Find", function(id)
 			return byId[id]
 		end)
 		local failHold, holdGate, syncEnd = {}, {}, {}
-		H.patch(Relay.Hooks, "Hold", function(p, cf)
+		hook("Hold", function(p, cf)
 			holds[p] = (holds[p] or 0) + 1
 			if failHold[p] then
 				error("test: this hold fails")
@@ -212,13 +220,13 @@ function Tests.relay()
 			runner:PivotTo(cf)
 			return true
 		end)
-		H.patch(Relay.Hooks, "Out", function(p)
+		hook("Out", function(p)
 			return out[p] == true
 		end)
-		H.patch(Relay.Hooks, "Ready", function(p)
+		hook("Ready", function(p)
 			return held[p] ~= nil and out[p] ~= true and (runOf[p] == nil or runOf[p].Gone)
 		end)
-		H.patch(Relay.Hooks, "Run", function(p, options)
+		hook("Run", function(p, options)
 			for key, value in legOptions[p] or {} do
 				options[key] = value
 			end
@@ -236,7 +244,7 @@ function Tests.relay()
 			end
 			return run
 		end)
-		H.patch(Relay.Hooks, "Release", function(p)
+		hook("Release", function(p)
 			released[p] = (released[p] or 0) + 1
 		end)
 		local function frame()
@@ -833,6 +841,9 @@ function Tests.relay()
 			Relay.SetRaceNotify(nil)
 			Relay.SetClock(nil)
 			Relay.Reset()
+			for key, saved in hookOld do
+				Relay.Hooks[key] = saved[1]
+			end
 		end
 	end)
 	for _, instance in cleanup do

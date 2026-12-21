@@ -644,6 +644,13 @@ for i = 2, #process.args do
 		print(("[LUNE] %s world=%d NOT RUN: %s"):format(process.args[i], WORLD, tostring(report)))
 		continue
 	end
+	-- Same as the Studio harness (Harness.server.luau, audit 2026-11-29 T-18): a production value a test patched through
+	-- AcceptanceSupport.patch and left patched is a fail of that scenario.
+	local support = tests:FindFirstChild("AcceptanceSupport")
+	local leftPatched = support and requireMock(support).restoreAll() or 0
+	if leftPatched > 0 then
+		table.insert(report.checks, { name = "patches_restored", value = leftPatched, limit = 0, pass = false })
+	end
 	local pass, fail = 0, 0
 	for _, check in report.checks do
 		if check.pass then
