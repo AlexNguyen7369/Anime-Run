@@ -916,3 +916,13 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Upload status: the 76 portraits, the 12 rebuilt models and World 2 batch 11 are ready (manifests in
   assets/review/portrait_outline_2026-12-21/ and block_normals_2026-12-21/, docs/W2_REEXPORT_PLAN.md). Uploading needs
   ROBLOX_OPEN_CLOUD_KEY and ROBLOX_CREATOR_ID on the devbox (not set).
+
+## Specs that no longer match the code (2026-12-21, agent 2, leftovers L26)
+- Fixed-value mismatches (your call which is right):
+  - LEADERBOARD_SPEC 88/102: Best Roll pedestal "fixed (DD 4.43:616)" at (83.9, 3.1); LeaderboardConfig:44-45 places it at
+    world (-42.0, 84.1) ("was (83.9, 3.1)", HubLayout).
+  - CHECKPOINT_SPEC 56-57: sensei at world (-80.0, 57.9); CheckpointConfig:9-11 says (-85.7, 40.0).
+- Stale wording (lead's recommendation: amend the specs to the code, which was reviewed when it changed): LEADERBOARD_SPEC 41
+  (boards start as three, not RarestCharacter alone), 40 and 67 (code gone); RENDERING_SPEC 146 (UiMotion reads only
+  ReducedMotionEnabled), 157/191 (EdgeHaze now follows REDUCED EFFECTS, PERF-07), 108 (flicker every 4 on FLICKER_HZ);
+  RACE_PROGRESS_MAP_SPEC 104; SPAWN_AND_ROLLS_SPEC 22 (FLOOR_REACH gone); WEATHER_EVENTS_SPEC 217 (open item resolved).
