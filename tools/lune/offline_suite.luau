@@ -17,7 +17,7 @@
 -- pinned here. race_progress_map's floor 254 is its count once PlayerData.carryUnknown drops "01" (design doc 7 "Unknown
 -- ids are kept" covers track numbers only); until that code fix it is red on v11_payload_and_release (253/1).
 -- A red here is a finding to report, never a floor to lower.
---   lune run tools/lune/offline_suite [1|2]        (from the repo root; SUITE_JOBS=<n> parallel runs, default 4)
+--   lune run tools/lune/offline_suite [1|2|tools]  (from the repo root; SUITE_JOBS=<n> parallel runs, default 4)
 local process = require("@lune/process")
 local task = require("@lune/task")
 
@@ -354,7 +354,8 @@ local EXCLUDED = {
 	},
 }
 
-local only = tonumber(process.args[1])
+-- `tools` (2026-12-21): only the tool block below (lints and lune tests), no world targets; a world number skips it.
+local only = if process.args[1] == "tools" then 0 else tonumber(process.args[1])
 local jobs = tonumber(process.env.SUITE_JOBS) or 4
 local results, running = {}, 0
 local failed = 0
@@ -439,7 +440,7 @@ local function tool(name, program, args, judge)
 		print(("[SUITE] green %s"):format(name))
 	end
 end
-if not only then
+if not only or only == 0 then
 	tool("stylua --check src", "stylua", { "--check", "src" })
 	tool("selene src", "selene", { "src" }, function(out)
 		local errors = tonumber(string.match(out.stdout, "(%d+) errors")) or -1
