@@ -554,8 +554,9 @@
 551. 2026-12-16 — Alex Nguyen — boss_paid rejoin_record_version now expects save VERSION 21 (stale since 20, found by the lead's full Studio server run); SAVE_SPEC VERSION line ref.
 552. 2026-12-16 — Alex Nguyen — Analytics funnel step 9 Team Full limited to World 1 and players with no rebirth (PR #47 review); spec refs re-pointed.
 553. 2026-12-16 — Alex Nguyen — rec7 verified end to end (offline red 0 both worlds, Studio full server and UI runs vs main baselines, no regressions); draft PR #47 opened, fresh review APPROVE; nightly report written.
+554. 2026-12-21 — Alex Nguyen — ui_index now checks Team slots 2 and 3 keep an active EQUIP and the green border, with the index_states fixture filling those slots; offline red 0, audit PASS (orch/leftovers/index-equip-check 95efa1dd).
 
 ## What's next
-**Owner: review and merge draft PR #47 (rec7), answer the rec7 questions in nightly-report.md, and review docs/RELAY_SPEC.md so relay runs can be built.**
+**Lead runs ui_index, ui_leftover_client_bugs and ui_roll_emphasized in Studio once it is back, then merges orch/leftovers/index-equip-check into leftovers.**
 
-**Why this is next:** the six built recommendations are verified and approved by a fresh reviewer but only the owner merges into main; relay runs (the seventh) cannot start until the owner settles the hand-off, credit and Party questions in the spec.
+**Why this is next:** the leftover client bugs are marked FIXED with Studio runs owed; the leftovers goal closes only once they pass in Studio.

@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-21, agent 1): leftovers L1b on orch/leftovers/index-equip-check (off leftovers 4f6721ef), pushed 95efa1dd
+- ui_index team_later_slots_equip_and_green; setups.index_states (Studio-only, lead approved) now fills Team slots 2-3 on foot, restored by its snapshot. Offline red 0 (W1 86 / 8569, W2 84 / 8258), ui_theme_check 737/0, audit PASS. Studio run owed: ui_index (also exercises equip_* and backpack_pick_character clicks, which now start on foot).
 ## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
 
 ## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a
