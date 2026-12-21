@@ -159,6 +159,8 @@ UiScenarios.Names = {
 	-- (UiSpec.Progression.FixtureChecks: StreamingEnabled streams the hub out while the main run races)
 	"ui_billboards",
 	"ui_panels",
+	"ui_shared_frames", -- UiContracts: reused Header children not duplicated or left covering (L20b: in no list since the fork)
+	"ui_race_progress_map", -- UiRaceProgressMap's isolated map (L20b: reached by nothing since the fork)
 	"ui_upgrades",
 	"ui_upgrades_trim", -- design doc 4.46 "neon dojo trim" (2026-12-08): ink and gold, states apart, layout kept
 	"ui_fix_pass", -- the UI fix pass (owner picks 2026-12-08: phone band, gift pills; lead 2026-12-08, proposed: owned cards, switching, bosses fit, tree column)
@@ -166,8 +168,11 @@ UiScenarios.Names = {
 	"ui_progression_hud",
 	"ui_rebirth",
 	"ui_daily_boosts",
+	"ui_daily_cards", -- UiContracts: seven reward cards and their states (L20b: in no list since the fork)
 	"ui_shop",
+	"ui_gift_cards", -- UiContracts: the Shop's gift cards (L20b: in no list since the fork)
 	"ui_market",
+	"ui_cosmetic_art", -- UiContracts: 5 trails + 3 auras, each its own icon (L20b: in no list since the fork)
 	-- Backpack Characters tab and runner-rig icons (UiContracts; owner 2026-10-20, Cars -> Characters and car models
 	-- -> runner rigs per docs/WORLD_REDESIGN_SPEC.md section 2, owner 2026-10-29)
 	"ui_backpack_characters",
@@ -177,6 +182,7 @@ UiScenarios.Names = {
 	"ui_entry_points",
 	"ui_starter_pick", -- UiContracts; design doc 4.21: structure only, the test never picks
 	"ui_character_icons",
+	"ui_catalog_manifest", -- UiContracts: CHARACTER_GACHA_SPEC "Launch cast" Index tiles (L20b: in no list since the fork)
 	-- Sidekick art, Details odds, Gem icons, Index page (UiSidekicks; design doc 4.36, 4.37)
 	"ui_sidekicks",
 	-- Backpack Relics tab (UiRelics; design doc 4.38)
@@ -9182,6 +9188,14 @@ local contracts = require(script.Parent.UiContracts).Build({
 })
 for name, fn in contracts.Scenarios do
 	S[name] = fn
+end
+-- The race progress map on a fresh Hud.Build in an isolated container, never the live HUD (UiRaceProgressMap;
+-- docs/RACE_PROGRESS_MAP_SPEC.md "Look"). Its checks are copied into this run's result (L20b: was reached by nothing).
+S.ui_race_progress_map = function(res)
+	local r = require(script.Parent.UiRaceProgressMap).Run()
+	for _, c in r.checks do
+		check(res, c.name, c.value, c.limit, c.pass)
+	end
 end
 
 -- Motion, safe area and gamepad focus (docs/HUD_LAYOUT_SPEC.md section 7; UiSpec.Accessibility)

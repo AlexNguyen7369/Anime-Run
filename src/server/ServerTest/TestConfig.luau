@@ -166,6 +166,37 @@ return {
 		"hub_lights",
 		"hub_dressing",
 		"altar_motion", -- the Summon altar's motion and the hub's stall motions (4.43 item 9; offline: tools/lune/altar_motion_test)
+		-- L20b (2026-12-21): registered in Scenarios.luau but in no list until now; each green offline in both worlds unless noted
+		"hub_paths",
+		"hub_terraces",
+		"hub_altar_gates",
+		"ascension", -- design doc 4.52
+		"analytics", -- design doc 7 "Analytics"
+		-- security audit 2026-11-29 (SecurityAuditTests, rulings 2026-11-30)
+		"passes_finished_signal_needs_ownership",
+		"equip_mid_run_keeps_slot_cruise",
+		"boss_gear_locked_in_event",
+		"gift_forged_cancel_keeps_route",
+		"gift_pending_prepare_no_write",
+		"bag_sell_many_refuses_dictionary",
+		"duel_target_free_while_picking",
+		"duel_countdown_forfeit_no_win",
+		"duel_pick_cancel",
+		"duel_held_target_and_target_left",
+		"boss_dodge_huge_index_refused",
+		"auto_toggle_burst_limited", -- red offline only: the lune mock's signal has no Once (RunnerService:377)
+		-- rules audit 2026-11-29 (RulesAuditTests); rules_audit_names with the CORE-04 ruling (owner 2026-11-30)
+		"rules_audit_names",
+		"rules_audit_arith",
+		"rules_audit_boss",
+		-- Shared/BigMoney prototype (LIVE = false; docs/BIG_MONEY_DESIGN.md): data only, no world
+		"bigmoney",
+		"bigmoney_service",
+		"bigmoney_live",
+		-- performance audit 2026-11-29: the three that need no live world (PerfAuditTests header)
+		"perf_route_payload",
+		"perf_runner_particles",
+		"perf_duel_idle_alloc",
 	},
 	-- Not in the full suite (each takes minutes). Run on demand during play:
 	--   ReplicatedStorage:SetAttribute("ServerTestOnly", "speed_probe"); ReplicatedStorage:SetAttribute("ServerTestRun", true)
@@ -180,5 +211,8 @@ return {
 		"assets_ip",
 		"tunnel_clear", -- spec 3.5: tunnel roof >= 12 over the road, clear of checkpoints
 		"road_surface_clear", -- docs/W2_RENDER_AUDIT.md: no part, terrain or Grass through any road; supports under it
+		-- performance audit 2026-11-29, PERF-02 / PERF-03 (L20b): read the live world Main.server builds (Studio only)
+		"perf_build_stall", -- every late track's BuildStall under BUILD_STALL_MAX
+		"perf_terrain_budget", -- waits for TerrainReady, like terrain_built
 	},
 }
