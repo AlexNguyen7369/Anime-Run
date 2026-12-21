@@ -874,3 +874,12 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Possible conflict: BOSS_EVENT_SPEC line 63 "fewer puffs under REDUCED EFFECTS" (BossTeamRig PUFFS_REDUCED) vs the
   2026-11-12 Effects-setting rule that boss effects are all or nothing. Does team smoke count as a boss effect?
 - ANSWERED 2026-12-21, owner (lead's recommendation): all three written into the specs as they are; team smoke is a team effect, so fewer puffs under REDUCED EFFECTS stands.
+
+## More unwritten client behaviours pinned by tests (2026-12-21, agent 3, leftovers L20e audit)
+- RunnerEffectMotion: PANEL_ART_GIFTING_SPEC 2 names only "orbits, rings, volume emission" and rest under reduced motion;
+  the mode paths (orbit, orbitZ, precess, box, ring), tagged Attachments only, and "no FxBase or no Parent: left alone"
+  are code only (runner_effect_motion_test).
+- BestRollView: LEADERBOARD_SPEC 3a has spin, bob and flap; turning about the CharacterMount with the server's placement
+  read once, the bob's lowest point above the mount, the bob rate, wings flapping in opposite directions about
+  PivotOffset, and no mount = no motion are code only (best_roll_view_test).
+- Lead's recommendation: write them into those specs as they are (rates stay **proposed**). Say if any should change.
