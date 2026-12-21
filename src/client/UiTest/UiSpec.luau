@@ -1651,7 +1651,7 @@ UiSpec.ServerSetup = {
 	{
 		Id = "auto_racing",
 		When = "before UiTestRun and the showcase clicks (NPC on track, auto-rolls)",
-		What = "Puts the player in auto race (AutoRacing == true). Empties spares if the bag is half full (design doc 4.41), until its restore.",
+		What = "Puts the player in auto race (AutoRacing == true). Empties spares if the bag is half full (design doc 4.41), and, if still full (a save with more distinct characters than the bag holds), takes whole entries off the end until it is below half full, never Team, BossTeam, equipped or event-only ones (ServerTest/BagRoom), until its restore.",
 	},
 	{
 		Id = "run_visual",
@@ -1779,7 +1779,7 @@ UiSpec.ServerSetup = {
 	{
 		Id = "auto_roll_on",
 		When = "before UiTestRun if AutoRoll is false (a scenario fails with state_missing:auto_roll_on)",
-		What = "Turns auto-rolling back on (AutoRoll = true). Empties spares if the bag is half full (design doc 4.41), until its restore.",
+		What = "Turns auto-rolling back on (AutoRoll = true). Empties spares if the bag is half full (design doc 4.41), and, if still full (a save with more distinct characters than the bag holds), takes whole entries off the end until it is below half full, never Team, BossTeam, equipped or event-only ones (ServerTest/BagRoom), until its restore.",
 	},
 	{
 		Id = "restore",
