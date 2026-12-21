@@ -918,10 +918,16 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   ROBLOX_OPEN_CLOUD_KEY and ROBLOX_CREATOR_ID on the devbox (not set).
 
 ## Specs that no longer match the code (2026-12-21, agent 2, leftovers L26)
-- Fixed-value mismatches (your call which is right):
-  - LEADERBOARD_SPEC 88/102: Best Roll pedestal "fixed (DD 4.43:616)" at (83.9, 3.1); LeaderboardConfig:44-45 places it at
-    world (-42.0, 84.1) ("was (83.9, 3.1)", HubLayout).
-  - CHECKPOINT_SPEC 56-57: sensei at world (-80.0, 57.9); CheckpointConfig:9-11 says (-85.7, 40.0).
+- Best Roll (corrected 2026-12-21, L30): not a question. LEADERBOARD_SPEC 17/88/102 at (83.9, 3.1) was stale spec
+  text: design doc 4.43 "Sakura Dojo Hub" item 1 moves the pedestal beside the Race Start gate opposite the Sensei, and its
+  ring spot (DD 620) is marked replaced; WRS 4.5 / report.md draft 2 give (-42.0, 84.1), **proposed**, as the code has.
+  L30 amended LEADERBOARD_SPEC, keeping the old value as "was".
+- Sensei (still open): CHECKPOINT_SPEC 56-57 says world (-80.0, 57.9); CheckpointConfig:9-11 and HubLayout:22 say
+  (-85.7, 40.0), from report.md draft 2 (approved with item 9). The design doc does not settle it: DD 620 still lists
+  "Unchanged: ... the Sensei (-80.0, 57.9)" with no replacement note (the arrangement is fixed there), DD 627 "Kept: ...
+  the Sensei", and WRS 116 "the gate pad and the Sensei stay", while item 1 says only "the Sensei stays beside the Race
+  Start gate". Question: did the item 9 approval move the Sensei to (-85.7, 40.0)? If yes, DD 620/627, WRS 116/217 and
+  CHECKPOINT_SPEC get replacement notes; if no, the code moves back to (-80.0, 57.9).
 - Stale wording (lead's recommendation: amend the specs to the code, which was reviewed when it changed): LEADERBOARD_SPEC 41
   (boards start as three, not RarestCharacter alone), 40 and 67 (code gone); RENDERING_SPEC 146 (UiMotion reads only
   ReducedMotionEnabled), 157/191 (EdgeHaze now follows REDUCED EFFECTS, PERF-07), 108 (flicker every 4 on FLICKER_HZ);
