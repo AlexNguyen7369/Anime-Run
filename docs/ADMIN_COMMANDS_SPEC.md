@@ -19,7 +19,8 @@ instead of using the Studio command bar. Server-only; non-admins can never chang
 - The server parses and runs every command (`AdminService.Run`, `src/server/AdminService.luau:780`). The only remote
   is the reply to the sender, `Remotes.AdminMessage` (`src/server/AdminService.luau:802-807`).
 - `Client/AdminChat` shows the reply as `[Admin]` system lines in chat, one per line of text, HTML-escaped; without
-  TextChatService it prints (`src/client/AdminChat.client.luau:14-28`). Display only.
+  TextChatService it prints (`src/client/AdminChat.client.luau:14-28`). Display only. Tested offline by
+  `tools/lune/admin_chat_test` (in `tools/lune/offline_suite`, 2026-12-21).
 - Commands register as hidden `TextChatCommand`s named `Admin_<name>` (`AutocompleteVisible = false`), or through
   `Player.Chatted` on legacy chat (`src/server/AdminService.luau:809-846`).
 - `Run` never errors: a script error replies "Command failed." (`src/server/AdminService.luau:780-787`).

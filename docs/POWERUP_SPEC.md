@@ -43,3 +43,6 @@ orchestrator defaults the owner may change.
   back, passes 800 on a Secret, reset on a second pickup; Stamina holds the running slot's stamina for 2 s, never
   above 100, then drains again; none in boss or duel runs; NPC time unchanged.
 - UI: number blue during a Stamina boost; active power-up HUD shows and hides with the boost.
+- Client rings ("Client"), offline: `tools/lune/powerup_view_test` (in `tools/lune/offline_suite`, 2026-12-21): one ring
+  per untaken power-up, a taken one pops and goes, a newer set replaces the old, the run's end clears them, REDUCED
+  EFFECTS keeps only the turn, a far ring holds still, a late route is retried.

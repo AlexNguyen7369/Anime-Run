@@ -93,6 +93,8 @@ Every boss drops its own downsized Sidekick this way (owner 2026-11-11, design d
 - **Proposed**: its look is the approved altar of its world (World 1 the great lotus B, World 2 the twin roof A, owner 2026-11-25, `docs/WORLD_REDESIGN_SPEC.md` 4.2), a "SIDEKICKS" header over the crest, a locked "Rebirth 2" look before the vendor unlocks (scrapped 2026-11-30, owner, design doc 4.43 "Sakura Dojo Hub" item 5: always the open look; the prompt denies a player below rebirth 2). Plaza position: the showpiece ring at (57.2, 61.6), facing the spawn (`docs/WORLD_REDESIGN_SPEC.md` section 4, design doc 4.43; was the summon wing's middle (26.8, 40.6)). Moving 2026-11-30 (owner, design doc 4.43 "Sakura Dojo Hub" item 5): behind the spawn as a much wider sunken court built on the same altar mesh, with particles and moving parts (`docs/WORLD_REDESIGN_SPEC.md` 4.5).
 - The altar's turning Mythic model holds still farther than 250 studs from the camera (`TURN_DISTANCE`, **placeholder**,
   owner 2026-12-21) and is not shown while the altar is streamed out.
+- Tests, offline: `tools/lune/sidekick_altar_view_test` (in `tools/lune/offline_suite`, 2026-12-21): the rotation's
+  Mythic once the models are ready, an inert clone, the swap on rotation, the open altar, streamed out and back, the turn.
 
 ## Sakura Dojo entry and transition (owner 2026-11-17, design doc 4.45)
 - The summon page also opens from a Summon button in the right column (key G, **proposed**); the altar prompt reads

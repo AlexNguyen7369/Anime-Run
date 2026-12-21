@@ -433,7 +433,8 @@ proposed.**
   never builds anything (its biome keys have no row either). The values below marked proposed stay tunable.
   Before 2026-11-29 LIVE was false while the owner reviewed the previews; the uploads below and their ids are in the
   ledger.
-- Client only (BIOME_ENVIRONMENT_SPEC 5): `Client/TrackFx` (started by `Client/TrackFxRun`), data in
+- Client only (BIOME_ENVIRONMENT_SPEC 5): `Client/TrackFx` (started by `Client/TrackFxRun`, which waits for game.Loaded:
+  `tools/lune/client_launchers_test`, 2026-12-21), data in
   `Shared/TrackFxConfig`, math in `Shared/TrackFxPlan`. The server never reads them. Every instance is local; a moved
   prop is moved locally and put back at its server CFrame when the effect lets go of it.
 - Only the track the camera is in runs (`BiomeEnvironment.ZoneAt` at the camera focus); a zone change tears the old one
