@@ -127,6 +127,59 @@ local HEADINGS = {
 }
 
 local TEXT_FLOOR = 13 -- px, design doc 4.42 "Nothing under 13 px" (as Client/AnimeSkin.TextFloor)
+local TAB_FLOOR = 14 -- px, design doc 4.42 toolbar: "Art tabs of one height; text 14 px or more" (AnimeSkin.TabFloor)
+-- A tab caption: scaled in its box, at most its own size (the place file's TextSize, or an existing constraint's), never
+-- under TAB_FLOOR (docs/BUGS.md index-tabs-no-14-floor: a fixed TextSize under the panel's UIScale drew 25 x 0.611)
+local function tabFloor(label)
+	local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
+	local size = limit and limit.MaxTextSize or label.TextSize
+	if not limit then
+		limit = Instance.new("UITextSizeConstraint")
+		limit.Name = "AnimeTabFloor"
+		limit.Parent = label
+	end
+	label.TextScaled = true
+	limit.MaxTextSize = math.max(size, TAB_FLOOR)
+	limit.MinTextSize = math.max(TAB_FLOOR, TEXT_FLOOR)
+end
+
+-- The Index card (docs/BUGS.md index-card-text-under-13; lead 2026-12-21, option b "taller card"): design doc 4.42
+-- wants the odds and the speed multi (Info) at 14 px and every other text at 13 px or more. The cell grows so each
+-- text box is tall enough at the smallest resting scales judged (Scale: the W2 1271 x 599 window's 0.608, a 667 x 375
+-- phone's about 0.72, judged at 0.7), the art field keeps its size, and the text stacks up from the card's bottom: Pad, Equip, Gap,
+-- Info, NameGap, Name, Gap, then the art field (its rarity strip on its edge). Heights in design units; cell heights and
+-- box sizes are implementation numbers (no rule sets them). Spacing is 4.42's: 12 card padding (Pad, the sides too),
+-- 8 between the parts inside a card (Gap, NameGap).
+local CARD = {
+	Desktop = { Cell = 200, Name = 22, Info = 24, Odds = 24, Equip = 22 },
+	Phone = { Cell = 175, Name = 19, Info = 20, Odds = 20, Equip = 19 },
+	Pad = 12,
+	Gap = 8,
+	NameGap = 8,
+	Strip = 6, -- the rarity strip, inside the art field's bottom
+	Between = 12, -- 4.42 "12 between cards and rows" (the grid's CellPadding; was 16)
+	Scale = { Desktop = 0.608, Phone = 0.7 },
+	Floor = { Name = 13, Info = 14, Odds = 14, Equip = 13 },
+	Fade = 16, -- 4.42: a scroll list that cuts a card at the frame fades over 16 px
+}
+Style.Card = CARD
+-- The card's art field height: what the text stack leaves.
+local function cardArt(card)
+	return card.Cell - (CARD.Pad + card.Equip + CARD.Gap + card.Info + CARD.NameGap + card.Name + CARD.Gap)
+end
+Style.CardArt = cardArt
+-- A scaled card text with its floor (screen px) and its box's height as the most it draws.
+local function cardText(label, floor)
+	label.TextScaled = true
+	local limit = label:FindFirstChild("AnimeCardFloor")
+	if not limit then
+		limit = Instance.new("UITextSizeConstraint")
+		limit.Name = "AnimeCardFloor"
+		limit.Parent = label
+	end
+	limit.MaxTextSize = 100
+	limit.MinTextSize = math.max(floor, TEXT_FLOOR)
+end
 local Dojo = { Colors = C, Fonts = F, Roles = ROLES }
 Style.Dojo = Dojo
 
@@ -537,6 +590,7 @@ function Style.Apply(gui)
 				tab.Face.BackgroundTransparency = 1
 				for _, d in labels do
 					Dojo.Text(d, "Tab")
+					tabFloor(d)
 				end
 				lit(tab.Face:GetAttribute("TabLit") == true)
 			end
@@ -638,8 +692,42 @@ function Style.Apply(gui)
 	layout()
 	Dojo.FooterPlate(progress, 8)
 	-- Design doc 4.46 Index frame: paper cards with a brown rim, the drawn portrait on a pink art field, the rarity as
-	-- a coloured strip under it; name in the brush face, odds and multi in the body face.
+	-- a coloured strip under it; name, odds and multi in the card's heavy (Item) face (4.42 Index cards).
 	local styled = {}
+	-- Places a styled tile's art field, strip and texts for this screen (CARD; phone or not), again on every refit.
+	local function placeCard(tile)
+		local parts = styled[tile]
+		if type(parts) ~= "table" then
+			return
+		end
+		local card = workspace.CurrentCamera.ViewportSize.Y <= 500 and CARD.Phone or CARD.Desktop
+		local art = cardArt(card)
+		parts.Field.Size = UDim2.new(1, 0, 0, art)
+		-- the rarity strip is the art field's last STRIP units, so the name sits a full Gap below it (4.42 "8 inside a
+		-- card"); the portrait ends above the strip
+		parts.Strip.Position = UDim2.fromOffset(0, art - CARD.Strip)
+		local top = math.floor(art * 0.02 / 0.55 + 0.5)
+		tile.Art.Position = UDim2.new(0.5, 0, 0, top)
+		tile.Art.Size = UDim2.new(0.86, 0, 0, art - CARD.Strip - top)
+		local y = card.Cell - CARD.Pad -- from the bottom up
+		local equip = tile:FindFirstChild("Equip")
+		y -= card.Equip
+		if equip then
+			equip.Position, equip.Size = UDim2.fromOffset(CARD.Pad, y), UDim2.new(1, -2 * CARD.Pad, 0, card.Equip)
+		end
+		y -= CARD.Gap + card.Info
+		local info = tile:FindFirstChild("Info")
+		if info then
+			info.Position, info.Size = UDim2.fromOffset(CARD.Pad, y), UDim2.new(1, -2 * CARD.Pad, 0, card.Info)
+		end
+		y -= CARD.NameGap + card.Name
+		tile.CharacterName.Position, tile.CharacterName.Size =
+			UDim2.fromOffset(CARD.Pad, y), UDim2.new(1, -2 * CARD.Pad, 0, card.Name)
+		local odds = tile:FindFirstChild("Odds")
+		if odds then
+			odds.Position, odds.Size = UDim2.fromOffset(CARD.Pad, CARD.Pad), UDim2.new(1, -2 * CARD.Pad, 0, card.Odds)
+		end
+	end
 	local function restyleTile(tile)
 		if
 			styled[tile]
@@ -677,7 +765,7 @@ function Style.Apply(gui)
 		Dojo.Corner(tile, 6)
 		local field = make("Frame", "ArtField", tile, {
 			BorderSizePixel = 0,
-			Size = UDim2.fromScale(1, 0.55),
+			Size = UDim2.fromScale(1, 0.55), -- placeCard sets its height
 			ZIndex = 1,
 			Active = false,
 		})
@@ -685,7 +773,7 @@ function Style.Apply(gui)
 		Dojo.Corner(field, 6)
 		local strip = make("Frame", "RarityStrip", tile, {
 			BorderSizePixel = 0,
-			Position = UDim2.fromScale(0, 0.55),
+			Position = UDim2.fromScale(0, 0.55), -- placeCard moves it to the art field's edge
 			Size = UDim2.new(1, 0, 0, 6),
 			ZIndex = 2,
 			Active = false,
@@ -699,27 +787,21 @@ function Style.Apply(gui)
 		end
 		local art = tile.Art
 		art.AnchorPoint = Vector2.new(0.5, 0)
-		art.Position = UDim2.fromScale(0.5, 0.02)
-		art.Size = UDim2.fromScale(0.86, 0.53)
 		art.ZIndex = math.max(art.ZIndex, 3)
 		local name = tile.CharacterName
-		name.Position = UDim2.new(0, 8, 0.55, 8)
-		name.Size = UDim2.new(1, -16, 0, 20)
 		name.TextXAlignment = Enum.TextXAlignment.Left
-		name.TextScaled = true
 		Dojo.Text(name, "Item")
+		cardText(name, CARD.Floor.Name)
 		name.TextColor3 = UiTheme.Owned.CardText -- an owned name on the paper card (UiTheme.Owned, fix pass)
 		local info = tile:FindFirstChild("Info")
 		if info then
-			info.Position = UDim2.new(0, 8, 0.55, 30)
-			info.Size = UDim2.new(1, -16, 0, 14)
-			Dojo.Text(info, "Caption")
+			Dojo.Text(info, "Item") -- 4.42 Index cards: the speed multi in the card's heavy font, 14 px
+			cardText(info, CARD.Floor.Info)
 		end
 		local odds = tile:FindFirstChild("Odds")
 		if odds then
-			odds.Position = UDim2.fromOffset(8, 6)
-			odds.Size = UDim2.new(1, -16, 0, 18)
-			Dojo.Text(odds, "Body")
+			Dojo.Text(odds, "Item") -- 4.42 Index cards: the odds in the card's heavy font, 14 px
+			cardText(odds, CARD.Floor.Odds)
 		end
 		local category = tile:FindFirstChild("Category")
 		if category then
@@ -727,17 +809,18 @@ function Style.Apply(gui)
 		end
 		local equip = tile:FindFirstChild("Equip")
 		if equip then
-			equip.Position = UDim2.new(0, 8, 1, -24)
-			equip.Size = UDim2.new(1, -16, 0, 20)
 			for _, c in equip:GetChildren() do
 				if c:IsA("UICorner") then
 					c.CornerRadius = UDim.new(0, UiTheme.Radius.S)
 				end
 				if c:IsA("TextLabel") then
 					Dojo.Text(c, "Item")
+					cardText(c, CARD.Floor.Equip)
 				end
 			end
 		end
+		styled[tile] = { Field = field, Strip = strip }
+		placeCard(tile)
 	end
 	local gallery = host:FindFirstChild("Gallery")
 	if gallery then
@@ -747,12 +830,16 @@ function Style.Apply(gui)
 				local phone = workspace.CurrentCamera.ViewportSize.Y <= 500
 				local cols = phone and 3 or 7 -- design doc 4.42 "Wider panels": 7 across (proposed)
 				local width = host.Size.X.Offset - 14
-				local cell =
-					UDim2.fromOffset(math.min(178, math.floor((width - (cols - 1) * 16) / cols)), phone and 150 or 176)
+				local height = (phone and CARD.Phone or CARD.Desktop).Cell
+				local between = CARD.Between
+				local cell = UDim2.fromOffset(math.min(178, math.floor((width - (cols - 1) * between) / cols)), height)
 				if grid.CellSize ~= cell then
 					grid.CellSize = cell
 				end
-				grid.CellPadding = UDim2.fromOffset(16, 16)
+				grid.CellPadding = UDim2.fromOffset(between, between)
+				for _, tile in gallery:GetChildren() do
+					placeCard(tile)
+				end
 			end
 			grid:GetPropertyChangedSignal("CellSize"):Connect(function()
 				task.defer(fitGallery)
@@ -769,10 +856,30 @@ function Style.Apply(gui)
 			task.defer(restyleTile, tile)
 		end)
 	end
-	-- The Sidekick and Relic pages are siblings of the Gallery: their tiles take the same paper card (fix pass)
+	-- The Sidekick and Relic pages are siblings of the Gallery: their tiles take the same paper card (fix pass), and its
+	-- height (CARD) over RacerComponents fitCells' 168, whose width they keep
 	for _, pageName in { "SidekicksPage", "RelicsPage" } do
 		local page = host and host:FindFirstChild(pageName)
 		if page then
+			local grid = page:FindFirstChildOfClass("UIGridLayout")
+			if grid then
+				local function fitPage()
+					local height = (workspace.CurrentCamera.ViewportSize.Y <= 500 and CARD.Phone or CARD.Desktop).Cell
+					if grid.CellSize.Y.Offset ~= height or grid.CellSize.Y.Scale ~= 0 then
+						grid.CellSize = UDim2.new(grid.CellSize.X, UDim.new(0, height))
+					end
+					for _, tile in page:GetChildren() do
+						placeCard(tile)
+					end
+				end
+				grid:GetPropertyChangedSignal("CellSize"):Connect(function()
+					task.defer(fitPage)
+				end)
+				host:GetPropertyChangedSignal("Size"):Connect(function()
+					task.defer(fitPage)
+				end)
+				fitPage()
+			end
 			for _, tile in page:GetChildren() do
 				restyleTile(tile)
 			end
@@ -780,6 +887,25 @@ function Style.Apply(gui)
 				task.defer(restyleTile, tile)
 			end)
 		end
+	end
+	-- 4.42 "A scroll list never cuts a card at the frame: it ends on a whole row or fades over 16 px": the host shows
+	-- about 1.8 rows on desktop and 1.2 on a phone, so its bottom 16 units fade into the parchment behind it (the
+	-- handscroll's paper gradient, DojoHandscroll, sampled at the host's bottom), clear of the 10-unit scrollbar.
+	if host and not host:FindFirstChild("AnimeScrollFade") then
+		local paper = UiTheme.Scroll.Skins.Parchment
+		local fade = make("Frame", "AnimeScrollFade", host, {
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.fromScale(0, 1),
+			Size = UDim2.new(1, -10, 0, CARD.Fade),
+			BorderSizePixel = 0,
+			BackgroundColor3 = paper.Paper:Lerp(paper.PaperShade, 0.85),
+			ZIndex = 20,
+			Active = false,
+		})
+		make("UIGradient", "Fade", fade, {
+			Rotation = 90,
+			Transparency = NumberSequence.new(1, 0),
+		})
 	end
 	local function styleCard(d)
 		if d:IsA("UICorner") then
@@ -803,6 +929,7 @@ function Style.Apply(gui)
 		progress.TextXAlignment = Enum.TextXAlignment.Center
 		for _, label in captions do
 			Dojo.Text(label, "Tab")
+			tabFloor(label)
 		end
 		layout()
 	end)

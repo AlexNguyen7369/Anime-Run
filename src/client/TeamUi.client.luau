@@ -308,9 +308,17 @@ local function pad(gui, left, right)
 		{ PaddingLeft = UDim.new(0, left or 0), PaddingRight = UDim.new(0, right or 0) }
 	)
 end
+-- Design doc 4.42 "Nothing under 13 px"; tab text 14 px or more (docs/BUGS.md team-text-floor). A constraint's sizes
+-- are screen px; a fixed TextSize is drawn times the Fit scale.
+local TEXT_FLOOR, TAB_FLOOR = 13, 14
 local function fitText(gui, maxSize)
 	gui.TextScaled = true
-	make("UITextSizeConstraint", "Limit", gui, { MaxTextSize = maxSize, MinTextSize = 8 })
+	make(
+		"UITextSizeConstraint",
+		"Limit",
+		gui,
+		{ MaxTextSize = math.max(maxSize, TEXT_FLOOR), MinTextSize = TEXT_FLOOR }
+	)
 end
 local function hoverable(button)
 	local scale = button:FindFirstChild("HoverScale") or make("UIScale", "HoverScale", button, {})
@@ -1258,6 +1266,10 @@ local function layout()
 	end
 	local k = size.Y / DESIGN_H
 	fit.Scale = k
+	-- the tabs' fixed text, drawn times k, stays 14 px or more on screen
+	for _, b in tabButtons do
+		b.TextSize = math.max(textSize(KALAM, 32), math.ceil(TAB_FLOOR / k))
+	end
 	W = size.X / k
 	panel.Size = UDim2.fromOffset(W, DESIGN_H)
 	local spare = W - STAGE_W
