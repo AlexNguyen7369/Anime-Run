@@ -93,7 +93,7 @@ Rules the code keeps:
 - Hand-built panels take the shared frame `PanelFrame.Attach` (`src/client/PanelFrame.luau:131`): the panel is marked
   `PanelFrame`, takes the opaque theme body and, since DD 4.46, the Scroll Dojo handscroll (`PanelFrame.luau:2-3`).
   Users: Market (`src/client/MarketUi.client.luau:599-600`), Shop (`src/client/ShopUi.client.luau:718-719`),
-  Checkpoints (`src/client/UiTest/UiContracts.luau:87-88`), Daily (`src/client/BoostDailyUi.client.luau:923`).
+  Checkpoints (`src/client/UiTest/UiContracts.luau:87-88`), Daily (`src/client/BoostDailyUi.client.luau:129`).
 - One frame for every panel and popup: DD 4.42 "Wider panels" (line 601): "every panel and popup frame is 1200 x 620
   design units". Code: `src/client/IndexAnimeStyle.luau:27` (`W = 1200, H = 620`; phone frame 650 x 420, **proposed**).
   The Items panel is 50 units taller (DD 4.46 "Items", **proposed**; `UiSpec.luau:989`).
@@ -101,7 +101,7 @@ Rules the code keeps:
 
 **Market** (DD 4.40 line 575, DD 4.46 "Market"): a top-right pill styled exactly like the Daily pill, same size
 (`HudChrome.client.luau:356-359`), opening the Market panel: art tabs for the `MarketConfig.Items` kinds (Aura,
-Trail, Potion), a tile grid and a detail card (`MarketUi.client.luau:2-4`, `:105`; `src/shared/MarketConfig.luau:105-111`).
+Trail, Potion), a tile grid and a detail card (`MarketUi.client.luau:2-4`, `:105`; `src/shared/MarketConfig.luau:8-86`).
 Buying and equipping go to the server (`MarketPurchase`, `MarketEquip`). On phones the grid and the detail card swap
 (section 6).
 
