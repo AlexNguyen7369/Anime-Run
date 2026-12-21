@@ -59,9 +59,11 @@ lune run tools/lune/offline_suite 2   # World 2
 - The suite runs every green server scenario against a pinned floor of passed checks. It also runs StyLua, Selene and
   the standalone checks (`ui_theme_check`, `analytics_check`, `sound_group_check`, `reply_format_check` and others).
 - A red is a finding to fix, never a floor to lower. Every scenario not run offline is in `EXCLUDED` with its reason.
-- Run one world at a time on a busy machine: the hub scenarios time out under heavy load and pass alone.
-- One scenario: `lune run tools/lune/server_scenarios <1|2> Scenarios.<name>`. Some need `FRAMES=1` or
-  `SIGNALS=deferred` (see the scenario's row in `offline_suite.luau`).
+- Each target has a 300 s timeout and the suite runs `SUITE_JOBS` targets at once (default 4); on a busy machine run
+  one world at a time.
+- One scenario: `lune run tools/lune/server_scenarios <1|2> Scenarios.<name>`. A scenario that waits on frames needs
+  `FRAMES=1` (its row in `offline_suite.luau` says so); `SIGNALS=deferred` runs signals deferred as Studio does (see the
+  header of `tools/lune/server_scenarios.luau`).
 - `lune run tools/lune/registration_check` lists scenarios and client scripts that no test covers.
 - `tools/blender/run_checks.sh` runs the Blender regression checks (it skips when Blender is not installed).
 
@@ -78,4 +80,4 @@ In Studio (Play mode), on the server:
 - Work happens on feature branches (`feature/alex/<name>`) and task branches (`orch/<goal>/<task>`).
 - Nothing is committed to `main` directly. A change reaches `main` only through a pull request that a fresh reviewer
   approved and the owner approves.
-- Commit messages end with the co-author trailer; after each commit, `current_progress.md` gets its entry.
+- After each commit, `current_progress.md` gets its entry (CLAUDE.md, "Progress tracking").
