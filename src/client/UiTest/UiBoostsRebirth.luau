@@ -444,10 +444,12 @@ function Extras.Build(h)
 		local want = DB.DailyText[true]:format(math.floor(left / 3600), math.floor(left / 60) % 60, left % 60)
 		local hh, mm, ss = string.match(text, "(%d+):(%d%d):(%d%d)$")
 		local shownLeft = hh and (tonumber(hh) * 3600 + tonumber(mm) * 60 + tonumber(ss))
-		local prefix = string.sub(want, 1, #want - 8)
+		-- the words before the clock: the hour has one or two digits, so cut at the clock, not at a fixed length
+		-- (L35 review: under 10 h the old cut kept the whole clock and the tolerance never applied)
+		local prefix = string.match(want, "^(.-)%d+:%d%d:%d%d$")
 		local ok = shownLeft ~= nil
-			and string.sub(text, 1, #prefix) == prefix
-			and #text == #want
+			and prefix ~= nil
+			and string.match(text, "^(.-)%d+:%d%d:%d%d$") == prefix
 			and math.abs(shownLeft - left) <= DB.TimerTolerance
 		return text, want, ok
 	end
