@@ -748,5 +748,25 @@ do
 	)
 end
 
+-- 16. Team page scaled text from DojoScroll (docs/BUGS.md team-bonus-link-floor, leftovers L36 part 2): DojoScroll.Link
+-- and DojoScroll.Text make TextScaled labels with no UITextSizeConstraint, which the page's floorText skips (it floors
+-- fixed sizes) and nothing holds at 13 px: the Team Bonus "View" link drew 11 px at 1271 x 406 and 1 px in W2. Each such
+-- call in TeamUi is followed, within 4 lines, by fitText (a 13 px Min) or TextScaled = false (then floorText floors it).
+do
+	local team = fs.readFile("src/client/TeamUi.client.luau")
+	local lines = string.split(team, "\n")
+	for i, line in lines do
+		if line:find("DojoScroll%.Link%(") or line:find("DojoScroll%.Text%(") then
+			local held = false
+			for j = i, math.min(i + 4, #lines) do
+				if lines[j]:find("fitText(", 1, true) or lines[j]:find("TextScaled = false", 1, true) then
+					held = true
+				end
+			end
+			check("team_dojo_text_floored_line_" .. i, held, line:gsub("^%s+", ""))
+		end
+	end
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)
