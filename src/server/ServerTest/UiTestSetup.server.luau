@@ -835,13 +835,37 @@ function setups.index_states(player)
 	-- The Index's equipped tile is Team slot 1. Equip moves it there only on foot (Team changes are locked during a
 	-- run), and a save whose slot 1 is the starter (World 2's first session) has no tile for it: equip on foot.
 	local want = player:GetAttribute("EquippedCharacter")
-	if G.TeamList(player)[1] ~= want then
+	local function onFoot()
 		local RunnerService = live("RunnerService")
 		if indexRacing[player] == nil then
 			indexRacing[player] = RunnerService.IsAutoRacing(player) == true
 		end
 		stopRun(player, "index_states")
+	end
+	if G.TeamList(player)[1] ~= want then
+		onFoot()
 		G.Equip(player, want)
+	end
+	-- Team slots 2 and 3 hold owned characters too (ui_index team_later_slots_equip_and_green: design doc 4.2, 4.22).
+	-- The snapshot above holds the Team, so restore:index_states puts the saved Team back with the rest.
+	local C = require(Shared.CharacterCatalog)
+	local data = player:FindFirstChild("GachaData")
+	local size = require(Shared.StaminaConfig).TEAM_SIZE -- 3 in both worlds (design doc 4.47)
+	local team = { G.TeamList(player)[1] }
+	for _, spec in C.All() do
+		if #team >= size then
+			break
+		end
+		if spec.Rollable and data and data:FindFirstChild(spec.Id) and not table.find(team, spec.Id) then
+			table.insert(team, spec.Id)
+		end
+	end
+	-- On foot every time, so the Index is judged as a player who can equip sees it (TEAM_AND_STAMINA_SPEC: Team
+	-- changes are locked during a run)
+	onFoot()
+	if table.concat(G.TeamList(player), ",") ~= table.concat(team, ",") then
+		local ok, why = G.SetTeam(player, team)
+		assert(ok, "index_states: SetTeam refused: " .. tostring(why))
 	end
 end
 local function restoreIndexStates(player)

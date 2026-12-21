@@ -6351,6 +6351,48 @@ function S.ui_index(res)
 			"Team slot 1 is " .. tostring(team[1])
 		)
 	end
+	-- Design doc 4.2 (the single equip puts a character on slot 1, the server swaps) and 4.22 (green = on the Team):
+	-- Team slots 2 and 3 keep an active EQUIP and the green border; no other tile's border is green (docs/BUGS.md
+	-- index-equip-on-team-members; the Backpack's check is backpack_characters_equipped_green)
+	local laterSlots, borders = 0, {}
+	for _, t in tiles do
+		local id = t.spec.Id
+		local slot = table.find(team, id)
+		local stroke = t.tile:FindFirstChild("Stroke")
+		local green = stroke ~= nil and stroke:IsA("UIStroke") and UiSpec.Backpack.Green(stroke.Color)
+		if owned(id) and slot and slot > 1 then
+			laterSlots += 1
+			local e = t.tile:FindFirstChild("Equip")
+			local label = e and e:FindFirstChild("Label")
+			if not (e and effectivelyVisible(e) and e.Active == true and label and label.Text == "EQUIP") then
+				table.insert(
+					borders,
+					("%s (slot %d): Equip %s Active=%s, want EQUIP Active=true"):format(
+						id,
+						slot,
+						tostring(label and label.Text),
+						tostring(e and e.Active)
+					)
+				)
+			end
+		end
+		if owned(id) and (slot ~= nil) ~= green then
+			table.insert(
+				borders,
+				id .. (slot and ": on the Team but border not green" or ": not on the Team, border green")
+			)
+		end
+	end
+	if laterSlots > 0 then
+		checkList(res, "team_later_slots_equip_and_green", borders)
+	else
+		stateMissing(
+			res,
+			"team_later_slots_equip_and_green",
+			"index_states",
+			"no owned character on Team slot 2 or 3 (Team " .. table.concat(team, ",") .. ")"
+		)
+	end
 
 	local unique = 0
 	for _, spec in all do
