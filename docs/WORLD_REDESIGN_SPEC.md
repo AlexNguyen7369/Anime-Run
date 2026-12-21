@@ -217,7 +217,7 @@ Coordinates: plaza (x, z) with the spawn at (0, 0), as section 4; `SpawnArea`'s 
 | Sensei | (-80.0, 57.9) | (38.0, -22.1) | 99 | 7 R |
 | Summon altar | (57.2, 61.6) | (175.2, -18.4) | 84 | 90 L |
 | Great Sakura | (80.0, 118.0) | (198.0, 38.0) | 143 | 81 L |
-| Best Roll | (83.9, 3.1) | (201.9, -76.9) | 84 | 135 L |
+| Best Roll (spot replaced 2026-11-30 by 4.5, design doc 4.43 "Sakura Dojo Hub" item 1: world (-42.0, 84.1), **proposed**) | (83.9, 3.1) | (201.9, -76.9) | 84 | 135 L |
 | Index | (76.7, -34.2) | (194.7, -114.2) | 84 | 161 L |
 | Market | (3.1, -83.9) | (121.1, -163.9) | 84 | 135 R |
 | Potions | (-57.2, -61.6) | (60.8, -141.6) | 84 | 90 R (removed 2026-11-30, 4.4) |
