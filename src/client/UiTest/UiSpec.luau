@@ -3304,7 +3304,10 @@ UiSpec.DailyBoosts = {
 table.insert(CLOSED, "DailyBoosts/ModalBackdrop")
 for _, item in
 	{
-		{ Id = "daily_unclaimed", What = "DailyLast = -1: today's reward can be claimed (the modal may auto-open)." },
+		{
+			Id = "daily_unclaimed",
+			What = "DailyLast = -1: today's reward can be claimed (no auto-open: DismissDaily marked today shown).",
+		},
 		{ Id = "daily_claimed", What = "DailyLast = today's UTC day: CLAIMED TODAY, the button counts down." },
 	}
 do
