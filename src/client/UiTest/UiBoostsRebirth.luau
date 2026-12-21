@@ -431,15 +431,18 @@ function Extras.Build(h)
 	-- Daily Rewards and potions ------------------------------------------------------------------------------
 
 	-- The DailyRewardButton's text against the server's DailyLast. Returns shown, wanted, ok.
+	-- The HUD Daily pill draws its words on its Caption label; the TextButton's own Text is "" (Client/HudChrome pill(),
+	-- the countdown written to that label once claimed). L35: reading the button's Text saw "" in Studio pass 2.
 	local function dailyButton()
 		local button = h.find(DB.Daily)
-		local text = button and button:IsA("TextButton") and button.Text or "missing"
+		local caption = button and button:IsA("TextButton") and button:FindFirstChild("Caption")
+		local text = caption and caption:IsA("TextLabel") and caption.Text or "missing"
 		if attr("DailyLast") ~= today() then
 			return text, DB.DailyText[false], text == DB.DailyText[false]
 		end
 		local left = 86400 - os.time() % 86400
 		local want = DB.DailyText[true]:format(math.floor(left / 3600), math.floor(left / 60) % 60, left % 60)
-		local hh, mm, ss = string.match(text, "(%d%d):(%d%d):(%d%d)$")
+		local hh, mm, ss = string.match(text, "(%d+):(%d%d):(%d%d)$")
 		local shownLeft = hh and (tonumber(hh) * 3600 + tonumber(mm) * 60 + tonumber(ss))
 		local prefix = string.sub(want, 1, #want - 8)
 		local ok = shownLeft ~= nil

@@ -491,6 +491,8 @@ if not only or only == 0 then
 	tool("best_roll_view_test", "lune", { "run", "tools/lune/best_roll_view_test" })
 	-- docs/STUDIO_OWED.md parses and orders; the Studio-only UiTestScenarioDone relay stays Studio and SaveIsolated only (L23)
 	tool("studio_owed", "lune", { "run", "tools/lune/studio_owed" })
+	-- L35: which remotes a click is judged on (PanelOpened of a panel it opened) and the Daily countdown parse
+	tool("click_remotes_test", "lune", { "run", "tools/lune/click_remotes_test" })
 	-- BiomeAmbience: BiomeSpin / BiomeBob about BasePivot, near only, ReducedStill rest, late parts join the pose (L20f)
 	tool("biome_ambience_test", "lune", { "run", "tools/lune/biome_ambience_test" })
 	-- BiomeMeshes: lane C meshes nearest first within LOAD_DISTANCE, fallbacks while the budget is full, destroyed out of range

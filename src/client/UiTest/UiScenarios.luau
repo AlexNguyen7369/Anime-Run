@@ -21,6 +21,7 @@ local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 
 local UiSpec = require(script.Parent:WaitForChild("UiSpec"))
+local ClickRemotes = require(script.Parent:WaitForChild("ClickRemotes"))
 local UiResponsive = require(script.Parent:WaitForChild("UiResponsive"))
 local UiLegacyControls = require(script.Parent:WaitForChild("UiLegacyControls"))
 local UiDuel = require(script.Parent:WaitForChild("UiDuel"))
@@ -10003,6 +10004,19 @@ function Click.firedSince(preSpy)
 	return fired
 end
 
+-- The PanelSwitch names of the declared panels this click opened: hidden before it, visible now (ClickRemotes).
+function Click.openedPanels(prePanels)
+	local opened = {}
+	for _, p in allPanels() do
+		local o = findPath(p)
+		local name = UiSpec.PanelSwitch.Names[p]
+		if name and prePanels[p] == false and o ~= nil and o.Visible then
+			opened[name] = true
+		end
+	end
+	return opened
+end
+
 -- A key press from UiSpec.Clicks (Key = "Escape", ...).
 -- A LocalScript can not send a key (VirtualInputManager needs plugin security), so ui-tester presses it (KEY
 -- protocol in UiSpec.Clicks). Prepare is honoured like a click (AttrIs / AttrNot / Showcase are required, Open /
@@ -10116,7 +10130,8 @@ function Click.runKey(spec, res)
 	end
 	local nowShowcase = showcaseState()
 	check(res, "showcase_after_key", nowShowcase, wantShowcase, nowShowcase == wantShowcase)
-	local fired = Click.firedSince(preSpy)
+	-- a panel the key opened reports itself (PanelOpened, ANALYTICS_SPEC): that report is not the key's remote
+	local fired = ClickRemotes.Split(Click.firedSince(preSpy), Click.openedPanels(prePanels))
 	local names = {}
 	for _, f in fired do
 		table.insert(names, f.name)
@@ -10789,7 +10804,8 @@ function UiScenarios.RunClick(id)
 	local nowShowcase = showcaseState()
 	check(res, "showcase_after_click", nowShowcase, wantShowcase, nowShowcase == wantShowcase)
 
-	-- Remotes: exactly the promised call, or none
+	-- Remotes: exactly the promised call, or none. A panel the click opened reports itself (PanelOpened,
+	-- ANALYTICS_SPEC "PanelOpened remote"): one such report per opened panel is not the click's remote (ClickRemotes).
 	local postSpy = Click.readSpy() or {}
 	local fired = {}
 	for name, list in postSpy do
@@ -10798,6 +10814,7 @@ function UiScenarios.RunClick(id)
 			table.insert(fired, { name = name, args = list[i] })
 		end
 	end
+	fired = ClickRemotes.Split(fired, Click.openedPanels(prePanels))
 	local wantArg = nil
 	if expect.Remote then
 		local argSpec = expect.Remote.Arg
