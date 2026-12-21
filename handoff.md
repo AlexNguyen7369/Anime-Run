@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-21, agent 1): L23 Studio owed one-shot on orch/leftovers/studio-owed (rebased on leftovers 198dbae9)
+- docs/STUDIO_OWED.md (W1 34 rows, W2 31, plus by-hand list; clicks too); `lune run tools/lune/studio_owed <world>` writes build/studio/run_owed_w<world>.lua for execute_luau (Server); tools/studio/read_owed.client.luau reads it. UI done relay ServerTest/UiTestDone (Studio + SaveIsolated only; spec Harness saves). Not yet run in Studio: confirm the spawned run survives the execute_luau return. Offline red 0 (W1 88 / 8400, W2 90 / 8711), audit PASS.
+
 ## RESUME HERE (2026-12-21, lead): leftovers goal and relay Studio
 - feature/alex/leftovers (from main): L1-L19 merged, offline red 0 both worlds (hub_* time out only under load; pass alone). Agents: 1 L21 Blender check runner, 2 L13b text floor (Index card taller, option b), 3 L20 registration_check triage, 4 done.
 - feature/alex/rec7 (PR #48 draft): relay Studio fixes merged (hook restore 7de54b5a, banner 3a4e2ceb, lobby b67b9aec, EndLeg check 01f147fa). Studio: W1 lobby 120/0, run 75/0, phone 76/0; W2 lobby 120/0, run 75/0, relay server 1/0. Owed: relay server in W1 (expect 160/0), full server + UI runs both worlds vs main (the W2 full run was cut by the tunnel drop).

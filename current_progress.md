@@ -559,8 +559,9 @@
 556. 2026-12-21 — Alex Nguyen — Leftovers L13-L19: shared chrome 13 px text floor (tabs 14), king arena ids pinned, portrait outline blobs fixed (no asset replaced), weather variant model lookup, bag-room fixture; offline red 0 both worlds; six owner questions logged.
 557. 2026-12-21 — Alex Nguyen — README written: what the game is, the two places, rules-first workflow, repo layout, toolchain, offline and Studio test commands, branch and merge policy.
 558. 2026-12-21 — Alex Nguyen — Owner approved the lead's recommendations for today's seven open questions; written into the design doc (4.46 phone Index 3 columns, change log) and the gacha, power-up, Sidekick and boss specs; README merged to main (PR #49).
+559. 2026-12-21 — Alex Nguyen — Studio owed runs made one-shot: docs/STUDIO_OWED.md (about 65 rows, both worlds, clicks included), tools/studio run_owed/read_owed, a Studio-only UiTestScenarioDone relay and the studio_owed offline check.
 
 ## What's next
-**Run the owed Studio checks once the Mac tunnel is back (relay in W1 and the full server and UI runs in both worlds for PR #48; the leftovers scenarios listed in docs/BUGS.md "Studio proof owed"), then open the leftovers PR into main with a fresh reviewer.**
+**When the Mac tunnel is back, run build/studio/run_owed_w1.lua and run_owed_w2.lua in Studio (lune run tools/lune/studio_owed <world> first) and read them with tools/studio/read_owed.client.luau.**
 
-**Why this is next:** PR #48 (relay) and the leftovers branch are green offline but both need Studio proof before the owner can merge them; nothing else is blocked on code.
+**Why this is next:** every Studio proof owed by the leftovers fixes and PR #48's relay waits on that pass; the owner's merges depend on it.
