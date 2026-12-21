@@ -379,11 +379,15 @@ local inviteToken = 0
 -- card is on screen, so its closing is a dismissal. Either answer is sent once (RelayLook.CardCloseSends).
 local invitePending = false
 local inviteLive = false
+-- inviteHeldShut: an invite closed while its card was still held back behind another page's close guard; the delayed
+-- open that may still come is shut (RelayLook.CardOnShow)
+local inviteHeldShut = false
 
 -- Closes the card; `how` says why: Accept / Decline answer a pending invite, Dismiss a card on screen (once); Closed /
 -- Timeout / Running / Reset do not answer.
 local function closeInvite(how)
 	local answer = Look.CardAnswer(how, invitePending, inviteLive)
+	inviteHeldShut = Look.CardClosedWhileHeld(invitePending, inviteLive, PanelSwitch.IsOpen("RelayInvite"))
 	invitePending = false
 	inviteLive = false
 	inviteToken += 1
@@ -400,10 +404,11 @@ local function showInvite(msg)
 	local token = inviteToken
 	local endsAt = os.clock() + seconds
 	inviteText.Text = Look.InviteText(hostName, seconds)
-	-- pending before the Toggle (a card that shows with nothing pending is shut), live only once it is on screen:
+	-- pending before the Toggle (it goes live as it shows, RelayLook.CardOnShow), live only once it is on screen:
 	-- opening it closes other panels, which is not a dismissal, and a close guard elsewhere can hold it back (it goes
 	-- live when it shows, the OnChange below)
 	invitePending = true
+	inviteHeldShut = false
 	if not PanelSwitch.IsOpen("RelayInvite") then
 		PanelSwitch.Toggle("RelayInvite")
 	end
@@ -425,14 +430,19 @@ end
 
 -- Any other way the card on screen closes (another panel opening over it, Escape, the X) answers no; a held-back card
 -- goes live when it shows, or is shut unanswered if its invite closed while it waited (a Closed, the timeout, Running).
+-- A card opened with no invite stays open and sends nothing (RelayLook.CardOnShow).
 PanelSwitch.OnChange(function()
 	local open = PanelSwitch.IsOpen("RelayInvite")
 	if inviteLive and not open then
 		closeInvite("Dismiss")
-	elseif open and invitePending then
-		inviteLive = true
 	elseif open then
-		PanelSwitch.Close("RelayInvite")
+		local action = Look.CardOnShow(invitePending, inviteHeldShut)
+		if action == "live" then
+			inviteLive = true
+		elseif action == "shut" then
+			inviteHeldShut = false
+			PanelSwitch.Close("RelayInvite")
+		end
 	end
 end)
 

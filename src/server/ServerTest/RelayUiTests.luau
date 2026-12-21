@@ -237,6 +237,28 @@ function Tests.relay_ui()
 	flag("card_answer_shown_accept", answer("Accept", true, true) == true)
 	flag("card_answer_answered_none", answer("Accept", false, false) == nil and answer("Decline", false, true) == nil)
 	flag("card_answer_timeout_none", answer("Timeout", true, true) == nil)
+	-- what the card does when it shows: an unanswered invite goes live; one whose invite closed while the card was held
+	-- back is shut (it never comes up); a card opened with no invite stays open (the duel card's way; ui_toast opens
+	-- every panel) and, with nothing pending, sends nothing (card_answer_answered_none)
+	local onShow = look.CardOnShow or function()
+		return "missing"
+	end
+	flag("card_show_pending_live", onShow(true, false) == "live", onShow(true, false), "live")
+	flag("card_show_closed_while_held_shut", onShow(false, true) == "shut", onShow(false, true), "shut")
+	flag("card_show_no_invite_stays", onShow(false, false) == "keep", onShow(false, false), "keep")
+	-- closedWhileHeld, worked out as an invite closes: only an unanswered one whose card never went live and is not on
+	-- screen (still held back); a dismissed live card (another panel, Escape) was not held, so a later open is not shut
+	local held = look.CardClosedWhileHeld or function()
+		return "missing"
+	end
+	flag("card_held_closed_while_waiting", held(true, false, false) == true, held(true, false, false), true)
+	flag("card_held_not_after_live_dismiss", held(true, true, false) == false, held(true, true, false), false)
+	flag(
+		"card_held_not_when_answered_or_shown",
+		held(false, false, false) == false and held(true, false, true) == false,
+		tostring(held(false, false, false)) .. "/" .. tostring(held(true, false, true)),
+		"false/false"
+	)
 
 	-- a Lobby opens the panel only when it makes this player a member; later ones only redraw it
 	local opens = look.LobbyOpensPanel or function()

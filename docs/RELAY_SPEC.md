@@ -170,6 +170,10 @@ fixed 0.58 x 0.43 of the screen the frame drew its captions at 9 px on a 1271 x 
   the guard's question leaves the invite unanswered until the timeout. Lead decision 2026-12-17 (proposed): that is
   correct, because a card the player never saw is not a decline; the host's 15 s timeout ends it.
   (`RelayLook.CardCloseSends` / `CardAnswer`; lead, PR #48 review, 2026-12-16.)
+  Only that held-back card is shut when it comes up. A card opened with no invite (only the UI tests open it that way)
+  stays open like the duel card and sends nothing on any button, so the HUD rule that the roll toast hides while a panel
+  is open holds for it too (`RelayLook.CardOnShow` / `CardClosedWhileHeld`; **proposed**, rec7 R1 2026-12-21, for the lead to confirm in the
+  PR #48 review).
 - **Closed toasts** (`RelayUi/Toast`, the duel toast's look and place, 3 s): `Declined` `RELAY DECLINED`, `Timeout`
   `NO ANSWER`, `HostLeft` `HOST LEFT`, `Busy` `PLAYER IS BUSY`, `NotFriend` `NOT A FRIEND`, `Full` `RELAY FULL`,
   `Ended` `RELAY ENDED` (sent only when no `Result` follows), any other reason `RELAY CLOSED`. A `Closed` is a notice to
