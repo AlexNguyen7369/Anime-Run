@@ -806,3 +806,11 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Pick one: (a) hide the team row while a panel is open on phones, as Auto / Upgrade do (4.27); (b) let the phone band
   cover it (add `RacerHud/Level/Team` to the phone Covers); (c) keep the band's bottom clear of the row on phones.
 - ANSWERED 2026-12-21, owner: "option a, hide the team row while a panel is open". Written into design doc 4.27.
+
+## Duel panels: DUEL_SPEC 3 vs design doc 4.42 (2026-12-21, agent 2, leftovers L10)
+- DUEL_SPEC 3 (fixed): duel panels "sit centred, below the Race button and above the TURBO bar"; ui_layout enforces it.
+  Design doc 4.42 "Panel size" puts every panel and popup in the shared band, which reaches above Race (and on phones
+  over Race and TURBO). The two conflict.
+- Built meanwhile (no rule change): DuelUi fits its panels into the DUEL_SPEC 3 area so text meets the 13 px floor.
+- Question: should duel panels move into the shared band like every other panel (DUEL_SPEC 3 rewritten, its two
+  ui_layout checks replaced by the band checks), or keep their own spot below Race and above TURBO?
