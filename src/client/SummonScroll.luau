@@ -614,7 +614,21 @@ function SummonScroll.Apply(canvas)
 	if responsive then
 		responsive:GetPropertyChangedSignal("Scale"):Connect(floorAll)
 	end
+	-- A text turned to scaled (or back) is floored again: hooked once per text, whether it was there at Apply or added
+	-- later (docs/BUGS.md summon-scroll-text-floor, L39). A weak-keyed table, not an attribute: a Clone copies attributes,
+	-- and a removed text is not kept alive.
+	local watched = setmetatable({}, { __mode = "k" })
+	local function watch(d)
+		if watched[d] or not (d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox")) then
+			return
+		end
+		watched[d] = true
+		d:GetPropertyChangedSignal("TextScaled"):Connect(function()
+			floorText(d)
+		end)
+	end
 	canvas.DescendantAdded:Connect(function(d)
+		watch(d)
 		task.defer(function()
 			if d.Parent then
 				floorText(d)
@@ -622,11 +636,7 @@ function SummonScroll.Apply(canvas)
 		end)
 	end)
 	for _, d in canvas:GetDescendants() do
-		if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
-			d:GetPropertyChangedSignal("TextScaled"):Connect(function()
-				floorText(d)
-			end)
-		end
+		watch(d)
 	end
 	floorAll()
 

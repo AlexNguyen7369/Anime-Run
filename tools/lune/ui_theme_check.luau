@@ -1253,6 +1253,7 @@ do
 			pairs = pairs,
 			ipairs = ipairs,
 			tostring = tostring,
+			setmetatable = setmetatable, -- a weak-keyed table (L39: SummonScroll's watched texts)
 			Instance = {
 				new = function(class)
 					return mock(class)
@@ -1505,6 +1506,69 @@ do
 			texts.big.TextScaled = true
 			flush()
 			all(0.447, "late")
+			-- L39: a text added after Apply as fixed, floored, then turned to scaled (and one nested deeper) gets the
+			-- 13 px constraint too, not only the texts present at Apply
+			local lateTurned = mock("TextLabel", "LateTurned", { TextSize = 20 }, canvas)
+			local lateDeep = mock("TextButton", "LateDeep", { TextSize = 20 }, mock("Frame", "LateFrame", nil, inner))
+			flush()
+			lateTurned.TextScaled = true
+			lateDeep.TextScaled = true
+			flush()
+			for _, t in { lateTurned, lateDeep } do
+				local ok, detail = drawnOk(t, 0.447)
+				check("summon_floor_late_turned_scaled_" .. t.Name, ok, detail)
+			end
+			-- hooked once: a text added, removed and added again still floors once per change (no stacked hooks)
+			local again = mock("TextLabel", "Again", { TextSize = 20 }, canvas)
+			flush()
+			again.Parent = nil
+			again.Parent = canvas
+			flush()
+			local sig = rawget(again, "_changed").TextScaled
+			local n = sig and #sig.fns or 0
+			check("summon_floor_hook_once", n == 1, n .. " TextScaled hooks")
+			-- a copy of a watched text (Clone copies its attributes) is still hooked when it joins the page
+			local copy = mock("TextLabel", "Copy", { TextSize = 20 })
+			for k, v in rawget(again, "_attrs") do
+				copy:SetAttribute(k, v)
+			end
+			copy.Parent = canvas
+			flush()
+			copy.TextScaled = true
+			flush()
+			local okCopy, detailCopy = drawnOk(copy, 0.447)
+			check("summon_floor_copy_turned_scaled", okCopy, detailCopy)
+			-- the once-guard does not keep a removed text alive (its keys are weak): a text added, floored and removed,
+			-- with no other reference, is collected. A text still on the page keeps its entry in Studio too: its own
+			-- TextScaled hook (held by the engine's connection) holds it. A collected text cannot be re-added, so there
+			-- is no "removed, collected, added again" case. Luau has no collectgarbage("collect"): garbage is made until
+			-- the probe empties, with a bound. The text lives on a coroutine's stack, so no stale stack slot of this
+			-- function holds it.
+			local probe = setmetatable({}, { __mode = "k" })
+			local function addAndRemove()
+				local gone = mock("TextLabel", "Gone", { TextSize = 20 }, canvas)
+				flush()
+				gone.TextScaled = true
+				flush() -- the constraint the floor adds is a DescendantAdded too
+				gone.Parent = nil
+				probe[gone] = true
+			end
+			local co = coroutine.create(addAndRemove)
+			local added, addErr = coroutine.resume(co)
+			co = nil
+			check("summon_floor_removed_text_runs", added and #deferred == 0, tostring(addErr))
+			local rounds = 0
+			while next(probe) ~= nil and rounds < 300 do
+				rounds += 1
+				for _ = 1, 10000 do
+					local _ = {}
+				end
+			end
+			check(
+				"summon_floor_removed_text_released",
+				next(probe) == nil,
+				"a removed text still held after " .. rounds .. " rounds of garbage"
+			)
 		end)
 		check("summon_floor_runs", ok, tostring(err))
 	end
