@@ -377,6 +377,8 @@ UiScenarios.Needs = {
 	ui_bag_full = { "auto_roll_on" },
 	-- An undiscovered tile needs an unowned character: the reused test save can own them all (full_run5)
 	ui_index = { "index_states" },
+	-- docs/BUGS.md first-tag-in-camera-on-avatar: an auto run on a Team of two modelled characters, slot 1 tiring in 2 s
+	ui_tagin_primarypart = { "tagin_primarypart" },
 	-- The minibar row with three members (OpenTeam's padding is judged against its drawn circles; team_full, FillTeam)
 	ui_hitboxes = { "team_full" },
 	-- Money at twice the first rebirth's cost, so its met and unmet fills hold on any save (UiTestSetup rebirth_fill)
@@ -393,6 +395,7 @@ FX.RESTORE_AFTER = {
 	hud_unlock = true,
 	team_full = true,
 	index_states = true,
+	tagin_primarypart = true,
 	quiet = true,
 	auto_racing = true,
 	auto_roll_on = true,
@@ -9598,6 +9601,13 @@ for cond, fn in K.perf.After do -- stream_hook_cheap_muted, mute_no_game_hook (t
 	access.After[cond] = fn
 end
 -- docs/BUGS.md regression checks (goal leftovers, owner 2026-12-21): daily-status-never-clears, enemies-page-wrong-count
+K.tagIn = require(script.Parent.UiTagIn).Build({ check = check })
+for name, fn in K.tagIn.Scenarios do
+	S[name] = fn
+end
+for _, name in K.tagIn.Names do
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
+end
 K.leftoverBugs = require(script.Parent.UiLeftoverBugs).Build({ check = check })
 for name, fn in K.leftoverBugs.Scenarios do
 	S[name] = fn

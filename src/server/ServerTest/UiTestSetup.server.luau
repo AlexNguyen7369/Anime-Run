@@ -6,7 +6,7 @@
 -- Player, then ReplicatedStorage UiTestSetupDone = the same string. On error UiTestSetupError =
 -- "<id>:<nonce>:<message>" is set first, and Done is still set.
 --
--- Ids: snapshot, restore, spy, team_states, team_states_clear, team_full, no_passes, sidekick_states, sidekick_pity_due, sidekick_legendary_due, sidekick_big_reveal, sidekick_tutorial_ready, sidekick_tutorial:*, sidekick_follow_*, boss_ui_*, relic_states, relic_states_bare, index_states, daily_unclaimed, daily_claimed, checkpoint_locked, checkpoint_open, defeated_states, showdown_start, showdown_win, quest_incomplete, quest_complete, stat_points, no_stat_points, auto_racing, on_foot, lose_event, cash_out_notice, turbo_next,
+-- Ids: snapshot, restore, spy, team_states, team_states_clear, team_full, tagin_primarypart, no_passes, sidekick_states, sidekick_pity_due, sidekick_legendary_due, sidekick_big_reveal, sidekick_tutorial_ready, sidekick_tutorial:*, sidekick_follow_*, boss_ui_*, relic_states, relic_states_bare, index_states, daily_unclaimed, daily_claimed, checkpoint_locked, checkpoint_open, defeated_states, showdown_start, showdown_win, quest_incomplete, quest_complete, stat_points, no_stat_points, auto_racing, on_foot, lose_event, cash_out_notice, turbo_next,
 -- emphasized_next, auto_roll_on, auto_roll_off, run_visual, rebirth_eligible, rebirth_not_eligible, rebirth_reply_travelling, ascend_spy, duel_* (every id: UiSpec.ServerSetup), roll_odds_*, weather_* (rain, night, gold, aurora, clear, clear_event, rain_roll).
 -- (Ported from the ServerSetup snippets in Client/UiTest/UiSpec.luau.)
 
@@ -136,6 +136,8 @@ end
 -- auto_racing fixture mid-run. From auto_racing until 'restore', this player's runs get untiring stamina through
 -- RaceService's StaminaSeconds test seam (a run that passes its own keeps it). Real play is never affected.
 local longStamina = {} -- [Player] = true
+local tagInStamina = {} -- [Player] = StaminaSeconds per slot for the next run (tagin_primarypart)
+local tagInBefore = {} -- [Player] = { team = Team attribute, racing = bool, granted = { ids } }
 local wrappedNewRun = false
 local function wrapNewRun()
 	if wrappedNewRun then
@@ -145,7 +147,10 @@ local function wrapNewRun()
 	local RaceService = live("RaceService")
 	local orig = RaceService.NewRun
 	RaceService.NewRun = function(runner, raceRoute, p, options)
-		if longStamina[p] then
+		if tagInStamina[p] then
+			options = table.clone(options or {})
+			options.StaminaSeconds = tagInStamina[p]
+		elseif longStamina[p] then
 			options = table.clone(options or {})
 			options.StaminaSeconds = options.StaminaSeconds or { 1e6, 1e6, 1e6 }
 		end
@@ -768,6 +773,9 @@ function setups.restore(player)
 	restoreSidekicks(player)
 	restoreRelics(player)
 	longStamina[player] = nil
+	tagInStamina[player] = nil
+	tagInBefore[player] = nil -- snap.gacha below holds the Team and the grants
+	player:SetAttribute("UiTestTagInIds", nil)
 	indexBefore[player] = nil -- snap.gacha below is older
 	indexRacing[player], teamFullRacing[player], teamFullGranted[player] = nil, nil, nil
 	local snap = snapshots[player]
@@ -982,6 +990,92 @@ function setups.team_full(player)
 		RunnerService.SetAutoRace(player, true)
 	end
 end
+-- ui_tagin_primarypart (docs/BUGS.md first-tag-in-camera-on-avatar, lead 2026-12-21): an auto run whose slot 1 tires
+-- after TAGIN_SLOT1_SECONDS, on a Team of two characters with uploaded models, so the first tag-in re-skins the server
+-- rig through RunnerFactory.Restyle's part swap (a new Torso and a new PrimaryPart). Characters are granted only when
+-- fewer than two such are owned; restore:tagin_primarypart stops the run, puts the Team back, takes back exactly those.
+local TAGIN_SLOT1_SECONDS = 2
+local TAGIN_START_TIMEOUT = 10 -- seconds for the auto run to start
+function setups.tagin_primarypart(player)
+	local G, C, RunnerService = live("GachaService"), require(Shared.CharacterCatalog), live("RunnerService")
+	local RunnerFactory = require(Shared.RunnerFactory)
+	if not tagInBefore[player] then
+		tagInBefore[player] = {
+			team = player:GetAttribute("Team") or "",
+			racing = RunnerService.IsAutoRacing(player) == true,
+			granted = {},
+		}
+	end
+	local saved = tagInBefore[player]
+	stopRun(player, "tagin_primarypart")
+	local data = player:FindFirstChild("GachaData")
+	local ids = {}
+	for _, owned in { true, false } do
+		for _, spec in C.All() do
+			local have = data and data:FindFirstChild(spec.Id) ~= nil
+			if #ids < 2 and spec.Rollable and have == owned and RunnerFactory.HasModel(spec.Id) then
+				if not have then
+					G.Grant(player, spec.Id)
+					table.insert(saved.granted, spec.Id)
+				end
+				table.insert(ids, spec.Id)
+			end
+		end
+	end
+	assert(#ids == 2, "tagin_primarypart: fewer than 2 characters with a model")
+	local ok, why = G.SetTeam(player, ids)
+	assert(ok, "tagin_primarypart: SetTeam refused: " .. tostring(why))
+	wrapNewRun()
+	tagInStamina[player] = { TAGIN_SLOT1_SECONDS, 1e6, 1e6 }
+	local start = os.clock()
+	while RunnerService.IsAutoRacing(player) ~= true do
+		RunnerService.SetAutoRace(player, true)
+		if player.Parent ~= Players or os.clock() - start > TAGIN_START_TIMEOUT then
+			error("tagin_primarypart: not auto racing after " .. TAGIN_START_TIMEOUT .. " s")
+		end
+		task.wait(0.25)
+	end
+	player:SetAttribute("UiTestTagInIds", table.concat(ids, ","))
+end
+local function restoreTagIn(player)
+	tagInStamina[player] = nil
+	player:SetAttribute("UiTestTagInIds", nil)
+	local saved = tagInBefore[player]
+	if not saved then
+		return
+	end
+	-- Stop first: stopRun errors after 5 s, and what was saved must then still be here for the next restore.
+	stopRun(player, "restore:tagin_primarypart")
+	tagInBefore[player] = nil
+	local G = live("GachaService")
+	if saved.team ~= "" then
+		G.SetTeam(player, string.split(saved.team, ","))
+	else
+		local kept = {}
+		for _, id in G.TeamList(player) do
+			if not table.find(saved.granted, id) then
+				table.insert(kept, id)
+			end
+		end
+		if #kept > 0 then
+			G.SetTeam(player, kept)
+		end
+	end
+	local data = player:FindFirstChild("GachaData")
+	for _, id in saved.granted do
+		local entry = data and data:FindFirstChild(id)
+		if entry then
+			entry:Destroy()
+		end
+	end
+	if #saved.granted > 0 then
+		player:SetAttribute("StatPoints", G.FreePoints(player)) -- Grant gave points for each new character
+	end
+	if saved.racing then
+		live("RunnerService").SetAutoRace(player, true)
+	end
+end
+
 local function restoreTeamFull(player)
 	-- Stop first: stopRun errors after 5 s, and what was saved must then still be here for the next restore.
 	if teamFullRacing[player] then
@@ -2127,6 +2221,7 @@ end
 local CLIENT_SETUPS = {
 	no_passes = true,
 	index_states = true, -- ui_index; restore:index_states puts the GachaData back
+	tagin_primarypart = true, -- ui_tagin_primarypart; restore:tagin_primarypart puts the Team and the run back
 	data_loading = true, -- ui_remote_guards
 	quiet = true, -- ui_boss_guide; restore:quiet puts AutoRoll and auto racing back
 	sidekick_tutorial_ready = true,
@@ -2328,6 +2423,8 @@ setupRequest.OnServerInvoke = function(player, request)
 			setups.team_states_clear(player)
 		elseif restoreId == "team_full" then
 			restoreTeamFull(player)
+		elseif restoreId == "tagin_primarypart" then
+			restoreTagIn(player)
 		elseif restoreId == "rebirth_fill" then
 			restoreRebirthFill(player)
 		elseif restoreId == "ascend_spy" then
