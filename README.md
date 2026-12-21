@@ -85,8 +85,10 @@ rows in one pass:
    MCP's `execute_luau` in the Server datamodel. It runs the rows of one branch (default `leftovers`) and that
    window: the server rows, then the UI and click rows, each with a time budget, and sets the ReplicatedStorage
    attribute `OwedDone` when it ends.
-3. Run `tools/studio/read_owed.client.luau` the same way in the Client datamodel for each row's result (PASS, FAIL,
-   TIMEOUT, SKIP or ERROR) with the failing checks.
+3. Run `tools/studio/read_owed.client.luau` the same way in the Client datamodel for each row's result (PASS,
+   UNVERIFIED, FAIL, TIMEOUT, SKIP or ERROR) with the failing checks. UNVERIFIED is a relay pass with no readable
+   `[UITEST]` result line, and it does not count as a pass. Click rows still need their mouse press at the harness's
+   `[UITEST] CLICK` target.
 
 The list's "by hand" section is what no runner can check.
 

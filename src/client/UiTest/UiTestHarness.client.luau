@@ -23,6 +23,31 @@ local UiRunVisual = require(script.Parent:WaitForChild("UiRunVisual"))
 local player = Players.LocalPlayer
 local busy = false
 
+-- The short line printed after a server-driven scenario's or click's "[UITEST] {json}" (L31): tools/studio/read_owed
+-- falls back to it when the full line can not be read back from the Output. Names only, at most 8 failing checks.
+local RESULT_FAILS = 8
+local function resultLine(res, json)
+	local checks, fails = (type(res) == "table" and res.checks) or {}, {}
+	local failed = 0
+	for _, check in checks do
+		if not check.pass then
+			failed += 1
+			if #fails < RESULT_FAILS then
+				table.insert(fails, (string.gsub(tostring(check.name), "[,%s]", "_")))
+			end
+		end
+	end
+	local name = type(res) == "table" and tostring(res.scenario) or "?"
+	return ("[UITEST] RESULT %s pass=%s checks=%d fail=%d chars=%d fails=%s"):format(
+		(string.gsub(name, "%s", "_")),
+		tostring(type(res) == "table" and res.pass == true),
+		#checks,
+		failed,
+		#json,
+		table.concat(fails, ",")
+	)
+end
+
 -- Normal play (no harness attribute set) runs no test code: UiScenarios loads and starts its observers on the first
 -- harness request (a server fixture UiTestSetup, UiTestRun, UiTestClick, UiTestScenario or a capture), or at once
 -- when one is already set on join.
@@ -156,6 +181,7 @@ local function runClick(id)
 	end
 	local json = HttpService:JSONEncode(res)
 	print("[UITEST] " .. json)
+	print(resultLine(res, json))
 	player:SetAttribute("UiTestClickResult", json)
 	-- the same Studio-only relay as a UiTestScenario's (Server/ServerTest/UiTestDone), for a server-driven click
 	local done = ReplicatedStorage:FindFirstChild("UiTestScenarioDone")
@@ -212,6 +238,7 @@ ReplicatedStorage:GetAttributeChangedSignal("UiTestScenario"):Connect(function()
 		pcall(UiScenarios.CloseFixturePanels)
 		local json = HttpService:JSONEncode(res)
 		print("[UITEST] " .. json)
+		print(resultLine(res, json))
 		player:SetAttribute("UiTestScenarioResult", json)
 		-- Studio-only relay for a server-driven run (Server/ServerTest/UiTestDone; made only while the save is isolated):
 		-- the server cannot read this client's result. Looked up, never waited for: no remote, nothing sent.

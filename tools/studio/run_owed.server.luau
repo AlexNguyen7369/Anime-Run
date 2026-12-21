@@ -7,7 +7,16 @@
 --     puts ServerTestRunning back to false (ServerTestResult holds the JSON).
 --   ui row: ReplicatedStorage UiTestScenario nil then <name>; done when Server/ServerTest/UiTestDone sets
 --     UiTestScenarioDone = "<name>:pass" or "<name>:fail" (relayed from the client harness).
---   click row: the same with ReplicatedStorage UiTestClick = <UiSpec.Clicks Id>, done on "click:<id>:pass|fail".
+--   click row: the same with ReplicatedStorage UiTestClick = <UiSpec.Clicks Id>, done on "click:<id>:pass|fail". First
+--     the server setups ui-tester runs round a click (UiSpec.ServerSetup, Server/ServerTest/UiTestSetup): 'snapshot',
+--     then the click's NeedSetup ids (row.setup, from UiSpec at build time), and 'restore' after it, whatever happened.
+--     A setup that fails makes the row an error without clicking.
+--     Known limits (lead 2026-12-21, accepted as they are):
+--       - the full 'restore' cannot undo no_passes, so studio_owed refuses a click row that needs it (L31b);
+--       - studio_owed reads a click's NeedSetup from the first `Id = "<id>",` in UiSpec;
+--       - rows of a branch other than leftovers get setup = {} (that UiSpec may differ), so they run without fixtures;
+--       - read_owed spots a cut [UITEST] line by its "scenario" key, so a line cut before that key goes unnoticed
+--         (the verdict does not depend on it).
 --   Each row has a budget (seconds); past it the row is a timeout and the next one starts.
 -- Results: ReplicatedStorage OwedResults (JSON list of { name, kind, viewport, result, seconds, pass, fail, fails }),
 -- then OwedDone = true.
@@ -20,6 +29,7 @@ local VIEWPORT = nil -- rows of this Viewport only; nil = the world's window (th
 local WORLD = nil --[[STUDIO_OWED:WORLD]]
 local OWED = nil --[[STUDIO_OWED:LIST]]
 local UI_GRACE = 120 -- seconds a timed-out UI row may still take to end before the next row starts
+local SETUP_BUDGET = 30 -- seconds one server setup (UiTestSetup) may take
 local MAX_FAILS_KEPT = 8 -- failing server checks kept per row (the client cannot read the server's Output)
 
 if not RunService:IsStudio() or not RunService:IsServer() then
@@ -109,10 +119,43 @@ local function runServer(row)
 	return ((res.fail or 0) == 0 and (res.pass or 0) > 0) and "pass" or "fail", pass, fail, fails
 end
 
+-- One UiSpec.ServerSetup step through Server/ServerTest/UiTestSetup: UiTestSetup = "<id>:<nonce>", done when
+-- UiTestSetupDone holds the same string; UiTestSetupError names a failure. Returns nil, or the reason it failed.
+local nonce = 0
+local function serverSetup(id)
+	nonce += 1
+	local request = ("%s:owed%d_%d"):format(id, os.time(), nonce)
+	ReplicatedStorage:SetAttribute("UiTestSetup", request)
+	local done = waitUntil(SETUP_BUDGET, function()
+		return ReplicatedStorage:GetAttribute("UiTestSetupDone") == request
+	end)
+	if not done then
+		return id .. ": no UiTestSetupDone in " .. SETUP_BUDGET .. " s"
+	end
+	local err = ReplicatedStorage:GetAttribute("UiTestSetupError")
+	if type(err) == "string" and string.sub(err, 1, #request) == request then
+		return id .. ": " .. string.sub(err, #request + 2)
+	end
+	return nil
+end
+
 local function runUi(row)
 	-- a ui row sets UiTestScenario, a click row UiTestClick; the relay reports "<name>:..." or "click:<id>:..."
 	local trigger = row.kind == "click" and "UiTestClick" or "UiTestScenario"
 	local key = (row.kind == "click" and "click:" or "") .. row.name
+	if row.kind == "click" then
+		local problem = serverSetup("snapshot")
+		for _, id in row.setup or {} do
+			if problem then
+				break
+			end
+			problem = serverSetup(id)
+		end
+		if problem then
+			local restoreProblem = serverSetup("restore")
+			return "error", nil, nil, { "setup " .. problem, restoreProblem and ("restore " .. restoreProblem) or nil }
+		end
+	end
 	ReplicatedStorage:SetAttribute("UiTestScenarioDone", nil)
 	ReplicatedStorage:SetAttribute(trigger, nil)
 	task.wait() -- a name left from a manual run must replicate as nil first, or setting it again is no change
@@ -131,6 +174,12 @@ local function runUi(row)
 		waitUntil(UI_GRACE, ended)
 	end
 	ReplicatedStorage:SetAttribute(trigger, nil)
+	if row.kind == "click" then
+		local problem = serverSetup("restore")
+		if problem then -- state may leak into the next rows: whatever the click did, the row is an error
+			return "error", nil, nil, { "restore " .. problem, "click itself: " .. result }
+		end
+	end
 	return result
 end
 
