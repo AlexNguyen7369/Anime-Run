@@ -346,15 +346,37 @@ def draw(p, to_cam, side, lut=None, scale=1):
 	return out, solid, lut
 
 
+def enclosed(free):
+	"""Pixels of `free` that no 4-connected path through `free` joins to the image border.
+
+	Whole runs flood at once: a row run (then a column run) of free pixels is reached as soon as any pixel of it is,
+	so a few alternating passes settle even a winding gap. No scipy in Blender's Python.
+	"""
+	h, w = free.shape
+	reach = free.copy()
+	reach[1:-1, 1:-1] = False  # the border's free pixels start the flood
+	rows = np.cumsum(~free, axis=1) + np.arange(h)[:, None] * (w + 1)  # one id per run between blocked pixels
+	cols = np.cumsum(~free, axis=0) + np.arange(w)[None, :] * (h + 1)
+	while True:
+		before = int(reach.sum())
+		for ids in (rows, cols):
+			hit = np.zeros(int(ids.max()) + 1, bool)
+			hit[ids[reach]] = True
+			reach = free & hit[ids]
+		if int(reach.sum()) == before:
+			return free & ~reach
+
+
 def finish(out, solid, cut_row, ink_r=INK_R, die_r=DIE_R, sliver_r=SLIVER_R, pockets=True):
 	keep = solid.copy()
 	keep[cut_row:] = False  # straight across the image: the outline below then closes along one straight bottom
 	keep = dilate(~dilate(~keep, sliver_r), sliver_r)  # opening: thin geometry slivers would ink into specks and burrs
 	ink = dilate(keep, ink_r)
 	die = dilate(ink, die_r)
-	# Pockets closed on all 4 sides go ink, as if behind the figure: one outer edge, no bg through small holes.
-	seen = lambda axis: np.logical_or.accumulate(die, axis) & np.flip(np.logical_or.accumulate(np.flip(die, axis), axis), axis)
-	pocket = (seen(0) & seen(1)) & ~die & pockets  # spikes and wings would black out whole gaps
+	# Pockets truly closed off from the border go ink, as if behind the figure: one outer edge, no bg through small
+	# holes. Only real enclosure counts: a gap between close parts that has outline on all 4 sides along its row and
+	# column but opens to the outside stays clear (docs/BUGS.md portrait-outline-blobs; test_outline.py).
+	pocket = enclosed(~die) & pockets  # pockets=False: spikes and wings would black out whole gaps
 	ink, die = ink | dilate(pocket, die_r + 2), die | pocket
 	rgba = np.ones((*solid.shape, 4))
 	rgba[..., 3] = die
