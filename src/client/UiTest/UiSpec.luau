@@ -4701,7 +4701,12 @@ UiSpec.Loser = {
 -- docs/RACE_PROGRESS_MAP_SPEC.md "Look": Path2D route lines (UiRaceProgressMap).
 UiSpec.RaceMapLook = {
 	Lines = { "RouteOutline", "RouteDriven", "RouteAhead" },
-	FadeGroup = "RouteFade", -- optional CanvasGroup inside the canvas that holds the lines
+	-- Spec 3: two nested CanvasGroups, each with a UIGradient edge fade; the lines sit in the inner one.
+	FadeGroup = "RouteFade", -- in the canvas: fades the left / right edges
+	FadeGroupInner = "RouteFadeY", -- in RouteFade: fades the top / bottom edges, holds the lines
+	StatusPill = "StatusPill", -- spec 3 "The status is a pill": a round Frame beside (behind) the status text
+	ViewSpan = 260, -- studs over the canvas height (proposed; Client/RaceProgressMap VIEW_SPAN)
+	HillFixture = "Hill", -- Shared.Tracks module used when the place's chain has no hill (World 2)
 	Status = { "^AHEAD %d+%.%ds$", "^BEHIND %d+%.%ds$", "^EVEN$" },
 }
 

@@ -140,8 +140,9 @@ and colour is **proposed**.
   monotonic window, aspect-preserving `Normalized`, `ViewPoint`, edge clamp, status 1%, time format, `TimeAt`),
   records (win-only, faster only, per player, per track) and persistence (old saves load, atomic save, round trip).
 - `ui_race_progress_map` (`src/client/UiTest/UiRaceProgressMap.luau`): look per `UiSpec.RaceMapLook`
-  (`src/client/UiTest/UiSpec.luau:4594-4599`), show / hide rules, PB text, status pill, showcase and HUD hiding,
-  clean-up.
+  (`src/client/UiTest/UiSpec.luau:4701-4711`), show / hide rules, PB text, status pill, showcase and HUD hiding,
+  clean-up. Run in both worlds through the UI harness (L20b). Where the place's chain has no hill (World 2), the hill
+  checks use World 1's `Hill` track on a second fresh HUD, fed through `Attach`'s test-only `Entries` option.
 
 ## Open
 
