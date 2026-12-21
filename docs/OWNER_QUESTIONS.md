@@ -926,3 +926,10 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   (boards start as three, not RarestCharacter alone), 40 and 67 (code gone); RENDERING_SPEC 146 (UiMotion reads only
   ReducedMotionEnabled), 157/191 (EdgeHaze now follows REDUCED EFFECTS, PERF-07), 108 (flicker every 4 on FLICKER_HZ);
   RACE_PROGRESS_MAP_SPEC 104; SPAWN_AND_ROLLS_SPEC 22 (FLOOR_REACH gone); WEATHER_EVENTS_SPEC 217 (open item resolved).
+
+## VFX showcase (admin /tp vfxarea) behaviours pinned by its new test (2026-12-21, agent 3, L20g audit)
+- Does "within SHOW_RADIUS" (ADMIN_COMMANDS_SPEC 7) include the edge? Code uses <=; the test leaves the edge open.
+  Lead's recommendation: yes, inclusive, as coded.
+- Code only, now held by vfx_showcase_test: runners at HIP_HEIGHT; facing along the loop and moving the way they face;
+  run cycle at the loop SPEED; the VfxShowcase folder and runners named for their item; no character = nothing built;
+  a fresh build on return. Lead's recommendation: write them into ADMIN_COMMANDS_SPEC 7 as they are.
