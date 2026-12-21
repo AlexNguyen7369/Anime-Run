@@ -818,6 +818,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   13 px). On phones it is too short: at 874x402 the area is about 164 px tall and Body draws about 10.9 px, under the
   13 px floor (4.42), so phones break one rule or the other until you choose. The 8 px clearance below Race and above
   TURBO reuses the band GAP (implementation choice, no doc value).
+- ANSWERED 2026-12-21, owner (lead's recommendation): duel panels move into the shared 4.42 band; DUEL_SPEC 3 rewritten.
 
 ## Block-built models after the normals fix (2026-12-21, agent 3, leftovers L12; BUGS sidekick-block-normals)
 - tools/blender/build_boss_event.py built every chamfered block with a self-crossing ring, so faces twisted. Fixed in
@@ -828,6 +829,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   side_reindeer. boss_golem (QUAD loft) likely has the same twist, not fixed.
 - Question: re-render, review and re-upload these 11 (before/after sheet: assets/review/block_normals_2026-12-21/),
   and should boss_golem's loft be fixed the same way?
+- ANSWERED 2026-12-21, owner (lead's recommendation): re-render, review sheet, re-upload the 11; fix boss_golem's loft the same way. Waits on the Blender MCP.
 
 ## Bag cap with the shared roster (2026-12-21, agent 4 sweep L18; BUGS ui-bagfull-fixture-shared-roster)
 - The roster is shared across worlds (4.47): 90 characters, 47 World 1 (3 event-only) and 43 World 2. Each distinct
@@ -836,11 +838,13 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   Sell off.
 - Question: intended (buy Inventory or upgrade), or should the bag count only this world's cast, or should a
   character's first copy not count toward the cap?
+- ANSWERED 2026-12-21, owner (lead's recommendation): the bag cap counts only the characters of this world's cast.
 
 ## Event-only character models (2026-12-21, agent 4 L15 audit)
 - Regular characters may share a model (jk_patch wears foe_jk2). The Studio test `weather_variant_own_model_*`
   requires each event-only character (ds_water, jk_night, sea_gold) to use its own model; no spec line says so.
 - Question: may an event-only character share another character's model?
+- ANSWERED 2026-12-21, owner (lead's recommendation): no; each event-only character wears its own model (CHARACTER_GACHA_SPEC).
 
 ## Portrait outlines after the blob fix (2026-12-21, agent 1, leftovers L14; BUGS portrait-outline-blobs)
 - render_portrait.py inked open gaps between close parts as outline (black blobs). Fixed: only background enclosed by
@@ -848,6 +852,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Re-rendering would change 77 of 87 portraits (and their head cuts); sheet of the 8 biggest changes:
   assets/review/portrait_outline_2026-12-21/portrait_outline_before_after.png (README there lists every id).
 - Question: re-render and re-upload the 77 portraits with the fix?
+- ANSWERED 2026-12-21, owner (lead's recommendation): re-render and re-upload the 77. Waits on the Blender MCP.
 
 ## Phone Index columns: 4.46 "5 columns" vs the 13/14 px floors (2026-12-21, agent 2, leftovers L22)
 - Design doc 4.46 (Per-GUI layouts): "Index ... Phone: same parts, 5 columns". The bullet's lead-in says the frames'
@@ -855,6 +860,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - At 874x402, 5 columns give about 74 px cards with 55 px of text width: 14 px odds ("1 in 2.5M" needs 63-70 px) and a
   13 px name (about 8 characters) do not fit, so 5 columns break the 4.42 text floors with today's card.
 - Question: keep 3 phone columns (4.46 amended), 5 columns with shorter card text, or a different phone card?
+- ANSWERED 2026-12-21, owner (lead's recommendation): keep 3 phone columns; 4.46 amended.
 
 ## Unwritten client behaviours pinned by new tests (2026-12-21, agent 3, leftovers L20c/L20d audits)
 - The code does these, no spec writes them, and the new lune tests now hold them. Say if any should change; the matching
@@ -867,3 +873,4 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
      (closes_up_gradually, closed_up_to_one_gap).
 - Possible conflict: BOSS_EVENT_SPEC line 63 "fewer puffs under REDUCED EFFECTS" (BossTeamRig PUFFS_REDUCED) vs the
   2026-11-12 Effects-setting rule that boss effects are all or nothing. Does team smoke count as a boss effect?
+- ANSWERED 2026-12-21, owner (lead's recommendation): all three written into the specs as they are; team smoke is a team effect, so fewer puffs under REDUCED EFFECTS stands.

@@ -196,7 +196,8 @@ Placeholder `Chance` (1 in N) and `SpeedMulti` per id (within the bands above; t
 
 Event-only characters (owner 2026-11-03: not rollable, undiscovered Index tiles; owner 2026-12-16: dropped during their weather, design doc 4.55; owner 2026-10-28: in scope; names owner-approved 2026-10-28; odds and multis copied from
 the IVS event cars). They belong to a series and count toward its Series bonus. Discovery and equipping persist after
-the event.
+the event. Each event-only character wears its own model, never another character's (owner 2026-12-21; Studio test
+`weather_variant_own_model_*`).
 
 | Id | Character | Based on | Series | Rarity | Cat. | Event | Chance | SpeedMulti |
 |---|---|---|---|---|---|---|---|---|

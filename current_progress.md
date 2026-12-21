@@ -558,6 +558,7 @@
 555. 2026-12-21 — Alex Nguyen — Leftovers L5-L12: phone-band test models, tag-in PrimaryPart re-send, last internal car names, team row hides under panels on phones (owner option a, DD 4.27), duel panels 13 px on desktop, PanelSwitch stale opens dropped, spec citations, block normals fixed (no asset rebuilt).
 556. 2026-12-21 — Alex Nguyen — Leftovers L13-L19: shared chrome 13 px text floor (tabs 14), king arena ids pinned, portrait outline blobs fixed (no asset replaced), weather variant model lookup, bag-room fixture; offline red 0 both worlds; six owner questions logged.
 557. 2026-12-21 — Alex Nguyen — README written: what the game is, the two places, rules-first workflow, repo layout, toolchain, offline and Studio test commands, branch and merge policy.
+558. 2026-12-21 — Alex Nguyen — Owner approved the lead's recommendations for today's seven open questions; written into the design doc (4.46 phone Index 3 columns, change log) and the gacha, power-up, Sidekick and boss specs; README merged to main (PR #49).
 
 ## What's next
 **Run the owed Studio checks once the Mac tunnel is back (relay in W1 and the full server and UI runs in both worlds for PR #48; the leftovers scenarios listed in docs/BUGS.md "Studio proof owed"), then open the leftovers PR into main with a fresh reviewer.**

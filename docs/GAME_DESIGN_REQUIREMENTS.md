@@ -846,7 +846,8 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
 - Per-GUI layouts (owner approved the references 2026-11-20, https://claude.ai/artifact/QBw9E424FXKxbjNo76eKRe,
   frames in `assets/ui/scroll_redesign/drafts/`). Each panel keeps the game's own tabs, buttons and content; only the
   look changes. Numbers in the frames are placeholders.
-  - Index: Characters tab; locked entries as silhouettes; count on the footer plate. Phone: same parts, 5 columns; every
+  - Index: Characters tab; locked entries as silhouettes; count on the footer plate. Phone: same parts, 3 columns (owner 2026-12-21, was 5: five
+    columns cannot hold the 4.42 text floors); every
     panel follows the same phone rules.
   - Items: team marker, copies, studs/s, Sidekick and Relic names; Sell spares on the footer row; the panel is 50 px
     taller to fit two rows (**proposed**).
@@ -1287,6 +1288,7 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-21: owner, verbatim: "continue, merge each fix as agents report, go ahead and merge read me to main and any use reccomendations for owner questions". The lead's recommendations, now rules: 4.46 phone Index 3 columns (was 5); duel panels move into the shared 4.42 band (DUEL_SPEC 3 rewritten); the bag cap counts only the characters of this world's cast (BAG_AND_AUTOSELL_SPEC); an event-only character wears its own model (CHARACTER_GACHA_SPEC); far power-up rings and the altar model hold still, and the boss line's refill puffs and gradual close-up are written (POWERUP_SPEC, SIDEKICK_SPEC, BOSS_EVENT_SPEC); boss team smoke is a team effect, not a boss effect, so fewer puffs under REDUCED EFFECTS stands; the 11 block-built models (and boss_golem's loft fix) and 77 portraits are re-rendered with the fixes and re-uploaded.
 - 2026-12-16: owner, after the lead's seven recommendations, verbatim "continue all, impelemnt through all", then picked "Stamina stars, keep copies (Recommended)", "Animation only (Recommended)", "Weather-event drop (Recommended)" and "Spec now, build last (Recommended)"; the three not asked (Ascension perks, ghost races, onboarding funnel steps) taken as recommended: adds 4.53 Copies stars, 4.54 Ghost races, 4.55 Event characters drop during their weather (amends section 3), 4.56 Series run styles, 4.57 Relay runs (rules only), the 4.52 perk list with VERSION 21, and onboarding funnel steps 9-11 (`docs/ANALYTICS_SPEC.md`).
 - 2026-12-09: owner, asked directly by the lead after the fourth-board renders (`assets/hub_pieces/boards_asc/`), verbatim: "A: move ~9 studs (Recommended)": the four-board row (HIGHEST ASCENSION added on one plinth 68 x 8, centres -24 / -8 / 8 / 24, art as rendered) does not fit the L1 spot (1.8 from the runner lane and 0.0 from the court ring, against 3 and 4), so it moves to world (0.30, -124.33), yaw 0, facing the spawn; the closed Items to gate 270 path and the boards' plaza follow it (4.52, 4.43 items 2 and 13; WORLD_REDESIGN_SPEC 4.5; values **proposed**). The art was approved earlier the same day, verbatim: "the leaderboard art is also approved".
 - 2026-12-21: owner, verbatim: "option a, hide the team row while a panel is open": at viewport height 500 or less the team row (`TeamHud`, `OpenTeam`) hides while a panel is open, as the Auto / Upgrade pair does (4.27).

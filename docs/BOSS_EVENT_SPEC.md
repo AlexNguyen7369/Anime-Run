@@ -59,8 +59,11 @@ Design doc 4.37 (owner 2026-11-05). Numbers are **placeholders** tuned in `Share
 - Trust (S-05, owner 2026-11-30, approved as recommended; replaces the client time stamp, which a script could forge): the server judges a Dodge press, and each rhythm circle click, by its own arrival time, not by a client stamp. A press counts if it arrives inside the window widened by a latency allowance (half the player's measured round trip, at most 0.25 s, **proposed**) and before the move lands; a late press is a miss.
 
 ## Line run (owner 2026-11-06)
-- All of a player's team runs at once, in a line behind the held runner, and every character in the line drains at once. A character at 0 vanishes in smoke and stays gone until the team timer ends. The last one gone starts the 8.5 s wait, then all refill.
-- The front is the first slot still in the line; the held runner wears that character, and its cruise sets the line's speed (**proposed**). `BossLine` (player attribute, slots in the line) drives the client rigs. `Client/BossLineRun` draws every member's line for everyone in the event (**proposed**), with `BossPrepRun`'s rigs, gap and smoke; fewer puffs under REDUCED EFFECTS.
+- All of a player's team runs at once, in a line behind the held runner, and every character in the line drains at once. A character at 0 vanishes in smoke and stays gone until the team timer ends. The last one gone starts the 8.5 s wait, then all refill: each rig and the held copy come back with a small puff (owner
+  2026-12-21). When a place in the line opens, the rigs behind close up gradually, 6 studs/s (`CLOSE_RATE`,
+  **placeholder**, owner 2026-12-21), to one gap.
+- The front is the first slot still in the line; the held runner wears that character, and its cruise sets the line's speed (**proposed**). `BossLine` (player attribute, slots in the line) drives the client rigs. `Client/BossLineRun` draws every member's line for everyone in the event (**proposed**), with `BossPrepRun`'s rigs, gap and smoke; fewer puffs under REDUCED EFFECTS (team smoke is a team effect, not a
+  boss effect, so the all-or-nothing boss effects rule of 2026-11-12 does not cover it; owner 2026-12-21).
 - A gone slot on the minibar reads tired.
 
 ## Phase 2 (owner 2026-11-06)

@@ -91,6 +91,8 @@ Every boss drops its own downsized Sidekick this way (owner 2026-11-11, design d
 - Replaces the Sidekicks stall. Its prompt opens this summon page; nothing else about summons changes. From 2026-11-30 (owner, design doc 4.43 "Sakura Dojo Hub" item 5) the prompt opens the page only at rebirth 2 or more; below rebirth 2 it shows a short denied message instead (wording **proposed**).
 - The top shows the current rotation's Mythic as its actual 3D model, turning slowly; it swaps on each 30-minute rotation. The client reads the rotation the summon page already gets. Turn speed and model size are **placeholders**.
 - **Proposed**: its look is the approved altar of its world (World 1 the great lotus B, World 2 the twin roof A, owner 2026-11-25, `docs/WORLD_REDESIGN_SPEC.md` 4.2), a "SIDEKICKS" header over the crest, a locked "Rebirth 2" look before the vendor unlocks (scrapped 2026-11-30, owner, design doc 4.43 "Sakura Dojo Hub" item 5: always the open look; the prompt denies a player below rebirth 2). Plaza position: the showpiece ring at (57.2, 61.6), facing the spawn (`docs/WORLD_REDESIGN_SPEC.md` section 4, design doc 4.43; was the summon wing's middle (26.8, 40.6)). Moving 2026-11-30 (owner, design doc 4.43 "Sakura Dojo Hub" item 5): behind the spawn as a much wider sunken court built on the same altar mesh, with particles and moving parts (`docs/WORLD_REDESIGN_SPEC.md` 4.5).
+- The altar's turning Mythic model holds still farther than 250 studs from the camera (`TURN_DISTANCE`, **placeholder**,
+  owner 2026-12-21) and is not shown while the altar is streamed out.
 
 ## Sakura Dojo entry and transition (owner 2026-11-17, design doc 4.45)
 - The summon page also opens from a Summon button in the right column (key G, **proposed**); the altar prompt reads
