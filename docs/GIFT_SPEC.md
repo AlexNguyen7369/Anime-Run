@@ -102,7 +102,7 @@ How the code applies it (`src/server/GiftService.luau:167-203`):
 ## 3. Receipts and routing
 
 `ShopService.ProcessReceipt` hands every receipt to `GiftService.ProcessReceipt` first; a non-gift product returns nil
-and is handled as an ordinary receipt (`src/server/ShopService.luau:248-252`; `src/server/GiftService.luau:264-267`).
+and is handled as an ordinary receipt (`src/server/ShopService.luau:253-257`; `src/server/GiftService.luau:264-267`).
 
 For a gift product (`src/server/GiftService.luau:264-337`):
 
@@ -123,34 +123,34 @@ used for gifts (`docs/SAVE_SPEC.md` 2a).
 
 - `PlayerData.EnqueueGift(userId, purchaseId, gift)` adds `GiftMailbox[purchaseId] = gift + At` to the recipient's
   `PlayerStats_v2` record with one `UpdateAsync`. It touches no other field and not the session lock, so it works for
-  an offline recipient. A `purchaseId` already there is not written again (`src/server/PlayerData.luau:410-441`).
+  an offline recipient. A `purchaseId` already there is not written again (`src/server/PlayerData.luau:414-445`).
 - Claim: every save runs `GiftMailbox.Merge`. Each mailbox entry not yet in the session's known `GiftReceipts` adds its
   potions to `Boosts` and is marked in `GiftReceipts` in the same write. No grant happens inside the transform
-  (`src/server/GiftMailbox.luau:20-47`, `src/server/PlayerData.luau:616`, `:640`). An entry that would lift a potion past
+  (`src/server/GiftMailbox.luau:20-47`, `src/server/PlayerData.luau:625`, `:649`). An entry that would lift a potion past
   1,000,000 (**proposed**) waits (`src/server/GiftMailbox.luau:28-34`).
-- The known receipts come from the load and from each successful save (`src/server/PlayerData.luau:296`, `:670`), so a
+- The known receipts come from the load and from each successful save (`src/server/PlayerData.luau:300`, `:679`), so a
   failed claim save is applied once by a later save.
-- A load that finds a mailbox saves at once to claim it (`src/server/PlayerData.luau:402-406`).
+- A load that finds a mailbox saves at once to claim it (`src/server/PlayerData.luau:406-410`).
 - Tombstones: a claimed entry and its receipt are pruned together `GIFT_TOMBSTONE_DAYS` = 90 days (**proposed**) after
-  its `At` (`src/server/PlayerData.luau:49`, `:443-462`).
+  its `At` (`src/server/PlayerData.luau:50`, `:447-466`).
 - `/newplayer` keeps `GiftMailbox` and `GiftReceipts` (DD 4.13, DD:202 "Only pending gifts and their receipts stay, so a
-  paid gift is not lost or paid twice"; `src/server/PlayerData.luau:732-769`).
+  paid gift is not lost or paid twice"; `src/server/PlayerData.luau:741-778`).
 
 ## 5. UI
 
 - A Gift button sits beside Buy on each potion pack and the bundle. It is gold when the product has both a ProductId
   and a GiftProductId, and greyed with a reason caption ("Gift unavailable • coming soon") otherwise
-  (`src/client/ShopUi.client.luau:543-602`).
+  (`src/client/ShopUi.client.luau:545-604`).
 - A paid-luck product's Gift (ECON-06) is also greyed, never prompts and shows the Buy's "Not available" caption while
   the buyer's `PaidRandomRestricted` is not false; it redraws when the attribute changes
-  (`src/client/ShopUi.client.luau:245-246`, `:553-591`).
+  (`src/client/ShopUi.client.luau:245-246`, `:555-593`).
 
 - The gift picker (`src/client/GiftPicker.luau`) covers the Shop panel: title "Send a gift", the product and its
   Roblox price, the other players in the server sorted by name, a status line and "Confirm gift"
-  (`:31-56`, `:80-126`, `:184-201`).
+  (`:33-60`, `:84-130`, `:205-223`).
 - Status texts: "Choose a player", "No other players in this server", "Send to @<name>?", "Recipient left; choose
-  another player", "Gift request failed; try again", or the server's reply (`:50`, `:117`, `:123`, `:154`, `:168`).
-- Back rolls the scroll up and closes it (DD 4.46; `:133-138`).
+  another player", "Gift request failed; try again", or the server's reply (`:54`, `:121`, `:127`, `:173`, `:188`).
+- Back rolls the scroll up and closes it (DD 4.46; `:152-157`).
 
 ## 6. Test harness
 
@@ -163,10 +163,10 @@ to an in-memory store, never to `GiftRoutes_v1` (`src/server/GiftService.luau:19
 - Fixed (commit c4bc1f5c): ECON-06 (owner 2026-11-30). `GiftService.Prepare` refuses a paid-luck gift from or to a
   player whose `PaidRandomRestricted` is true with "Not available on your account" (`src/server/GiftService.luau:141-151`),
   and the paid-luck Gift button is greyed with "Not available" and never prompts while the buyer is restricted
-  (`src/client/ShopUi.client.luau:547-591`); test `gift_refused_for_restricted_paid_luck`
+  (`src/client/ShopUi.client.luau:549-593`); test `gift_refused_for_restricted_paid_luck`
   (`src/server/ServerTest/GiftTests.luau:200`). Still open, question only: the server refuses only on `true`, so while
   the attribute is not yet set (policy not read yet) the server would accept the gift; the button treats that state as
-  restricted (`src/client/ShopUi.client.luau:567-569`). MONETIZATION_SPEC says a failed read counts as restricted; it does not name
+  restricted (`src/client/ShopUi.client.luau:569-571`). MONETIZATION_SPEC says a failed read counts as restricted; it does not name
   the not-yet-read state.
 - Question (no ruling), DD 4.13 (DD:202) "A receipt always reaches the recipient chosen when that purchase was
   prepared". A `Released` pending gift is replaced by the next Prepare without joining `Open` and without the

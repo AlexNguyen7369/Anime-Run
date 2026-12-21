@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiContracts.luau:651`, `src/client/UiTest/UiSpec.luau:853`.
+Cited by: `src/client/UiTest/UiContracts.luau:659`, `src/client/UiTest/UiSpec.luau:918`.
 
 Name: the file keeps its IVS name. IVS sold some cars only through gamepasses; in Anime Run a car is a character
 (DD 3: "rename only: car -> character"), so this spec is about characters sold through a gamepass. Passes as a whole:
@@ -18,8 +18,8 @@ Name: the file keeps its IVS name. IVS sold some cars only through gamepasses; i
 - There are no gamepass characters. `CharacterCatalog.Passes()` always returns an empty list
   (`src/shared/CharacterCatalog.luau:157-161`: "Kept for the old character API: there are no gamepass characters, so
   always empty."). Test `no_pass_characters` pins it (`src/server/ServerTest/CatalogTests.luau:237-238`).
-- The Shop has no Featured section of character cards (`src/client/UiTest/UiSpec.luau:843-845`;
-  `src/client/UiTest/UiShopMarket.luau:509`: "retired: the Featured gamepass-car cards").
+- The Shop has no Featured section of character cards (`src/client/UiTest/UiSpec.luau:908-910`;
+  `src/client/UiTest/UiShopMarket.luau:514`: "retired: the Featured gamepass-car cards").
 
 ## 2. The one pass that grants a character: Saitamo
 
@@ -31,7 +31,7 @@ pass and then owned like any other character:
   ...), no Series, not in the Index (**proposed**)."
 - Catalog entry `punch_hero`, `Rollable = false` (`src/shared/CharacterCatalog.luau:69-86`).
 - When `Pass_exclusive_runner` is set, `GachaService.GrantExclusive` adds a normal `GachaData` entry if the player has
-  none (`src/server/GachaService.luau:39`, `:123-125`, `:301-308`). From then on it is an ordinary owned character: it
+  none (`src/server/GachaService.luau:42`, `:128-130`, `:332-339`). From then on it is an ordinary owned character: it
   shows in the Bag's Characters tab through `GachaData`, joins teams and is equipped like any other. A refunded pass
   keeps the runner in the save (MONETIZATION_SPEC "Saitamo").
 - It is never listed through `Pass_<characterId>`: the attribute is `Pass_exclusive_runner` (a pass id), not
@@ -41,21 +41,21 @@ pass and then owned like any other character:
 
 ## 3. "The Backpack Cars tab lists owned gamepass cars"
 
-The IVS rule cited by `src/client/UiTest/UiContracts.luau:651`. Today:
+The IVS rule cited by `src/client/UiTest/UiContracts.luau:659`. Today:
 
 - The Bag's character tab is "Characters" (`src/client/BackpackUi.client.luau:2`). It lists the characters in
   `GachaData`, every world's (DD 4.47).
 - The UI contract still adds any character from `Catalog.Passes()` whose `Pass_<characterId>` attribute is true
-  (`src/client/UiTest/UiContracts.luau:649-665`). The list is empty, so this adds nothing.
+  (`src/client/UiTest/UiContracts.luau:657-673`). The list is empty, so this adds nothing.
 
 ## 4. What the code still has (dormant)
 
 | Part | Where | Note |
 |---|---|---|
 | `CharacterCatalog.Passes()` | `src/shared/CharacterCatalog.luau:157-161` | always empty |
-| Contract loop over `Catalog.Passes()` | `src/client/UiTest/UiContracts.luau:661-665` | adds nothing |
-| `UiSpec.Shop.OwnedCharacter` ("Equip" / "Equipped") | `src/client/UiTest/UiSpec.luau:853-855` | IVS Featured button text; no card uses it |
-| `ownedNow` branch of `priceProblems` | `src/client/UiTest/UiShopMarket.luau:377-388` | every caller passes `false` |
+| Contract loop over `Catalog.Passes()` | `src/client/UiTest/UiContracts.luau:669-673` | adds nothing |
+| `UiSpec.Shop.OwnedCharacter` ("Equip" / "Equipped") | `src/client/UiTest/UiSpec.luau:918-920` | IVS Featured button text; no card uses it |
+| `ownedNow` branch of `priceProblems` | `src/client/UiTest/UiShopMarket.luau:382-393` | every caller passes `false` |
 
 ## Open
 
