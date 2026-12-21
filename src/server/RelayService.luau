@@ -499,6 +499,17 @@ function startLeg(relay, from, state)
 				end
 				if early then
 					onLegOver(relay, run, early[1], early[2])
+				elseif relay.Gone or not table.find(relay.Players, player) then
+					-- the player left while their leg was being created (Leave dropped them as a waiting player, or the
+					-- relay ended): their run is ended as the leave path ends one, not attached. Its LegOver ("Stopped")
+					-- starts the next player's leg; in an ended relay it does nothing.
+					local stopped, err = pcall(run.Destroy, run)
+					if not stopped then
+						warn("RelayService: run stop failed: " .. tostring(err))
+					end
+					if player.Parent ~= nil then
+						RelayService.Hooks.Release(player)
+					end
 				end
 				return true
 			end

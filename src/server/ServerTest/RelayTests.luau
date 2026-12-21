@@ -209,6 +209,7 @@ function Tests.relay()
 			return byId[id]
 		end)
 		local failHold, holdGate, syncEnd = {}, {}, {}
+		local duringRun = {} -- player -> runs once inside Hooks.Run before the run is returned (NewRun yields there)
 		hook("Hold", function(p, cf)
 			holds[p] = (holds[p] or 0) + 1
 			if failHold[p] then
@@ -239,6 +240,11 @@ function Tests.relay()
 			end
 			options.Route = nil
 			local run = RaceService.NewRun(held[p], route, p, options)
+			local during = duringRun[p]
+			if during then
+				duringRun[p] = nil
+				during()
+			end
 			local destroy = run.Destroy
 			function run.Destroy(self)
 				self.Gone = true
@@ -855,6 +861,57 @@ function Tests.relay()
 			none ~= nil and none.Failed == true and none.Lost == false and none.Won == 0 and none.Out == nil
 		)
 		flag("no_seat_host_told", (last(h13, "Result") or {}).Failed == true)
+
+		-- 7. the active player leaves while their leg is still being created (relay.Run == true, NewRun yields): the run
+		-- they would get is ended as the leave path ends one (destroyed, the next player's leg starts), not attached
+		local h15, s15 = newPlayer(), newPlayer()
+		befriend(h15, s15)
+		for _, p in { h15, s15 } do
+			legOptions[p] = { NpcSpeeds = { [1] = 0.001 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		Relay.Invite(h15, s15)
+		Relay.Respond(s15, true)
+		local releasedH15 = released[h15] or 0
+		duringRun[h15] = function()
+			Relay.Leave(h15)
+		end
+		holdGate[h15] = true -- s15 is seated first, so a next leg can start when h15's ends
+		Relay.Launch(h15)
+		frame()
+		holdGate[h15] = nil
+		frame()
+		frame()
+		local r15 = Relay.Get(s15)
+		flag("leave_while_leg_starts_run_ended", runOf[h15] ~= nil and runOf[h15].Gone == true)
+		flag("leave_while_leg_starts_not_attached", r15 == nil or r15.Run ~= runOf[h15])
+		flag("leave_while_leg_starts_left_relay", Relay.StateOf(h15) == "None", Relay.StateOf(h15), "None")
+		flag(
+			"leave_while_leg_starts_next_runs",
+			runOf[s15] ~= nil and not runOf[s15].Gone and s15:GetAttribute("RelayActive") == uid(s15)
+		)
+		flag(
+			"leave_while_leg_starts_released",
+			(released[h15] or 0) > releasedH15,
+			released[h15] or 0,
+			"> " .. releasedH15
+		)
+		Relay.Leave(s15)
+
+		-- the last player leaves while the leg is created: the relay ends and the run is still ended, never attached
+		local h16, s16 = newPlayer(), newPlayer()
+		befriend(h16, s16)
+		for _, p in { h16, s16 } do
+			legOptions[p] = { NpcSpeeds = { [1] = 0.001 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		Relay.Invite(h16, s16)
+		Relay.Respond(s16, true)
+		duringRun[h16] = function()
+			Relay.Leave(s16)
+			Relay.Leave(h16)
+		end
+		Relay.Launch(h16)
+		flag("last_leave_while_leg_starts_run_ended", runOf[h16] ~= nil and runOf[h16].Gone == true)
+		flag("last_leave_while_leg_starts_relay_over", Relay.StateOf(h16) == "None" and Relay.StateOf(s16) == "None")
 	end, debug.traceback)
 	flag("relay_completed", okAll, okAll and 1 or tostring(err))
 	for _, run in runs do
