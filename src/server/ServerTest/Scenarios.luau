@@ -12921,6 +12921,7 @@ Scenarios.road_surface_clear = require(script.Parent.RoadSurfaceTests).road_surf
 Scenarios.passes = require(script.Parent.MonetizationTests).passes -- docs/MONETIZATION_SPEC.md
 Scenarios.odds = require(script.Parent.MonetizationTests).odds
 Scenarios.bag = require(script.Parent.MonetizationTests).bag -- docs/BAG_AND_AUTOSELL_SPEC.md
+Scenarios.bag_room = require(script.Parent.BagRoomTests).bag_room -- the UI harness's bag room (BUGS.md ui-bagfull-fixture-shared-roster)
 Scenarios.squad = require(script.Parent.SquadTests).squad -- docs/SQUAD_BONUS_SPEC.md (design doc 4.50)
 Scenarios.gifting = require(script.Parent.GiftTests).gifting
 Scenarios.gift_mailbox = require(script.Parent.GiftTests).gift_mailbox

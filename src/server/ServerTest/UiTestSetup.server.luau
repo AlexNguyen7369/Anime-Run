@@ -24,6 +24,8 @@ end
 local Server = script.Parent.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 
+local BagRoom = require(script.Parent:WaitForChild("BagRoom"))
+
 local function live(name)
 	return require(Server:WaitForChild(name))
 end
@@ -728,41 +730,30 @@ function setups.bag_spares_clear(player)
 	live("GachaService").RefreshBag(player)
 end
 
--- A full bag stops every roll (design doc 4.41) and a full run's rolls fill it, so auto_racing and auto_roll_on empty the
--- spares from half full (placeholder: a scenario's rolls must fit). Not while a bag fixture holds the bag on purpose.
--- Still full: an error, which the run shows as setup_error and bag_has_room_*. restoreBagRoom gives the copies back.
+-- A full bag stops every roll (design doc 4.41) and a full run's rolls fill it, so auto_racing and auto_roll_on make room
+-- from half full (ServerTest/BagRoom: spares first, then, on a save with more distinct characters than the bag holds,
+-- whole entries off the end, never the Team, BossTeam, equipped or event-only ones). Not while a bag fixture holds the
+-- bag on purpose. Still full: an error, which the run shows as setup_error and bag_has_room_*. 'restore' gives every
+-- character back (BagRoom.Restore: the removed entries, then the copies; the full one after its Apply) and
+-- BagRoom.Restored asserts it.
 local bagRoomBefore = {}
+local bagRoomRemoved = {} -- [Player] = the entries BagRoom.Make took out, put back by restoreBagRoom
 local function makeBagRoom(player)
-	local G = live("GachaService")
-	if sparesBefore[player] or G.BagUsed(player) * 2 < G.BagCap(player) then
+	if sparesBefore[player] then
 		return
 	end
 	local before = bagRoomBefore[player] or {}
-	bagRoomBefore[player] = before
-	for _, entry in player:WaitForChild("GachaData"):GetChildren() do
-		before[entry.Name] = before[entry.Name] or entry:GetAttribute("Copies") or 0
-		entry:SetAttribute("Copies", 0)
-	end
-	G.RefreshBag(player)
-	if G.BagFull(player) then
-		error(("bag full with no spares: %d/%d"):format(G.BagUsed(player), G.BagCap(player)))
-	end
+	local removed = bagRoomRemoved[player] or {}
+	bagRoomBefore[player], bagRoomRemoved[player] = before, removed -- kept even if Make errors part way
+	BagRoom.Make(player, live("GachaService"), before, removed)
 end
 
+-- Every restore of a bag-room fixture (its own and the full 'restore'): the removed entries first, then the Copies.
+-- Returns the ids it put back.
 local function restoreBagRoom(player)
-	local before = bagRoomBefore[player]
-	if not before then
-		return
-	end
-	bagRoomBefore[player] = nil
-	local data = player:FindFirstChild("GachaData")
-	for name, copies in before do
-		local entry = data and data:FindFirstChild(name)
-		if entry then
-			entry:SetAttribute("Copies", copies)
-		end
-	end
-	live("GachaService").RefreshBag(player)
+	local before, removed = bagRoomBefore[player], bagRoomRemoved[player]
+	bagRoomBefore[player], bagRoomRemoved[player] = nil, nil
+	return BagRoom.Restore(player, live("GachaService"), before, removed)
 end
 
 function setups.restore(player)
@@ -785,7 +776,10 @@ function setups.restore(player)
 		)
 	end
 	live("GachaService").Apply(player, snap.gacha)
-	restoreBagRoom(player) -- after Apply: a snapshot taken once the spares were gone would not hold them
+	local readded = restoreBagRoom(player) -- after Apply: a snapshot taken once the spares were gone would not hold them
+	-- Every snapshot character back, none extra (BagRoom.Make may remove some). Checked here, raised at the end, so a
+	-- failure never skips the rest of the restore.
+	local bagOk, bagErr = pcall(BagRoom.Restored, player, snap.gacha, readded)
 	local progression = progressionSnapshots[player]
 	if progression then
 		live("UpgradeService").Apply(player, progression.upgrades)
@@ -831,6 +825,9 @@ function setups.restore(player)
 	end
 	snapshots[player] = nil
 	removeSpy()
+	if not bagOk then
+		error(bagErr)
+	end
 end
 
 -- ui_index asks for it (UiScenarios.Needs): what it replaced comes back with restore:index_states, right after.
