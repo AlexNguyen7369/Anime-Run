@@ -36,6 +36,7 @@ local Monetization = require(shared:WaitForChild("MonetizationConfig"))
 local SidekickArt = require(shared:WaitForChild("SidekickArt"))
 local SidekickConfig = require(shared:WaitForChild("SidekickConfig"))
 local StaminaConfig = require(shared:WaitForChild("StaminaConfig"))
+local BossHudFit = require(shared:WaitForChild("BossHudFit")) -- the Team HUD's cells and plate at the 13 px floor
 local UiTheme = require(shared:WaitForChild("UiTheme"))
 local Palette = UiTheme.Palette
 local HEAVY = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Heavy) -- as RollToast's BOLD: heavy, in the game's family
@@ -205,10 +206,10 @@ end
 local function fitPopup(frame, width, left, top, right, bottom)
 	local U = AnimeSkin.Units
 	local small = AnimeSkin.Compact()
-	local w, h = small and U.PhoneW or U.W, small and U.PhoneH or U.H
-	width = math.floor(math.max(1, math.min(width, (right - left) * w / (w + 80), (bottom - top) * w / (h + 100))))
+	local wPx, hPx =
+		BossHudFit.Popup(width, left, top, right, bottom, small and U.PhoneW or U.W, small and U.PhoneH or U.H)
 	frame.Position = UDim2.fromOffset((left + right) / 2, (top + bottom) / 2)
-	frame.Size = UDim2.fromOffset(width, math.floor(width * h / w))
+	frame.Size = UDim2.fromOffset(wPx, hPx)
 end
 
 local root = make("ScreenGui", "RacerBossEvent", playerGui, {
@@ -361,14 +362,18 @@ local listGrid = make("UIGridLayout", "Grid", list, { -- one row: columns of one
 -- band, left to right: the slots (square, as big as fits), the red VS, Big Raga's portrait, then TeamDamage (Section) over
 -- AverageStamina (Body). The grid runs along the bottom and scrolls sideways. The Note (Caption) and the red TeamWarning take the
 -- footer plate's line in turn.
-local CELL_W, CELL_H, LINE_H = 96, 100, 40
-local PHONE_CELL_W, PHONE_CELL_H, PHONE_LINE_H = 64, 68, 28
+local LINE_H, PHONE_LINE_H = 40, 28
+-- The grid's cells and the footer plate grow so their text reads at 13 px (design doc 4.42; BOSS_EVENT_SPEC "Team HUD",
+-- Shared/BossHudFit): the names of the cells shown (refreshGear) and the cell size of the last layout.
+local cellNames = {}
+local cellFit = { W = BossHudFit.Cell.Desktop.W, H = BossHudFit.Cell.Desktop.H, Caption = BossHudFit.Cell.Caption }
 local VS_W, PHONE_VS_W, STATS_W, PHONE_STATS_W = 72, 32, 220, 96
 local RAGA_SHARE = 0.2 -- of the content width at most
 hudFrame.OnLayout(function(g)
 	local c, U = g.Content, AnimeSkin.Units
 	local gap = U.Gap
-	local cellW, cellH = g.Small and PHONE_CELL_W or CELL_W, g.Small and PHONE_CELL_H or CELL_H
+	cellFit = BossHudFit.CellSize(g.k, cellNames, g.Small)
+	local cellW, cellH = cellFit.W, cellFit.H
 	local lineH = g.Small and PHONE_LINE_H or LINE_H
 	local vsW, statsW = g.Small and PHONE_VS_W or VS_W, g.Small and PHONE_STATS_W or STATS_W
 	local gridH = cellH + 2 * LIST_BLEED + U.Inner -- the cells and the sideways scrollbar
@@ -401,12 +406,18 @@ hudFrame.OnLayout(function(g)
 	end
 	listGrid.CellSize = g.at(cellW, cellH)
 	listGrid.CellPadding = g.at(gap, gap)
-	-- The footer line's rect, as the frame placed it this pass (hooks run after it).
+	-- The footer plate, grown to hold the note and the warning at 13 px (Shared/BossHudFit.PlateSize); both texts take its
+	-- rect, and the plate art (the frame's footer line, placed this pass before the hooks) follows.
+	local plate = BossHudFit.PlateSize(g.k, { NOTE_TEXT, TEAM_WARNING_TEXT }, g.W, c.W, g.Small)
 	local footer = hud:FindFirstChild("AnimeFooterLine")
-	for _, text in { note, teamWarning } do
-		if footer then
-			text.AnchorPoint, text.Position, text.Size = footer.AnchorPoint, footer.Position, footer.Size
+	for _, text in { footer, note, teamWarning } do
+		if text then
+			text.AnchorPoint = Vector2.zero
+			text.Position = UDim2.new(0, g.px(plate.X), 1, -g.px(plate.Bottom + plate.H))
+			text.Size = g.at(plate.W, plate.H)
 		end
+	end
+	for _, text in { note, teamWarning } do
 		text.ZIndex = 5
 	end
 	g.Role(note, "Caption")
@@ -1352,7 +1363,7 @@ end
 
 -- Inside a cell: the head over the name (Caption), 8 in from the card's edges.
 local function placeCell(cell)
-	local g, pad, caption = hudFrame, AnimeSkin.Units.Inner, AnimeSkin.UnitSize.Caption
+	local g, pad, caption = hudFrame, AnimeSkin.Units.Inner, cellFit.Caption
 	cell.Head.Position, cell.Head.Size = g.at(pad, pad), UDim2.new(1, -g.px(2 * pad), 1, -g.px(3 * pad + caption))
 	cell.CharacterName.Position = UDim2.new(0, g.px(pad), 1, -g.px(pad + caption))
 	cell.CharacterName.Size = UDim2.new(1, -g.px(2 * pad), 0, g.px(caption))
@@ -1380,6 +1391,7 @@ local function newCell(id, spec)
 	})
 	label("CharacterName", cell, {
 		Text = spec.Name or id,
+		TextWrapped = true, -- up to BossHudFit.NAME_LINES lines
 	}, 14)
 	cell.Activated:Connect(function()
 		press(id)
@@ -1406,9 +1418,10 @@ local function refreshGear()
 	table.sort(rows, function(a, b)
 		return (a.Spec.Name or a.Id) < (b.Spec.Name or b.Id)
 	end)
-	local seen = {}
+	local seen, names = {}, {}
 	for order, row in rows do
 		seen[row.Id] = true
+		table.insert(names, row.Spec.Name or row.Id)
 		cells[row.Id] = cells[row.Id] or newCell(row.Id, row.Spec)
 		cells[row.Id].Button.LayoutOrder = order
 		setBadge(cells[row.Id].Badge, sidekickHead(gear[row.Id]))
@@ -1418,6 +1431,10 @@ local function refreshGear()
 			cell.Button:Destroy()
 			cells[id] = nil
 		end
+	end
+	if table.concat(names, "\n") ~= table.concat(cellNames, "\n") then
+		cellNames = names
+		hudFrame.Relayout() -- the cells' size follows the names they hold
 	end
 	local kept = {}
 	for _, id in picks do

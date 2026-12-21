@@ -87,6 +87,14 @@ Design doc 4.37 (owner 2026-11-05). Numbers are **placeholders** tuned in `Share
 
 ## Team HUD
 - Versus look (owner 2026-11-10, option T2 of the UI proposals): the player's 3 slots are on the left as drawn portraits (not the 3D model), each with its Sidekick badge. Big Raga's portrait is on the right, with a red VS mark between them. TEAM DAMAGE and the average stamina are beside Raga's portrait. The eligible-character grid runs along the bottom, and the note and the red warning are on the footer plate. Index frame at the wider panel size (design doc 4.42). Positions and sizes are **proposed**. The rules below are unchanged.
+- Text at the 13 px floor (design doc 4.42; 2026-12-21, docs/BUGS.md boss-prep-text-fits): on desktop the grid's cells
+  and the footer plate are sized from the frame's scale, `Shared/BossHudFit` (all values **proposed**). A character's name
+  may wrap to 2 lines: a cell widens until every name shown does, and its name row is as tall as the lines its longest
+  name takes (at most 2) at 13 px, never under the Caption size. The footer plate widens (up to the content width) until
+  the note, and in turn the red warning, fits on as few lines as it can, and grows as tall as those lines. Line height 1.6
+  and a 0.72 average letter width (em) are generous estimates of the two faces. The slots' row above the grid keeps at
+  least 40 px for the portraits. Phones keep the base cell (64 x 68) and the 28-unit plate: which part gives way there is
+  an open owner question (docs/OWNER_QUESTIONS.md, "Boss Team HUD on phones").
 - Three slots, chosen from the player's characters with a Sidekick; the note reads "Only characters with Sidekicks can be equipped for bosses". Fewer than 3 such characters means fewer slots filled, and the team runs with 1 or 2.
 - Saved team (owner 2026-11-05): saved `LastBossTeam` (comma ids; additive, no `Version` change) updates on each accepted pick and at the lock. A join starts from its ids still owned and wearing a Sidekick.
 - X in the header closes the HUD with at least 1 pick; with none, red text "Select a character first" fades in 1 s. Edit Team, centred above the minibar, reopens it during preparation. Both go at the spawn.

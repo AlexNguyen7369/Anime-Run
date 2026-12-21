@@ -12974,6 +12974,7 @@ Scenarios.ascension_ui = require(script.Parent.AscensionUiTests).ascension_ui --
 Scenarios.ghost_race = require(script.Parent.GhostRaceTests).ghost_race -- design doc 4.54, docs/GHOST_RACE_SPEC.md
 Scenarios.event_drops = require(script.Parent.EventDropTests).event_drops -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops"
 Scenarios.fix_pass = require(script.Parent.FixPassTests).fix_pass -- the UI fix pass (started by the owner 2026-12-08), offline half
+Scenarios.boss_hud_fit = require(script.Parent.BossHudFitTests).boss_hud_fit -- the boss Team HUD at 13 px (BOSS_EVENT_SPEC "Team HUD", BUGS boss-prep-text-fits)
 Scenarios.duel_band = require(script.Parent.DuelBandTests).duel_band -- the duel panels in the shared band (DUEL_SPEC 3, owner 2026-12-21)
 Scenarios.boss_guide = require(script.Parent.BossGuideTests).boss_guide -- docs/BOSS_GUIDE_SPEC.md
 Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- design doc 4.47 Team of 3 in World 2 and its migration

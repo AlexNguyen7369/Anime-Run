@@ -96,6 +96,7 @@ local GREEN = {
 		{ "Scenarios.run_styles", 56 }, -- design doc 4.56 Series run styles (2026-12-16; +4 NPC stride)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
+		{ "Scenarios.boss_hud_fit", 24 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
@@ -210,6 +211,7 @@ local GREEN = {
 		{ "Scenarios.run_styles", 56 }, -- design doc 4.56 Series run styles (2026-12-16; +4 NPC stride)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
+		{ "Scenarios.boss_hud_fit", 24 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)

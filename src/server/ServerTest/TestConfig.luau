@@ -88,6 +88,7 @@ return {
 		"event_drops", -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops": matching weather, won track only, 1 in 400 without luck
 		"fix_pass", -- the UI fix pass (owner picks 2026-12-08: phone band maths, gift pills; lead, proposed: owned tokens)
 		"duel_band", -- DUEL_SPEC 3: the duel panels in the shared band, 13 px text (owner 2026-12-21)
+		"boss_hud_fit", -- BOSS_EVENT_SPEC "Team HUD": the cells and the plate at 13 px (BUGS boss-prep-text-fits)
 		"boss_guide", -- docs/BOSS_GUIDE_SPEC.md: Gojio at the boss gate, text only
 		"world2_team",
 		"awakening", -- design doc 4.47: World 2 stars from Copies, World 1 unchanged

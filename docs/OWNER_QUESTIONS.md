@@ -939,3 +939,11 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Code only, now held by vfx_showcase_test: runners at HIP_HEIGHT; facing along the loop and moving the way they face;
   run cycle at the loop SPEED; the VfxShowcase folder and runners named for their item; no character = nothing built;
   a fresh build on return. Lead's recommendation: write them into ADMIN_COMMANDS_SPEC 7 as they are.
+
+## Boss Team HUD on phones (2026-12-21, agent 2, L32; docs/BUGS.md boss-prep-text-fits)
+- Since the 13 px floor (design doc 4.42), at a phone's frame scale (about 0.63) the HUD's text no longer fits its boxes:
+  the note needs 2 lines, taller than the room between the footer plate and the grid, and 2-line names would leave the
+  slots' portraits about 34 px tall. Desktop is fixed (BOSS_EVENT_SPEC "Team HUD", proposed sizes). Which part gives
+  way on phones: a shorter note (the spec quotes its words), a smaller grid (fewer rows visible), smaller portraits, or
+  the note moved off the plate? Until answered, phones keep their old sizes and the text overflows its box (it never
+  draws under 13 px).
