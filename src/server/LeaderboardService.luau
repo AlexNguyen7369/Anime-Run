@@ -171,7 +171,7 @@ local function nameOf(userId)
 end
 
 -- The catalog character a RarestCharacter score stands for, or nil.
-local function carByChance(score)
+local function characterByChance(score)
 	for _, spec in CharacterCatalog.Everything() do
 		if spec.Chance == score then
 			return spec
@@ -183,7 +183,7 @@ end
 -- A row's value column (LEADERBOARD_SPEC "Returning", B1 two columns, B4 " rolls"): never the name.
 local function valueText(board, entry)
 	if board.Id == "RarestCharacter" then
-		local spec = carByChance(entry.Score)
+		local spec = characterByChance(entry.Score)
 		return (spec and spec.Name .. "  " or "") .. HudFormat.Odds(entry.Score)
 	elseif board.Id == "MoneyEarned" then
 		return HudFormat.MoneyText(moneyFromScore(entry.Score))
@@ -235,7 +235,7 @@ local function renderBestRoll()
 		return
 	end
 	local row = (tops.RarestCharacter or {})[1]
-	local spec = row and carByChance(row.Score)
+	local spec = row and characterByChance(row.Score)
 	stats.Odds.Text = row and HudFormat.Odds(row.Score) or Config.NO_DATA
 	stats.Character.Text = spec and spec.Name or ""
 	stats.Player.Text = row and "by " .. row.Name or ""
