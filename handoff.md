@@ -1,3 +1,6 @@
+## RESUME HERE (2026-12-21, agent 1): L14 portrait-outline on orch/leftovers/portrait-outline (leftovers merged in), pushed 7e2559cc
+- enclosed() border flood replaces the row/column pocket scan in finish(); test_outline.py red on old, green now. 77 of 87 portraits (portrait and head) would change; owner sheet and full id list in assets/review/portrait_outline_2026-12-21; nothing in assets/characters_avatar or assets/portraits touched, nothing uploaded. Offline red 0 (W1 86 / 8282, W2 88 / 8593), audit PASS.
+
 ## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
 
 ## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a
