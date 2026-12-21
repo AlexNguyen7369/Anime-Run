@@ -62,7 +62,7 @@ Rules the code keeps:
   gap and Team level with the Items / Rebirth gap, with the column buttons' cell, icon and label sizes, phone scale
   included (DD 4.40 line 575; `BossEventUi.client.luau:1068-1085`).
 - Summon and Bosses show from rebirth 1 (DD 4.36 line 438; `SidekickConfig.HudFromRebirth = 1`,
-  `src/shared/SidekickConfig.luau:10`; `HudChrome.client.luau:250-255`).
+  `src/shared/SidekickConfig.luau:11`; `HudChrome.client.luau:250-255`).
 - Badges: Upgrade counts `UpgradesBuyable`, Quests counts claimable quests, Rebirth counts free `StatPoints` (the stat
   point badge of DD 4.40 line 567), Daily shows "!" until today's claim (`HudChrome.client.luau:503-521`). A badge
   that appears pops and plays `BadgeNew`; a shown badge pulses (DD 4.20) (`:363-371`, `:470-481`).
@@ -92,7 +92,7 @@ Rules the code keeps:
   panel's own script owns everything else. Opening one registered panel closes the others (`src/client/PanelSwitch.luau:381-438`).
 - Hand-built panels take the shared frame `PanelFrame.Attach` (`src/client/PanelFrame.luau:131`): the panel is marked
   `PanelFrame`, takes the opaque theme body and, since DD 4.46, the Scroll Dojo handscroll (`PanelFrame.luau:2-3`).
-  Users: Market (`src/client/MarketUi.client.luau:599-600`), Shop (`src/client/ShopUi.client.luau:717-718`),
+  Users: Market (`src/client/MarketUi.client.luau:599-600`), Shop (`src/client/ShopUi.client.luau:718-719`),
   Checkpoints (`src/client/UiTest/UiContracts.luau:87-88`), Daily (`src/client/BoostDailyUi.client.luau:923`).
 - One frame for every panel and popup: DD 4.42 "Wider panels" (line 601): "every panel and popup frame is 1200 x 620
   design units". Code: `src/client/IndexAnimeStyle.luau:27` (`W = 1200, H = 620`; phone frame 650 x 420, **proposed**).
@@ -127,7 +127,7 @@ follows DD 4.46 ("Settings (lacquer ON / OFF switches)"). Colours and sizes are 
 ## 5. Top-right pills and the bottom-right status strip
 
 - Pills (DD 4.40): Daily, Market, Settings, left to right, in a row 12 px from the right edge and 7 px down, 8 px
-  apart, 44 px tall, round, coloured by `docs/UI_NEON_TRIM_SPEC.md` (was dark (18, 18, 21) at 0.12 before 2026-12-08), (`HudChrome.client.luau:292-317`). Daily and
+  apart, 44 px tall, round, coloured by `docs/UI_NEON_TRIM_SPEC.md` (was dark (18, 18, 21) at 0.12 before 2026-12-08), (`HudChrome.client.luau:292-318`). Daily and
   Market are 146 px wide, so the "23:59:59" countdown never resizes the row (`:309`, `:347-359`); Settings is a
   44 px round button (`:360`). All **proposed**.
 - The Daily caption reads "Daily" while today's reward is unclaimed, else the time to the next UTC day
@@ -275,7 +275,7 @@ text. The percent lists go through `Shared/OddsFormat` (4 decimals, largest-rema
 the summon page's rates (`src/client/SummonScroll.luau:59-60`) and the Sidekick Details and Featured Banner
 (`src/client/SummonPanels.luau:119-129`, `:374`, `:486`). DD 6 (line 1056, owner 2026-11-30, "Both show pity odds"):
 while a pity tier is due, those surfaces show the pity odds the next summon rolls at (`SidekickConfig.ShownOdds`,
-`src/shared/SidekickConfig.luau:364-393`); otherwise the rotation's base odds. The character roll's Details keeps its
+`src/shared/SidekickConfig.luau:365-394`); otherwise the rotation's base odds. The character roll's Details keeps its
 own formatter (section "Open").
 
 ## 9. Read-outs
