@@ -1632,8 +1632,9 @@ UiSpec.ServerSetup = {
 	{
 		Id = "index_states",
 		When = "before UiTestRun (ui_index needs a discovered, an undiscovered AND an equipped catalog tile)",
-		What = "Owns every catalog character but the rarest (stays '???'), equips the first owned one, sets every "
-			.. "Alloc_* to 0 so StatPoints = FreePoints >= 1.",
+		What = "Owns every catalog character but the rarest (stays '???'), equips the first owned one, fills Team "
+			.. "slots 2 and 3 with owned characters (team_later_slots_equip_and_green), sets every Alloc_* to 0 so "
+			.. "StatPoints = FreePoints >= 1. 'restore:index_states' puts the saved Team back with the rest.",
 	},
 	{
 		Id = "stat_points",
