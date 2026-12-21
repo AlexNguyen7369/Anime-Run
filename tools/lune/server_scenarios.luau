@@ -9,6 +9,8 @@
 -- FRAMES=1 drives RunService at 60 Hz (PreSimulation, PostSimulation, Heartbeat, Stepped, in that order each frame), for
 -- tests that wait on a frame (a race finish: GemTests.gems, RaceProgressTests.race_progress_map). Without it no frame
 -- signal ever fires, as before.
+-- REAL_PLAYER=1 adds one loaded stand-in for Studio's real player to Players:GetPlayers() (see there). Every run applies the
+-- Studio harness's guard real_players_load_state_kept (a fail only when a real player's DataLoaded / DataFailed changed).
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local process = require("@lune/process")
@@ -393,11 +395,19 @@ service("HttpService", {
 		return "guid-" .. guids
 	end,
 })
+-- REAL_PLAYER=1: one stand-in for Studio's real player (ClassName Player, in Players, loaded), so scenarios that use the
+-- session's real player, and the harness guard real_players_load_state_kept, run offline; set up below, once the modules load.
+local realPlayers = {}
 service("Players", {
 	GetPlayers = function()
-		return {}
+		return table.clone(realPlayers)
 	end,
-	GetPlayerByUserId = function()
+	GetPlayerByUserId = function(_, userId)
+		for _, player in realPlayers do
+			if player.UserId == userId then
+				return player
+			end
+		end
 		return nil
 	end,
 })
@@ -612,6 +622,16 @@ if process.env.W2_ART then -- as after the uploads: every Sidekick of this world
 		art[row.Id] = art[row.Id] or { Model = 1 }
 	end
 end
+if process.env.REAL_PLAYER == "1" then
+	local players = game:GetService("Players")
+	local standIn = newInstance("Player")
+	standIn.Name, standIn.UserId = "RealPlayerStandIn", 990999001
+	standIn.Kick = function() end
+	standIn.Parent = players
+	pcall(requireMock(server:FindFirstChild("PlayerData")).Setup, standIn)
+	standIn:SetAttribute("DataLoaded", true)
+	table.insert(realPlayers, standIn)
+end
 for _, name in { "GachaService", "SidekickService" } do
 	requireMock(server:FindFirstChild(name)).Start() -- what Server/Main starts: the remotes
 end
@@ -634,6 +654,8 @@ if FRAMES then -- see the header; process.exit below ends the loop with the run
 end
 for i = 2, #process.args do
 	local moduleName, name, maker = string.match(process.args[i], "^(%w+)%.([%w_]+)(:?m?a?k?e?)$")
+	local support = requireMock(tests:FindFirstChild("AcceptanceSupport"))
+	local realBefore = support.realPlayersSnapshot()
 	local ok, report = pcall(function()
 		local module = requireMock(tests:FindFirstChild(moduleName))
 		local source = maker == ":make" and module.make({}) or module
@@ -643,6 +665,11 @@ for i = 2, #process.args do
 		failedRuns += 1
 		print(("[LUNE] %s world=%d NOT RUN: %s"):format(process.args[i], WORLD, tostring(report)))
 		continue
+	end
+	-- as ServerTest/Harness.server: a scenario that leaves a real player's DataLoaded / DataFailed changed fails
+	local realChanged, realWhat = support.realPlayersRestore(realBefore)
+	if realChanged > 0 then
+		table.insert(report.checks, { name = "real_players_load_state_kept", value = realWhat, limit = 0, pass = false })
 	end
 	local pass, fail = 0, 0
 	for _, check in report.checks do
