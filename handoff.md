@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-21, agent 1): leftovers L6 done, both items already on main
+- (1) Sidekick Details per unit: 93b2b790 plus tests fe3cf67b; ui_sidekicks sidekick_odds_dialog_per_sidekick; BOARD.md:14 is stale (lead to strike). (2) drive flake: d90bbdc; CarTest renamed to ServerTest/RunnerEffectTests (4554c9d1), run_root_moved; BUGS.md note on orch/leftovers/drive-flake 2d746513. Studio owed: ui_sidekicks, runner_effects.
 ## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
 
 ## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a
