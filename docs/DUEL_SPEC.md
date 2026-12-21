@@ -83,12 +83,13 @@ character model that IVS called the car.
    after that the server releases both runners in the same step (`src/server/DuelService.luau:270-281`,
    `src/server/DuelService.luau:303-306`).
 5. **Race.** A duel run races that one track only: no NPC, no pad pay, no checkpoint, no power-ups; it finishes once
-   at the track's finish (`src/server/RaceService.luau:173-174`, `src/server/RaceService.luau:657-664`,
-   `src/server/RaceService.luau:861-875`; `src/server/ServerTest/PowerUpTests.luau:174-175`). Run time never counts a
-   hold (`src/server/RaceService.luau:777-779`). The first to the finish wins; equal times are a draw; nobody
+   at the track's finish (`NewRun`'s `Duel` option, `src/server/RaceService.luau:192-193`; the jump to the duel's track,
+   `:810-817`; the finish and `OnFinish`, `:1066-1077`; `src/server/ServerTest/PowerUpTests.luau:174-175`). Run time
+   never counts a hold (the step's `if not run.Holding`, `src/server/RaceService.luau:975-977`). The first to the finish wins; equal times are a draw; nobody
    finished `RACE_TIMEOUT` after the release is a draw (`src/server/DuelService.luau:307-320`).
 6. **Forfeit.** Leaving, Stop or Auto off, death, a respawn or the team tiring is a forfeit
-   (`src/server/DuelService.luau:265-268`; a tired duel runner goes back on foot, `src/server/RaceService.luau:847-848`).
+   (`src/server/DuelService.luau:265-268`; a tired duel runner goes back on foot, the exhausted branch's `SetAutoRace(player, false)`,
+   `src/server/RaceService.luau:1052-1053`).
    - Before the release (before or during the countdown): the duel ends with no win for anyone (S-09). Nobody gets a
      `Result` or `DuelWins`; the players still there get `Cancelled` with `Left` (the other player left) or `Forfeit`
      (`src/server/DuelService.luau:294-296`, `:129-137`). `Forfeit` shows the default "DUEL CANCELLED" toast.
@@ -146,8 +147,8 @@ Performance (DD 7, line 1106, fixed): the idle duel tick allocates at most 16 KB
   - Refusal reasons: `Self`, `NotLoaded`, `NotOnFoot`, `Busy`, `Cooldown`, `NoRequest`, `BadTrack`. Cancel reasons:
     `PickTimeout`, `InviteTimeout`, `Declined`, `NotOnFoot`, `Left`, `Busy` (ruling a), `TargetLeft` (ruling b, quiet)
     and `Forfeit` (S-09, a forfeit before the release).
-- `RaceService.NewRun` option `Duel = { Track, OnFinish(run, seconds) }` (`src/server/RaceService.luau:173-174`,
-  `:223`): section 1 rule 5.
+- `RaceService.NewRun` option `Duel = { Track, OnFinish(run, seconds) }` (`src/server/RaceService.luau:192-193`,
+  `local duel`, `:249`): section 1 rule 5.
 - `RunnerService.SetAutoRace(player, true, { Track, Slot, OnSeated })` holds the runner at the start
   (`src/server/RunnerService.luau:275-277`, `:430-450`); `RunnerService.ReleaseDuel(player, { Track, OnFinish })`
   starts the run (`src/server/RunnerService.luau:495-503`). A held runner sets `RaceEvent = "Teleporting"`
