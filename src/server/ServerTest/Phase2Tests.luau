@@ -38,6 +38,32 @@ local function near(a, b, tolerance)
 	return type(a) == "number" and a == a and math.abs(a - b) <= (tolerance or 1e-6)
 end
 
+-- An event-only character's model (docs/CHARACTER_GACHA_SPEC.md `Model`: a name under ReplicatedStorage.CharacterModels,
+-- nil shows the "?" placeholder). Model == Id is this test's own rule (no spec line; kept, never loosened). When set it
+-- is the character's own template, found where the product
+-- finds it: Shared/RunnerFactory.HasModel (ReplicatedStorage.CharacterModels/<Model or id>, the folder of MeshPart
+-- templates Server/CharacterModelService loads). Was ReplicatedStorage.CarModels, scrapped (WORLD_REDESIGN_SPEC 1).
+local function variantModelOk(spec)
+	if spec.Model == nil then
+		return true
+	end
+	local factory = module(Shared, "RunnerFactory")
+	return spec.Model == spec.Id and factory ~= nil and factory.HasModel(spec.Id) == true
+end
+
+-- Server/CharacterModelService loads models in the background (its root's Ready attribute turns true when done): a live
+-- check of a character with art waits for that, at most `seconds`, so it judges the loaded place, not the load's race.
+local function waitModelsReady(seconds)
+	local deadline = os.clock() + seconds
+	repeat
+		local root = ReplicatedStorage:FindFirstChild("CharacterModels")
+		if root and root:GetAttribute("Ready") == true then
+			return
+		end
+		task.wait(0.2)
+	until os.clock() > deadline
+end
+
 local function fake(name, data, gacha)
 	local p = Instance.new("Folder")
 	p.Name = "ServerTestPhase2" .. name
@@ -301,14 +327,10 @@ function Tests.weather()
 			local world1 = require(game:GetService("ReplicatedStorage").Shared.WorldConfig).Id == 1
 			flag("weather_event_only_character_exists_" .. event, (eventCharacter ~= nil) == world1)
 			if eventCharacter then
-				-- Model is nil ("?") until character art exists; when set it is the character's own template.
-				local models = ReplicatedStorage:FindFirstChild("CarModels")
-				local template = models and models:FindFirstChild(eventCharacter.Id)
-				flag(
-					"weather_variant_own_model_" .. event,
-					eventCharacter.Model == nil
-						or (eventCharacter.Model == eventCharacter.Id and template ~= nil and template:IsA("Model"))
-				)
+				if eventCharacter.Model ~= nil then
+					waitModelsReady(60)
+				end
+				flag("weather_variant_own_model_" .. event, variantModelOk(eventCharacter))
 				for _, active in { "", "rain", "night", "gold", "clear", "aurora" } do
 					-- the state must really be `active`: a refused SetEvent would leave the previous weather on
 					local set = weather.SetEvent(active, at) == true and weather.Current() == active
@@ -833,6 +855,41 @@ function Tests.weather()
 	p:Destroy()
 	pad:Destroy()
 	flag("weather_no_runtime_error", ok, nil, ok and 1 or tostring(err))
+	return r
+end
+
+-- weather_variant_own_model_*'s lookup on fixtures, offline (BUGS.md weather-variant-model-lookup): no event-only
+-- character has art yet, so the live check only ever took its Model == nil branch. A fixture variant with a Model is
+-- judged against a fixture model folder in the place the product loads models into, plus the cases that must fail.
+function Tests.weather_variant_models()
+	local r, flag = report("weather_variant_models")
+	local root = ReplicatedStorage:FindFirstChild("CharacterModels")
+	local made = root == nil
+	if made then
+		root = Instance.new("Folder")
+		root.Name = "CharacterModels"
+		root.Parent = ReplicatedStorage
+	end
+	local id = "zz_fixture_rain_variant"
+	local folder = Instance.new("Folder") -- as Server/CharacterModelService loads it: a Folder of MeshPart templates
+	folder.Name = id
+	local part = Instance.new("MeshPart")
+	part.Name = "Torso"
+	part.Parent = folder
+	folder.Parent = root
+	flag("variant_model_nil_ok", variantModelOk({ Id = id, Event = "rain", Model = nil }))
+	flag("variant_model_loaded_ok", variantModelOk({ Id = id, Event = "rain", Model = id }))
+	flag(
+		"variant_model_not_own_fails",
+		not variantModelOk({ Id = id, Event = "rain", Model = "zz_fixture_other" }),
+		nil,
+		nil
+	)
+	folder:Destroy()
+	flag("variant_model_missing_fails", not variantModelOk({ Id = id, Event = "rain", Model = id }))
+	if made then
+		root:Destroy()
+	end
 	return r
 end
 

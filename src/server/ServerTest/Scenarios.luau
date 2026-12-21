@@ -12894,6 +12894,7 @@ end
 -- Phase-two tests stay in their own module so existing collaborator checks remain intact.
 local Phase2Tests = require(script.Parent.Phase2Tests)
 Scenarios.weather = Phase2Tests.weather
+Scenarios.weather_variant_models = Phase2Tests.weather_variant_models
 Scenarios.rebirth = Phase2Tests.rebirth
 Scenarios.daily_login = Phase2Tests.daily_login
 Scenarios.checkpoints = Phase2Tests.checkpoints
