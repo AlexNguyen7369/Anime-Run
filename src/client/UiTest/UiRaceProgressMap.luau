@@ -7,9 +7,10 @@
 -- Uses a fresh Hud.Build and BindableEvent remote in an isolated, unparented
 -- container. Never touches the live HUD, a real remote, player stats or saves.
 -- Look (docs/RACE_PROGRESS_MAP_SPEC.md "Look", owner 2026-10-27; UiSpec.RaceMapLook): the route is three Path2D
--- lines RouteOutline / RouteDriven / RouteAhead (in the canvas or its CanvasGroup RouteFade with a UIGradient),
--- split at YOU; YouDot has a Heading chevron; the NPC caption is NpcConfig.For(n).Label in upper case, cut to 10
--- characters; the status is a pill.
+-- lines RouteOutline / RouteDriven / RouteAhead in two nested CanvasGroups RouteFade > RouteFadeY, each with a
+-- UIGradient, split at the player's progress; YouDot has a Heading chevron; the NPC caption is NpcConfig.For(n).Label
+-- in upper case, cut to 10 characters; the status is a pill (the StatusPill Frame behind the status text).
+-- Hills: the place's chain when it has one, else World 1's Hill track as a fixture on its own HUD (World 2 is flat).
 local Tests = {}
 
 function Tests.Run()
@@ -166,18 +167,36 @@ function Tests.Run()
 		flag("missing_pb_placeholder", hud.RaceMapPB.Text == "PB --")
 		flag("initial_time_and_status", hud.RaceMapTime.Text == "TIME 00:00.00" and hud.RaceMapStatus.Text == "EVEN")
 		flag("single_current_track_route", oneRoute(), center and #center.Points)
+		-- Spec 3 (2026-11-30): "two nested CanvasGroups (RouteFade, RouteFadeY) with a UIGradient". The test checked one
+		-- group named RouteFade holding the lines since the IVS copy (2026-10-28); the code nests RouteFadeY in it.
 		local outline = line("RouteOutline")
-		local host = outline and outline.Parent
+		local inner = outline and outline.Parent
+		local outer = inner and inner.Parent
+		local function fades(group, name)
+			return group ~= nil
+				and group:IsA("CanvasGroup")
+				and group.Name == name
+				and group:FindFirstChildOfClass("UIGradient") ~= nil
+		end
 		flag(
 			"route_in_fading_canvas_group",
-			host ~= nil
-				and host:IsA("CanvasGroup")
-				and (host == canvas or host.Name == look.FadeGroup)
-				and host:FindFirstChildOfClass("UIGradient") ~= nil
+			fades(inner, look.FadeGroupInner) and fades(outer, look.FadeGroup) and outer.Parent == canvas,
+			inner and (inner:GetFullName():gsub("^.*RaceMapCanvas%.", "")) or "no RouteOutline"
 		)
-		local pill = hud.RaceMapStatus:FindFirstChildOfClass("UICorner")
-			or (hud.RaceMapStatus.Parent and hud.RaceMapStatus.Parent:FindFirstChildOfClass("UICorner"))
-		flag("status_is_pill", pill ~= nil)
+		-- Spec 3 (2026-11-30): "The status is a pill (:139-149, :285-305)": the code's pill is a sibling Frame behind the
+		-- text (Sibling ZIndex; a child would cover it). The test looked for a UICorner on the text or the card itself.
+		local statusPill = hud.RaceMapStatus.Parent and hud.RaceMapStatus.Parent:FindFirstChild(look.StatusPill)
+		local pillCorner = statusPill and statusPill:FindFirstChildOfClass("UICorner")
+		flag(
+			"status_is_pill",
+			statusPill ~= nil
+				and statusPill:IsA("Frame")
+				and statusPill.Visible
+				and statusPill.ZIndex < hud.RaceMapStatus.ZIndex
+				and pillCorner ~= nil
+				and pillCorner.CornerRadius == UDim.new(1, 0),
+			statusPill and statusPill.ClassName or "missing"
+		)
 		flag(
 			"markers_once",
 			childrenNamed("YouDot") == 1 and childrenNamed("NpcDot") == 1 and childrenNamed("Finish") == 1
@@ -234,11 +253,29 @@ function Tests.Run()
 				and endAfterMovement ~= nil
 				and (endAfterMovement - routeBeforeMovement).Magnitude > 0.01
 		)
-		-- Driven (violet) ends and ahead (cyan) starts exactly at YOU, the canvas centre
+		-- Driven (violet) ends and ahead (cyan) starts at one point: the player's progress on the drawn route (spec 3,
+		-- 2026-11-30: "The lines split exactly at the player's progress"). The drawn route is the road centre while YOU
+		-- runs the right lane (spec 2: "YOU follows the player's lane", TrackBuilder.LANE_OFFSET), so the split sits a
+		-- lane off the canvas centre; the test asked for the centre itself (within 1.5 px) since the IVS copy.
 		local driven, ahead = points("RouteDriven"), points("RouteAhead")
+		local split = map.ViewPoint(
+			map.Point(center, 10 / 100),
+			map.Point(playerRoute, 10 / 100),
+			north,
+			canvas.AbsoluteSize,
+			look.ViewSpan
+		)
+		local splitPx = Vector2.new((split.X - 0.5) * canvas.AbsoluteSize.X, (split.Y - 0.5) * canvas.AbsoluteSize.Y)
+		local splitOff = #driven > 0 and #ahead > 0 and (px(driven[#driven]) - splitPx).Magnitude or math.huge
 		flag(
 			"route_split_at_you",
-			#driven > 0 and #ahead > 0 and px(driven[#driven]).Magnitude <= 1.5 and px(ahead[1]).Magnitude <= 1.5
+			canvas.AbsoluteSize.Y > 0
+				and #driven > 0
+				and #ahead > 0
+				and driven[#driven].Position == ahead[1].Position
+				and splitOff <= 1.5
+				and splitPx.Magnitude <= builder.LANE_OFFSET * canvas.AbsoluteSize.Y / look.ViewSpan * 2 + 1.5,
+			string.format("%.2f px off the progress point, %.1f px from YOU", splitOff, splitPx.Magnitude)
 		)
 		flag("ahead_status", statusIs(look.Status[1]), hud.RaceMapStatus.Text)
 		controller.Update(0, map.Point(playerRoute, 0.02) + up)
@@ -325,28 +362,60 @@ function Tests.Run()
 		flag("invalid_or_duel_events_cannot_show_map", not card.Visible and emptyCanvas())
 
 		-- Hills retain centered YOU while world-space route geometry moves.
-		local testedHill = false
-		for _, entry in entries do
+		local function hilly(entry)
 			local candidate = route(entry, builder.LANE_OFFSET)
-			local hasHill = false
 			for _, point in candidate.Points do
 				if math.abs(point.Y - candidate.Points[1].Y) > 5 then
-					hasHill = true
-					break
+					return candidate
 				end
 			end
-			if hasHill then
-				testedHill = true
-				center = route(entry, 0)
-				controller.Handle(event(entry))
-				for i = 0, 100 do
-					controller.Update(0, map.Point(candidate, i / 100) + up)
-					youCentered("hill_you_centered_" .. i)
-				end
+			return nil
+		end
+		local hillEntry, hillRoute
+		for _, entry in entries do
+			hillRoute = hilly(entry)
+			if hillRoute then
+				hillEntry = entry
 				break
 			end
 		end
-		flag("hill_fixture_exercised", testedHill)
+		-- No hill in the place's chain (World 2's tracks are flat): World 1's Hill track (in Shared.Tracks in both places)
+		-- on its own fresh HUD and controller, fed through Attach's Entries option. Without it the check was 0 on World 2.
+		local hillHud, hillController = hud, controller
+		if not hillEntry then
+			local module = shared:FindFirstChild("Tracks") and shared.Tracks:FindFirstChild(look.HillFixture)
+			local spec = module and require(module)
+			if spec and spec.Number then
+				local fixture = { Layout = builder.Layout(spec), Origin = builder.CHAIN_ORIGIN, Number = spec.Number }
+				hillRoute = hilly(fixture)
+				if hillRoute then
+					hillEntry = fixture
+					hillHud = hudModule.Build(root)
+					hillController = controllerModule.Attach(
+						hillHud,
+						player,
+						{ OnClientEvent = Instance.new("BindableEvent").Event },
+						{ Entries = { fixture } }
+					)
+				end
+			end
+		end
+		local testedHill = false
+		if hillEntry then
+			-- No yield in here: the hill controller's own render step never runs in between.
+			hillController.Handle(event(hillEntry))
+			local hillYou = hillHud.RaceMapCanvas:FindFirstChild("YouDot")
+			testedHill = hillYou ~= nil
+			for i = 0, 100 do
+				hillController.Update(0, map.Point(hillRoute, i / 100) + up)
+				flag("hill_you_centered_" .. i, hillYou ~= nil and hillYou.Position == UDim2.fromScale(0.5, 0.5))
+			end
+			if hillController ~= controller then
+				hillController.Destroy()
+				hillHud.Gui:Destroy()
+			end
+		end
+		flag("hill_fixture_exercised", testedHill, hillEntry and hillEntry.Number or 0)
 		local liveStart = event(first)
 		liveStart.ServerStart = workspace:GetServerTimeNow() - 65
 		remoteEvent:Fire(liveStart)

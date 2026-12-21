@@ -40,14 +40,17 @@ local function shortName(label)
 	return #name > 10 and name:sub(1, 9) .. "." or name
 end
 
-local function trackFor(number)
-	if tracks[number] then
-		return tracks[number]
+-- chain / cache (optional, a test's own fixture entries { Layout, Origin, Number } and their cache): default the
+-- place's chain (NpcRacer.ChainEntries) and the module's cache.
+local function trackFor(number, chain, cache)
+	cache = cache or tracks
+	if cache[number] then
+		return cache[number]
 	end
-	if not entries then
+	if not chain and not entries then
 		entries = NpcRacer.ChainEntries()
 	end
-	for _, entry in entries do
+	for _, entry in chain or entries do
 		if entry.Number == number then
 			local function lane(offset)
 				local path = TrackBuilder.RacePath(entry.Layout, offset)
@@ -65,7 +68,7 @@ local function trackFor(number)
 			local theme = spec and Themes[spec.Biome]
 			local displayName = theme and theme.DisplayName or (spec and spec.Name) -- one name per track, as EnemyShowdown shows
 			local npcPath = NpcRacer.LanePath(entry)
-			tracks[number] = {
+			cache[number] = {
 				Route = lane(0),
 				PlayerRoute = lane(TrackBuilder.LANE_OFFSET),
 				NpcRoute = RouteMath.Build(npcPath),
@@ -73,7 +76,7 @@ local function trackFor(number)
 				NpcName = shortName(NpcConfig.For(number).Label),
 				Title = string.format("TRACK %d · %s", number, string.upper(displayName or "RACE")),
 			}
-			return tracks[number]
+			return cache[number]
 		end
 	end
 	return nil
@@ -115,7 +118,11 @@ local function edgeFade(group, rotation)
 	})
 end
 
-function Controller.Attach(hud, player, remote)
+-- options (optional, tests only): { Entries = { { Layout, Origin, Number } } } replaces the place's chain for this
+-- controller, with its own track cache (UiRaceProgressMap's hill fixture: World 2 has no hill track).
+function Controller.Attach(hud, player, remote, options)
+	local chain = options and options.Entries
+	local chainCache = chain and {} or nil
 	player = player or Players.LocalPlayer
 	remote = remote or ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("NpcRace")
 	local gui = hud.Gui.Parent
@@ -333,7 +340,7 @@ function Controller.Attach(hud, player, remote)
 			end
 			return
 		end
-		local track = trackFor(event.Track)
+		local track = trackFor(event.Track, chain, chainCache)
 		if not track or type(event.ServerStart) ~= "number" or type(event.Speed) ~= "number" or event.Speed <= 0 then
 			return
 		end
