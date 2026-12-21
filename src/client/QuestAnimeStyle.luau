@@ -22,8 +22,7 @@ local function text(label, role, max)
 	label.TextScaled = true
 	local limit = label:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
 	limit.Name = limit.Name == "UITextSizeConstraint" and "AnimeLimit" or limit.Name
-	limit.MinTextSize = math.min(10, max)
-	limit.MaxTextSize = max
+	Skin.FloorLimit(limit, max, role == "Tab" and Skin.TabFloor or nil) -- design doc 4.42: never under 13 px (tabs 14)
 	limit.Parent = label
 end
 
@@ -154,7 +153,7 @@ function Style.Attach(refs)
 		end
 		claim.TextScaled = true
 		local limit = claim:FindFirstChild("AnimeLimit") or make("UITextSizeConstraint", "AnimeLimit", claim, {})
-		limit.MaxTextSize = px(20)
+		Skin.FloorLimit(limit, px(20)) -- design doc 4.42: never under 13 px
 	end
 
 	local controller = {}
@@ -253,8 +252,8 @@ function Style.Attach(refs)
 		label.TextScaled = true
 		local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
 			or make("UITextSizeConstraint", "AnimeLimit", label, {})
-		limit.MaxTextSize = math.max(1, size)
-		limit.MinTextSize = math.max(1, math.min(size, px(10)))
+		-- design doc 4.42: never under 13 px (tab text 14), at any k (as AnimeSkin g.Role)
+		Skin.FloorLimit(limit, size, role == "Tab" and Skin.TabFloor or nil)
 	end
 	function controller.Button(button, tone)
 		Skin.Button(button, tone)

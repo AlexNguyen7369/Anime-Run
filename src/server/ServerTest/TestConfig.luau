@@ -54,6 +54,7 @@ return {
 		"roll_anim", -- both worlds: the reel and the 4.40 bar are held to the place's own cast (World 2: World2CastTests)
 		"upgrades",
 		"weather",
+		"weather_variant_models", -- offline fixtures for weather_variant_own_model_* (BUGS.md weather-variant-model-lookup)
 		"rebirth",
 		"daily_login",
 		"checkpoints",

@@ -818,3 +818,26 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   13 px). On phones it is too short: at 874x402 the area is about 164 px tall and Body draws about 10.9 px, under the
   13 px floor (4.42), so phones break one rule or the other until you choose. The 8 px clearance below Race and above
   TURBO reuses the band GAP (implementation choice, no doc value).
+
+## Block-built models after the normals fix (2026-12-21, agent 3, leftovers L12; BUGS sidekick-block-normals)
+- tools/blender/build_boss_event.py built every chamfered block with a self-crossing ring, so faces twisted. Fixed in
+  249dc5b3 (faces outward by construction, a build check fails on an inward face). Nothing in assets/ was rebuilt or
+  uploaded, so the game looks the same today.
+- The next build of any block-built model changes its approved look (141 of 272 parts change shading, same face counts):
+  boss_raga, side_raga, side_ant, side_curse, side_dogs, side_fist, side_fox, side_knight, side_pig, side_reaper,
+  side_reindeer. boss_golem (QUAD loft) likely has the same twist, not fixed.
+- Question: re-render, review and re-upload these 11 (before/after sheet: assets/review/block_normals_2026-12-21/),
+  and should boss_golem's loft be fixed the same way?
+
+## Bag cap with the shared roster (2026-12-21, agent 4 sweep L18; BUGS ui-bagfull-fixture-shared-roster)
+- The roster is shared across worlds (4.47): 90 characters, 47 World 1 (3 event-only) and 43 World 2. Each distinct
+  character counts 1 toward the bag (cap 80), and BAG_AND_AUTOSELL_SPEC lets players sell spares only, never a last copy.
+- So a collector owning more than 80 distinct characters, with no Inventory pass or upgrade, can never roll with Auto
+  Sell off.
+- Question: intended (buy Inventory or upgrade), or should the bag count only this world's cast, or should a
+  character's first copy not count toward the cap?
+
+## Event-only character models (2026-12-21, agent 4 L15 audit)
+- Regular characters may share a model (jk_patch wears foe_jk2). The Studio test `weather_variant_own_model_*`
+  requires each event-only character (ds_water, jk_night, sea_gold) to use its own model; no spec line says so.
+- Question: may an event-only character share another character's model?

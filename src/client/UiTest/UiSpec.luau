@@ -1093,6 +1093,9 @@ UiSpec.HiddenWhilePanelOpen = {
 	-- there while any panel is open. "phone_band" holds at those viewports only.
 	["HudChrome/AutoSlot/Auto"] = "phone_band",
 	["HudChrome/UpgradeSlot/Upgrade"] = "phone_band",
+	-- The team row with its OpenTeam button (DD 4.27, owner 2026-12-21): the same phone-band rule, Client/TeamHud through
+	-- the same PanelBandMath.HideUnderPanel
+	["RacerHud/Level/Team"] = "phone_band",
 }
 -- Design doc 4.40 (owner 2026-11-10, docs/BOSS_EVENT_SPEC.md): while the local player's attribute BossEvent is true,
 -- Client/HudChrome hides both columns (the six tiles under these prefixes); TopRight and Auto / Upgrade stay. Owner
@@ -4396,7 +4399,7 @@ table.insert(UiSpec.Clicks, {
 -- Misc tab (the old Bag is gone). The generated header keeps one visible tab, CharactersTab, which shows the character gallery
 -- and asks the server nothing; the CONSUMABLES tab and its host stay hidden (ui_index index_no_consumables_view).
 UiSpec.IndexTabs = {
-	CarsTab = "RacerIndex/Panel/Face/Header/Face/CharactersTab",
+	CharactersTab = "RacerIndex/Panel/Face/Header/Face/CharactersTab",
 	ConsumablesTab = "RacerIndex/Panel/Face/Header/Face/ConsumablesTab",
 	GridHost = "RacerIndex/Panel/Face/GridHost",
 	ConsumablesHost = "RacerIndex/Panel/Face/ConsumablesHost",

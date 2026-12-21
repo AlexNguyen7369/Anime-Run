@@ -1,5 +1,6 @@
 -- UI theme fix pass (2026-12-08; docs/HUD_LAYOUT_SPEC.md section 8 "Theme", design doc 4.45 / 4.46 fonts, HUD_LAYOUT_SPEC
--- section 7 reduced motion and gamepad focus). Offline: a unit test of UiTheme.SnapRadius plus source scans of the
+-- section 7 reduced motion and gamepad focus; section 7 below, 2026-12-21: the phone team row, design doc 4.27). Offline:
+-- a unit test of UiTheme.SnapRadius plus source scans of the
 -- code-built UI (files headed "GENERATED from" are left to their generator, ui/tooling/gen_atlas.py).
 --   lune run tools/lune/ui_theme_check      (from the repo root; exit 1 on any failure)
 -- A line that keeps its own dark outline on purpose carries the tag "theme: own outline" with its reason.
@@ -284,6 +285,146 @@ do
 		"footer_plate_uses_height",
 		style:find("UiTheme.FooterPlateHeightUnits(", 1, true) ~= nil,
 		"Dojo.FooterPlate does not size by UiTheme.FooterPlateHeightUnits"
+	)
+end
+
+-- 7. Phone team row (design doc 4.27, owner 2026-12-21; HUD_LAYOUT_SPEC "Hidden while a panel is open"): at viewport
+-- height 500 or less (PanelBandMath.PHONE_MAX_HEIGHT) the team row hides while a panel is open, on the same condition as
+-- the Auto / Upgrade pair (one shared test, PanelBandMath.HideUnderPanel); taller screens and no open panel keep it drawn.
+-- The drawn checks are Studio ui_panels (UiSpec.HiddenWhilePanelOpen "phone_band") and ui_hitboxes (OpenTeam).
+do
+	local band = luau.load(fs.readFile("src/shared/PanelBandMath.luau"), {
+		debugName = "PanelBandMath",
+		environment = { type = type, math = math },
+	})()
+	local hide = band.HideUnderPanel
+	check("team_row_shared_condition_exposed", type(hide) == "function", "PanelBandMath.HideUnderPanel missing")
+	if type(hide) == "function" then
+		for _, case in
+			{
+				{ 406, true, true }, -- the lead's phone-band window, a panel open
+				{ 500, true, true }, -- the limit is inclusive
+				{ 375, false, false }, -- no panel open: drawn
+				{ 501, true, false }, -- taller screens keep it drawn
+				{ 768, true, false },
+				{ nil, true, false }, -- no camera yet
+			}
+		do
+			local got = hide(case[1], case[2])
+			check(
+				("hide_under_panel_%s_%s"):format(tostring(case[1]), tostring(case[2])),
+				got == case[3],
+				("got %s, want %s"):format(tostring(got), tostring(case[3]))
+			)
+		end
+	end
+	local chrome = fs.readFile("src/client/HudChrome.client.luau")
+	check(
+		"pair_uses_shared_condition",
+		chrome:find("BandMath.HideUnderPanel(", 1, true) ~= nil,
+		"HudChrome does not hide the Auto / Upgrade pair through PanelBandMath.HideUnderPanel"
+	)
+	local team = fs.readFile("src/client/TeamHud.client.luau")
+	check(
+		"team_row_uses_shared_condition",
+		team:find("BandMath.HideUnderPanel(", 1, true) ~= nil and team:find("PanelSwitch.AnyOpen()", 1, true) ~= nil,
+		"TeamHud does not hide the row through PanelBandMath.HideUnderPanel(..., PanelSwitch.AnyOpen())"
+	)
+	check(
+		"team_row_follows_panels",
+		team:find("PanelSwitch.OnChange(", 1, true) ~= nil,
+		"TeamHud does not re-check the row when a panel opens or closes (PanelSwitch.OnChange)"
+	)
+	local spec = fs.readFile("src/client/UiTest/UiSpec.luau")
+	check(
+		"team_row_declared_hidden_phone_band",
+		spec:find('["RacerHud/Level/Team"] = "phone_band"', 1, true) ~= nil,
+		'UiSpec.HiddenWhilePanelOpen has no ["RacerHud/Level/Team"] = "phone_band"'
+	)
+end
+
+-- 8. Text floor (design doc 4.42 "Nothing under 13 px"; lead 2026-12-21, docs/BUGS.md index-frame-min-text-size): the
+-- shared chrome's scaled texts never shrink under 13 px at any frame scale. AnimeSkin's floorLimit is run on stand-in
+-- constraints; every MinTextSize the three style modules write is the floor, except the 4.27 phone tab exception.
+do
+	local skin = fs.readFile("src/client/AnimeSkin.luau")
+	local index = fs.readFile("src/client/IndexAnimeStyle.luau")
+	local quest = fs.readFile("src/client/QuestAnimeStyle.luau")
+	check(
+		"text_floor_is_13",
+		skin:find("local TEXT_FLOOR = 13\n") ~= nil and index:find("local TEXT_FLOOR = 13 ") ~= nil
+	)
+	local body = skin:match("\n(local function floorLimit%(limit, size, floor%)\n.-\nend)\n")
+	check("floor_limit_found", body ~= nil, "AnimeSkin has no local function floorLimit(limit, size, floor)")
+	if body then
+		local fn = luau.load("local TEXT_FLOOR = 13\n" .. body .. "\nreturn floorLimit", {
+			debugName = "floorLimit",
+			environment = { math = math },
+		})()
+		for _, size in { 4, 6, 10, 12.2, 13, 20, 43.8, 72 } do
+			local limit = fn({ MinTextSize = 1, MaxTextSize = 100 }, size)
+			check(
+				("floor_limit_at_%s"):format(size),
+				limit.MinTextSize == 13 and limit.MaxTextSize == math.max(size, 13),
+				("min %s max %s"):format(limit.MinTextSize, limit.MaxTextSize)
+			)
+			-- a tab (4.42 toolbar: 14 px or more)
+			local tab = fn({ MinTextSize = 1, MaxTextSize = 100 }, size, 14)
+			check(
+				("tab_floor_limit_at_%s"):format(size),
+				tab.MinTextSize == 14 and tab.MaxTextSize == math.max(size, 14),
+				("min %s max %s"):format(tab.MinTextSize, tab.MaxTextSize)
+			)
+		end
+		-- a lower floor than 13 is never honoured
+		local low = fn({ MinTextSize = 1, MaxTextSize = 100 }, 20, 6)
+		check("floor_limit_never_under_13", low.MinTextSize == 13, low.MinTextSize)
+	end
+	-- Every MinTextSize write in the shared chrome: the floor (TEXT_FLOOR / floorLimit), or the 4.27 exception
+	-- (a line under a phoneRailTab test)
+	for path, source in
+		{
+			["src/client/AnimeSkin.luau"] = skin,
+			["src/client/IndexAnimeStyle.luau"] = index,
+			["src/client/QuestAnimeStyle.luau"] = quest,
+		}
+	do
+		local all = lines(source)
+		for n, line in all do
+			if line:find("MinTextSize%s*=") and not line:find("^%s*%-%-") then
+				local floor = line:find("TEXT_FLOOR", 1, true) ~= nil
+				local exception = (all[n - 1] or ""):find("phoneRailTab(", 1, true) ~= nil
+				check(("text_floor_%s:%d"):format(path, n), floor or exception, line)
+			end
+		end
+	end
+	-- The roles go through the floor; the heading's kanji and sub line carry it (4.46 decoration is not exempt)
+	check("racer_fixed_role_floored", skin:find("label.TextSize = math.max(size, TEXT_FLOOR)", 1, true) ~= nil)
+	check(
+		"index_frame_role_floored",
+		skin:find('floorLimit(limit, size, role == "Tab" and TAB_FLOOR or nil)', 1, true) ~= nil
+	)
+	-- 4.42 toolbar: tab text 14 px or more
+	check("tab_floor_is_14", skin:find("local TAB_FLOOR = 14\n") ~= nil)
+	check(
+		"tab_caption_floored",
+		skin:find('floorLimit(caption:FindFirstChildOfClass("UITextSizeConstraint"), 20, TAB_FLOOR)', 1, true) ~= nil
+	)
+	check("quest_tab_floored", select(2, quest:gsub('role == "Tab" and Skin.TabFloor', "")) == 2)
+	check("quest_role_floored", quest:find("Skin.FloorLimit(limit, size,", 1, true) ~= nil)
+	check("heading_kanji_floored", index:find("for _, label in { kanji, sub } do", 1, true) ~= nil)
+	-- the 4.27 exception: only Backpack and Market mark their tabs
+	local marked = {}
+	for path, source in files do
+		if source:find('SetAttribute("AnimeRailTab", true)', 1, true) then
+			table.insert(marked, (path:match("([^/]+)%.client%.luau$") or path))
+		end
+	end
+	table.sort(marked)
+	check(
+		"rail_tabs_only_backpack_market",
+		table.concat(marked, ",") == "BackpackUi,MarketUi",
+		table.concat(marked, ",")
 	)
 end
 
