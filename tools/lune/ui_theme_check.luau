@@ -586,6 +586,66 @@ do
 		boss:find("HUD_WIDTH, BOSSES_WIDTH = 560 * WIDE, 820 * WIDE", 1, true) ~= nil
 			and test:find("local HUD_WIDTH = 820 * FRAME.W / 920", 1, true) ~= nil
 	)
+	-- the test's and the fit's other copies of the client's units (adoption review): the frame, the content rect, the
+	-- cell's name row and padding, and the footer plate must be the client's, or boss_hud_fit judges another layout
+	local skin = fs.readFile("src/client/AnimeSkin.luau")
+	local index = fs.readFile("src/client/IndexAnimeStyle.luau")
+	local hudFit = fs.readFile("src/shared/BossHudFit.luau")
+	local units = skin:match("\nSkin%.Units = (%b{})") or ""
+	local function unit(name)
+		return units:match("[\n,{]%s*" .. name .. " = (%d+)")
+	end
+	local frame = index:match("\nlocal FRAME = (%b{})")
+	local frameUnits = frame and luau.load("return " .. frame, { debugName = "FRAME", environment = {} })() or {}
+	check(
+		"boss_hud_test_frame",
+		frame ~= nil
+			and test:find(
+					("local FRAME = { W = %d, H = %d, PhoneW = %d, PhoneH = %d }"):format(
+						frameUnits.W or -1,
+						frameUnits.H or -1,
+						frameUnits.PhoneW or -1,
+						frameUnits.PhoneH or -1
+					),
+					1,
+					true
+				)
+				~= nil,
+		tostring(frame)
+	)
+	local bleed = boss:match("local LIST_BLEED = (%d+)")
+	local content = ("local CONTENT = { Left = %s, Top = %s, PhoneTop = %s, Bottom = %s, Gap = %s, Inner = %s, Bleed = %s }"):format(
+		tostring(unit("Left")),
+		tostring(unit("Top")),
+		tostring(unit("PhoneTop")),
+		tostring(unit("Bottom")),
+		tostring(unit("Gap")),
+		tostring(unit("Inner")),
+		tostring(bleed)
+	)
+	check("boss_hud_test_content", test:find(content, 1, true) ~= nil, content)
+	local caption = skin:match("Skin%.UnitSize = {[^}]-Caption = (%d+)")
+	check(
+		"boss_hud_fit_caption",
+		caption ~= nil and hudFit:find("Caption = " .. caption .. ",", 1, true) ~= nil,
+		tostring(caption)
+	)
+	check(
+		"boss_hud_fit_pad",
+		unit("Inner") ~= nil
+			and hudFit:find("Pad = " .. unit("Inner") .. ", -- Client/AnimeSkin.Units.Inner", 1, true) ~= nil,
+		tostring(unit("Inner"))
+	)
+	-- the footer plate: AnimeSkin places it at x 303/920, 312/920 wide, its top 60 above the frame's bottom, 28 tall
+	check(
+		"boss_hud_fit_plate",
+		skin:find("footer.Position = UDim2.new(303 / 920, 0, 1, -g.px(60))", 1, true) ~= nil
+			and skin:find("footer.Size = UDim2.new(312 / 920, 0, 0, g.px(28))", 1, true) ~= nil
+			and hudFit:find("X = 303 / 920,", 1, true) ~= nil
+			and hudFit:find("W = 312 / 920,", 1, true) ~= nil
+			and hudFit:find("H = 28, -- units", 1, true) ~= nil
+			and hudFit:find("Bottom = 32,", 1, true) ~= nil
+	)
 end
 
 -- 14. Rebirth gates read the highest rebirth (design doc 4.52, owner 2026-12-09: unlocks, the 4.36 gates and the World 2
@@ -634,6 +694,15 @@ do
 		end
 		check("index_fit_floor_is_name_floor", fit:find("Fit.FLOOR = " .. card.Floor.Name, 1, true) ~= nil)
 	end
+	-- without the CARD block the four checks above would vanish silently (adoption review)
+	check("index_card_block_found", block ~= nil)
+	-- the host the Gallery fits in is the frame less 112 (fit.HostMargin; adoption review)
+	check("index_fit_host_margin", index:find("host.Size = UDim2.fromOffset(w - 112,", 1, true) ~= nil)
+	-- the art field keeps its base size and the text stack is laid from the grown cell's bottom, so the grown row takes
+	-- the added height and nothing overlaps the art (BUGS index-card-name-width "the art field keeps its size")
+	check("index_art_keeps_size", index:find("local art = cardArt(card)\n", 1, true) ~= nil)
+	check("index_stack_from_grown_bottom", index:find("local y = card.Cell + grow - CARD.Pad", 1, true) ~= nil)
+	check("index_name_above_grown_row", index:find("y -= CARD.NameGap + card.Name + grow", 1, true) ~= nil)
 	check("index_fit_columns", index:find("local cols = phone and 3 or 7", 1, true) ~= nil)
 	check(
 		"index_fit_max_width",

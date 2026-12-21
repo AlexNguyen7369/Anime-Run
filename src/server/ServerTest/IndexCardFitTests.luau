@@ -3,7 +3,7 @@
 -- Studio ui_fix_text_floor index_card_text_fits_at_floor failed in World 2 at 1271 x 599: L13b's name box holds one
 -- 13 px line at the judged scale, and World 2's longest names (12 letters) take two in the card's width. Shared/
 -- IndexCardFit grows the Gallery's name row (and cell) for the longest name listed; this judges every world's Gallery
--- names at the judged scales (desktop 0.608, phones 0.7), and that the art field and the floors of section 10 hold.
+-- names at the judged scales (desktop 0.608, phones 0.7); tools/lune/ui_theme_check section 15 guards the art field.
 -- Offline: lune run tools/lune/server_scenarios <1|2> Scenarios.index_card_fit
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local H = require(script.Parent.AcceptanceSupport)
@@ -41,6 +41,13 @@ function Tests.index_card_fit()
 			)
 			flag(tag .. "grow_whole_lines", fit.Grow(names, variant) % one == 0, fit.Grow(names, variant), one)
 		end
+	end
+	-- Anchored to what Studio saw, not to the fit's own estimate (adoption review): lead's Studio pass 2 at 0252289f, World 2
+	-- at 1271 x 599 (desktop, scale 0.608), ui_fix_text_floor index_card_text_fits_at_floor: World 2's names wrapped to a
+	-- second line the 1-line row could not hold. The fit must see that wrap and grow World 2's desktop row by a line.
+	if worlds.COUNT >= 2 then
+		local grow2 = fit.Grow(fit.GalleryNames(catalog, 2), "Desktop")
+		flag("world2_desktop_grows_as_studio_saw", grow2 >= fit.Name.Desktop, grow2, (">= %d"):format(fit.Name.Desktop))
 	end
 	-- the cell widths the fit assumes are fitGallery's (7 across capped at 178; 3 on a phone)
 	flag("cell_width_desktop", fit.CellWidth("Desktop") == 143, fit.CellWidth("Desktop"), 143)
