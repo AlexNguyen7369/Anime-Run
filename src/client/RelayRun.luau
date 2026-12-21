@@ -12,6 +12,7 @@
 -- also the Studio test seam (UiTest/UiRelayRun): the server is built in parallel from the same contract. Sizes, colours
 -- and times are **proposed** (RELAY_SPEC 2).
 -- Nothing here is Active or a button, so no input is ever taken.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
@@ -163,8 +164,22 @@ bannerText.ZIndex = 2
 
 UiTheme.Apply(gui)
 
+-- The bottom of the compact roll's slot (Client/RollToast "Toast", top centre, a button) in IgnoreGuiInset screen offsets,
+-- or nil while there is none. Its slot, not only while it shows: the roll comes and goes with every auto roll, and the
+-- banner must not jump each time.
+local function rollBottom()
+	local rollGui = playerGui:FindFirstChild("RollToast")
+	local toast = rollGui and rollGui:FindFirstChild("Toast")
+	if not (toast and toast:IsA("GuiObject") and toast.AbsoluteSize.Y > 0) then
+		return nil
+	end
+	-- AbsolutePosition starts below the top bar; both ScreenGuis ignore the inset, so add it back (as Client/PanelBand)
+	return toast.AbsolutePosition.Y + GuiService:GetGuiInset().Y + toast.AbsoluteSize.Y
+end
+
 -- Layout: the banner at the top of the panel band, the card in its middle (the band is clear of the HUD columns);
--- before the HUD exists, fixed spots. One scale for everything: phones shrink, desktop never grows.
+-- before the HUD exists, fixed spots. One scale for everything: phones shrink, desktop never grows. On a phone the band
+-- starts at the top inset + 8 px, over the compact roll: the banner goes under the roll's slot (RELAY_SPEC 8).
 local function layout()
 	local size = gui.AbsoluteSize
 	if size.X <= 0 or size.Y <= 0 then
@@ -182,7 +197,8 @@ local function layout()
 	end
 	if left then
 		local cx = (left + right) / 2
-		banner.Position = UDim2.fromOffset(cx, top + 8)
+		local roll = rollBottom()
+		banner.Position = UDim2.fromOffset(cx, math.max(top, roll or top) + 8)
 		card.Position = UDim2.fromOffset(cx, (top + bottom) / 2)
 	else
 		banner.Position = UDim2.fromScale(0.5, 0.16)
@@ -190,6 +206,13 @@ local function layout()
 	end
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+-- The roll's slot moves with the screen and the HUD (Client/RollToast fitCompact): follow it.
+task.spawn(function()
+	local toast = playerGui:WaitForChild("RollToast"):WaitForChild("Toast")
+	toast:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
+	toast:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	layout()
+end)
 
 local function nameOf(userId)
 	local p = type(userId) == "number" and Players:GetPlayerByUserId(userId)
