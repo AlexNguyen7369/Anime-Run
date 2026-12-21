@@ -814,3 +814,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Built meanwhile (no rule change): DuelUi fits its panels into the DUEL_SPEC 3 area so text meets the 13 px floor.
 - Question: should duel panels move into the shared band like every other panel (DUEL_SPEC 3 rewritten, its two
   ui_layout checks replaced by the band checks), or keep their own spot below Race and above TURBO?
+- Measured (agent 2, L10, 5cd4e618): on desktop the DUEL_SPEC 3 area gives Body about 15.8 px at 1271x599 (passes
+  13 px). On phones it is too short: at 874x402 the area is about 164 px tall and Body draws about 10.9 px, under the
+  13 px floor (4.42), so phones break one rule or the other until you choose. The 8 px clearance below Race and above
+  TURBO reuses the band GAP (implementation choice, no doc value).
