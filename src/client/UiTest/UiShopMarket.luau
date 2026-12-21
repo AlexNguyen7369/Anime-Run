@@ -668,11 +668,28 @@ function ShopMarket.Build(h)
 	-- What the Detail pane must show for (kind, item): Name, Price (HudFormat.MoneyText), Description, a Rarity,
 	-- and the Action label BUY (potions, trails / auras below MAX_COPIES copies; hidden at the cap). An owned trail /
 	-- aura shows the team slot buttons (u4, Client/SlotPicker): Slot<n> titled "REMOVE n" when slot n holds it, else "SLOT n".
-	local function detailProblems(kind, item)
+	-- inCard: the phone Market as it opens, where the card itself is hidden until a tile tap (docs/HUD_LAYOUT_SPEC.md
+	-- section 6 "Phone Market: the grid only; tapping a tile swaps in the detail card", owner 2026-10-28; proved by
+	-- market_phone_opens_grid_only): a part counts as shown when it and its ancestors inside the card are Visible, which is
+	-- what the tap swaps in. The tapped, live card is judged with inCard unset (market_phone_tile_opens_detail).
+	local function detailProblems(kind, item, inCard)
 		local detail = h.find(MK.Detail)
 		local bad = {}
 		if not detail then
 			return { MK.Detail .. " missing" }
+		end
+		local function shown(o)
+			if not inCard then
+				return o ~= nil and h.visible(o)
+			end
+			local at = o
+			while at and at ~= detail do
+				if at:IsA("GuiObject") and not at.Visible then
+					return false
+				end
+				at = at.Parent
+			end
+			return at == detail
 		end
 		local function part(name)
 			return detail:FindFirstChild(name)
@@ -719,19 +736,19 @@ function ShopMarket.Build(h)
 		local action, slots = part("Action"), part(MK.Slots)
 		if copies < MarketConfig.MAX_COPIES then
 			-- The text the Action button shows (its own Text, else its Label child's: Client/MarketUi actionLabel)
-			local shown = shownText(action)
-			if not (action and h.visible(action)) or shown ~= MK.ActionText.Buy then
-				table.insert(bad, ("Action shows %q, want %q"):format(shown, MK.ActionText.Buy))
+			local shownLabel = shownText(action)
+			if not shown(action) or shownLabel ~= MK.ActionText.Buy then
+				table.insert(bad, ("Action shows %q, want %q"):format(shownLabel, MK.ActionText.Buy))
 			end
-		elseif action and h.visible(action) then
+		elseif shown(action) then
 			table.insert(bad, "Action shown for a " .. kind .. " at the copy cap")
 		end
 		if copies == 0 then
-			if slots and h.visible(slots) then
+			if shown(slots) then
 				table.insert(bad, "Slots shown for an item that is not an owned trail / aura")
 			end
 		else
-			if not (slots and h.visible(slots)) then
+			if not shown(slots) then
 				table.insert(bad, "Slots hidden for an owned " .. kind)
 			end
 			for n = 1, MarketConfig.SLOTS do
@@ -831,7 +848,8 @@ function ShopMarket.Build(h)
 		end
 		h.check(res, "market_detail_is_a_grid_item", shown, "a " .. tostring(kind) .. " item name", selected ~= nil)
 		if selected then
-			h.checkList(res, "market_detail_matches_item", detailProblems(kind, selected))
+			local cardHidden = h.viewport().Y <= MK.PhoneMaxHeight and not (detail and h.visible(detail))
+			h.checkList(res, "market_detail_matches_item", detailProblems(kind, selected, cardHidden))
 		end
 
 		-- Geometry at every viewport. Phones (owner 2026-10-28, HUD_LAYOUT_SPEC section 6): the Grid view only (Detail
