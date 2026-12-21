@@ -1245,38 +1245,41 @@ function Module.Build(h)
 		check(res, "fill_bar_clear", waitShown(BAR, false), false)
 		-- A read measures the motion only while the client draws frames (UiTest/IntroFill.Fresh); a read taken after a stall
 		-- is not a fill fault and fails intro_fill_client_drew_frames below with the stall it saw. The judgement is unchanged.
-		local beats, stale, longest = {}, 0, 0
+		local judge = IntroFill.New()
 		local beat = RunService.Heartbeat:Connect(function()
-			IntroFill.Beat(beats, workspace:GetServerTimeNow())
+			IntroFill.Beat(judge.beats, workspace:GetServerTimeNow())
 		end)
 		state(res, "Fight", Cfg.PrepSeconds, hp, hp, true, 100)
 		check(res, "fill_bar_shown", waitShown(BAR, true), true)
-		local ratios, worst, leftDrift = {}, 0, 0
+		local ratios, leftDrift = {}, 0
 		local stop = os.clock() + intro + 0.5
 		while os.clock() < stop do
 			local ratio = fillRatio()
 			local start = ReplicatedStorage:GetAttribute("BossEventStart")
 			if ratio and start then
 				table.insert(ratios, ratio)
-				local now = workspace:GetServerTimeNow()
-				if IntroFill.Fresh(beats, now) then
-					worst = math.max(worst, math.abs(ratio - IntroFill.Want(now, start, Cfg.PrepSeconds, intro)))
-				else
-					stale += 1
-					longest = math.max(longest, beats[1] and now - beats[1] or math.huge)
-				end
+				IntroFill.Read(judge, workspace:GetServerTimeNow(), ratio, start, Cfg.PrepSeconds, intro)
 				local fill = named(BAR, "Fill")
 				leftDrift = math.max(leftDrift, math.abs(fill.AbsolutePosition.X - fill.Parent.AbsolutePosition.X))
 			end
 			task.wait(0.05)
 		end
 		beat:Disconnect()
+		local stale, worst = judge.stale, judge.worst
 		h.check(
 			res,
 			"intro_fill_client_drew_frames",
-			stale == 0 and "every read" or ("%d stale reads, frame %.2f s old"):format(stale, longest),
+			stale == 0 and "every read" or ("%d stale reads, frame %.2f s old"):format(stale, judge.longest),
 			("every read within %.2f s of a frame (keep Studio the front window)"):format(IntroFill.FRESH_SECONDS),
 			stale == 0
+		)
+		-- The motion must be judged at all: enough fresh reads while the bar moves (UiTest/IntroFill.MIN_MOVING_READS)
+		h.check(
+			res,
+			"intro_fill_judged_while_moving",
+			judge.moving,
+			">= " .. IntroFill.MIN_MOVING_READS .. " fresh reads while the bar moves",
+			judge.moving >= IntroFill.MIN_MOVING_READS
 		)
 		local first, last = ratios[1] or 1, ratios[#ratios] or 0
 		h.check(res, "bar_starts_nearly_empty", first, "< 0.5", first < 0.5)
