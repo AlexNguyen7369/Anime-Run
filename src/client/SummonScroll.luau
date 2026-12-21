@@ -46,6 +46,45 @@ local function place(object, x, y, w, h, item)
 	object.Visible = true
 end
 
+-- Design doc 4.42 "Nothing under 13 px" (docs/BUGS.md summon-scroll-text-floor): DojoScroll.Text and the template make
+-- TextScaled texts with no UITextSizeConstraint, which follow their box down with the canvas's ResponsiveScale (0.666 at
+-- 1271 x 599, 0.447 on a 874 x 402 phone). A scaled text gets a 13 px Min (constraint sizes are screen px); a fixed one
+-- keeps its own size (remembered in SummonBaseTextSize) raised to ceil(13 / k), as Client/TeamUi floorText does.
+local TEXT_FLOOR = 13
+local floorK = 1
+local function floorText(t)
+	if not (t:IsA("TextLabel") or t:IsA("TextButton") or t:IsA("TextBox")) then
+		return t
+	end
+	if t.TextScaled then
+		local limit = t:FindFirstChildOfClass("UITextSizeConstraint")
+		if not limit then
+			limit = Instance.new("UITextSizeConstraint")
+			limit.Name = "SummonFloor"
+			limit.MaxTextSize = 100
+			limit.Parent = t
+		end
+		limit.MaxTextSize = math.max(limit.MaxTextSize, TEXT_FLOOR) -- the largest first, so the smallest never passes it
+		limit.MinTextSize = math.max(limit.MinTextSize, TEXT_FLOOR)
+		return t
+	end
+	local own = t:GetAttribute("SummonBaseTextSize")
+	if not own then
+		own = t.TextSize
+		t:SetAttribute("SummonBaseTextSize", own)
+		t:GetPropertyChangedSignal("TextSize"):Connect(function()
+			if t.TextSize ~= t:GetAttribute("SummonFlooredTextSize") then -- the page set a new size: the base now
+				t:SetAttribute("SummonBaseTextSize", t.TextSize)
+				floorText(t)
+			end
+		end)
+	end
+	local size = math.max(own, math.ceil(TEXT_FLOOR / floorK))
+	t:SetAttribute("SummonFlooredTextSize", size)
+	t.TextSize = size
+	return t
+end
+
 local function label(name, canvas, x, y, w, h, props)
 	local l = canvas:FindFirstChild(name) or DojoScroll.Text(name, canvas, {})
 	place(l, x, y, w, h, true)
@@ -53,6 +92,7 @@ local function label(name, canvas, x, y, w, h, props)
 	for key, value in props or {} do
 		l[key] = value
 	end
+	floorText(l)
 	return l
 end
 
@@ -166,6 +206,7 @@ function SummonScroll.Apply(canvas)
 	endsIn.Position, endsIn.Size = UDim2.fromScale(0, -0.68), UDim2.fromScale(1, 0.64)
 	endsIn.Text, endsIn.TextColor3, endsIn.FontFace = "Ends in", K.SealText, K.BodyBold
 	endsIn.ZIndex = CONTENT_Z + 3
+	floorText(endsIn)
 	add(scrollItems, enso, timer)
 
 	-- The featured name and its rate in a red brush pill, the thin rule, rates per rarity, both pity counters, the buttons.
@@ -228,6 +269,8 @@ function SummonScroll.Apply(canvas)
 		local value = row:FindFirstChild("Value") or DojoScroll.Text("Value", row, {})
 		value.Position, value.Size, value.ZIndex = UDim2.fromScale(0.55, 0), UDim2.fromScale(0.45, 1), CONTENT_Z
 		value.FontFace, value.TextXAlignment, value.Text = K.BodyBold, Enum.TextXAlignment.Right, ""
+		floorText(name)
+		floorText(value)
 		rateRows[rarity] = { Row = row, Value = value }
 	end
 	add(scrollItems, rates)
@@ -418,7 +461,7 @@ function SummonScroll.Apply(canvas)
 	gem.AnchorPoint, gem.Position, gem.Size = Vector2.new(0, 0.5), UDim2.new(0, -32, 0.5, 0), UDim2.fromOffset(24, 24)
 	gem.ZIndex = CONTENT_Z + 1
 	if not balance:FindFirstChild("Unit") then
-		DojoScroll.Text("Unit", balance, {
+		local unit = DojoScroll.Text("Unit", balance, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, 44, 0.12, 0),
 			Size = UDim2.new(0, 40, 0.8, 0),
@@ -426,6 +469,7 @@ function SummonScroll.Apply(canvas)
 			TextColor3 = K.Muted,
 			ZIndex = CONTENT_Z + 1,
 		})
+		floorText(unit)
 	end
 	local free = canvas.AutoFuse
 	local freeShown = free.Visible
@@ -557,6 +601,34 @@ function SummonScroll.Apply(canvas)
 		DojoScroll.Ink(riseItems, false, 0, 0.2)
 		DojoScroll.Ink(tileItems, false, 0, 0.2)
 	end
+
+	-- Every text on the page at the floor (4.42): the template's own texts too, texts added later, a text turned to
+	-- scaled, and fixed sizes again when the canvas's scale changes (Client/SidekickUi fit())
+	local responsive = canvas:FindFirstChild("ResponsiveScale")
+	local function floorAll()
+		floorK = responsive and responsive.Scale > 0 and responsive.Scale or 1
+		for _, d in canvas:GetDescendants() do
+			floorText(d)
+		end
+	end
+	if responsive then
+		responsive:GetPropertyChangedSignal("Scale"):Connect(floorAll)
+	end
+	canvas.DescendantAdded:Connect(function(d)
+		task.defer(function()
+			if d.Parent then
+				floorText(d)
+			end
+		end)
+	end)
+	for _, d in canvas:GetDescendants() do
+		if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+			d:GetPropertyChangedSignal("TextScaled"):Connect(function()
+				floorText(d)
+			end)
+		end
+	end
+	floorAll()
 
 	canvas:SetAttribute("SummonTheme", "HangingScrollR3")
 	return page

@@ -978,3 +978,10 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   unless phones should get the Day-7-below layout.
 - The click `gift_account_bound_disabled` (UiSpec ~4449) still targets the VIP Gift button removed on 2026-12-08
   (GAMEPASS_SHOP_SPEC 2). Lead's recommendation: retire it (the no-pill checks in ui_gift_cards now hold the rule).
+
+## Summon page small text boxes at the 13 px floor (2026-12-21, agent 2, L38; docs/BUGS.md summon-scroll-text-floor)
+- The Summon page is drawn 1:1 to your reference image (design doc 4.45, owner 2026-11-19). Its texts now never draw
+  under 13 px (4.42), but some boxes are shorter than one 13 px line at the page's scale: the rate rows' titles and
+  counts (18 design px, 12 px at 1271 x 599), the tagline (20 = 13.3 px), and on a 874 x 402 phone (scale 0.447) any
+  box under about 29 design px. There the text overflows its box. Grow those boxes (a small departure from the 1:1
+  layout), shorten the texts, or accept the overflow? Until answered the boxes keep the reference sizes.

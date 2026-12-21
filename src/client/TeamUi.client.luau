@@ -1313,6 +1313,18 @@ panel.DescendantAdded:Connect(function(d)
 	end)
 end)
 
+-- The floor raises the link's size to ceil(13 / k) (35 units at k 0.376): the button grows with it so the text stays in
+-- its box (the label is 0.8 of the button's height), at most to the pill below (y 734) and the paper's edge (x 392).
+-- All proposed (docs/BUGS.md summon-scroll-text-floor, the Team link part).
+local LINK_W, LINK_H, LINK_MAX_W, LINK_MAX_H = 76, 38, 100, 54
+local LINK_BASE = textSize(KALAM, 24)
+local function fitLink()
+	local size = math.max(LINK_BASE, math.ceil(TEXT_FLOOR / floorK)) -- what floorText gives the link (not a tab)
+	local w = math.clamp(math.ceil(LINK_W * size / LINK_BASE), LINK_W, LINK_MAX_W)
+	local h = math.clamp(math.ceil(size / 0.8), LINK_H, LINK_MAX_H)
+	bonusButton.Size = UDim2.fromOffset(w, h)
+end
+
 local function layout()
 	local size = root.AbsoluteSize
 	if size.Y <= 0 or size.X <= 0 then
@@ -1325,6 +1337,7 @@ local function layout()
 		floorText(d)
 	end
 	cruiseText()
+	fitLink()
 	W = size.X / k
 	panel.Size = UDim2.fromOffset(W, DESIGN_H)
 	local spare = W - STAGE_W
