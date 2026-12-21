@@ -196,6 +196,8 @@ copies never move.
   props move every frame (:56-98). Parts that stream in later are moved to the current pose (:29-38).
 - A model with attribute `ReducedStill` returns to rest once and stays still while the player's `ReduceEffects` is on
   (the World 2 plaza rift) (:8, :71-76). Other tagged props keep moving under REDUCED EFFECTS.
+- Tested offline by `tools/lune/biome_ambience_test` (in `tools/lune/offline_suite`, 2026-12-21): spin and bob about
+  BasePivot, near props only, ReducedStill at rest, late parts joining the current pose.
 
 | Value | Number | Status | Code |
 |---|---|---|---|

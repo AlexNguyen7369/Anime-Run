@@ -113,6 +113,8 @@ The pedestal stays and shows the best roll (DD 4.16, line 244).
 The leaderboard scenario is retired with the boards (`src/server/ServerTest/Scenarios.luau:12730`). The pedestal's
 labels are checked by `BestRollStats` (`src/client/UiTest/UiSpec.luau:1463-1471`). Harness sessions never reach the
 boards (`src/server/ServerTest/HarnessSave.luau:3`, `src/server/LeaderboardService.luau:129-131`).
+The pedestal runner's motion (3a) is tested offline by `tools/lune/best_roll_view_test` (in `tools/lune/offline_suite`,
+2026-12-21): the turn about the CharacterMount, Hover's bob above it, the wings' flap, late-streamed parts.
 
 ## Open
 

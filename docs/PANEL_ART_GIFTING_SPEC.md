@@ -76,6 +76,9 @@ aura and each trail, each copy at the item's full price (owner 2026-11-04); one 
 Market ladder and prices, a profile per item, equip adds no part and no mass and leaves controls unchanged, the trail
 is laid while running and stays on the root, a character switch keeps distance, cruise and aura, a respawn keeps the
 trail, unequip clears everything.
+The attachments' motion (section 2) is tested offline by `tools/lune/runner_effect_motion_test` (in
+`tools/lune/offline_suite`, 2026-12-21): only tagged attachments move; orbit, orbitZ, precess, box and ring paths; at rest
+under reduced motion.
 
 ## Open
 

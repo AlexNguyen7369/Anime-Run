@@ -65,6 +65,8 @@ Design doc 4.37 (owner 2026-11-05). Numbers are **placeholders** tuned in `Share
 - The front is the first slot still in the line; the held runner wears that character, and its cruise sets the line's speed (**proposed**). `BossLine` (player attribute, slots in the line) drives the client rigs. `Client/BossLineRun` draws every member's line for everyone in the event (**proposed**), with `BossPrepRun`'s rigs, gap and smoke; fewer puffs under REDUCED EFFECTS (team smoke is a team effect, not a
   boss effect, so the all-or-nothing boss effects rule of 2026-11-12 does not cover it; owner 2026-12-21).
 - A gone slot on the minibar reads tired.
+- Tests, offline: `tools/lune/boss_line_run_test` (in `tools/lune/offline_suite`, 2026-12-21): rigs behind the front from
+  `BossLine` / `BossTeam`, a gone slot's smoke, closing up, the refill, cleanup at the event's or run's end and on leaving.
 
 ## Phase 2 (owner 2026-11-06)
 - First HP 0: Phase 1's rewards are processed at once. Scream of 6 s (owner 2026-11-06, was 3 s): no damage and no moves; runs and stamina continue (**proposed**). HP = Phase 1's max + 50,000, the bar filling during the scream. Title "Fully Adapted Raga", bold red (owner 2026-11-06).
