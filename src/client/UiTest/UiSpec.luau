@@ -1798,8 +1798,11 @@ UiSpec.ServerSetup = {
 -- Click coordinates: UiTestClickTarget.x/y and the "[UITEST] CLICK" line are in mcp user_mouse_input's space:
 -- pixels from the top-left of the area BELOW the top bar (= AbsolutePosition of an inset-respecting ScreenGui).
 -- user_mouse_input adds the top-bar inset itself. screenX/screenY (window pixels, top bar included) are given
--- for reference only. The harness then checks where the press REALLY landed (UserInputService.InputBegan
--- position, top bar added back; fallback GetMouseLocation) and that the target button was topmost there.
+-- for reference only. The driver presses (x, y) exactly as published, also when y is negative: a target in the top
+-- bar row of an IgnoreGuiInset gui (the HUD's TopRight pills) has y = its screen y - inset < 0, and pressing
+-- screenY instead would land one inset too low (L35, Studio pass 2: (980, -29) landed on the Daily pill).
+-- The harness then checks where the press REALLY landed (UserInputService.InputBegan position, top bar added back;
+-- fallback GetMouseLocation) and that the target button was topmost there.
 UiSpec.ClickSpace = "below_topbar"
 -- Mouse clicks need an UNEMULATED game view. Under Studio device emulation (e.g. 750x361 phone) the emulated screen is
 -- drawn scaled inside the Studio viewport, and user_mouse_input's coordinates are NOT mapped through that transform
@@ -1884,7 +1887,10 @@ Manual = "<reason>": a check ui-tester's tools can not perform (owner decision 2
 Expect:
  Panels   = { [panelPath] = visibleAfter }  (every other declared panel must keep its visibility)
  Showcase = true/false: showcase open after the click (default: unchanged)
- Remote   = { Name, Arg } exactly one call of that remote and no other remote; Remote = false: no remote at all
+ Remote   = { Name, Arg } exactly one call of that remote and no other remote; Remote = false: no remote at all.
+            A panel the click opens reports itself with Remotes.PanelOpened(<its PanelSwitch name>) (ANALYTICS_SPEC
+            "PanelOpened remote"): one such report per opened panel is not counted (Client/UiTest/ClickRemotes, L35);
+            any other report still is
             { Name, Args = { ... } }: the call's whole argument list, in order
             { Name, ArgsJson = "[...]" }: the same as JSON, for a table argument
  After    = post-conditions once the server / UI answered
@@ -3559,7 +3565,17 @@ table.insert(UiSpec.Clicks, {
 	Id = "daily_claim",
 	Gui = "DailyBoosts",
 	Path = "ModalBackdrop/Modal/Content/Claim",
-	Prepare = { Open = { DAILY }, Showcase = false, Intercept = "DailyClaim", TargetActive = true },
+	-- ScrollIntoView (L35): at a short window (World 1 1271x406) the cards keep their 140 floor and CLAIM sits below the
+	-- fold of the Content ScrollingFrame (BoostDailyUi placeDaily, "the area scrolls"); Studio pass 2 aimed at screen
+	-- y 438 of 406 and hit nothing. A player scrolls to it; whether it should fit unscrolled is the open Daily phone
+	-- layout owner question.
+	Prepare = {
+		Open = { DAILY },
+		Showcase = false,
+		Intercept = "DailyClaim",
+		TargetActive = true,
+		ScrollIntoView = true,
+	},
 	NeedSetup = { "daily_unclaimed", "spy", "progression_spy" },
 	Expect = {
 		Remote = { Name = "DailyClaim", Arg = "none" },
@@ -3584,7 +3600,14 @@ table.insert(UiSpec.Clicks, {
 	Id = "daily_claim_claimed_fires_nothing",
 	Gui = "DailyBoosts",
 	Path = "ModalBackdrop/Modal/Content/Claim",
-	Prepare = { Open = { DAILY }, Showcase = false, Intercept = "DailyClaim", TargetActive = false },
+	-- the same CLAIM below the fold on a short window as daily_claim (L35)
+	Prepare = {
+		Open = { DAILY },
+		Showcase = false,
+		Intercept = "DailyClaim",
+		TargetActive = false,
+		ScrollIntoView = true,
+	},
 	NeedSetup = { "daily_claimed", "spy", "progression_spy" },
 	Expect = { Remote = false, After = { "daily_not_optimistic" } },
 })

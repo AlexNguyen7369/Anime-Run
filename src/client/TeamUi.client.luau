@@ -708,6 +708,10 @@ local bonusButton = make("TextButton", "BonusButton", header, {
 	Size = UDim2.fromOffset(76, 38),
 })
 DojoScroll.Link(bonusButton, "View")
+-- A fixed size, as every text on the page, so floorText holds it at 13 px drawn (design doc 4.42; docs/BUGS.md
+-- team-bonus-link-floor): Link's scaled label had no floor and followed its box down (11 px at 1271 x 406, 1 px in W2)
+bonusButton.LinkLabel.TextScaled = false
+bonusButton.LinkLabel.TextSize = textSize(KALAM, 24) -- proposed: 29 px at design scale, inside the link's 30-unit box
 bonusButton.LinkLabel.FontFace = KALAM
 bonusButton.LinkLabel.TextColor3 = VERM
 
