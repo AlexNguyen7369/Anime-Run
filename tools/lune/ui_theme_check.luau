@@ -527,5 +527,32 @@ do
 	check("team_tabs_listed", team:find("for _, b in tabButtons do\n%s*isTab%[b%] = true") ~= nil)
 end
 
+-- 12. Duel panels in the shared band (DUEL_SPEC 3 rewritten, owner 2026-12-21; leftovers L24): DuelUi fits its panels
+-- through Client/PanelBand.Fit at the frame's width, the L10 DuelArea special case is gone from the code and the tests,
+-- and ui_layout judges both panels as band panels (UiSpec.BandPanels; the band checks' loop takes their prefixes).
+do
+	local duel = fs.readFile("src/client/DuelUi.client.luau")
+	check("duel_panels_band_fit", duel:find("PanelBand.Fit(frame, AnimeSkin.Units.W)", 1, true) ~= nil)
+	local left = {}
+	for path, source in files do
+		-- (the offline test asserts its absence by name)
+		local code = not path:find("/ServerTest/", 1, true)
+		if code and (source:find("DuelArea", 1, true) or source:find("DuelFit", 1, true)) then
+			table.insert(left, path)
+		end
+	end
+	table.sort(left)
+	check("duel_area_retired", #left == 0, table.concat(left, ", "))
+	local spec = fs.readFile("src/client/UiTest/UiSpec.luau")
+	local bandPanels = spec:match("UiSpec.BandPanels = (%b{})") or ""
+	check("duel_pick_band_panel", bandPanels:find('["DuelUi/PickPanel"] = 1200', 1, true) ~= nil)
+	check("duel_invite_band_panel", bandPanels:find('["DuelUi/InvitePanel"] = 1200', 1, true) ~= nil)
+	local scenarios = fs.readFile("src/client/UiTest/UiScenarios.luau")
+	check(
+		"duel_band_checks",
+		scenarios:find("UiSpec.RacerPanelBand.Panels[panelPath] or UiSpec.Duel.Panels[panelPath]", 1, true) ~= nil
+	)
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)

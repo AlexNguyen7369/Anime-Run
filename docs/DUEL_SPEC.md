@@ -160,7 +160,11 @@ Performance (DD 7, line 1106, fixed): the idle duel tick allocates at most 16 KB
     Busy "PLAYER IS BUSY", Cooldown "WAIT A MOMENT", NotLoaded "PLAYER NOT READY", any other (including `Forfeit`)
     "DUEL CANCELLED"; `TargetLeft` shows no toast (`:280-323`, `:381-388`). Texts are **proposed**. The toast hides
     when a panel opens (`:337-341`).
-  - Panels sit centred, below the Race button and above the TURBO bar (`src/client/UiTest/UiSpec.luau:3418-3422`).
+  - Panels sit in the shared panel band like every other panel (owner 2026-12-21, the lead's recommendation; design
+    doc 4.42 "Panel size"; on phones the phone band, docs/UI_SCROLL_SPEC.md "Phone band"): Client/PanelBand.Fit, at
+    most the frame's width, centred in the band, the frame's aspect inside it. This replaces "centred, below the Race
+    button and above the TURBO bar" (2026-10, checked by ui_layout until 2026-12-21). Text meets the 13 px floor
+    (design doc 4.42) at every window (tested at 874x402, 1271x406, 1271x599 and 1920x1080).
 
 ## 4. Tests
 

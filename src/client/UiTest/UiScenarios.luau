@@ -294,8 +294,8 @@ K.STATES = {
 	-- If exclusivity ever breaks, ui_panels fails, and this state must be added back here.
 }
 -- Layout objects the solver does not model (UIListLayout, UIGridLayout and UIPadding are solved in simRect; a
--- UIAspectRatioConstraint named AnimeAspect on a UiSpec.BandPanels panel is solved in UiShopMarket.BandFit, on a duel
--- panel in simRect).
+-- UIAspectRatioConstraint named AnimeAspect on a UiSpec.BandPanels panel, the duel panels among them, is solved in
+-- UiShopMarket.BandFit).
 K.UNSUPPORTED_LAYOUT = {
 	UIAspectRatioConstraint = true,
 	UIScale = true,
@@ -952,12 +952,12 @@ local function ownScale(obj, ctx)
 	return s
 end
 
--- An Index-frame panel (AnimeSkin.IndexFrame: a UiSpec.BandPanels panel or a duel panel) writes its children's pixel
+-- An Index-frame panel (AnimeSkin.IndexFrame: a UiSpec.BandPanels panel, the duel panels among them) writes its children's pixel
 -- offsets and sizes from its own k = panel width / frame width (g.px / g.Place) for the live window. At a simulated
 -- viewport: k sim / k live (nil on the live viewport and for any other node).
 function FX.frameRatio(obj, ctx)
 	local path = pathOf(obj)
-	if not (UiSpec.BandPanels[path] or UiSpec.Duel.Panels[path]) or sameSize(ctx.vp, viewport()) then
+	if not UiSpec.BandPanels[path] or sameSize(ctx.vp, viewport()) then
 		return nil
 	end
 	local liveW = UiResponsive.FrameSize(viewport(), path)
@@ -1545,7 +1545,7 @@ simRect = function(obj, ctx)
 			local solved = sibling:IsA("UIScale") and parent:IsA("GuiObject")
 				or sibling:IsA("UIAspectRatioConstraint")
 					and sibling.Name == "AnimeAspect"
-					and (UiSpec.BandPanels[pathOf(parent)] ~= nil or UiSpec.Duel.Panels[pathOf(parent)] ~= nil)
+					and UiSpec.BandPanels[pathOf(parent)] ~= nil
 			if K.UNSUPPORTED_LAYOUT[sibling.ClassName] and not solved then
 				ctx.unsupported[pathOf(parent)] = sibling.ClassName
 			end
@@ -1573,12 +1573,10 @@ simRect = function(obj, ctx)
 			-- RacerUpgrades/Panel is the full-screen hex tree (UpgradeTreeView: Size (1, 0, 1, 0), no runtime fit), solved like any node.
 			-- (The workshop rate label RacerProgression/WorkshopRate is retired: no idle gain, design doc 4.19, owner 2026-11-03.)
 			local isRacerPanel = UiResponsive.IsRacerPanel(path)
-			local bandMax = UiSpec.BandPanels[path] -- Client/PanelBand.Fit panels (Shop, Market)
-			-- Client/DuelUi fits its panels in the band below Race and above TURBO (DUEL_SPEC 3, PanelBandMath.DuelArea)
-			local duelPanel = UiSpec.Duel.Panels[path] ~= nil
+			local bandMax = UiSpec.BandPanels[path] -- Client/PanelBand.Fit panels (Shop, Market, the duel panels)
 			local wanted = {}
 			-- The Racer panels read the same PanelBand.Rect as the Band.Fit panels (RacerUiController.fitPanels)
-			if bandMax or isRacerPanel or duelPanel then
+			if bandMax or isRacerPanel then
 				wanted = {
 					Race = UiSpec.Band.Race,
 					Turbo = UiSpec.Band.Turbo,
@@ -1620,13 +1618,10 @@ simRect = function(obj, ctx)
 			local fitted = nil
 			if missing then
 				ctx.unsupported[path] = "missing runtime layout dependency"
-			elseif bandMax or isRacerPanel or duelPanel then
+			elseif bandMax or isRacerPanel then
 				local money = findPath(UiSpec.Band.Money)
 				dependencies.MoneyShown = money ~= nil and money:IsA("GuiObject") and money.Visible
-				if duelPanel then
-					-- the frame's AnimeAspect is applied below (the duel panels' FitWithinMaxSize)
-					fitted = UiShopMarket.DuelFit(ctx.vp, dependencies, FX.AnimeSkin.Units.W, nil)
-				elseif bandMax then
+				if bandMax then
 					-- the frame's AnimeAspect (AnimeSkin.IndexFrame; QuestAnimeStyle parents it only while Quests show)
 					local aspect = obj:FindFirstChild("AnimeAspect")
 					local ratio = nil
@@ -1675,13 +1670,6 @@ simRect = function(obj, ctx)
 				position = UDim2.new(position.X.Scale, position.X.Offset, 0, compactTop - base.y)
 			end
 			local w, h = sizeIn(obj, size, base, ctx, c)
-			-- A duel panel's AnimeAspect (AnimeSkin.IndexFrame, FitWithinMaxSize at the frame's W / H): the largest
-			-- rect of that aspect inside its Size, placed by its AnchorPoint
-			if UiSpec.Duel.Panels[path] and obj:FindFirstChild("AnimeAspect") then
-				local frameW, frameH = UiResponsive.FrameSize(ctx.vp)
-				w = math.min(w, h * frameW / frameH)
-				h = w * frameH / frameW
-			end
 			if compactTop then
 				local level = findPath(UiSpec.HudPair.Level)
 				local top = compactTop
@@ -5087,8 +5075,10 @@ function S.ui_layout(res)
 			-- read by RacerUiController.fitPanels): centred horizontally, Gap below the Race Face, Gap above the TURBO
 			-- LUCK bar, inside the band (Gap clear of both icon columns and what sticks out of them, the wider margin on
 			-- both sides, design doc 4.40 split L/R; above Money when Money reaches into it), centred vertically in the band.
+			-- The duel panels sit in the same band (owner 2026-12-21, DUEL_SPEC 3 rewritten; they were held below Race and
+			-- above TURBO until then) and are judged by the same checks.
 			for _, panelPath in state.Open do
-				local prefix = UiSpec.RacerPanelBand.Panels[panelPath]
+				local prefix = UiSpec.RacerPanelBand.Panels[panelPath] or UiSpec.Duel.Panels[panelPath]
 				if prefix then
 					local p = findPath(panelPath)
 					local race, turbo = findPath(UiSpec.Hud.Race), findPath(UiSpec.Hud.Turbo)
@@ -5157,6 +5147,16 @@ function S.ui_layout(res)
 						)
 						local mid = (top + bottom) / 2
 						check(res, prefix .. "_band_centred_y" .. tagV, cy, mid, math.abs(cy - mid) <= TOL)
+						if UiSpec.Duel.Panels[panelPath] then
+							-- kept from the duel panels' own checks (before 2026-12-21)
+							check(
+								res,
+								prefix .. "_positive_size" .. tagV,
+								("%dx%d"):format(r.w, r.h),
+								"positive area inside the viewport",
+								r.w > 0 and r.h > 0 and contains(root, r)
+							)
+						end
 						if prefix == "index_panel" then
 							local rootBottom = root.y + root.h
 							check(
@@ -5175,43 +5175,6 @@ function S.ui_layout(res)
 							"panel, Race, Turbo, Grid, ShopColumn, Money",
 							false
 						)
-					end
-				end
-			end
-
-			-- The duel panels (docs/DUEL_SPEC.md section 3): centred horizontally, top at least PanelTopMargin below
-			-- the Race button, bottom at least PanelTopMargin above the TURBO LUCK bar (the progression panels' rule)
-			for _, panelPath in state.Open do
-				local prefix = UiSpec.Duel.Panels[panelPath]
-				if prefix then
-					local p = findPath(panelPath)
-					local race, turbo = findPath(UiSpec.Hud.Race), findPath(UiSpec.Hud.Turbo)
-					local tagV = "_" .. vpSpec.Name
-					if p and race and turbo then
-						local margin = UiSpec.PanelTopMargin
-						local r, root = rectOf(p), rootRect(guiOf(p), vp)
-						local ar, br = rectOf(race), rectOf(turbo)
-						local dx = math.abs(centre(r) - (root.x + root.w / 2))
-						check(res, prefix .. "_centred_x" .. tagV, dx, TOL, dx <= TOL)
-						local minTop = ar.y + ar.h + margin
-						check(res, prefix .. "_below_autorace" .. tagV, r.y, ">= " .. minTop, r.y >= minTop - TOL)
-						local maxBottom = br.y - margin
-						check(
-							res,
-							prefix .. "_above_turbo" .. tagV,
-							r.y + r.h,
-							"<= " .. maxBottom,
-							r.y + r.h <= maxBottom + TOL
-						)
-						check(
-							res,
-							prefix .. "_positive_size" .. tagV,
-							("%dx%d"):format(r.w, r.h),
-							"positive area inside the viewport",
-							r.w > 0 and r.h > 0 and contains(root, r)
-						)
-					else
-						check(res, prefix .. "_centred_x" .. tagV, "missing", "panel, Race, Turbo", false)
 					end
 				end
 			end
