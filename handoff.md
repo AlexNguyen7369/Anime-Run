@@ -1,3 +1,9 @@
+## RESUME HERE (2026-12-21, lead): leftovers goal and relay Studio
+- feature/alex/leftovers (from main): L1-L19 merged, offline red 0 both worlds (hub_* time out only under load; pass alone). Agents: 1 L21 Blender check runner, 2 L13b text floor (Index card taller, option b), 3 L20 registration_check triage, 4 done.
+- feature/alex/rec7 (PR #48 draft): relay Studio fixes merged (hook restore 7de54b5a, banner 3a4e2ceb, lobby b67b9aec, EndLeg check 01f147fa). Studio: W1 lobby 120/0, run 75/0, phone 76/0; W2 lobby 120/0, run 75/0, relay server 1/0. Owed: relay server in W1 (expect 160/0), full server + UI runs both worlds vs main (the W2 full run was cut by the tunnel drop).
+- Mac tunnel (127.0.0.1:2222) dropped again in the afternoon; Studio and Blender MCP down. Studio IDs today: W1 85e0aa10-1887-496f-a409-58b372ebd9be, W2 fb5b0baf-6ccf-4313-a841-c486520878a0. Rojo serves /home/dev/AnimeRun/repo (detached at rec7).
+- Owner questions open (docs/OWNER_QUESTIONS.md on leftovers + nightly-report.md): relay pay after out; win extras active leg only; duel panels DUEL_SPEC 3 vs 4.42 (phones 10.9 px); bag cap with shared roster; event-only model sharing; re-upload 11 block-built models; re-upload 77 portraits.
+
 ## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
 
 ## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a

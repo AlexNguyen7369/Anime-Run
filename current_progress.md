@@ -554,8 +554,11 @@
 551. 2026-12-16 — Alex Nguyen — boss_paid rejoin_record_version now expects save VERSION 21 (stale since 20, found by the lead's full Studio server run); SAVE_SPEC VERSION line ref.
 552. 2026-12-16 — Alex Nguyen — Analytics funnel step 9 Team Full limited to World 1 and players with no rebirth (PR #47 review); spec refs re-pointed.
 553. 2026-12-16 — Alex Nguyen — rec7 verified end to end (offline red 0 both worlds, Studio full server and UI runs vs main baselines, no regressions); draft PR #47 opened, fresh review APPROVE; nightly report written.
+554. 2026-12-21 — Alex Nguyen — Leftovers goal (owner 2026-12-21) on feature/alex/leftovers: open BUGS items split across agents 1-4; L1-L4 client, harness, model-loading and Index bugs fixed or proven fixed with regression tests.
+555. 2026-12-21 — Alex Nguyen — Leftovers L5-L12: phone-band test models, tag-in PrimaryPart re-send, last internal car names, team row hides under panels on phones (owner option a, DD 4.27), duel panels 13 px on desktop, PanelSwitch stale opens dropped, spec citations, block normals fixed (no asset rebuilt).
+556. 2026-12-21 — Alex Nguyen — Leftovers L13-L19: shared chrome 13 px text floor (tabs 14), king arena ids pinned, portrait outline blobs fixed (no asset replaced), weather variant model lookup, bag-room fixture; offline red 0 both worlds; six owner questions logged.
 
 ## What's next
-**Owner: review and merge draft PR #47 (rec7), answer the rec7 questions in nightly-report.md, and review docs/RELAY_SPEC.md so relay runs can be built.**
+**Run the owed Studio checks once the Mac tunnel is back (relay in W1 and the full server and UI runs in both worlds for PR #48; the leftovers scenarios listed in docs/BUGS.md "Studio proof owed"), then open the leftovers PR into main with a fresh reviewer.**
 
-**Why this is next:** the six built recommendations are verified and approved by a fresh reviewer but only the owner merges into main; relay runs (the seventh) cannot start until the owner settles the hand-off, credit and Party questions in the spec.
+**Why this is next:** PR #48 (relay) and the leftovers branch are green offline but both need Studio proof before the owner can merge them; nothing else is blocked on code.
