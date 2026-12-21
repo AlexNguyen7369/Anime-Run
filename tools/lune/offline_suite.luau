@@ -40,7 +40,7 @@ local GREEN = {
 		{ "Scenarios.boss_mage_event", 301 }, -- new 2026-11-30 (ServerTestRunning set offline)
 		{ "Scenarios.catalog", 21 },
 		{ "Scenarios.chain", 14 },
-		{ "Scenarios.character_models", 36 },
+		{ "Scenarios.character_models", 43 },
 		{ "Scenarios.checkpoints", 11 },
 		{ "Scenarios.daily_login", 59 },
 		{ "Scenarios.data", 158 },
@@ -127,7 +127,7 @@ local GREEN = {
 		{ "Scenarios.boss_mage_event", 301 }, -- new 2026-11-30 (ServerTestRunning set offline)
 		{ "Scenarios.catalog", 21 },
 		{ "Scenarios.chain", 14 },
-		{ "Scenarios.character_models", 36 },
+		{ "Scenarios.character_models", 43 },
 		{ "Scenarios.checkpoints", 11 },
 		{ "Scenarios.daily_login", 59 },
 		{ "Scenarios.data", 158 },
@@ -401,6 +401,8 @@ if not only then
 	tool("ui_theme_check", "lune", { "run", "tools/lune/ui_theme_check" }) -- 2026-12-08 UI fix pass: fonts, outline, radii, motion switches, picker focus
 	-- the Summon altar's motion and the hub's stall motions (design doc 4.43 item 9): Server/ServerTest/AltarMotionTests offline
 	tool("altar_motion_test", "lune", { "run", "tools/lune/altar_motion_test" })
+	-- the loading screen preloads the model a team member wears, a shared one too (docs/BUGS.md loading-shared-model)
+	tool("loading_screen_test", "lune", { "run", "tools/lune/loading_screen_test" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
 	tool("write_hub_dressing --check", "python3", { "tools/blender/hub/write_hub_dressing.py", "--check" })
 	tool("write_hub_remodel --check", "python3", { "tools/blender/hub/write_hub_remodel.py", "--check" })

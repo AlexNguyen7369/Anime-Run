@@ -4,8 +4,8 @@
 -- background: rigs built before it finishes (runners, Best Roll) are placeholders and get re-skinned at
 -- the end. A failed load only leaves that character on the placeholder rig. The root's Ready attribute turns true
 -- when done; its Loaded_<id> attribute turns true as each character finishes (loaded or failed), for the loading screen.
--- Only this world's cast loads at start (design doc 4.47, owner 2026-11-24). Another world's character or Sidekick loads once, when a player in
--- this server owns it or a rig wears it.
+-- Only this world's cast loads at start (design doc 4.47, owner 2026-11-24). Another world's character or Sidekick loads when a player in
+-- this server first owns it or a rig wears it; if that load fails it is tried again a bounded number of times (LATE_RETRY_AFTER).
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local InsertService = game:GetService("InsertService")
@@ -28,6 +28,19 @@ local WorldConfig = require(Shared.WorldConfig)
 local CharacterModelService = {}
 
 local NEON_BLUE = Color3.fromRGB(82, 216, 250) -- side_wyvern's "glow" ramp (tools/blender/build_boss_event.py)
+-- proposed (docs/CHARACTER_GACHA_SPEC.md "Avatar pipeline"): seconds before each new try of a failed late load, growing; after
+-- the last the model stays on the placeholder until a new server
+CharacterModelService.LATE_RETRY_AFTER = { 30, 60, 120 }
+
+local function realWait(seconds)
+	task.wait(seconds)
+end
+local retryWait = realWait
+
+-- Test seam: fn(seconds, id) waits before a late load's next try; nil restores task.wait.
+function CharacterModelService.SetRetryWait(fn)
+	retryWait = fn or realWait
+end
 
 local function fetch(assetId)
 	-- LoadAsset needs the assets' owner in Studio, so collaborators load a copy saved in the place (named by asset id)
@@ -58,7 +71,7 @@ local function load(id, row, root)
 	local ok, asset = fetch(row.Asset)
 	if not ok then
 		warn("[CharacterModels] " .. id .. " failed to load, using the placeholder rig: " .. tostring(asset))
-		return
+		return false
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = id
@@ -77,6 +90,7 @@ local function load(id, row, root)
 	asset:Destroy()
 	folder:SetAttribute("Parts", #folder:GetChildren()) -- a client may see the folder before its parts
 	folder.Parent = root
+	return true
 end
 
 -- A Sidekick's whole Model, in ReplicatedStorage.SidekickModels/<id> (docs/SIDEKICK_SPEC.md). It keeps its authored layout,
@@ -85,7 +99,7 @@ local function loadSidekick(id, assetId, root)
 	local ok, asset = fetch(assetId)
 	if not ok then
 		warn("[SidekickModels] " .. id .. " failed to load: " .. tostring(asset))
-		return
+		return false
 	end
 	local model = asset:FindFirstChildOfClass("Model") or asset
 	model.Name = id
@@ -111,6 +125,20 @@ local function loadSidekick(id, assetId, root)
 	if model ~= asset then
 		asset:Destroy()
 	end
+	return true
+end
+
+-- A failed late load, tried again after each LATE_RETRY_AFTER wait until one works (true) or none is left (false).
+local function retried(id, try)
+	for _, seconds in CharacterModelService.LATE_RETRY_AFTER do
+		retryWait(seconds, id)
+		local ok, loaded = pcall(try)
+		if ok and loaded == true then
+			return true
+		end
+	end
+	warn("[LateModels] " .. id .. " gave up after " .. #CharacterModelService.LATE_RETRY_AFTER .. " retries")
+	return false
 end
 
 -- The models every world shows: the exclusive runner's, and those worn by a runner with no world of its own.
@@ -258,9 +286,15 @@ local function watchOwned(root, sidekickRoot, requested)
 		end
 		requested[model] = true
 		task.spawn(function()
-			pcall(load, model, Assets[model], root)
-			root:SetAttribute("Loaded_" .. model, true)
+			local function try()
+				return load(model, Assets[model], root)
+			end
+			local ok, loaded = pcall(try)
+			root:SetAttribute("Loaded_" .. model, true) -- the loading screen stops waiting; a retry happens behind the game
 			restyle(id)
+			if not (ok and loaded == true) and retried(model, try) then
+				restyle(id)
+			end
 		end)
 	end
 	local function sidekicks(player)
@@ -270,7 +304,15 @@ local function watchOwned(root, sidekickRoot, requested)
 			local art = SidekickArt[id]
 			if art and art.Model and not requestedSidekicks[id] then
 				requestedSidekicks[id] = true
-				task.spawn(pcall, loadSidekick, id, art.Model, sidekickRoot)
+				task.spawn(function()
+					local function try()
+						return loadSidekick(id, art.Model, sidekickRoot)
+					end
+					local ran, loaded = pcall(try)
+					if not (ran and loaded == true) then
+						retried(id, try)
+					end
+				end)
 			end
 		end
 	end
