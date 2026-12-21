@@ -903,3 +903,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   ElvenPlains RuinedCastle, Town; HauntedTunnel Mountain, School, OldWoodHouse; KaijuBase DefenseHQ; RuinedCityZ HeroHQ,
   Crater). Steps: docs/W2_REEXPORT_PLAN.md batch 11 (bake, upload with your Open Cloud key, Studio compare, apply).
 - Lead's recommendation: go. Question: upload batch 11?
+
+## Biome specs disagree on mesh preloading (2026-12-21, biome-meshes-test audit)
+- BIOME_ENVIRONMENT_SPEC 8 says BiomeMeshes preloads Mesh, Texture and Skybox rows; BIOME_DRESSING_SPEC "Assets" item 3
+  and the code preload Texture and Skybox only. Lead's recommendation: amend BIOME_ENVIRONMENT_SPEC 8 to match the code.
