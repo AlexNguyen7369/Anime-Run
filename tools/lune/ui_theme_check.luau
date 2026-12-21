@@ -1,5 +1,6 @@
 -- UI theme fix pass (2026-12-08; docs/HUD_LAYOUT_SPEC.md section 8 "Theme", design doc 4.45 / 4.46 fonts, HUD_LAYOUT_SPEC
--- section 7 reduced motion and gamepad focus). Offline: a unit test of UiTheme.SnapRadius plus source scans of the
+-- section 7 reduced motion and gamepad focus; section 7 below, 2026-12-21: the phone team row, design doc 4.27). Offline:
+-- a unit test of UiTheme.SnapRadius plus source scans of the
 -- code-built UI (files headed "GENERATED from" are left to their generator, ui/tooling/gen_atlas.py).
 --   lune run tools/lune/ui_theme_check      (from the repo root; exit 1 on any failure)
 -- A line that keeps its own dark outline on purpose carries the tag "theme: own outline" with its reason.
@@ -284,6 +285,61 @@ do
 		"footer_plate_uses_height",
 		style:find("UiTheme.FooterPlateHeightUnits(", 1, true) ~= nil,
 		"Dojo.FooterPlate does not size by UiTheme.FooterPlateHeightUnits"
+	)
+end
+
+-- 7. Phone team row (design doc 4.27, owner 2026-12-21; HUD_LAYOUT_SPEC "Hidden while a panel is open"): at viewport
+-- height 500 or less (PanelBandMath.PHONE_MAX_HEIGHT) the team row hides while a panel is open, on the same condition as
+-- the Auto / Upgrade pair (one shared test, PanelBandMath.HideUnderPanel); taller screens and no open panel keep it drawn.
+-- The drawn checks are Studio ui_panels (UiSpec.HiddenWhilePanelOpen "phone_band") and ui_hitboxes (OpenTeam).
+do
+	local band = luau.load(fs.readFile("src/shared/PanelBandMath.luau"), {
+		debugName = "PanelBandMath",
+		environment = { type = type, math = math },
+	})()
+	local hide = band.HideUnderPanel
+	check("team_row_shared_condition_exposed", type(hide) == "function", "PanelBandMath.HideUnderPanel missing")
+	if type(hide) == "function" then
+		for _, case in
+			{
+				{ 406, true, true }, -- the lead's phone-band window, a panel open
+				{ 500, true, true }, -- the limit is inclusive
+				{ 375, false, false }, -- no panel open: drawn
+				{ 501, true, false }, -- taller screens keep it drawn
+				{ 768, true, false },
+				{ nil, true, false }, -- no camera yet
+			}
+		do
+			local got = hide(case[1], case[2])
+			check(
+				("hide_under_panel_%s_%s"):format(tostring(case[1]), tostring(case[2])),
+				got == case[3],
+				("got %s, want %s"):format(tostring(got), tostring(case[3]))
+			)
+		end
+	end
+	local chrome = fs.readFile("src/client/HudChrome.client.luau")
+	check(
+		"pair_uses_shared_condition",
+		chrome:find("BandMath.HideUnderPanel(", 1, true) ~= nil,
+		"HudChrome does not hide the Auto / Upgrade pair through PanelBandMath.HideUnderPanel"
+	)
+	local team = fs.readFile("src/client/TeamHud.client.luau")
+	check(
+		"team_row_uses_shared_condition",
+		team:find("BandMath.HideUnderPanel(", 1, true) ~= nil and team:find("PanelSwitch.AnyOpen()", 1, true) ~= nil,
+		"TeamHud does not hide the row through PanelBandMath.HideUnderPanel(..., PanelSwitch.AnyOpen())"
+	)
+	check(
+		"team_row_follows_panels",
+		team:find("PanelSwitch.OnChange(", 1, true) ~= nil,
+		"TeamHud does not re-check the row when a panel opens or closes (PanelSwitch.OnChange)"
+	)
+	local spec = fs.readFile("src/client/UiTest/UiSpec.luau")
+	check(
+		"team_row_declared_hidden_phone_band",
+		spec:find('["RacerHud/Level/Team"] = "phone_band"', 1, true) ~= nil,
+		'UiSpec.HiddenWhilePanelOpen has no ["RacerHud/Level/Team"] = "phone_band"'
 	)
 end
 

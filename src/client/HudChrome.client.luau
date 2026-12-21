@@ -539,8 +539,8 @@ local function refresh()
 	local stacked = camera ~= nil and camera.ViewportSize.Y <= STACK_MAX_HEIGHT
 	-- DD 4.27 (owner 2026-12-09): wherever the phone band reaches the screen bottom (height <= PHONE_MAX_HEIGHT, 500),
 	-- an open panel covers the pair's place, so the pair hides while any panel is open (stacked or not)
-	local hideUnderPanel = camera ~= nil and BandMath.IsPhone(camera.ViewportSize.Y)
-	autoSlot.Visible = level ~= nil and turbo ~= nil and not (hideUnderPanel and PanelSwitch.AnyOpen())
+	local hideUnderPanel = BandMath.HideUnderPanel(camera and camera.ViewportSize.Y, PanelSwitch.AnyOpen())
+	autoSlot.Visible = level ~= nil and turbo ~= nil and not hideUnderPanel
 	upgradeSlot.Visible = autoSlot.Visible
 	if autoSlot.Visible then
 		-- AbsolutePosition starts below the top bar; these ScreenGuis ignore the inset, so add it back.
