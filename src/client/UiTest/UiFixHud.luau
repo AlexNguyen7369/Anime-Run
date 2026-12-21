@@ -16,6 +16,8 @@
 --   Characters gallery, each drawn card's odds and Info (the speed multi) read at 14 px or more and its name and Equip
 --   caption at 13 or more, as DRAWN (as the duel block), and each fits its box at that floor size (no overflow); the
 --   gallery's host carries the 16-unit AnimeScrollFade.
+--   The Team page (L22): with RacerTeam/Panel open, every drawn text at 13 px or more (its tabs 14) as drawn. Its fixed
+--   texts follow the page's Fit scale (window height / 1080): run it at a short window (375 px) too.
 -- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its
 --   alignment) lie inside every clipping ancestor; the WARNING title's first letter starts clear of its plate's tint
 --   bar (AnimePlate), which is drawn in the title's own vermilion.
@@ -282,10 +284,36 @@ function Module.Build(h)
 		h.check(res, "index_scroll_fade", fade ~= nil, true, fade ~= nil)
 		restore()
 	end
+	-- The Team page (docs/BUGS.md team-fixed-text-under-13, L22): with RacerTeam/Panel open, every drawn text reads at
+	-- 13 px or more (tabs 14), as drawn; its fixed texts are drawn times the page's Fit scale (window height / 1080), so
+	-- this bites at short windows (run again at 375 px or so)
+	local function teamTexts(res)
+		local restore = h.setPanels({ "RacerTeam/Panel" })
+		task.wait(0.4) -- layout and the deferred floor
+		local gui = playerGui:FindFirstChild("RacerTeam")
+		local panel = gui and gui:FindFirstChild("Panel")
+		local small, count = {}, 0
+		for _, d in panel and panel:GetDescendants() or {} do
+			-- TextBoxes too (Search), by their text or placeholder
+			local box = d:IsA("TextBox") and (d.Text ~= "" or d.PlaceholderText ~= "")
+			if (isText(d) or box) and drawn(d) and d.AbsoluteSize.X > 0 then
+				count += 1
+				local floor = (d.Parent and d.Parent.Name == "Tabs") and 14 or FLOOR
+				local px = drawnPx(d)
+				if px < floor - 0.01 then
+					table.insert(small, ("%s %q %.1fpx < %d"):format(d:GetFullName(), d.Text, px, floor))
+				end
+			end
+		end
+		h.check(res, "team_texts_found", count, ">= 1", count >= 1)
+		list(res, "team_text_drawn_floor", small)
+		restore()
+	end
 	local textFloor = scenarios.ui_fix_text_floor
 	function scenarios.ui_fix_text_floor(res)
 		textFloor(res)
 		indexCards(res)
+		teamTexts(res)
 	end
 
 	function scenarios.ui_fix_rebirth_clip(res)
