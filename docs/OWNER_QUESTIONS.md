@@ -885,3 +885,8 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   read once, the bob's lowest point above the mount, the bob rate, wings flapping in opposite directions about
   PivotOffset, and no mount = no motion are code only (best_roll_view_test).
 - Lead's recommendation: write them into those specs as they are (rates stay **proposed**). Say if any should change.
+
+## Bag cap: characters with no world (2026-12-21, agent 4, leftovers L25)
+- Built with the per-world bag cap: the three starter picks, the starter, Kami and ids the catalog no longer knows count
+  in both worlds, as before; `punch_hero` (exclusive) is World 1, so it counts only there. Marked **proposed** in
+  BAG_AND_AUTOSELL_SPEC "Space"; tests `bag_world` hold it. Say if any should count nowhere instead.
