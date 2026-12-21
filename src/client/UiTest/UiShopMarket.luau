@@ -84,14 +84,15 @@ function ShopMarket.Build(h)
 		return obj and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) and obj.Text or "missing"
 	end
 	-- The text a button shows: its own Text, else (the shared PanelFrame close: Text "" with a TextLabel "X" child)
-	-- its visible child TextLabel's
-	local function shownText(obj)
+	-- its visible child TextLabel's. shown: what counts as visible (default h.visible; detailProblems passes its inCard
+	-- judge, so the phone card hidden until a tap still reads its Action label).
+	local function shownText(obj, shown)
 		local own = textOf(obj)
 		if own ~= "" or not obj then
 			return own
 		end
 		for _, child in obj:GetChildren() do
-			if child:IsA("TextLabel") and h.visible(child) and child.Text ~= "" then
+			if child:IsA("TextLabel") and (shown or h.visible)(child) and child.Text ~= "" then
 				return child.Text
 			end
 		end
@@ -736,7 +737,7 @@ function ShopMarket.Build(h)
 		local action, slots = part("Action"), part(MK.Slots)
 		if copies < MarketConfig.MAX_COPIES then
 			-- The text the Action button shows (its own Text, else its Label child's: Client/MarketUi actionLabel)
-			local shownLabel = shownText(action)
+			local shownLabel = shownText(action, shown)
 			if not shown(action) or shownLabel ~= MK.ActionText.Buy then
 				table.insert(bad, ("Action shows %q, want %q"):format(shownLabel, MK.ActionText.Buy))
 			end
