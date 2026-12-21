@@ -3302,7 +3302,11 @@ UiSpec.DailyBoosts = {
 	DoneMark = "✓",
 	ClaimText = { [false] = "CLAIM DAY %d", [true] = "CLAIMED TODAY" }, -- [claimed today]; %d = min(streak + 1, 7)
 	PhoneMaxHeight = 500,
-	FixtureBoost = "LuckI", -- retained for the shared click snapshot helper; Backpack owns potion presentation
+	-- Backpack owns potion presentation (its Misc tab; HUD_LAYOUT_SPEC section 3): the potions_* clicks judge it there.
+	-- The potion the boost_owned fixture gives (two of it, none running): its tile is Items/<id>, the click snapshot holds
+	-- its Boost_ / BoostUntil_ attributes.
+	FixtureBoost = "LuckI",
+	PotionBottles = "RacerProgression/PotionStatus", -- the active bottles, <Category>Potion (HUD_LAYOUT_SPEC section 5)
 }
 table.insert(CLOSED, "DailyBoosts/ModalBackdrop")
 for _, item in
@@ -3312,9 +3316,14 @@ for _, item in
 			What = "DailyLast = -1: today's reward can be claimed (no auto-open: DismissDaily marked today shown).",
 		},
 		{ Id = "daily_claimed", What = "DailyLast = today's UTC day: CLAIMED TODAY, the button counts down." },
+		{
+			Id = "boost_owned",
+			What = "Unsaved Boost_LuckI = 2, BoostUntil_LuckI = 0 (UiSpec.DailyBoosts.FixtureBoost): the Backpack's "
+				.. "Misc tab has its tile and no bottle runs for it.",
+		},
 	}
 do
-	item.When = "before the daily_* click that names it, after 'snapshot'; restore puts the attributes back"
+	item.When = "before the daily_* / potions_* click that names it, after 'snapshot'; restore puts the attributes back"
 	table.insert(UiSpec.ServerSetup, item)
 end
 local DAILY = "DailyBoosts/ModalBackdrop"
@@ -3332,6 +3341,37 @@ table.insert(UiSpec.Clicks, {
 	Path = "Panel/Header/Close",
 	Prepare = only("RacerBackpack/Panel"),
 	Expect = { Panels = { ["RacerBackpack/Panel"] = false }, Remote = false },
+})
+-- Potions (HUD_LAYOUT_SPEC section 3: a potion tile asks the server to use one). A chain before the tab loop, which ends
+-- on Characters: the Misc tab shows the server's inventory, then a use is only asked for, never shown before the server
+-- says so (UseBoost is a RemoteFunction progression_spy proxies; the refused reply leaves Count and the bottles as they were).
+table.insert(UiSpec.Clicks, {
+	Id = "potions_misc_tab",
+	Gui = "RacerBackpack",
+	Path = "Panel/Tabs/MiscTab",
+	Prepare = (function()
+		local prepare = only("RacerBackpack/Panel")
+		prepare.OpenFirst, prepare.LeavePanels, prepare.RequireShown = true, true, true
+		return prepare
+	end)(),
+	NeedSetup = { "boost_owned", "spy", "progression_spy" },
+	Expect = {
+		Panels = { ["RacerBackpack/Panel"] = true },
+		Remote = false,
+		After = { "bag_shows_server_inventory" },
+	},
+})
+table.insert(UiSpec.Clicks, {
+	Id = "potions_use",
+	Gui = "RacerBackpack",
+	Path = "Panel/Items/" .. UiSpec.DailyBoosts.FixtureBoost,
+	Prepare = { KeepPanels = true, Showcase = false, RequireShown = true, Intercept = "UseBoost", EndPanels = {} },
+	NeedSetup = { "boost_owned", "spy", "progression_spy" },
+	Expect = {
+		Panels = { ["RacerBackpack/Panel"] = true },
+		Remote = { Name = "UseBoost", Args = { UiSpec.DailyBoosts.FixtureBoost } },
+		After = { "boost_not_optimistic", "bag_shows_server_inventory" },
+	},
 })
 -- Before the tab loop, which ends on Characters. Bag art needs entries, so it has its own fixture.
 table.insert(UiSpec.Clicks, {

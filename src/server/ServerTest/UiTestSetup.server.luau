@@ -1722,6 +1722,21 @@ function setups.daily_claimed(player)
 	dailyFixture(player, math.floor(os.time() / 86400)) -- DailyLoginService dayNumber
 end
 
+-- Potion fixture (UiSpec.ServerSetup boost_owned; the potions_* clicks): unsaved, two of UiSpec.DailyBoosts.FixtureBoost
+-- and none of it running, so the Backpack's Misc tab has its tile and no bottle comes from it. 'restore' puts both back.
+local FIXTURE_BOOST = "LuckI" -- UiSpec.DailyBoosts.FixtureBoost
+function setups.boost_owned(player)
+	progressionSnapshot(player)
+	local attributes = progressionSnapshots[player].attributes
+	for _, name in { "Boost_" .. FIXTURE_BOOST, "BoostUntil_" .. FIXTURE_BOOST } do
+		if attributes[name] == nil then
+			attributes[name] = { value = player:GetAttribute(name) }
+		end
+	end
+	player:SetAttribute("Boost_" .. FIXTURE_BOOST, 2)
+	player:SetAttribute("BoostUntil_" .. FIXTURE_BOOST, 0)
+end
+
 -- Checkpoint fixtures (UiSpec checkpoint_*, docs/CHECKPOINT_SPEC.md): racing and rolls paused (a finish would raise
 -- BestTrack), unsaved Checkpoint = 1 and BestTrack. 'restore' puts Checkpoint, BestTrack (the upgrade snapshot),
 -- AutoRacing and AutoRoll back.
