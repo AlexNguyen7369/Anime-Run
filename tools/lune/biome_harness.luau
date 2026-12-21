@@ -1368,10 +1368,10 @@ local function perfStructure()
 		end
 		return worst, at
 	end
-	-- FLAG (PERF-05): only WinPads have a Touched listener under a track (MoneyService); BIOME_ENVIRONMENT_SPEC.md:373
+	-- FLAG (PERF-05): only WinPads have a Touched listener under a track (MoneyService); BIOME_ENVIRONMENT_SPEC.md:390
 	-- has CanTouch off on meshes, proposed: off on every other track part too. A flat road slab (no Support<i>) stands
 	-- 1 stud out of the terrain: proposed no shadow. Proposed: at most 3,500 shadow casters within the 1,024-stud
-	-- streaming target (BIOME_ENVIRONMENT_SPEC.md:703) of any road sample (the audit's worst less the flat slabs' share).
+	-- streaming target (BIOME_ENVIRONMENT_SPEC.md:740) of any road sample (the audit's worst less the flat slabs' share).
 	do
 		local g = perfGroup("FLAG")
 		for _, e in entries do
@@ -1610,7 +1610,7 @@ local function perfStructure()
 		g.done()
 	end
 	-- EDGE LAYERS (PERF-07): World 2's band is EdgeHaze.Layers() nested full-height layers; REDUCED EFFECTS (design doc
-	-- 4.10 "Heavy layers follow the REDUCED EFFECTS setting", BIOME_ENVIRONMENT_SPEC.md:715) must thin it. Proposed: at
+	-- 4.10 "Heavy layers follow the REDUCED EFFECTS setting", BIOME_ENVIRONMENT_SPEC.md:752) must thin it. Proposed: at
 	-- most 3 layers when reduced (a solid base, one soft step and the top fade), Layers(true)
 	do
 		local g = perfGroup("EDGE LAYERS")
@@ -1620,7 +1620,7 @@ local function perfStructure()
 		g.check("edge_layers_reduced", reduced <= 3, reduced, 3)
 		g.done()
 	end
-	-- TOTAL: Workspace BaseParts at most 60k counting road, dressing and meshes (BIOME_ENVIRONMENT_SPEC.md:709, proposed
+	-- TOTAL: Workspace BaseParts at most 60k counting road, dressing and meshes (BIOME_ENVIRONMENT_SPEC.md:748, proposed
 	-- there); the track models only, so the plaza's share is outside this count
 	do
 		local g = perfGroup("TOTAL")

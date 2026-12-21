@@ -119,8 +119,8 @@ local PAYOUT = {
 	-- retired WorkshopConfig.Levels[2..10].Price = Cost(500, L - 1); PlayerData VERSION 19 refunds them (design doc 4.43)
 	WORKSHOP = { 500, 16000, 320000, 10000000, 210000000, 6700000000, 140000000000, 4300000000000, 89000000000000 },
 	MONEY_CAP = 1e30, -- PlayerData MAX_MONEY, MoneyService MAX_MONEY / MAX_AWARD (owner 2026-10-27; was 1e15)
-	-- audit 2026-11-29 T-03: World 2 pad Cash for Tracks 1..10, the table in docs/WORLD2_SPEC.md:221-226 (Track N =
-	-- 31,640,625,000 x 2^N, :218). WORLD2_STEP = 2 is a placeholder (:219): a retune changes this table and the doc.
+	-- audit 2026-11-29 T-03: World 2 pad Cash for Tracks 1..10, the table in docs/WORLD2_SPEC.md:230-234 (Track N =
+	-- 31,640,625,000 x 2^N, :223). WORLD2_STEP = 2 is a placeholder (:224): a retune changes this table and the doc.
 	W2_CASH = {
 		63281250000,
 		126562500000,
@@ -134,7 +134,7 @@ local PAYOUT = {
 		32400000000000,
 	},
 	-- audit 2026-11-29 T-03: checkpoint bonus min(x3, 1 + 10% x k) for k = 0..22 tracks past the checkpoint,
-	-- docs/GAME_DESIGN_REQUIREMENTS.md:224-226 (+10% per track and cap x3 are placeholders, owner 2026-11-20)
+	-- docs/GAME_DESIGN_REQUIREMENTS.md:238-240 (+10% per track and cap x3 are placeholders, owner 2026-11-20)
 	BONUS = {
 		[0] = 1,
 		1.1,
@@ -575,7 +575,7 @@ local function checkCheckpoint(checks, spec, layout, expect)
 		wantCash = world2 and step and PAYOUT.CASH[10] * step ^ spec.Number or PAYOUT.cash(spec.Number)
 	end
 	check(checks, "cash_equal_payout_curve", cash or -1, wantCash, cash ~= nil and wantCash >= 1 and cash == wantCash)
-	-- audit 2026-11-29 T-03: the doc's literal, not a value read from PayoutCurve (World 2: WORLD2_SPEC.md:221-226)
+	-- audit 2026-11-29 T-03: the doc's literal, not a value read from PayoutCurve (World 2: WORLD2_SPEC.md:230-234)
 	local literalCash = type(spec.Number) == "number"
 		and (world2 and PAYOUT.W2_CASH[spec.Number] or PAYOUT.CASH[spec.Number])
 	check(checks, "cash_literal_from_doc", cash or -1, literalCash or -1, literalCash ~= nil and cash == literalCash)

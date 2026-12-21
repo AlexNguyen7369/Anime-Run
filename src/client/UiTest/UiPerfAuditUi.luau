@@ -12,7 +12,7 @@
 --     the SOUND toggle mutes) and mute_no_game_hook (a Sound made while muted deep in Workspace or ReplicatedStorage is
 --     left alone: no whole-game or whole-Workspace descendant hook).
 --   ui_perf_far_runner: a drawn runner 3,000 studs from the camera (past StreamingTargetRadius 1,024 plus
---     StreamingMinRadius 256, BIOME_ENVIRONMENT_SPEC.md:703) is not posed every frame; a near one still is (PERF-09).
+--     StreamingMinRadius 256, BIOME_ENVIRONMENT_SPEC.md:740) is not posed every frame; a near one still is (PERF-09).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

@@ -1061,7 +1061,7 @@ function Tests.stamina()
 		local cumulative, rises, notices = 0, {}, true
 		for i, t in { track1, track2 } do
 			local want = t.Pad and math.floor(mods.money.Quote(pay.Player, t.Pad) * mods.checkpoint.Bonus(i - 1)) or 0
-			-- audit 2026-11-29 T-03: the bonus as the doc's literal (design doc 4.15, GAME_DESIGN_REQUIREMENTS.md:224-226:
+			-- audit 2026-11-29 T-03: the bonus as the doc's literal (design doc 4.15, GAME_DESIGN_REQUIREMENTS.md:238-240:
 			-- x1 on the checkpoint track, +10% per track after it; placeholders)
 			local bonusLiteral = ({ 1, 1.1 })[i]
 			flag(
