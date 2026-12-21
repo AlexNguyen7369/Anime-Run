@@ -476,6 +476,8 @@ if not only then
 	tool("powerup_view_test", "lune", { "run", "tools/lune/powerup_view_test" })
 	-- SidekickAltarView: the rotation's Mythic, inert clone, swap, streaming out and back, turn rules (L20c)
 	tool("sidekick_altar_view_test", "lune", { "run", "tools/lune/sidekick_altar_view_test" })
+	-- BossLineRun: rigs behind the front from BossLine / BossTeam, slot changes with smoke, closing up, cleanup (L20d)
+	tool("boss_line_run_test", "lune", { "run", "tools/lune/boss_line_run_test" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
 	tool("write_hub_dressing --check", "python3", { "tools/blender/hub/write_hub_dressing.py", "--check" })
 	tool("write_hub_remodel --check", "python3", { "tools/blender/hub/write_hub_remodel.py", "--check" })
