@@ -3297,6 +3297,9 @@ UiSpec.DailyBoosts = {
 	Title = "DailyBoosts/ModalBackdrop/Modal/Title",
 	Close = "DailyBoosts/ModalBackdrop/Modal/Close",
 	Content = "DailyBoosts/ModalBackdrop/Modal/Content",
+	Modal = "DailyBoosts/ModalBackdrop/Modal", -- the PanelFrame panel its handscroll unrolls (UiSpec.SharedFrames Daily)
+	-- the count line on the frame's footer plate (design doc 4.42, owner 2026-11-10; replaced Content/NextReward)
+	Footer = "DailyBoosts/ModalBackdrop/Modal/AnimeQuests/Footer",
 	QuestTabs = "DailyBoosts/ModalBackdrop/Modal/QuestTabs",
 	QuestDetail = "DailyBoosts/ModalBackdrop/Modal/QuestDetail",
 	DailyTitle = "DAILY REWARDS",
@@ -4448,6 +4451,8 @@ table.insert(UiSpec.Guis.ShopUi.Buttons, {
 UiSpec.Gifts = {
 	Button = "Gift",
 	Reasons = { Account = "account", Server = "server", Unavailable = "unavailable" },
+	-- Owner 2026-12-08 (GAMEPASS_SHOP_SPEC section 2): a no-gift section's heading or note says this instead of a pill
+	NoGifting = "no gifting",
 }
 table.insert(UiSpec.Clicks, {
 	Id = "gift_account_bound_disabled",
