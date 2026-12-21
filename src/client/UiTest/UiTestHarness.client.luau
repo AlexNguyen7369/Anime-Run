@@ -157,6 +157,11 @@ local function runClick(id)
 	local json = HttpService:JSONEncode(res)
 	print("[UITEST] " .. json)
 	player:SetAttribute("UiTestClickResult", json)
+	-- the same Studio-only relay as a UiTestScenario's (Server/ServerTest/UiTestDone), for a server-driven click
+	local done = ReplicatedStorage:FindFirstChild("UiTestScenarioDone")
+	if done and done:IsA("RemoteEvent") and type(id) == "string" then
+		done:FireServer(id, type(res) == "table" and res.pass == true, "click")
+	end
 	busy = false
 end
 
@@ -208,6 +213,12 @@ ReplicatedStorage:GetAttributeChangedSignal("UiTestScenario"):Connect(function()
 		local json = HttpService:JSONEncode(res)
 		print("[UITEST] " .. json)
 		player:SetAttribute("UiTestScenarioResult", json)
+		-- Studio-only relay for a server-driven run (Server/ServerTest/UiTestDone; made only while the save is isolated):
+		-- the server cannot read this client's result. Looked up, never waited for: no remote, nothing sent.
+		local done = ReplicatedStorage:FindFirstChild("UiTestScenarioDone")
+		if done and done:IsA("RemoteEvent") then
+			done:FireServer(name, type(res) == "table" and res.pass == true)
+		end
 		busy = false
 	end)
 end)
