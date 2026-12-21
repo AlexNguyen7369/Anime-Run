@@ -103,8 +103,10 @@ function Module.Build(h)
 		local wasInEvent = player:GetAttribute("BossEvent")
 		ok(res, "starts_closed", not panel.Visible)
 		local open = gui:FindFirstChild("Open")
-		-- Owner 2026-11-25: below rebirth 1 no prompt and no talk (local level; a stand-in while he is not built)
+		-- Owner 2026-11-25: below rebirth 1 no prompt and no talk (local level; a stand-in while he is not built). The gate
+		-- reads the highest rebirth (design doc 4.52, RebirthConfig.Best of RebirthBest and RebirthLevel), so both go below.
 		local level, need = player:GetAttribute("RebirthLevel"), SidekickConfig.HudFromRebirth
+		local best = player:GetAttribute("RebirthBest")
 		local standIn = nil
 		if not prompt then
 			standIn = Instance.new("Model")
@@ -119,6 +121,7 @@ function Module.Build(h)
 			prompt.Parent = anchor
 			standIn.Parent = workspace
 		end
+		player:SetAttribute("RebirthBest", need - 1)
 		player:SetAttribute("RebirthLevel", need - 1)
 		task.wait(0.2)
 		ok(res, "no_prompt_below_rebirth_1", not prompt.Enabled)
@@ -128,6 +131,12 @@ function Module.Build(h)
 		player:SetAttribute("RebirthLevel", need)
 		task.wait(0.2)
 		ok(res, "prompt_from_rebirth_1", prompt.Enabled)
+		-- 4.52: after an Ascend (level back to 0) the highest rebirth keeps him talking
+		player:SetAttribute("RebirthLevel", 0)
+		player:SetAttribute("RebirthBest", need)
+		task.wait(0.2)
+		ok(res, "prompt_from_rebirth_best_1", prompt.Enabled)
+		player:SetAttribute("RebirthBest", best)
 		player:SetAttribute("RebirthLevel", level)
 		if standIn then
 			standIn:Destroy()

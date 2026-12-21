@@ -588,5 +588,29 @@ do
 	)
 end
 
+-- 14. Rebirth gates read the highest rebirth (design doc 4.52, owner 2026-12-09: unlocks, the 4.36 gates and the World 2
+-- gate use RebirthBest via RebirthConfig.Best). A UI test that lowers RebirthLevel below a gate must lower RebirthBest
+-- too, or a save that has rebirthed keeps the gate open and the "below" checks fail (ui_boss_guide
+-- no_prompt_below_rebirth_1, leftovers L33). Tests that only read the current level (the cost, the footer's level line:
+-- 4.52 keeps those on RebirthLevel) are listed.
+do
+	local LEVEL_ONLY = {
+		["UiFixHud.luau"] = true, -- rebirth bar colours (RebirthConfig.CanRebirth) and the footer's level line
+	}
+	local dir = "src/client/UiTest"
+	for _, name in fs.readDir(dir) do
+		if name:match("%.luau$") and not LEVEL_ONLY[name] then
+			local src = fs.readFile(dir .. "/" .. name)
+			if src:find('SetAttribute("RebirthLevel"', 1, true) then
+				check(
+					"rebirth_best_pinned_" .. name,
+					src:find('SetAttribute("RebirthBest"', 1, true) ~= nil,
+					"sets RebirthLevel but not RebirthBest"
+				)
+			end
+		end
+	end
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)
