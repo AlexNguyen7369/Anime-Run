@@ -115,5 +115,5 @@ Rules for the tables (checked by `tools/lune/studio_owed`):
   sidekick_altar_view_test streamed_out_removed). No scenario drives streaming, so it is by hand.
 - Both worlds: long character names at 13 px in an Index card about 70 px wide (index_card_text_fits_at_floor), and
   the blank band under Sidekick and Relic tiles (BUGS index-card-text-under-13).
-- Phones (Device Emulator, height 500 or less): duel panel Body text is only reported, an owner question
-  (BUGS duel-panels-text-under-13; OWNER_QUESTIONS "Duel panels: DUEL_SPEC 3 vs design doc 4.42").
+- Phones (Device Emulator, height 500 or less): look at the duel panels in the shared band (L24, owner 2026-12-21;
+  BUGS duel-panels-text-under-13) at a real phone size.
