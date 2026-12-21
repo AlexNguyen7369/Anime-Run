@@ -8,8 +8,8 @@
 --   already: the lead's Studio run (2026-12-08, Rebirth at UIScale 0.611) had the footer line's 28-unit box at 17.1 px
 --   with MinTextSize 22 and TextFits false, which only a 22 px (not 22 x 0.611) minimum explains.
 --   The duel panels (docs/BUGS.md duel-panels-text-under-13; lead 2026-12-21): with DuelUi/PickPanel, then
---   DuelUi/InvitePanel open, every drawn text reads at 13 px or more as DRAWN (their Index frame's roles keep
---   AnimeSkin's px(10) minimum, a separate bug: docs/BUGS.md index-frame-min-text-size): a fixed TextSize times its
+--   DuelUi/InvitePanel open, every drawn text reads at 13 px or more as DRAWN (written while their Index frame's roles
+--   kept a px(10) minimum, docs/BUGS.md index-frame-min-text-size, since floored at 13): a fixed TextSize times its
 --   UIScales; a scaled text the largest whole size up to its MaxTextSize at which it fits its box, as Roblox draws it.
 --   Opening and closing PickPanel sends a stray "Cancel" that DuelService answers NoRequest (no duel is pending).
 -- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its

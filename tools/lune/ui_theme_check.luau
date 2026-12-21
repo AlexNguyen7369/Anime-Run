@@ -343,5 +343,90 @@ do
 	)
 end
 
+-- 8. Text floor (design doc 4.42 "Nothing under 13 px"; lead 2026-12-21, docs/BUGS.md index-frame-min-text-size): the
+-- shared chrome's scaled texts never shrink under 13 px at any frame scale. AnimeSkin's floorLimit is run on stand-in
+-- constraints; every MinTextSize the three style modules write is the floor, except the 4.27 phone tab exception.
+do
+	local skin = fs.readFile("src/client/AnimeSkin.luau")
+	local index = fs.readFile("src/client/IndexAnimeStyle.luau")
+	local quest = fs.readFile("src/client/QuestAnimeStyle.luau")
+	check(
+		"text_floor_is_13",
+		skin:find("local TEXT_FLOOR = 13\n") ~= nil and index:find("local TEXT_FLOOR = 13 ") ~= nil
+	)
+	local body = skin:match("\n(local function floorLimit%(limit, size, floor%)\n.-\nend)\n")
+	check("floor_limit_found", body ~= nil, "AnimeSkin has no local function floorLimit(limit, size, floor)")
+	if body then
+		local fn = luau.load("local TEXT_FLOOR = 13\n" .. body .. "\nreturn floorLimit", {
+			debugName = "floorLimit",
+			environment = { math = math },
+		})()
+		for _, size in { 4, 6, 10, 12.2, 13, 20, 43.8, 72 } do
+			local limit = fn({ MinTextSize = 1, MaxTextSize = 100 }, size)
+			check(
+				("floor_limit_at_%s"):format(size),
+				limit.MinTextSize == 13 and limit.MaxTextSize == math.max(size, 13),
+				("min %s max %s"):format(limit.MinTextSize, limit.MaxTextSize)
+			)
+			-- a tab (4.42 toolbar: 14 px or more)
+			local tab = fn({ MinTextSize = 1, MaxTextSize = 100 }, size, 14)
+			check(
+				("tab_floor_limit_at_%s"):format(size),
+				tab.MinTextSize == 14 and tab.MaxTextSize == math.max(size, 14),
+				("min %s max %s"):format(tab.MinTextSize, tab.MaxTextSize)
+			)
+		end
+		-- a lower floor than 13 is never honoured
+		local low = fn({ MinTextSize = 1, MaxTextSize = 100 }, 20, 6)
+		check("floor_limit_never_under_13", low.MinTextSize == 13, low.MinTextSize)
+	end
+	-- Every MinTextSize write in the shared chrome: the floor (TEXT_FLOOR / floorLimit), or the 4.27 exception
+	-- (a line under a phoneRailTab test)
+	for path, source in
+		{
+			["src/client/AnimeSkin.luau"] = skin,
+			["src/client/IndexAnimeStyle.luau"] = index,
+			["src/client/QuestAnimeStyle.luau"] = quest,
+		}
+	do
+		local all = lines(source)
+		for n, line in all do
+			if line:find("MinTextSize%s*=") and not line:find("^%s*%-%-") then
+				local floor = line:find("TEXT_FLOOR", 1, true) ~= nil
+				local exception = (all[n - 1] or ""):find("phoneRailTab(", 1, true) ~= nil
+				check(("text_floor_%s:%d"):format(path, n), floor or exception, line)
+			end
+		end
+	end
+	-- The roles go through the floor; the heading's kanji and sub line carry it (4.46 decoration is not exempt)
+	check("racer_fixed_role_floored", skin:find("label.TextSize = math.max(size, TEXT_FLOOR)", 1, true) ~= nil)
+	check(
+		"index_frame_role_floored",
+		skin:find('floorLimit(limit, size, role == "Tab" and TAB_FLOOR or nil)', 1, true) ~= nil
+	)
+	-- 4.42 toolbar: tab text 14 px or more
+	check("tab_floor_is_14", skin:find("local TAB_FLOOR = 14\n") ~= nil)
+	check(
+		"tab_caption_floored",
+		skin:find('floorLimit(caption:FindFirstChildOfClass("UITextSizeConstraint"), 20, TAB_FLOOR)', 1, true) ~= nil
+	)
+	check("quest_tab_floored", select(2, quest:gsub('role == "Tab" and Skin.TabFloor', "")) == 2)
+	check("quest_role_floored", quest:find("Skin.FloorLimit(limit, size,", 1, true) ~= nil)
+	check("heading_kanji_floored", index:find("for _, label in { kanji, sub } do", 1, true) ~= nil)
+	-- the 4.27 exception: only Backpack and Market mark their tabs
+	local marked = {}
+	for path, source in files do
+		if source:find('SetAttribute("AnimeRailTab", true)', 1, true) then
+			table.insert(marked, (path:match("([^/]+)%.client%.luau$") or path))
+		end
+	end
+	table.sort(marked)
+	check(
+		"rail_tabs_only_backpack_market",
+		table.concat(marked, ",") == "BackpackUi,MarketUi",
+		table.concat(marked, ",")
+	)
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)

@@ -82,6 +82,30 @@ end
 -- Text sized to fit (at most `max` px): ink on paper, the brush face from 40 px up, else the button face (the
 -- Upgrades tree: heavy italic white with the dark outline). Again next frame: UiTheme.Apply's deferred DescendantAdded
 -- puts new text back on Fredoka.
+-- Design doc 4.42 "Nothing under 13 px" (lead 2026-12-21, docs/BUGS.md index-frame-min-text-size): a scaled text
+-- never shrinks under TEXT_FLOOR screen px, and its largest size is raised to the floor where its own size is smaller
+-- (a frame drawn at a small k), so the constraint stays valid. The one exception is phoneRailTab below (4.27).
+local TEXT_FLOOR = 13
+local compact -- the phone layout test, defined with the tokens below
+-- A Backpack or Market tab (or its caption) on a phone: the 4.27 exception
+local function phoneRailTab(gui)
+	local button = gui and (gui:GetAttribute("AnimeRailTab") and gui or gui.Parent)
+	return button ~= nil and button:GetAttribute("AnimeRailTab") == true and compact()
+end
+Skin.TextFloor = TEXT_FLOOR
+-- floor (optional): a higher one, as TAB_FLOOR for tab text
+local function floorLimit(limit, size, floor)
+	local least = math.max(floor or TEXT_FLOOR, TEXT_FLOOR)
+	limit.MaxTextSize = math.max(size or least, least) -- the largest first, so the smallest never passes it
+	limit.MinTextSize = math.max(least, TEXT_FLOOR)
+	return limit
+end
+Skin.FloorLimit = floorLimit
+-- Design doc 4.42 toolbar: "Art tabs of one height; text 14 px or more" (fixed; lead 2026-12-21: kept over the 13 px
+-- floor for tabs)
+local TAB_FLOOR = 14
+Skin.TabFloor = TAB_FLOOR
+
 local function paperText(label, max)
 	if legacy(label) then
 		text(label, max)
@@ -92,8 +116,7 @@ local function paperText(label, max)
 		label.TextScaled = true
 		local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
 			or child(label, "UITextSizeConstraint", "AnimeLimit")
-		limit.MinTextSize = math.min(10, max)
-		limit.MaxTextSize = max
+		floorLimit(limit, max)
 	end
 end
 Skin.Text = paperText
@@ -174,10 +197,14 @@ function Skin.Tab(button, _index)
 	end
 	if caption then
 		caption.ZIndex = 3
-		-- Narrow tabs (the Backpack's side rail) need smaller text than Issac's 10 px floor.
+		-- Design doc 4.27: Backpack and Market tabs may shrink on phones to fit their row (Market's minimum scale 0.1),
+		-- the one exception to 4.42's 13 px floor; every other tab, and these on a larger screen, keep the floor.
 		local function fit()
 			paperText(caption, 20)
-			caption:FindFirstChildOfClass("UITextSizeConstraint").MinTextSize = 6
+			floorLimit(caption:FindFirstChildOfClass("UITextSizeConstraint"), 20, TAB_FLOOR)
+			if phoneRailTab(button) then
+				caption:FindFirstChildOfClass("UITextSizeConstraint").MinTextSize = 6
+			end
 		end
 		fit()
 		task.defer(function()
@@ -287,7 +314,7 @@ Skin.Color = { -- on paper (design doc 4.46)
 local PHONE_SCALE = 0.75 -- placeholder
 
 -- The phone layout: this screen, or the viewport size given (the UI tests' simulated viewports).
-local function compact(viewportSize)
+function compact(viewportSize)
 	local camera = workspace.CurrentCamera
 	local size = viewportSize or (camera and camera.ViewportSize)
 	return size ~= nil and size.Y <= 500
@@ -308,14 +335,14 @@ local function applyRole(label, role)
 		label.TextScaled = true
 		local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
 			or child(label, "UITextSizeConstraint", "AnimeLimit")
-		limit.MaxTextSize, limit.MinTextSize = size, math.min(size, Skin.Px(Skin.Size.Caption))
+		floorLimit(limit, size) -- 4.42: never under 13 px (a phone's Skin.Px(13) is 10)
 	else
 		local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
 		if limit then
 			limit:Destroy()
 		end
 		label.TextScaled = false
-		label.TextSize = size
+		label.TextSize = math.max(size, TEXT_FLOOR) -- 4.42: a phone's Body and Caption were 12 and 10 px
 	end
 end
 
@@ -608,8 +635,10 @@ function Skin.IndexFrame(panel, parts)
 		label.TextScaled = true
 		local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
 			or child(label, "UITextSizeConstraint", "AnimeLimit")
-		limit.MaxTextSize = math.max(1, size)
-		limit.MinTextSize = math.max(1, math.min(size, g.px(10)))
+		floorLimit(limit, size, role == "Tab" and TAB_FLOOR or nil) -- 4.42: never under 13 px (tabs 14), at any k
+		if role == "Tab" and phoneRailTab(label) then
+			limit.MinTextSize = 6 -- 4.27's phone exception (Skin.Tab)
+		end
 		return label
 	end
 	-- An action button (Skin.Button) with its caption on the Item size, in the tone's text colour.
