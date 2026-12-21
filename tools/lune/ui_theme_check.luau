@@ -748,5 +748,304 @@ do
 	)
 end
 
+-- 16. Team page scaled text from DojoScroll (docs/BUGS.md team-bonus-link-floor, leftovers L36 part 2; test-writer
+-- adoption: the first guard only looked for "TextScaled = false" within 4 lines of the call, on any label). DojoScroll.Text
+-- and DojoScroll.Link make TextScaled labels with no UITextSizeConstraint, which the page's floorText skips (it floors
+-- fixed sizes) and nothing holds at 13 px: the Team Bonus "View" link drew 11 px at 1271 x 406 and 1 px in W2. For each
+-- such call in TeamUi the label is followed through the file (Link's child LinkLabel, and the local the call is bound to):
+-- every top-level write to its TextScaled / TextSize / fitText before the first layout() is replayed in order, and it
+-- must end either fitText'd (a 13 px MinTextSize) or TextScaled = false with an explicit TextSize, which must evaluate
+-- (TeamUi's own textSize and fonts) to a size inside the label's box (Link: 0.8 of the button's height), on a label
+-- under the panel that floorText walks. A write inside a function or after layout(), or the label passed on or aliased,
+-- is a failure (it could undo the fix where floorText never looks again); the only "TextScaled = true" in TeamUi is
+-- fitText's own (no loop turns the label back to scaled).
+do
+	local TEAM = "src/client/TeamUi.client.luau"
+	local team = fs.readFile(TEAM)
+	local L = lines(team)
+	local dojo = fs.readFile("src/client/DojoScroll.luau")
+	local function esc(s)
+		return (s:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
+	end
+
+	-- DojoScroll's side: Text makes a scaled label; Link's label is the child LinkLabel made by Text at 0.8 of the button
+	check(
+		"team_dojo_text_is_scaled",
+		dojo:find(
+			'local function text%(name, parent, props%)\n%s*local label = make%("TextLabel", name, parent, {[^}]-TextScaled = true'
+		) ~= nil
+	)
+	local linkScale =
+		tonumber(dojo:match('text%("LinkLabel", button, {\n%s*Size = UDim2%.fromScale%(1, ([%d%.]+)%)') or "")
+	check(
+		"team_dojo_link_label_found",
+		linkScale ~= nil,
+		'DojoScroll.Link\'s text("LinkLabel", button, { Size = ... })'
+	)
+
+	-- TeamUi's side: floorText skips only scaled texts and raises the rest to ceil(13 / k); fitText's Min is the floor
+	check(
+		"team_floor_skips_only_scaled",
+		team:find(
+			'local function floorText%(d%)\n%s*if not %(d:IsA%("TextLabel"%) or d:IsA%("TextButton"%) or d:IsA%("TextBox"%)%) or d%.TextScaled then\n%s*return\n'
+		) ~= nil
+	)
+	check(
+		"team_floor_raises",
+		team:find("math%.max%(own, math%.ceil%(%(isTab%[d%] and TAB_FLOOR or TEXT_FLOOR%) / floorK%)%)") ~= nil
+	)
+	check("team_floor_13", team:find("local TEXT_FLOOR, TAB_FLOOR = 13, 14", 1, true) ~= nil)
+	check(
+		"team_fittext_min_floor",
+		team:find(
+			"local function fitText%(gui, maxSize%)\n%s*gui%.TextScaled = true\n[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n%s*{ MaxTextSize = math%.max%(maxSize, TEXT_FLOOR%), MinTextSize = TEXT_FLOOR }"
+		) ~= nil
+	)
+	local scaledTrue = 0
+	for _ in team:gmatch("TextScaled%s*=%s*true") do
+		scaledTrue += 1
+	end
+	check(
+		"team_only_fittext_sets_scaled",
+		scaledTrue == 1,
+		scaledTrue .. ' "TextScaled = true" in TeamUi (fitText\'s only)'
+	)
+	local firstLayout
+	for i, line in L do
+		if line:match("^layout%(%)%s*$") then
+			firstLayout = i
+			break
+		end
+	end
+	check("team_first_layout_call", firstLayout ~= nil)
+	firstLayout = firstLayout or #L + 1
+
+	-- Sizes: TeamUi's own fonts and textSize, evaluated
+	local env = {
+		Enum = roblox.Enum,
+		Font = roblox.Font,
+		Color3 = roblox.Color3,
+		UDim = roblox.UDim,
+		Vector2 = roblox.Vector2,
+		ColorSequence = roblox.ColorSequence,
+		math = math,
+		string = string,
+		table = table,
+		pairs = pairs,
+		ipairs = ipairs,
+	}
+	local UiTheme = luau.load(fs.readFile("src/shared/UiTheme.luau"), { debugName = "UiTheme", environment = env })()
+	local prelude, inSize = {}, false
+	for _, line in L do
+		if line:match("^local function textSize%(") then
+			inSize = true
+		end
+		if
+			inSize
+			or line:match("^local [%w_, ]+ = Font%.")
+			or line:match("^local [%w_, ]+ = K%.[%w_]+[%w_%., K]*$")
+		then
+			table.insert(prelude, line)
+		end
+		if inSize and line:match("^end") then
+			inSize = false
+		end
+	end
+	local function evalSize(expr)
+		local ok, value = pcall(function()
+			local chunk = table.concat(prelude, "\n") .. "\nreturn " .. expr
+			return luau.load(chunk, {
+				debugName = "TeamUiSize",
+				environment = {
+					K = UiTheme.Scroll,
+					Font = roblox.Font,
+					Enum = roblox.Enum,
+					string = string,
+					math = math,
+				},
+			})()
+		end)
+		return ok and type(value) == "number" and value or nil
+	end
+
+	-- Ancestry: local VAR = helper("Class", "Name", PARENT, ...) or helper("Name", PARENT, ...), up to the panel
+	local function defOf(var)
+		for i, line in L do
+			local p = line:match("^local%s+" .. esc(var) .. '%s*=%s*[%w_%.]+%(%s*"[^"]*"%s*,%s*"[^"]*"%s*,%s*([%w_]+)')
+				or line:match("^local%s+" .. esc(var) .. '%s*=%s*[%w_%.]+%(%s*"[^"]*"%s*,%s*([%w_]+)')
+			if p then
+				return p, i
+			end
+		end
+		return nil
+	end
+	local function underPanel(var)
+		for _ = 1, 8 do
+			if var == "panel" then
+				return true
+			end
+			var = defOf(var)
+			if not var then
+				return false
+			end
+		end
+		return false
+	end
+	local function heightOf(var)
+		local _, at = defOf(var)
+		if not at then
+			return nil
+		end
+		for j = at, math.min(at + 30, #L) do
+			local h = L[j]:match("Size = UDim2%.fromOffset%(%s*[%d%.]+%s*,%s*([%d%.]+)%s*%)")
+			if h then
+				return tonumber(h)
+			end
+			if j > at and L[j]:match("^}%)") then
+				break
+			end
+		end
+		return nil
+	end
+
+	local calls = 0
+	for i, line in L do
+		local kind = line:match("DojoScroll%.(Link)%(") or line:match("DojoScroll%.(Text)%(")
+		if kind then
+			calls += 1
+			local name = "team_dojo_" .. kind:lower() .. "_line_" .. i
+			local refs, parent, box = {}, nil, nil
+			local alias = line:match("^local%s+([%w_]+)%s*=%s*DojoScroll%.")
+			if kind == "Link" then
+				parent = line:match("DojoScroll%.Link%(%s*([%w_]+)%s*,")
+				if parent then
+					table.insert(refs, parent .. ".LinkLabel")
+					local h = heightOf(parent)
+					box = h and linkScale and h * linkScale
+				end
+			else
+				parent = line:match('DojoScroll%.Text%(%s*"[^"]*"%s*,%s*([%w_]+)')
+			end
+			if alias then
+				table.insert(refs, alias)
+			end
+			local tracked = #refs > 0 and not line:match("^%s")
+			check(
+				name .. "_tracked",
+				tracked,
+				"a call whose label the check cannot follow (top level, a named button or a local)"
+			)
+			check(
+				name .. "_under_panel",
+				parent ~= nil and underPanel(parent),
+				"the label is not under the panel floorText walks"
+			)
+			local state, sizeExpr, stray = "scaled", nil, {}
+			for j = i + 1, #L do
+				local l = L[j]:gsub("%s*%-%-.*$", "")
+				for _, ref in refs do
+					local r = esc(ref)
+					if l:find(r .. "%f[^%w_]") then
+						local early = j < firstLayout and not l:match("^%s")
+						local scaled = l:match("^" .. r .. "%.TextScaled%s*=%s*(%w+)%s*$")
+						local size = l:match("^" .. r .. "%.TextSize%s*=%s*(.-)%s*$")
+						local fit = l:match("^fitText%(%s*" .. r .. "%s*[,%)]")
+						local other = l:match("^" .. r .. "%.[%w_]+%s*=") and not l:find("Text[SC][a-z]*%s*=")
+						if early and scaled then
+							state = scaled == "false" and "fixed" or "scaled"
+						elseif early and size then
+							sizeExpr = size
+						elseif early and fit then
+							state = "fit"
+						elseif early and other then
+							-- a plain property (FontFace, TextColor3): harmless
+						elseif
+							l:find("TextScaled", 1, true)
+							or l:find("TextSize", 1, true)
+							or l:find("fitText", 1, true)
+						then
+							table.insert(stray, j)
+						elseif not l:match("^%s*" .. r .. "%.[%w_]+%s*=") then
+							table.insert(stray, j) -- passed on or aliased: the check cannot follow it
+						end
+					end
+				end
+			end
+			check(
+				name .. "_no_late_or_hidden_write",
+				#stray == 0,
+				"lines "
+					.. table.concat(stray, ", ")
+					.. " touch the label inside a function, after layout() or through another name"
+			)
+			check(
+				name .. "_held",
+				state == "fit" or state == "fixed",
+				"the label ends " .. state .. " (not fitText, not TextScaled = false)"
+			)
+			if state == "fixed" then
+				local size = sizeExpr and evalSize(sizeExpr)
+				check(
+					name .. "_size_set",
+					size ~= nil and size > 0,
+					"no TextSize (or not evaluable): " .. tostring(sizeExpr)
+				)
+				if kind == "Link" then
+					check(
+						name .. "_size_in_box",
+						size ~= nil and box ~= nil and size <= box,
+						string.format(
+							"TextSize %s in a %s-unit box",
+							tostring(size),
+							box and string.format("%.1f", box) or "?"
+						)
+					)
+				end
+			end
+		end
+	end
+	check("team_dojo_calls_found", calls >= 1, "no DojoScroll.Link / Text call in TeamUi (moved? update this check)")
+
+	-- Other DojoScroll.Text / Link callers in src/client: each label bound to a local gets TextScaled = false or is passed
+	-- to a fit / floor helper in its file. KNOWN_OPEN: the Summon page's labels have no floor at all (reported to the lead
+	-- 2026-12-21 by the test-writer, adopting team-bonus-link-floor; no Studio check reads the Summon page's sizes): the
+	-- count is pinned, so a new unfloored call fails and a fix must lower it here.
+	local KNOWN_OPEN = { ["src/client/SummonScroll.luau"] = 5 }
+	local open = {}
+	for path, source in files do
+		if path:find("^src/client/") and path ~= TEAM and path ~= "src/client/DojoScroll.luau" then
+			for _, line in lines(source) do
+				if line:find("DojoScroll%.Link%(") or line:find("DojoScroll%.Text%(") then
+					local v = line:match("local%s+([%w_]+)%s*=[^=]*DojoScroll%.")
+					local held = false
+					if v then
+						local r = esc(v)
+						held = source:find("%f[%w_]" .. r .. "%.TextScaled%s*=%s*false") ~= nil
+							or source:find("[Ff]it%w*%(%s*" .. r .. "%s*[,%)]") ~= nil
+							or source:find("[Ff]loor%w*%(%s*" .. r .. "%s*[,%)]") ~= nil
+					end
+					if not held then
+						open[path] = (open[path] or 0) + 1
+					end
+				end
+			end
+		end
+	end
+	for path, n in open do
+		check(
+			"dojo_text_floored_" .. path,
+			n == (KNOWN_OPEN[path] or 0),
+			n .. " unfloored DojoScroll.Link / Text calls, pinned " .. (KNOWN_OPEN[path] or 0)
+		)
+	end
+	for path, n in KNOWN_OPEN do
+		check(
+			"dojo_text_known_open_" .. path,
+			open[path] ~= nil,
+			"0 unfloored now, pinned " .. n .. ": lower KNOWN_OPEN"
+		)
+	end
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)
