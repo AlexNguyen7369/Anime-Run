@@ -55,4 +55,46 @@ function Fit.GalleryNames(catalog, world)
 	return names
 end
 
+-- The Index's other card pages (docs/BUGS.md index-sidekick-relic-card-name-width, leftovers L37; proposed): the
+-- SidekicksPage and RelicsPage tiles take the same card (IndexAnimeStyle fitPage) at RacerComponents fitCells' width
+-- (7 across, 3 on a phone, no cap: the same 143 / 166 units at these frames). Their names are longer (Relics to 20
+-- letters), so each page grows by its own longest name, with its own most lines.
+Fit.PageLines = { Gallery = 2, SidekicksPage = 3, RelicsPage = 4 } -- proposed: the most lines a name may take
+function Fit.GrowFor(names, variant, most)
+	local lines = math.min(Fit.NameLines(names, variant), most)
+	return Fit.Name[variant] * (lines - 1)
+end
+-- The names a card page lists in `world`: SidekicksPage the world's summon set and the boss drops (RacerComponents
+-- SidekicksPage), RelicsPage every boss's relics (RelicsPage); nil for any other page.
+function Fit.PageNames(page, world, sidekicks, relics)
+	local names, seen = {}, {}
+	local function add(row)
+		local name = row.Name or row.Id
+		if not seen[name] then
+			seen[name] = true
+			table.insert(names, name)
+		end
+	end
+	if page == "SidekicksPage" then
+		for _, list in { sidekicks.Lists[world] or sidekicks.List, sidekicks.BossDrops } do
+			for _, row in list do
+				add(row)
+			end
+		end
+	elseif page == "RelicsPage" then
+		for _, boss in relics.Order do
+			for _, row in relics.Bosses[boss] do
+				add(row)
+			end
+		end
+	else
+		return nil
+	end
+	return names
+end
+function Fit.PageGrow(page, world, variant, sidekicks, relics)
+	local names = Fit.PageNames(page, world, sidekicks, relics)
+	return names and Fit.GrowFor(names, variant, Fit.PageLines[page]) or 0
+end
+
 return Fit

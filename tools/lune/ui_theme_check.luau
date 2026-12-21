@@ -1047,6 +1047,73 @@ do
 	end
 end
 
+-- 17. The Index's Sidekick and Relic card pages (docs/BUGS.md index-sidekick-relic-card-name-width, leftovers L37;
+-- Shared/IndexCardFit.PageGrow, proposed): each page's name row and cell grow for its own longest name, and the ui_layout
+-- grid model follows. Scenarios.index_card_pages_fit judges the numbers.
+do
+	local index = fs.readFile("src/client/IndexAnimeStyle.luau")
+	check(
+		"index_pages_grow_in_place",
+		index:find('local grow = page == "Gallery" and nameGrow() or pageGrow(page)', 1, true) ~= nil
+	)
+	check("index_pages_cell_grows", index:find("CARD%.Desktop%)%.Cell\n%s*%+ pageGrow%(pageName%)") ~= nil)
+	check(
+		"index_pages_world_names",
+		index:find("IndexCardFit.PageGrow(page, WorldConfig.Id, variant, SidekickConfig, RelicConfig)", 1, true) ~= nil
+	)
+	local responsive = fs.readFile("src/client/UiTest/UiResponsive.luau")
+	check(
+		"index_pages_model_grow",
+		responsive:find("cells.Grow[variant] = fit.PageGrow(page, world, variant, sidekicks, relics)", 1, true) ~= nil
+	)
+	for _, page in { "SidekicksPage", "RelicsPage" } do
+		check(
+			"index_pages_model_own_table_" .. page,
+			responsive:find('["RacerIndex/Panel/Face/GridHost/' .. page .. '"] = table.clone(CARD_PAGE_CELLS)', 1, true)
+				~= nil
+		)
+	end
+	-- the pages list what RacerComponents builds: this world's Sidekick set and the boss drops; every boss's relics
+	local comps = fs.readFile("src/client/RollToast/Ui/RacerComponents.luau")
+	check(
+		"index_pages_sidekick_source",
+		comps:find("for _, list in { SidekickConfig.List, SidekickConfig.BossDrops } do", 1, true) ~= nil
+	)
+	check(
+		"index_pages_relic_source",
+		comps:find("for _, boss in RelicConfig.Order do\n%s*for _, row in RelicConfig.Bosses%[boss%] do") ~= nil
+	)
+end
+
+-- 18. Studio's ui_fix_text_floor reads the Sidekick and Relic card pages too (UiFixHud indexCardPages; L37 adoption): it
+-- runs inside ui_fix_text_floor, opens both tabs as InventoryTabs' show() does, judges every card name as its real name
+-- (the config's Get by the tile's Id) at the 13 px floor, drawn and fitting its box, and puts the texts and tab back.
+do
+	local hud = fs.readFile("src/client/UiTest/UiFixHud.luau")
+	local body = hud:match("local function indexCardPages%(res%)(.-)\n\tend\n") or ""
+	check("fix_hud_pages_block", body ~= "")
+	check("fix_hud_pages_run", hud:find("indexCards%(res%)\n%s*indexCardPages%(res%)\n%s*teamTexts%(res%)") ~= nil)
+	check("fix_hud_pages_both_tabs", body:find('for _, tab in { "Sidekicks", "Relics" } do', 1, true) ~= nil)
+	check("fix_hud_pages_open_tab", body:find('gui:SetAttribute("InventoryTab", tab)', 1, true) ~= nil)
+	check("fix_hud_pages_only_page_visible", body:find("other.Visible = other == page", 1, true) ~= nil)
+	check(
+		"fix_hud_pages_real_names",
+		body:find("configs[tab].Get(tile.Name)", 1, true) ~= nil and body:find("name.Text = row.Name", 1, true) ~= nil
+	)
+	check(
+		"fix_hud_pages_drawn_floor",
+		body:find("drawnPx(name)", 1, true) ~= nil and body:find("px < FLOOR - 0.01", 1, true) ~= nil
+	)
+	check("fix_hud_pages_fits_box", body:find("fitsAt(name, FLOOR, textBox(name))", 1, true) ~= nil)
+	check("fix_hud_pages_not_vacuous", body:find('tag .. "_cards_found", tiles, ">= 5", tiles >= 5', 1, true) ~= nil)
+	check(
+		"fix_hud_pages_put_back",
+		body:find("name.Text = text", 1, true) ~= nil
+			and body:find('gui:SetAttribute("InventoryTab", was)', 1, true) ~= nil
+			and body:find("page.Visible = visible", 1, true) ~= nil
+	)
+end
+
 -- 19. Leftovers L38 (docs/BUGS.md summon-scroll-text-floor). Run, not read: the floor code is cut out of its file and run
 -- on stand-in instances (Lune's Instances have no signals), so what is checked is the size each text ends at.
 -- (a) Team "View" link: TeamUi's own floorText and fitLink are run at short window heights (k = height / 1080); the
@@ -1516,8 +1583,12 @@ do
 	check("studio_summon_block", fn ~= nil, "UiFixHud has no summonTexts(res)")
 	check(
 		"studio_summon_block_runs",
-		hud:find(
-			"function scenarios%.ui_fix_text_floor%(res%)\n%s*textFloor%(res%)\n[^\n]*\n[^\n]*\n%s*summonTexts%(res%)"
+		-- a call line of its own in ui_fix_text_floor's body, after textFloor (any other blocks may sit between: the L37
+		-- adoption's indexCardPages does)
+		string.find(
+			(hud:match("function scenarios%.ui_fix_text_floor%(res%)\n%s*textFloor%(res%)\n(.-)\n\tend\n") or "")
+				.. "\n",
+			"\n%s*summonTexts%(res%)\n"
 		) ~= nil,
 		"summonTexts(res) is not called by ui_fix_text_floor"
 	)

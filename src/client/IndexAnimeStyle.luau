@@ -8,6 +8,9 @@ local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("U
 local DojoHandscroll = require(script.Parent:WaitForChild("DojoHandscroll"))
 local CharacterCatalog = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CharacterCatalog"))
 local IndexCardFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("IndexCardFit"))
+local RelicConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RelicConfig"))
+local SidekickConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SidekickConfig"))
+local WorldConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WorldConfig"))
 local Style = {}
 local ART = {
 	Body = "rbxassetid://105894082013432",
@@ -698,13 +701,19 @@ function Style.Apply(gui)
 	local styled = {}
 	-- Places a styled tile's art field, strip and texts for this screen (CARD; phone or not), again on every refit.
 	-- The Gallery's name row grows for its longest name at 13 px (Shared/IndexCardFit; BUGS index-card-name-width):
-	-- one Name height per extra line, the cell with it, so the art field keeps its size. The Sidekick and Relic pages keep
-	-- the base card.
+	-- one Name height per extra line, the cell with it, so the art field keeps its size. The Sidekick and Relic pages do
+	-- the same for their own names (pageGrow).
 	local galleryNames = IndexCardFit.GalleryNames(CharacterCatalog)
 	local function nameGrow()
 		return IndexCardFit.Grow(galleryNames, workspace.CurrentCamera.ViewportSize.Y <= 500 and "Phone" or "Desktop")
 	end
-	-- A grown name row holds 2 lines, not bigger text: the name's largest size stays one line's height as drawn (design
+	-- The Sidekick and Relic pages grow by their own longest names (IndexCardFit.PageGrow; BUGS
+	-- index-sidekick-relic-card-name-width)
+	local function pageGrow(page)
+		local variant = workspace.CurrentCamera.ViewportSize.Y <= 500 and "Phone" or "Desktop"
+		return IndexCardFit.PageGrow(page, WorldConfig.Id, variant, SidekickConfig, RelicConfig)
+	end
+	-- A grown name row holds more lines, not bigger text: the name's largest size stays one line's height as drawn (design
 	-- doc 4.42's one item-name size), so a short name keeps its size and a long one wraps at the floor.
 	local function capName(name)
 		local limit = name:FindFirstChild("AnimeCardFloor")
@@ -719,7 +728,8 @@ function Style.Apply(gui)
 			return
 		end
 		local card = workspace.CurrentCamera.ViewportSize.Y <= 500 and CARD.Phone or CARD.Desktop
-		local grow = tile.Parent and tile.Parent.Name == "Gallery" and nameGrow() or 0
+		local page = tile.Parent and tile.Parent.Name
+		local grow = page == "Gallery" and nameGrow() or pageGrow(page)
 		local art = cardArt(card)
 		parts.Field.Size = UDim2.new(1, 0, 0, art)
 		-- the rarity strip is the art field's last STRIP units, so the name sits a full Gap below it (4.42 "8 inside a
@@ -891,6 +901,7 @@ function Style.Apply(gui)
 			if grid then
 				local function fitPage()
 					local height = (workspace.CurrentCamera.ViewportSize.Y <= 500 and CARD.Phone or CARD.Desktop).Cell
+						+ pageGrow(pageName)
 					if grid.CellSize.Y.Offset ~= height or grid.CellSize.Y.Scale ~= 0 then
 						grid.CellSize = UDim2.new(grid.CellSize.X, UDim.new(0, height))
 					end

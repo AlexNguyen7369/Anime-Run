@@ -2129,8 +2129,9 @@ Model.Grids = {
 	},
 	["RacerIndex/Panel/Face/GridHost/EnemiesPage"] = PAGE_CELLS,
 	-- their tiles take the Index card (IndexAnimeStyle fitPage), so its height; width as fitCells
-	["RacerIndex/Panel/Face/GridHost/SidekicksPage"] = CARD_PAGE_CELLS,
-	["RacerIndex/Panel/Face/GridHost/RelicsPage"] = CARD_PAGE_CELLS,
+	-- each page plus its own name growth (Shared/IndexCardFit.PageGrow; BUGS index-sidekick-relic-card-name-width)
+	["RacerIndex/Panel/Face/GridHost/SidekicksPage"] = table.clone(CARD_PAGE_CELLS),
+	["RacerIndex/Panel/Face/GridHost/RelicsPage"] = table.clone(CARD_PAGE_CELLS),
 }
 do
 	local shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -2139,6 +2140,16 @@ do
 	local gallery = Model.Grids["RacerIndex/Panel/Face/GridHost/Gallery"]
 	for _, variant in { "Desktop", "Phone" } do
 		gallery.Grow[variant] = fit.Grow(names, variant)
+	end
+	local world = require(shared:WaitForChild("WorldConfig")).Id
+	local sidekicks, relics =
+		require(shared:WaitForChild("SidekickConfig")), require(shared:WaitForChild("RelicConfig"))
+	for _, page in { "SidekicksPage", "RelicsPage" } do
+		local cells = Model.Grids["RacerIndex/Panel/Face/GridHost/" .. page]
+		cells.Grow = {}
+		for _, variant in { "Desktop", "Phone" } do
+			cells.Grow[variant] = fit.PageGrow(page, world, variant, sidekicks, relics)
+		end
 	end
 end
 
