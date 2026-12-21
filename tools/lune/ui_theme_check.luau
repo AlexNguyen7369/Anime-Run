@@ -428,5 +428,86 @@ do
 	)
 end
 
+-- 9. Text floor outside the shared chrome (L13b, lead 2026-12-21; docs/BUGS.md index-tabs-no-14-floor,
+-- inventory-tabs-min-1, team-text-floor): no literal MinTextSize under 13 in the client (the 4.27 phone tab exception
+-- sits under a phoneRailTab test); the Index's tabs, the SIDEKICKS / RELICS copies and the Team page's tabs keep 14.
+do
+	for path, source in files do
+		if path:find("^src/client/") and not path:find("/UiTest/") then
+			local all = lines(source)
+			for n, line in all do
+				local value = line:match("MinTextSize%s*=%s*(%d+%.?%d*)")
+				if value and not line:find("^%s*%-%-") then
+					local exception = (all[n - 1] or ""):find("phoneRailTab(", 1, true) ~= nil
+					check(("literal_min_text_%s:%d"):format(path, n), tonumber(value) >= 13 or exception, line)
+				end
+			end
+		end
+	end
+	local index = fs.readFile("src/client/IndexAnimeStyle.luau")
+	local _, uses = index:gsub("tabFloor%(", "")
+	check("index_tabs_floored", uses >= 3, uses .. " tabFloor( found, want the helper and both caption passes")
+	check("index_tab_floor_is_14", index:find("local TAB_FLOOR = 14 ", 1, true) ~= nil)
+	local inventory = fs.readFile("src/client/RollToast/Ui/InventoryTabs.luau")
+	check("inventory_side_tabs_14", inventory:find("limit.MinTextSize = 14", 1, true) ~= nil)
+	local team = fs.readFile("src/client/TeamUi.client.luau")
+	check("team_fit_text_floor", team:find("MinTextSize = TEXT_FLOOR", 1, true) ~= nil)
+	check("team_tabs_floored", team:find("math.ceil(TAB_FLOOR / k)", 1, true) ~= nil)
+	check("team_floors_13_14", team:find("local TEXT_FLOOR, TAB_FLOOR = 13, 14", 1, true) ~= nil)
+end
+
+-- 10. Index card (L13b item 4, lead 2026-12-21 option b "taller card"; docs/BUGS.md index-card-text-under-13): at the
+-- smallest resting scales judged, each card text box is tall enough for its floor (odds and multi 14 px, name and
+-- Equip 13), the art field keeps about its old size (97 desktop, 82.5 phone), the scroll fades over 16 units, and
+-- ui_layout's grid model (UiResponsive.Grids) has the same cell heights.
+do
+	local index = fs.readFile("src/client/IndexAnimeStyle.luau")
+	local block = index:match("\nlocal CARD = (%b{})")
+	check("index_card_table", block ~= nil, "IndexAnimeStyle has no local CARD = { ... }")
+	if block then
+		local card = luau.load("return " .. block, { debugName = "CARD", environment = {} })()
+		for _, variant in { "Desktop", "Phone" } do
+			local c, scale = card[variant], card.Scale and card.Scale[variant]
+			check(("card_%s_scale_judged"):format(variant), type(scale) == "number" and scale > 0)
+			if c and scale then
+				for part, floor in { Name = 13, Equip = 13, Info = 14, Odds = 14 } do
+					local px = (c[part] or 0) * scale
+					check(("card_%s_%s_%dpx"):format(variant, part, floor), px >= floor, ("%.2f px"):format(px))
+				end
+				local art = c.Cell - (card.Pad + c.Equip + card.Gap + c.Info + card.NameGap + c.Name + card.Gap)
+				local old = variant == "Desktop" and 97 or 82.5
+				check(("card_%s_art_kept"):format(variant), art >= old - 2, ("art %s, was %s"):format(art, old))
+				check(
+					("card_%s_odds_inside_art"):format(variant),
+					card.Pad + c.Odds <= art,
+					("%s > %s"):format(card.Pad + c.Odds, art)
+				)
+			end
+		end
+		check("card_scroll_fade_16", card.Fade == 16, card.Fade)
+		-- 4.42 spacing: 12 card padding, 8 inside a card
+		check("card_padding_12", card.Pad == 12, card.Pad)
+		check("card_gaps_8", card.Gap == 8 and card.NameGap == 8, ("%s / %s"):format(card.Gap, card.NameGap))
+		check("card_between_12", card.Between == 12, card.Between)
+		check("card_strip_inside_art", index:find("UDim2.fromOffset(0, art - CARD.Strip)", 1, true) ~= nil)
+		check("card_fade_built", index:find('"AnimeScrollFade"', 1, true) ~= nil)
+		local responsive = fs.readFile("src/client/UiTest/UiResponsive.luau")
+		local gallery = responsive:match('%["RacerIndex/Panel/Face/GridHost/Gallery"%] = (%b{})') or ""
+		local want = ("CellHeight = { Desktop = %d, Phone = %d }"):format(card.Desktop.Cell, card.Phone.Cell)
+		check("grid_model_gallery_cells", gallery:find(want, 1, true) ~= nil, want)
+		check("grid_model_gallery_gap_12", gallery:find("Gap = 12,", 1, true) ~= nil)
+		check(
+			"grid_model_card_pages",
+			responsive:find(
+				("CARD_PAGE_CELLS.CellHeight = { Desktop = %d, Phone = %d }"):format(card.Desktop.Cell, card.Phone.Cell),
+				1,
+				true
+			) ~= nil
+		)
+		local _, floors = index:gsub("cardText%(", "")
+		check("card_texts_floored", floors >= 5, floors .. " cardText( (helper + name, info, odds, equip)")
+	end
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)

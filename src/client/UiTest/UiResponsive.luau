@@ -2113,18 +2113,22 @@ local PAGE_CELLS = {
 	CellHeight = { Desktop = 168, Phone = 168 },
 	Columns = { Desktop = 7, Phone = 3 },
 }
+local CARD_PAGE_CELLS = table.clone(PAGE_CELLS)
+CARD_PAGE_CELLS.CellHeight = { Desktop = 200, Phone = 175 }
 Model.Grids = {
 	["RacerIndex/Panel/Face/GridHost/Gallery"] = {
 		HostMargin = 112,
 		Inset = 14,
-		Gap = 16,
+		Gap = 12, -- IndexAnimeStyle.Card.Between (4.42 "12 between cards and rows"; was 16)
 		MaxWidth = 178,
-		CellHeight = { Desktop = 176, Phone = 150 },
+		-- IndexAnimeStyle.Card (lead 2026-12-21, taller card: the odds and multi 14 px, name 13 px, 4.42 padding 12; was 176 / 150)
+		CellHeight = { Desktop = 200, Phone = 175 },
 		Columns = { Desktop = 7, Phone = 3 },
 	},
 	["RacerIndex/Panel/Face/GridHost/EnemiesPage"] = PAGE_CELLS,
-	["RacerIndex/Panel/Face/GridHost/SidekicksPage"] = PAGE_CELLS,
-	["RacerIndex/Panel/Face/GridHost/RelicsPage"] = PAGE_CELLS,
+	-- their tiles take the Index card (IndexAnimeStyle fitPage), so its height; width as fitCells
+	["RacerIndex/Panel/Face/GridHost/SidekicksPage"] = CARD_PAGE_CELLS,
+	["RacerIndex/Panel/Face/GridHost/RelicsPage"] = CARD_PAGE_CELLS,
 }
 
 -- Which generated variant a viewport uses (the generated fit(): phone = ViewportSize.Y <= PHONE_MAX_HEIGHT).

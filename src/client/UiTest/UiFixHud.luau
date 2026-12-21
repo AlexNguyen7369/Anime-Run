@@ -12,6 +12,10 @@
 --   kept a px(10) minimum, docs/BUGS.md index-frame-min-text-size, since floored at 13): a fixed TextSize times its
 --   UIScales; a scaled text the largest whole size up to its MaxTextSize at which it fits its box, as Roblox draws it.
 --   Opening and closing PickPanel sends a stray "Cancel" that DuelService answers NoRequest (no duel is pending).
+--   The Index cards (docs/BUGS.md index-card-text-under-13; lead 2026-12-21, taller card): with RacerIndex open on the
+--   Characters gallery, each drawn card's odds and Info (the speed multi) read at 14 px or more and its name and Equip
+--   caption at 13 or more, as DRAWN (as the duel block), and each fits its box at that floor size (no overflow); the
+--   gallery's host carries the 16-unit AnimeScrollFade.
 -- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its
 --   alignment) lie inside every clipping ancestor; the WARNING title's first letter starts clear of its plate's tint
 --   bar (AnimePlate), which is drawn in the title's own vermilion.
@@ -224,6 +228,64 @@ function Module.Build(h)
 			list(res, tag .. "_drawn_text_13px", small)
 			restore()
 		end
+	end
+
+	-- The Index cards, as drawn (see the header)
+	local function indexCards(res)
+		local restore = h.setPanels({ "RacerIndex/Panel" })
+		task.wait(0.3) -- the layout passes are deferred
+		local gui = playerGui:FindFirstChild("RacerIndex")
+		local host = gui and gui:FindFirstChild("GridHost", true)
+		local gallery = host and host:FindFirstChild("Gallery")
+		local small, spill, tiles = {}, {}, 0
+		for _, tile in gallery and gallery:GetChildren() or {} do
+			if tile:IsA("GuiObject") and drawn(tile) and tile:FindFirstChild("CharacterName") then
+				tiles += 1
+				local parts = { { tile.CharacterName, 13 } }
+				for _, pair in { { "Odds", 14 }, { "Info", 14 } } do
+					local label = tile:FindFirstChild(pair[1])
+					if label then
+						table.insert(parts, { label, pair[2] })
+					end
+				end
+				local equip = tile:FindFirstChild("Equip")
+				for _, d in equip and equip:GetChildren() or {} do
+					if d:IsA("TextLabel") then
+						table.insert(parts, { d, 13 })
+					end
+				end
+				for _, pair in parts do
+					local label, floor = pair[1], pair[2]
+					if isText(label) and drawn(label) and label.Text ~= "" and label.AbsoluteSize.X > 0 then
+						local px = drawnPx(label)
+						if px < floor - 0.01 then
+							table.insert(
+								small,
+								("%s %q %.1fpx < %d"):format(label:GetFullName(), label.Text, px, floor)
+							)
+						end
+						-- the floor holds only if the text fits its box at that size (a floor over a short box overflows)
+						if not fitsAt(label, floor, textBox(label)) then
+							table.insert(spill, ("%s %q at %d px"):format(label:GetFullName(), label.Text, floor))
+						end
+					end
+				end
+			end
+			if tiles >= 14 then
+				break -- two desktop rows are enough: every card is laid out alike
+			end
+		end
+		h.check(res, "index_cards_found", tiles, ">= 1", tiles >= 1)
+		list(res, "index_card_text_drawn_floor", small)
+		list(res, "index_card_text_fits_at_floor", spill)
+		local fade = host and host:FindFirstChild("AnimeScrollFade")
+		h.check(res, "index_scroll_fade", fade ~= nil, true, fade ~= nil)
+		restore()
+	end
+	local textFloor = scenarios.ui_fix_text_floor
+	function scenarios.ui_fix_text_floor(res)
+		textFloor(res)
+		indexCards(res)
 	end
 
 	function scenarios.ui_fix_rebirth_clip(res)

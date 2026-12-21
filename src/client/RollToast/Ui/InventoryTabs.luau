@@ -76,6 +76,7 @@ local function sideTabs(refs, enemies)
 		caption.TextScaled = true
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 22
+		limit.MinTextSize = 14 -- design doc 4.42 toolbar: tab text 14 px or more (docs/BUGS.md inventory-tabs-min-1)
 		limit.Parent = caption
 		return tab
 	end
