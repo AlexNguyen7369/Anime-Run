@@ -185,7 +185,11 @@ card's 44, lead 2026-12-16).
 
 - Banner: "LEG n of m — <name>" (the active runner's display name, "Racer" when they left) on a lacquer plate with the
   gold rim at the top centre of the panel band, 26 px heading text with the dark outline, sized to the text; shown while
-  `RelayState` is `Running`, from `RelayLeg`, `RelayLegs` and `RelayActive`. A skipped leg jumps (section 6).
+  `RelayState` is `Running`, from `RelayLeg`, `RelayLegs` and `RelayActive`. A skipped leg jumps (section 6). Where the
+  band starts above the bottom of the compact roll's slot (`RollToast.Toast`, a button; on phones the band starts at the
+  top inset + 8 px, over the roll), the banner sits 8 px under that slot instead, whether or not the roll shows at that
+  moment, so it never covers the roll and does not jump with each auto roll (lead 2026-12-21, from Studio World 1
+  1271x406; HUD_LAYOUT_SPEC 6).
 - Hand-off flash: at each `Handoff` after the first, "HAND-OFF!" at 0.4 of the screen height (clear of the HUD columns)
   over a light white veil (60% clear, fading out), for 1 s; display only, it takes no input and nothing waits for it
   (design doc 4.57 (a)). The veil is its own ScreenGui `RelayFlash` under every other ScreenGui, as the world dim, so it
