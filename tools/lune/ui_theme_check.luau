@@ -1538,6 +1538,27 @@ do
 			flush()
 			local okCopy, detailCopy = drawnOk(copy, 0.447)
 			check("summon_floor_copy_turned_scaled", okCopy, detailCopy)
+			-- L40: a copy of a floored fixed text (Clone copies SummonBaseTextSize and SummonFlooredTextSize) still gets its
+			-- TextSize hook: when page code later sets a small size on it, it is floored again at once, not at the next
+			-- change of scale; and it is hooked once
+			local fixedCopy = mock("TextLabel", "FixedCopy", { TextSize = texts.small.TextSize })
+			for key, value in rawget(texts.small, "_attrs") do
+				fixedCopy:SetAttribute(key, value)
+			end
+			fixedCopy.Parent = canvas
+			flush()
+			fixedCopy.TextSize = 8
+			flush()
+			check(
+				"summon_floor_copy_page_size_floored",
+				fixedCopy.TextSize * 0.447 >= 13 - 1e-9,
+				("TextSize %d x 0.447"):format(fixedCopy.TextSize)
+			)
+			fixedCopy.TextSize = 60
+			check("summon_floor_copy_page_size_kept", fixedCopy.TextSize == 60, "TextSize " .. fixedCopy.TextSize)
+			local sizeSig = rawget(fixedCopy, "_changed").TextSize
+			local sizeHooks = sizeSig and #sizeSig.fns or 0
+			check("summon_floor_copy_size_hook_once", sizeHooks == 1, sizeHooks .. " TextSize hooks")
 			-- the once-guard does not keep a removed text alive (its keys are weak): a text added, floored and removed,
 			-- with no other reference, is collected. A text still on the page keeps its entry in Studio too: its own
 			-- TextScaled hook (held by the engine's connection) holds it. A collected text cannot be re-added, so there
