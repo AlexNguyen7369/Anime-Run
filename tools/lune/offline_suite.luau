@@ -34,6 +34,7 @@ local GREEN = {
 		{ "Scenarios.boss_anim", 120 },
 		{ "Scenarios.boss_guide", 101 },
 		{ "Scenarios.boss_king_anim", 328 },
+		{ "Scenarios.boss_king_arena", 106 }, -- 2026-12-21 (L17): green since the A3 uploads of 2026-11-30 (BUGS boss-king-arena-ids-empty)
 		{ "Scenarios.boss_king_event", 101 },
 		{ "Scenarios.boss_mage_anim", 408 },
 		{ "Scenarios.boss_mage_arena", 87 },
@@ -123,6 +124,7 @@ local GREEN = {
 		{ "Scenarios.boss_anim", 120 },
 		{ "Scenarios.boss_guide", 101 },
 		{ "Scenarios.boss_king_anim", 328 },
+		{ "Scenarios.boss_king_arena", 106 }, -- 2026-12-21 (L17): green since the A3 uploads of 2026-11-30 (BUGS boss-king-arena-ids-empty)
 		{ "Scenarios.boss_king_event", 101 },
 		{ "Scenarios.boss_mage_anim", 408 },
 		{ "Scenarios.boss_mage_arena", 87 },
@@ -221,7 +223,6 @@ local EXCLUDED = {
 		["Scenarios.biome_runtime"] = "BiomeAssets loading and build yields need the engine's asset loader (red 10/3)",
 		["Scenarios.boss_arena"] = "WorldRoot:Raycast missing in the mock (BossArenaTests:236) (red 153/1)",
 		["Scenarios.boss_event"] = "times out (> 180 s) offline (TIMEOUT)",
-		["Scenarios.boss_king_arena"] = "arena_ids_listed: red in Studio too on main (handoff 2026-11-27), a known open item (red 95/1)",
 		["Scenarios.boss_models_placed"] = "ServerStorage.BakedModels is not in the repo (Studio places only) (red 5/9)",
 		["Scenarios.boss_paid"] = "Remotes BossBuy / GemPackBuy / BossUseCredit missing: ShopService is not started by the runner (red 176/3)",
 		["Scenarios.duel"] = "Remotes.Duel missing and no live three-track route offline (red 12/3)",
@@ -265,7 +266,6 @@ local EXCLUDED = {
 		["Scenarios.biome_runtime"] = "BiomeAssets loading and build yields need the engine's asset loader (red 10/4)",
 		["Scenarios.boss_arena"] = "WorldRoot:Raycast missing in the mock (BossArenaTests:236) (red 153/1)",
 		["Scenarios.boss_event"] = "times out (> 180 s) offline (TIMEOUT)",
-		["Scenarios.boss_king_arena"] = "arena_ids_listed: red in Studio too on main (handoff 2026-11-27), a known open item (red 95/1)",
 		["Scenarios.boss_models_placed"] = "ServerStorage.BakedModels is not in the repo (Studio places only) (red 5/9)",
 		["Scenarios.boss_paid"] = "Remotes BossBuy / GemPackBuy / BossUseCredit missing: ShopService is not started by the runner (red 176/3)",
 		["Scenarios.duel"] = "Remotes.Duel missing and no live three-track route offline (red 12/3)",
