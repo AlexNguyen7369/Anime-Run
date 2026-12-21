@@ -1186,6 +1186,7 @@ do
 			pairs = pairs,
 			ipairs = ipairs,
 			tostring = tostring,
+			setmetatable = setmetatable, -- a weak-keyed table (L39: SummonScroll's watched texts)
 			Instance = {
 				new = function(class)
 					return mock(class)
@@ -1438,6 +1439,38 @@ do
 			texts.big.TextScaled = true
 			flush()
 			all(0.447, "late")
+			-- L39: a text added after Apply as fixed, floored, then turned to scaled (and one nested deeper) gets the
+			-- 13 px constraint too, not only the texts present at Apply
+			local lateTurned = mock("TextLabel", "LateTurned", { TextSize = 20 }, canvas)
+			local lateDeep = mock("TextButton", "LateDeep", { TextSize = 20 }, mock("Frame", "LateFrame", nil, inner))
+			flush()
+			lateTurned.TextScaled = true
+			lateDeep.TextScaled = true
+			flush()
+			for _, t in { lateTurned, lateDeep } do
+				local ok, detail = drawnOk(t, 0.447)
+				check("summon_floor_late_turned_scaled_" .. t.Name, ok, detail)
+			end
+			-- hooked once: a text added, removed and added again still floors once per change (no stacked hooks)
+			local again = mock("TextLabel", "Again", { TextSize = 20 }, canvas)
+			flush()
+			again.Parent = nil
+			again.Parent = canvas
+			flush()
+			local sig = rawget(again, "_changed").TextScaled
+			local n = sig and #sig.fns or 0
+			check("summon_floor_hook_once", n == 1, n .. " TextScaled hooks")
+			-- a copy of a watched text (Clone copies its attributes) is still hooked when it joins the page
+			local copy = mock("TextLabel", "Copy", { TextSize = 20 })
+			for k, v in rawget(again, "_attrs") do
+				copy:SetAttribute(k, v)
+			end
+			copy.Parent = canvas
+			flush()
+			copy.TextScaled = true
+			flush()
+			local okCopy, detailCopy = drawnOk(copy, 0.447)
+			check("summon_floor_copy_turned_scaled", okCopy, detailCopy)
 		end)
 		check("summon_floor_runs", ok, tostring(err))
 	end
