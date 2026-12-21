@@ -2989,6 +2989,9 @@ Fixture run protocol (ui-tester), per FixtureChecks entry, in order:
      nil/stale: read it with execute_luau in the CLIENT datamodel (Players.LocalPlayer), or read the console line.
      The same holds for every result attribute the client harness sets on LocalPlayer: "UiTestResult" (full run),
      "UiTestClickResult" and "UiTestClickTarget" (clicks).
+     After the JSON line a lone scenario or click also prints a short "[UITEST] RESULT <scenario> pass=<bool>
+     checks=<n> fail=<n> chars=<json length> fails=<up to 8 failing check names>" line (L31): tools/studio/read_owed
+     uses it when the full line can not be read back from the Output.
   4. Before step 2 of the next fixture, clear the stale result on the client (or compare the JSON's "scenario" and wait
      for a new value) so a previous run's result is not taken for this one.
   5. Restore the setup (snapshot restore) after the scenario's result arrived.

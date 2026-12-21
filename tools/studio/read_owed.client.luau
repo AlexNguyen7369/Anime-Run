@@ -3,6 +3,9 @@
 -- once ReplicatedStorage OwedDone is true. Returns one line per row: PASS / FAIL / TIMEOUT / SKIP / ERROR, the
 -- [SERVERTEST] check counts for a server row, and for a UI row the failing checks of its last "[UITEST] {json}" line
 -- in this client's Output since the run started. Flags a window that is not the row's Viewport.
+-- A UI or click row is PASS only when this client's Output shows its result and that result passed: the full
+-- "[UITEST] {json}" line or, when that line cannot be read, the short "[UITEST] RESULT" line the harness prints after
+-- it (L31). The relay's pass alone is UNVERIFIED (not a pass); a pass whose line shows a failure is FAIL.
 local HttpService = game:GetService("HttpService")
 local LogService = game:GetService("LogService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,16 +22,90 @@ if not ok or type(results) ~= "table" then
 end
 local startedAt = ReplicatedStorage:GetAttribute("OwedStartedAt") or 0
 
--- the last [UITEST] result per scenario in this client's Output since the run started
-local uiLast = {}
+-- The verdict for one row (pure; tools/lune/studio_owed tests it). full = the decoded "[UITEST] {json}" result, summary =
+-- { pass, checks, fail, fails } from a "[UITEST] RESULT" line, cut = the length of a "[UITEST] {" line for this scenario
+-- that did not decode. Returns the verdict and the text after the row's name.
+local function classify(row, full, summary, cut)
+	local result = string.upper(tostring(row.result))
+	if row.kind ~= "ui" and row.kind ~= "click" then
+		local detail = ""
+		if row.pass or row.fail then
+			detail = (" checks %d/%d"):format(row.pass or 0, row.fail or 0)
+		end
+		return result, detail
+	end
+	local fails, detail = {}, nil
+	local linePasses
+	if full then
+		for _, check in full.checks or {} do
+			if not check.pass then
+				table.insert(
+					fails,
+					("%s=%s (limit %s)"):format(tostring(check.name), tostring(check.value), tostring(check.limit))
+				)
+			end
+		end
+		detail = (" checks %d/%d"):format(#(full.checks or {}) - #fails, #fails)
+		linePasses = #fails == 0 and full.pass ~= false
+	elseif summary then
+		for _, name in summary.fails or {} do
+			table.insert(fails, name)
+		end
+		detail = (" checks %d/%d (from the RESULT line)"):format(
+			(summary.checks or 0) - (summary.fail or 0),
+			summary.fail or 0
+		)
+		linePasses = summary.pass == true and (summary.fail or 0) == 0
+	else
+		detail = " (no [UITEST] line in this client's Output)"
+		if cut then
+			detail = (" (a [UITEST] line of %d chars for it did not decode: cut short?)"):format(cut)
+		end
+	end
+	if result == "PASS" then
+		if linePasses == nil then
+			result = "UNVERIFIED"
+		elseif not linePasses then
+			result = "FAIL"
+		end
+	end
+	for i = 1, math.min(#fails, MAX_FAILS_SHOWN) do
+		detail ..= "\n    FAIL " .. fails[i]
+	end
+	if #fails > MAX_FAILS_SHOWN then
+		detail ..= ("\n    ... %d more"):format(#fails - MAX_FAILS_SHOWN)
+	end
+	return result, detail
+end
+
+-- Per scenario in this client's Output since the run started: the last full result, the last RESULT line and the
+-- length of the last full line that did not decode
+local uiLast, uiSummary, uiCut = {}, {}, {}
 for _, entry in LogService:GetLogHistory() do
 	local message = entry.message
 	if (entry.timestamp or 0) + 1 >= startedAt and type(message) == "string" then
-		local json = string.match(message, "^%[UITEST%] (%{.*%})$")
-		if json then
-			local okJson, res = pcall(HttpService.JSONDecode, HttpService, json)
+		local name, passed, checks, failed, fails =
+			string.match(message, "^%[UITEST%] RESULT (%S+) pass=(%a+) checks=(%d+) fail=(%d+) chars=%d+ fails=(.*)$")
+		if name then
+			local list = {}
+			for item in string.gmatch(fails, "[^,]+") do
+				table.insert(list, item)
+			end
+			uiSummary[name] =
+				{ pass = passed == "true", checks = tonumber(checks), fail = tonumber(failed), fails = list }
+		elseif string.sub(message, 1, 10) == "[UITEST] {" then
+			local json = string.match(message, "^%[UITEST%] (%{.*%})$")
+			local okJson, res = false, nil
+			if json then
+				okJson, res = pcall(HttpService.JSONDecode, HttpService, json)
+			end
 			if okJson and type(res) == "table" and type(res.scenario) == "string" then
 				uiLast[res.scenario] = res
+			else
+				local scenario = string.match(message, '"scenario":"([^"]+)"')
+				if scenario then
+					uiCut[scenario] = #message
+				end
 			end
 		end
 	end
@@ -40,37 +117,15 @@ local window = size and ("%dx%d"):format(math.floor(size.X + 0.5), math.floor(si
 
 local lines, counts = {}, {}
 for _, row in results do
-	local result = string.upper(tostring(row.result))
+	local key = (row.kind == "click" and "click:" or "") .. tostring(row.name)
+	local result, detail = classify(row, uiLast[key], uiSummary[key], uiCut[key])
 	counts[result] = (counts[result] or 0) + 1
-	local line = ("%-8s %-6s %s (%ds)"):format(result, tostring(row.kind), tostring(row.name), row.seconds or 0)
-	if row.kind == "server" and (row.pass or row.fail) then
-		line ..= (" checks %d/%d"):format(row.pass or 0, row.fail or 0)
-		for _, fail in row.fails or {} do
-			line ..= "\n    FAIL " .. tostring(fail)
-		end
+	local line = ("%-10s %-6s %s (%ds)"):format(result, tostring(row.kind), tostring(row.name), row.seconds or 0)
+		.. detail
+	for _, fail in row.fails or {} do -- the runner's own notes: failing server checks, a click's setup or restore
+		line ..= "\n    FAIL " .. tostring(fail)
 	end
 	if row.kind == "ui" or row.kind == "click" then
-		local res = uiLast[(row.kind == "click" and "click:" or "") .. row.name]
-		if res then
-			local fails = {}
-			for _, check in res.checks or {} do
-				if not check.pass then
-					table.insert(
-						fails,
-						("%s=%s (limit %s)"):format(tostring(check.name), tostring(check.value), tostring(check.limit))
-					)
-				end
-			end
-			line ..= (" checks %d/%d"):format(#(res.checks or {}) - #fails, #fails)
-			for i = 1, math.min(#fails, MAX_FAILS_SHOWN) do
-				line ..= "\n    FAIL " .. fails[i]
-			end
-			if #fails > MAX_FAILS_SHOWN then
-				line ..= ("\n    ... %d more"):format(#fails - MAX_FAILS_SHOWN)
-			end
-		else
-			line ..= " (no [UITEST] line in this client's Output)"
-		end
 		if row.viewport ~= window and row.viewport ~= "phone" then
 			line ..= (" WINDOW %s, row wants %s"):format(window, tostring(row.viewport))
 		end
@@ -78,7 +133,7 @@ for _, row in results do
 	table.insert(lines, line)
 end
 local summary = {}
-for _, key in { "PASS", "FAIL", "TIMEOUT", "SKIP", "ERROR" } do
+for _, key in { "PASS", "UNVERIFIED", "FAIL", "TIMEOUT", "SKIP", "ERROR" } do
 	if counts[key] then
 		table.insert(summary, key .. "=" .. counts[key])
 	end

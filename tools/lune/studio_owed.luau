@@ -151,6 +151,50 @@ local function rowProblems(world, rows, exists)
 	return problems
 end
 
+-- A click's UiSpec.Clicks NeedSetup ids (L31): the server setups the runner applies before it, the way ui-tester does.
+-- `source` is UiSpec.luau without comments. Returns the list ({} when the click lists none), nil for an unknown id, or
+-- false and a reason when NeedSetup is not a literal list of strings (a computed one cannot be read here).
+local function clickNeeds(source, id)
+	local at = string.find(source, '\n%s*Id = "' .. string.gsub(id, "%W", "%%%0") .. '",')
+	if not at then
+		return nil
+	end
+	local depth, open = 0, nil
+	for i = at, 1, -1 do
+		local ch = string.sub(source, i, i)
+		if ch == "}" then
+			depth += 1
+		elseif ch == "{" then
+			if depth == 0 then
+				open = i
+				break
+			end
+			depth -= 1
+		end
+	end
+	local block = open and string.match(source, "^%b{}", open)
+	if not block then
+		return false, "no table round Id " .. id
+	end
+	local need = string.match(block, "NeedSetup = ([^\n]*)")
+	if not need then
+		return {}
+	end
+	local list = string.match(block, "NeedSetup = (%b{})")
+	if not list or string.find(need, "^{") == nil then
+		return false, "NeedSetup of " .. id .. " is not a literal list"
+	end
+	local ids = {}
+	for item in string.gmatch(list, "[^{},%s][^,}]*") do
+		local name = string.match(item, '^"([%w_:]+)"%s*$')
+		if not name then
+			return false, "NeedSetup of " .. id .. " holds " .. item
+		end
+		table.insert(ids, name)
+	end
+	return ids
+end
+
 -- Run order: every server row, then the UI rows, each in table order.
 local function order(rows)
 	local out = {}
@@ -168,18 +212,28 @@ local function luaString(s)
 	return string.format("%q", s)
 end
 
--- The pasteable script for `world`: the template with WORLD and the ordered rows filled in.
-local function build(template, world, rows)
+-- The pasteable script for `world`: the template with WORLD and the ordered rows filled in. needsOf(name) gives a
+-- click row's NeedSetup ids (L31); a click row with none still gets setup = {} (snapshot and restore only).
+local function build(template, world, rows, needsOf)
 	local parts = { "{\n" }
 	for _, row in order(rows) do
+		local setup = ""
+		if row.kind == "click" then
+			local quoted = {}
+			for _, id in (needsOf and needsOf(row.name)) or {} do
+				table.insert(quoted, luaString(id))
+			end
+			setup = #quoted > 0 and (", setup = { " .. table.concat(quoted, ", ") .. " }") or ", setup = {}"
+		end
 		table.insert(
 			parts,
-			("\t{ name = %s, kind = %s, viewport = %s, budget = %d, branch = %s },\n"):format(
+			("\t{ name = %s, kind = %s, viewport = %s, budget = %d, branch = %s%s },\n"):format(
 				luaString(row.name),
 				luaString(row.kind),
 				luaString(row.viewport),
 				row.budget,
-				luaString(row.branch)
+				luaString(row.branch),
+				setup
 			)
 		)
 	end
@@ -305,6 +359,23 @@ local function exists(kind, name)
 	end
 	return false
 end
+-- a click row's NeedSetup must be readable here (this branch's rows only: another branch's UiSpec may differ)
+local function needsOf(name)
+	local ids = clickNeeds(uiSpec, name)
+	return type(ids) == "table" and ids or {}
+end
+for w in WINDOW do
+	local unreadable = {}
+	for _, row in worlds[w] or {} do
+		if row.kind == "click" and row.branch == HERE_BRANCH then
+			local ids, why = clickNeeds(uiSpec, row.name)
+			if ids == false then
+				table.insert(unreadable, why)
+			end
+		end
+	end
+	check(("world%d_click_needs_readable"):format(w), #unreadable == 0, table.concat(unreadable, "; "))
+end
 for w in WINDOW do
 	local rows = worlds[w] or {}
 	check(("world%d_has_rows"):format(w), #rows > 0, #rows)
@@ -356,7 +427,7 @@ end
 print("[STUDIO_OWED] build")
 local template = fs.readFile(TEMPLATE)
 for w in WINDOW do
-	local text, filled = build(template, w, worlds[w] or {})
+	local text, filled = build(template, w, worlds[w] or {}, needsOf)
 	check(("world%d_build_filled"):format(w), filled)
 	local compiled = pcall(luau.compile, text)
 	check(("world%d_build_compiles"):format(w), compiled)
@@ -418,6 +489,127 @@ local listening = harnessProblems('ReplicatedStorage:FindFirstChild("' .. REMOTE
 check("selftest_harness_listens", #listening > 0, "rule did not fail")
 local waiting = harnessProblems('ReplicatedStorage:WaitForChild("' .. REMOTE .. '"):FireServer("x", true)')
 check("selftest_harness_wait", #waiting > 0, "rule did not fail")
+
+print("[STUDIO_OWED] click setups (L31)")
+-- A click row runs its UiSpec.Clicks NeedSetup on the server first (snapshot, the ids, the click, restore), the way
+-- ui-tester does: the runner gets the ids at build time.
+do
+	local got = clickNeeds and clickNeeds(uiSpec, "daily_claim")
+	check(
+		"click_needs_read",
+		got ~= nil and table.concat(got, ",") == "daily_unclaimed,spy,progression_spy",
+		got and table.concat(got, ",") or "no clickNeeds"
+	)
+	check("click_needs_unknown_nil", clickNeeds ~= nil and clickNeeds(uiSpec, "no_such_click_id") == nil)
+	local computed = clickNeeds('\n{\n\tId = "gen",\n\tNeedSetup = i == 1 and need or { "spy" },\n}', "gen")
+	check("click_needs_computed_refused", computed == false, tostring(computed))
+	local none = clickNeeds('\n{\n\tId = "bare",\n\tGui = "X",\n}', "bare")
+	check("click_needs_none_empty", type(none) == "table" and #none == 0, tostring(none))
+	local built = build(template, 2, worlds[2] or {}, needsOf)
+	check(
+		"build_click_rows_carry_setup",
+		string.find(built, 'kind = "click", [^\n]*setup = { "daily_unclaimed", "spy", "progression_spy" }') ~= nil
+	)
+	local runner = code(template)
+	local snap = string.find(runner, 'serverSetup%("snapshot"%)')
+	local each = string.find(runner, "for _, id in row%.setup or {} do")
+	local trigger = string.find(runner, "SetAttribute%(trigger, row%.name%)")
+	local restore = trigger and string.find(runner, 'serverSetup%("restore"%)', trigger) -- the one after the click
+	check(
+		"runner_setup_before_click_restore_after",
+		snap and each and trigger and restore and snap < each and each < trigger and trigger < restore,
+		("snapshot %s, ids %s, trigger %s, restore %s"):format(
+			tostring(snap),
+			tostring(each),
+			tostring(trigger),
+			tostring(restore)
+		)
+	)
+end
+
+-- a click whose restore failed leaked state into the next rows: never a pass
+check(
+	"runner_restore_failure_not_pass",
+	string.find(code(template), 'if problem then[^\n]*%s+return "error", nil, nil, { "restore " %.%. problem') ~= nil
+)
+
+print("[STUDIO_OWED] reader verdicts (L31)")
+-- read_owed's classify(row, full, summary, cut) -> verdict, detail: a PASS needs a result line that says so.
+do
+	local reader = fs.readFile("tools/studio/read_owed.client.luau")
+	local body = string.match(reader, "\nlocal function classify%(row, full, summary, cut%)\n.-\nend\n")
+	local maxShown = string.match(reader, "\n(local MAX_FAILS_SHOWN = %d+)\n")
+	local classify
+	if body and maxShown then
+		local okLoad, chunk = pcall(luau.load, maxShown .. body .. "\nreturn classify", { debugName = "classify" })
+		classify = okLoad and chunk() or nil
+	end
+	check("reader_has_classify", classify ~= nil)
+	local function verdict(row, full, summary, cut)
+		if not classify then
+			return "none"
+		end
+		return (classify(row, full, summary, cut))
+	end
+	local ui = function(result)
+		return { kind = "ui", name = "ui_x", result = result }
+	end
+	local passing = { checks = { { name = "a", pass = true } } }
+	local failing = { checks = { { name = "a", pass = true }, { name = "b", pass = false, value = 1, limit = 2 } } }
+	check("verdict_pass_without_line_unverified", verdict(ui("pass"), nil, nil, nil) == "UNVERIFIED")
+	check("verdict_pass_with_line_pass", verdict(ui("pass"), passing, nil, nil) == "PASS")
+	check("verdict_pass_but_line_fails", verdict(ui("pass"), failing, nil, nil) == "FAIL")
+	check(
+		"verdict_pass_with_summary_pass",
+		verdict(ui("pass"), nil, { pass = true, checks = 30, fail = 0 }, nil) == "PASS"
+	)
+	check(
+		"verdict_pass_summary_fails",
+		verdict(ui("pass"), nil, { pass = false, checks = 30, fail = 2 }, nil) == "FAIL"
+	)
+	check("verdict_fail_stays_fail", verdict(ui("fail"), nil, nil, 70000) == "FAIL")
+	check("verdict_timeout_kept", verdict(ui("timeout"), nil, nil, nil) == "TIMEOUT")
+	check("verdict_click_pass_without_line", verdict({ kind = "click", name = "c", result = "pass" }) == "UNVERIFIED")
+	check(
+		"verdict_server_pass",
+		verdict({ kind = "server", name = "s", result = "pass", pass = 3, fail = 0 }) == "PASS"
+	)
+	local detail = classify and select(2, classify(ui("fail"), nil, nil, 70000)) or ""
+	check("verdict_cut_line_reported", string.find(detail, "70000", 1, true) ~= nil, detail)
+end
+
+print("[STUDIO_OWED] harness summary line (L31)")
+-- Every [UITEST] {json} the server-driven paths print is followed by a short "[UITEST] RESULT" line that no Output
+-- limit can cut, so the reader has a verdict even when the full line is unreadable.
+do
+	local harnessCode = code(fs.readFile("src/client/UiTest/UiTestHarness.client.luau"))
+	local _, results = string.gsub(harnessCode, "print%(resultLine%(", "")
+	check("harness_prints_result_lines", results >= 2, results)
+	-- run it: a failing check must not throw (an error here would skip the result attribute and the relay)
+	local raw = fs.readFile("src/client/UiTest/UiTestHarness.client.luau")
+	local fnBody = string.match(raw, "\nlocal function resultLine%(res, json%)\n.-\nend\n")
+	local cap = string.match(raw, "\n(local RESULT_FAILS = %d+)\n")
+	local resultLine
+	if fnBody and cap then
+		local okLoad, chunk = pcall(luau.load, cap .. fnBody .. "\nreturn resultLine", { debugName = "resultLine" })
+		resultLine = okLoad and chunk() or nil
+	end
+	local res = {
+		scenario = "click:x",
+		pass = false,
+		checks = { { name = "a ok", pass = true }, { name = "b, bad", pass = false }, { name = "c", pass = false } },
+	}
+	local okRun, line = pcall(resultLine or error, res, "{}")
+	check(
+		"harness_result_line_runs_on_failures",
+		okRun and line == "[UITEST] RESULT click:x pass=false checks=3 fail=2 chars=2 fails=b__bad,c",
+		tostring(line)
+	)
+	check(
+		"harness_result_line_format",
+		string.find(harnessCode, '"%[UITEST%] RESULT %%s pass=%%s checks=%%d fail=%%d chars=%%d fails=%%s"', 1) ~= nil
+	)
+end
 
 print(("[STUDIO_OWED] pass=%d fail=%d"):format(pass, fail))
 process.exit(fail > 0 and 1 or 0)
