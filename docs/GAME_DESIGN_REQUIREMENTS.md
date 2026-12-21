@@ -581,7 +581,7 @@ before any Studio work.
   by HUD option A's lacquer counter plates, 4.46; owner 2026-11-23: option A reverted, no box again; owner 2026-11-24: the plates are gone and this no-box rule stands again, 4.46 "HUD look"); the Gems counter sits directly under the Money counter (bottom-left); the UNBANKED line is removed. Each checkpoint payout shows a short "Cashed out +$X" notice by the Money counter as the Money counts up. Sizes and timing **proposed**.
 
 ### 4.41 Character bag and auto sell (owner 2026-11-04)
-- The bag holds 80 characters. + Inventory adds 100. A new upgrade tree Inventory branch adds 50 per tier (5 tiers; owner 2026-11-04, fixed, as `BAG_AND_AUTOSELL_SPEC` says: ECON-10, owner 2026-11-30, approved as recommended). Every copy takes 1 space.
+- The bag holds 80 characters. + Inventory adds 100. A new upgrade tree Inventory branch adds 50 per tier (5 tiers; owner 2026-11-04, fixed, as `BAG_AND_AUTOSELL_SPEC` says: ECON-10, owner 2026-11-30, approved as recommended). Every copy takes 1 space. Only this world's cast takes space in this world's bag (owner 2026-12-21, change log; the roster is shared, 4.47).
 - A full bag stops rolling until there is space. Only rolling is blocked: passes, daily rewards, codes and gifts still land. A save already over the cap keeps everything and cannot roll until it is below the cap.
 - Full bag warning (owner 2026-11-05, replaces the fixed banner): auto roll is never turned off by a full bag and keeps trying at its normal pace. Each blocked try shows red "BAG FULL" text on the screen, with no background, gone within 1 second.
 - Bag full tip (owner 2026-11-20): the first BAG FULL of a session also points a 4.21 style spotlight at the Items button with "Sell spares in your Bag, or turn on Auto Sell in Settings". Nothing is dimmed or blocked; it closes after 6 s (**proposed**) or when the Bag opens. Nothing is saved for it.
@@ -971,7 +971,7 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   - A World 1 character (Saitamo included) runs at x0.1 of its final cruise in World 2. The starter and the starter picks
     run the same in both worlds, so an empty World 2 team is never stuck. World 2 characters run in World 1 at full cruise.
   - The Index lists its own world's characters and summon Sidekicks. Discoveries, stat points, Copies, the bag and
-    worn gear stay shared, and every owned character or Sidekick of the other world still shows in the Bag and the Team.
+    worn gear stay shared (each world's bag cap counts only its own cast, 4.41, owner 2026-12-21), and every owned character or Sidekick of the other world still shows in the Bag and the Team.
   - Series names: Dandadun, Kaijo No. 8 and Frierin replace the real titles Dandadan, Kaiju No. 8 and Frieren (section 5).
   - World 2's enemies are the rollable villains (Track 10: Makina).
   - Daily login Day 7 in World 2 gives its rarest unowned character up to Legendary (owner 2026-11-24). World 1's Day 7 is unchanged.

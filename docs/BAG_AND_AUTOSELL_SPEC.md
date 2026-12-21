@@ -4,7 +4,12 @@ Relies on `docs/GAME_DESIGN_REQUIREMENTS.md` 3 and 4.36. Numbers are placeholder
 
 ## Space
 
-- `used` = for each `GachaData` entry, 1 + its `Copies`.
+- `used` = for each `GachaData` entry of this world's cast, 1 + its `Copies` (owner 2026-12-21). The roster is shared
+  across worlds (design doc 4.47), so a character of another world's cast (its catalog `World` is another place's) does
+  not count toward this place's bag; it stays owned and saved, and counts in its own world. The cap is unchanged. Reading
+  (agent 4 2026-12-21, **proposed**): a character with no `World` (the starter picks, the starter and Kami, which run the same in both worlds) and an id
+  the catalog no longer knows count in every world, as before. The exclusive runner is World 1's (4.47), so it counts in
+  World 1 only.
 - `cap` = 80 (owner) + 100 with + Inventory (owner) + 50 per owned Inventory tier (owner), 5 tiers: 430 at most.
   Plus 10 per Ascension perk "Bag +10" bought, up to 5 (DD 4.52 perk list, owner 2026-12-16; **proposed** sizes;
   `docs/ASCENSION_SPEC.md` 11.5): 480 at most.
@@ -49,6 +54,6 @@ Branch `inventory`, Parent `walkspeed_1`, Origin `{ -1, 1 }`, Direction `{ -1, 0
 
 - `Client/RollOptions` holds one Auto Sell popup: an on/off toggle and "1 in [ ]". Only the AUTO SELL row in Settings opens it (owner 2026-11-09: the roll view and under-roll buttons are gone).
 - A sold roll has no sale UI (owner 2026-11-09): the roll animation plays with no SOLD or +1 COPY badge, the extra rolls' toast leaves it out, and only the Money counter moves.
-- The Backpack's Characters tab shows `Bag used/cap`. A Sell button acts on the chosen character when it has spares. A Mass sell button enters select mode: tiles with spares toggle a check mark, tiles with none dim, and a bar offers Select all, Sell and Cancel.
+- The Backpack's Characters tab shows `Bag used/cap`, the server's `BagUsed` and `BagCap` (this world's count, owner 2026-12-21). A Sell button acts on the chosen character when it has spares. A Mass sell button enters select mode: tiles with spares toggle a check mark, tiles with none dim, and a bar offers Select all, Sell and Cancel.
 - The first `BagFullHit` of a session also shows the bag full tip (`Client/BagFullTip`, design doc 4.41): a 4.21 spotlight on the HUD's Items button with no dim and no click block, closed after 6 s (**proposed**) or when the Bag opens. Not during a duel, showdown, boss event or the auto-roll tutorial.
 - On each `BagFullHit`: red "BAG FULL" text with no background restarts, fades and is gone at 1 s (owner 2026-11-05). A dark text stroke keeps it readable (**proposed**). There is no fixed banner.

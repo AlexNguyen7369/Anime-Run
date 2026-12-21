@@ -12922,6 +12922,7 @@ Scenarios.passes = require(script.Parent.MonetizationTests).passes -- docs/MONET
 Scenarios.odds = require(script.Parent.MonetizationTests).odds
 Scenarios.bag = require(script.Parent.MonetizationTests).bag -- docs/BAG_AND_AUTOSELL_SPEC.md
 Scenarios.bag_room = require(script.Parent.BagRoomTests).bag_room -- the UI harness's bag room (BUGS.md ui-bagfull-fixture-shared-roster)
+Scenarios.bag_world = require(script.Parent.BagWorldTests).bag_world -- the bag counts this world's cast only (BAG_AND_AUTOSELL_SPEC, owner 2026-12-21)
 Scenarios.squad = require(script.Parent.SquadTests).squad -- docs/SQUAD_BONUS_SPEC.md (design doc 4.50)
 Scenarios.gifting = require(script.Parent.GiftTests).gifting
 Scenarios.gift_mailbox = require(script.Parent.GiftTests).gift_mailbox

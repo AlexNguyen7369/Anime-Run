@@ -155,7 +155,8 @@ function Tests.event_drops()
 
 		-- full bag: kept (a grant that is not a roll ignores the cap), never auto sold
 		local full = newPlayer()
-		gacha.Grant(full, catalog.All(1)[1].Id)
+		-- this place's cast: only it takes bag space (BAG_AND_AUTOSELL_SPEC "Space", owner 2026-12-21)
+		gacha.Grant(full, catalog.All()[1].Id)
 		full.GachaData:GetChildren()[1]:SetAttribute("Copies", 1000)
 		full:SetAttribute("AutoSell", true)
 		full:SetAttribute("AutoSellChance", 1e18)
@@ -215,7 +216,7 @@ function Tests.event_drops()
 		local money = require(Server.MoneyService)
 		local quest = require(Server.QuestService)
 		local seller = newPlayer()
-		gacha.Grant(seller, catalog.All(1)[1].Id)
+		gacha.Grant(seller, catalog.All()[1].Id) -- this place's cast, as `full` above
 		seller.GachaData:GetChildren()[1]:SetAttribute("Copies", 1000)
 		seller:SetAttribute("AutoSell", true)
 		seller:SetAttribute("AutoSellChance", 1e18)

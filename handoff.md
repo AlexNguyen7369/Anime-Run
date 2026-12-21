@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-21, agent 4): L25 bag cap per world cast on orch/leftovers/bag-cap (off leftovers 1862c40c)
+- Owner 2026-12-21: the bag cap counts only this world's cast. GachaService.InBag gates BagUsed (BagFull, BagUsed/BagFull attributes the Backpack shows); cap 80 unchanged. Proposed reading: no-World ids (starter picks, starter, Kami) and unknown ids count in every world; punch_hero (World 1) only in World 1. Spec BAG_AND_AUTOSELL_SPEC "Space", DD 4.41 and 4.47 notes.
+- Tests: new Scenarios.bag_world 25/0 both worlds (red 7/13 on the old count), pinned floor 25. Fixtures fixed under the new rule: EventDropTests full-bag (World 1 cast failed bag_is_full in World 2), UiTestSetup bag_full_sold (this world's entry). Offline: W1 109 targets red 0 (hub_road_clearance timed out under load, 8/0 alone), W2 111 red 0. Audit PASS.
+- Studio owed: ui_bag_full both worlds; ui_ascension, ui_roll_emphasized, ui_runner_view_isolates_bad_rig, ui_upgrades_hud_stays_hidden on the W1 harness save.
+
 ## RESUME HERE (2026-12-21, lead): leftovers goal and relay Studio
 - feature/alex/leftovers (from main): L1-L19 merged, offline red 0 both worlds (hub_* time out only under load; pass alone). Agents: 1 L21 Blender check runner, 2 L13b text floor (Index card taller, option b), 3 L20 registration_check triage, 4 done.
 - feature/alex/rec7 (PR #48 draft): relay Studio fixes merged (hook restore 7de54b5a, banner 3a4e2ceb, lobby b67b9aec, EndLeg check 01f147fa). Studio: W1 lobby 120/0, run 75/0, phone 76/0; W2 lobby 120/0, run 75/0, relay server 1/0. Owed: relay server in W1 (expect 160/0), full server + UI runs both worlds vs main (the W2 full run was cut by the tunnel drop).

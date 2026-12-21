@@ -67,6 +67,7 @@ return {
 		"odds",
 		"bag",
 		"bag_room", -- the UI harness bag room, offline (BUGS.md ui-bagfull-fixture-shared-roster)
+		"bag_world", -- the bag counts this world's cast only (BAG_AND_AUTOSELL_SPEC, owner 2026-12-21)
 		"squad", -- design doc 4.50 Squad Bonus (docs/SQUAD_BONUS_SPEC.md)
 		"environment",
 		"gifting",
