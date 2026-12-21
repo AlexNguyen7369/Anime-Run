@@ -947,3 +947,13 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   way on phones: a shorter note (the spec quotes its words), a smaller grid (fewer rows visible), smaller portraits, or
   the note moved off the plate? Until answered, phones keep their old sizes and the text overflows its box (it never
   draws under 13 px).
+
+## Hub lawn vs "no grass on a slab" (2026-12-21, grass-regression; BUGS w2-grass-through-road)
+- Since Studio run 4 (8d35df3a, 2026-12-02) the hub's lawn keeps Grass terrain under its Grass-coloured floor parts, so
+  blades can rise through those parts, and the lawn runs to the paving's cover with no 2-4 stud strip measured. Your
+  answer to q34 (2026-11-25, before the remodel) says the spawn plaza keeps a brown strip of 0 to 4 and "no grass on a
+  slab"; design doc 4.43 item 13 (2026-12-02) puts grass between the paths. The offline harness GRASS check still holds
+  the old plaza and stays red (2 points, 1,204 columns, both worlds); no road is affected. Grass under paving is fixed.
+- Question: (a) keep the lawn as built (q34 no longer covers the hub's lawn; the harness then checks the paving only),
+  or (b) Ground under the lawn's floor parts too (the lawn's colour comes from the parts only)? And should the 4-stud
+  bound apply to the strip at the paving's edges?

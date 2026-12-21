@@ -2240,7 +2240,12 @@ end
 -- docs/BUGS.md w2-grass-through-road: the engine grows grass blades on Grass terrain taller than the 2 studs between the
 -- corridor's top and the road's, so no column under a road, its walls or a clear slab (checkpoint apron, WinPad, plaza
 -- floor) is Grass. Every waypoint, across the road and its walls every 4 studs.
+-- GRASS HUB (docs/BUGS.md hub-mound-grass-under-paving): no column under the Sakura Dojo Hub's paving cover
+-- (HubTerrain.Cover over this world's HubRemodel: paths, plazas, polys, terraces, the koi pond, the court and the spawn
+-- terrace, grown by the kerb and margin) is Grass, on the 4-stud columns TerrainBuilder writes, every one in the hub's reach.
 do
+	local HT = req(Shared.HubTerrain)
+	local hubCover = HT.Remodel() and HT.Cover(HT.Remodel(), HT.Layout()) or nil
 	local gpass, gfail, first = 0, 0, {}
 	local function column(where, x, z)
 		local _, _, material = TS.Column(x, z)
@@ -2277,9 +2282,31 @@ do
 			end
 		end
 	end
+	local hubPaved = 0 -- GRASS HUB (see the block's head)
+	if hubCover then
+		local reach = math.ceil((HT.FarRim() + HT.REACH) / 4) * 4 -- the hub's whole reach (HubTerrain.Prepare)
+		for x = -reach + 2, reach, 4 do
+			for z = -reach + 2, reach, 4 do
+				if HT.Covered(hubCover, x, z) then
+					hubPaved += 1
+					column("hub paving", x, z)
+				end
+			end
+		end
+	end
 	for where, n in first do
 		print(string.format("GRASS FAIL %s %d columns", where, n))
 	end
+	if hubCover and hubPaved == 0 then
+		gfail += 1 -- a cover map with no column sampled is a broken check, not a pass
+	end
+	print(
+		string.format(
+			"GRASS HUB paved columns %d%s",
+			hubPaved,
+			hubCover and hubPaved == 0 and " FAIL (no paving sampled)" or ""
+		)
+	)
 	print(string.format("GRASS CHECKS pass %d fail %d", gpass, gfail))
 	-- The collar (owner 2026-11-25, item 3: a brown strip of 2 to 4 studs): bare ground round a clear slab, as drawn
 	-- (a bare column's centre plus half a voxel), stays within COLLAR_MAX of its real footprint (turned with it, not its
