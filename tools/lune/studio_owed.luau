@@ -227,6 +227,12 @@ local function relayProblems(source)
 		if not string.find(handler, 'type%(name%) ~= "string"') or not string.find(handler, "#name > ") then
 			table.insert(problems, "handler does not bound the name (string, length)")
 		end
+		if not string.find(handler, 'kind ~= nil and kind ~= "click"') then
+			table.insert(problems, "handler does not refuse a kind other than nil or click")
+		end
+		if not string.find(handler, 'kind == "click" and "UiTestClick" or "UiTestScenario"') then
+			table.insert(problems, "handler does not check a click against UiTestClick")
+		end
 	end
 	if not string.find(c, "OnServerEvent:Connect%(onDone%)") then
 		table.insert(problems, "OnServerEvent not connected to onDone")
@@ -402,6 +408,12 @@ broken(
 	'\tlocal remote = Instance%.new%("RemoteEvent"%)',
 	'\tlocal remote = ReplicatedStorage:FindFirstChild("x")'
 )
+broken("any_kind", ' or %(kind ~= nil and kind ~= "click"%)', "")
+broken("click_vs_scenario", 'kind == "click" and "UiTestClick" or "UiTestScenario"', '"UiTestScenario"')
+-- the existence rules: an unknown click id and server name fail; an indented registration counts
+check("selftest_unknown_click", not exists("click", "no_such_click_id"), "an unknown click id passed")
+check("selftest_unknown_server", not exists("server", "no_such_scenario"), "an unknown server scenario passed")
+check("selftest_indented_server", exists("server", "auto_toggle_burst_limited"), "indented Scenarios.x = not found")
 local listening = harnessProblems('ReplicatedStorage:FindFirstChild("' .. REMOTE .. '").OnClientEvent:Connect(print)')
 check("selftest_harness_listens", #listening > 0, "rule did not fail")
 local waiting = harnessProblems('ReplicatedStorage:WaitForChild("' .. REMOTE .. '"):FireServer("x", true)')
