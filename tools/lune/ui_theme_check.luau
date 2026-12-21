@@ -1010,7 +1010,7 @@ do
 	-- to a fit / floor helper in its file. KNOWN_OPEN: the Summon page's labels have no floor at all (reported to the lead
 	-- 2026-12-21 by the test-writer, adopting team-bonus-link-floor; no Studio check reads the Summon page's sizes): the
 	-- count is pinned, so a new unfloored call fails and a fix must lower it here.
-	local KNOWN_OPEN = { ["src/client/SummonScroll.luau"] = 5 }
+	local KNOWN_OPEN = {} -- SummonScroll was 5 (summon-scroll-text-floor, fixed in L38: floorText on each label)
 	local open = {}
 	for path, source in files do
 		if path:find("^src/client/") and path ~= TEAM and path ~= "src/client/DojoScroll.luau" then
@@ -1045,6 +1045,49 @@ do
 			"0 unfloored now, pinned " .. n .. ": lower KNOWN_OPEN"
 		)
 	end
+end
+
+-- 18. Leftovers L38 (docs/BUGS.md summon-scroll-text-floor). (a) The Team "View" link: floorText raises its size to
+-- ceil(13 / k) (Team k = window height / 1080), so its button grows with it (fitLink, proposed) and the label (0.8 of the
+-- button's height) holds that size, clear of the pill below (y 734) and inside the paper (x 392), at short windows.
+-- (b) The Summon page floors every text on its canvas, the template's and later ones too, at each canvas scale.
+do
+	local team = fs.readFile("src/client/TeamUi.client.luau")
+	local w0, h0, wMax, hMax = team:match("local LINK_W, LINK_H, LINK_MAX_W, LINK_MAX_H = (%d+), (%d+), (%d+), (%d+)")
+	check("team_link_fit_sizes", w0 ~= nil, "TeamUi has no LINK_W, LINK_H, LINK_MAX_W, LINK_MAX_H")
+	check("team_link_fit_in_layout", team:find("cruiseText%(%)\n%s*fitLink%(%)") ~= nil)
+	check(
+		"team_link_fit_same_floor",
+		team:find("math.max(LINK_BASE, math.ceil(TEXT_FLOOR / floorK))", 1, true) ~= nil
+			and team:find("local LINK_BASE = textSize(KALAM, 24)", 1, true) ~= nil
+			and team:find("bonusButton.LinkLabel.TextSize = textSize(KALAM, 24)", 1, true) ~= nil
+	)
+	if w0 then
+		w0, h0, wMax, hMax = tonumber(w0), tonumber(h0), tonumber(wMax), tonumber(hMax)
+		local base = math.floor(24 * 1.22) -- textSize(KALAM, 24)
+		for _, height in { 599, 406, 375, 360 } do
+			local k = height / 1080
+			local size = math.max(base, math.ceil(13 / k))
+			local w = math.clamp(math.ceil(w0 * size / base), w0, wMax)
+			local h = math.clamp(math.ceil(size / 0.8), h0, hMax)
+			check(
+				("team_link_holds_text_h%d"):format(height),
+				0.8 * h >= size,
+				("label %.1f < text %d units"):format(0.8 * h, size)
+			)
+			check(("team_link_clear_of_pill_h%d"):format(height), 680 + h <= 734, ("bottom %d"):format(680 + h))
+			check(("team_link_inside_paper_h%d"):format(height), 292 + w <= 392, ("right %d"):format(292 + w))
+		end
+	end
+	local summon = fs.readFile("src/client/SummonScroll.luau")
+	check("summon_floor_fn", summon:find("local function floorText(t)", 1, true) ~= nil)
+	check("summon_floor_13", summon:find("local TEXT_FLOOR = 13", 1, true) ~= nil)
+	check(
+		"summon_floor_all_on_scale",
+		summon:find('responsive:GetPropertyChangedSignal("Scale"):Connect(floorAll)', 1, true) ~= nil
+	)
+	check("summon_floor_on_add", summon:find("canvas.DescendantAdded:Connect", 1, true) ~= nil)
+	check("summon_floor_in_label", summon:find("floorText%(l%)\n%s*return l") ~= nil)
 end
 
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
