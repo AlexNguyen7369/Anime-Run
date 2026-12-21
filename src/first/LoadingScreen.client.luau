@@ -122,6 +122,7 @@ local preloadTotal, preloadDone, preloadFinished = 0, 0, false
 local preloadEndedAt = nil
 local modelsReady = false -- the on-screen characters' models are in place (CharacterModelService Loaded_<id>)
 local wanted = {} -- character ids on screen at once; the others load once the screen has opened
+local wantedModels = {} -- their model folders' names: a character may wear another's model (soul_hollow wears foe_soul)
 
 -- Client/PanelSwitch's test: a closed panel is a hidden GuiObject above it; a ScreenGui can also be switched off.
 -- Hidden panels load behind the game.
@@ -164,6 +165,15 @@ local function otherWorld(id)
 	return ok and other
 end
 
+-- The CharacterModels folder a character wears: its catalog Model, else its own id (Shared/RunnerFactory reads it the same way).
+local function modelOf(id)
+	local ok, model = pcall(function()
+		local spec = require(ReplicatedStorage.Shared.CharacterCatalog).Get(id)
+		return spec and spec.Model
+	end)
+	return ok and model or id
+end
+
 local function serverReady()
 	local models = ReplicatedStorage:FindFirstChild("CharacterModels")
 	return ReplicatedStorage:GetAttribute("TerrainNearReady") == true
@@ -184,7 +194,7 @@ task.spawn(function()
 	end)
 	local found, seen = {}, {}
 	-- Character models: only those on screen at once (the exclusive pedestal, the outline track runners, this player's team).
-	-- Their folder names are character ids; a new player's team is empty until the starter pick.
+	-- A new player's team is empty until the starter pick.
 	for _, id in string.split(Players.LocalPlayer:GetAttribute("Team") or "", ",") do
 		wanted[id] = true
 	end
@@ -200,14 +210,16 @@ task.spawn(function()
 	local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CharacterModelAssets"))
 	local lateDeadline = os.clock() + LATE_MODEL_WAIT
 	for id in wanted do
+		local model = modelOf(id)
+		wantedModels[model] = true
 		while
-			Assets[id]
-			and models:GetAttribute("Loaded_" .. id) ~= true
+			Assets[model]
+			and models:GetAttribute("Loaded_" .. model) ~= true
 			and (models:GetAttribute("Ready") ~= true or (otherWorld(id) and os.clock() < lateDeadline))
 		do
 			task.wait(0.1)
 		end
-		local character = models:FindFirstChild(id)
+		local character = models:FindFirstChild(model)
 		if character then
 			collect(found, seen, character)
 		end
@@ -336,7 +348,7 @@ local function mine(id)
 end
 local later = {}
 for _, character in models:GetChildren() do
-	if not wanted[character.Name] and mine(character.Name) then
+	if not wantedModels[character.Name] and mine(character.Name) then
 		table.insert(later, character)
 	end
 end
