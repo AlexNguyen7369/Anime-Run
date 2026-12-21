@@ -1538,6 +1538,59 @@ do
 			flush()
 			local okCopy, detailCopy = drawnOk(copy, 0.447)
 			check("summon_floor_copy_turned_scaled", okCopy, detailCopy)
+			-- L40: a copy of a floored fixed text (Clone copies SummonBaseTextSize and SummonFlooredTextSize) still gets its
+			-- TextSize hook: when page code later sets a small size on it, it is floored again at once, not at the next
+			-- change of scale; and it is hooked once
+			local fixedCopy = mock("TextLabel", "FixedCopy", { TextSize = texts.small.TextSize })
+			for key, value in rawget(texts.small, "_attrs") do
+				fixedCopy:SetAttribute(key, value)
+			end
+			fixedCopy.Parent = canvas
+			flush()
+			fixedCopy.TextSize = 8
+			flush()
+			check(
+				"summon_floor_copy_page_size_floored",
+				fixedCopy.TextSize * 0.447 >= 13 - 1e-9,
+				("TextSize %d x 0.447"):format(fixedCopy.TextSize)
+			)
+			fixedCopy.TextSize = 60
+			check("summon_floor_copy_page_size_kept", fixedCopy.TextSize == 60, "TextSize " .. fixedCopy.TextSize)
+			local sizeSig = rawget(fixedCopy, "_changed").TextSize
+			local sizeHooks = sizeSig and #sizeSig.fns or 0
+			check("summon_floor_copy_size_hook_once", sizeHooks == 1, sizeHooks .. " TextSize hooks")
+			-- (L40 adoption) the hook ignores its own write (SummonFlooredTextSize is set before TextSize): after the page
+			-- set 8 and the floor raised it, the base is still the page's 8, not the floored size (which would ratchet)
+			fixedCopy.TextSize = 8
+			flush()
+			check(
+				"summon_floor_copy_own_write_ignored",
+				fixedCopy:GetAttribute("SummonBaseTextSize") == 8 and fixedCopy.TextSize == math.ceil(13 / 0.447),
+				("base %s, TextSize %d"):format(
+					tostring(fixedCopy:GetAttribute("SummonBaseTextSize")),
+					fixedCopy.TextSize
+				)
+			)
+			-- (L40 adoption) a copy of a floored text floors from the original's base (copied SummonBaseTextSize), not from
+			-- its floored size: base 20 floored to 30 at k 0.447; at k 1 the copy is back at 20
+			local based = mock("TextLabel", "Based", { TextSize = 20 }, canvas)
+			flush()
+			local basedCopy = mock("TextLabel", "BasedCopy", { TextSize = based.TextSize })
+			for key, value in rawget(based, "_attrs") do
+				basedCopy:SetAttribute(key, value)
+			end
+			basedCopy.Parent = canvas
+			flush()
+			local floored = basedCopy.TextSize
+			responsive.Scale = 1
+			flush()
+			check(
+				"summon_floor_copy_base_from_original",
+				floored == math.ceil(13 / 0.447) and based.TextSize == 20 and basedCopy.TextSize == 20,
+				("copy %d at k 0.447, %d at k 1 (original %d)"):format(floored, basedCopy.TextSize, based.TextSize)
+			)
+			responsive.Scale = 0.447
+			flush()
 			-- the once-guard does not keep a removed text alive (its keys are weak): a text added, floored and removed,
 			-- with no other reference, is collected. A text still on the page keeps its entry in Studio too: its own
 			-- TextScaled hook (held by the engine's connection) holds it. A collected text cannot be re-added, so there

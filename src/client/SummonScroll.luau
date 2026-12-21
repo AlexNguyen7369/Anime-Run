@@ -52,6 +52,9 @@ end
 -- keeps its own size (remembered in SummonBaseTextSize) raised to ceil(13 / k), as Client/TeamUi floorText does.
 local TEXT_FLOOR = 13
 local floorK = 1
+-- The fixed texts whose TextSize is hooked: once each, keyed weakly (L40). Not the SummonBaseTextSize attribute: a Clone
+-- copies attributes, so a cloned text would carry the base but never get its hook.
+local sizeHooked = setmetatable({}, { __mode = "k" })
 local function floorText(t)
 	if not (t:IsA("TextLabel") or t:IsA("TextButton") or t:IsA("TextBox")) then
 		return t
@@ -72,6 +75,9 @@ local function floorText(t)
 	if not own then
 		own = t.TextSize
 		t:SetAttribute("SummonBaseTextSize", own)
+	end
+	if not sizeHooked[t] then
+		sizeHooked[t] = true
 		t:GetPropertyChangedSignal("TextSize"):Connect(function()
 			if t.TextSize ~= t:GetAttribute("SummonFlooredTextSize") then -- the page set a new size: the base now
 				t:SetAttribute("SummonBaseTextSize", t.TextSize)
