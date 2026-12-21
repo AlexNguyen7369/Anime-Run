@@ -957,3 +957,24 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Question: (a) keep the lawn as built (q34 no longer covers the hub's lawn; the harness then checks the paving only),
   or (b) Ground under the lawn's floor parts too (the lawn's colour comes from the parts only)? And should the 4-stud
   bound apply to the strip at the paving's edges?
+
+## Race progress map: drawn line and view span (2026-12-21, new-ui-race-map; RACE_PROGRESS_MAP_SPEC 3, Open item 2)
+- Which line does the map draw? The code draws the road centre while YOU runs the right lane (`LANE_OFFSET` 10 studs),
+  so YOU sits about 7-8 px beside the line and the colour split (spec 3 "split exactly at the player's progress") can
+  be up to about 19 studs from YOU over a track. The test now holds the split at the player's progress on the drawn
+  route. Lead's recommendation: keep the road centre (the look is still Open item 2) and say so in spec 3.
+- View span: spec 3 says the view shows 260 studs from the centre to the top or bottom edge; the code (`ViewPoint`,
+  `VIEW_SPAN` 260) shows 260 studs over the whole canvas height (130 centre to edge). One of the two needs correcting.
+  Lead's recommendation: amend spec 3 to the code (the look was reviewed as built), unless the map should zoom out 2x.
+
+## Daily rewards: footer wording and phone layout (2026-12-21, new-ui-daily-gift; design doc 4.46, HUD spec 10)
+- Footer line: the code shows "DAY n OF 7 · CLAIM TODAY'S REWARD!" or "· NEXT REWARD IN …" on the footer plate (4.42
+  moved the count line there); no spec quotes it, so the test checks only that it is drawn. Lead's recommendation:
+  write the code's wording into the spec as **proposed**.
+- Phone layout: the phone branch of `ui_daily_cards` expects Day 7 below the grid and a different column layout, but
+  `BoostDailyUi.placeDaily` keeps the desktop layout on phones (three columns, Day 7 as a fourth). No rule names a phone
+  layout. World 1 Studio (1271x406) already fails `daily_phone_day7_below_grid`, so short desktop windows take the
+  phone path too. Lead's recommendation: keep the desktop layout everywhere and retire the phone branch's two checks,
+  unless phones should get the Day-7-below layout.
+- The click `gift_account_bound_disabled` (UiSpec ~4449) still targets the VIP Gift button removed on 2026-12-08
+  (GAMEPASS_SHOP_SPEC 2). Lead's recommendation: retire it (the no-pill checks in ui_gift_cards now hold the rule).
