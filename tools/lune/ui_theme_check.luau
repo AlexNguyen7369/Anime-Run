@@ -786,5 +786,34 @@ do
 	)
 end
 
+-- 18. Studio's ui_fix_text_floor reads the Sidekick and Relic card pages too (UiFixHud indexCardPages; L37 adoption): it
+-- runs inside ui_fix_text_floor, opens both tabs as InventoryTabs' show() does, judges every card name as its real name
+-- (the config's Get by the tile's Id) at the 13 px floor, drawn and fitting its box, and puts the texts and tab back.
+do
+	local hud = fs.readFile("src/client/UiTest/UiFixHud.luau")
+	local body = hud:match("local function indexCardPages%(res%)(.-)\n\tend\n") or ""
+	check("fix_hud_pages_block", body ~= "")
+	check("fix_hud_pages_run", hud:find("indexCards%(res%)\n%s*indexCardPages%(res%)\n%s*teamTexts%(res%)") ~= nil)
+	check("fix_hud_pages_both_tabs", body:find('for _, tab in { "Sidekicks", "Relics" } do', 1, true) ~= nil)
+	check("fix_hud_pages_open_tab", body:find('gui:SetAttribute("InventoryTab", tab)', 1, true) ~= nil)
+	check("fix_hud_pages_only_page_visible", body:find("other.Visible = other == page", 1, true) ~= nil)
+	check(
+		"fix_hud_pages_real_names",
+		body:find("configs[tab].Get(tile.Name)", 1, true) ~= nil and body:find("name.Text = row.Name", 1, true) ~= nil
+	)
+	check(
+		"fix_hud_pages_drawn_floor",
+		body:find("drawnPx(name)", 1, true) ~= nil and body:find("px < FLOOR - 0.01", 1, true) ~= nil
+	)
+	check("fix_hud_pages_fits_box", body:find("fitsAt(name, FLOOR, textBox(name))", 1, true) ~= nil)
+	check("fix_hud_pages_not_vacuous", body:find('tag .. "_cards_found", tiles, ">= 5", tiles >= 5', 1, true) ~= nil)
+	check(
+		"fix_hud_pages_put_back",
+		body:find("name.Text = text", 1, true) ~= nil
+			and body:find('gui:SetAttribute("InventoryTab", was)', 1, true) ~= nil
+			and body:find("page.Visible = visible", 1, true) ~= nil
+	)
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)

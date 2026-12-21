@@ -97,7 +97,7 @@ local GREEN = {
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
 		{ "Scenarios.index_card_fit", 18 }, -- 4.42: the Index card name at 13 px (BUGS index-card-name-width)
-		{ "Scenarios.index_card_pages_fit", 23 }, -- 4.42: Sidekick / Relic card names at 13 px (BUGS index-sidekick-relic-card-name-width)
+		{ "Scenarios.index_card_pages_fit", 31 }, -- 4.42: Sidekick / Relic card names at 13 px (BUGS index-sidekick-relic-card-name-width)
 		{ "Scenarios.boss_hud_fit", 24 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
@@ -214,7 +214,7 @@ local GREEN = {
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
 		{ "Scenarios.index_card_fit", 18 }, -- 4.42: the Index card name at 13 px (BUGS index-card-name-width)
-		{ "Scenarios.index_card_pages_fit", 23 }, -- 4.42: Sidekick / Relic card names at 13 px (BUGS index-sidekick-relic-card-name-width)
+		{ "Scenarios.index_card_pages_fit", 31 }, -- 4.42: Sidekick / Relic card names at 13 px (BUGS index-sidekick-relic-card-name-width)
 		{ "Scenarios.boss_hud_fit", 24 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
@@ -464,6 +464,9 @@ if not only or only == 0 then
 	tool("sound_group_check", "lune", { "run", "tools/lune/sound_group_check" })
 	tool("analytics_check", "lune", { "run", "tools/lune/analytics_check" }) -- 2026-12-09: every Money / Gems change logged, panel names
 	tool("ui_theme_check", "lune", { "run", "tools/lune/ui_theme_check" }) -- 2026-12-08 UI fix pass: fonts, outline, radii, motion switches, picker focus
+	-- the real RacerComponents Sidekick / Relic pages draw only names IndexCardFit.PageNames sizes for (L37; BUGS
+	-- index-sidekick-relic-card-name-width)
+	tool("index_page_names_test", "lune", { "run", "tools/lune/index_page_names_test" })
 	-- the Summon altar's motion and the hub's stall motions (design doc 4.43 item 9): Server/ServerTest/AltarMotionTests offline
 	tool("altar_motion_test", "lune", { "run", "tools/lune/altar_motion_test" })
 	-- the loading screen preloads the model a team member wears, a shared one too (docs/BUGS.md loading-shared-model)

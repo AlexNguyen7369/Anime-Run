@@ -16,6 +16,8 @@
 --   Characters gallery, each drawn card's odds and Info (the speed multi) read at 14 px or more and its name and Equip
 --   caption at 13 or more, as DRAWN (as the duel block), and each fits its box at that floor size (no overflow); the
 --   gallery's host carries the 16-unit AnimeScrollFade.
+--   The Index's Sidekick and Relic pages (L37): each tab opened, every card's name, as its real name, drawn at 13 px or
+--   more and fitting its box at 13 px (index_sidekicks_* / index_relics_*).
 --   The Team page (L22): with RacerTeam/Panel open, every drawn text at 13 px or more (its tabs 14) as drawn. Its fixed
 --   texts follow the page's Fit scale (window height / 1080): run it at a short window (375 px) too.
 -- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its
@@ -284,6 +286,77 @@ function Module.Build(h)
 		h.check(res, "index_scroll_fade", fade ~= nil, true, fade ~= nil)
 		restore()
 	end
+	-- The Index's Sidekick and Relic card pages (docs/BUGS.md index-sidekick-relic-card-name-width, L37): each tab opened
+	-- as InventoryTabs' show() does (InventoryTab, then only that page visible), every card's name drawn at 13 px or more
+	-- and fitting its box at 13 px. An unowned card reads "???", so each name is judged with its real name (the
+	-- config's, by the tile's Id) for the check and put back after: the box must hold every name the page can show.
+	local function indexCardPages(res)
+		local shared = ReplicatedStorage:WaitForChild("Shared")
+		local configs = {
+			Sidekicks = require(shared:WaitForChild("SidekickConfig")),
+			Relics = require(shared:WaitForChild("RelicConfig")),
+		}
+		local restore = h.setPanels({ "RacerIndex/Panel" })
+		task.wait(0.3)
+		local gui = playerGui:FindFirstChild("RacerIndex")
+		local host = gui and gui:FindFirstChild("GridHost", true)
+		local was = gui and gui:GetAttribute("InventoryTab")
+		local shown = {}
+		for _, pageName in { "Gallery", "EnemiesPage", "SidekicksPage", "RelicsPage" } do -- InventoryTabs' pages
+			local page = host and host:FindFirstChild(pageName)
+			if page then
+				shown[page] = page.Visible
+			end
+		end
+		for _, tab in { "Sidekicks", "Relics" } do
+			local pageName = tab .. "Page"
+			local tag = "index_" .. string.lower(tab)
+			local page = host and host:FindFirstChild(pageName)
+			if gui and page then
+				gui:SetAttribute("InventoryTab", tab)
+				for other in shown do
+					other.Visible = other == page
+				end
+			end
+			task.wait(0.4) -- the deferred restyle (IndexAnimeStyle queues on InventoryTab) and layout
+			local small, spill, tiles, texts = {}, {}, 0, {}
+			for _, tile in page and page:GetChildren() or {} do
+				local name = tile:IsA("GuiObject") and drawn(tile) and tile:FindFirstChild("CharacterName")
+				local row = name and configs[tab].Get(tile.Name)
+				if name and row and row.Name then
+					tiles += 1
+					texts[name] = name.Text
+					name.Text = row.Name
+				end
+			end
+			task.wait(0.1) -- the new texts laid out
+			for name in texts do
+				if isText(name) and drawn(name) and name.AbsoluteSize.X > 0 then
+					local px = drawnPx(name)
+					if px < FLOOR - 0.01 then
+						table.insert(small, ("%s %q %.1fpx < %d"):format(name:GetFullName(), name.Text, px, FLOOR))
+					end
+					if not fitsAt(name, FLOOR, textBox(name)) then
+						table.insert(spill, ("%s %q at %d px"):format(name:GetFullName(), name.Text, FLOOR))
+					end
+				end
+			end
+			for name, text in texts do
+				name.Text = text
+			end
+			h.check(res, tag .. "_tab_shown", page ~= nil and drawn(page), true, page ~= nil and drawn(page))
+			h.check(res, tag .. "_cards_found", tiles, ">= 5", tiles >= 5)
+			list(res, tag .. "_card_name_drawn_floor", small)
+			list(res, tag .. "_card_text_fits_at_floor", spill)
+		end
+		for page, visible in shown do
+			page.Visible = visible
+		end
+		if gui then
+			gui:SetAttribute("InventoryTab", was)
+		end
+		restore()
+	end
 	-- The Team page (docs/BUGS.md team-fixed-text-under-13, L22): with RacerTeam/Panel open, every drawn text reads at
 	-- 13 px or more (tabs 14), as drawn; its fixed texts are drawn times the page's Fit scale (window height / 1080), so
 	-- this bites at short windows (run again at 375 px or so)
@@ -313,6 +386,7 @@ function Module.Build(h)
 	function scenarios.ui_fix_text_floor(res)
 		textFloor(res)
 		indexCards(res)
+		indexCardPages(res)
 		teamTexts(res)
 	end
 

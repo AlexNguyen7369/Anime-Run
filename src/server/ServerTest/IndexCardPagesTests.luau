@@ -45,6 +45,24 @@ function Tests.index_card_pages_fit()
 					("%.2f px"):format((one + grow) * scale),
 					("%d px"):format(lines * fit.FLOOR)
 				)
+				-- Independent of the fit's 0.72 em estimate (BossHudFit.Lines): no wrap puts more than the box's width of
+				-- glyphs on a line, so a name's letters (spaces and marks left out) at a narrow MIN_EM need at least
+				-- ceil(letters / box) lines; the grown row holds that many at 13 px.
+				local box = (fit.CellWidth(variant) - 2 * fit.Pad) * scale
+				local least, which = 1, nil
+				for _, name in names or {} do
+					local letters = #string.gsub(name, "[%s%p]", "")
+					local need = math.ceil(letters * MIN_EM * fit.FLOOR / box)
+					if need > least then
+						least, which = need, name
+					end
+				end
+				flag(
+					tag .. "name_row_holds_narrow_lower_bound",
+					(one + grow) * scale >= least * fit.FLOOR - 0.01,
+					("%.2f px"):format((one + grow) * scale),
+					("%d px (%d lines: %s)"):format(least * fit.FLOOR, least, tostring(which))
+				)
 			end
 		end
 	end
