@@ -819,6 +819,8 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   13 px floor (4.42), so phones break one rule or the other until you choose. The 8 px clearance below Race and above
   TURBO reuses the band GAP (implementation choice, no doc value).
 - ANSWERED 2026-12-21, owner (lead's recommendation): duel panels move into the shared 4.42 band; DUEL_SPEC 3 rewritten.
+- DONE 2026-12-21 (agent 2, leftovers L24): DUEL_SPEC 3 rewritten; DuelUi fits through PanelBand.Fit; ui_layout's
+  duel checks are the band panels' (UiSpec.BandPanels).
 
 ## Block-built models after the normals fix (2026-12-21, agent 3, leftovers L12; BUGS sidekick-block-normals)
 - tools/blender/build_boss_event.py built every chamfered block with a self-crossing ring, so faces twisted. Fixed in

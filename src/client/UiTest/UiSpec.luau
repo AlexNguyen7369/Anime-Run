@@ -987,6 +987,9 @@ UiSpec.BandPanels = {
 	["CheckpointUi/Panel"] = 1200,
 	["DailyBoosts/ModalBackdrop/Modal"] = 1200,
 	["RacerBackpack/Panel"] = 1200, -- its frame is 670 tall, not 620 (4.46 Items; UiResponsive.FrameHeights)
+	-- the duel panels (owner 2026-12-21, DUEL_SPEC 3 rewritten: in the shared band like every other panel)
+	["DuelUi/PickPanel"] = 1200,
+	["DuelUi/InvitePanel"] = 1200,
 	-- retired: RacerTeam/Panel, Team Setup is a full-screen page (design doc 4.45, owner 2026-11-17)
 	-- retired: RacerWelcome/Panel, no offline credit (design doc 4.19, owner 2026-11-03)
 }
@@ -3694,9 +3697,10 @@ UiSpec.Duel = {
 	ShowGrace = 0.3, -- s after a message for the UI to show its state
 	Grace = 0.75, -- s around the "about 1 s" / "3 s" hide times
 	BoundaryGuard = 0.25, -- s around each whole second of the countdown where either text is accepted
-	-- The panels ui_layout places like the other panels: centred horizontally, top at least UiSpec.PanelTopMargin
-	-- below the Race button, bottom at least that far above the TURBO LUCK bar (the rule the progression panels
-	-- already have; no new number). <prefix>_centred_x / _below_autorace / _above_turbo at every viewport.
+	-- The panels' check prefixes. Since the owner's 2026-12-21 answer (DUEL_SPEC 3) they sit in the shared panel band
+	-- (design doc 4.42 "Panel size"; the phone band on phones), are UiSpec.BandPanels, and ui_layout judges them with
+	-- the band checks at every viewport: <prefix>_centred_x (in the band), _below_autorace / _above_turbo (the band's
+	-- limits), _clear_of_nav, _inside_band, _band_centred_y and _positive_size.
 	Panels = { ["DuelUi/PickPanel"] = "duel_pick_panel", ["DuelUi/InvitePanel"] = "duel_invite_panel" },
 	-- The server fixtures' message content (UiTestSetup duel_*)
 	Fixture = { Opponent = "UiTestRival", Tracks = { 1, 2, 3 }, Track = 2, SecondTracks = { 2 } },
