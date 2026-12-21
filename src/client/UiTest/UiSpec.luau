@@ -4182,6 +4182,19 @@ UiSpec.CharacterCast = {
 	Rarities = { Common = 1, Uncommon = 7, Rare = 7, Epic = 9, Legendary = 9, Mythic = 9, Secret = 2 },
 	-- spec "Event-only characters": also in the Index with their odds; not part of Count / Rarities
 	Events = { ds_water = "rain", jk_night = "night", sea_gold = "gold" },
+	CatchAll = "sea_navigator", -- the one Chance = 1 (owner 2026-11-03: every rollable character has a number)
+}
+-- Each world's Index cast (L20c): Catalog.All() is the place's world only, so ui_catalog_manifest compares with that
+-- world's row. World 2: docs/CHARACTER_GACHA_SPEC.md "World 2 cast", docs/WORLD2_SPEC.md "Cast in game" (43 characters,
+-- no event-only ones; Server/ServerTest/World2CastTests CAST).
+UiSpec.CharacterCastByWorld = {
+	[1] = UiSpec.CharacterCast,
+	[2] = {
+		Count = 43,
+		Rarities = { Common = 1, Uncommon = 5, Rare = 6, Epic = 8, Legendary = 9, Mythic = 10, Eternal = 4 },
+		Events = {},
+		CatchAll = "punch_rider",
+	},
 }
 
 -- Sidekick summon screen (Client/SidekickUi, assets/studio/RacerSidekicks.rbxm; design doc 4.36, docs/SIDEKICK_SPEC.md "Summon
