@@ -19,6 +19,7 @@ local UI = "src/client/UiTest"
 -- Scenario functions registered in Scenarios.luau but deliberately in no TestConfig list.
 local ONLY_WIRED = {
 	plaza_build_pending = "PlazaBuildTests.PENDING is empty since the merchants (2026-11-25): nothing to run",
+	harness_scripts_guard_studio = "an Edit-mode manual run only (lead 2026-12-21): it reads Script.Source, which needs plugin security; offline cover: tools/lune/harness_guard_check",
 }
 -- Exported functions of *Tests modules that are helpers, not scenarios (called by a scenario, never run alone).
 local HELPERS = {}
