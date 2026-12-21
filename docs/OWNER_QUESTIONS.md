@@ -818,3 +818,13 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   13 px). On phones it is too short: at 874x402 the area is about 164 px tall and Body draws about 10.9 px, under the
   13 px floor (4.42), so phones break one rule or the other until you choose. The 8 px clearance below Race and above
   TURBO reuses the band GAP (implementation choice, no doc value).
+
+## Block-built models after the normals fix (2026-12-21, agent 3, leftovers L12; BUGS sidekick-block-normals)
+- tools/blender/build_boss_event.py built every chamfered block with a self-crossing ring, so faces twisted. Fixed in
+  249dc5b3 (faces outward by construction, a build check fails on an inward face). Nothing in assets/ was rebuilt or
+  uploaded, so the game looks the same today.
+- The next build of any block-built model changes its approved look (141 of 272 parts change shading, same face counts):
+  boss_raga, side_raga, side_ant, side_curse, side_dogs, side_fist, side_fox, side_knight, side_pig, side_reaper,
+  side_reindeer. boss_golem (QUAD loft) likely has the same twist, not fixed.
+- Question: re-render, review and re-upload these 11 (before/after sheet: assets/review/block_normals_2026-12-21/),
+  and should boss_golem's loft be fixed the same way?
