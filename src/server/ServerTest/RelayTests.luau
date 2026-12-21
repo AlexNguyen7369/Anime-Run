@@ -114,6 +114,9 @@ function Tests.relay()
 		-- every message a client would get
 		local inbox, raceInbox = {}, {}
 		local attrsAtResult = {} -- player -> whether any Relay* attribute was still set when a Result fired
+		-- player -> runner whose attributes the Result snapshots (runnerAtResult): a check judges later writes by value,
+		-- since under deferred signals (Studio) a write made before the Result in the same step reaches a handler after it
+		local snapRunner, runnerAtResult = {}, {}
 		Relay.SetNotify(function(p, msg)
 			inbox[p] = inbox[p] or {}
 			table.insert(inbox[p], msg)
@@ -123,6 +126,10 @@ function Tests.relay()
 					set = set or p:GetAttribute(name) ~= nil
 				end
 				attrsAtResult[p] = set
+				local runner = snapRunner[p]
+				if runner and runnerAtResult[p] == nil then
+					runnerAtResult[p] = runner:GetAttributes()
+				end
 			end
 		end)
 		Relay.SetRaceNotify(function(p, event)
@@ -598,11 +605,15 @@ function Tests.relay()
 		Relay.Respond(e, true)
 		Relay.Launch(h3)
 		local h3Run = runOf[h3]
-		-- nothing touches the ended run after its EndLeg (PR #48 re-review): no runner attribute write after the Result
+		-- nothing touches the ended run after its EndLeg (PR #48 re-review): no runner attribute write after the Result.
+		-- Judged by value against the Result's snapshot: a write in the same step before the Result (a power-up on the
+		-- stretch finishTrack jumps over) reaches a deferred handler after the Result but leaves the values as snapshotted.
 		local h3Runner = held[h3]
+		snapRunner[h3] = h3Runner
 		local writesAfter = {}
 		local watch = h3Runner.AttributeChanged:Connect(function(name)
-			if attrsAtResult[h3] ~= nil then -- set when h3's Result was sent
+			local snap = runnerAtResult[h3] -- set when h3's Result was sent
+			if snap and h3Runner:GetAttribute(name) ~= snap[name] then
 				table.insert(writesAfter, name)
 			end
 		end)
@@ -616,6 +627,23 @@ function Tests.relay()
 			#writesAfter > 0 and table.concat(writesAfter, ",") or 0,
 			0
 		)
+		local changed, snap = {}, runnerAtResult[h3]
+		if snap == nil then
+			table.insert(changed, "no snapshot")
+		else
+			local attrsNow = h3Runner:GetAttributes()
+			for name in attrsNow do
+				if attrsNow[name] ~= snap[name] then
+					table.insert(changed, name)
+				end
+			end
+			for name in snap do
+				if attrsNow[name] == nil then
+					table.insert(changed, name)
+				end
+			end
+		end
+		flag("runner_values_as_at_result", #changed == 0, #changed > 0 and table.concat(changed, ",") or 0, 0)
 		flag(
 			"ended_runner_no_track",
 			h3Runner:GetAttribute("RunTrack") == nil,
