@@ -1,3 +1,5 @@
+## RESUME HERE (2026-12-21, agent 1): leftovers L7 tag-in PrimaryPart on orch/leftovers/tagin-camera (off leftovers ce7bf96b), pushed af79f9af
+- Root cause measured in W1: the PrimaryPart reference replicated before the new Torso. Fix: RunnerService.ApplyCharacter re-sets it two Heartbeats later. Studio scenario ui_tagin_primarypart plus fixture tagin_primarypart. Offline red 0 (W1 86 / 8576, W2 84 / 8265), audit PASS. merge-tree with rec7: my files clean; docs/BOARD.md conflicts already between leftovers and rec7. W1 returned to repo rojo.
 ## RESUME HERE (2026-12-16, lead): rec7 complete except relay (owner spec review). Draft PR #47 feature/alex/rec7 -> main at c13b038b, fresh review APPROVE; not merged (owner). Next: owner answers in nightly-report.md 2026-12-16 Blocked; then relay build per docs/RELAY_SPEC.md.
 
 ## RESUME HERE (2026-12-16, agent 1): Backpack stars inside the card on orch/rec7/stars-backpack (off rec7 f49eaa9f), pushed 9d0a021a
