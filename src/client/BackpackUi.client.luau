@@ -1161,6 +1161,8 @@ end)
 local tabButtons = {}
 for order, name in TAB_NAMES do
 	tabButtons[order] = tabs[name].Button
+	-- design doc 4.27: these may shrink on phones to fit (AnimeSkin's one exception to the 13 px floor)
+	tabButtons[order]:SetAttribute("AnimeRailTab", true)
 end
 for order, setLit in g.Tabs(tabButtons) do
 	tabs[TAB_NAMES[order]].SetLit = setLit

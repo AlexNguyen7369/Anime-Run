@@ -126,6 +126,7 @@ local HEADINGS = {
 	["ROLL ODDS"] = { "確率", "" },
 }
 
+local TEXT_FLOOR = 13 -- px, design doc 4.42 "Nothing under 13 px" (as Client/AnimeSkin.TextFloor)
 local Dojo = { Colors = C, Fonts = F, Roles = ROLES }
 Style.Dojo = Dojo
 
@@ -353,6 +354,12 @@ function Dojo.Heading(title)
 			Active = false,
 		})
 	Dojo.Text(sub, "Item", C.InkSoft)
+	-- Design doc 4.42 "Nothing under 13 px" holds for decoration too (4.46's "decoration only" is about language, lead
+	-- 2026-12-21): the kanji and the sub line keep their sizes and never shrink under 13 px.
+	for _, label in { kanji, sub } do
+		local limit = label:FindFirstChild("AnimeFloor") or make("UITextSizeConstraint", "AnimeFloor", label, {})
+		limit.MinTextSize = TEXT_FLOOR
+	end
 	local last = nil
 	local function place(px, width)
 		last = { px, width }
@@ -434,8 +441,9 @@ local function text(label, max)
 		label.TextScaled = true
 		local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
 			or make("UITextSizeConstraint", "AnimeLimit", label, {})
-		limit.MinTextSize = 10
-		limit.MaxTextSize = max
+		-- design doc 4.42: never under 13 px (as Client/AnimeSkin.FloorLimit)
+		limit.MaxTextSize = math.max(max, TEXT_FLOOR)
+		limit.MinTextSize = TEXT_FLOOR
 	end
 end
 function Style.Apply(gui)
