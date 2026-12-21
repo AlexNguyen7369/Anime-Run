@@ -562,8 +562,9 @@
 559. 2026-12-17 — Alex Nguyen — Relay client after the PR #48 review: a relay Lobby keeps the solo-run loser screen, exhausted toast and ghost (suppressed only while Running or the card shows), and Result.Failed titles the card RELAY ENDED; offline red 0, audit PASS (orch/rec7/relay-run-4 66821a3a).
 560. 2026-12-17 — Alex Nguyen — Relay runs built and merged into feature/alex/rec7 (server, lobby and in-run UI, plus every PR #48 review fix); draft PR #48 open, Studio verification pending the Mac tunnel.
 561. 2026-12-17 — Alex Nguyen — PR #48 re-review notes fixed (no writes after a relay loss, host busy check on every invite, accept card declines on any dismissal, lobby panel opens only on joining); unseen-card rule decided; PanelSwitch delayed open logged in BUGS.
+562. 2026-12-21 — Alex Nguyen — Relay Studio run: server relay 159/160 in both worlds (test left 7 Relay.Hooks patched); fixed and the lune runner now mirrors the Studio patches_restored check (7de54b5a); lobby and W1 banner Studio fails delegated to agents 2 and 3.
 
 ## What's next
-**Verify relay runs in Studio in both worlds (relay, ui_relay_lobby, ui_relay_run and _phone, then the full server and UI runs against main baselines), get a fresh re-review of PR #48, and hand it to the owner to merge.**
+**Fix the relay Studio failures (ui_relay_lobby 87/10 in both worlds; ui_relay_run banner over the roll toast at 1271x406), then re-run relay, the relay UI scenarios and the full server and UI runs in both worlds against the main baselines, and hand PR #48 to the owner.**
 
-**Why this is next:** relay is the last rec7 deliverable; the code is complete and green offline, but the camera, hold and hand-off only show in Studio, and the PR's own merge condition requires those runs.
+**Why this is next:** PR #48 (relay, the last rec7 deliverable) stays a draft until it is green in Studio; the owner's merge depends on it.
