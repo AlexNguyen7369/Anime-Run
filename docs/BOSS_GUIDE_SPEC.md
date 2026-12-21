@@ -37,6 +37,9 @@ are the owner's too. Owner 2026-11-25 "yes to all": the lines below and popup la
 ## Below rebirth 1
 Owner 2026-11-25: he does not talk to a player below rebirth 1 (`SidekickConfig.HudFromRebirth`, the level that shows the Bosses button). He
 still stands there. **Proposed**: his prompt is off for that player and comes on when they reach it; the server builds it off, the client turns it on.
+The level read is the highest rebirth reached, `RebirthBest` through `RebirthConfig.Best` (design doc 4.52, owner
+2026-12-09: the 4.36 gates read it), so an Ascend never silences him; a test of "below rebirth 1" lowers both attributes
+(docs/BUGS.md boss-guide-below-rebirth-fixture).
 
 ## Lines
 Approved (owner 2026-11-25). Numbers come from `BossEventConfig` and `SidekickConfig`; the hourly interval (owner 2026-12-03) and 5% are owner rules. No odds, prices or placeholder numbers.
