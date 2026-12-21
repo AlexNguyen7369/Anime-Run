@@ -152,7 +152,7 @@ local function swatch(parent, item, kind, pos, size)
 end
 
 local sortMode = SORTS[1]
-local function ownedCars()
+local function ownedCharacters()
 	return RosterCard.Owned(player, sortMode)
 end
 
@@ -801,7 +801,7 @@ function render()
 	elseif inRelics then
 		shown = renderRelics()
 	elseif current == "Characters" then
-		local owned = ownedCars()
+		local owned = ownedCharacters()
 		local still = false
 		for _, spec in owned do
 			still = still or spec.Id == chosenCharacter

@@ -4393,7 +4393,7 @@ table.insert(UiSpec.Clicks, {
 -- Misc tab (the old Bag is gone). The generated header keeps one visible tab, CharactersTab, which shows the character gallery
 -- and asks the server nothing; the CONSUMABLES tab and its host stay hidden (ui_index index_no_consumables_view).
 UiSpec.IndexTabs = {
-	CarsTab = "RacerIndex/Panel/Face/Header/Face/CharactersTab",
+	CharactersTab = "RacerIndex/Panel/Face/Header/Face/CharactersTab",
 	ConsumablesTab = "RacerIndex/Panel/Face/Header/Face/ConsumablesTab",
 	GridHost = "RacerIndex/Panel/Face/GridHost",
 	ConsumablesHost = "RacerIndex/Panel/Face/ConsumablesHost",

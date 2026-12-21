@@ -100,7 +100,7 @@ local function sideTabs(refs, enemies)
 	return sidekicks, relics
 end
 
-function Tabs.Attach(refs, player, refreshCars)
+function Tabs.Attach(refs, player, refreshCharacters)
 	local enemies = enemiesTab(refs)
 	local enemiesFace = enemies.Face
 	local sidekicksTab, relicsTab = sideTabs(refs, enemies)
@@ -134,7 +134,7 @@ function Tabs.Attach(refs, player, refreshCars)
 		markTab(enemiesFace, tab == "Enemies")
 		markTab(sidekicksFace, tab == "Sidekicks")
 		markTab(relicsFace, tab == "Relics")
-		refreshCars()
+		refreshCharacters()
 	end
 	refs.CharactersTab.Activated:Connect(function()
 		if refs.Gui:GetAttribute("InventoryTab") ~= "Characters" then
