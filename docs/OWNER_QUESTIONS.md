@@ -907,3 +907,12 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 ## Biome specs disagree on mesh preloading (2026-12-21, biome-meshes-test audit)
 - BIOME_ENVIRONMENT_SPEC 8 says BiomeMeshes preloads Mesh, Texture and Skybox rows; BIOME_DRESSING_SPEC "Assets" item 3
   and the code preload Texture and Skybox only. Lead's recommendation: amend BIOME_ENVIRONMENT_SPEC 8 to match the code.
+
+## Nine more Sidekicks with the block chord fault (2026-12-21, block-rebuild; BUGS w2-sidekick-block-chords)
+- side_acrobat, side_box, side_cat, side_dark, side_dragon, side_general, side_hound, side_lucky and side_shaman (built
+  through sidekick_solid.solid_blocks) carry the same chord faces the golem had: a rebuild changes their shading (54
+  parts, same faces and points). All 9 are uploaded today. Lead's recommendation: fix solid_blocks the same way, rebuild,
+  review sheet, re-upload with the others. Question: include them?
+- Upload status: the 76 portraits, the 12 rebuilt models and World 2 batch 11 are ready (manifests in
+  assets/review/portrait_outline_2026-12-21/ and block_normals_2026-12-21/, docs/W2_REEXPORT_PLAN.md). Uploading needs
+  ROBLOX_OPEN_CLOUD_KEY and ROBLOX_CREATOR_ID on the devbox (not set).
