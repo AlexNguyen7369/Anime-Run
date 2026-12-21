@@ -1610,8 +1610,9 @@ local function perfStructure()
 		g.done()
 	end
 	-- EDGE LAYERS (PERF-07): World 2's band is EdgeHaze.Layers() nested full-height layers; REDUCED EFFECTS (design doc
-	-- 4.10 "Heavy layers follow the REDUCED EFFECTS setting", BIOME_ENVIRONMENT_SPEC.md:752) must thin it. Proposed: at
-	-- most 3 layers when reduced (a solid base, one soft step and the top fade), Layers(true)
+	-- 4.10 "Heavy layers follow the REDUCED EFFECTS setting", BIOME_ENVIRONMENT_SPEC.md:752) must thin it. Approved
+	-- (owner 2026-11-30, BIOME_ENVIRONMENT_SPEC.md:525): at most 3 layers when reduced, Layers(true); which 3 is
+	-- proposed (:526, EdgeHaze.REDUCED_STEPS: the near-solid base, one soft step half way up the fade, the faint top)
 	do
 		local g = perfGroup("EDGE LAYERS")
 		local EH = req(Shared.EdgeHaze)
