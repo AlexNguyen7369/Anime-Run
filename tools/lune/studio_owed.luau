@@ -195,6 +195,37 @@ local function clickNeeds(source, id)
 	return ids
 end
 
+-- Setups the runner's full 'restore' (UiTestSetup setups.restore) does not undo: only the client's UiTestSetupRequest
+-- 'restore:<id>' does, and the server datamodel has no route to it. A click row needing one would leak it into every
+-- later row, so the build check refuses it (L31b, lead 2026-12-21: no new server route).
+local UNDONE_ONLY_BY_CLIENT = {
+	no_passes = "passes stay off for the rest of the session",
+}
+
+-- Problems for this branch's click rows whose NeedSetup holds such a setup, naming the row and the setup.
+local function leakProblems(world, rows, needsOf)
+	local problems = {}
+	for _, row in rows do
+		if row.kind == "click" and row.branch == HERE_BRANCH then
+			for _, id in needsOf(row.name) or {} do
+				if UNDONE_ONLY_BY_CLIENT[id] then
+					table.insert(
+						problems,
+						("World %d line %d %s: NeedSetup %s, which the server restore can not undo (%s)"):format(
+							world,
+							row.line or 0,
+							row.name,
+							id,
+							UNDONE_ONLY_BY_CLIENT[id]
+						)
+					)
+				end
+			end
+		end
+	end
+	return problems
+end
+
 -- Run order: every server row, then the UI rows, each in table order.
 local function order(rows)
 	local out = {}
@@ -375,6 +406,8 @@ for w in WINDOW do
 		end
 	end
 	check(("world%d_click_needs_readable"):format(w), #unreadable == 0, table.concat(unreadable, "; "))
+	local leaks = leakProblems(w, worlds[w] or {}, needsOf)
+	check(("world%d_click_needs_restorable"):format(w), #leaks == 0, table.concat(leaks, "; "))
 end
 for w in WINDOW do
 	local rows = worlds[w] or {}
@@ -532,6 +565,33 @@ check(
 	"runner_restore_failure_not_pass",
 	string.find(code(template), 'if problem then[^\n]*%s+return "error", nil, nil, { "restore " %.%. problem') ~= nil
 )
+
+print("[STUDIO_OWED] setups restore can not undo (L31b)")
+-- lead 2026-12-21: no new server route; a click row needing a setup the full 'restore' leaves in place fails the build
+do
+	local fixture = {
+		{ name = "showcase_x", kind = "click", branch = HERE_BRANCH, line = 7 },
+		{ name = "plain_y", kind = "click", branch = HERE_BRANCH, line = 8 },
+	}
+	local fixtureNeeds = { showcase_x = { "auto_racing", "no_passes" }, plain_y = { "spy" } }
+	local problems = leakProblems and leakProblems(1, fixture, function(name)
+		return fixtureNeeds[name]
+	end) or {}
+	check(
+		"leak_row_and_setup_named",
+		#problems == 1
+			and string.find(problems[1], "showcase_x", 1, true) ~= nil
+			and string.find(problems[1], "no_passes", 1, true) ~= nil,
+		table.concat(problems, "; ")
+	)
+	local known = {}
+	for id in UNDONE_ONLY_BY_CLIENT or {} do
+		if not string.find(uiSpec, '\n%s*Id = "' .. id .. '",') then
+			table.insert(known, id)
+		end
+	end
+	check("leak_ids_are_setups", UNDONE_ONLY_BY_CLIENT ~= nil and #known == 0, table.concat(known, ", "))
+end
 
 print("[STUDIO_OWED] reader verdicts (L31)")
 -- read_owed's classify(row, full, summary, cut) -> verdict, detail: a PASS needs a result line that says so.

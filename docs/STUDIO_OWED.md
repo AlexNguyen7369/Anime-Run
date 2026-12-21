@@ -17,7 +17,8 @@ Rules for the tables (checked by `tools/lune/studio_owed`):
 - Kind is `server` (ServerTestOnly + ServerTestRun), `ui` (UiTestScenario) or `click` (UiTestClick, a UiSpec.Clicks Id). A UI scenario's server fixtures (its
   UiScenarios.Needs) run on their own. A click row gets the server setups ui-tester runs round a click: `snapshot`, the
   click's UiSpec NeedSetup ids (read at build time; a computed NeedSetup fails the build check), the click, then `restore`
-  (L31). The press itself is still a real mouse press: whoever drives Studio presses at the harness's `[UITEST] CLICK`
+  (L31). A click whose NeedSetup holds a setup that `restore` cannot undo (`no_passes`) fails the build check
+  (L31b). The press itself is still a real mouse press: whoever drives Studio presses at the harness's `[UITEST] CLICK`
   target and sets UiTestClickDone, as for any click; with no press the row times out.
 - A UI or click row is PASS only when the client's Output shows its result line and that line passed; a relay pass with no
   readable line is UNVERIFIED, which is not a pass (L31).

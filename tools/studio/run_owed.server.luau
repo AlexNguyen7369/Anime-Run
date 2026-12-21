@@ -11,6 +11,12 @@
 --     the server setups ui-tester runs round a click (UiSpec.ServerSetup, Server/ServerTest/UiTestSetup): 'snapshot',
 --     then the click's NeedSetup ids (row.setup, from UiSpec at build time), and 'restore' after it, whatever happened.
 --     A setup that fails makes the row an error without clicking.
+--     Known limits (lead 2026-12-21, accepted as they are):
+--       - the full 'restore' cannot undo no_passes, so studio_owed refuses a click row that needs it (L31b);
+--       - studio_owed reads a click's NeedSetup from the first `Id = "<id>",` in UiSpec;
+--       - rows of a branch other than leftovers get setup = {} (that UiSpec may differ), so they run without fixtures;
+--       - read_owed spots a cut [UITEST] line by its "scenario" key, so a line cut before that key goes unnoticed
+--         (the verdict does not depend on it).
 --   Each row has a budget (seconds); past it the row is a timeout and the next one starts.
 -- Results: ReplicatedStorage OwedResults (JSON list of { name, kind, viewport, result, seconds, pass, fail, fails }),
 -- then OwedDone = true.
