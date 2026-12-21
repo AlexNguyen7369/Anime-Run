@@ -896,3 +896,10 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   GetPivot; the bob is vertical only over the pivot's x/z; the rock is a roll about the pivot's Z; ReducedStill moves
   again once ReduceEffects is off; its parts return exactly to rest. Lead's recommendation: write them into
   BIOME_DRESSING_SPEC "Ambient motion" as they are.
+
+## World 2 dark props: re-export batch 11 (2026-12-21, dark-props-bake; BUGS w2-dark-props)
+- The colour fix is in code and 100 of 112 World 2 meshes were re-exported 2026-11-26. 12 still use the 2026-11-23
+  uploads with linear colours; 10 of them are placed and draw dark in game (AntIsland IslandVolcano; DevilTokyo HQ;
+  ElvenPlains RuinedCastle, Town; HauntedTunnel Mountain, School, OldWoodHouse; KaijuBase DefenseHQ; RuinedCityZ HeroHQ,
+  Crater). Steps: docs/W2_REEXPORT_PLAN.md batch 11 (bake, upload with your Open Cloud key, Studio compare, apply).
+- Lead's recommendation: go. Question: upload batch 11?
