@@ -38,7 +38,7 @@ function Tests.gems()
 		)
 		-- audit 2026-11-29 T-03: the amounts as the spec's literals, so the checks below (which read GemConfig) are pinned
 		-- to the doc: docs/SIDEKICK_SPEC.md:20 "Track n pays n Gems per win, plus 10 x n on first clear" and :21 "Each
-		-- daily task pays 5 Gems and each weekly task 25". Placeholders (design doc 4.35, GAME_DESIGN_REQUIREMENTS.md:418).
+		-- daily task pays 5 Gems and each weekly task 25". Placeholders (design doc 4.35, GAME_DESIGN_REQUIREMENTS.md:436).
 		for n = 1, 10 do
 			flag("gem_track_win_literal_" .. n, GemConfig.TrackWin(n) == n, GemConfig.TrackWin(n), n)
 			flag("gem_first_clear_literal_" .. n, GemConfig.FirstClear(n) == 10 * n, GemConfig.FirstClear(n), 10 * n)

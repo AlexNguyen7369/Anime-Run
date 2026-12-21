@@ -25,11 +25,11 @@ local TERRAIN_WAIT = 120 -- s for TerrainReady (the 45 s budget plus a slow Stud
 -- proposed (audit PERF-02): RaceService.PUBLISH_INTERVAL; the runner contract allows 0.25 s between RunDistance
 -- updates, and a 0.1 s stall plus one publish period stays inside it
 Tests.BUILD_STALL_MAX = 0.1
-Tests.TERRAIN_SECONDS_MAX = 45 -- docs/BIOME_ENVIRONMENT_SPEC.md:145 (placeholder target there)
+Tests.TERRAIN_SECONDS_MAX = 45 -- docs/BIOME_ENVIRONMENT_SPEC.md:154 (approved budget there, owner 2026-11-30)
 Tests.TERRAIN_STEP_MAX = 0.05 -- proposed (audit PERF-03): three 60 Hz frames, half of PUBLISH_INTERVAL
 Tests.ROUTE_WAYPOINTS = 8548 -- World 1's live route (audit census, RaceService.GetRoute().Path.WorldWaypoints)
 Tests.ROUTE_PACK = 256 -- proposed (audit PERF-10): one container per route plus one packed value per 256 waypoints
--- WORLD2_SPEC.md:519 (proposed there): a whole track's effects hold at most 400 steady particles
+-- WORLD2_SPEC.md:525 (proposed there): a whole track's effects hold at most 400 steady particles
 -- (TrackFxConfig.Budget.MaxParticlesPerTrack); proposed (audit PERF-11): one runner's aura and trail no more than that
 Tests.RUNNER_PARTICLES_MAX = 400
 Tests.DUEL_TICKS = 10000
