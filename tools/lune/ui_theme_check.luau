@@ -1010,7 +1010,7 @@ do
 	-- to a fit / floor helper in its file. KNOWN_OPEN: the Summon page's labels have no floor at all (reported to the lead
 	-- 2026-12-21 by the test-writer, adopting team-bonus-link-floor; no Studio check reads the Summon page's sizes): the
 	-- count is pinned, so a new unfloored call fails and a fix must lower it here.
-	local KNOWN_OPEN = { ["src/client/SummonScroll.luau"] = 5 }
+	local KNOWN_OPEN = {} -- SummonScroll was 5 (summon-scroll-text-floor, fixed in L38: floorText on each label)
 	local open = {}
 	for path, source in files do
 		if path:find("^src/client/") and path ~= TEAM and path ~= "src/client/DojoScroll.luau" then
@@ -1111,6 +1111,432 @@ do
 		body:find("name.Text = text", 1, true) ~= nil
 			and body:find('gui:SetAttribute("InventoryTab", was)', 1, true) ~= nil
 			and body:find("page.Visible = visible", 1, true) ~= nil
+	)
+end
+
+-- 19. Leftovers L38 (docs/BUGS.md summon-scroll-text-floor). Run, not read: the floor code is cut out of its file and run
+-- on stand-in instances (Lune's Instances have no signals), so what is checked is the size each text ends at.
+-- (a) Team "View" link: TeamUi's own floorText and fitLink are run at short window heights (k = height / 1080); the
+-- link's text (floorText's size) must fit its label (DojoScroll's LinkLabel share of the button's height), and the
+-- button stay clear of the pill below (bonusPill's y) and inside the left scroll (SCROLL_R). fitLink is proposed.
+-- (b) Summon page: SummonScroll's floorText, label() and its page-wide floorAll block are run on a stand-in canvas with
+-- a ResponsiveScale: every text on the canvas (the template's, nested, label()'s, added later, turned to scaled) ends at
+-- >= 13 px drawn (a scaled one gets a constraint Min >= 13, a fixed one TextSize x k >= 13 and never under its own
+-- size), and again after each change of the canvas's Scale, in both directions (no ratchet).
+do
+	-- Stand-in instances: only what the floor code calls. Property signals fire at once; task.defer is queued.
+	local function signal()
+		local s = { fns = {} }
+		function s:Connect(fn)
+			table.insert(self.fns, fn)
+			return { Disconnect = function() end }
+		end
+		function s:Fire(...)
+			for _, fn in table.clone(self.fns) do
+				fn(...)
+			end
+		end
+		return s
+	end
+	local DEFAULTS = { TextScaled = false, TextSize = 14, MinTextSize = 1, MaxTextSize = 100, Scale = 1 }
+	local M = {}
+	local mock
+	function M:IsA(class)
+		return rawget(self, "_class") == class
+	end
+	function M:GetChildren()
+		return table.clone(rawget(self, "_kids"))
+	end
+	function M:GetDescendants()
+		local out = {}
+		local function go(o)
+			for _, c in rawget(o, "_kids") do
+				table.insert(out, c)
+				go(c)
+			end
+		end
+		go(self)
+		return out
+	end
+	function M:FindFirstChild(name)
+		for _, c in rawget(self, "_kids") do
+			if c.Name == name then
+				return c
+			end
+		end
+		return nil
+	end
+	function M:FindFirstChildOfClass(class)
+		for _, c in rawget(self, "_kids") do
+			if rawget(c, "_class") == class then
+				return c
+			end
+		end
+		return nil
+	end
+	function M:GetAttribute(k)
+		return rawget(self, "_attrs")[k]
+	end
+	function M:SetAttribute(k, v)
+		rawget(self, "_attrs")[k] = v
+	end
+	function M:GetPropertyChangedSignal(p)
+		local sigs = rawget(self, "_changed")
+		sigs[p] = sigs[p] or signal()
+		return sigs[p]
+	end
+	local meta = {
+		__index = function(o, k)
+			if M[k] then
+				return M[k]
+			end
+			local v = rawget(o, "_props")[k]
+			if v == nil then
+				return DEFAULTS[k]
+			end
+			return v
+		end,
+		__newindex = function(o, k, v)
+			local props = rawget(o, "_props")
+			local old = o[k]
+			if k == "Parent" then
+				if old then
+					local kids = rawget(old, "_kids")
+					table.remove(kids, table.find(kids, o))
+				end
+				props.Parent = v
+				if v then
+					table.insert(rawget(v, "_kids"), o)
+					local a = v
+					while a do
+						rawget(a, "DescendantAdded"):Fire(o)
+						a = rawget(a, "_props").Parent
+					end
+				end
+				return
+			end
+			props[k] = v
+			local sig = rawget(o, "_changed")[k]
+			if old ~= v and sig then
+				sig:Fire()
+			end
+		end,
+	}
+	function mock(class, name, props, parent)
+		local o = setmetatable({
+			_class = class,
+			_props = { Name = name or class },
+			_kids = {},
+			_attrs = {},
+			_changed = {},
+			DescendantAdded = signal(),
+		}, meta)
+		for k, v in props or {} do
+			o[k] = v
+		end
+		if parent then
+			o.Parent = parent
+		end
+		return o
+	end
+	local deferred = {}
+	local function flush()
+		while #deferred > 0 do
+			table.remove(deferred, 1)()
+		end
+	end
+	local function env(extra)
+		local e = {
+			math = math,
+			string = string,
+			table = table,
+			pairs = pairs,
+			ipairs = ipairs,
+			tostring = tostring,
+			Instance = {
+				new = function(class)
+					return mock(class)
+				end,
+			},
+			task = {
+				defer = function(fn, ...)
+					local args = table.pack(...)
+					table.insert(deferred, function()
+						fn(table.unpack(args, 1, args.n))
+					end)
+				end,
+			},
+		}
+		for k, v in extra do
+			e[k] = v
+		end
+		return e
+	end
+	-- source:sub from the line starting `from` up to the end of the first line equal to `to` after it
+	local function cut(source, from, to)
+		local a = source:find(from, 1, true)
+		if not a then
+			return nil
+		end
+		local b = source:find("\n" .. to .. "\n", a, true)
+		return b and source:sub(a, b + #to + 1) or nil
+	end
+	local function drawnOk(t, k)
+		if t.TextScaled then
+			local c = t:FindFirstChildOfClass("UITextSizeConstraint")
+			return c ~= nil and c.MinTextSize >= 13 and c.MaxTextSize >= c.MinTextSize,
+				c and ("scaled, constraint %d..%d"):format(c.MinTextSize, c.MaxTextSize) or "scaled, no constraint"
+		end
+		return t.TextSize * k >= 13 - 1e-9, ("TextSize %d x %.3f = %.2f px"):format(t.TextSize, k, t.TextSize * k)
+	end
+
+	-- (a) Team "View" link ------------------------------------------------------------------------------------------
+	local team = fs.readFile("src/client/TeamUi.client.luau")
+	local dojo = fs.readFile("src/client/DojoScroll.luau")
+	local linkShare =
+		tonumber(dojo:match('text%("LinkLabel", button, {\n%s*Size = UDim2%.fromScale%(1, ([%d%.]+)%)') or "")
+	local bx, by = team:match('"BonusButton", header, {.-Position = UDim2%.fromOffset%((%d+), (%d+)%)')
+	local pillY = team:match('box%("Pill", bonusInfo, %d+, (%d+),')
+	local scrollR = team:match("local SCROLL_R = (%d+)")
+	local linkSizeExpr = team:match("\nbonusButton%.LinkLabel%.TextSize = ([^\n]-)%s*%-%-")
+		or team:match("\nbonusButton%.LinkLabel%.TextSize = ([^\n]-)\n")
+	check(
+		"team_link_layout_found",
+		linkShare and bx and pillY and scrollR and linkSizeExpr,
+		"LinkLabel share, BonusButton position, bonusPill y, SCROLL_R or the link's TextSize line not found"
+	)
+	local chunk = table.concat({
+		cut(team, "local function textSize(face, size)", "end") or "",
+		team:match("\nlocal TEXT_FLOOR, TAB_FLOOR = [^\n]+\n") or "",
+		"local floorK, isTab = 1, {}",
+		cut(team, "local function floorText(d)", "end") or "",
+		cut(team, "local LINK_W, LINK_H", "end") or "", -- the link's sizes and fitLink
+		"return {",
+		"\tsetK = function(k) floorK = k end,",
+		"\tfloorText = floorText,",
+		"\tfitLink = fitLink,",
+		"\tlinkSize = function() return " .. (linkSizeExpr or "nil") .. " end,",
+		"}",
+	}, "\n")
+	local UiTheme = luau.load(fs.readFile("src/shared/UiTheme.luau"), {
+		debugName = "UiTheme",
+		environment = {
+			Enum = roblox.Enum,
+			Font = roblox.Font,
+			Color3 = roblox.Color3,
+			UDim = roblox.UDim,
+			Vector2 = roblox.Vector2,
+			ColorSequence = roblox.ColorSequence,
+			math = math,
+			string = string,
+			table = table,
+			pairs = pairs,
+			ipairs = ipairs,
+		},
+	})()
+	-- the button starts at its declared Size; without a fitLink it keeps it (so the box is still measured)
+	local bw, bh = team:match('"BonusButton", header, {.-Size = UDim2%.fromOffset%((%d+), (%d+)%)')
+	local button =
+		mock("TextButton", "BonusButton", { Size = roblox.UDim2.fromOffset(tonumber(bw) or 0, tonumber(bh) or 0) })
+	local okTeam, teamApi = pcall(function()
+		return luau.load(chunk, {
+			debugName = "TeamUi link",
+			environment = env({
+				tabButtons = {},
+				bonusButton = button,
+				KALAM = UiTheme.Scroll.Script,
+				UDim2 = roblox.UDim2,
+			}),
+		})()
+	end)
+	check(
+		"team_link_code_runs",
+		okTeam and type(teamApi) == "table" and teamApi.fitLink ~= nil,
+		"textSize, floorText or fitLink not found / not runnable in TeamUi: " .. tostring(teamApi)
+	)
+	if okTeam and type(teamApi) == "table" and linkShare and bx and pillY and scrollR then
+		local fitLink = teamApi.fitLink or function() end
+		-- 1080 down to the shortest window in the tests (360); 402 = the 874 x 402 phone
+		for _, height in { 1080, 599, 406, 402, 375, 360 } do
+			local k = height / 1080
+			local link = mock("TextLabel", "LinkLabel", { TextSize = teamApi.linkSize() }, button)
+			teamApi.setK(k)
+			local ran = pcall(function()
+				teamApi.floorText(link)
+				fitLink()
+			end)
+			local size = button.Size
+			local w, h = size and size.X.Offset or 0, size and size.Y.Offset or 0
+			local tag = ("_h%d"):format(height)
+			check("team_link_runs" .. tag, ran and size ~= nil, "floorText / fitLink errored or set no Size")
+			check(
+				"team_link_text_floored" .. tag,
+				link.TextSize * k >= 13 - 1e-9,
+				("TextSize %d x %.3f"):format(link.TextSize, k)
+			)
+			check(
+				"team_link_holds_text" .. tag,
+				linkShare * h >= link.TextSize,
+				("label %.1f units < text %d"):format(linkShare * h, link.TextSize)
+			)
+			check(
+				"team_link_clear_of_pill" .. tag,
+				tonumber(by) + h <= tonumber(pillY),
+				("bottom %d > pill %s"):format(tonumber(by) + h, pillY)
+			)
+			check(
+				"team_link_inside_scroll" .. tag,
+				tonumber(bx) + w <= tonumber(scrollR),
+				("right %d > %s"):format(tonumber(bx) + w, scrollR)
+			)
+			link.Parent = nil
+		end
+	end
+	-- layout() sets the scale, floors the page, then fits the link (a fit before floorK = k would use the last scale)
+	local body = cut(team, "local function layout()", "end") or ""
+	local kAt, fitAt = body:find("\n%s*floorK = k\n"), body:find("\n%s*fitLink%(%)\n")
+	check(
+		"team_link_fit_in_layout",
+		kAt ~= nil and fitAt ~= nil and kAt < fitAt,
+		"layout() has no fitLink() after floorK = k"
+	)
+
+	-- (b) Summon page ---------------------------------------------------------------------------------------------------
+	local summon = fs.readFile("src/client/SummonScroll.luau")
+	local head = cut(summon, "local TEXT_FLOOR = ", "end") -- TEXT_FLOOR, floorK and floorText
+	local labelFn = cut(summon, "local function label(name, canvas, x, y, w, h, props)", "end")
+	local pageWide =
+		summon:match('\n(\tlocal responsive = canvas:FindFirstChild%("ResponsiveScale"%)\n.-\n\tfloorAll%(%)\n)')
+	check(
+		"summon_floor_code_found",
+		head and labelFn and pageWide,
+		"floorText, label() or the page-wide floorAll block"
+	)
+	local okSummon, api = pcall(function()
+		return luau.load(
+			(head or "")
+				.. "\n"
+				.. (labelFn or "")
+				.. "\nreturn { floorText = floorText, label = label, apply = function(canvas)\n"
+				.. (pageWide or "")
+				.. "\nend }",
+			{
+				debugName = "SummonScroll floor",
+				environment = env({
+					place = function() end,
+					CONTENT_Z = 1,
+					DojoScroll = {
+						Text = function(name, parent)
+							return mock("TextLabel", name, { TextScaled = true }, parent)
+						end,
+					},
+				}),
+			}
+		)()
+	end)
+	check("summon_floor_code_runs", okSummon and type(api) == "table", tostring(api))
+	if okSummon and type(api) == "table" then
+		local canvas = mock("Frame", "Canvas")
+		local responsive = mock("UIScale", "ResponsiveScale", { Scale = 0.666 }, canvas)
+		local inner = mock("Frame", "Inner", nil, mock("Frame", "Mid", nil, canvas))
+		local texts = {
+			scaled = mock("TextLabel", "Scaled", { TextScaled = true }, canvas),
+			scaledLow = mock("TextLabel", "ScaledLow", { TextScaled = true }, inner),
+			small = mock("TextLabel", "Small", { TextSize = 12 }, inner),
+			big = mock("TextLabel", "Big", { TextSize = 40 }, canvas),
+			button = mock("TextButton", "Button", { TextSize = 14 }, inner),
+			box = mock("TextBox", "Box", { TextSize = 10 }, canvas),
+		}
+		mock("UITextSizeConstraint", "Old", { MinTextSize = 1, MaxTextSize = 10 }, texts.scaledLow) -- the template's own
+		texts.labelled = api.label("Labelled", canvas, 0, 0, 100, 20, {}) -- DojoScroll.Text's scaled label
+		texts.labelFixed = api.label("LabelFixed", canvas, 0, 0, 100, 20, { TextScaled = false, TextSize = 11 })
+		local function all(k, when)
+			local n = 0
+			for _, d in canvas:GetDescendants() do
+				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+					n += 1
+					local ok, detail = drawnOk(d, k)
+					check(("summon_floor_%s_%s"):format(when, d.Name), ok, detail)
+				end
+			end
+			check("summon_floor_texts_seen_" .. when, n >= 8, n .. " texts")
+		end
+		local ok, err = pcall(function()
+			api.apply(canvas)
+			flush()
+			all(0.666, "k0666")
+			check("summon_floor_own_size_kept", texts.big.TextSize == 40, "40 -> " .. texts.big.TextSize)
+			check(
+				"summon_floor_template_limit_raised",
+				texts.scaledLow:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize >= 13
+			)
+			-- the canvas's scale changes (a window resized): every fixed text again, down and back up
+			responsive.Scale = 0.447
+			flush()
+			all(0.447, "k0447")
+			check(
+				"summon_floor_small_on_scale",
+				texts.small.TextSize == math.ceil(13 / 0.447),
+				"TextSize " .. texts.small.TextSize
+			)
+			responsive.Scale = 1
+			flush()
+			all(1, "k1")
+			check(
+				"summon_floor_no_ratchet",
+				texts.small.TextSize == 13 and texts.labelFixed.TextSize == 13,
+				"TextSize " .. texts.small.TextSize
+			)
+			responsive.Scale = 0.447
+			flush()
+			-- the page's own code sets a size: that is the base, still floored
+			texts.small.TextSize = 50
+			check("summon_floor_page_size_kept", texts.small.TextSize == 50, "TextSize " .. texts.small.TextSize)
+			texts.small.TextSize = 8
+			flush()
+			check(
+				"summon_floor_page_size_floored",
+				texts.small.TextSize * 0.447 >= 13,
+				"TextSize " .. texts.small.TextSize
+			)
+			-- texts added after Apply, nested, fixed and scaled; a fixed one turned to scaled
+			mock("TextLabel", "LateFixed", { TextSize = 9 }, inner)
+			mock("TextButton", "LateScaled", { TextScaled = true }, canvas)
+			texts.big.TextScaled = true
+			flush()
+			all(0.447, "late")
+		end)
+		check("summon_floor_runs", ok, tostring(err))
+	end
+end
+
+-- 19 (c). The Studio side (UiFixHud ui_fix_text_floor, L38): the Summon page block runs, opens RacerSidekicks/Canvas, judges
+-- each drawn text as drawn (drawnPx, not the TextSize alone), fails on no texts or one under the floor, and lists overflow
+-- as info that never fails while docs/OWNER_QUESTIONS.md "Summon page small text boxes" is open.
+do
+	local hud = fs.readFile("src/client/UiTest/UiFixHud.luau")
+	local fn = hud:match("\n\tlocal function summonTexts%(res%)\n(.-)\n\tend\n")
+	check("studio_summon_block", fn ~= nil, "UiFixHud has no summonTexts(res)")
+	check(
+		"studio_summon_block_runs",
+		-- a call line of its own in ui_fix_text_floor's body, after textFloor (any other blocks may sit between: the L37
+		-- adoption's indexCardPages does)
+		string.find(
+			(hud:match("function scenarios%.ui_fix_text_floor%(res%)\n%s*textFloor%(res%)\n(.-)\n\tend\n") or "")
+				.. "\n",
+			"\n%s*summonTexts%(res%)\n"
+		) ~= nil,
+		"summonTexts(res) is not called by ui_fix_text_floor"
+	)
+	fn = fn or ""
+	check("studio_summon_opens_canvas", fn:find('h.setPanels({ "RacerSidekicks/Canvas" })', 1, true) ~= nil)
+	check("studio_summon_as_drawn", fn:find("local px = drawnPx(d)", 1, true) ~= nil)
+	check("studio_summon_floor_fails", fn:find('list(res, "summon_text_drawn_floor", small)', 1, true) ~= nil)
+	check("studio_summon_non_vacuous", fn:find('"summon_texts_found", count, ">= 1", count >= 1', 1, true) ~= nil)
+	check(
+		"studio_summon_overflow_info",
+		fn:find('"summon_text_overflow_info",', 1, true) ~= nil and fn:find('open",%s*true%s*%)') ~= nil,
+		"overflow is info (pass true) while the owner question is open"
 	)
 end
 

@@ -1,8 +1,8 @@
 --!nonstrict
 -- BRIEF: the Index's Sidekick and Relic card pages at the 13 px floor (design doc 4.42; docs/BUGS.md
 -- index-sidekick-relic-card-name-width; leftovers L37). Their tiles take the Index card at the Gallery's width, and their
--- names are longer (Relics to 24 letters), so Shared/IndexCardFit.PageGrow grows each page's name row and cell for its
--- own longest name, up to its PageLines. Judged for every world at the judged scales (desktop 0.608, phones 0.7).
+-- names are longer (Relics to 20 characters, Gojio's Sixfold Eyes), so Shared/IndexCardFit.PageGrow grows each page's
+-- name row and cell for its own longest name, up to its PageLines. Judged for every world at the judged scales (desktop 0.608, phones 0.7).
 -- Offline: lune run tools/lune/server_scenarios <1|2> Scenarios.index_card_pages_fit
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local H = require(script.Parent.AcceptanceSupport)
