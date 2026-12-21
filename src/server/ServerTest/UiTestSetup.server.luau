@@ -709,7 +709,15 @@ function setups.bag_full_sold(player)
 	local G = live("GachaService")
 	autoSellBefore[player] = { on = player:GetAttribute("AutoSell"), chance = player:GetAttribute("AutoSellChance") }
 	assert(G.SetAutoSell(player, true, 1000000000000), "auto sell refused")
-	local entry = player:WaitForChild("GachaData"):GetChildren()[1]
+	-- An entry of this world's cast: only those take bag space (BAG_AND_AUTOSELL_SPEC "Space", owner 2026-12-21)
+	local entry
+	for _, candidate in player:WaitForChild("GachaData"):GetChildren() do
+		if G.InBag(candidate.Name) then
+			entry = candidate
+			break
+		end
+	end
+	assert(entry, "no character of this world's cast to fill the bag with")
 	sparesBefore[player] = { [entry] = entry:GetAttribute("Copies") or 0 }
 	entry:SetAttribute("Copies", math.max(0, G.BagCap(player)))
 	G.RefreshBag(player)
