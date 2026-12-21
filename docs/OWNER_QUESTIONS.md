@@ -855,3 +855,15 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - At 874x402, 5 columns give about 74 px cards with 55 px of text width: 14 px odds ("1 in 2.5M" needs 63-70 px) and a
   13 px name (about 8 characters) do not fit, so 5 columns break the 4.42 text floors with today's card.
 - Question: keep 3 phone columns (4.46 amended), 5 columns with shorter card text, or a different phone card?
+
+## Unwritten client behaviours pinned by new tests (2026-12-21, agent 3, leftovers L20c/L20d audits)
+- The code does these, no spec writes them, and the new lune tests now hold them. Say if any should change; the matching
+  check is dropped or changed then.
+  1. A power-up ring or the Sidekick altar model farther than TURN_DISTANCE (250 studs, placeholder in code) holds still
+     (powerup_view_test, sidekick_altar_view_test).
+  2. Boss line: on refill the rigs and the held copy come back with a small puff each (BOSS_EVENT_SPEC says only "then all
+     refill") (boss_line_run_test refill_small_puffs_rigs_and_held).
+  3. Boss line: when a place opens the line closes up gradually (CLOSE_RATE 6/s, placeholder in code)
+     (closes_up_gradually, closed_up_to_one_gap).
+- Possible conflict: BOSS_EVENT_SPEC line 63 "fewer puffs under REDUCED EFFECTS" (BossTeamRig PUFFS_REDUCED) vs the
+  2026-11-12 Effects-setting rule that boss effects are all or nothing. Does team smoke count as a boss effect?
