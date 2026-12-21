@@ -132,7 +132,10 @@ Code: `src/client/RelayUi.client.luau` (ScreenGui `RelayUi`) draws; `src/shared/
 (`src/server/ServerTest/RelayUiTests.luau`). The client decides nothing: every action is a `Remotes.Relay` request the
 server checks again (section 6). Look and sizes follow design doc 4.42 (the Index frame, `AnimeSkin`, the 4.42 text
 sizes: nothing under 13 px, no outline under 16 px; buttons and friend rows 40 tall in the frame's units, not the duel
-card's 44, lead 2026-12-16).
+card's 44, lead 2026-12-16). Both the Relay panel and the accept card open in the band every panel shares (`Client/PanelBand`,
+`docs/HUD_LAYOUT_SPEC.md` section 6) at the frame's full width, as `Client/PanelFrame`'s panels do; at the duel panels'
+fixed 0.58 x 0.43 of the screen the frame drew its captions at 9 px on a 1271 x 599 window (Studio `ui_relay_lobby`,
+2026-12-21).
 
 - **Start-pad prompt.** The client puts a `ProximityPrompt` named `RelayPrompt` (ActionText `Relay`, ObjectText
   `RELAY RUN`, 12 studs, no hold) on every part tagged `StartPad`. It shows while the player is free (the busy check of

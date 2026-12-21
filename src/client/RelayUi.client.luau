@@ -19,6 +19,7 @@ local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
+local PanelBand = require(script.Parent:WaitForChild("PanelBand"))
 local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local Look = require(Shared:WaitForChild("RelayLook"))
 local SpawnArea = require(Shared:WaitForChild("SpawnArea"))
@@ -47,16 +48,20 @@ local root = make("ScreenGui", "RelayUi", playerGui, {
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 })
 
--- The duel panels' frame (design doc 4.42 Index frame, no HUD logo): returns the frame and its units (g).
+-- The duel panels' frame (design doc 4.42 Index frame, no HUD logo): returns the frame and its units (g). It opens in
+-- the band every panel shares (Client/PanelBand, docs/HUD_LAYOUT_SPEC.md section 6) at the frame's full width, as
+-- Client/PanelFrame's panels do: at the duel panels' fixed 0.58 x 0.43 of the screen the frame drew at k 0.42 on a
+-- 1271 x 599 window, captions 9 px, under design doc 4.42's 13 px floor (Studio ui_relay_lobby, 2026-12-21).
 local function panel(name, title, close)
 	local frame = make("Frame", name, root, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 146), -- the duel panels' safe top
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), -- PanelBand.Fit centres it in the band while it is shown
 		Size = UDim2.fromScale(0.58, 0.43),
 		BorderSizePixel = 0,
 		Visible = false,
 		Active = true,
 	})
+	PanelBand.Fit(frame, AnimeSkin.Units.W)
 	UiTheme.Plate(frame, Color3.fromRGB(108, 132, 204))
 	frame.BackgroundTransparency = 0
 	UiTheme.Corner(frame, "L")
