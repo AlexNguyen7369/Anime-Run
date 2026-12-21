@@ -1456,7 +1456,14 @@ function K.compactFigureHeight(screenHeight, toastTop, levelRect)
 		local room = levelRect.y - animNum("COMPACT_GAP") - toastTop - UiSpec.Compact.ExtraHeight
 		figure = math.min(figure, math.floor(room))
 	end
-	return figure
+	-- Phones (docs/HUD_LAYOUT_SPEC.md section 5 "Compact roll", owner 2026-12-08, proposed; viewport height 500 or less,
+	-- UiSpec.PhoneBand.PhoneMaxHeight): the whole roll's bottom stays within the top PhoneShare of the screen, the figure
+	-- shrinks to fit (Client/RollToast fitCompact, COMPACT_PHONE_BAND)
+	if toastTop and screenHeight > 0 and screenHeight <= UiSpec.PhoneBand.PhoneMaxHeight then
+		local room = math.floor(UiSpec.Compact.PhoneShare * screenHeight) - toastTop - UiSpec.Compact.ExtraHeight
+		figure = math.min(figure, room)
+	end
+	return math.max(0, figure)
 end
 
 -- The compact roll's top edge: COMPACT_TOP from the screen top (IgnoreGuiInset); when the top-right row's left edge

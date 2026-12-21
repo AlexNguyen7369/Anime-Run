@@ -1323,6 +1323,9 @@ UiSpec.Compact = {
 	TextBand = 20, -- px each for the odds and the name under the figure
 	ExtraHeight = 40, -- odds band (20) + name band (20)
 	SplitTolerance = 0.02, -- proportional tolerance for Roblox's layout rounding
+	-- Phones (viewport height <= PhoneBand.PhoneMaxHeight): the roll's bottom within this share of the screen height
+	-- (docs/HUD_LAYOUT_SPEC.md section 5 "Compact roll" phone limits, owner 2026-12-08, proposed; RollToast COMPACT_PHONE_BAND)
+	PhoneShare = 0.3,
 }
 
 -- The roll animation (docs/ROLL_ANIMATION_SPEC.md). Numbers are read from Shared/RollAnimConfig; Fallback is the

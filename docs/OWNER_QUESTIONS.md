@@ -795,3 +795,13 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Drop wording "<Name> dropped in <weather> weather!" and "1 in 400" in the popup and chat (lead ruling, **proposed**).
 - Ghost: the NEW BEST toast still shows with the Ghost setting off (GHOST_RACE_SPEC, **proposed**).
 - Run styles: the 3 PlazaSkyLoop display runners draw the series stride (not players, not NPC rivals). Should 4.56's "pose only" for NPCs cover them? As built: no (one-argument change if yes).
+
+## Phone band over the team row (2026-12-21, agent 4, leftovers L5; docs/BUGS.md ui-short-window-contracts)
+- At viewport height 500 or less an open panel's band reaches the screen bottom - 8 and covers the team row (three
+  circles above the TURBO LUCK bar, `TeamHud`), whose `OpenTeam` button opens Team Setup. Studio `ui_hitboxes` fails
+  on `RacerHud/Level/Team/OpenTeam` under the panel (World 1, 1271x406).
+- Design doc 4.42 lets only the second column's Bosses and Team buttons go under panels; the phone band (owner
+  2026-12-08, UI_SCROLL_SPEC "Phone band") names the Race anchor, TURBO bar, Money, weather icon and potion bottles,
+  and every other overlap fails. So the product is outside the written rule.
+- Pick one: (a) hide the team row while a panel is open on phones, as Auto / Upgrade do (4.27); (b) let the phone band
+  cover it (add `RacerHud/Level/Team` to the phone Covers); (c) keep the band's bottom clear of the row on phones.
