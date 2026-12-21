@@ -375,3 +375,26 @@ Goal rec7, the lead's seven recommendations, owner 2026-12-16. Integration branc
 ### Skipped
 - Publishing: on hold (your 2026-12-09 word).
 - Small-phone Studio look at the star rows (Device Simulator), and screenshots of the 12 run styles: not done tonight.
+
+## Nightly run 2026-12-21 10:20 → (running)
+
+### Blocked (needs you)
+- PR #48 merge (relay): owner-only. It stays a draft until relay is green in Studio in both worlds (work below).
+- Owner questions (open since 2026-12-16): should a player who is out still be paid for later won tracks (as built: no); should a won track's extras go to the active leg only (as built: yes).
+
+### Done
+- Studio relay, server half: relay 159/160 in both worlds. patches_restored 7: the test never put back its Relay.Hooks. Fixed in 7de54b5a, red first offline (159/1), then 159/0. The lune runner now has the Studio harness's patches_restored check, so this class of leak goes red offline too.
+- Leftovers goal (owner 2026-12-21), branch feature/alex/leftovers:
+  - L2 (agent 2): four UI harness bugs were already fixed; BUGS.md marked with commits (11fff007).
+  - L1 (agent 1): four client bugs were already fixed by 9fa7618b; regression tests added, scenario ui_leftover_client_bugs (4f6721ef).
+  - L3 (agent 3): late model retry, 30/60/120 s **proposed**; shared-model preload on the loading screen. character_models 43/43; new loading_screen_test 7/0, red first (bfdbed53).
+
+### In progress
+- ui_relay_lobby 87/10 in Studio, both worlds: the panel doesn't close or reopen when it should, text draws at 9 px (floor 13), Decline sits outside its card, a test error at :131. Agent 2, with World 2.
+- ui_relay_run(_phone) in W1 (1271x406), 74/1 and 75/1: the banner overlaps RollToast.Toast. W2 is 75/0. Agent 3, with World 1.
+- L1b Index EQUIP check (agent 1); L4 Index phone overlap (agent 4); L2b harness follow-ups (agent 3, after the banner).
+
+### Decisions I made for you
+- Studio given out by world (agent 2 W2, agent 3 W1), each with Rojo served from their own worktree, so two Studio fixes run in parallel. Revert: restart rojo from /home/dev/AnimeRun/repo on 34881 and 34882.
+- Agent 4 is a background subagent; no fourth peer session exists.
+- L1/L2 bugs found already fixed are closed with regression tests or commit proof, not new code.
