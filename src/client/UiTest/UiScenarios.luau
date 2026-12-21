@@ -3052,6 +3052,21 @@ local function effectProblems(card, spec)
 	if spec.Rarity == "Secret" and not shown then
 		table.insert(bad, "no Takeover on a Secret roll")
 	end
+	-- docs/BUGS.md secret-rainbow-border-invisible: the rainbow UIStroke draws outside its frame, so all of it (frame
+	-- plus Thickness on every side) must lie inside the showcase gui, or the border is off screen
+	local stroke = shown and takeover:FindFirstChildOfClass("UIStroke")
+	if spec.Rarity == "Secret" and stroke and sgui:IsA("LayerCollector") then
+		local t, p, s = stroke.Thickness, takeover.AbsolutePosition, takeover.AbsoluteSize
+		local gp, gs = sgui.AbsolutePosition, sgui.AbsoluteSize
+		if
+			p.X - t < gp.X - 0.5
+			or p.Y - t < gp.Y - 0.5
+			or p.X + s.X + t > gp.X + gs.X + 0.5
+			or p.Y + s.Y + t > gp.Y + gs.Y + 0.5
+		then
+			table.insert(bad, "Takeover rainbow border off screen (secret-rainbow-border-invisible)")
+		end
+	end
 	return bad
 end
 
@@ -9539,6 +9554,14 @@ for _, name in K.perf.Names do
 end
 for cond, fn in K.perf.After do -- stream_hook_cheap_muted, mute_no_game_hook (the sound_off click)
 	access.After[cond] = fn
+end
+-- docs/BUGS.md regression checks (goal leftovers, owner 2026-12-21): daily-status-never-clears, enemies-page-wrong-count
+K.leftoverBugs = require(script.Parent.UiLeftoverBugs).Build({ check = check })
+for name, fn in K.leftoverBugs.Scenarios do
+	S[name] = fn
+end
+for _, name in K.leftoverBugs.Names do
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
 end
 
 -- bb96973 (D7): while this player's save is loading the guarded remotes answer false, "Data not loaded" and change
