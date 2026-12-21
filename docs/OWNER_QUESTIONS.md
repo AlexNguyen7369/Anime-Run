@@ -848,3 +848,10 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Re-rendering would change 77 of 87 portraits (and their head cuts); sheet of the 8 biggest changes:
   assets/review/portrait_outline_2026-12-21/portrait_outline_before_after.png (README there lists every id).
 - Question: re-render and re-upload the 77 portraits with the fix?
+
+## Phone Index columns: 4.46 "5 columns" vs the 13/14 px floors (2026-12-21, agent 2, leftovers L22)
+- Design doc 4.46 (Per-GUI layouts): "Index ... Phone: same parts, 5 columns". The bullet's lead-in says the frames'
+  numbers are placeholders; "5 columns" itself is not marked. Code has used 3 phone columns since 8807c71a (2026-11-10).
+- At 874x402, 5 columns give about 74 px cards with 55 px of text width: 14 px odds ("1 in 2.5M" needs 63-70 px) and a
+  13 px name (about 8 characters) do not fit, so 5 columns break the 4.42 text floors with today's card.
+- Question: keep 3 phone columns (4.46 amended), 5 columns with shorter card text, or a different phone card?
