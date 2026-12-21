@@ -3,8 +3,10 @@
 -- This script owns no duel state: it only renders Remotes.Duel messages and sends the allowed actions back to the
 -- server (Pick, Respond, and Cancel when the track picker closes without a pick, design doc 4.49 U05).
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -14,6 +16,8 @@ local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
+local PanelBand = require(script.Parent:WaitForChild("PanelBand"))
+local BandMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PanelBandMath"))
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 local Palette = UiTheme.Palette
 local DuelConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DuelConfig"))
@@ -40,17 +44,49 @@ local root = make("ScreenGui", "DuelUi", playerGui, {
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 })
 
+-- DUEL_SPEC 3: the panels sit centred, below the Race button and above the TURBO bar. While shown each fills
+-- Shared/PanelBandMath.DuelArea (the shared band's sides, Client/PanelBand, with its top GAP below the Race anchor and its
+-- bottom GAP above the TURBO bar) at most the frame's width; the frame's aspect does the rest. The fixed 0.58 x 0.43 of
+-- the screen it replaces drew the Index frame at k 0.42 on a 1271 x 599 window, Body text 11.6 px, under design doc
+-- 4.42's 13 px floor (docs/BUGS.md duel-panels-text-under-13). The band itself reaches above the Race anchor (4.42
+-- "Panel size"); which rule wins is the owner's question (OWNER_QUESTIONS "Duel panels: DUEL_SPEC 3 vs design doc 4.42").
+local function duelArea()
+	local left, top, right, bottom = PanelBand.Rect()
+	local hud = playerGui:FindFirstChild("RacerHud")
+	local race, turbo = hud and hud:FindFirstChild("Race"), hud and hud:FindFirstChild("Turbo")
+	if not (left and race and turbo) then
+		return nil
+	end
+	-- AbsolutePosition starts below the top bar; this ScreenGui ignores the inset, as PanelBand.Rect's numbers do
+	local inset = GuiService:GetGuiInset().Y
+	local raceBottom = race.AbsolutePosition.Y + race.AbsoluteSize.Y + inset
+	return BandMath.DuelArea(left, top, right, bottom, raceBottom, turbo.AbsolutePosition.Y + inset)
+end
+local function fitDuel(frame)
+	RunService.Heartbeat:Connect(function()
+		if not frame.Visible then
+			return
+		end
+		local left, top, right, bottom = duelArea()
+		if not left then
+			return
+		end
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = UDim2.fromOffset((left + right) / 2, (top + bottom) / 2)
+		frame.Size = UDim2.fromOffset(math.max(0, math.min(AnimeSkin.Units.W, right - left)), math.max(0, bottom - top))
+	end)
+end
+
 local function panel(name, title, close)
 	local frame = make("Frame", name, root, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		-- Leave a fixed lower band for the responsive Race control. The desktop HUD
-		-- scales taller than the compact phone variant, so 146 is the shared safe top.
-		Position = UDim2.new(0.5, 0, 0, 146),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), -- fitDuel places it while it is shown
 		Size = UDim2.fromScale(0.58, 0.43),
 		BorderSizePixel = 0,
 		Visible = false,
 		Active = true,
 	})
+	fitDuel(frame)
 	-- Navy gradient card with a blue glow edge (Backpack look); opaque so it covers what is behind it.
 	UiTheme.Plate(frame, Color3.fromRGB(108, 132, 204))
 	frame.BackgroundTransparency = 0

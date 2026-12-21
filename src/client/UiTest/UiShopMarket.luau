@@ -13,6 +13,7 @@ local MarketConfig = require(Shared:WaitForChild("MarketConfig"))
 local MonetizationConfig = require(Shared:WaitForChild("MonetizationConfig"))
 local RaceConfig = require(Shared:WaitForChild("RaceConfig"))
 local Spec = require(script.Parent.UiSpec)
+local BandMath = require(Shared:WaitForChild("PanelBandMath")) -- DuelArea: the duel panels' area (DUEL_SPEC 3)
 local Skin = require(script.Parent.Parent:WaitForChild("AnimeSkin")) -- Compact(): the frame's phone layout
 local Seal = require(script.Parent.Parent:WaitForChild("IndexAnimeStyle")).Dojo.Colors -- 4.46 close seal colours
 
@@ -55,6 +56,24 @@ end
 -- shrinks that rect to the largest one of the frame's aspect inside it, about the centre (design doc 4.42 "Wider panels").
 function ShopMarket.BandFit(vp, d, maxWidth, ratio)
 	local left, top, right, bottom = ShopMarket.Band(vp, d)
+	local w, h = math.max(0, math.min(maxWidth, right - left)), math.max(0, bottom - top)
+	if ratio then
+		w = math.min(w, h * ratio)
+		h = w / ratio
+	end
+	return {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset((left + right) / 2, (top + bottom) / 2),
+		Size = UDim2.fromOffset(w, h),
+	}
+end
+
+-- Client/DuelUi's fit for the layout solver (docs/DUEL_SPEC.md section 3): the band's sides, top Gap below the Race
+-- anchor, bottom Gap above the TURBO bar (Shared/PanelBandMath.DuelArea), centred there at most maxWidth wide; ratio as
+-- BandFit. d as Band (its Race and Turbo rects are screen px, inset included, as the band's).
+function ShopMarket.DuelFit(vp, d, maxWidth, ratio)
+	local bl, bt, br, bb = ShopMarket.Band(vp, d)
+	local left, top, right, bottom = BandMath.DuelArea(bl, bt, br, bb, d.Race.y + d.Race.h, d.Turbo.y)
 	local w, h = math.max(0, math.min(maxWidth, right - left)), math.max(0, bottom - top)
 	if ratio then
 		w = math.min(w, h * ratio)

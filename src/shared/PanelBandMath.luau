@@ -35,4 +35,14 @@ function Math.Rect(m)
 	return margin, top, right, bottom + m.Inset - Math.REACH_DOWN
 end
 
+-- The duel panels' area (docs/DUEL_SPEC.md section 3: centred, below the Race button and above the TURBO bar): the
+-- band's sides (left, top, right, bottom from Math.Rect) with its top held GAP below the Race anchor's bottom and its
+-- bottom GAP above the TURBO bar's top (raceBottom, turboTop in the same screen offsets as the band). nil without a band.
+function Math.DuelArea(left, top, right, bottom, raceBottom, turboTop)
+	if not (left and top and right and bottom and raceBottom and turboTop) then
+		return nil
+	end
+	return left, math.max(top, raceBottom + Math.GAP), right, math.min(bottom, turboTop - Math.GAP)
+end
+
 return Math
