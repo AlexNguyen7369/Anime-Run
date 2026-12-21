@@ -3,7 +3,8 @@
 #   Blender -b --factory-startup --python tools/blender/build_boss_event.py -- sheet
 #   Blender -b --factory-startup --python tools/blender/build_boss_event.py -- export <id> ...
 #   Blender -b --factory-startup --python-exit-code 1 --python tools/blender/build_boss_event.py -- check [<id> ...]
-# check builds each model's meshes only (no save, no render) and exits 1 if a convex solid has a face pointing inward.
+# check builds each model's meshes only (no save, no render) and exits 1 if a convex solid has a face pointing inward or
+# cutting through it (a crossed ring).
 # export reads assets/characters_avatar/<id>/<id>.blend and writes build/avatar_glb/<id>.glb for upload_avatar.py.
 # avatar_merge.py keeps only meshes under an R15 name and avatar_paint.py always makes 6 body blocks, so these models do
 # not use them: each is a set of named parts with their origin at the joint, faceted solids on one ramp texture
@@ -51,15 +52,25 @@ class InwardFaces(RuntimeError):
 	swaps its lit and dark sides, or the face drops out of a render. Raised by Model.add, so the build fails."""
 
 
-def inward_faces(faces, centre):
+def inward_faces(faces, centre, verts=(), tol=0.0):
 	"""The faces (bmesh) of a convex solid whose normal does not point away from `centre`: normal . (face centre - centre)
-	not above zero. A self-crossing face (a ring out of order) has a near-zero normal and counts too."""
-	return [f for f in faces if f.normal.length < 0.5 or f.normal.dot(f.calc_center_median() - centre) <= 1e-9]
+	not above zero. A self-crossing face (a ring out of order) has a near-zero normal and counts too. With verts, also a
+	face that cuts through the solid, some vertex more than tol in front of its plane: a loft over a crossed ring makes
+	such chord faces, each one facing out, so the first test alone passes them (boss_golem's QUAD loft before the fix)."""
+	bad = []
+	for f in faces:
+		fc = f.calc_center_median()
+		if f.normal.length < 0.5 or f.normal.dot(fc - centre) <= 1e-9 or any(f.normal.dot(v - fc) > tol for v in verts):
+			bad.append(f)
+	return bad
 
 
 # Model.block's ring, clockwise seen from above: the corners' points are written (+x+y), (-x+y), (-x-y), (+x-y), each pair
 # in the wrong order for a walk round the ring, so swap within each pair, then reverse.
 BLOCK_RING = (6, 7, 4, 5, 2, 3, 0, 1)
+# How far, as a share of a convex solid's largest extent, a vertex may sit in front of a face's plane: lofted quads between
+# rows of different chamfer are a little out of plane. A crossed ring's chord face leaves a whole chamfer (10%+) in front.
+CONVEX_TOL = 0.02
 
 
 class Model:
@@ -87,11 +98,13 @@ class Model:
 		if convex:
 			tmp.normal_update()
 			centre = sum((v.co for v in tmp.verts), Vector()) / len(tmp.verts)
-			bad = inward_faces(tmp.faces, centre)
+			pts = [v.co for v in tmp.verts]
+			size = max((max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)))
+			bad = inward_faces(tmp.faces, centre, pts, CONVEX_TOL * size)
 			if bad:
 				count = len(tmp.faces)
 				tmp.free()
-				raise InwardFaces(f"{self.cid} {part} solid {self.count}: {len(bad)} of {count} faces point inward")
+				raise InwardFaces(f"{self.cid} {part} solid {self.count}: {len(bad)} of {count} faces point inward or cut through it")
 		bmesh.ops.triangulate(tmp, faces=tmp.faces[:])
 		for v in tmp.verts:
 			if jit:
@@ -134,6 +147,12 @@ class Model:
 		for z, w, d in rows:
 			c = 0.2 * min(w, d)
 			rings.append([(x + qx * w + ax * c, y + qy * d + ay * c, z) for qx, qy, cs in ((1, 1, ((-1, 0), (0, -1))), (-1, 1, ((0, -1), (1, 0))), (-1, -1, ((1, 0), (0, 1))), (1, -1, ((0, 1), (-1, 0)))) for ax, ay in cs])
+		self.add(part, ramp, *self._block_loft(rings), keep=True, convex=True, **kw)
+
+	@staticmethod
+	def _block_loft(rings):
+		"""A loft over chamfered-box rings, top row first, each ring's 8 points in the corner order Model.block writes. The
+		faces walk the ring as BLOCK_RING gives it, so every face points out by construction; points keep their order."""
 		verts = [p for r in rings for p in r]
 		n, last = len(BLOCK_RING), len(rings) - 1
 
@@ -142,7 +161,7 @@ class Model:
 
 		faces = [(at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)) for i in range(last) for k in range(n)]  # sides
 		faces += [[at(0, k) for k in reversed(range(n))], [at(last, k) for k in range(n)]]  # top up, bottom down
-		self.add(part, ramp, verts, faces, keep=True, convex=True, **kw)
+		return verts, faces
 
 	def path(self, part, ramp, pts, hw, hd=None, n=8, **kw):
 		"""A loft along a polyline. hw is across (lateral), hd the other way; scalars or one per point. n = 4 or 8: boxy; other n: round."""
@@ -1027,19 +1046,7 @@ def golem_crack(m, part, n, pts, w=0.05):
 	m.plate(part, "crack", left + right[::-1], n * 0.03, a=0.5, b=0.1, g=0.0, tone=0.0)
 
 
-def outward(verts, faces):
-	"""Faces of a convex solid wound to face away from its centre. Model.add's recalc_face_normals turns these lofts inside out,
-	which swaps the baked light and dark sides."""
-	vs = [Vector(v) for v in verts]
-	c = sum(vs, Vector()) / len(vs)
-	out = []
-	for f in faces:
-		n = sum(((vs[f[i]] - c).cross(vs[f[(i + 1) % len(f)]] - c) for i in range(len(f))), Vector())
-		mid = sum((vs[i] for i in f), Vector()) / len(f)
-		out.append(list(f) if n.dot(mid - c) >= 0 else list(reversed(f)))
-	return out
-
-
+# Model.block's corner order (see BLOCK_RING), so a QUAD ring lofts with Model._block_loft.
 QUAD = ((1, 1, ((-1, 0), (0, -1))), (-1, 1, ((0, -1), (1, 0))), (-1, -1, ((1, 0), (0, 1))), (1, -1, ((0, 1), (-1, 0))))
 
 
@@ -1052,8 +1059,7 @@ def boss_golem():
 	for n, (_, _, (x, y, rows), _) in GOLEM_BLOCKS.items():
 		corner = 0.42 if n == "Torso" else 0.24
 		rings = [[(x + qx * w + ax * corner * min(w, d), y + dy + qy * d + ay * corner * min(w, d), z) for qx, qy, cs in QUAD for ax, ay in cs] for z, w, d, dy in rows]
-		verts, faces = m._loft(rings)
-		m.add(n, "stone", verts, outward(verts, faces), jit=0.05 if n == "Torso" else 0.035, tone=0.03, g=0.04, keep=True)
+		m.add(n, "stone", *m._block_loft(rings), jit=0.05 if n == "Torso" else 0.035, tone=0.03, g=0.04, keep=True, convex=True)
 	for part, n, pts in GOLEM_CRACKS:
 		golem_crack(m, part, n, pts)
 		if part.endswith("L"):
