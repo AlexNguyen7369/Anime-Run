@@ -199,6 +199,9 @@ number is **proposed**.
 - Client only (`VfxShowcase.client.luau`): within `SHOW_RADIUS` it builds one local runner per item (the starter's
   model wearing that effect through `RunnerEffects.ApplyProfile`) and runs each around its lane; it destroys them when
   the avatar leaves. Nothing replicates.
+- Tested offline by `tools/lune/vfx_showcase_test` (in `tools/lune/offline_suite`, 2026-12-21): built only within
+  `SHOW_RADIUS`, one runner per item in order wearing it, each round its own lane at its loop radius and speed, cleared on
+  leaving and built fresh on return.
 
 ## Open
 - Mid-run `/kami` and `/equip` do not put the character on slot 1; they only change `EquippedCharacter` and re-skin

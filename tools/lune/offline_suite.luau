@@ -468,6 +468,8 @@ if not only or only == 0 then
 	tool("vip_title_test", "lune", { "run", "tools/lune/vip_title_test" })
 	-- admin replies in chat are escaped, one message a line, bad payloads dropped (docs/ADMIN_COMMANDS_SPEC.md; L20)
 	tool("admin_chat_test", "lune", { "run", "tools/lune/admin_chat_test" })
+	-- VfxShowcase (ADMIN_COMMANDS_SPEC 7): one local runner per VfxArea item near the area, own loops, cleared on leaving (L20g)
+	tool("vfx_showcase_test", "lune", { "run", "tools/lune/vfx_showcase_test" })
 	-- TrackFxRun starts TrackFx only after game.Loaded; IndexAnimeController styles RacerIndex after its tabs (L20)
 	tool("client_launchers_test", "lune", { "run", "tools/lune/client_launchers_test" })
 	-- PERF-15: World 1's project file ships no BiomeThemes/World2 (build config; L20c, replaces TrackFxTests' literal pass)
