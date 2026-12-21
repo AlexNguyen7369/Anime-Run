@@ -6,6 +6,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 local DojoHandscroll = require(script.Parent:WaitForChild("DojoHandscroll"))
+local CharacterCatalog = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CharacterCatalog"))
+local IndexCardFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("IndexCardFit"))
 local Style = {}
 local ART = {
 	Body = "rbxassetid://105894082013432",
@@ -695,12 +697,29 @@ function Style.Apply(gui)
 	-- a coloured strip under it; name, odds and multi in the card's heavy (Item) face (4.42 Index cards).
 	local styled = {}
 	-- Places a styled tile's art field, strip and texts for this screen (CARD; phone or not), again on every refit.
+	-- The Gallery's name row grows for its longest name at 13 px (Shared/IndexCardFit; BUGS index-card-name-width):
+	-- one Name height per extra line, the cell with it, so the art field keeps its size. The Sidekick and Relic pages keep
+	-- the base card.
+	local galleryNames = IndexCardFit.GalleryNames(CharacterCatalog)
+	local function nameGrow()
+		return IndexCardFit.Grow(galleryNames, workspace.CurrentCamera.ViewportSize.Y <= 500 and "Phone" or "Desktop")
+	end
+	-- A grown name row holds 2 lines, not bigger text: the name's largest size stays one line's height as drawn (design
+	-- doc 4.42's one item-name size), so a short name keeps its size and a long one wraps at the floor.
+	local function capName(name)
+		local limit = name:FindFirstChild("AnimeCardFloor")
+		local line, row = name:GetAttribute("AnimeLineUnits"), name:GetAttribute("AnimeRowUnits")
+		if limit and line and row and row > 0 and name.AbsoluteSize.Y > 0 then
+			limit.MaxTextSize = math.max(math.floor(name.AbsoluteSize.Y * line / row), limit.MinTextSize)
+		end
+	end
 	local function placeCard(tile)
 		local parts = styled[tile]
 		if type(parts) ~= "table" then
 			return
 		end
 		local card = workspace.CurrentCamera.ViewportSize.Y <= 500 and CARD.Phone or CARD.Desktop
+		local grow = tile.Parent and tile.Parent.Name == "Gallery" and nameGrow() or 0
 		local art = cardArt(card)
 		parts.Field.Size = UDim2.new(1, 0, 0, art)
 		-- the rarity strip is the art field's last STRIP units, so the name sits a full Gap below it (4.42 "8 inside a
@@ -709,7 +728,7 @@ function Style.Apply(gui)
 		local top = math.floor(art * 0.02 / 0.55 + 0.5)
 		tile.Art.Position = UDim2.new(0.5, 0, 0, top)
 		tile.Art.Size = UDim2.new(0.86, 0, 0, art - CARD.Strip - top)
-		local y = card.Cell - CARD.Pad -- from the bottom up
+		local y = card.Cell + grow - CARD.Pad -- from the bottom up
 		local equip = tile:FindFirstChild("Equip")
 		y -= card.Equip
 		if equip then
@@ -720,9 +739,12 @@ function Style.Apply(gui)
 		if info then
 			info.Position, info.Size = UDim2.fromOffset(CARD.Pad, y), UDim2.new(1, -2 * CARD.Pad, 0, card.Info)
 		end
-		y -= CARD.NameGap + card.Name
+		y -= CARD.NameGap + card.Name + grow
 		tile.CharacterName.Position, tile.CharacterName.Size =
-			UDim2.fromOffset(CARD.Pad, y), UDim2.new(1, -2 * CARD.Pad, 0, card.Name)
+			UDim2.fromOffset(CARD.Pad, y), UDim2.new(1, -2 * CARD.Pad, 0, card.Name + grow)
+		tile.CharacterName:SetAttribute("AnimeLineUnits", card.Name)
+		tile.CharacterName:SetAttribute("AnimeRowUnits", card.Name + grow)
+		capName(tile.CharacterName)
 		local odds = tile:FindFirstChild("Odds")
 		if odds then
 			odds.Position, odds.Size = UDim2.fromOffset(CARD.Pad, CARD.Pad), UDim2.new(1, -2 * CARD.Pad, 0, card.Odds)
@@ -792,6 +814,10 @@ function Style.Apply(gui)
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		Dojo.Text(name, "Item")
 		cardText(name, CARD.Floor.Name)
+		name.TextWrapped = true -- up to IndexCardFit.NAME_LINES lines
+		name:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			capName(name)
+		end)
 		name.TextColor3 = UiTheme.Owned.CardText -- an owned name on the paper card (UiTheme.Owned, fix pass)
 		local info = tile:FindFirstChild("Info")
 		if info then
@@ -830,7 +856,7 @@ function Style.Apply(gui)
 				local phone = workspace.CurrentCamera.ViewportSize.Y <= 500
 				local cols = phone and 3 or 7 -- design doc 4.42 "Wider panels": 7 across (proposed)
 				local width = host.Size.X.Offset - 14
-				local height = (phone and CARD.Phone or CARD.Desktop).Cell
+				local height = (phone and CARD.Phone or CARD.Desktop).Cell + nameGrow()
 				local between = CARD.Between
 				local cell = UDim2.fromOffset(math.min(178, math.floor((width - (cols - 1) * between) / cols)), height)
 				if grid.CellSize ~= cell then

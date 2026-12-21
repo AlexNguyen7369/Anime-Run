@@ -612,5 +612,72 @@ do
 	end
 end
 
+-- 15. The Index card's name row (docs/BUGS.md index-card-name-width, leftovers L36; Shared/IndexCardFit, proposed): the
+-- Gallery's name row and cell grow for the longest name at 13 px. Scenarios.index_card_fit judges the numbers; here the
+-- fit's copies of the card's sizes must be the client's, and the client and the ui_layout grid model must use it.
+do
+	local index = fs.readFile("src/client/IndexAnimeStyle.luau")
+	local fit = fs.readFile("src/shared/IndexCardFit.luau")
+	local block = index:match("\nlocal CARD = (%b{})")
+	if block then
+		local card = luau.load("return " .. block, { debugName = "CARD", environment = {} })()
+		local want = {
+			("Fit.Name = { Desktop = %d, Phone = %d }"):format(card.Desktop.Name, card.Phone.Name),
+			("Fit.Scale = { Desktop = %s, Phone = %s }"):format(card.Scale.Desktop, card.Scale.Phone),
+			("Fit.HostMargin, Fit.Inset, Fit.Between, Fit.MaxWidth, Fit.Pad = 112, 14, %d, 178, %d"):format(
+				card.Between,
+				card.Pad
+			),
+		}
+		for i, line in want do
+			check("index_fit_matches_card_" .. i, fit:find(line, 1, true) ~= nil, line)
+		end
+		check("index_fit_floor_is_name_floor", fit:find("Fit.FLOOR = " .. card.Floor.Name, 1, true) ~= nil)
+	end
+	check("index_fit_columns", index:find("local cols = phone and 3 or 7", 1, true) ~= nil)
+	check(
+		"index_fit_max_width",
+		index:find("math.min(178, math.floor((width - (cols - 1) * between) / cols))", 1, true) ~= nil
+	)
+	check("index_fit_inset", index:find("local width = host.Size.X.Offset - 14", 1, true) ~= nil)
+	check("index_name_row_grows", index:find("UDim2.new(1, -2 * CARD.Pad, 0, card.Name + grow)", 1, true) ~= nil)
+	check("index_cell_grows", index:find("CARD.Desktop).Cell + nameGrow()", 1, true) ~= nil)
+	check("index_name_wraps", index:find("name.TextWrapped = true", 1, true) ~= nil)
+	-- a grown row holds more lines, not bigger text (4.42's one item-name size): the largest size is one line's
+	check(
+		"index_name_capped_one_line",
+		index:find(
+			"limit.MaxTextSize = math.max(math.floor(name.AbsoluteSize.Y * line / row), limit.MinTextSize)",
+			1,
+			true
+		)
+				~= nil
+			and index:find(
+					'name:GetPropertyChangedSignal%("AbsoluteSize"%):Connect%(function%(%)\n%s*capName%(name%)'
+				)
+				~= nil
+	)
+	local skin = fs.readFile("src/client/IndexAnimeStyle.luau")
+	local fw, pw = skin:match("local FRAME = {[^}]-W = (%d+),"), skin:match("local FRAME = {[^}]-PhoneW = (%d+),")
+	check(
+		"index_fit_frame_widths",
+		fit:find(("Fit.FrameW = { Desktop = %s, Phone = %s }"):format(tostring(fw), tostring(pw)), 1, true) ~= nil,
+		("frame %s / %s"):format(tostring(fw), tostring(pw))
+	)
+	local responsive = fs.readFile("src/client/UiTest/UiResponsive.luau")
+	check("index_model_grows", responsive:find("gallery.Grow[variant] = fit.Grow(names, variant)", 1, true) ~= nil)
+	local gallery = responsive:match('%["RacerIndex/Panel/Face/GridHost/Gallery"%] = (%b{})') or ""
+	check(
+		"index_model_margin",
+		gallery:find("HostMargin = 112,", 1, true) ~= nil and gallery:find("MaxWidth = 178,", 1, true) ~= nil
+	)
+	local scenarios = fs.readFile("src/client/UiTest/UiScenarios.luau")
+	check(
+		"index_model_used",
+		scenarios:find("gridModel.CellHeight[variant] + (gridModel.Grow and gridModel.Grow[variant] or 0)", 1, true)
+			~= nil
+	)
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)

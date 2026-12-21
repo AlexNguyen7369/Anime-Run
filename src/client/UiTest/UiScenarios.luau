@@ -1317,7 +1317,7 @@ local function gridCell(obj, parent, grid, base, ctx, scale)
 		local width = UiResponsive.FrameSize(ctx.vp) - gridModel.HostMargin - gridModel.Inset
 		cellSize = UDim2.fromOffset(
 			math.min(gridModel.MaxWidth, math.floor((width - (cols - 1) * gridModel.Gap) / cols)),
-			gridModel.CellHeight[variant]
+			gridModel.CellHeight[variant] + (gridModel.Grow and gridModel.Grow[variant] or 0)
 		)
 	end
 	local cw = base.w * cellSize.X.Scale + scale * cellSize.X.Offset
