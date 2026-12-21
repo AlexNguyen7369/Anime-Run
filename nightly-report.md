@@ -379,22 +379,39 @@ Goal rec7, the lead's seven recommendations, owner 2026-12-16. Integration branc
 ## Nightly run 2026-12-21 10:20 → (running)
 
 ### Blocked (needs you)
-- PR #48 merge (relay): owner-only. It stays a draft until relay is green in Studio in both worlds (work below).
-- Owner questions (open since 2026-12-16): should a player who is out still be paid for later won tracks (as built: no); should a won track's extras go to the active leg only (as built: yes).
+- Studio: the Mac tunnel (127.0.0.1:2222) went down again during the afternoon. Still owed: relay in W1 after the check fix, the full server and UI runs in both worlds vs main, and the leftovers Studio scenarios. Reconnect the Mac's SSH forward when you can.
+- PR #48 merge (relay): yours. It stays a draft until the Studio runs above are green.
+- Owner questions:
+  1. Should a relay player who is out be paid for later won tracks? (As built: no.)
+  2. Should won-track extras go to the active leg only? (As built: yes.)
+  3. Duel panels, DUEL_SPEC 3 vs design doc 4.42: move them into the shared band, or keep their own spot? On phones the DUEL_SPEC 3 area draws Body at ~10.9 px.
+  4. May an event-only character share another character's model?
 
 ### Done
-- Studio relay, server half: relay 159/160 in both worlds. patches_restored 7: the test never put back its Relay.Hooks. Fixed in 7de54b5a, red first offline (159/1), then 159/0. The lune runner now has the Studio harness's patches_restored check, so this class of leak goes red offline too.
-- Leftovers goal (owner 2026-12-21), branch feature/alex/leftovers:
-  - L2 (agent 2): four UI harness bugs were already fixed; BUGS.md marked with commits (11fff007).
-  - L1 (agent 1): four client bugs were already fixed by 9fa7618b; regression tests added, scenario ui_leftover_client_bugs (4f6721ef).
-  - L3 (agent 3): late model retry, 30/60/120 s **proposed**; shared-model preload on the loading screen. character_models 43/43; new loading_screen_test 7/0, red first (bfdbed53).
-
-### In progress
-- ui_relay_lobby 87/10 in Studio, both worlds: the panel doesn't close or reopen when it should, text draws at 9 px (floor 13), Decline sits outside its card, a test error at :131. Agent 2, with World 2.
-- ui_relay_run(_phone) in W1 (1271x406), 74/1 and 75/1: the banner overlaps RollToast.Toast. W2 is 75/0. Agent 3, with World 1.
-- L1b Index EQUIP check (agent 1); L4 Index phone overlap (agent 4); L2b harness follow-ups (agent 3, after the banner).
+- Relay Studio, server half: a hook leak (patches_restored 7) was fixed in 7de54b5a, red first. The lune runner now has the Studio patches_restored check.
+- Relay Studio, UI:
+  - W1 banner overlapped the compact roll; fixed 3a4e2ceb. W1 ui_relay_run 75/0, _phone 76/0.
+  - Lobby panels moved into the shared band, with a test settle fix, b67b9aec. W2 ui_relay_lobby 120/0.
+  - Final runs, W1 and W2: lobby 120/0, run 75/0, phone 76/0. W2 relay server 1/0.
+- Relay W1 server, no_runner_write_after_endleg: the cause is deferred signal timing in the check (a write from before the Result, delivered after it). The product is correct. Agent 1 is changing the check to compare values, with offline deferred mode pinned.
+- Leftovers (feature/alex/leftovers, owner 2026-12-21), all merged and pushed:
+  - L1/L1b client bug regression tests, Index EQUIP check.
+  - L2/L2b harness bugs and follow-ups.
+  - L3 late-model retry and shared-model preload.
+  - L4 Index overlap re-checked.
+  - L5 phone-band tests.
+  - L6 stale items closed.
+  - L7 tag-in PrimaryPart re-sent (Studio red, then 5/5).
+  - L8 last internal car names.
+  - L9 team row hides under panels on phones (your option a).
+  - L10 duel panels: Body >= 13 px on desktop.
+  - L11 PanelSwitch drops stale delayed opens.
+  - L12(1) HUD_LAYOUT_SPEC citations.
+  - Offline red 0 in both worlds at each merge.
 
 ### Decisions I made for you
-- Studio given out by world (agent 2 W2, agent 3 W1), each with Rojo served from their own worktree, so two Studio fixes run in parallel. Revert: restart rojo from /home/dev/AnimeRun/repo on 34881 and 34882.
+- Studio was split by world among agents, each with Rojo served from their own worktree. Revert: restart rojo from /home/dev/AnimeRun/repo.
+- Duel panels kept their DUEL_SPEC 3 spot (no rule change) until you rule.
+- Text floor: a true 13 px floor in shared chrome. Tabs keep 14 px (the written 4.42 toolbar rule); the Backpack and Market rail tabs keep the 4.27 phone shrink.
+- The team row also hides during boss events (4.27 has no exemption; the auditor held this).
 - Agent 4 is a background subagent; no fourth peer session exists.
-- L1/L2 bugs found already fixed are closed with regression tests or commit proof, not new code.
