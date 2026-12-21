@@ -890,3 +890,9 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Built with the per-world bag cap: the three starter picks, the starter, Kami and ids the catalog no longer knows count
   in both worlds, as before; `punch_hero` (exclusive) is World 1, so it counts only there. Marked **proposed** in
   BAG_AND_AUTOSELL_SPEC "Space"; tests `bag_world` hold it. Say if any should count nowhere instead.
+
+## BiomeAmbience behaviours pinned by its new test (2026-12-21, agent 3, leftovers L20f audit)
+- Code only, now held by biome_ambience_test: a tagged non-Model is ignored; untagging stops motion; BasePivot wins over
+  GetPivot; the bob is vertical only over the pivot's x/z; the rock is a roll about the pivot's Z; ReducedStill moves
+  again once ReduceEffects is off; its parts return exactly to rest. Lead's recommendation: write them into
+  BIOME_DRESSING_SPEC "Ambient motion" as they are.
