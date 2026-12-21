@@ -841,3 +841,10 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Regular characters may share a model (jk_patch wears foe_jk2). The Studio test `weather_variant_own_model_*`
   requires each event-only character (ds_water, jk_night, sea_gold) to use its own model; no spec line says so.
 - Question: may an event-only character share another character's model?
+
+## Portrait outlines after the blob fix (2026-12-21, agent 1, leftovers L14; BUGS portrait-outline-blobs)
+- render_portrait.py inked open gaps between close parts as outline (black blobs). Fixed: only background enclosed by
+  the figure is inked. No portrait in assets/ was replaced and nothing was uploaded.
+- Re-rendering would change 77 of 87 portraits (and their head cuts); sheet of the 8 biggest changes:
+  assets/review/portrait_outline_2026-12-21/portrait_outline_before_after.png (README there lists every id).
+- Question: re-render and re-upload the 77 portraits with the fix?
