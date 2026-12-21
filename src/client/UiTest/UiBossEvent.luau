@@ -83,6 +83,8 @@ local TEAM_SIZE = 3 -- both worlds (design doc 4.47)
 local Arena = require(Shared:WaitForChild("BossArenaConfig"))
 local RelicConfig = require(Shared:WaitForChild("RelicConfig"))
 local Spec = require(script.Parent.UiSpec)
+local IntroFill = require(script.Parent.IntroFill) -- a read of the intro fill counts only while the client draws frames
+local RunService = game:GetService("RunService")
 -- The button's label sits under its icon. Design doc 4.40, and 4.46 "HUD look" (owner 2026-11-24: the HUD from
 -- before the Scroll Dojo redesign, in both worlds): the button's own text is the label, shown, at the cell's bottom,
 -- under the icon at the cell's top. No option A dressing: no child "Label" drawn over a wood "Plaque". The drawn
@@ -1241,6 +1243,12 @@ function Module.Build(h)
 		local hp = Cfg.HpPerPlayer
 		state(res, "Idle", 0, 0, 0, false)
 		check(res, "fill_bar_clear", waitShown(BAR, false), false)
+		-- A read measures the motion only while the client draws frames (UiTest/IntroFill.Fresh); a read taken after a stall
+		-- is not a fill fault and fails intro_fill_client_drew_frames below with the stall it saw. The judgement is unchanged.
+		local beats, stale, longest = {}, 0, 0
+		local beat = RunService.Heartbeat:Connect(function()
+			IntroFill.Beat(beats, workspace:GetServerTimeNow())
+		end)
 		state(res, "Fight", Cfg.PrepSeconds, hp, hp, true, 100)
 		check(res, "fill_bar_shown", waitShown(BAR, true), true)
 		local ratios, worst, leftDrift = {}, 0, 0
@@ -1250,13 +1258,26 @@ function Module.Build(h)
 			local start = ReplicatedStorage:GetAttribute("BossEventStart")
 			if ratio and start then
 				table.insert(ratios, ratio)
-				local want = math.clamp((workspace:GetServerTimeNow() - start - Cfg.PrepSeconds) / intro, 0, 1)
-				worst = math.max(worst, math.abs(ratio - want))
+				local now = workspace:GetServerTimeNow()
+				if IntroFill.Fresh(beats, now) then
+					worst = math.max(worst, math.abs(ratio - IntroFill.Want(now, start, Cfg.PrepSeconds, intro)))
+				else
+					stale += 1
+					longest = math.max(longest, beats[1] and now - beats[1] or math.huge)
+				end
 				local fill = named(BAR, "Fill")
 				leftDrift = math.max(leftDrift, math.abs(fill.AbsolutePosition.X - fill.Parent.AbsolutePosition.X))
 			end
 			task.wait(0.05)
 		end
+		beat:Disconnect()
+		h.check(
+			res,
+			"intro_fill_client_drew_frames",
+			stale == 0 and "every read" or ("%d stale reads, frame %.2f s old"):format(stale, longest),
+			("every read within %.2f s of a frame (keep Studio the front window)"):format(IntroFill.FRESH_SECONDS),
+			stale == 0
+		)
 		local first, last = ratios[1] or 1, ratios[#ratios] or 0
 		h.check(res, "bar_starts_nearly_empty", first, "< 0.5", first < 0.5)
 		h.check(res, "bar_fill_follows_the_intro", worst, "<= " .. FILL_SLACK, worst <= FILL_SLACK)
