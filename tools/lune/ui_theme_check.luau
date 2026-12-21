@@ -1471,6 +1471,37 @@ do
 			flush()
 			local okCopy, detailCopy = drawnOk(copy, 0.447)
 			check("summon_floor_copy_turned_scaled", okCopy, detailCopy)
+			-- the once-guard does not keep a removed text alive (its keys are weak): a text added, floored and removed,
+			-- with no other reference, is collected. A text still on the page keeps its entry in Studio too: its own
+			-- TextScaled hook (held by the engine's connection) holds it. A collected text cannot be re-added, so there
+			-- is no "removed, collected, added again" case. Luau has no collectgarbage("collect"): garbage is made until
+			-- the probe empties, with a bound. The text lives on a coroutine's stack, so no stale stack slot of this
+			-- function holds it.
+			local probe = setmetatable({}, { __mode = "k" })
+			local function addAndRemove()
+				local gone = mock("TextLabel", "Gone", { TextSize = 20 }, canvas)
+				flush()
+				gone.TextScaled = true
+				flush() -- the constraint the floor adds is a DescendantAdded too
+				gone.Parent = nil
+				probe[gone] = true
+			end
+			local co = coroutine.create(addAndRemove)
+			local added, addErr = coroutine.resume(co)
+			co = nil
+			check("summon_floor_removed_text_runs", added and #deferred == 0, tostring(addErr))
+			local rounds = 0
+			while next(probe) ~= nil and rounds < 300 do
+				rounds += 1
+				for _ = 1, 10000 do
+					local _ = {}
+				end
+			end
+			check(
+				"summon_floor_removed_text_released",
+				next(probe) == nil,
+				"a removed text still held after " .. rounds .. " rounds of garbage"
+			)
 		end)
 		check("summon_floor_runs", ok, tostring(err))
 	end
