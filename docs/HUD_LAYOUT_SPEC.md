@@ -207,6 +207,9 @@ buttons stay pressable) now shows for every panel and popup without exception, a
   panel is open at 500 or less (`PanelBandMath.PHONE_MAX_HEIGHT`, the phone band; owner 2026-12-09, was 400). Taller
   screens keep it drawn. Code: `HudChrome.client.luau` (`stacked`, `hideUnderPanel`); tests: `UiSpec.HiddenWhilePanelOpen`
   "phone_band".
+- The team row (`TeamHud`, the three circles above TURBO LUCK, with `RacerHud/Level/Team/OpenTeam`): DD 4.27, owner
+  2026-12-21: hides while a panel is open at viewport height 500 or less (`PanelBandMath.PHONE_MAX_HEIGHT`), and shows
+  again when the panel closes; taller screens keep it drawn. Tests: `UiSpec.HiddenWhilePanelOpen` and `ui_hitboxes`.
 
 **Phones and tablets.** DD 4.27: "Phone and tablet HUDs shrink; desktop never does ... The Auto / Upgrade
 pair (4.40) may shrink on 4:3 tablets."

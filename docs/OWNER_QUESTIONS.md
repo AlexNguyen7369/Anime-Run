@@ -805,3 +805,4 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   and every other overlap fails. So the product is outside the written rule.
 - Pick one: (a) hide the team row while a panel is open on phones, as Auto / Upgrade do (4.27); (b) let the phone band
   cover it (add `RacerHud/Level/Team` to the phone Covers); (c) keep the band's bottom clear of the row on phones.
+- ANSWERED 2026-12-21, owner: "option a, hide the team row while a panel is open". Written into design doc 4.27.
