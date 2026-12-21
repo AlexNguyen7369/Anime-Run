@@ -1203,6 +1203,17 @@ local function refreshIndex()
 		config.DISCOVERIES_PER_POINT - shared % config.DISCOVERIES_PER_POINT
 	)
 end
+-- Studio test seam (Client/UiTest/UiLeftoverBugs, bug enemies-page-wrong-count): redraws the Index for the tab the
+-- scenario set on the gui's InventoryTab attribute. Studio only.
+if RunService:IsStudio() then
+	local folder = Instance.new("Folder")
+	folder.Name = "IndexTest"
+	local redraw = Instance.new("BindableEvent")
+	redraw.Name = "Refresh"
+	redraw.Parent = folder
+	folder.Parent = index.Gui
+	redraw.Event:Connect(refreshIndex)
+end
 local EQUIP_ANSWER_SECONDS = 3 -- placeholder: a press the server has not answered by then was refused
 local pressedEquip, pressedUntil = nil, 0
 for id, tile in pairs(tiles) do

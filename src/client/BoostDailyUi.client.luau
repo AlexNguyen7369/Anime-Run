@@ -300,6 +300,18 @@ local function notify(text)
 		end)
 	end)
 end
+-- Studio test seam (Client/UiTest/UiLeftoverBugs, bug daily-status-never-clears): a LocalScript can not press Claim
+-- without changing the save, so the scenario sends a reply through the same notify. Studio only.
+if game:GetService("RunService"):IsStudio() then
+	local folder = Instance.new("Folder")
+	folder.Name = "StatusTest"
+	folder:SetAttribute("ReplySeconds", REPLY_SECONDS)
+	local say = Instance.new("BindableEvent")
+	say.Name = "Notify"
+	say.Parent = folder
+	folder.Parent = screen
+	say.Event:Connect(notify)
+end
 local stopClaimPulse, stopTodayPulse = nil, nil -- the Daily claim button and today's tile glow while claimable
 local shineRun = 0 -- bumping it ends every claimable button's shine loop
 local function stopPulse()
