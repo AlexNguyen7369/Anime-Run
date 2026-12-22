@@ -508,6 +508,8 @@ if not only or only == 0 then
 	tool("intro_fill_test", "lune", { "run", "tools/lune/intro_fill_test" })
 	-- UiTest/ToastKeptPlaying: ui_toast keeps-playing judgement; Exit then a replaced RollSerial proves Idle (R5-T)
 	tool("toast_kept_playing_test", "lune", { "run", "tools/lune/toast_kept_playing_test" })
+	-- L42: every UiTest module compiles and keeps its main chunk under 180 locals (past 200 the require fails in Studio)
+	tool("uitest_locals_check", "lune", { "run", "tools/lune/uitest_locals_check" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
 	tool("write_hub_dressing --check", "python3", { "tools/blender/hub/write_hub_dressing.py", "--check" })
 	tool("write_hub_remodel --check", "python3", { "tools/blender/hub/write_hub_remodel.py", "--check" })

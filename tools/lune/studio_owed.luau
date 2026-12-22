@@ -671,5 +671,163 @@ do
 	)
 end
 
+print("[STUDIO_OWED] harness load error (L42)")
+-- UiScenarios that fails to load (it does not compile, its require or Init throws) must not latch the harness: every
+-- trigger answers with a failed result carrying the error and fires the done relay, so an owed row reads FAIL with a
+-- reason instead of TIMEOUT. The harness source runs here against a stub datamodel whose UiScenarios require throws.
+do
+	local serde = require("@lune/serde")
+	local LOAD_ERR = "UiScenarios:9173: Out of local registers"
+	local printed, fired, attrs, requires = {}, {}, {}, 0
+	local listeners = {}
+	local function signal(name)
+		return {
+			Connect = function(_, fn)
+				listeners[name] = listeners[name] or {}
+				table.insert(listeners[name], fn)
+			end,
+		}
+	end
+	local function spawn(fn, ...) -- runs to the first yield; a thread that waits is left parked (a latch shows as no answer)
+		local co = coroutine.create(fn)
+		local ok, err = coroutine.resume(co, ...)
+		if not ok then
+			table.insert(printed, "THREAD ERROR " .. tostring(err))
+		end
+	end
+	local relay = {
+		IsA = function(_, class)
+			return class == "RemoteEvent"
+		end,
+		FireServer = function(_, ...)
+			table.insert(fired, { ... })
+		end,
+	}
+	local replicated = {
+		GetAttribute = function(_, name)
+			return attrs[name]
+		end,
+		SetAttribute = function(_, name, value)
+			attrs[name] = value
+			for _, fn in listeners[name] or {} do
+				spawn(fn)
+			end
+		end,
+		GetAttributeChangedSignal = function(_, name)
+			return signal(name)
+		end,
+		FindFirstChild = function(_, name)
+			return name == REMOTE and relay or nil
+		end,
+	}
+	local playerAttrs = {}
+	local services = {
+		HttpService = {
+			JSONEncode = function(_, v)
+				return serde.encode("json", v)
+			end,
+		},
+		Players = {
+			LocalPlayer = {
+				SetAttribute = function(_, name, value)
+					playerAttrs[name] = value
+				end,
+			},
+		},
+		ReplicatedStorage = replicated,
+	}
+	local env = {
+		game = {
+			GetService = function(_, name)
+				return services[name]
+			end,
+		},
+		script = {
+			Parent = {
+				WaitForChild = function(_, name)
+					return name
+				end,
+			},
+		},
+		require = function(name)
+			if name == "UiRunVisual" then
+				return { CAPTURE_ATTR = "UiRunVisualCapture", Capture = function() end }
+			end
+			requires += 1
+			error(LOAD_ERR, 0)
+		end,
+		print = function(...)
+			table.insert(printed, table.concat({ ... }, " "))
+		end,
+		warn = function(...)
+			table.insert(printed, "WARN " .. table.concat({ ... }, " "))
+		end,
+		task = { spawn = spawn, wait = coroutine.yield },
+	}
+	attrs.SaveIsolated = true
+	local source = fs.readFile("src/client/UiTest/UiTestHarness.client.luau")
+	local okLoad, chunk = pcall(luau.load, source, { debugName = "UiTestHarness", environment = env })
+	check("harness_load_error_source_loads", okLoad, chunk)
+	if okLoad then
+		spawn(chunk)
+	end
+	local function printedWith(text)
+		for _, line in printed do
+			if string.find(line, text, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+	local function decoded(json)
+		local ok, v = pcall(serde.decode, "json", json or "")
+		return ok and v or nil
+	end
+
+	replicated:SetAttribute("UiTestScenario", "ui_probe")
+	check(
+		"harness_load_error_printed",
+		printedWith("[UITEST] HARNESS LOAD ERROR " .. LOAD_ERR),
+		table.concat(printed, " | ")
+	)
+	local scenarioRes = decoded(playerAttrs.UiTestScenarioResult)
+	check(
+		"harness_load_error_scenario_fails_with_reason",
+		scenarioRes ~= nil
+			and scenarioRes.pass == false
+			and string.find(serde.encode("json", scenarioRes), LOAD_ERR, 1, true) ~= nil,
+		tostring(playerAttrs.UiTestScenarioResult)
+	)
+	check(
+		"harness_load_error_scenario_relayed",
+		fired[1] ~= nil and fired[1][1] == "ui_probe" and fired[1][2] == false,
+		#fired
+	)
+	check("harness_load_error_scenario_result_line", printedWith("[UITEST] RESULT ui_probe pass=false"))
+
+	replicated:SetAttribute("UiTestClick", "click_probe")
+	local clickRes = decoded(playerAttrs.UiTestClickResult)
+	check(
+		"harness_load_error_click_fails_with_reason",
+		clickRes ~= nil
+			and clickRes.pass == false
+			and string.find(serde.encode("json", clickRes), LOAD_ERR, 1, true) ~= nil,
+		tostring(playerAttrs.UiTestClickResult)
+	)
+	local last = fired[#fired]
+	check(
+		"harness_load_error_click_relayed",
+		last ~= nil and last[1] == "click_probe" and last[2] == false and last[3] == "click",
+		#fired
+	)
+
+	replicated:SetAttribute("UiTestRun", true)
+	check("harness_load_error_run_ends", printedWith("[UITEST] END pass=0 fail=1"), table.concat(printed, " | "))
+	local runRes = decoded(playerAttrs.UiTestResult)
+	check("harness_load_error_run_result", runRes ~= nil and runRes.fail == 1, tostring(playerAttrs.UiTestResult))
+	check("harness_load_error_retried", requires >= 3, requires) -- a failed load does not latch: each trigger retries
+	check("harness_load_error_no_thread_error", not printedWith("THREAD ERROR"), table.concat(printed, " | "))
+end
+
 print(("[STUDIO_OWED] pass=%d fail=%d"):format(pass, fail))
 process.exit(fail > 0 and 1 or 0)
