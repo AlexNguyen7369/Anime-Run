@@ -722,11 +722,35 @@ function Style.Apply(gui)
 			limit.MaxTextSize = math.max(math.floor(name.AbsoluteSize.Y * line / row), limit.MinTextSize)
 		end
 	end
-	local function placeCard(tile)
+	-- The card's stack is placeCard's (L47, docs/BUGS.md index-card-name-over-equip). RollToast/RacerUiController
+	-- refreshIndex still writes the old card's rows from the tile's bottom (Name {1, -62}, Info {1, -78}) on every
+	-- refresh; with the grown name row they ran over Info and the Equip button. A write to a part's Position or Size
+	-- puts the stack back (deferred, after the writer's frame); placeCard writes equal values, so it does not loop.
+	-- Hooked once per tile, on its first placing; weakly keyed, so a removed tile is not kept.
+	local placeCard
+	local kept = setmetatable({}, { __mode = "k" })
+	local function keepPlaced(tile)
+		if kept[tile] then
+			return
+		end
+		kept[tile] = true
+		local function again()
+			task.defer(placeCard, tile)
+		end
+		for _, part in { "CharacterName", "Info", "Odds", "Equip" } do
+			local o = tile:FindFirstChild(part)
+			if o then
+				o:GetPropertyChangedSignal("Position"):Connect(again)
+				o:GetPropertyChangedSignal("Size"):Connect(again)
+			end
+		end
+	end
+	function placeCard(tile)
 		local parts = styled[tile]
 		if type(parts) ~= "table" then
 			return
 		end
+		keepPlaced(tile)
 		local card = workspace.CurrentCamera.ViewportSize.Y <= 500 and CARD.Phone or CARD.Desktop
 		local page = tile.Parent and tile.Parent.Name
 		local grow = page == "Gallery" and nameGrow() or pageGrow(page)

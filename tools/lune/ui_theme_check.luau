@@ -1632,6 +1632,194 @@ do
 		end)
 		check("summon_floor_runs", ok, tostring(err))
 	end
+
+	-- 19 (d). The Index card's stack stays placeCard's (L47, docs/BUGS.md index-card-name-over-equip; design doc 4.42
+	-- Index cards). RollToast/RacerUiController refreshIndex still writes the old card's rows from the tile's bottom
+	-- (Name {1, -62}, Info {1, -78}) on every refresh, after IndexAnimeStyle placed them top-down: with the grown name row
+	-- (IndexCardFit) the name then ran over Info and the Equip button (Studio pass 3b, W2 1271x599: Name 268-305, Equip
+	-- 292-310). This runs the real placeCard (and its keepPlaced) on stand-in cards, then the real refreshIndex lines,
+	-- and judges the stack in card units: Odds, art, Name, Info, Equip top-down, inside the card, none over another.
+	do
+		local style = fs.readFile("src/client/IndexAnimeStyle.luau")
+		local controller = fs.readFile("src/client/RollToast/RacerUiController.luau")
+		local cardBlock = cut(style, "local CARD = {", "}")
+		local artFn = cut(style, "local function cardArt(card)", "end")
+		-- nameGrow, pageGrow, capName, placeCard and keepPlaced: from the Gallery's names to restyleTile
+		local a = style:find("\tlocal galleryNames = IndexCardFit.GalleryNames(CharacterCatalog)", 1, true)
+		local b = style:find("\n\tlocal function restyleTile(tile)", 1, true)
+		local placeBlock = a and b and style:sub(a, b) or nil
+		local legacy = controller:match("\n(\t\ttile%.Info%.Position = [^\n]*\n\t\ttile%.Name%.Position = [^\n]*)\n")
+		check("index_stack_sources", cardBlock and artFn and placeBlock and legacy ~= nil, "a block was not found")
+		local UDim2 = {}
+		local udim = {
+			__eq = function(a, b)
+				return a.xs == b.xs and a.xo == b.xo and a.ys == b.ys and a.yo == b.yo
+			end,
+		}
+		function UDim2.new(xs, xo, ys, yo)
+			return setmetatable({ xs = xs or 0, xo = xo or 0, ys = ys or 0, yo = yo or 0 }, udim)
+		end
+		function UDim2.fromOffset(x, y)
+			return UDim2.new(0, x, 0, y)
+		end
+		function UDim2.fromScale(x, y)
+			return UDim2.new(x, 0, y, 0)
+		end
+		local viewport = { Y = 599 }
+		local grows = {}
+		local fit = {
+			GalleryNames = function()
+				return {}
+			end,
+			Grow = function(_, variant)
+				return grows.Gallery[variant]
+			end,
+			PageGrow = function(page, _, variant)
+				return grows[page][variant]
+			end,
+		}
+		local e = env({
+			UDim2 = UDim2,
+			workspace = { CurrentCamera = { ViewportSize = viewport } },
+			IndexCardFit = fit,
+			CharacterCatalog = {},
+			WorldConfig = { Id = 2 },
+			SidekickConfig = {},
+			RelicConfig = {},
+			styled = {},
+			mock = mock,
+			flush = flush,
+		})
+		local src = (cardBlock or "")
+			.. "\n"
+			.. (artFn or "")
+			.. "\nlocal styled = {}\n"
+			.. (placeBlock or "")
+			.. "\nreturn { place = placeCard, styled = styled, CARD = CARD }\n"
+		local okLoad, api = pcall(function()
+			return luau.load(src, { debugName = "IndexAnimeStyle.placeCard", environment = e })()
+		end)
+		check("index_stack_block_loads", okLoad, tostring(api))
+		local okLegacy, refresh = pcall(function()
+			return luau.load(
+				"local tile, owned = ...\n" .. (legacy or ""),
+				{ debugName = "RacerUiController.refreshIndex", environment = env({ UDim2 = UDim2 }) }
+			)
+		end)
+		check("index_stack_legacy_loads", okLegacy, tostring(refresh))
+		if okLoad and okLegacy then
+			-- top and bottom of a part in card units: Y scale is of the card's height
+			local function span(o, h)
+				local top = o.Position.ys * h + o.Position.yo
+				return top, top + o.Size.ys * h + o.Size.yo
+			end
+			for _, case in
+				{
+					{ "Gallery", "Desktop", 599, 22 },
+					{ "Gallery", "Phone", 402, 19 },
+					{ "Gallery", "Desktop", 599, 0 },
+					{ "SidekicksPage", "Desktop", 599, 44 },
+					{ "RelicsPage", "Desktop", 599, 66 },
+					{ "RelicsPage", "Phone", 402, 38 },
+				}
+			do
+				local page, variant, height, grow = case[1], case[2], case[3], case[4]
+				grows[page] = { [variant] = grow }
+				viewport.Y = height
+				local host = mock("Frame", page)
+				local tile = mock("Frame", "punch_rider", nil, host)
+				local parts = {}
+				for _, n in { "Art", "CharacterName", "Info", "Odds", "Equip" } do
+					parts[n] = mock(n == "Equip" and "TextButton" or "TextLabel", n, {
+						Position = UDim2.new(0, 8, 0, 0),
+						Size = UDim2.new(1, -16, 0, 20),
+						AbsoluteSize = { X = 0, Y = 0 },
+						Visible = true,
+					}, tile)
+				end
+				for n, part in parts do
+					rawget(tile, "_props")[n] = part -- tile.Art, tile.CharacterName: a child by name, as in Roblox
+				end
+				api.styled[tile] = { Field = mock("Frame", "ArtField"), Strip = mock("Frame", "RarityStrip") }
+				api.place(tile)
+				-- placed again: the hooks are not stacked, and none is missing: one per part and property (adoption L47-T:
+				-- every part and Size too, not only the name's Position)
+				api.place(tile)
+				local counts, once = {}, true
+				for _, n in { "CharacterName", "Info", "Odds", "Equip" } do
+					for _, prop in { "Position", "Size" } do
+						local sig = rawget(parts[n], "_changed")[prop]
+						local hooks = sig and #sig.fns or 0
+						once = once and hooks == 1
+						table.insert(counts, ("%s.%s %d"):format(n, prop, hooks))
+					end
+				end
+				check(
+					"index_stack_hooked_once_" .. page .. "_" .. variant .. "_grow" .. grow,
+					once,
+					table.concat(counts, ", ")
+				)
+				-- refreshIndex's three refreshes (owned, unowned, owned again), then a stray writer (adoption L47-T) that
+				-- moves and resizes every hooked part the old bottom-up way: the stack comes back each time
+				for pass, owned in { true, false, true, "stray" } do
+					if owned == "stray" then
+						for _, n in { "CharacterName", "Info", "Odds", "Equip" } do
+							parts[n].Position = UDim2.new(0, 8, 1, -40)
+							parts[n].Size = UDim2.new(1, -16, 0, 30)
+						end
+					else
+						-- refreshIndex's own order: rows, then the Equip row shown or hidden
+						refresh({ Info = parts.Info, Name = parts.CharacterName }, owned)
+						parts.Equip.Visible = owned
+					end
+					flush()
+					local card = api.CARD[variant]
+					local h = card.Cell + grow
+					local tag = ("index_stack_%s_%s_grow%d_%s"):format(
+						page,
+						variant,
+						grow,
+						({ "owned", "unowned", "owned_again", "stray" })[pass]
+					)
+					local oddsTop, oddsBottom = span(parts.Odds, h)
+					local artTop, artBottom = span(parts.Art, h)
+					local nameTop, nameBottom = span(parts.CharacterName, h)
+					local infoTop, infoBottom = span(parts.Info, h)
+					local equipTop, equipBottom = span(parts.Equip, h)
+					local fieldBottom = api.styled[tile].Field.Size.yo
+					local detail = ("odds %g-%g art %g-%g field 0-%g name %g-%g info %g-%g equip %g-%g card %g"):format(
+						oddsTop,
+						oddsBottom,
+						artTop,
+						artBottom,
+						fieldBottom,
+						nameTop,
+						nameBottom,
+						infoTop,
+						infoBottom,
+						equipTop,
+						equipBottom,
+						h
+					)
+					check(tag .. "_name_row", nameBottom - nameTop == card.Name + grow, detail)
+					check(tag .. "_name_above_info", nameBottom <= infoTop, detail)
+					check(tag .. "_info_above_equip", infoBottom <= equipTop, detail)
+					check(tag .. "_name_below_odds", oddsBottom <= nameTop, detail)
+					-- the portrait and its art field end above the name (4.42: the name a full Gap under the strip)
+					check(
+						tag .. "_name_below_art",
+						artBottom <= nameTop and fieldBottom + api.CARD.Gap <= nameTop,
+						detail
+					)
+					check(
+						tag .. "_inside_card",
+						oddsTop >= 0 and math.max(nameBottom, infoBottom, equipBottom) <= h,
+						detail
+					)
+				end
+			end
+		end
+	end
 end
 
 -- 19 (c). The Studio side (UiFixHud ui_fix_text_floor, L38): the Summon page block runs, opens RacerSidekicks/Canvas, judges
