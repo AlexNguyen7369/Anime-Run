@@ -995,3 +995,11 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   small margin, for example 0.25 s (placeholder)? That would slow long rolls by the margin. The alternative is to
   keep the spec exact and have the test treat a queued result as not cut. Lead's recommendation: keep the spec, and
   fix the test through the test-writer, because the player sees no cut.
+
+## Spec wording after the relay merge (2026-12-22, agent 1, L44; proposed clarifications, nothing changed)
+- RACE_PROGRESS_MAP_SPEC 128, "The Start event carries only this player's best". During a relay, BestTime is nil
+  (design doc 4.54: no ghost in a relay). Proposed: add "(nil during a relay)". Lead's recommendation: yes, wording
+  only.
+- DUEL_SPEC Open item PERF-14 still says DuelService.Tick "makes two tables every Heartbeat even with no duel". The
+  code now returns early when there is no duel (DuelService.luau ~329-331, which cites PERF-14). Can the item be
+  marked closed? Lead's recommendation: close it, citing those lines.
