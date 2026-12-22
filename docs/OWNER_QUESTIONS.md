@@ -1022,3 +1022,13 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   Proposed: rewrite those sentences to describe the current code.
 Lead's recommendation: where the code's look was reviewed as built (Range, flicker, haze), amend the spec to match
 the code. The leaderboard question needs your call.
+
+## Relay: a guest's BestTrack jumps past uncleared tracks (2026-12-22, PR #48 merge review; design doc 4.57 (b))
+- Under rule (b), a guest who wins a track beyond their own BestTrack during their leg moves BestTrack, and so their
+  Checkpoint, straight to that track through `reachTrack`. Example: BestTrack 2, and they win Track 5. They get
+  first-clear Gems for Track 5, but never for Tracks 3-4, because first-clear pays only for tracks higher than
+  BestTrack. This follows the approved wording, but may not be what you expected. Options:
+  (a) keep it as is;
+  (b) pay the skipped tracks' first-clear Gems as well;
+  (c) don't move a guest's BestTrack in a relay.
+  Lead's recommendation: (b), if the Gem total is acceptable; otherwise (a).

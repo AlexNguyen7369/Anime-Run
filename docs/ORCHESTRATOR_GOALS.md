@@ -409,7 +409,7 @@ Deliverables:
 Out of scope in phase 1: uploads, game code, test changes, any change to a fixed rule, other bosses' arenas.
 
 ## rec7: Seven recommendations: Copies stars, Ascension perks, ghost races, event drops, run styles, funnel, relay (owner 2026-12-16)
-Status: active
+Status: done (merged into main 2026-12-22, PR #48, d50e60d5; fresh review APPROVE; owner go-ahead 2026-12-22)
 Owner-confirmed: 2026-12-16 ("continue all, impelemnt through all"; picks in the design doc change log; "continue with loop intergations until fully implemented all tasks with 0 regression bugs")
 Branch: feature/alex/rec7
 Deliverables:
