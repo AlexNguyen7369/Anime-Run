@@ -14,6 +14,7 @@ local RaceConfig = require(Shared.RaceConfig)
 local Monetization = require(Shared.MonetizationConfig)
 local Daily = require(Shared.DailyLoginConfig)
 local Spec = require(script.Parent.UiSpec)
+local DailyCardLayout = require(script.Parent:WaitForChild("DailyCardLayout"))
 local WorldConfig = require(Shared.WorldConfig)
 local Handscroll = require(script.Parent.Parent:WaitForChild("DojoHandscroll"))
 
@@ -54,10 +55,6 @@ function Contracts.Build(h)
 			task.wait()
 		end
 	end
-	local function sameLine(a, b)
-		return math.abs(a.AbsolutePosition.Y - b.AbsolutePosition.Y) <= Spec.Tolerance
-	end
-
 	-- Independent oracle from design doc 4.15 (never the UI's own IsOpen / Effective helpers): Track 1 and every track
 	-- up to BestTrack + 1 are open; the current checkpoint is the saved one clamped into that range.
 	local function checkpointState()
@@ -616,27 +613,16 @@ function Contracts.Build(h)
 			end
 		end
 		if #cards == 7 then
-			-- Judge the actual branch, not the shape copied from the implementation in a simulated viewport.
-			local phone = workspace.CurrentCamera.ViewportSize.Y <= Spec.DailyBoosts.PhoneMaxHeight
-			check(res, "daily_live_first_row", sameLine(cards[1], cards[2]), true)
-			check(res, "daily_live_columns", sameLine(cards[1], cards[3]), not phone)
-			if phone then
-				check(
-					res,
-					"daily_phone_day7_below_grid",
-					cards[7].AbsolutePosition.Y
-						>= cards[6].AbsolutePosition.Y + cards[6].AbsoluteSize.Y - Spec.Tolerance,
-					true
-				)
-			else
-				check(
-					res,
-					"daily_desktop_featured_beside_grid",
-					cards[7].AbsolutePosition.X
-						>= cards[3].AbsolutePosition.X + cards[3].AbsoluteSize.X - Spec.Tolerance,
-					true
-				)
-				check(res, "daily_desktop_featured_larger", cards[7].AbsoluteSize.Y > cards[1].AbsoluteSize.Y, true)
+			-- Design doc 4.46 "Daily rewards" / HUD spec 6 (owner 2026-12-22): one layout on every screen, the desktop one
+			-- (Days 1-6 in three columns, Day 7 the fourth), phones and short windows included, so nothing here branches
+			-- on the viewport. The judgement is UiTest/DailyCardLayout (tools/lune/daily_cards_layout_test).
+			local rects = {}
+			for day, card in cards do
+				local p, s = card.AbsolutePosition, card.AbsoluteSize
+				rects[day] = { X = p.X, Y = p.Y, W = s.X, H = s.Y }
+			end
+			for _, c in DailyCardLayout.Judge(rects, Spec.Tolerance) do
+				h.check(res, c.Name, c.Got, c.Want, c.Ok)
 			end
 			h.geometry.Group(res, "daily_cards", area, cards)
 		end
