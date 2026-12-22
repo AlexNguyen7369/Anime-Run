@@ -21,7 +21,9 @@ recommended). Every value below marked **proposed** is tunable; the rest is the 
 - No `BestTime` (nil, not a positive finite number) = no ghost.
 - `Start` is only sent for NPC races. Duel runs (`docs/DUEL_SPEC.md`) and boss event runs (4.37) race no NPC and send no
   `Start`, so they never get a ghost. The client also refuses a ghost while the player attribute `DuelActive` or
-  `BossEvent` is true. Relay runs (4.57) are not built; when they are, they must not send a ghost (4.57 "never mix").
+  `BossEvent` is true. Relay runs (4.57, `docs/RELAY_SPEC.md`) send no `BestTime` on `Start`, `NewBest = false` on
+  `Result` and never write `RaceBestTimes` (`RaceService.NewRun`'s `options.Relay`; tested in `Scenarios.relay`), so
+  they never get a ghost.
 
 ## 3. Pace and path
 - Rail: the player's own lane, `TrackBuilder.RacePath(layout, LANE_OFFSET)` placed at the track's chain origin

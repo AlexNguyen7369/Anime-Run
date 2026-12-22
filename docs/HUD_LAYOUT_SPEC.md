@@ -231,7 +231,8 @@ join the client keeps collapsing it until it has stayed closed for 3 s, at most 
 - **Safe area.** Every player ScreenGui uses `ScreenInsets = DeviceSafeInsets`, set as it is added
   (`src/client/SafeInsets.client.luau:10-20`).
 - **Exempt.** Full-screen dims and overlays bleed edge to edge (`ScreenInsets.None`): `PanelDim`, `LoserScreen`,
-  `RollShowcase`, `NpcIndicator` (`SafeInsets.client.luau:8`; `UiSpec.luau:4503`).
+  `RollShowcase`, `NpcIndicator`, `RelayFlash` (the relay hand-off veil, `docs/RELAY_SPEC.md` 7) (`SafeInsets.client.luau:8`;
+  `UiSpec.Accessibility.FullBleed`, `UiSpec.luau:4576`).
 - **Gamepad focus.** On gamepad an opened panel takes the selection and keeps it inside (a selection group); B goes
   through the panel's Back; closing gives the previous selection back (`PanelSwitch.luau:78-169`). Popups outside the
   switch (`Client/ItemMenu`, `Client/RollOptions`) do the same through `Client/PopupFocus`
@@ -285,7 +286,7 @@ own formatter (section "Open").
   `MoneyDeep` gradient (`RacerUiController.luau:63-68`); Gems are blue (`:69-71`).
 - The shown numbers count up towards the server's values through `HudFormat.Approach` (`RacerUiController.luau:2167-2179`):
   smooth, at rate 8 per second (**placeholder**, `HudFormat.luau:6`), never overshooting, never counting down while
-  the value rises. The text may trail the server by about one 0.5 s step, never lead it (`UiScenarios.luau:5847-5848`).
+  the value rises. The text may trail the server by about one 0.5 s step, never lead it (`UiScenarios.luau:5856-5857`).
 - A payout shows "Cashed out +$X" by the Money counter (DD 4.40 line 576; DD 2 step 4).
 
 ## 10. Motion presets
@@ -310,7 +311,7 @@ presets, each landing at once while reduced (`UiMotion.luau:36-37`):
   handscroll still uses the 0.9 / 0.95 scale.
 - Banners: the duel result is a mini banner, green on a win, red on a loss, navy otherwise
   (`src/client/DuelUi.client.luau:165-170`); the loser card keeps the 1200 x 620 aspect
-  (`src/client/NpcRacerView.client.luau:150-153`). Their look is DD 4.46 (paper slips, lacquer plates).
+  (`src/client/NpcRacerView.client.luau:161-164`). Their look is DD 4.46 (paper slips, lacquer plates).
 - `HudFormat.GainText`: one decimal below 10 (".0" dropped), else `SpeedText` (`HudFormat.luau:32-38`). Dormant with
   the Speed read-out (DD 4.13).
 - An exit animation never delays a hide that must be instant (`src/client/RaceProgressMap.luau:329`).

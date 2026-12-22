@@ -266,6 +266,9 @@ UiScenarios.Names = {
 	"ui_ascension_phone", -- the same view at a phone-height game view (run there; it reports phone_view otherwise)
 	"ui_stars", -- Copies stars on the Index card, Backpack card and Team slot (UiStars; design doc 4.53, STARS_SPEC 3)
 	"ui_squad_chip", -- the Squad Bonus chip, toast and Details line (UiSquad; design doc 4.50, docs/SQUAD_BONUS_SPEC.md)
+	"ui_relay_run", -- relay in-run client: LEG banner, hand-off flash, spectator camera, no ghost, result card (UiRelayRun; design doc 4.57, RELAY_SPEC 2, 6)
+	"ui_relay_run_phone", -- the same at a phone-height game view (run there; it reports phone_viewport otherwise)
+	"ui_relay_lobby", -- the relay start-pad prompt, panel, strip, picker, accept card and toasts (UiRelayLobby; design doc 4.57, RELAY_SPEC 7)
 	"ui_ghost_race", -- the ghost runner, its GHOST toggle and the NEW BEST toast (UiGhostRace; design doc 4.54, docs/GHOST_RACE_SPEC.md)
 	"ui_boss_gate", -- the gate's look and its prompt, closed and open (UiBossGate; WORLD_REDESIGN_SPEC 4.2)
 	"ui_boss_guide", -- Gojio's conversation at the boss gate (UiBossGuide; docs/BOSS_GUIDE_SPEC.md)
@@ -9511,6 +9514,14 @@ for cond, fn in K.ascension.After do
 end
 K.ghostRace = require(script.Parent.UiGhostRace).Build({ check = check })
 for name, fn in K.ghostRace.Scenarios do
+	S[name] = fn
+end
+K.relayRun = require(script.Parent.UiRelayRun).Build({ check = check })
+for name, fn in K.relayRun.Scenarios do
+	S[name] = fn
+end
+K.relayLobby = require(script.Parent.UiRelayLobby).Build({ check = check, checkList = checkList })
+for name, fn in K.relayLobby.Scenarios do
 	S[name] = fn
 end
 K.stars = require(script.Parent.UiStars).Build({ check = check, setPanels = setPanels })

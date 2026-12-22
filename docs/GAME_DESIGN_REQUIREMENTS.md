@@ -1168,6 +1168,11 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 - Losing, leaving and Stop: a player who leaves or presses Stop is skipped; the relay goes on with the others. Duels,
   boss events and ghosts (4.54) never mix with a relay. Invite, lobby, camera and UI are **proposed** in
   `docs/RELAY_SPEC.md`; the owner reviews the spec before code.
+- Spec approved (owner 2026-12-16, verbatim "relay spec approved, use your recommended answers, build it"), with the
+  lead's recommended answers: (a) the NPC rival never pauses; the hand-off flash is display only, and the incoming team
+  keeps running from the same distance, so a hand-off costs no time. (b) A player's own checkpoint and `BestTrack`
+  update only for tracks won during their own leg; pad pay still goes to everyone. (c) Only Roblox friends of the host
+  fill a relay; parties (Roblox Party API) are not a lobby source.
 
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
@@ -1277,7 +1282,8 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 - Analytics (owner 2026-12-09, verbatim "go ahead with recommended, start analytics and ascension", proposal 1 of https://claude.ai/artifact/Xaz3XFcdgnz1fLVEQkfWwA, tracking approved
   as listed): the server sends Roblox `AnalyticsService` events: an onboarding funnel (spawn, starter pick, first
   roll, first race, first race won, first Sidekick, first rebirth, first Ascension; then team full, first loss and first upgrade, owner 2026-12-16), economy events for every Gem
-  and Money source and sink, and a few custom events (panel opened, boss event entered, duel started). Display and
+  and Money source and sink, and a few custom events (panel opened, boss event entered, duel started; relay started and relay finished, from the
+  relay spec the owner approved 2026-12-16, 4.57). Display and
   gameplay never change; events never block or fail a game action. No personal data beyond what Roblox attaches.
   Event names and the full list: `docs/ANALYTICS_SPEC.md` (names **proposed**).
 - The server owns stamina, swaps, the race result and every payout. Clients see attributes and remote events only.
@@ -1290,6 +1296,7 @@ None open here; 4.25 marks its own open question.
 ## Change log
 - 2026-12-21: owner, verbatim: "continue, merge each fix as agents report, go ahead and merge read me to main and any use reccomendations for owner questions". The lead's recommendations, now rules: 4.46 phone Index 3 columns (was 5); duel panels move into the shared 4.42 band (DUEL_SPEC 3 rewritten); the bag cap counts only the characters of this world's cast (BAG_AND_AUTOSELL_SPEC); an event-only character wears its own model (CHARACTER_GACHA_SPEC); far power-up rings and the altar model hold still, and the boss line's refill puffs and gradual close-up are written (POWERUP_SPEC, SIDEKICK_SPEC, BOSS_EVENT_SPEC); boss team smoke is a team effect, not a boss effect, so fewer puffs under REDUCED EFFECTS stands; the 11 block-built models (and boss_golem's loft fix) and 77 portraits are re-rendered with the fixes and re-uploaded.
 - 2026-12-16: owner, after the lead's seven recommendations, verbatim "continue all, impelemnt through all", then picked "Stamina stars, keep copies (Recommended)", "Animation only (Recommended)", "Weather-event drop (Recommended)" and "Spec now, build last (Recommended)"; the three not asked (Ascension perks, ghost races, onboarding funnel steps) taken as recommended: adds 4.53 Copies stars, 4.54 Ghost races, 4.55 Event characters drop during their weather (amends section 3), 4.56 Series run styles, 4.57 Relay runs (rules only), the 4.52 perk list with VERSION 21, and onboarding funnel steps 9-11 (`docs/ANALYTICS_SPEC.md`).
+- 2026-12-16: owner approved `docs/RELAY_SPEC.md` with the lead's recommended answers (verbatim "relay spec approved, use your recommended answers, build it"): 4.57 gains the NPC-no-pause, own-leg credit and friends-only answers; relay build starts.
 - 2026-12-09: owner, asked directly by the lead after the fourth-board renders (`assets/hub_pieces/boards_asc/`), verbatim: "A: move ~9 studs (Recommended)": the four-board row (HIGHEST ASCENSION added on one plinth 68 x 8, centres -24 / -8 / 8 / 24, art as rendered) does not fit the L1 spot (1.8 from the runner lane and 0.0 from the court ring, against 3 and 4), so it moves to world (0.30, -124.33), yaw 0, facing the spawn; the closed Items to gate 270 path and the boards' plaza follow it (4.52, 4.43 items 2 and 13; WORLD_REDESIGN_SPEC 4.5; values **proposed**). The art was approved earlier the same day, verbatim: "the leaderboard art is also approved".
 - 2026-12-21: owner, verbatim: "option a, hide the team row while a panel is open": at viewport height 500 or less the team row (`TeamHud`, `OpenTeam`) hides while a panel is open, as the Auto / Upgrade pair does (4.27).
 - 2026-12-09: owner, verbatim: "go ahead and fix the short window layout", then picked "Hide Auto/Upgrade (Recommended)": at viewport height 500 or less the Auto / Upgrade pair hides while a panel is open (was 400 or less), so the taller phone band (4.42) never covers it; screens 401-500 tall (short desktop windows, landscape phones such as 874 x 402) had the panel over the pair (4.27).

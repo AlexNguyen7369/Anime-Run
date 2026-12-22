@@ -666,6 +666,13 @@ for i = 2, #process.args do
 		print(("[LUNE] %s world=%d NOT RUN: %s"):format(process.args[i], WORLD, tostring(report)))
 		continue
 	end
+	-- Same as the Studio harness (Harness.server.luau, audit 2026-11-29 T-18): a production value a test patched through
+	-- AcceptanceSupport.patch and left patched is a fail of that scenario.
+	local supportModule = tests:FindFirstChild("AcceptanceSupport")
+	local leftPatched = supportModule and requireMock(supportModule).restoreAll() or 0
+	if leftPatched > 0 then
+		table.insert(report.checks, { name = "patches_restored", value = leftPatched, limit = 0, pass = false })
+	end
 	-- as ServerTest/Harness.server: a scenario that leaves a real player's DataLoaded / DataFailed changed fails
 	local realChanged, realWhat = support.realPlayersRestore(realBefore)
 	if realChanged > 0 then
