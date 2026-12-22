@@ -128,7 +128,7 @@ Order of work inside one track:
 ## 4. Prune (`BiomeDressing.Prune`, :1330)
 
 - Runs after the chain is built (`Main.server.luau:255-259`) and twice for each late track
-  (`Main.server.luau:521-522`).
+  (`Main.server.luau:528-529`).
 - Removes every `Environment` child whose parts, each grown by `CLEARANCE` in its own axes, touch a blocker: any track's
   `Road`, `Walls`, `Checkpoint` and `WinPad`, and the spawn area (`extra`, tested as vertical columns at any height)
   (:1117-1200).

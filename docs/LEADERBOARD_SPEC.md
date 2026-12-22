@@ -95,7 +95,7 @@ The pedestal stays and shows the best roll (DD 4.16, line 244).
   removed; it is rebuilt only when the character changes.
 - `Client/BestRollView` turns the rig at `SPIN` degrees per second, bobs it when the rig has `Hover`, and flaps parts
   named `Wing_L` / `Wing_R`; display only, nothing replicates per frame (`src/client/BestRollView.client.luau:1-67`).
-- Contract: `src/client/UiTest/UiSpec.luau:1560-1568` (`BestRollStats`).
+- Contract: `src/client/UiTest/UiSpec.luau:1562-1570` (`BestRollStats`).
 
 | Number | Value | Where | Status |
 |---|---|---|---|
@@ -111,7 +111,7 @@ The pedestal stays and shows the best roll (DD 4.16, line 244).
 ## 4. Tests
 
 The leaderboard scenario is retired with the boards (`src/server/ServerTest/Scenarios.luau:12873`). The pedestal's
-labels are checked by `BestRollStats` (`src/client/UiTest/UiSpec.luau:1560-1568`). Harness sessions never reach the
+labels are checked by `BestRollStats` (`src/client/UiTest/UiSpec.luau:1562-1570`). Harness sessions never reach the
 boards (`src/server/ServerTest/HarnessSave.luau:3`, `src/server/LeaderboardService.luau:130-132`).
 The pedestal runner's motion (3a) is tested offline by `tools/lune/best_roll_view_test` (in `tools/lune/offline_suite`,
 2026-12-21): the turn about the CharacterMount, Hover's bob above it, the wings' flap, late-streamed parts.
@@ -123,6 +123,6 @@ The pedestal runner's motion (3a) is tested offline by `tools/lune/best_roll_vie
   (`src/server/LeaderboardService.luau:237-241`). It counts owned characters, so a character got without a roll (a
   grant or admin command) counts too (`src/server/LeaderboardService.luau:111-119`). Owner to confirm the reading.
 - Question, DD 4.16:243 "Board data stores are left untouched". The `RarestCharacter` store is still written to feed
-  the pedestal (`src/server/LeaderboardService.luau:299-301`, `:316-328`; `src/server/Main.server.luau:479`). The
+  the pedestal (`src/server/LeaderboardService.luau:299-301`, `:316-328`; `src/server/Main.server.luau:486`). The
   `MoneyEarned`, `Rolls` and Speed stores are not written. Owner to confirm that writing the one store the pedestal
   needs is allowed.

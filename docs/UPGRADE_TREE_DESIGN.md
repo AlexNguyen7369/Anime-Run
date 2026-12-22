@@ -102,7 +102,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
 ## UI
 
 - Client code: `Client/ProgressionUi` (state, clicks, refresh) and `Client/RollToast/Ui/UpgradeTreeView` (drawing);
-  chrome generated from `ui/specs/RacerUpgrades.ui.json` (`src/client/UiTest/UiSpec.luau:2773-2777`).
+  chrome generated from `ui/specs/RacerUpgrades.ui.json` (`src/client/UiTest/UiSpec.luau:2775-2779`).
 - Parts: `RacerUpgrades` ScreenGui with TreeTitle, Close, ZoomTools (+ and -), Details and Balance in the ScreenGui;
   `Panel/Canvas` (a clipping ScrollingFrame) / `TreeWorld` (UIScale `TreeZoom`) holds the Start node and one TextButton
   per tile, named by its id.

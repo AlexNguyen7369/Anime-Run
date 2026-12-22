@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/ServerTest/RunnerEffectTests.luau:2-4`, `src/server/ServerTest/Scenarios.luau:13003`.
+Cited by: `src/server/ServerTest/RunnerEffectTests.luau:2-4`, `src/server/ServerTest/Scenarios.luau:13005`.
 
 The name comes from IVS, where this spec covered Market art, gifting and the car's aura and trail effects (car ->
 character: IVS "chassis" is the runner's root part, IVS `EquippedAura` / `EquippedTrail` are now the per-slot
@@ -66,7 +66,7 @@ aura and each trail, each copy at the item's full price (owner 2026-11-04); one 
   Under reduced motion (Roblox setting or REDUCED EFFECTS) the attachments stay at rest (`:30-38`; DD 4.20).
 - Boss events: runners' auras and trails are toned down so the boss's effects lead (DD 4.37 line 518, owner
   2026-11-12; amounts **proposed** in `docs/BOSS_EVENT_SPEC.md` "Animation rework"). Code: emitter rate x 0.25, trail
-  opacity x 0.35 on the drawn copy (`src/client/RunnerView.client.luau:75-87`).
+  opacity x 0.35 on the drawn copy (`src/client/RunnerView.client.luau:89-101`).
 - Budget: DD 7 "Performance budgets" (owner 2026-11-30, approved as recommended): "Runner effects at most 400 particles
   per runner".
 

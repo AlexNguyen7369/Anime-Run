@@ -5,8 +5,8 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/UpgradeConfig.luau:2`, `src/server/ServerTest/Scenarios.luau:6065`, `:11472`, `:11513`, `:11577`,
-`src/client/UiTest/UiProgression.luau:70`, `src/client/UiTest/UiSpec.luau:1172`, `:2777`, `:2799`, `:2906`,
-`src/client/UiTest/UiScenarios.luau:5056`, `:5310`.
+`src/client/UiTest/UiProgression.luau:70`, `src/client/UiTest/UiSpec.luau:1174`, `:2779`, `:2801`, `:2908`,
+`src/client/UiTest/UiScenarios.luau:5061`, `:5315`.
 
 This file holds the numbers and the rules. How the tree is built (hex layout, node graph, code paths, save format,
 UI parts): `docs/UPGRADE_TREE_DESIGN.md`. That file points here for every number and does not repeat them.
@@ -131,18 +131,18 @@ How the effects combine:
 
 ## 5. UI rules
 
-- The tree is a full-screen overlay (owner 2026-10-26, `src/client/UiTest/UiSpec.luau:1172-1181`): while it is open,
+- The tree is a full-screen overlay (owner 2026-10-26, `src/client/UiTest/UiSpec.luau:1174-1183`): while it is open,
   its ScreenGui may cover anything in other ScreenGuis and the panel band rules do not apply. Overlaps inside it stay
   checked.
 - Look: DD 4.46 (lines 803-804): "Not in scope (owner 2026-11-20): the Upgrades tree keeps today's look, full-screen
   layout and open motion." Owner 2026-12-08 (DD 4.46, "neon dojo trim"): recoloured from navy and cyan to ink and gold;
   layout, hexes, open motion and behaviour stay (`docs/UI_NEON_TRIM_SPEC.md`).
 - Exit and HUD: DD 4.33 (line 417, "owner to review"): "Upgrades has no EXIT and hides the HUD buttons while open".
-  The tree closes only through its Close (X) button (`src/client/UiTest/UiSpec.luau:2782-2783`). The columns and bars
+  The tree closes only through its Close (X) button (`src/client/UiTest/UiSpec.luau:2784-2785`). The columns and bars
   hide while it is open; the Auto / Upgrade pair stays, as DD 4.27 (line 360) keeps it drawn on desktop
   (`src/client/HudChrome.client.luau:606-611`).
 - Each tile's click box is 100 x 106 (NODE_HEIGHT = row step), so neighbouring tiles never overlap (owner 2026-10-26,
-  `src/client/UiTest/UiSpec.luau:2799-2801`, `src/client/RollToast/Ui/UpgradeTreeView.luau:13`).
+  `src/client/UiTest/UiSpec.luau:2801-2803`, `src/client/RollToast/Ui/UpgradeTreeView.luau:13`).
 - A tile's price line shows, from the server's state (`src/client/RollToast/Ui/UpgradeTreeView.luau:221-243`):
 
 | State (`CanBuy` reason) | Price line | Colour |

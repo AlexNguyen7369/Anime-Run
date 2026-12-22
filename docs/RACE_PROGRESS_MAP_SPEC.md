@@ -23,7 +23,7 @@ rival per track"). It is display only: the server decides the race result, the t
 | Personal bests | `src/server/RaceTimeService.luau` | Server-owned best time per track, saved by `PlayerData` |
 
 `NpcRacerView` (loser screen) also uses `RaceProgressMap.FormatTime` for its time lines
-(`src/client/NpcRacerView.client.luau:330-333`).
+(`src/client/NpcRacerView.client.luau:341-344`).
 
 ## 2. Progress
 
@@ -119,14 +119,14 @@ and colour is **proposed**.
 ## 7. Personal bests
 
 - A best time is kept per track, per player, by the server only (`src/server/RaceTimeService.luau`). Only a won race
-  records a time, and only when it beats the old one (`src/server/RaceService.luau:513-518`;
+  records a time, and only when it beats the old one (`src/server/RaceService.luau:546-551`;
   `src/server/RaceTimeService.luau:68-80`). A lost race, a stop, a track jump, a finish while `Travelling` (World 2
-  freeze) and a finish with no NPC record nothing (`src/server/RaceService.luau:507-518`; RaceProgressTests
+  freeze) and a finish with no NPC record nothing (`src/server/RaceService.luau:540-551`; RaceProgressTests
   "incomplete_stop_no_pb", "jump_no_pb", "non_npc_finish_no_pb").
 - Valid time: a finite number above 0 on a track of `TrackRegistry.Chain()`; keys are track numbers as strings
   (`src/server/RaceTimeService.luau:12-22`).
-- The `Start` event carries only this player's best for that track (`BestTime`; `src/server/RaceService.luau:475`); the
-  `Result` event carries `BestTime` and `NewBest` (`:566-576`).
+- The `Start` event carries only this player's best for that track (`BestTime`; `src/server/RaceService.luau:507`); the
+  `Result` event carries `BestTime` and `NewBest` (`:614-624`).
 - Saved as `RaceBestTimes` (DD 7 "Save"); World 2 keeps its own under `Worlds.W2` (DD 4.47 line 865). Unknown track
   keys of another build with a real time are kept on save (`src/server/PlayerData.luau:516-536`; DD 7 "Unknown ids are
   kept").
@@ -140,7 +140,7 @@ and colour is **proposed**.
   monotonic window, aspect-preserving `Normalized`, `ViewPoint`, edge clamp, status 1%, time format, `TimeAt`),
   records (win-only, faster only, per player, per track) and persistence (old saves load, atomic save, round trip).
 - `ui_race_progress_map` (`src/client/UiTest/UiRaceProgressMap.luau`): look per `UiSpec.RaceMapLook`
-  (`src/client/UiTest/UiSpec.luau:4701-4711`), show / hide rules, PB text, status pill, showcase and HUD hiding,
+  (`src/client/UiTest/UiSpec.luau:4703-4713`), show / hide rules, PB text, status pill, showcase and HUD hiding,
   clean-up. Run in both worlds through the UI harness (L20b). Where the place's chain has no hill (World 2), the hill
   checks use World 1's `Hill` track on a second fresh HUD, fed through `Attach`'s test-only `Entries` option.
 

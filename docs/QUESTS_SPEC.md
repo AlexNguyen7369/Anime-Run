@@ -65,7 +65,7 @@ the quest's target (`src/server/QuestService.luau:99-118`).
 
 | Metric | Counted when | Where |
 |---|---|---|
-| Races | the runner wins a track against its enemy (not while travelling) | `src/server/RaceService.luau:512-518` |
+| Races | the runner wins a track against its enemy (not while travelling) | `src/server/RaceService.luau:545-551` |
 | Rolls | every roll, an auto-sold roll included | `src/server/GachaService.luau:465` |
 | Discoveries | a roll gives a character the player did not own | `src/server/GachaService.luau:467-469` |
 | Potions | the player uses a potion | `src/server/BoostService.luau:135` |
@@ -95,7 +95,7 @@ the quest's target (`src/server/QuestService.luau:99-118`).
   `src/server/PlayerData.luau:238`).
 - Replicated as player attributes `QuestDailyKey`, `QuestWeeklyKey`, and JSON strings `QuestDailyProgress`,
   `QuestWeeklyProgress`, `QuestDailyClaimed`, `QuestWeeklyClaimed` (`src/server/QuestService.luau:54-63`).
-- `QuestService` is a required boot step (`src/server/Main.server.luau:434`).
+- `QuestService` is a required boot step (`src/server/Main.server.luau:441`).
 
 ## UI
 
@@ -125,7 +125,7 @@ Display only (DD 4.42:595). `Client/BoostDailyUi` draws the Quests view of the s
 
 - UI: `quest_incomplete` and `quest_complete` fixtures (today's `daily_races` at 0 or at its target) and the
   `quest_claim_*` clicks (`src/server/ServerTest/UiTestSetup.server.luau:1763-1771`;
-  `src/client/UiTest/UiSpec.luau:3519-3529`).
+  `src/client/UiTest/UiSpec.luau:3521-3531`).
 - Server: quest claims and their Gems in `src/server/ServerTest/GemTests.luau` (`:21-26`). No server test reads the
   saved quest keys by name.
 

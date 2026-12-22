@@ -4,9 +4,9 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/ServerTest/TestConfig.luau:206`, `src/server/ServerTest/SpeedProbeTests.luau:2`,
+Cited by: `src/server/ServerTest/TestConfig.luau:208`, `src/server/ServerTest/SpeedProbeTests.luau:2`,
 `src/server/ServerTest/SpeedProbeTests.luau:25`, `src/server/ServerTest/Scenarios.luau:3082`,
-`src/server/ServerTest/Scenarios.luau:13001`.
+`src/server/ServerTest/Scenarios.luau:13003`.
 
 Related specs (this file does not repeat them): `docs/WORLD_REDESIGN_SPEC.md` (World 1 layout, DD 4.10),
 `docs/WORLD2_SPEC.md` (World 2: place, save, travel, gate, tracks, cast; DD 4.47). Where this spec and WORLD2_SPEC
@@ -46,8 +46,8 @@ The code records the owner's 2026-10-27 method (`src/server/ServerTest/SpeedProb
 `RaceConfig.luau:10`): the probe finds the highest speed that runs every track clean, minus 10 %, kept within
 700 .. 800. The DD fixes 800; the probe is a measurement only and does not change the cap by itself.
 
-- On demand only, not in the full suite: `TestConfig.OnDemand` (`src/server/ServerTest/TestConfig.luau:205-206`). Run
-  with `ServerTestOnly = "speed_probe"` and `ServerTestRun = true` (`TestConfig.luau:202-204`).
+- On demand only, not in the full suite: `TestConfig.OnDemand` (`src/server/ServerTest/TestConfig.luau:207-208`). Run
+  with `ServerTestOnly = "speed_probe"` and `ServerTestRun = true` (`TestConfig.luau:204-206`).
 - Steps: 600, 700, 800, 900, 1000, 1250, 1500, 2000, 3000 studs/s (`SpeedProbeTests.luau:25`; the steps above 1000
   added by the owner 2026-10-28, `:15-17`).
 - Per step the whole track chain (`TrackRegistry.Chain`) is auto-raced with `RaceConfig.Cruise` stubbed to the step
@@ -169,7 +169,7 @@ the spawn, whole in the join view, in both worlds (`docs/WORLD_REDESIGN_SPEC.md`
 - W2-06 (wording only, optional): DD 4.47 line 878 "one rarity cruise table serves both worlds"; the comment at
   `src/shared/NpcConfig.luau:45` still says "the per-world cruise table". Still open.
 - Fixed (commit c4bc1f5c): CORE-02. The enemy is capped at `MAX_CRUISE - 1` (799, **proposed**) after the weather
-  multiplier (`src/server/RaceService.luau:453-454`); tests `npc_speed_under_cap_in_every_weather_<id>`,
+  multiplier (`src/server/RaceService.luau:483-484`); tests `npc_speed_under_cap_in_every_weather_<id>`,
   `weather_night_npc_under_max_cruise`. Detail in `docs/NPC_RACER_SPEC.md`.
 - Question: the probe's "minus 10 %, kept within 700 .. 800" method (`SpeedProbeTests.luau:2-5`) is recorded only in
   code comments, not in the DD. Should it be written into DD 4.13 as how `MAX_CRUISE` may change, or stay a dev note?
