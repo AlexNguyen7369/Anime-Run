@@ -982,6 +982,8 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   Answered 2026-12-22: keep the desktop layout on phones, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily
   rewards" and HUD spec 6. Obsolete checks for the test-writer to retire: `ui_daily_cards` `daily_live_columns` and
   `daily_phone_day7_below_grid`.
+  Done (L47-T, 2887f8c0): `daily_phone_day7_below_grid` retired, replaced by `daily_desktop_featured_full_height`;
+  `daily_live_columns` kept and re-pointed to expect the desktop columns on every window.
 - The click `gift_account_bound_disabled` (UiSpec ~4449) still targets the VIP Gift button removed on 2026-12-08
   (GAMEPASS_SHOP_SPEC 2). Lead's recommendation: retire it (the no-pill checks in ui_gift_cards now hold the rule).
 
