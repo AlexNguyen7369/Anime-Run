@@ -97,7 +97,7 @@ two keys are additive.
 
 The exact store remembers the double it last wrote. Any other code that writes the leaderstat or the attribute (a value
 that differs from that double) is taken as the new exact balance. So a direct set stays correct:
-- `RebirthService.luau:104` `money.Value = 0`, `AdminService.luau:280` `/gems` set, `:569-570` the reset, `UpgradeService.luau:58` creation at 0.
+- `RebirthService.luau:104` `money.Value = 0`, `AdminService.luau:289` `/gems` set, `:578-579` the reset, `UpgradeService.luau:59` creation at 0.
 - Rebirth (D7, done in phase 2, commit b6ccdac5): with LIVE on, `RebirthService` compares the exact balance
   (`MoneyService.Balance`) with the exact requirement, so a balance $1 short is refused; with LIVE off it still
   compares the shown double (`CanRebirth(level, money.Value)`).

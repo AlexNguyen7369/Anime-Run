@@ -53,24 +53,24 @@ of repeating it. Carried over from IVS (car -> character rename only).
 - Tiers and multis: `docs/UPGRADE_TREE_SPEC.md` section 4.
 - The turbo rhythm comes from the saved `TurboCount` (rolls since the last turbo roll), not from `Rolls`
   (`src/server/UpgradeService.luau:156-172`). `GachaService.Roll` calls `UpgradeService.AdvanceTurbo` once per roll and
-  multiplies that roll's luck by its answer (`src/server/GachaService.luau:437`).
+  multiplies that roll's luck by its answer (`src/server/GachaService.luau:448`).
 - The player attributes `TurboCount`, `TurboEvery` and `TurboMulti` drive the TURBO bar (display only).
 
 ## Where the effects plug in
 
 | Effect | Read by | Code |
 |---|---|---|
-| Money | `GachaService.MoneyMulti` (track payouts) | `src/server/GachaService.luau:874-890`, `:977-983` |
-| Luck | `GachaService.Luck` (every roll) | `src/server/GachaService.luau:985-995` |
-| Speed | `GachaService.CruiseFor` -> `RaceConfig.SpeedMulti` | `src/server/GachaService.luau:921-938`, `src/shared/RaceConfig.luau:41-51` |
-| Stamina | `GachaService.StaminaMulti` (read at run start) | `src/server/GachaService.luau:908-915` |
-| Inventory | `GachaService.BagCap` -> `BagConfig.Cap` | `src/server/GachaService.luau:312-318`, `src/shared/BagConfig.luau:35-37` |
-| Roll Speed | `GachaService.RollInterval` (auto-roll loop) | `src/server/GachaService.luau:1143-1148` |
-| Turbo | `UpgradeService.AdvanceTurbo` in `GachaService.Roll` | `src/server/GachaService.luau:437` |
+| Money | `GachaService.MoneyMulti` (track payouts) | `src/server/GachaService.luau:885-901`, `:988-994` |
+| Luck | `GachaService.Luck` (every roll) | `src/server/GachaService.luau:996-1007` |
+| Speed | `GachaService.CruiseFor` -> `RaceConfig.SpeedMulti` | `src/server/GachaService.luau:933-949`, `src/shared/RaceConfig.luau:41-51` |
+| Stamina | `GachaService.StaminaMulti` (read at run start) | `src/server/GachaService.luau:919-926` |
+| Inventory | `GachaService.BagCap` -> `BagConfig.Cap` | `src/server/GachaService.luau:323-329`, `src/shared/BagConfig.luau:35-37` |
+| Roll Speed | `GachaService.RollInterval` (auto-roll loop) | `src/server/GachaService.luau:1154-1159` |
+| Turbo | `UpgradeService.AdvanceTurbo` in `GachaService.Roll` | `src/server/GachaService.luau:448` |
 | Walkspeed | `RunnerService` on spawn and on change | `src/server/RunnerService.luau:143-149`, `:671` |
 
 - `UpgradeService.OnChanged(fn)` runs listeners after tiles or `BestTrack` change (`src/server/UpgradeService.luau:74-77`):
-  GachaService refreshes cruise and the bag (`src/server/GachaService.luau:150`, `:1260`), RunnerService re-applies
+  GachaService refreshes cruise and the bag (`src/server/GachaService.luau:150`, `:1271`), RunnerService re-applies
   WalkSpeed.
 - UpgradeService requires only shared modules at load, because GachaService, MoneyService and RunnerService require it
   (`src/server/UpgradeService.luau:6-7`). With exact Money on (`BigMoney.LIVE`, DD 4.41) `Buy` requires
@@ -102,7 +102,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
 ## UI
 
 - Client code: `Client/ProgressionUi` (state, clicks, refresh) and `Client/RollToast/Ui/UpgradeTreeView` (drawing);
-  chrome generated from `ui/specs/RacerUpgrades.ui.json` (`src/client/UiTest/UiSpec.luau:2775-2779`).
+  chrome generated from `ui/specs/RacerUpgrades.ui.json` (`src/client/UiTest/UiSpec.luau:2781-2785`).
 - Parts: `RacerUpgrades` ScreenGui with TreeTitle, Close, ZoomTools (+ and -), Details and Balance in the ScreenGui;
   `Panel/Canvas` (a clipping ScrollingFrame) / `TreeWorld` (UIScale `TreeZoom`) holds the Start node and one TextButton
   per tile, named by its id.
@@ -114,7 +114,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
   owned, cyan when buyable, grey otherwise (`:236-237`). Price line text and colour: spec section 5.
 - Details pane: on hover or click, the tile's name, its effect ("+10% Money", "+50 bag spaces", "Turbo x50 / 50
   rolls", "20 WalkSpeed") and its status ("OWNED", "Previous upgrade required", "Reach Track N", "BUY • $price",
-  "Not enough Money") (`src/client/RollToast/Ui/UpgradeTreeView.luau:162-188`, `:238-243`). After a buy, the server's
+  "Not enough Money") (`src/client/RollToast/Ui/UpgradeTreeView.luau:162-188`, `:235-239`). After a buy, the server's
   reply text replaces the status.
 - Pan by drag (mouse or touch); zoom with + / - and the mouse wheel around the pointer, 0.15 to 1.6 in steps of 0.16,
   opening at 0.8 and centred on Start (`src/client/RollToast/Ui/UpgradeTreeView.luau:11`, `:256-321`). A 12-size blur
@@ -126,7 +126,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
 
 The original plan text is not in the repo. The steps below are rebuilt from the code and its test comments, in the
 order the code shows them, so the test citation "Phase 2 plan step 7" resolves. Phase 1 was the pure rules
-(`UpgradeConfig`, `UpgradeTree`; `Scenarios.luau:11439-11443`).
+(`UpgradeConfig`, `UpgradeTree`; `Scenarios.luau:11471-11475`).
 
 1. `UpgradeService` state: `Setup`, `Owned`, the `Upgrades` folder and attributes.
 2. Purchase: `Buy` with the refusal order of spec section 6, the exact price taken once.

@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiSpec.luau:874` (whole spec), `:899` (section 1), `:919` (section 2 "Owned"), `:3286`;
+Cited by: `src/client/UiTest/UiSpec.luau:874` (whole spec), `:899` (section 1), `:919` (section 2 "Owned"), `:3295`;
 `src/client/UiTest/UiShopMarket.luau:2`; `src/server/ServerTest/ShopPurchaseTests.luau:3` and `:235` (section 2).
 
 `docs/MONETIZATION_SPEC.md` is the parent spec: pass effects, ownership (`Server/PassService`), odds disclosure and
@@ -102,8 +102,8 @@ mark, the price and a pill:
   available" and never prompts while `PaidRandomRestricted` is not false, redrawing on the attribute
   (`src/client/ShopUi.client.luau:549-593`); `GiftService.Prepare` refuses it too (`src/server/GiftService.luau:141-151`).
 - `UiSpec.Shop.OwnedCharacter` ("Equip" / "Equipped", `src/client/UiTest/UiSpec.luau:918-920`) and the `ownedNow`
-  branch of the UI test (`src/client/UiTest/UiShopMarket.luau:382-393`) are leftovers of IVS gamepass cars; every
-  caller passes `false` (`:529`, `:550-557`). DD 4.1 (lines 56-57) removed gamepass cars. Dormant, not a live conflict.
+  branch of the UI test (`src/client/UiTest/UiShopMarket.luau:383-394`) are leftovers of IVS gamepass cars; every
+  caller passes `false` (`:530`, `:551-558`). DD 4.1 (lines 56-57) removed gamepass cars. Dormant, not a live conflict.
 - Partly fixed (commit 6ae63a87, ECON-15): `Server/ShopService`'s failed policy read now keeps the last known answer
   and never turns a successful "allowed" off; with no answer yet it counts as restricted
   (`src/server/ShopService.luau:311-333`). Still open, question only: both `Server/PassService` and `Server/ShopService`

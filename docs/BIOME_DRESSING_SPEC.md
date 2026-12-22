@@ -59,32 +59,32 @@ pinned by `deterministic_<n>`, `EnvironmentTests.luau:618-624`).
 Order of work inside one track:
 1. An `Environment` folder under the track model; attribute `Biome` set (:948-951).
 2. Ground tiles take the theme colour and material and sit `GROUND_STEP` lower per track number, so neighbouring
-   grounds do not z-fight (:869-879, :31).
-3. Gate (Layers 4, below), unless `Gate.Skip` (Track 1: the plaza torii is its gate, owner 2026-10-30; the pagoda gate of design doc 4.43 "Sakura Dojo Hub" item 1 stands in for it from 2026-11-30) (:905).
+   grounds do not z-fight (:956-966, :31).
+3. Gate (Layers 4, below), unless `Gate.Skip` (Track 1: the plaza torii is its gate, owner 2026-10-30; the pagoda gate of design doc 4.43 "Sakura Dojo Hub" item 1 stands in for it from 2026-11-30) (:992).
 4. World 2 explicit placements and draft lamps (`placed`, :787; WORLD2_SPEC "Blender first").
 5. Pinned heroes (`At`), then Track 7's fight scene, then landmarks at corners, crests and every `Landmarks.Every`
    waypoints, and horizon pieces at corners and every `HORIZON_EVERY` waypoints (:1004-1129).
-6. Rhythm, blocks and scatter share what budget is left (:1044-1070).
+6. Rhythm, blocks and scatter share what budget is left (:1131-1157).
 
 ### Layers
 
 | Layer | Name prefix | Where | Code |
 |---|---|---|---|
 | 4 Gate | `Gate` (posts, beam, sign) | waypoint `GATE_INDEX` = 4 or `Gate.Index`; on a tunnel track, before the portal | :553-631 |
-| Landmarks | `Landmark_<i>` | corner outsides, crests, every `Every` waypoints; glow and particles | :1013-1035 |
+| Landmarks | `Landmark_<i>` | corner outsides, crests, every `Every` waypoints; glow and particles | :1100-1122 |
 | Horizon | `Horizon_<i>` | corner insides and every `HORIZON_EVERY` = 30 waypoints | :1103, :1123-1129 |
 | Rhythm | `Rhythm_<i>L/R` | both sides every `Every` waypoints (step widened when the share is short) | :1132-1150 |
 | 7 Scatter | `Scatter_<tag>`, `Patch_<tag>` | between `Near` and `Far` from the road edge, 4 interleaved passes | :641-696 |
-| 8 Particles | `BiomeParticles` | one per landmark, on its first part | :120-147, :256-258 |
+| 8 Particles | `BiomeParticles` | one per landmark, on its first part | :120-147, :287-289 |
 | 9 Blocks | `Block_<slot><L/R><row>` | street-wall rows every `Spacing` studs, `Rows` deep, no overlaps | :717-770 |
 | Placed (World 2) | `Placed_<k>`, `Lamp_<i>` | the approved Blender draft's positions | :787-884 |
-| Fight scene (Track 7) | `FightScene` | the tunnel bay covering `At` | :1264 on |
+| Fight scene (Track 7) | `FightScene` | the tunnel bay covering `At` | :1385 on |
 
 - Gate sign: a `GateSign` part with `GateSignGui` on the face toward the oncoming runner and one `Biome` label, the
-  display name in upper case (:486-520). The recommended-Speed line is retired with the Speed stat (DD 4.13, owner
+  display name in upper case (:517-551). The recommended-Speed line is retired with the Speed stat (DD 4.13, owner
   2026-11-01).
 - Tunnel track (Track 7, BIOME_ENVIRONMENT_SPEC 3.5): props stand inside the walls or on a bay platform unless their
-  layer has `Surface = true`; no ground patches inside a tunnel (:971-990, :635).
+  layer has `Surface = true`; no ground patches inside a tunnel (:971-990, :666).
 
 ### Rules
 
@@ -95,12 +95,12 @@ Order of work inside one track:
 | Budget cost of a prop | 1 for an uploaded mesh known to load, else its parts (+1 for most layers) | as BIOME_ENVIRONMENT_SPEC 4.5 "a mesh counts as 1 part" | :151-155 |
 | Shares of the leftover budget | Rhythm 0.35, Blocks 0.35, Scatter the rest (Rhythm 0.5 without Blocks); a theme may set `Shares` | **proposed** | :50, :1133-1134 |
 | `SCALE` (Scale) | Landmarks x1.75, Horizon x2, Scatter x1.5; Rhythm and gate x1 | **placeholder** (owner 2026-10-27) | :20 |
-| Horizon fit | `HORIZON_FIT` 1, 0.75, 0.5, 1/3 of Offset; if none fits, the piece shrinks by 0.25 steps toward x1 | **proposed** | :35, :939-945 |
-| `GATE_HEIGHT` | 28 studs; sign 8 studs tall, at most 48 wide | **proposed** | :21, :486, :585 |
+| Horizon fit | `HORIZON_FIT` 1, 0.75, 0.5, 1/3 of Offset; if none fits, the piece shrinks by 0.25 steps toward x1 | **proposed** | :35, :1026-1032 |
+| `GATE_HEIGHT` | 28 studs; sign 8 studs tall, at most 48 wide | **proposed** | :21, :517, :616 |
 | `PARTICLE_MAX_RATE` | 8 per second per landmark emitter | **placeholder** | :22, :136 |
-| Landmark glow | PointLight Range 24, Shadows off | **proposed** | :249-255 |
-| Gate glow | PointLight Range 30, Shadows off | **proposed** | :591-597 |
-| `PLACED_LIGHTS` (World 2 draft lamps per track) | 48, brightest first; Range clamp(sqrt(W)/8, 8, 60), Brightness 1.5 | **placeholder** | :774, :842-843 |
+| Landmark glow | PointLight Range 24, Shadows off | **proposed** | :280-286 |
+| Gate glow | PointLight Range 30, Shadows off | **proposed** | :622-628 |
+| `PLACED_LIGHTS` (World 2 draft lamps per track) | 48, brightest first; Range clamp(sqrt(W)/8, 8, 60), Brightness 1.5 | **placeholder** | :774, :873-874 |
 | `LAMP_REACH` | 4 studs | **placeholder** | :786 |
 | `PATCH_THICKNESS` | 0.2 studs, no shadow | **proposed** | :36, :674-680 |
 | `HERO_STRAIGHT` (hero spot) | straights of 200+ studs or corner exits | BIOME_ENVIRONMENT_SPEC 4.3 | :39, :467-470 |
@@ -118,9 +118,9 @@ Order of work inside one track:
 - Every BasePart is Anchored, `CanCollide`, `CanTouch` and `CanQuery` false (`visual`, :112-117). Lights have
   `Shadows = false`.
 - Shadows: a prop casts a shadow only when its size is over 30 studs across, unless the def sets `CastShadow`
-  (:241-248; BIOME_ENVIRONMENT_SPEC 8).
+  (:272-279; BIOME_ENVIRONMENT_SPEC 8).
 - Heroes (`Hero = true`): attribute `Hero`, `Pinned` when `At` is set; `ModelStreamingMode = Atomic`, LevelOfDetail SLIM
-  (StreamingMesh fallback), cloned from `ReplicatedStorage.HeroLodTemplate` (:203-205, :196-211; BIOME_ENVIRONMENT_SPEC
+  (StreamingMesh fallback), cloned from `ReplicatedStorage.HeroLodTemplate` (:203-205, :227-242; BIOME_ENVIRONMENT_SPEC
   4.3).
 - Attributes for later steps: `Tunnel` (snap leaves it), `Pad` (snap levels a pad), `ImportTurn` (World 2 draft mesh,
   turned 180 degrees about Y by `MeshCFrame`, :192-200), `PlacedGroup`, `BasePivot` (ambient motion rest pose).
@@ -131,10 +131,10 @@ Order of work inside one track:
   (`Main.server.luau:528-529`).
 - Removes every `Environment` child whose parts, each grown by `CLEARANCE` in its own axes, touch a blocker: any track's
   `Road`, `Walls`, `Checkpoint` and `WinPad`, and the spawn area (`extra`, tested as vertical columns at any height)
-  (:1117-1200).
+  (:1207-1318).
 - World 2 draft placements (`Placed_`) skip every track's Road and Walls (the draft has its own 24+ stud clearance,
   owner 2026-11-23 / 2026-11-24) but still keep off checkpoints, pads and the spawn area; the pieces of one cut prop go
-  together (:1202-1234).
+  together (:1320-1355).
 - Pinned by `EnvironmentTests.luau:843` on (a probe on Track 1's road is pruned, one high above survives) and the
   `clearance_value` check (:528).
 
@@ -143,11 +143,11 @@ Order of work inside one track:
 Follows BIOME_ENVIRONMENT_SPEC 3.2. Summary of what the code does:
 - Pinned heroes first: pushed out of a road corridor (steps of `SNAP_SLIDE_STEP` = 4 up to `SNAP_SLIDE_MAX` = 24 studs),
   raised to the natural height at their centre on a levelled pad; kept at the base if raised into a road's clearance
-  (:1500-1568).
+  (:1644-1714).
 - Then two passes, padded props (houses, pad grown by `PAD_MARGIN` = 4 studs) before the rest. Each prop is lifted to the
   ground under its footprint (at most `SNAP_SINK` = 1 stud below its centre ground; a landmark may overhang at most
   `SNAP_OVERHANG` = 6 studs). A prop that does not fit slides toward its road; if it still does not fit it is removed,
-  except a hero while its biome has `HERO_FLOOR` = 2 heroes or fewer, or a pinned hero (:1578-1779).
+  except a hero while its biome has `HERO_FLOOR` = 2 heroes or fewer, or a pinned hero (:1724-1934).
 - Tunnel props and draft placements stay where built.
 - All five snap values are **placeholder** in the code (:40-46) except `HERO_FLOOR` (owner 2026-10-31, BIOME_ENVIRONMENT_SPEC
   3.2).
@@ -158,13 +158,13 @@ Two mesh paths, both with a part fallback so the world is complete with no asset
 
 1. Uploaded meshes (lane A/B/D, BIOME_ENVIRONMENT_SPEC 4.1-4.4): a def with `Mesh = "<AssetKey>"` gets one MeshPart from
    `BiomeDressing.Assets` (the server registry `Server/BiomeAssets`, set at `Main.server.luau:64`) when its ledger row is
-   usable; otherwise its `Parts` are built (:179-192, :212-226).
+   usable; otherwise its `Parts` are built (:210-223, :243-257).
 2. Baked EditableMesh props (lane C, near the camera only):
    - Data: `Shared/BiomeMeshData/<Biome>` modules, read by `BiomeDressing.MeshFor` (:52-61). Format
      (`BiomeMeshCodec.luau:3-4`): base64 of u16 vertex count, u16 index count, per vertex int16 x, y, z in 1/256 stud and
      u16 u, v, then u16 triangle indices; written by `blender/biomes/export_biome_props.py`.
    - The server builds the fallback parts plus an invisible `MeshBounds` box at the mesh's real size, sets attribute
-     `Mesh = "<Biome>_<Prop>"` and tags the model `BiomeMesh` (:227-240). A baked mesh keeps its proportions, scaled to
+     `Mesh = "<Biome>_<Prop>"` and tags the model `BiomeMesh` (:258-271). A baked mesh keeps its proportions, scaled to
      the def's height (`footprint`, :63-67).
    - `BiomeMeshCodec.Build` decodes the data into an EditableMesh centred on its box, with flat per-face normals, skips
      degenerate triangles, and copies it to a fixed-size mesh to save the client's editable memory budget; it returns
@@ -189,7 +189,7 @@ Two mesh paths, both with a part fallback so the world is complete with no asset
 copies never move.
 
 - A theme def with `Tag = "BiomeSpin"` or `"BiomeBob"` gets the tag and a `BasePivot` attribute, its rest pose
-  (`BiomeDressing.luau:290-293`; updated after snapping, :1561-1563, :1773-1775).
+  (`BiomeDressing.luau:290-293`; updated after snapping, :1707-1709, :1928-1930).
 - BiomeSpin: turns about its vertical axis. BiomeBob: bobs up and down and rocks, like a moored ship, phase offset by
   its X position (`BiomeAmbience.client.luau:84-92`).
 - Only props within `AMBIENCE_DISTANCE` of the camera move; the near list is refreshed every `NEAR_INTERVAL`, and near
@@ -218,18 +218,18 @@ Dressing builds everything on the server; the client switches the heavy layers (
 ## 7. Acceptance (harness scenario `environment`)
 
 `EnvironmentTests.environment` (`EnvironmentTests.luau:519`), registered as `Scenarios.environment`
-(`Scenarios.luau:12876`). It builds the chain twice, unparented, and checks for every chain track:
+(`Scenarios.luau:12909`). It builds the chain twice, unparented, and checks for every chain track:
 - an `Environment` folder and the `Biome` attribute; the theme pieces of section 2;
 - every BasePart anchored with `CanCollide`, `CanTouch` and `CanQuery` false;
 - after `Prune`, no prop within `CLEARANCE` of any road, wall, checkpoint, pad or spawn-area part;
 - the part count within the length-scaled budget (`EnvironmentTests.luau:919-920`);
 - two builds give the same prop names and CFrames;
 - a gate on the first straight with the biome sign facing the runner (Track 1: the torii within 150 studs; the pagoda gate once the Sakura Dojo Hub lands)
-  (:892-951);
-- landmarks, horizon, at least 10 scatter props and 5 flat patches on the ground after Prune (:104-110, :992);
+  (:926-985);
+- landmarks, horizon, at least 10 scatter props and 5 flat patches on the ground after Prune (:104-110, :1026);
 - particles: only `BiomeParticles`, one per landmark, Rate at most 8; Track 7's fight scene at most 12 emitters;
-  Track 6 none (:1031-1072);
-- Track 6 street wall: at least 60 blocks, no overlaps, 70% coverage of probes (:126-129, :1083);
+  Track 6 none (:1065-1106);
+- Track 6 street wall: at least 60 blocks, no overlaps, 70% coverage of probes (:126-129, :1117);
 - `Lighting`, its children, fog, colour shift and exposure unchanged, night biomes included (:1218-1219).
 
 The on-demand dev scenarios `terrain_built` (:1339), `tunnel_clear` (:1521), `zone_switch` (:1618),

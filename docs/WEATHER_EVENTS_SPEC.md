@@ -64,9 +64,9 @@ Design doc rules:
 
 - `WeatherService.Multipliers()` gives `{ Luck, Money, NpcSpeed }` of the current weather, all 1 with none
   (`src/server/WeatherService.luau:46-49`). The server reads them; clients only display.
-- Luck: multiplies `GachaService.Luck`, so every roll in the server uses it (`src/server/GachaService.luau:985-991`).
+- Luck: multiplies `GachaService.Luck`, so every roll in the server uses it (`src/server/GachaService.luau:996-1007`).
   Luck from weather is free.
-- Money: multiplies `GachaService.MoneyMulti` (`src/server/GachaService.luau:977-983`), which scales track pad pay
+- Money: multiplies `GachaService.MoneyMulti` (`src/server/GachaService.luau:988-994`), which scales track pad pay
   (`src/server/MoneyService.luau:303`, `:315`).
 - NPC speed: at each race start the enemy's speed is multiplied by `NpcSpeed`
   (`src/server/RaceService.luau:480-483`). After the multiplier the speed is capped at `MAX_CRUISE - 1` = 799
@@ -164,7 +164,7 @@ leaves the Team and the Discoveries quest unchanged.
   (`src/server/GachaService.luau:485-499`), for compatibility.
 - The roll toasts, the roll announcement and the Index show the catalog odds, `HudFormat.Odds(Chance)`: a roll
   during Rain keeps its catalog rarity (`src/client/RollToast/init.client.luau:962`,
-  `src/client/RollAnnounce.client.luau:51`; contract `src/client/UiTest/UiSpec.luau:2998-3003`).
+  `src/client/RollAnnounce.client.luau:51`; contract `src/client/UiTest/UiSpec.luau:3032-3035`).
 - `HudFormat.Odds(chance, luck)` divides by a luck above 1 and never shows below "1 in 1"; a missing or invalid luck
   counts as 1 (`src/shared/HudFormat.luau:81-92`).
 - That is for a roll. An event drop shows `WeatherConfig.DropOdds` ("1 in 400") instead, see "Event drops".
@@ -172,7 +172,7 @@ leaves the Team and the Discoveries quest unchanged.
 ## Weather icon
 
 `Client/ProgressionUi` (`RacerProgression/WeatherIcon`), display only. It replaced the old `WeatherBanner`
-(`src/client/UiTest/UiSpec.luau:2748`).
+(`src/client/UiTest/UiSpec.luau:2754`).
 
 - A 44 x 44 icon button at the bottom right, 8 px from the right and bottom edges; on phones (viewport height <= 500)
   its right edge is 140 px in. The potion status row sits left of it (`src/client/ProgressionUi.client.luau:86-90`,
@@ -204,7 +204,7 @@ leaves the Team and the Discoveries quest unchanged.
   reaching gacha and pads, NPC speed at race start, expiry, refused bad input, rolls in every weather, event-only
   eligibility, schedule numbers (`:478-488`), sky (`:628`).
 - UI: `ui_weather`, the `weather_card_*` clicks, `weather_rain_roll` (`src/client/UiTest/UiProgression.luau:543`,
-  `:717-722`; `src/client/UiTest/UiSpec.luau:2746`).
+  `:717-722`; `src/client/UiTest/UiSpec.luau:2753`).
 - Named by the 2026-11-30 rulings: `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
   (`src/server/ServerTest/GemTests.luau:408-411`).
 

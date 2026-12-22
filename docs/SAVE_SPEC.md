@@ -101,7 +101,7 @@ keep the field."
 
 DD 7 (DD:1067-1078) lists the keys; the shipped list is the rule (CORE-11). "Unknown ids are kept. Stamina is never
 saved. Pass ownership is never saved: Roblox owns it." The payload is built at `src/server/PlayerData.luau:567-623`.
-Load applies them at `:276-306` (each service's `Apply`); save reads them at `:556-565` (each service's `Snapshot`).
+Load applies them at `:276-306` (each service's `Apply`); save reads them at `:556-566` (each service's `Snapshot`).
 "Default" is what a save without the key loads as.
 
 | Key | Type | Default | Read (load) | Written (save) |
@@ -109,7 +109,7 @@ Load applies them at `:276-306` (each service's `Apply`); save reads them at `:5
 | `Money` | whole number, 0 to 1e30 (the nearest double of the exact balance) | 0 | `PlayerData.luau:277` | `PlayerData.luau:568` |
 | `Gems` | whole number, 0 to 1e30 (the nearest double of the exact balance) | 0 | `:278` | `:569` |
 | `MoneyExact`, `GemsExact` | decimal text of the exact balance, 0 to the cap (DD 7, DD:1078; DD 4.41) | none: the balance is the stored number | `:279`, `MoneyService.luau:181-205` (used only while its nearest double equals the stored `Money` / `Gems`) | `:620-623`, `MoneyService.luau:168-176` (only while `BigMoney.LIVE`, on since 2026-11-30) |
-| `BossCredit` | whole number, 0 to 1e9 | 0 | `:279` | `:570` |
+| `BossCredit` | whole number, 0 to 1e9 | 0 | `:280` | `:570` |
 | `LastBossTeam` | string of comma ids, at most 200 chars | `""` | `:281-284` | `:571` |
 | `Sidekicks` | array of rows `{ Id, Entry, ... }`, unique `Entry` | `{}` | `SidekickService.luau:354-373`, `:406-427` | `SidekickService.luau:429-443` |
 | `CharacterGear` | `{ [characterId] = Entry }` | `{}` | `SidekickService.luau:376-395` | same |
@@ -118,14 +118,14 @@ Load applies them at `:276-306` (each service's `Apply`); save reads them at `:5
 | `SidekickPity`, `SidekickLegendaryPity` | whole number | 0 | `SidekickService.luau:422-423` | same |
 | `Relics` | array of rows, as `Sidekicks` | `{}` | `RelicService.luau:181-187` | `RelicService.luau:189-196` |
 | `RelicGear` | `{ [characterId] = Entry }` | `{}` | same | same |
-| `Cars` | sorted array of owned character ids (strings, at most 64 chars, never `starter`) | `{}` (the starter choice runs) | `GachaService.luau:1055-1068` | `GachaService.luau:1001-1009`, `:1035` |
-| `Copies` | `{ [id] = n }`, only owned ids, n > 0 | `{}` | `GachaService.luau:1069-1076` | `GachaService.luau:1010-1016` |
-| `Team` | array of up to 3 ids (`StaminaConfig.TEAM_SIZE`), owned, catalog ids, no Kami | `{ "starter" }` | `GachaService.luau:1086-1106` | `GachaService.luau:1025-1033` |
-| `Equipped` | id, = `Team[1]` (kept for old readers) | from `Team` | `GachaService.luau:1090` (pre-13 saves) | `GachaService.luau:1038` |
-| `Rolls` | whole number, 0 to 1e9 | 0 | `GachaService.luau:1107` | `GachaService.luau:1040` |
-| `StatAlloc` | `{ Speed, Money, Luck, Stamina = n }` | all 0 | `GachaService.luau:1115-1134` | `GachaService.luau:1041` |
-| `AutoSell` | boolean | false; a brand new save: true (DD 4.41) | `GachaService.luau:1108-1113` | `GachaService.luau:1042` |
-| `AutoSellChance` | number or nil | nil; a brand new save: `BagConfig.NEW_SAVE_CHANCE` = 1 | same | `GachaService.luau:1043` |
+| `Cars` | sorted array of owned character ids (strings, at most 64 chars, never `starter`) | `{}` (the starter choice runs) | `GachaService.luau:1066-1079` | `GachaService.luau:1012-1020`, `:1046` |
+| `Copies` | `{ [id] = n }`, only owned ids, n > 0 | `{}` | `GachaService.luau:1080-1087` | `GachaService.luau:1021-1027` |
+| `Team` | array of up to 3 ids (`StaminaConfig.TEAM_SIZE`), owned, catalog ids, no Kami | `{ "starter" }` | `GachaService.luau:1097-1117` | `GachaService.luau:1036-1044` |
+| `Equipped` | id, = `Team[1]` (kept for old readers) | from `Team` | `GachaService.luau:1101` (pre-13 saves) | `GachaService.luau:1049` |
+| `Rolls` | whole number, 0 to 1e9 | 0 | `GachaService.luau:1118` | `GachaService.luau:1051` |
+| `StatAlloc` | `{ Speed, Money, Luck, Stamina = n }` | all 0 | `GachaService.luau:1126-1145` | `GachaService.luau:1052` |
+| `AutoSell` | boolean | false; a brand new save: true (DD 4.41) | `GachaService.luau:1119-1124` | `GachaService.luau:1053` |
+| `AutoSellChance` | number or nil | nil; a brand new save: `BagConfig.NEW_SAVE_CHANCE` = 1 | same | `GachaService.luau:1054` |
 | `Upgrades` | sorted array of upgrade tile ids | `{}` | `UpgradeService.luau:248-267` | `UpgradeService.luau:230-244` |
 | `BestTrack` | whole number | 0 | `UpgradeService.luau:268` | `UpgradeService.luau:241` |
 | `TurboCount` | whole number | `Rolls % BASE_TURBO.Every` | `UpgradeService.luau:269-273` | `UpgradeService.luau:242` |
@@ -141,7 +141,7 @@ Load applies them at `:276-306` (each service's `Apply`); save reads them at `:5
 | `QuestDailyKey`, `QuestWeeklyKey` | period key number | the current period | `QuestService.luau:77-78` | `QuestService.luau:86-97` |
 | `QuestDaily`, `QuestWeekly`, `QuestDailyClaimed`, `QuestWeeklyClaimed` | `{ [questId] = n }` | `{}` | `QuestService.luau:79-82` (`:14-24`) | same |
 | `OwnedAuras`, `OwnedTrails` | array of ids, one entry per copy (at most 3) | `{}` | `MarketService.luau:48-61` | `MarketService.luau:33-46` |
-| `SlotItems` | `{ [1..3] = { Aura?, Trail? } }` | empty slots | `MarketService.luau:62-69`, `MarketConfig.luau:169-173` | `MarketService.luau:34-40` |
+| `SlotItems` | `{ [1..3] = { Aura?, Trail? } }` | empty slots | `MarketService.luau:62-69`, `MarketConfig.luau:174-178` | `MarketService.luau:34-40` |
 | `MoneyEarned` | whole number, 0 to 1e30 | 0 | `PlayerData.luau:301` | `:610` |
 | `DuelWins` | whole number, 0 to 1e9 | 0 | `:302` | `:611` |
 | `Receipts`, `Codes` | section 2a | `{}` | `ShopService.luau:111-132` | `ShopService.luau:134-142` |
@@ -154,7 +154,7 @@ Load applies them at `:276-306` (each service's `Apply`); save reads them at `:5
 | `Lock`, `SessionSeq` | section 1 | none | `:88-93` | `:635`, `:656-659` |
 
 Not saved: stamina (DD 7), pass ownership (DD 7; `PassService` sets `Pass_<id>` each join), Kami (DD 4.13, session
-only; `GachaService.luau:1027`), `World1BestTrack` (a read-only mirror, `PlayerData.luau:393-395`).
+only; `GachaService.luau:1038`), `World1BestTrack` (a read-only mirror, `PlayerData.luau:393-395`).
 
 Caps: Money and MoneyEarned at `MAX_MONEY` = 1e30 (`PlayerData.luau:44`, `MoneyService.luau:18`; the code comment
 says "owner 2026-10-27", no DD line, so **proposed**). Counts at 1e9 (`PlayerData.luau:51`; **proposed**).
@@ -204,7 +204,7 @@ layout is unchanged) and the team." DD 7 (DD:1074-1075): World 2's own keys unde
   (`src/shared/BigMoney.luau:18`) the server keeps the exact whole balances up to the cap; the leaderstat and the
   `Gems` attribute show their nearest doubles, and the save adds `MoneyExact` / `GemsExact` (section 2).
 - `MoneyService.Award` adds whole dollars of at least $1; nothing while the player is travelling. At the cap it pays
-  what fits, possibly $0 (DD 4.41) (`src/server/MoneyService.luau:215-253`).
+  what fits, possibly $0 (DD 4.41) (`src/server/MoneyService.luau:216-252`).
 - `MoneyEarned` (lifetime Money earned): every award adds what it paid, spending never lowers it
   (`src/server/MoneyService.luau:235`, `:250`). It is saved; no live board reads it (DD 4.16 removed the leaderboards; board
   data stores are left untouched, `docs/LEADERBOARD_SPEC.md`).
@@ -222,13 +222,13 @@ A record with no `Version` counts as old (`src/server/PlayerData.luau:210-213`).
 |---|---|---|
 | 7 and older | Market, rebirth, potions, daily login, Level / XP (`Scenarios.luau:3185-3186`) | `Level` / `XP` kept unread (DD 4.14, DD:218) |
 | 3 and older | no upgrade tiles | `TurboCount` = `Rolls % BASE_TURBO.Every` (`UpgradeService.luau:269-272`) |
-| early | `Cars` as a map `{ [id] = count or true }` | read as an array of owned ids (`GachaService.luau:1055-1068`) |
+| early | `Cars` as a map `{ [id] = count or true }` | read as an array of owned ids (`GachaService.luau:1066-1079`) |
 | 8 | session lock, `MoneyEarned`, `DuelWins` | 0 |
 | 9 | `Receipts`, `Codes` | `{}` (`PlayerData.luau:299`) |
 | 10 | `GiftMailbox`, `GiftReceipts` | `{}` |
 | 11 | `RaceBestTimes` | `{}` |
 | 12 | `Copies` (and `Showcase`, dropped at 19) | no copies |
-| 13 | `Team` of up to 3 | a single `Equipped` becomes a Team of one (`GachaService.luau:1088-1090`) |
+| 13 | `Team` of up to 3 | a single `Equipped` becomes a Team of one (`GachaService.luau:1099-1101`) |
 | 14 | `Gems` (DD 4.35) | 0 |
 | 15 | `Sidekicks`, `CharacterGear`, `SidekickAutoSell`, `SidekickFreeUsed` (DD 4.36) | empty, free summon unused |
 | 16 | `Relics`, `RelicGear` (DD 4.38) | empty |
@@ -251,18 +251,18 @@ The save goes from VERSION 18 to 19; `WorkshopLevel`, `WorkshopStat` and `Showca
 Migrations with no version bump:
 
 - `Speed`: no longer written; old saves keep it, never read (DD 4.13, DD:193; DD 7, DD:1076).
-- `EquippedAura` / `EquippedTrail` move to `SlotItems` slot 1 (`src/shared/MarketConfig.luau:169-173`); the old keys
+- `EquippedAura` / `EquippedTrail` move to `SlotItems` slot 1 (`src/shared/MarketConfig.luau:174-178`); the old keys
   stay unread (`PlayerData.luau:46-47`).
 - Potion category aliases (`Luck`, `Money`, ...) read as tier I and are written again as tier I copies
   (`BoostService.luau:49-57`, `:77-83`).
-- `StatAlloc` over the earned points is trimmed: Stamina, Money, Luck, then Speed (`GachaService.luau:1047`, `:1120-1131`).
+- `StatAlloc` over the earned points is trimmed: Stamina, Money, Luck, then Speed (`GachaService.luau:1058`, `:1131-1142`).
   `StatAlloc.Workshop` (retired 4.19) is never read (`GachaConfig.luau:17`).
 - `LastBossTeam` and session bookkeeping are additive with no bump (DD 7; `BOSS_EVENT_SPEC` "Saved team").
 - `MoneyExact` / `GemsExact` are additive with no bump (DD 7, DD:1078, owner 2026-11-30): a save without them loads
   from `Money` / `Gems`; an older build keeps them but writes `Money` alone, so the text no longer matches its double
   and the number wins (`src/server/MoneyService.luau:178-187`). A load that adds the VERSION 19 workshop refund
   ignores the text (`PlayerData.luau:279`).
-- A World 2 `Team` of 4 keeps its first 3 valid ids (`docs/WORLD2_SPEC.md` "Save"; `GachaService.luau:1086-1101`).
+- A World 2 `Team` of 4 keeps its first 3 valid ids (`docs/WORLD2_SPEC.md` "Save"; `GachaService.luau:1097-1112`).
 
 ## 5. Failed, read-only and missing store
 
@@ -317,8 +317,8 @@ moves the session's saves to `ShadowStore`, an in-memory copy read once and neve
   `DataFailed` and the `FAIL_KICK` kick (`src/server/PlayerData.luau:262-267`, `:252-261`); test
   `no_store_kicks_like_a_failed_load` (`src/server/ServerTest/Scenarios.luau:4822`).
 - Question (no ruling): DD 7 "Unknown ids are kept". Ownership lists keep unknown ids, but `Team` drops ids the catalog
-  does not know (`src/server/GachaService.luau:1095`) and `SlotItems` drops items that do not exist
-  (`src/shared/MarketConfig.luau:189`), so a rollback unequips them (ownership stays). Does the rule cover
+  does not know (`src/server/GachaService.luau:1106`) and `SlotItems` drops items that do not exist
+  (`src/shared/MarketConfig.luau:185`), so a rollback unequips them (ownership stays). Does the rule cover
   equipped lists?
 - Question (no ruling): `OfflineAt` is written on every save (`src/server/PlayerData.luau:617`) and read nowhere; the
   offline double is retired (`docs/OFFLINE_DOUBLE_SPEC.md`). DD 7 lists the key, so it stays.

@@ -33,10 +33,10 @@ rival per track"). It is display only: the server decides the race result, the t
   forward window that starts at the previous progress, so progress never goes back and a loop or bridge that passes the
   same X / Z twice is read on the right deck (`:28-55`). Default window: the larger of 32 studs and 4% of the route
   (**proposed**, `:34`).
-- The view feeds the window from the runner's last frame step x 2 + 32 studs for YOU (`src/client/RaceProgressMap.luau:448-453`)
-  and from the rival's speed x frame time x 1.1 + 32 studs for the rival (`:461`) (**proposed**).
+- The view feeds the window from the runner's last frame step x 2 + 32 studs for YOU (`src/client/RaceProgressMap.luau:455-460`)
+  and from the rival's speed x frame time x 1.1 + 32 studs for the rival (`:468`) (**proposed**).
 - YOU follows the player's lane (`TrackBuilder.LANE_OFFSET`); the rival follows `NpcRacer.LanePath` and its speed
-  profile from the server's `Start` event (`src/client/RaceProgressMap.luau:52-75`, `:344`, `:460`). The rival's pose is
+  profile from the server's `Start` event (`src/client/RaceProgressMap.luau:55-78`, `:351`, `:467`). The rival's pose is
   computed on the client from the server's start time and speed (DD 3, "client-side only").
 
 ## 3. Look (owner 2026-10-27)
@@ -45,10 +45,10 @@ The look below is the one the code cites as the owner's 2026-10-27 pick; the des
 and colour is **proposed**.
 
 - Heading-up tactical view: the runner stays at the centre and the route turns under it
-  (`src/shared/RaceProgressMap.luau:93-112`; `src/client/RaceProgressMap.luau:463`). The view shows 260 studs from the
+  (`src/shared/RaceProgressMap.luau:93-112`; `src/client/RaceProgressMap.luau:470`). The view shows 260 studs from the
   centre to the top or bottom edge; the width follows the canvas aspect so the route is never stretched (`VIEW_SPAN`,
   `src/client/RaceProgressMap.luau:27`).
-- Only the current track's route is drawn, as three `Path2D` lines (`:364-372`):
+- Only the current track's route is drawn, as three `Path2D` lines (`:371-379`):
 
 | Line | Colour | Thickness | Meaning |
 |---|---|---|---|
@@ -56,14 +56,14 @@ and colour is **proposed**.
 | `RouteDriven` | violet (164, 107, 255) | 6 | behind the player |
 | `RouteAhead` | cyan (61, 224, 255) | 6 | ahead of the player |
 
-- The lines split exactly at the player's progress (`:216-258`). `Path2D` holds at most 100 control points, so the
-  visible run is thinned to 99 points per line plus the split point (`:242-243`). The lines are redrawn only when the
+- The lines split exactly at the player's progress (`:223-265`). `Path2D` holds at most 100 control points, so the
+  visible run is thinned to 99 points per line plus the split point (`:249-250`). The lines are redrawn only when the
   view moves more than 1.5 px or turns more than 1.5 degrees, or the canvas resizes (`REBUILD_PX`, `REBUILD_COS`,
-  `:29`, `:31`, `:261-277`).
+  `:29`, `:31`, `:268-284`).
 - The route fades out at all four canvas edges: two nested `CanvasGroup`s (`RouteFade`, `RouteFadeY`) with a
-  `UIGradient` clear at 0-12% and 88-100% (`:105-116`, `:352-363`). Segments more than 15% of the view outside the canvas
-  are dropped (`VIEW_MARGIN`, `:28`, `:225-238`). The canvas clips (`:132`).
-- Markers (`:177-200`, `:373-426`):
+  `UIGradient` clear at 0-12% and 88-100% (`:108-119`, `:359-370`). Segments more than 15% of the view outside the canvas
+  are dropped (`VIEW_MARGIN`, `:28`, `:232-245`). The canvas clips (`:139`).
+- Markers (`:184-207`, `:380-433`):
 
 | Marker | Look |
 |---|---|
@@ -73,27 +73,27 @@ and colour is **proposed**.
 | `Finish` | 24 x 24 checkered tile, 3 x 3 squares |
 
 - An off-screen rival is clamped to the edge, 7% in from it, so it stays visible (`src/shared/RaceProgressMap.luau:114-129`;
-  `src/client/RaceProgressMap.luau:465`).
-- Text uses the one theme (FredokaOne, dark outline 1.5; `HUD_LAYOUT_SPEC` section 8): `src/client/RaceProgressMap.luau:95-103`,
-  `:151-163`. The card itself is transparent: no fill, shadow or stroke; each text line except the status sits on its
-  own dark plate at 0.45 transparency (`MAP_PLATE`, `:30`, `:154-160`). The status is a pill (`:139-149`, `:285-305`).
-- Text lines: title `TRACK <n> · <BIOME NAME>` (the biome's `DisplayName`, as the enemy showdown shows; `:66`, `:74`),
-  `TIME mm:ss.cc`, `PB mm:ss.cc` or `PB --` (`:428-431`).
-- The card ignores input: every part is `Active = false`, `Selectable = false` (`:82-93`, `:131`, `:164-168`).
+  `src/client/RaceProgressMap.luau:472`).
+- Text uses the one theme (FredokaOne, dark outline 1.5; `HUD_LAYOUT_SPEC` section 8): `src/client/RaceProgressMap.luau:98-106`,
+  `:158-170`. The card itself is transparent: no fill, shadow or stroke; each text line except the status sits on its
+  own dark plate at 0.45 transparency (`MAP_PLATE`, `:30`, `:161-167`). The status is a pill (`:146-156`, `:292-312`).
+- Text lines: title `TRACK <n> · <BIOME NAME>` (the biome's `DisplayName`, as the enemy showdown shows; `:69`, `:77`),
+  `TIME mm:ss.cc`, `PB mm:ss.cc` or `PB --` (`:435-438`).
+- The card ignores input: every part is `Active = false`, `Selectable = false` (`:85-96`, `:138`, `:171-175`).
 
 ## 4. Status and time
 
 - Status word: `EVEN` while the two progress shares are within 1% of each other, else `AHEAD` or `BEHIND`
   (`src/shared/RaceProgressMap.luau:131-134`; the 1% is **proposed**).
 - When not even, the status adds the gap in seconds with one decimal: the rival's time at the player's progress against
-  the player's clock, e.g. `AHEAD 1.4s` (`src/client/RaceProgressMap.luau:469-476`; `TimeAt`,
+  the player's clock, e.g. `AHEAD 1.4s` (`src/client/RaceProgressMap.luau:476-483`; `TimeAt`,
   `src/shared/RaceProgressMap.luau:136-151`). Presentation only.
 - Pill colour: `Palette.Ahead` for AHEAD, `Palette.Behind` for BEHIND, `Palette.Muted` for EVEN
-  (`src/client/RaceProgressMap.luau:297-299`).
+  (`src/client/RaceProgressMap.luau:304-306`).
 - A lead change (AHEAD to BEHIND or back, a tie in between kept) plays the `EnemyPass` feedback on the pill, with sound
-  only when the player takes the lead (`:284-295`; `docs/UI_FEEDBACK_SPEC.md`).
+  only when the player takes the lead (`:291-302`; `docs/UI_FEEDBACK_SPEC.md`).
 - Time format: `mm:ss.cc`, centiseconds floored (`src/shared/RaceProgressMap.luau:153-156`). The clock is server time
-  minus the race's `ServerStart` (`src/client/RaceProgressMap.luau:566`).
+  minus the race's `ServerStart` (`src/client/RaceProgressMap.luau:573`).
 
 ## 5. Place on screen
 
@@ -101,20 +101,20 @@ and colour is **proposed**.
   `:232-238`) (**proposed**).
 - Each frame the map is anchored top right, 68 px from the top (64 at viewport height 500 or less), and at least 20 px
   from the right edge (10 on phones). When `HudChrome`'s right column (`ShopColumn`) shows, the map keeps 8 px left of
-  it (`src/client/RaceProgressMap.luau:488-541`) (**proposed**). The map never pushes HUD entries (`:496-497`).
+  it (`src/client/RaceProgressMap.luau:495-548`) (**proposed**). The map never pushes HUD entries (`:544-545`).
 - The World label sits right of the map, above the right column (`src/client/WorldHud.client.luau:3-5`; DD 4.47).
 
 ## 6. When it shows
 
 - Hidden until a `Start` event of the `NpcRace` remote for a known track with a valid `ServerStart` and a positive
-  `Speed` (`src/client/RaceProgressMap.luau:323-339`). Any other event type (duel events included) never shows it.
-- On `Start` it clears the old route, draws the new track and fades in over 0.25 s (`FADE_IN`, `:34`, `:307-321`);
+  `Speed` (`src/client/RaceProgressMap.luau:330-346`). Any other event type (duel events included) never shows it.
+- On `Start` it clears the old route, draws the new track and fades in over 0.25 s (`FADE_IN`, `:34`, `:314-328`);
   under reduced motion (`UiMotion.Reduced()`) it appears at once (DD 4.20).
-- On `Result`, `Reset` or `Stop` it hides and empties at once, with no exit animation (`:327-334`;
+- On `Result`, `Reset` or `Stop` it hides and empties at once, with no exit animation (`:334-341`;
   `HUD_LAYOUT_SPEC` section 10).
 - While shown, it is visible only when the racer HUD is enabled and the roll showcase (`RollShowcase`) is not open
-  (`:279-282`).
-- The headshot loads in its own thread so a slow thumbnail never delays a draw (`:570-587`).
+  (`:286-289`).
+- The headshot loads in its own thread so a slow thumbnail never delays a draw (`:577-594`).
 
 ## 7. Personal bests
 

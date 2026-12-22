@@ -26,7 +26,7 @@ numbers below keep "5b. Showcase" so the two UI test citations resolve.
 
 - The Index stat `Workshop` is gone: `GachaConfig.STATS` is Speed, Money, Luck, Stamina (`src/shared/GachaConfig.luau:17-18`).
 - A saved `StatAlloc.Workshop` is never read, so those points are free again at load (`src/shared/GachaConfig.luau:17`;
-  `src/server/GachaService.luau:1115-1118`). Pinned by `Scenarios.luau:3871-3893` (the "retired Workshop point").
+  `src/server/GachaService.luau:1127-1130`). Pinned by `Scenarios.luau:3871-3893` (the "retired Workshop point").
 
 ## 3. Refund (fixed)
 
@@ -69,11 +69,11 @@ numbers below keep "5b. Showcase" so the two UI test citations resolve.
 ## 5b. Showcase
 
 - The Showcase (Dojo squad of 3 characters) is removed (DD 4.43 line 612). `GachaService.ShowcaseIds` is gone
-  (`src/server/ServerTest/UiTestSetup.server.luau:918`); the saved `Showcase` key is dropped (section 3).
+  (`src/server/ServerTest/UiTestSetup.server.luau:926`); the saved `Showcase` key is dropped (section 3).
 - What stays from the 2026-10-22 ruling that the UI tests cite: duplicates are kept as copies and pay no Money. Today's
   rule is DD 3 (line 44): "Duplicates add `Copies` and pay no Money, unless sold (owner 2026-11-04, 4.36)". Selling is
   DD 4.41 (auto sell and Sell spares; `docs/BAG_AND_AUTOSELL_SPEC.md`).
-- Code: a duplicate roll adds 1 to `Copies` (`src/server/GachaService.luau:343-354`) and `RollResult` carries
+- Code: a duplicate roll adds 1 to `Copies` (`src/server/GachaService.luau:354-371`) and `RollResult` carries
   `SoldFor` 0 (the client reads it as `scrapMoney`); an auto sold roll carries what the sale paid instead (its price,
   or at the cap what fits, possibly $0; DD 4.41 "Count only what's paid") and `Sold` true (commit 48226389;
   `src/server/GachaService.luau:453-480`, `:485-500`).
@@ -93,7 +93,7 @@ numbers below keep "5b. Showcase" so the two UI test citations resolve.
 | Dojo Master id comment | `src/shared/MonetizationConfig.luau:16`, `tools/monetization/create_products.py:31` | no (DD rule) |
 | "Workshop stat retired" comments | `src/shared/GachaConfig.luau:17`, `:43-44` | no |
 | Offline double receipt comment mentions workshop credit | `src/server/ShopService.luau:180-181` | no (`docs/OFFLINE_DOUBLE_SPEC.md`) |
-| Retired-test markers | `Phase2Tests.luau:3`, `UiProgression.luau:458`, `:527`, `:540`, `UiTestSetup.server.luau:1801`, `UiSpec.luau:2810`, `UiResponsive.luau:2334` | no |
+| Retired-test markers | `Phase2Tests.luau:3`, `UiProgression.luau:458`, `:527`, `:540`, `UiTestSetup.server.luau:1824`, `UiSpec.luau:2816`, `UiResponsive.luau:2356` | no |
 
 The retired tests named in DD 4.43 (line 644: `dojo`, `workshop`, `workshop_phase2`, `workshop_boost`, `showcase`,
 `ui_workshop_modal`, `ui_workshop_showcase`) are not in the test lists.

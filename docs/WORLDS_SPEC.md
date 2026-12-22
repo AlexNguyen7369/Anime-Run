@@ -4,9 +4,9 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/ServerTest/TestConfig.luau:208`, `src/server/ServerTest/SpeedProbeTests.luau:2`,
+Cited by: `src/server/ServerTest/TestConfig.luau:212`, `src/server/ServerTest/SpeedProbeTests.luau:2`,
 `src/server/ServerTest/SpeedProbeTests.luau:25`, `src/server/ServerTest/Scenarios.luau:3082`,
-`src/server/ServerTest/Scenarios.luau:13003`.
+`src/server/ServerTest/Scenarios.luau:13007`.
 
 Related specs (this file does not repeat them): `docs/WORLD_REDESIGN_SPEC.md` (World 1 layout, DD 4.10),
 `docs/WORLD2_SPEC.md` (World 2: place, save, travel, gate, tracks, cast; DD 4.47). Where this spec and WORLD2_SPEC
@@ -46,8 +46,8 @@ The code records the owner's 2026-10-27 method (`src/server/ServerTest/SpeedProb
 `RaceConfig.luau:10`): the probe finds the highest speed that runs every track clean, minus 10 %, kept within
 700 .. 800. The DD fixes 800; the probe is a measurement only and does not change the cap by itself.
 
-- On demand only, not in the full suite: `TestConfig.OnDemand` (`src/server/ServerTest/TestConfig.luau:207-208`). Run
-  with `ServerTestOnly = "speed_probe"` and `ServerTestRun = true` (`TestConfig.luau:204-206`).
+- On demand only, not in the full suite: `TestConfig.OnDemand` (`src/server/ServerTest/TestConfig.luau:211-212`). Run
+  with `ServerTestOnly = "speed_probe"` and `ServerTestRun = true` (`TestConfig.luau:208-210`).
 - Steps: 600, 700, 800, 900, 1000, 1250, 1500, 2000, 3000 studs/s (`SpeedProbeTests.luau:25`; the steps above 1000
   added by the owner 2026-10-28, `:15-17`).
 - Per step the whole track chain (`TrackRegistry.Chain`) is auto-raced with `RaceConfig.Cruise` stubbed to the step
@@ -79,7 +79,7 @@ The code records the owner's 2026-10-27 method (`src/server/ServerTest/SpeedProb
 | `GATE_REBIRTH` | 5 | 27 |
 
 - `WorldConfig.Id` reads `ReplicatedStorage.WorldId` (an IntValue, clamped to 1..COUNT); no value means World 1
-  (`WorldConfig.luau:43-44`). `world2.project.json:19-24` sets it to 2; `default.project.json` has none.
+  (`WorldConfig.luau:43-44`). `world2.project.json:20-25` sets it to 2; `default.project.json` has none.
 - A pure client waits for `game.Loaded` before reading it (`WorldConfig.luau:36-42`; docs/BUGS.md
   w2-worldid-race).
 - `WorldConfig.SaveKey(id)`: nil for World 1 (top level of the save), `"W2"` for World 2 (`WorldConfig.luau:47-49`).
@@ -117,8 +117,8 @@ the 10 biomes." Detail: `docs/WORLD_REDESIGN_SPEC.md` section 3 "World layout". 
 - Boss events: DD 4.47 lines 911-913: "Unchanged includes damage and lap speed: inside a boss event a World 1 character
   uses its full cruise, not the x0.1 carry (W2-01)". Detail: `docs/BOSS_EVENT_SPEC.md`. Boss damage, the boss team
   order and the boss team cruise call `GachaService.CruiseFor(..., noCarry = true)`, which passes world 1 to
-  `RaceConfig.Cruise` (`src/server/BossEventService.luau:445`, `:478`, `:573-574`; `src/server/GachaService.luau:922`,
-  `:937`).
+  `RaceConfig.Cruise` (`src/server/BossEventService.luau:445`, `:478`, `:573-574`; `src/server/GachaService.luau:933`,
+  `:948`).
 - Awakening stars (World 2 only) join the speed multi before the cap: `docs/WORLD2_SPEC.md` "Awakening".
 
 ## 5. Per-world progress
@@ -149,7 +149,7 @@ the spawn, whole in the join view, in both worlds (`docs/WORLD_REDESIGN_SPEC.md`
 ## 7. Tests
 
 - `cruise_cap_is_800`, `cruise_never_above_cap`: full suite (`Scenarios.luau:3082-3105`).
-- `speed_probe`: on demand (`Scenarios.luau:12955-12956`, `SpeedProbeTests.luau`).
+- `speed_probe`: on demand (`Scenarios.luau:13007-13008`, `SpeedProbeTests.luau`).
 - World 2 speed, Eternal and carry: `world2_cast` (`src/server/ServerTest/World2CastTests.luau`); the boss hit without
   the carry: `boss_hit_same_in_both_worlds` (`World2CastTests.luau:717`).
 - Undecided arrival (W2-02): `unknown_arrival_is_not_paid` (`src/server/ServerTest/World2SendBackTests.luau:145`).
@@ -157,7 +157,7 @@ the spawn, whole in the join view, in both worlds (`docs/WORLD_REDESIGN_SPEC.md`
 ## Open
 - Fixed (commit 03ab3d21): W2-01. Boss damage and the boss team cruise call `GachaService.CruiseFor` with
   `noCarry`, so a World 1 character keeps its full cruise in a World 2 boss event
-  (`src/server/BossEventService.luau:445`, `:478`, `:573-574`; `src/server/GachaService.luau:937`); test
+  (`src/server/BossEventService.luau:445`, `:478`, `:573-574`; `src/server/GachaService.luau:948`); test
   `boss_hit_same_in_both_worlds` (`src/server/ServerTest/World2CastTests.luau:717`).
 - Fixed (commit c4bc1f5c): W2-02. `Arrive` sets `Travelling` from the join in World 2
   (`src/server/WorldTravel.luau:360-364`); `Arrived` keeps the freeze on a refusal or an unknown admin check and ends
