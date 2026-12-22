@@ -241,6 +241,19 @@ both worlds. World 1 33 rows, 33 PASS; World 2 31 rows, 31 PASS. `ui_fix_text_fl
 fault). World 2 ran at 1271x599. World 1's UI rows also ran at 1271x599, while its rows ask for 1271x406 (the reader
 prints "WINDOW 1271x599, row wants 1271x406"), so World 1's short-window run is still owed.
 
+Pass 5 (World 1 at 1271x406, orch/bin/owed5_w1_2026-12-22.txt): 33 rows, 31 PASS. `ui_layout` FAIL with 936/0 (the
+relay said fail while its line shows no failure: the L48 reader case); `ui_hitboxes` TIMEOUT at 181 s with 100/0. Both
+are being re-run alone; re-run: TBD.
+
+## Full Studio runs
+
+Every server test and every UI scenario in one run per world. TBD for leftovers. Baseline: PR #48's code, run on rec7
+db39cf6f (the rec7 tip while the runs were made, 2026-12-21 22:34 to 2026-12-22 02:35 UTC); 613cc0df adds only a
+comment and an owner question, and `main` d50e60d5 adds only README:
+
+- World 1 at 1271x406: server 139 pass, 0 fail, 3 skip; UI 122 pass, 14 fail.
+- World 2 at 1271x599: server 139 pass, 0 fail, 13 skip; UI 130 pass, 6 fail.
+
 ## Not in this PR
 
 - Uploads: the re-rendered portraits and heads (7543c280) and the rebuilt block models and boss_golem (a558fc19) are in
