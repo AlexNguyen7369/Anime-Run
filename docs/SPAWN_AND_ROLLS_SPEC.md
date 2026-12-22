@@ -73,7 +73,7 @@ exhaustion, stop and loss.
 
 - NPC runs (every player run): a won track pays `floor(MoneyService.Quote(player, pad) x CheckpointConfig.Bonus)` at
   its finish and sends `{ Kind = "CashOut", Amount, Track }` (`src/server/RaceService.luau:16-19`, `:394-416`,
-  `:546-559`). There is no bank, no `Unbanked` attribute and no cash-out at run end.
+  `:579-587`). There is no bank, no `Unbanked` attribute and no cash-out at run end.
 - Exhausted team: the current track's pad value x covered share x `EXHAUSTION_SHARE` (1.0, **proposed**; the "placeholder" note is only a code comment) x the
   checkpoint bonus (`src/server/RaceService.luau:822-839`; `src/shared/StaminaConfig.luau:23`).
 - Stop, death, leave: nothing more is paid (`src/server/RunnerService.luau:447-448`).
@@ -94,18 +94,18 @@ until 2026-11-20), rarest-first roll check `min(1, luck / Chance)`".
 | Roll interval 3 s | `GachaConfig.ROLL_INTERVAL` (`src/shared/GachaConfig.luau:9`) | **placeholder** (DD 3) |
 | Turbo every 10th roll | `GachaConfig.TURBO_EVERY`, `UpgradeConfig.BASE_TURBO.Every` (`src/shared/GachaConfig.luau:14`; `src/shared/UpgradeConfig.luau:20`) | **placeholder** (DD 3) |
 | Turbo luck x30 | `GachaConfig.TURBO_LUCK`, `UpgradeConfig.BASE_TURBO.Multi` (`src/shared/GachaConfig.luau:15`; `src/shared/UpgradeConfig.luau:20`) | **placeholder** (DD 3) |
-| Fastest interval 2 s; 1 s with 2x Auto-Roll | `UpgradeConfig.MIN_ROLL_INTERVAL` (`src/shared/UpgradeConfig.luau:17`); `src/server/GachaService.luau:1143-1148` | DD 4.39 line 556 |
+| Fastest interval 2 s; 1 s with 2x Auto-Roll | `UpgradeConfig.MIN_ROLL_INTERVAL` (`src/shared/UpgradeConfig.luau:17`); `src/server/GachaService.luau:1154-1159` | DD 4.39 line 556 |
 
 - The live count is the saved `TurboCount`: each roll advances it; the roll that reaches the tier's `Every` rolls at
   luck x the tier's `Multi` and resets it (`src/server/UpgradeService.luau:158-172`). Upgrade tree Turbo tiers change
   `Every` and `Multi` (`docs/UPGRADE_TREE_SPEC.md`). The bar shows `TurboCount` of `TurboEvery`.
-- A roll refused at a full bag leaves `Rolls` and `TurboCount` unmoved (DD 4.41; `src/server/GachaService.luau:427-447`).
+- A roll refused at a full bag leaves `Rolls` and `TurboCount` unmoved (DD 4.41; `src/server/GachaService.luau:442-458`).
 - Auto-roll loop: one tick per interval while `AutoRoll` is on, not during a starter pick, a boss event (DD 4.37 line
   513) or a trip; the wait after a roll grows by the roll animation's extra pause (DD 4.31 line 411)
-  (`src/server/GachaService.luau:1150-1199`). A tick makes 1 roll plus one per Extra Roll pass (DD 4.39 line 557);
-  the rarest plays (`:532-565`).
+  (`src/server/GachaService.luau:1161-1212`). A tick makes 1 roll plus one per Extra Roll pass (DD 4.39 line 557);
+  the rarest plays (`:543-574`).
 - A save with 0 rolls starts with `AutoRoll` off until the tutorial turns it on (DD 4.21 lines 286-289;
-  `src/server/GachaService.luau:722-735`).
+  `src/server/GachaService.luau:733-746`).
 
 ## 5. Roll showcase
 
@@ -124,7 +124,7 @@ this section keeps only what the tests cite.
 
 ## Open
 
-- `src/server/GachaService.luau:418-419` says "x5 every 10th roll with no Turbo tier". DD 3: "turbo luck every 10th
+- `src/server/GachaService.luau:429-430` says "x5 every 10th roll with no Turbo tier". DD 3: "turbo luck every 10th
   roll x30 (placeholder; x10 until 2026-11-20)". The code value is x30 (`src/shared/UpgradeConfig.luau:20`); only the
   comment is stale. No ruling id.
 - `src/server/RunnerService.luau:5-8` names the "Auto Race" button (`Client/AutoRaceButton`) and "Stop Auto". DD 4.31:

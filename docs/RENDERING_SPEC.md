@@ -143,7 +143,7 @@ The setting is Settings > REDUCED EFFECTS: the player attribute `ReduceEffects`,
   (shorter side 500 px or less, **proposed**). The toggle still flips it." Code:
   `src/client/RollToast/RacerUiController.luau:2267-2276`.
 - UI motion: `Client/UiMotion` treats Roblox Reduced Motion or `ReduceEffects` as reduced
-  (`src/client/UiMotion.luau:15`; DD 4.20, lines 265-266).
+  (`src/client/UiMotion.luau:28`; DD 4.20, lines 265-266).
 - Biomes (DD 4.9, line 154: "Heavy layers follow the REDUCED EFFECTS setting."). What turns off is listed in
   BIOME_ENVIRONMENT_SPEC 8 "Quality hook": zone and landmark particles, one-shots, per-zone post-FX (Grade, Bloom,
   SunRays stay at the section 1 baseline), client-local `GlobalShadows = false`, mesh prop shadows, every second

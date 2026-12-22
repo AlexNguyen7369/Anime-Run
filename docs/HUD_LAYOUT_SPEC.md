@@ -39,7 +39,7 @@ letter G, **proposed**)".
 | Quests, Shop, Summon | `ShopColumn`, right edge, anchor (1, 0.5), offset (-14, -24) | `:164-165`, `:177-179` |
 | Auto, Upgrade | `AutoSlot`, `UpgradeSlot`, beside the LEVEL / TURBO bars | `:169-170`, `:180-181` |
 | Daily, Market, Settings | `TopRight` pills, 12 px from the right, 7 px down | `:292-298`, `:347-360` |
-| Bosses, Team | second column, `RacerSecondColumn` ScreenGui | `src/client/BossEventUi.client.luau:222-227`, `:1068-1089` |
+| Bosses, Team | second column, `RacerSecondColumn` ScreenGui | `src/client/BossEventUi.client.luau:223-228`, `:1079-1100` |
 
 Sizes (DD 4.40: "Sizes and gaps are **proposed**"):
 
@@ -60,7 +60,7 @@ Rules the code keeps:
   when a click on the button could: not while the HUD, its row or the button is hidden (`:275-289`).
 - The Bosses and Team buttons sit in a second column right of the left column, Bosses level with the Index / Items
   gap and Team level with the Items / Rebirth gap, with the column buttons' cell, icon and label sizes, phone scale
-  included (DD 4.40 line 575; `BossEventUi.client.luau:1068-1085`).
+  included (DD 4.40 line 575; `BossEventUi.client.luau:1079-1096`).
 - Summon and Bosses show from rebirth 1 (DD 4.36 line 438; `SidekickConfig.HudFromRebirth = 1`,
   `src/shared/SidekickConfig.luau:11`; `HudChrome.client.luau:250-255`).
 - Badges: Upgrade counts `UpgradesBuyable`, Quests counts claimable quests, Rebirth counts free `StatPoints` (the stat
@@ -95,7 +95,7 @@ Rules the code keeps:
   Users: Market (`src/client/MarketUi.client.luau:599-600`), Shop (`src/client/ShopUi.client.luau:718-719`),
   Checkpoints (`src/client/UiTest/UiContracts.luau:88-89`), Daily (`src/client/BoostDailyUi.client.luau:129`).
 - One frame for every panel and popup: DD 4.42 "Wider panels" (line 601): "every panel and popup frame is 1200 x 620
-  design units". Code: `src/client/IndexAnimeStyle.luau:27` (`W = 1200, H = 620`; phone frame 650 x 420, **proposed**).
+  design units". Code: `src/client/IndexAnimeStyle.luau:32` (`W = 1200, H = 620`; phone frame 650 x 420, **proposed**).
   The Items panel is 50 units taller (DD 4.46 "Items", **proposed**; `UiSpec.luau:989`).
 - The look of every panel and popup is DD 4.46 (Scroll Dojo); this spec rules only where they sit (section 6).
 
@@ -144,7 +144,7 @@ follows DD 4.46 ("Settings (lacquer ON / OFF switches)"). Colours and sizes are 
   lane on the right: its top 8 px under the World label (under the pills where there is no World label), its right edge
   8 px left of the right column, never into the centre third of the screen (where the runner is) and 8 px above the
   Turbo bar. Where the lane is smaller than the card, the card scales down, to no less than 0.4 of its size
-  (`src/client/RaceProgressMap.luau:481-540`). Screen space only: rivals' billboards are not judged.
+  (`src/client/RaceProgressMap.luau:488-547`). Screen space only: rivals' billboards are not judged.
 - Compact roll (`RollToast` `fitCompact`): it stays at the top centre. Phone limits (approved,
   owner 2026-12-08, picked "Merge as built (Recommended)"; **proposed**): on phones (viewport height 500 or less) its bottom
   stays within the top 30 % of the screen (the figure shrinks to fit), and while the race map shows, its right edge
@@ -191,13 +191,13 @@ buttons stay pressable) now shows for every panel and popup without exception, a
   (`HudChrome.client.luau:119-134`). It is on while `PanelSwitch.Dimmed()` holds: a registered panel is open or a
   popup registered with `PanelSwitch.DimWith` shows (`src/client/PanelSwitch.luau:58-76`; `HudChrome.client.luau:612`).
 - The second column has its own ScreenGui at DisplayOrder 1, under every panel's (2 and up) and above the dim
-  (`BossEventUi.client.luau:220-227`).
+  (`BossEventUi.client.luau:221-228`).
 - The read-only session notice (DD 7 D-09, owner 2026-11-30) is its own ScreenGui `ReadOnlyNotice` at DisplayOrder 63,
   over every panel and popup, a plate at the top centre that never takes a click; it exists only while the session is
   read-only (`src/client/ReadOnlyNotice.client.luau:1-16`; sizes **proposed**). Rules: `docs/SAVE_SPEC.md` section 5.
 - A panel's own backdrop is a non-interactive Frame, so the HUD stays clickable; a click that no GUI handled closes
   the panel (DD 4.33 "panels close on outside click (Duel excluded)"; `src/client/PanelFrame.luau:199-201`).
-  Transparent full-screen click-catchers are not "visible buttons" (`UiSpec.luau:4509-4510`).
+  Transparent full-screen click-catchers are not "visible buttons" (`UiSpec.luau:4580-4581`).
 
 **Hidden while a panel is open.**
 - The compact roll hides while any panel is open; the roll keeps playing (`src/client/RollToast/init.client.luau:854-870`).
@@ -273,7 +273,7 @@ written as a percentage wherever they are listed (Details, the summon page's rat
 shared formatter at Details' precision, so one outcome reads the same text on every surface; a list is rounded so it
 sums to exactly 100%. The "1 in N" text on Index tiles stays (`MONETIZATION_SPEC`)." `HudFormat.Odds` is the "1 in N"
 text. The percent lists go through `Shared/OddsFormat` (4 decimals, largest-remainder shares; `src/shared/OddsFormat.luau`):
-the summon page's rates (`src/client/SummonScroll.luau:59-60`) and the Sidekick Details and Featured Banner
+the summon page's rates (`src/client/SummonScroll.luau:105-106`) and the Sidekick Details and Featured Banner
 (`src/client/SummonPanels.luau:119-129`, `:374`, `:486`). DD 6 (line 1056, owner 2026-11-30, "Both show pity odds"):
 while a pity tier is due, those surfaces show the pity odds the next summon rolls at (`SidekickConfig.ShownOdds`,
 `src/shared/SidekickConfig.luau:365-394`); otherwise the rotation's base odds. The character roll's Details keeps its
@@ -314,14 +314,14 @@ presets, each landing at once while reduced (`UiMotion.luau:36-37`):
   (`src/client/NpcRacerView.client.luau:161-164`). Their look is DD 4.46 (paper slips, lacquer plates).
 - `HudFormat.GainText`: one decimal below 10 (".0" dropped), else `SpeedText` (`HudFormat.luau:32-38`). Dormant with
   the Speed read-out (DD 4.13).
-- An exit animation never delays a hide that must be instant (`src/client/RaceProgressMap.luau:329`).
+- An exit animation never delays a hide that must be instant (`src/client/RaceProgressMap.luau:336`).
 
 ## Open
 - Market key letter: DD 4.40 line 575 "Its key letter M stays". The code keeps M as a key but draws no letter on
   the Market pill, as on Daily (`src/client/HudChrome.client.luau:267`). Owner question: should the pill show the M?
 - Fixed (commit c4bc1f5c): U23 (owner 2026-11-30, DD 6 line 1052). The summon page's rates, the Sidekick Details and
   the Featured Banner write odds through the one formatter `Shared/OddsFormat` at Details' precision
-  (`src/client/SummonScroll.luau:59-60`, `src/client/SummonPanels.luau:128`, `:374`, `:486`); tests
+  (`src/client/SummonScroll.luau:105-106`, `src/client/SummonPanels.luau:128`, `:374`, `:486`); tests
   `sidekick_odds_one_format_rates`, `sidekick_odds_one_format_featured` (`src/client/UiTest/UiSidekicks.luau:1272`,
   `:1285`). Done pending owner (commit b6ccdac5): the character roll's Details (`Client/RollOptions`) now
   writes every outcome through `OddsFormat.Significant` (`src/shared/OddsFormat.luau:69-78`, `src/client/RollOptions.luau:299`):

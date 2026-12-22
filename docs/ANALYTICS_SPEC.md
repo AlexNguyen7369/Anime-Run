@@ -179,7 +179,7 @@ call after it, unless it carries the tag "analytics: not logged" with a reason. 
 | `PanelOpened` | `Panel - <name>` | A client reports a panel it opened (below) | `AnalyticsEvents.PanelOpened` |
 | `BossEventEntered` | `Boss - <boss id>` | A boss event join went through (also a rejoin) | `BossEventService.luau:921` |
 | `DuelStarted` | `Track - <n>` | An accepted duel starts its countdown: one event for each of the two players | `DuelService.luau:239-240` |
-| `RelayStarted` | `Players - <n>` | A relay run starts (design doc 4.57; **proposed**): one event for each relay player | `RelayService.luau:565` |
+| `RelayStarted` | `Players - <n>` | A relay run starts (design doc 4.57; **proposed**): one event for each relay player | `RelayService.luau:576` |
 | `RelayFinished` | `Tracks - <n>` | A relay ends for a player (taken out or the end): tracks won so far, once for each relay player (**proposed**) | `RelayService.luau:355` |
 
 ### PanelOpened remote

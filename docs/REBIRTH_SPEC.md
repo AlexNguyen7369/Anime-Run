@@ -49,8 +49,8 @@ Luck totals (`RebirthConfig.TOTALS`, `src/shared/RebirthConfig.luau:10`; pinned 
 
 - Rebirth 20 is the last (`MAX_LEVEL = #TOTALS`, `src/shared/RebirthConfig.luau:11`). A level above 20 (bad data) reads
   as 20 for luck and cruise (`:33`, `:38`).
-- Luck: the total multiplies the player's luck (`src/server/GachaService.luau:985-987`). Cruise: the bonus joins the
-  additive part of the speed multi (`src/server/GachaService.luau:931`), then `MAX_CRUISE` caps cruise (DD 4.13).
+- Luck: the total multiplies the player's luck (`src/server/GachaService.luau:996-998`). Cruise: the bonus joins the
+  additive part of the speed multi (`src/server/GachaService.luau:942`), then `MAX_CRUISE` caps cruise (DD 4.13).
 - Stat points: earned points = Index points + rebirth level x 1 (`src/server/GachaService.luau:189-194`). They are
   derived, never saved (`src/shared/RebirthConfig.luau:63`). Allocations are saved in `StatAlloc` (DD 3 line 43).
 - Money stat point: +0.10 per point (`src/shared/GachaConfig.luau:21`), **placeholder** per DD 4.14 lines 213-214.
@@ -99,7 +99,7 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
    The panel shows the reply on its button for 2.5 s (**proposed**), "REBIRTH COMPLETE" on success
    (`src/client/RollToast/RacerUiController.luau:617-628`). UiSpec's allowed replies: `src/client/UiTest/UiSpec.luau:570-578`.
 5. **Rebirth Points.** Earned = Index points + `RebirthLevel` x `POINTS_PER_REBIRTH`; they join the free `StatPoints`
-   pool and are spent through the normal Allocate path (`src/server/GachaService.luau:189-198`, `:850`).
+   pool and are spent through the normal Allocate path (`src/server/GachaService.luau:189-198`, `:861`).
 6. **Load.** `RebirthLevel` is saved; a bad value loads as 0 (`src/server/RebirthService.luau:48-55`,
    `src/shared/RebirthConfig.luau:21-26`). Saved `Level` / `XP` from old saves are never read (DD 4.14).
 
@@ -131,14 +131,14 @@ last rebirth the requirement stays at that value (`src/shared/RebirthConfig.luau
   - Luck: "x<total> Luck" from `NextMultiplier(level)` = the luck total of level + 1 (x1.5 at level 0).
   - Speed: "+<n>% Speed" from `SpeedBonus(level + 1)` (+5% at level 0, +100% at 19), with the speed icon.
   - Stat point: "+1 Stat Point".
-  Code: `src/client/RollToast/RacerUiController.luau:588-591`, `:580-585`; spec `src/client/UiTest/UiSpec.luau:534-544`.
+  Code: `src/client/RollToast/RacerUiController.luau:586-588`, `:580-585`; spec `src/client/UiTest/UiSpec.luau:533-546`.
 - Requirements: a bar filled by Money / required, text "$money / $required"; at level 20 "MAX REBIRTH" and a full bar
   (`src/client/RollToast/RacerUiController.luau:589-598`).
   Fill colour: vermilion, met or not (the current rule; owner 2026-12-08, picked "Merge as built (Recommended)", which keeps
   `UiTheme.Rebirth.MetFillGreen` off). The lead's green-when-met proposal (`docs/OWNER_QUESTIONS.md` "2026-12-08 UI fix
   pass") stays built behind that flag, off; turning it on needs the owner (`src/client/RollToast/RacerUiController.luau`, `paintRebirthFill`).
 - Button: REBIRTH, active only when the server's rule (Rules item 1) holds on the shown numbers; "MAX" at level 20.
-  It only asks; a success plays the rebirth moment (DD 4.33) (`src/client/RollToast/RacerUiController.luau:599-629`).
+  It only asks; a success plays the rebirth moment (DD 4.33) (`src/client/RollToast/RacerUiController.luau:599-630`).
 - Footer: "REBIRTH LEVEL n" on its lacquer plate, which fits the text at any UIScale (`docs/HUD_LAYOUT_SPEC.md` "Footer
   plates", Studio check `ui_fix_footer_plate` at levels 9, 10, 20) (`RacerUiController.luau` `refreshRebirth`, `footerLine`).
 

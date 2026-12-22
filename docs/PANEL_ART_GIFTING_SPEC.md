@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/ServerTest/RunnerEffectTests.luau:2-4`, `src/server/ServerTest/Scenarios.luau:13005`.
+Cited by: `src/server/ServerTest/RunnerEffectTests.luau:2-4`, `src/server/ServerTest/Scenarios.luau:13009`.
 
 The name comes from IVS, where this spec covered Market art, gifting and the car's aura and trail effects (car ->
 character: IVS "chassis" is the runner's root part, IVS `EquippedAura` / `EquippedTrail` are now the per-slot
@@ -57,7 +57,7 @@ aura and each trail, each copy at the item's full price (owner 2026-11-04); one 
   attachments marked `MarketEffect`: no parts, no collision, no mass, no change to controls (`:3-5`, `:1216-1234`).
 - The runner wears the active slot's aura and trail: `RunSlot` while auto racing, else slot 1
   (`src/server/RunnerService.luau:256-259`; DD 4.13). Applied when the runner is built (`:300`), when the shown character
-  changes (`:482-488`), and when the active slot's `Slot<n>Aura` / `Slot<n>Trail` attribute changes (`:646-656`).
+  changes (`:482-503`), and when the active slot's `Slot<n>Aura` / `Slot<n>Trail` attribute changes (`:646-656`).
   The boss event team rigs wear each slot's items too (`src/client/BossTeamRig.luau:60`).
 - Equip, respawn and a mid-race character switch keep the server-owned slot attributes; the effects are rebuilt on the
   new runner (RunnerEffectTests `respawn_equipped_trail_kept`, `switch_aura_on_torso`). Unequip leaves no effect
@@ -72,7 +72,7 @@ aura and each trail, each copy at the item's full price (owner 2026-11-04); one 
 
 ## 3. Tests
 
-`runner_effects` (`src/server/ServerTest/RunnerEffectTests.luau`, wired at `src/server/ServerTest/Scenarios.luau:12958`):
+`runner_effects` (`src/server/ServerTest/RunnerEffectTests.luau`, wired at `src/server/ServerTest/Scenarios.luau:13010`):
 Market ladder and prices, a profile per item, equip adds no part and no mass and leaves controls unchanged, the trail
 is laid while running and stays on the root, a character switch keeps distance, cruise and aura, a respawn keeps the
 trail, unequip clears everything.

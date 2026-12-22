@@ -110,8 +110,8 @@ Order as `/help` lists them (`ORDER`, `AdminService.luau:686-713`). "[player]" =
 
 Notes:
 - DD 4.13 (line 192): "Removed: `leaderstats.Speed`, Speed gain while running, Speed rewards and codes". There is no
-  `/speed` or `/addspeed` (`AdminService.luau:2-3`; `Scenarios.luau:9627`).
-- `AdminLuck` multiplies `GachaService.Luck` when it is a number >= 1 (`src/server/GachaService.luau:991-994`). It is
+  `/speed` or `/addspeed` (`AdminService.luau:2-3`; `Scenarios.luau:9741`).
+- `AdminLuck` multiplies `GachaService.Luck` when it is a number >= 1 (`src/server/GachaService.luau:1002-1005`). It is
   an attribute only, never saved.
 - `/boss`, `/elfboss`, `/skiptime`, `/gems`, `/relic`, `/relics` are also listed in `docs/BOSS_EVENT_SPEC.md` "Saved
   data" and "Admin".
@@ -142,7 +142,7 @@ mid-run; only the player's own equip is refused". Also `docs/TEAM_AND_STAMINA_SP
 | Stamina | infinite (`math.huge`) | `CharacterCatalog.luau:35` |
 | Model, run | `leaf_hero`, `NinjaRun` | `CharacterCatalog.luau:38-39` |
 | Ownership | the session attribute `AdminKami`, set by `/kami` | `AdminService.luau:518`, `src/server/GachaService.luau:291-293` |
-| Saved | never: dropped from the saved team | `GachaService.luau:1027` |
+| Saved | never: dropped from the saved team | `GachaService.luau:1038` |
 | World 2 | "Kami's `AdminCruise` is never reduced" | `docs/WORLD2_SPEC.md` "Cast in game" |
 
 - `GachaService.Equip(player, id, admin)` (`src/server/GachaService.luau:680-705`) refuses while `AutoRacing`, except

@@ -66,8 +66,8 @@ the quest's target (`src/server/QuestService.luau:99-118`).
 | Metric | Counted when | Where |
 |---|---|---|
 | Races | the runner wins a track against its enemy (not while travelling) | `src/server/RaceService.luau:545-551` |
-| Rolls | every roll, an auto-sold roll included | `src/server/GachaService.luau:465` |
-| Discoveries | a roll gives a character the player did not own | `src/server/GachaService.luau:467-469` |
+| Rolls | every roll, an auto-sold roll included | `src/server/GachaService.luau:476` |
+| Discoveries | a roll gives a character the player did not own | `src/server/GachaService.luau:478-480` |
 | Potions | the player uses a potion | `src/server/BoostService.luau:135` |
 
 ## Claims
@@ -124,8 +124,8 @@ Display only (DD 4.42:595). `Client/BoostDailyUi` draws the Quests view of the s
 ## Tests
 
 - UI: `quest_incomplete` and `quest_complete` fixtures (today's `daily_races` at 0 or at its target) and the
-  `quest_claim_*` clicks (`src/server/ServerTest/UiTestSetup.server.luau:1763-1771`;
-  `src/client/UiTest/UiSpec.luau:3521-3531`).
+  `quest_claim_*` clicks (`src/server/ServerTest/UiTestSetup.server.luau:1786-1820`;
+  `src/client/UiTest/UiSpec.luau:3662-3705`).
 - Server: quest claims and their Gems in `src/server/ServerTest/GemTests.luau` (`:21-26`). No server test reads the
   saved quest keys by name.
 
