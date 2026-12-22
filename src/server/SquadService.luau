@@ -64,6 +64,11 @@ local function isFriend(a, b)
 	return value
 end
 
+-- Whether `a` and `b` are Roblox friends (the same cached check as the count). Yields. Relay invites (design doc 4.57).
+function SquadService.IsFriend(a, b)
+	return a ~= b and isFriend(a, b)
+end
+
 -- The number of `player`'s friends in the server, not capped. `leaving` (optional) is never counted. Yields.
 function SquadService.Count(player, leaving)
 	local count = 0

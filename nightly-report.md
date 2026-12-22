@@ -327,7 +327,7 @@
 Goal rec7, the lead's seven recommendations, owner 2026-12-16. Integration branch `feature/alex/rec7`, draft PR #47 into main.
 
 ### Blocked (needs you)
-- **Merge PR #47 into main** (https://github.com/AlexNguyen7369/Anime-Run/pull/47): a fresh reviewer gave MERGE REVIEW: APPROVE with no blocking items. It is not merged because merging was never pre-approved, and the PR stays a draft. Question: may I merge it?
+- (ANSWERED 2026-12-16 "merge PR 47, approved": merged, 28dbc226.) **Merge PR #47 into main** (https://github.com/AlexNguyen7369/Anime-Run/pull/47): a fresh reviewer gave MERGE REVIEW: APPROVE with no blocking items. It is not merged because merging was never pre-approved, and the PR stays a draft. Question: may I merge it?
 - **Relay runs (4.57)**: only the rules and `docs/RELAY_SPEC.md` are written, with no code, as you picked. Three questions before the build: does the NPC pause during the hand-off flash; who gets BestTrack and checkpoint credit for tracks won in another player's leg; may a Roblox Party fill the lobby (that changes 4.57's "friends of the host").
 - **Owner questions logged** (`docs/OWNER_QUESTIONS.md`, "2026-12-16 rec7"):
   - Should a World 2 Awakening spend lower the Copies star level? As built: yes.
@@ -375,3 +375,43 @@ Goal rec7, the lead's seven recommendations, owner 2026-12-16. Integration branc
 ### Skipped
 - Publishing: on hold (your 2026-12-09 word).
 - Small-phone Studio look at the star rows (Device Simulator), and screenshots of the 12 run styles: not done tonight.
+
+## Nightly run 2026-12-21 10:20 → (running)
+
+### Blocked (needs you)
+- Studio: the Mac tunnel (127.0.0.1:2222) went down again during the afternoon. Still owed: relay in W1 after the check fix, the full server and UI runs in both worlds vs main, and the leftovers Studio scenarios. Reconnect the Mac's SSH forward when you can.
+- PR #48 merge (relay): yours. It stays a draft until the Studio runs above are green.
+- Owner questions:
+  1. Should a relay player who is out be paid for later won tracks? (As built: no.)
+  2. Should won-track extras go to the active leg only? (As built: yes.)
+  3. Duel panels, DUEL_SPEC 3 vs design doc 4.42: move them into the shared band, or keep their own spot? On phones the DUEL_SPEC 3 area draws Body at ~10.9 px.
+  4. May an event-only character share another character's model?
+
+### Done
+- Relay Studio, server half: a hook leak (patches_restored 7) was fixed in 7de54b5a, red first. The lune runner now has the Studio patches_restored check.
+- Relay Studio, UI:
+  - W1 banner overlapped the compact roll; fixed 3a4e2ceb. W1 ui_relay_run 75/0, _phone 76/0.
+  - Lobby panels moved into the shared band, with a test settle fix, b67b9aec. W2 ui_relay_lobby 120/0.
+  - Final runs, W1 and W2: lobby 120/0, run 75/0, phone 76/0. W2 relay server 1/0.
+- Relay W1 server, no_runner_write_after_endleg: the cause is deferred signal timing in the check (a write from before the Result, delivered after it). The product is correct. Agent 1 is changing the check to compare values, with offline deferred mode pinned.
+- Leftovers (feature/alex/leftovers, owner 2026-12-21), all merged and pushed:
+  - L1/L1b client bug regression tests, Index EQUIP check.
+  - L2/L2b harness bugs and follow-ups.
+  - L3 late-model retry and shared-model preload.
+  - L4 Index overlap re-checked.
+  - L5 phone-band tests.
+  - L6 stale items closed.
+  - L7 tag-in PrimaryPart re-sent (Studio red, then 5/5).
+  - L8 last internal car names.
+  - L9 team row hides under panels on phones (your option a).
+  - L10 duel panels: Body >= 13 px on desktop.
+  - L11 PanelSwitch drops stale delayed opens.
+  - L12(1) HUD_LAYOUT_SPEC citations.
+  - Offline red 0 in both worlds at each merge.
+
+### Decisions I made for you
+- Studio was split by world among agents, each with Rojo served from their own worktree. Revert: restart rojo from /home/dev/AnimeRun/repo.
+- Duel panels kept their DUEL_SPEC 3 spot (no rule change) until you rule.
+- Text floor: a true 13 px floor in shared chrome. Tabs keep 14 px (the written 4.42 toolbar rule); the Backpack and Market rail tabs keep the 4.27 phone shrink.
+- The team row also hides during boss events (4.27 has no exemption; the auditor held this).
+- Agent 4 is a background subagent; no fourth peer session exists.
