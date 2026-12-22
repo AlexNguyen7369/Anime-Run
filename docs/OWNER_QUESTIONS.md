@@ -1006,3 +1006,19 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - DUEL_SPEC Open item PERF-14 still says DuelService.Tick "makes two tables every Heartbeat even with no duel". The
   code now returns early when there is no duel (DuelService.luau ~329-331, which cites PERF-14). Can the item be
   marked closed? Lead's recommendation: close it, citing those lines.
+
+## Spec text that disagrees with the code (2026-12-22, agent 1, L46 citation pass; nothing changed, owner decides)
+- LEADERBOARD_SPEC:41 says LeaderboardService starts with "the RarestCharacter board alone" (and section 1 retires
+  leaderboards). The code, Main.server.luau:481-488, starts all four LIVE_BOARDS (Sakura Dojo Hub item 2). Which
+  one is right?
+- RENDERING_SPEC:106 says Range 20; the code uses 40. RENDERING_SPEC:109 says one strip in 11 flickers; the code's
+  FLICKER_EVERY is 4. Should the spec follow the code, or the code follow the spec?
+- RENDERING_SPEC:156/190 say the edge haze always returns 9 layers. The code's Layers(reduced) now takes the
+  ReduceEffects flag. Proposed: update the wording to match the code.
+- WEATHER_EVENTS_SPEC:217 says the Characters/*.luau:3 comments wrongly claim these characters roll in their
+  weather. Those comments now say "never rolled", so the sentence is stale. Proposed: delete it.
+- Citations whose target code no longer exists: LEADERBOARD_SPEC:67 (the SIGN_* constants), SPAWN_AND_ROLLS_SPEC:22
+  (FLOOR_REACH), RENDERING_SPEC:157/191 (EdgeHaze:51), UPGRADE_TREE_DESIGN:114 (edge colours, now in Look.Tile).
+  Proposed: rewrite those sentences to describe the current code.
+Lead's recommendation: where the code's look was reviewed as built (Range, flicker, haze), amend the spec to match
+the code. The leaderboard question needs your call.
