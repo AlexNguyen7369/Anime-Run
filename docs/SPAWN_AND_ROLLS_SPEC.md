@@ -5,7 +5,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/server/RunnerService.luau:5`, `src/server/ServerTest/Scenarios.luau` (`:1831`, `:1940`, `:2481`,
-`:2660`, `:6062`, `:8067`, `:9156`, `:9409`, `:10399`), `src/client/UiTest/UiScenarios.luau:2236`.
+`:2660`, `:6062`, `:8067`, `:9156`, `:9409`, `:10399`), `src/client/UiTest/UiScenarios.luau:2238`.
 
 Carried over from IVS (car -> character: "the car" in old comments is the player's runner; IVS "seat" has no
 counterpart, the runner starts at once). It covers where a player stands on foot, how a run starts and stops, what a

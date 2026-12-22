@@ -6,7 +6,7 @@ Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/shared/UpgradeConfig.luau:2`, `src/server/ServerTest/Scenarios.luau:6065`, `:11472`, `:11513`, `:11577`,
 `src/client/UiTest/UiProgression.luau:70`, `src/client/UiTest/UiSpec.luau:1174`, `:2779`, `:2801`, `:2908`,
-`src/client/UiTest/UiScenarios.luau:5059`, `:5313`.
+`src/client/UiTest/UiScenarios.luau:5061`, `:5315`.
 
 This file holds the numbers and the rules. How the tree is built (hex layout, node graph, code paths, save format,
 UI parts): `docs/UPGRADE_TREE_DESIGN.md`. That file points here for every number and does not repeat them.

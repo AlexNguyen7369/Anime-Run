@@ -286,7 +286,7 @@ own formatter (section "Open").
   `MoneyDeep` gradient (`RacerUiController.luau:63-68`); Gems are blue (`:69-71`).
 - The shown numbers count up towards the server's values through `HudFormat.Approach` (`RacerUiController.luau:2167-2179`):
   smooth, at rate 8 per second (**placeholder**, `HudFormat.luau:6`), never overshooting, never counting down while
-  the value rises. The text may trail the server by about one 0.5 s step, never lead it (`UiScenarios.luau:5856-5857`).
+  the value rises. The text may trail the server by about one 0.5 s step, never lead it (`UiScenarios.luau:5858-5859`).
 - A payout shows "Cashed out +$X" by the Money counter (DD 4.40 line 576; DD 2 step 4).
 
 ## 10. Motion presets

@@ -31,7 +31,7 @@ Money and the Robux side of the game: `docs/MONETIZATION_SPEC.md`. Shop receipts
 | Grant | `src/server/ShopService.luau:180-186` | `processOfflineDouble` always refuses: the give step returns false, so the purchase id is dropped and the answer is `NotProcessedYet`. Nothing is granted. |
 | `OfflineAt` save key | `src/server/PlayerData.luau:617` | Written as the save time on every save. No code reads it. It stays in the DD 7 save list (line 1074); see `docs/SAVE_SPEC.md`. |
 | UI | none | The offline welcome (`RacerWelcome`) and the double button are gone. `src/client/UiTest/UiSpec.luau:2799`: "retired: RacerWelcome (the offline welcome) and UiSpec.OfflineDouble: no offline credit and no Robux double (design doc 4.19, owner 2026-11-03)". |
-| Tests | `src/client/UiTest/UiSpec.luau:2856`, `:2873`, `:3006`; `src/client/UiTest/UiScenarios.luau:245`; `src/client/UiTest/UiProgression.luau:542`, `:737` | Retired: `ui_offline_welcome`, `ui_offline_double`, `ui_offline_zero`, `offline_double_open`, `offline_double_click`, `offline_double_click_result`. |
+| Tests | `src/client/UiTest/UiSpec.luau:2856`, `:2873`, `:3006`; `src/client/UiTest/UiScenarios.luau:249`; `src/client/UiTest/UiProgression.luau:542`, `:737` | Retired: `ui_offline_welcome`, `ui_offline_double`, `ui_offline_zero`, `offline_double_open`, `offline_double_click`, `offline_double_click_result`. |
 
 The product was never created on the Creator Dashboard: it is not in `tools/monetization/product_ids.json`.
 
