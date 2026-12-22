@@ -128,17 +128,17 @@ Bugs and fixes (docs/BUGS.md has each entry, its test and its Studio state):
   when a ui or click row is FAIL with no failing check (`studio_owed` +4 checks, red first).
 - L47 Daily (337a9400, 2887f8c0): Daily rewards keep the desktop layout on phones (owner 2026-12-22, design doc 4.46,
   HUD spec 6); `ui_daily_cards` expects that layout on every size (DailyCardLayout, `daily_cards_layout_test` 49, red
-  first). Studio (the lead, 2026-12-22, after the tip; BUGS not yet updated): World 1 `ui_daily_cards` 69/0.
+  first). Studio: World 1 `ui_daily_cards` 69/0 (b8ec73e8), then 69/0 in both worlds in pass 4.
 - L47 Index card rows (b8ec73e8): placeCard owns the Index card's rows, so the grown name no longer covers Equip;
-  `ui_theme_check` 19 (d) (red 63 on the pre-fix code). Studio (the lead, 2026-12-22,
-  after the tip; BUGS still says owed): `ui_layout` World 1 936/0, World 2 947/0.
+  `ui_theme_check` 19 (d) (red 63 on the pre-fix code). Studio: `ui_layout` World 1 936/0
+  and World 2 947/0 (b8ec73e8), then 947/0 in both worlds in pass 4.
 - L47 part 2 text measure (714d94bb): in World 2 Studio every GetTextBoundsAsync call timed out (Studio's font load;
   test infra, not a game fault, BUGS text-measure-timeout). UiFixHud now tries GetTextBoundsAsync 3 times (proposed),
   then treats the face as unloadable for the run and estimates with a same-family GetTextSize at the nearest weight (the
   heavier on a tie); when that enum's weight or style differs, the estimate is judged with MEASURE_SLACK 1.35
   (proposed), from World 1 real-font ratios measured 2026-12-22 (worst 1.294, TitilliumWeb Heavy on "iiiiiiii"; real
   texts up to 1.097). Floors unchanged at 13/14. `ui_theme_check` 1224/0 (red 39 on the pre-fix code); rules audit
-  PASS. Studio (the lead, 2026-12-22, after the tip; BUGS still says owed): World 2 `ui_fix_text_floor` 35/0.
+  PASS. Studio: World 2 `ui_fix_text_floor` 35/0 (714d94bb), then 35/0 in both worlds in pass 4.
 
 Direct commits on the branch (no merge):
 
@@ -235,7 +235,11 @@ PASS, 3 FAIL (`ui_fix_text_floor` 31/3, `ui_layout` 942/5, `ui_boss` 491/0). L47
 `ui_daily_cards` and `ui_fix_text_floor` failures; `ui_boss`'s FAIL with no failing check is BUGS
 owed-fail-with-zero-failing-checks (L48, open; L48-T makes the reader name the reason).
 
-Pass 4 (714d94bb): TBD (the full owed pass is running).
+Pass 4 (714d94bb, 2026-12-22, Rojo synced and guarded; orch/bin/owed4_w1_2026-12-22.txt and owed4_w2): green in
+both worlds. World 1 33 rows, 33 PASS; World 2 31 rows, 31 PASS. `ui_fix_text_floor` 35/0, `ui_layout` 947/0 and
+`ui_daily_cards` 69/0 in each world; `ui_boss` 491/0 in each world passed this time (L48 stays open for the reader's
+fault). World 2 ran at 1271x599. World 1's UI rows also ran at 1271x599, while its rows ask for 1271x406 (the reader
+prints "WINDOW 1271x599, row wants 1271x406"), so World 1's short-window run is still owed.
 
 ## Not in this PR
 
