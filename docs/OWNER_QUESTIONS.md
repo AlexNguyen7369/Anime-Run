@@ -974,7 +974,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Footer line: the code shows "DAY n OF 7 · CLAIM TODAY'S REWARD!" or "· NEXT REWARD IN …" on the footer plate (4.42
   moved the count line there); no spec quotes it, so the test checks only that it is drawn. Lead's recommendation:
   write the code's wording into the spec as **proposed**.
-- Phone layout: the phone branch of `ui_daily_cards` expects Day 7 below the grid and a different column layout, but
+- **ANSWERED 2026-12-22 (owner): keep the desktop layout on phones; the phone-branch checks are retired.** Phone layout: the phone branch of `ui_daily_cards` expects Day 7 below the grid and a different column layout, but
   `BoostDailyUi.placeDaily` keeps the desktop layout on phones (three columns, Day 7 as a fourth). No rule names a phone
   layout. World 1 Studio (1271x406) already fails `daily_phone_day7_below_grid`, so short desktop windows take the
   phone path too. Lead's recommendation: keep the desktop layout everywhere and retire the phone branch's two checks,
