@@ -116,20 +116,22 @@ end
 -- times wider, so an estimate is no more lenient than the face. A face with no Enum.Font of its family is not measured:
 -- it does not fit, and says why. Both values are proposed.
 local MEASURE_TRIES = 3 -- proposed
--- proposed. Measured by the lead (2026-12-22, World 1, Edit, where faces load): exact / estimate =
--- GetTextBoundsAsync(Font.new(family, weight)).X / GetTextSize(text, px, Enum.Font).X, the largest over Mumon Rider,
--- 1 in 1, 19 studs/s, EQUIP, The Golden King, Gojio's Sixfold Eyes, Cursed Talisman and Raga's Wheel at 13, 14 and 18 px:
---   enum (family)            Regular  Bold   Heavy
---   Kalam (Kalam)            1.000    1.065  1.065
---   TitilliumWeb             1.000    1.050  1.099
---   PermanentMarker          1.000    1.000  1.000
---   Gotham (GothamSSm)       1.000    1.077  1.154 (never picked for Heavy: GothamBlack is nearer)
---   GothamMedium             -        1.059  1.120 (never picked for Heavy)
---   GothamBold               -        1.000  1.077
---   GothamBlack              0.981    0.981  1.000
--- The same ratio for heights is 1.000 in every row, and a same-weight enum gives 1.000. Every face's nearest-weight
--- enum is under 1.1 (the closest, TitilliumWeb Heavy, 1.099); a tie in weight goes to the heavier enum.
-local MEASURE_SLACK = 1.1
+-- proposed (the lead, 2026-12-22; was 1.1, not safe). Measured by the lead (World 1, Edit, where faces load): exact /
+-- estimate = GetTextBoundsAsync(Font.new(family, weight)).X / GetTextSize(text, px, Enum.Font).X, the largest over the
+-- 8 Index texts (Mumon Rider, 1 in 1, 19 studs/s, EQUIP, The Golden King, Gojio's Sixfold Eyes, Cursed Talisman, Raga's
+-- Wheel), panel texts (REBIRTH, Rebirth for x2 Gold, Total Distance, Best Time 1:23.45, Settings, Music Volume, SUMMON
+-- x10, Team Power 12,345, Equip Best, Auto Delete Rares, 0123456789, Daily Reward Day 7, CLAIM!, Not enough coins) and
+-- WWWWWWWW, mmmmmmmm, iiiiiiii, at 13, 14 and 18 px, for each face's nearest-weight enum:
+--   Kalam Bold on Kalam               1.125 (real text at 14 px: "Settings" 1.097)
+--   TitilliumWeb Bold                 1.188 ("iiiiiiii", pixel rounding on narrow glyphs; real texts at most 1.061)
+--   TitilliumWeb Heavy                1.294 ("iiiiiiii"; real text at 14 px: "Settings" 1.091)
+--   GothamSSm Bold on GothamBold      1.000
+--   GothamSSm Heavy on GothamBlack    1.000 (a lighter Gotham for Heavy, 1.154, is never picked)
+--   PermanentMarker                   1.000
+-- The same ratio for heights is 1.000 everywhere, and a same-weight enum gives 1.000. 1.35 covers the worst, 1.294, with
+-- margin. The slack only makes an estimate stricter (the box narrowed, the width judged wider): a larger slack risks a
+-- false failure, never a false pass. A tie in weight goes to the heavier enum.
+local MEASURE_SLACK = 1.35 -- proposed
 local unloadable = {} -- face key -> the error, for this run
 local enumFaces -- family -> { { Enum.Font, weight, style } }, in Enum.Font's order
 local function resetMeasure()
