@@ -51,18 +51,54 @@ end
 -- Normal play (no harness attribute set) runs no test code: UiScenarios loads and starts its observers on the first
 -- harness request (a server fixture UiTestSetup, UiTestRun, UiTestClick, UiTestScenario or a capture), or at once
 -- when one is already set on join.
-local UiScenarios, starting = nil, false
+-- A load that errors (UiScenarios fails to compile, its require or Init throws) or never finishes must not latch the
+-- harness (L42): start() reports "[UITEST] HARNESS LOAD ERROR <err>" and returns false, err, and every trigger then
+-- answers with a failed result carrying that error (and fires the done relay), so an owed row reads FAIL, not TIMEOUT.
+-- The next trigger tries the load again.
+local LOAD_WAIT = 120 -- s a trigger waits for the load before it reports it as stuck
+local UiScenarios, starting, loadError = nil, false, nil
 local function start()
-	if starting then
-		while not UiScenarios do -- another trigger is loading it: Init runs once
-			task.wait()
-		end
-		return
+	if UiScenarios then
+		return true
 	end
-	starting = true
-	local scenarios = require(script.Parent:WaitForChild("UiScenarios"))
-	scenarios.Init()
-	UiScenarios = scenarios
+	if not starting then
+		starting, loadError = true, nil
+		task.spawn(function()
+			local ok, err = pcall(function()
+				local scenarios = require(script.Parent:WaitForChild("UiScenarios"))
+				scenarios.Init() -- runs once: UiScenarios is set only after it returns
+				UiScenarios = scenarios
+			end)
+			if not ok then
+				loadError = tostring(err)
+				print("[UITEST] HARNESS LOAD ERROR " .. loadError)
+			end
+			starting = false
+		end)
+	end
+	local deadline = os.clock() + LOAD_WAIT
+	while starting and not UiScenarios do -- this trigger or another one is loading it
+		if os.clock() > deadline then
+			local err = ("UiScenarios did not load in %d s (its require or Init yields)"):format(LOAD_WAIT)
+			print("[UITEST] HARNESS LOAD ERROR " .. err)
+			return false, err
+		end
+		task.wait()
+	end
+	if UiScenarios then
+		return true
+	end
+	return false, loadError or "UiScenarios did not load"
+end
+
+-- The answer to a trigger when UiScenarios could not be loaded.
+local function loadFailure(scenario, err)
+	return {
+		scenario = scenario,
+		pass = false,
+		error = "harness load error: " .. tostring(err),
+		checks = { { name = "harness_loaded", value = tostring(err), limit = "UiScenarios loads", pass = false } },
+	}
 end
 local TRIGGERS = { "UiTestSetup", "UiTestRun", "UiTestClick", "UiTestScenario", UiRunVisual.CAPTURE_ATTR }
 for _, name in TRIGGERS do
@@ -115,7 +151,18 @@ local function runAll()
 		busy = false
 		return
 	end
-	start()
+	local loaded, loadErr = start()
+	if not loaded then
+		local res = loadFailure("harness_load", loadErr)
+		local json = HttpService:JSONEncode(res)
+		print("[UITEST] START")
+		print("[UITEST] " .. json)
+		print(resultLine(res, json))
+		player:SetAttribute("UiTestResult", HttpService:JSONEncode({ pass = 0, fail = 1, results = { res } }))
+		print("[UITEST] END pass=0 fail=1")
+		busy = false
+		return
+	end
 	print("[UITEST] START")
 	pcall(UiScenarios.PlayWithoutPasses)
 	pcall(UiScenarios.DismissWelcome)
@@ -160,11 +207,16 @@ local function runClick(id)
 	end
 	busy = true
 	local ok, res
+	local loaded, loadErr
 	if isolated("UiTestClick") then
-		start()
+		loaded, loadErr = start()
+	end
+	if loaded then
 		pcall(UiScenarios.DismissWelcome) -- as before a run: a lone click must not press under World 2's welcome
 		pcall(UiScenarios.DismissDaily)
 		ok, res = pcall(UiScenarios.RunClick, id)
+	elseif loadErr ~= nil then
+		ok, res = true, loadFailure("click:" .. tostring(id), loadErr)
 	else
 		ok, res = true, refusal("click:" .. tostring(id))
 	end
@@ -222,11 +274,16 @@ ReplicatedStorage:GetAttributeChangedSignal("UiTestScenario"):Connect(function()
 			busy = false
 			return
 		end
-		start()
-		pcall(UiScenarios.PlayWithoutPasses)
-		pcall(UiScenarios.DismissWelcome)
-		pcall(UiScenarios.DismissDaily) -- docs/BUGS.md ui-harness-daily-popup
-		local ok, res = pcall(UiScenarios.Run, name)
+		local ok, res
+		local loaded, loadErr = start()
+		if loaded then
+			pcall(UiScenarios.PlayWithoutPasses)
+			pcall(UiScenarios.DismissWelcome)
+			pcall(UiScenarios.DismissDaily) -- docs/BUGS.md ui-harness-daily-popup
+			ok, res = pcall(UiScenarios.Run, name)
+		else
+			ok, res = true, loadFailure(name, loadErr)
+		end
 		if not ok then
 			res = {
 				scenario = name,
@@ -234,8 +291,10 @@ ReplicatedStorage:GetAttributeChangedSignal("UiTestScenario"):Connect(function()
 				checks = { { name = "scenario_ran", value = tostring(res), limit = "no error", pass = false } },
 			}
 		end
-		pcall(UiScenarios.RestoreSetups)
-		pcall(UiScenarios.CloseFixturePanels)
+		if UiScenarios then
+			pcall(UiScenarios.RestoreSetups)
+			pcall(UiScenarios.CloseFixturePanels)
+		end
 		local json = HttpService:JSONEncode(res)
 		print("[UITEST] " .. json)
 		print(resultLine(res, json))
