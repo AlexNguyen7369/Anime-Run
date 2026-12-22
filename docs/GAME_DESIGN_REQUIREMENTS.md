@@ -857,6 +857,9 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   - Quests: ready, in progress and claimed rows; a claimed row gets a seal; a thin progress bar per row.
   - Daily rewards: 7 days; claimed days get a seal; today glows vermilion. After Day 7 the streak starts again at Day 1
     the next day, so an unbroken streak cycles Days 1 to 7; a missed day also restarts at Day 1 (ECON-01) (owner 2026-11-30, approved as recommended).
+    Phones keep the desktop layout: three columns of Days 1 to 6 with Day 7 as a fourth, the same on every screen size;
+    no separate phone layout (owner 2026-12-22, approved as recommended; OWNER_QUESTIONS "Daily rewards: footer wording
+    and phone layout").
   - Rebirth, Stats, Settings (lacquer ON / OFF switches) and the Settings Profile tab.
   - Tracks: one scrolling list of long track cards with the road shots. Duel pick and invite.
   - Popups are small handscrolls with the same header: starter choice (no close button, as today), item menu and sell

@@ -979,6 +979,9 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   layout. World 1 Studio (1271x406) already fails `daily_phone_day7_below_grid`, so short desktop windows take the
   phone path too. Lead's recommendation: keep the desktop layout everywhere and retire the phone branch's two checks,
   unless phones should get the Day-7-below layout.
+  Answered 2026-12-22: keep the desktop layout on phones, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily
+  rewards" and HUD spec 6. Obsolete checks for the test-writer to retire: `ui_daily_cards` `daily_live_columns` and
+  `daily_phone_day7_below_grid`.
 - The click `gift_account_bound_disabled` (UiSpec ~4449) still targets the VIP Gift button removed on 2026-12-08
   (GAMEPASS_SHOP_SPEC 2). Lead's recommendation: retire it (the no-pill checks in ui_gift_cards now hold the rule).
 
