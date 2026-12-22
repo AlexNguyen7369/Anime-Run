@@ -4,12 +4,12 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiContracts.luau:572`, `src/client/UiTest/UiSpec.luau:3835`,
-`src/client/UiTest/UiScenarios.luau:6289`.
+Cited by: `src/client/UiTest/UiContracts.luau:572`, `src/client/UiTest/UiSpec.luau:3837`,
+`src/client/UiTest/UiScenarios.luau:6292`.
 
 Name mapping: the file keeps its IVS name. In IVS it covered car icons and car model detail; in Anime Run car ->
 character, so it covers the art each character shows on its Index and Backpack card (DD 3 header, "rename only: car ->
-character"; `src/client/UiTest/UiSpec.luau:3770`).
+character"; `src/client/UiTest/UiSpec.luau:3772`).
 
 ## Rule
 
@@ -50,7 +50,7 @@ What a card's art (`Art`) is today:
 
 ## Car icons (silhouette)
 
-- Index, undiscovered (owner 2026-10-20 per `src/client/UiTest/UiScenarios.luau:6289`): the art is the character's own
+- Index, undiscovered (owner 2026-10-20 per `src/client/UiTest/UiScenarios.luau:6292`): the art is the character's own
   art made black (`ImageColor3` = black), a ViewportFrame of its rig or, with a portrait, that ImageLabel. A "?" lock
   marker shows, the name reads "???", Equip and the category are hidden, rarity and odds show
   (`src/client/RollToast/Ui/RacerComponents.luau:335-348`, `src/client/RollToast/RacerUiController.luau:1152-1172`).
@@ -59,12 +59,12 @@ What a card's art (`Art`) is today:
 - Backpack cards list owned characters only, so they never show a silhouette.
 - Checks: `ui_character_icons` (`index_tiles_runner_art`, `index_silhouette_state`,
   `src/client/UiTest/UiContracts.luau:966-1007`), `ui_backpack_characters` and the `index_states` checks in
-  `ui_index` (`src/client/UiTest/UiScenarios.luau:6200`). A tile's rig must arrive within `ModelWait` 5 s
-  (`src/client/UiTest/UiSpec.luau:3818`, **proposed**).
+  `ui_index` (`src/client/UiTest/UiScenarios.luau:6203`). A tile's rig must arrive within `ModelWait` 5 s
+  (`src/client/UiTest/UiSpec.luau:3820`, **proposed**).
 
 ## Open
 
 - An undiscovered Index card also shows "???" in its name line (`src/client/RollToast/Ui/RacerComponents.luau:346`,
-  `src/client/RollToast/RacerUiController.luau:1155`; required by `src/client/UiTest/UiScenarios.luau:6285-6287`).
+  `src/client/RollToast/RacerUiController.luau:1155`; required by `src/client/UiTest/UiScenarios.luau:6288-6290`).
   DD 4.22 (line 302) lists "a black silhouette with "?", rarity and public odds" and adds the name only when
   discovered. The "???" reveals nothing, but the DD does not list it. Owner to confirm. No ruling id.

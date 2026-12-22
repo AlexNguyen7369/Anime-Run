@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/AdminService.luau:5`, `src/server/Main.server.luau:465`, `src/server/RunnerService.luau:464`,
+Cited by: `src/server/AdminService.luau:5`, `src/server/Main.server.luau:472`, `src/server/RunnerService.luau:464`,
 `src/server/ServerTest/Scenarios.luau:9624` (`Scenarios.admin`), `src/shared/VfxArea.luau:2`,
 `src/client/VfxShowcase.client.luau:2`.
 
@@ -26,7 +26,7 @@ instead of using the Studio command bar. Server-only; non-admins can never chang
 - `Run` never errors: a script error replies "Command failed." (`src/server/AdminService.luau:788-795`).
 - A command that did something is logged on the server as `[ADMIN] <sender>: <text>`
   (`src/server/AdminService.luau:781-783`).
-- `AdminService` is a non-required boot step (`src/server/Main.server.luau:465`): a failure there does not stop the
+- `AdminService` is a non-required boot step (`src/server/Main.server.luau:472`): a failure there does not stop the
   game.
 - DD 3 (line 48): "Server decides every number that matters; the client only displays".
 
@@ -115,7 +115,7 @@ Notes:
   an attribute only, never saved.
 - `/boss`, `/elfboss`, `/skiptime`, `/gems`, `/relic`, `/relics` are also listed in `docs/BOSS_EVENT_SPEC.md` "Saved
   data" and "Admin".
-- `/tp <n>` calls the run's `JumpToTrack` (`src/server/RaceService.luau:690-703`); with no run: "no runner is
+- `/tp <n>` calls the run's `JumpToTrack` (`src/server/RaceService.luau:775-788`); with no run: "no runner is
   racing"; no track with that number: "there is no Track n".
 - `/tp vfxarea` / `/tp home` call `RunnerService.Teleport` (`src/server/RunnerService.luau:466-478`): auto racing
   stops first, then the avatar is held on foot like the walk spawn. No live avatar: "no avatar to move".

@@ -4,7 +4,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/client/UiTest/UiSpec.luau:1287`, `src/client/UiTest/UiScenarios.luau:2558` (both cite "5b. Showcase").
+Cited by: `src/client/UiTest/UiSpec.luau:1289`, `src/client/UiTest/UiScenarios.luau:2561` (both cite "5b. Showcase").
 
 The workshop came over from IVS (car -> character rename only): a player plot (the Dojo) with workshop levels bought
 for Money, a workshop stat boost and a Showcase (the Dojo squad) of 3 characters. All of it is retired. The section
@@ -79,7 +79,7 @@ numbers below keep "5b. Showcase" so the two UI test citations resolve.
   `src/server/GachaService.luau:453-480`, `:485-500`).
 - UI: on a duplicate roll the card's `ScrapBadge` reads "+1 COPY" and never a Money amount; it is hidden on a new
   character and on an auto sold roll, a $0 sale at the cap included (`Sold`; `src/client/RollToast/init.client.luau:972-975`; pinned by
-  `src/client/UiTest/UiSpec.luau:1287-1291` and `src/client/UiTest/UiScenarios.luau:2558-2565`). The badge keeps its
+  `src/client/UiTest/UiSpec.luau:1289-1293` and `src/client/UiTest/UiScenarios.luau:2561-2568`). The badge keeps its
   IVS name `ScrapBadge`.
 - Rebirth keeps copies (DD 4.14 resets only Money; `Phase2Tests.luau:1106`).
 
@@ -93,7 +93,7 @@ numbers below keep "5b. Showcase" so the two UI test citations resolve.
 | Dojo Master id comment | `src/shared/MonetizationConfig.luau:16`, `tools/monetization/create_products.py:31` | no (DD rule) |
 | "Workshop stat retired" comments | `src/shared/GachaConfig.luau:17`, `:43-44` | no |
 | Offline double receipt comment mentions workshop credit | `src/server/ShopService.luau:180-181` | no (`docs/OFFLINE_DOUBLE_SPEC.md`) |
-| Retired-test markers | `Phase2Tests.luau:3`, `UiProgression.luau:458`, `:527`, `:540`, `UiTestSetup.server.luau:1801`, `UiSpec.luau:2808`, `UiResponsive.luau:2334` | no |
+| Retired-test markers | `Phase2Tests.luau:3`, `UiProgression.luau:458`, `:527`, `:540`, `UiTestSetup.server.luau:1801`, `UiSpec.luau:2810`, `UiResponsive.luau:2334` | no |
 
 The retired tests named in DD 4.43 (line 644: `dojo`, `workshop`, `workshop_phase2`, `workshop_boost`, `showcase`,
 `ui_workshop_modal`, `ui_workshop_showcase`) are not in the test lists.

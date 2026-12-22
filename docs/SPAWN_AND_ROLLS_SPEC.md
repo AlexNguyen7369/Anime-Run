@@ -5,7 +5,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/server/RunnerService.luau:5`, `src/server/ServerTest/Scenarios.luau` (`:1831`, `:1940`, `:2481`,
-`:2660`, `:6062`, `:8067`, `:9156`, `:9409`, `:10399`), `src/client/UiTest/UiScenarios.luau:2233`.
+`:2660`, `:6062`, `:8067`, `:9156`, `:9409`, `:10399`), `src/client/UiTest/UiScenarios.luau:2236`.
 
 Carried over from IVS (car -> character: "the car" in old comments is the player's runner; IVS "seat" has no
 counterpart, the runner starts at once). It covers where a player stands on foot, how a run starts and stops, what a
@@ -72,16 +72,16 @@ Money as the team crosses that track's finish (checkpoint), with a short "Cashed
 exhaustion, stop and loss.
 
 - NPC runs (every player run): a won track pays `floor(MoneyService.Quote(player, pad) x CheckpointConfig.Bonus)` at
-  its finish and sends `{ Kind = "CashOut", Amount, Track }` (`src/server/RaceService.luau:16-19`, `:379-395`,
-  `:513-526`). There is no bank, no `Unbanked` attribute and no cash-out at run end.
+  its finish and sends `{ Kind = "CashOut", Amount, Track }` (`src/server/RaceService.luau:16-19`, `:394-416`,
+  `:546-559`). There is no bank, no `Unbanked` attribute and no cash-out at run end.
 - Exhausted team: the current track's pad value x covered share x `EXHAUSTION_SHARE` (1.0, **proposed**; the "placeholder" note is only a code comment) x the
-  checkpoint bonus (`src/server/RaceService.luau:737-754`; `src/shared/StaminaConfig.luau:23`).
+  checkpoint bonus (`src/server/RaceService.luau:822-839`; `src/shared/StaminaConfig.luau:23`).
 - Stop, death, leave: nothing more is paid (`src/server/RunnerService.luau:447-448`).
 - Loss: nothing for that track; earlier payouts stay (DD 2 step 5).
 - A run without NPC (tests only) pays each pad directly as the runner passes it (`payPads`,
-  `src/server/RaceService.luau:608-629`).
+  `src/server/RaceService.luau:659-680`).
 - Admin `/tp` (`run:JumpToTrack`) pays nothing: pads before the target count as paid for this pass and the race in
-  progress is dropped with no result (`src/server/RaceService.luau:687-722`; owner 2026-11-10 per
+  progress is dropped with no result (`src/server/RaceService.luau:772-807`; owner 2026-11-10 per
   `src/server/ServerTest/Scenarios.luau:10399`).
 
 ## 4. Turbo luck
