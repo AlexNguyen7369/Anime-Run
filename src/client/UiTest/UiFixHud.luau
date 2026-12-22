@@ -107,12 +107,85 @@ local function textBox(t)
 	end
 	return size
 end
+-- Measuring (L47 part 2, docs/BUGS.md text-measure-timeout). GetTextBoundsAsync loads the font face before it measures
+-- and throws when that load fails (the lead's World 2 run, 2026-12-22: "HttpError: Timedout" on every call, for bundled
+-- rbxasset faces that measured in World 1). A throw is not "does not fit": the face is tried MEASURE_TRIES times, then
+-- counts as unloadable for the rest of the run (so a run does not wait out every timeout) and its texts are estimated by
+-- GetTextSize in the Enum.Font of the same family with the nearest weight. When that enum's weight or style differs
+-- (Kalam Bold set in Enum.Font.Kalam), the text is set in a box MEASURE_SLACK times narrower and judged MEASURE_SLACK
+-- times wider, so an estimate is no more lenient than the face. A face with no Enum.Font of its family is not measured:
+-- it does not fit, and says why. Both values are proposed.
+local MEASURE_TRIES = 3 -- proposed
+local MEASURE_SLACK = 1.1 -- proposed: a bold face against its family's regular enum
+local unloadable = {} -- face key -> the error, for this run
+local enumFaces -- family -> { { Enum.Font, weight, style } }, in Enum.Font's order
+local function resetMeasure()
+	table.clear(unloadable)
+end
+local function faceKey(f)
+	return ("%s|%s|%s"):format(f.Family, f.Weight.Name, f.Style.Name)
+end
+-- The Enum.Font of the face's family with the nearest weight (the same style first), and whether it is the same face.
+local function enumFor(f)
+	if not enumFaces then
+		enumFaces = {}
+		for _, item in Enum.Font:GetEnumItems() do
+			local ok, g = pcall(Font.fromEnum, item)
+			if ok and g then
+				enumFaces[g.Family] = enumFaces[g.Family] or {}
+				table.insert(enumFaces[g.Family], { item, g.Weight, g.Style })
+			end
+		end
+	end
+	local best, bestGap
+	for _, row in enumFaces[f.Family] or {} do
+		local gap = math.abs(row[2].Value - f.Weight.Value) + (row[3] == f.Style and 0 or 10000)
+		if best == nil or gap < bestGap then
+			best, bestGap = row[1], gap
+		end
+	end
+	return best, bestGap == 0
+end
+-- Whether the text fits `box` at `px`, and how it was measured: "exact", "estimated" or "unmeasured: <error>".
 local function fitsAt(t, px, box)
-	local params = Instance.new("GetTextBoundsParams")
-	params.Text, params.Font, params.Size = t.Text, t.FontFace, px
-	params.Width = t.TextWrapped and box.X or 1e6
-	local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-	return ok and bounds.X <= box.X + 0.5 and bounds.Y <= box.Y + 0.5
+	local f = t.FontFace
+	local key = faceKey(f)
+	local width = t.TextWrapped and box.X or 1e6
+	local err = unloadable[key]
+	if err == nil then
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text, params.Font, params.Size, params.Width = t.Text, f, px, width
+		for try = 1, MEASURE_TRIES do
+			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+			if ok then
+				return bounds.X <= box.X + 0.5 and bounds.Y <= box.Y + 0.5, "exact"
+			end
+			err = tostring(bounds)
+			if try < MEASURE_TRIES then
+				task.wait(0.25 * try)
+			end
+		end
+		unloadable[key] = err
+	end
+	local item, same = enumFor(f)
+	if item == nil then
+		return false, "unmeasured: " .. err
+	end
+	local slack = same and 1 or MEASURE_SLACK
+	local ok, size = pcall(TextService.GetTextSize, TextService, t.Text, px, item, Vector2.new(width / slack, 1e6))
+	if not ok then
+		return false, "unmeasured: " .. err .. "; " .. tostring(size)
+	end
+	return size.X * slack <= box.X + 0.5 and size.Y <= box.Y + 0.5, "estimated"
+end
+-- What fitsAt fell back on this run, for the info row: "all exact" or each estimated face and its error.
+local function measureInfo()
+	local out = {}
+	for key, err in unloadable do
+		table.insert(out, key .. ": " .. err)
+	end
+	table.sort(out)
+	return #out == 0 and "all exact" or ("estimated: " .. table.concat(out, "; "))
 end
 -- The size a text is drawn at, in screen px: a fixed TextSize times every UIScale above it; a scaled text the largest
 -- whole size from its MinTextSize up to its MaxTextSize (screen px, see the header) at which it fits its box.
@@ -190,6 +263,7 @@ function Module.Build(h)
 	end
 
 	function scenarios.ui_fix_text_floor(res)
+		resetMeasure() -- each run measures afresh (a face unloadable last run is tried again)
 		for _, name in { "RacerRebirth", "RacerStats", "RacerSettings" } do
 			local restore = h.setPanels({ name .. "/Panel" })
 			task.wait(0.3) -- the layout passes are deferred
@@ -273,8 +347,12 @@ function Module.Build(h)
 							)
 						end
 						-- the floor holds only if the text fits its box at that size (a floor over a short box overflows)
-						if not fitsAt(label, floor, textBox(label)) then
-							table.insert(spill, ("%s %q at %d px"):format(label:GetFullName(), label.Text, floor))
+						local fits, how = fitsAt(label, floor, textBox(label))
+						if not fits then
+							table.insert(
+								spill,
+								("%s %q at %d px (%s)"):format(label:GetFullName(), label.Text, floor, how)
+							)
 						end
 					end
 				end
@@ -340,8 +418,9 @@ function Module.Build(h)
 					if px < FLOOR - 0.01 then
 						table.insert(small, ("%s %q %.1fpx < %d"):format(name:GetFullName(), name.Text, px, FLOOR))
 					end
-					if not fitsAt(name, FLOOR, textBox(name)) then
-						table.insert(spill, ("%s %q at %d px"):format(name:GetFullName(), name.Text, FLOOR))
+					local fits, how = fitsAt(name, FLOOR, textBox(name))
+					if not fits then
+						table.insert(spill, ("%s %q at %d px (%s)"):format(name:GetFullName(), name.Text, FLOOR, how))
 					end
 				end
 			end
@@ -435,6 +514,9 @@ function Module.Build(h)
 		indexCardPages(res)
 		teamTexts(res)
 		summonTexts(res)
+		-- info, never fails: a face GetTextBoundsAsync could not load was judged by estimate (docs/BUGS.md
+		-- text-measure-timeout)
+		h.check(res, "text_measure_info", measureInfo(), "info: estimated faces listed", true)
 	end
 
 	function scenarios.ui_fix_rebirth_clip(res)
