@@ -636,6 +636,37 @@ do
 	)
 	local detail = classify and select(2, classify(ui("fail"), nil, nil, 70000)) or ""
 	check("verdict_cut_line_reported", string.find(detail, "70000", 1, true) ~= nil, detail)
+	-- A FAIL whose line shows no failing check names its reason (docs/BUGS.md owed-fail-with-zero-failing-checks)
+	local function both(row, full, summary)
+		if not classify then
+			return "none", ""
+		end
+		return classify(row, full, summary, nil)
+	end
+	local v, d = both(ui("fail"), { pass = true, checks = { { name = "a", pass = true } } }, nil)
+	check(
+		"verdict_fail_relay_reason",
+		v == "FAIL" and string.find(d, "relay said fail", 1, true) ~= nil,
+		tostring(v) .. tostring(d)
+	)
+	v, d = both(ui("pass"), { pass = false, checks = { { name = "a", pass = true } } }, nil)
+	check(
+		"verdict_fail_flag_reason",
+		v == "FAIL" and string.find(d, "pass=false", 1, true) ~= nil,
+		tostring(v) .. tostring(d)
+	)
+	v, d = both(ui("fail"), nil, { pass = true, checks = 30, fail = 0 })
+	check(
+		"verdict_fail_summary_relay_reason",
+		v == "FAIL" and string.find(d, "relay said fail", 1, true) ~= nil,
+		tostring(v) .. tostring(d)
+	)
+	v, d = both(ui("fail"), failing, nil)
+	check(
+		"verdict_fail_with_failures_no_reason",
+		v == "FAIL" and d == " checks 1/1\n    FAIL b=1 (limit 2)",
+		tostring(v) .. tostring(d)
+	)
 end
 
 print("[STUDIO_OWED] harness summary line (L31)")

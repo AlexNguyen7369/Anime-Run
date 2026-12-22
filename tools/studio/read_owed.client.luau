@@ -35,7 +35,8 @@ local function classify(row, full, summary, cut)
 		return result, detail
 	end
 	local fails, detail = {}, nil
-	local linePasses
+	-- flagFalse: the line's own pass flag is false; shownFailing: the line counts a failing check
+	local linePasses, flagFalse, shownFailing
 	if full then
 		for _, check in full.checks or {} do
 			if not check.pass then
@@ -47,6 +48,8 @@ local function classify(row, full, summary, cut)
 		end
 		detail = (" checks %d/%d"):format(#(full.checks or {}) - #fails, #fails)
 		linePasses = #fails == 0 and full.pass ~= false
+		flagFalse = full.pass == false
+		shownFailing = #fails > 0
 	elseif summary then
 		for _, name in summary.fails or {} do
 			table.insert(fails, name)
@@ -56,6 +59,8 @@ local function classify(row, full, summary, cut)
 			summary.fail or 0
 		)
 		linePasses = summary.pass == true and (summary.fail or 0) == 0
+		flagFalse = summary.pass ~= true
+		shownFailing = (summary.fail or 0) > 0
 	else
 		detail = " (no [UITEST] line in this client's Output)"
 		if cut then
@@ -67,6 +72,15 @@ local function classify(row, full, summary, cut)
 			result = "UNVERIFIED"
 		elseif not linePasses then
 			result = "FAIL"
+		end
+	end
+	-- A FAIL whose line shows no failing check says why (docs/BUGS.md owed-fail-with-zero-failing-checks)
+	if result == "FAIL" and linePasses ~= nil and not shownFailing and #fails == 0 then
+		if row.result == "fail" then
+			detail ..= " (relay said fail; its line shows no failure)"
+		end
+		if flagFalse then
+			detail ..= " (line pass=false with no failing check)"
 		end
 	end
 	for i = 1, math.min(#fails, MAX_FAILS_SHOWN) do
