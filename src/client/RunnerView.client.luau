@@ -20,6 +20,10 @@ local BossWaitCamera = require(script.Parent.BossWaitCamera)
 local RunnerVisual = require(script.Parent.RunnerVisual)
 local RunStyleFx = require(script.Parent.RunStyleFx)
 -- design doc 4.57: whose runner the camera follows in a relay. A failure there never stops the runners or the camera.
+-- A plain index on purpose, not WaitForChild("RelayRun", 10) as TeamToast, GhostRun and NpcRacerView use: this script
+-- yields at the top level before it binds the per-frame runners and camera, so a missing RelayRun would freeze both for
+-- the 10 s; it errors at once into the pcall instead. Its siblings come in one clone of the Client folder, which is why
+-- the other requires above index script.Parent directly too.
 local okRelay, RelayRun = pcall(require, script.Parent.RelayRun)
 if not okRelay then
 	warn("RunnerView: RelayRun failed to load: " .. tostring(RelayRun))
