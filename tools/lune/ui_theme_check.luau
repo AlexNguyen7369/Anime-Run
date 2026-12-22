@@ -1742,19 +1742,36 @@ do
 				end
 				api.styled[tile] = { Field = mock("Frame", "ArtField"), Strip = mock("Frame", "RarityStrip") }
 				api.place(tile)
-				-- placed again: the hooks are not stacked (one per part and property)
+				-- placed again: the hooks are not stacked, and none is missing: one per part and property (adoption L47-T:
+				-- every part and Size too, not only the name's Position)
 				api.place(tile)
-				local posSig = rawget(parts.CharacterName, "_changed").Position
-				local hooks = posSig and #posSig.fns or 0
+				local counts, once = {}, true
+				for _, n in { "CharacterName", "Info", "Odds", "Equip" } do
+					for _, prop in { "Position", "Size" } do
+						local sig = rawget(parts[n], "_changed")[prop]
+						local hooks = sig and #sig.fns or 0
+						once = once and hooks == 1
+						table.insert(counts, ("%s.%s %d"):format(n, prop, hooks))
+					end
+				end
 				check(
 					"index_stack_hooked_once_" .. page .. "_" .. variant .. "_grow" .. grow,
-					hooks == 1,
-					hooks .. " Position hooks"
+					once,
+					table.concat(counts, ", ")
 				)
-				for _, owned in { true, false, true } do
-					-- refreshIndex's own order: rows, then the Equip row shown or hidden
-					refresh({ Info = parts.Info, Name = parts.CharacterName }, owned)
-					parts.Equip.Visible = owned
+				-- refreshIndex's three refreshes (owned, unowned, owned again), then a stray writer (adoption L47-T) that
+				-- moves and resizes every hooked part the old bottom-up way: the stack comes back each time
+				for pass, owned in { true, false, true, "stray" } do
+					if owned == "stray" then
+						for _, n in { "CharacterName", "Info", "Odds", "Equip" } do
+							parts[n].Position = UDim2.new(0, 8, 1, -40)
+							parts[n].Size = UDim2.new(1, -16, 0, 30)
+						end
+					else
+						-- refreshIndex's own order: rows, then the Equip row shown or hidden
+						refresh({ Info = parts.Info, Name = parts.CharacterName }, owned)
+						parts.Equip.Visible = owned
+					end
 					flush()
 					local card = api.CARD[variant]
 					local h = card.Cell + grow
@@ -1762,15 +1779,20 @@ do
 						page,
 						variant,
 						grow,
-						owned and "owned" or "unowned"
+						({ "owned", "unowned", "owned_again", "stray" })[pass]
 					)
 					local oddsTop, oddsBottom = span(parts.Odds, h)
+					local artTop, artBottom = span(parts.Art, h)
 					local nameTop, nameBottom = span(parts.CharacterName, h)
 					local infoTop, infoBottom = span(parts.Info, h)
 					local equipTop, equipBottom = span(parts.Equip, h)
-					local detail = ("odds %g-%g name %g-%g info %g-%g equip %g-%g card %g"):format(
+					local fieldBottom = api.styled[tile].Field.Size.yo
+					local detail = ("odds %g-%g art %g-%g field 0-%g name %g-%g info %g-%g equip %g-%g card %g"):format(
 						oddsTop,
 						oddsBottom,
+						artTop,
+						artBottom,
+						fieldBottom,
 						nameTop,
 						nameBottom,
 						infoTop,
@@ -1783,6 +1805,12 @@ do
 					check(tag .. "_name_above_info", nameBottom <= infoTop, detail)
 					check(tag .. "_info_above_equip", infoBottom <= equipTop, detail)
 					check(tag .. "_name_below_odds", oddsBottom <= nameTop, detail)
+					-- the portrait and its art field end above the name (4.42: the name a full Gap under the strip)
+					check(
+						tag .. "_name_below_art",
+						artBottom <= nameTop and fieldBottom + api.CARD.Gap <= nameTop,
+						detail
+					)
 					check(
 						tag .. "_inside_card",
 						oddsTop >= 0 and math.max(nameBottom, infoBottom, equipBottom) <= h,
