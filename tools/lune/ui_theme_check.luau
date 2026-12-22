@@ -552,6 +552,13 @@ do
 		"duel_band_checks",
 		scenarios:find("UiSpec.RacerPanelBand.Panels[panelPath] or UiSpec.Duel.Panels[panelPath]", 1, true) ~= nil
 	)
+	-- The relay panels share the band too (docs/RELAY_SPEC.md section 7, 2026-12-21; L43 sync of rec7): RelayUi fits
+	-- them through PanelBand.Fit at the frame's width, so ui_layout must judge both as UiSpec.BandPanels (offline guard
+	-- of the merged BandPanels table; the Studio band checks need the entries to solve their AnimeAspect).
+	local relay = fs.readFile("src/client/RelayUi.client.luau")
+	check("relay_panels_band_fit", relay:find("PanelBand.Fit(frame, AnimeSkin.Units.W)", 1, true) ~= nil)
+	check("relay_panel_band_panel", bandPanels:find('["RelayUi/RelayPanel"] = 1200', 1, true) ~= nil)
+	check("relay_invite_band_panel", bandPanels:find('["RelayUi/InvitePanel"] = 1200', 1, true) ~= nil)
 end
 
 -- 13. The boss Team HUD at the 13 px floor (docs/BUGS.md boss-prep-text-fits; BOSS_EVENT_SPEC "Team HUD"): since the
