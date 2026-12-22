@@ -560,8 +560,9 @@
 557. 2026-12-21 — Alex Nguyen — README written: what the game is, the two places, rules-first workflow, repo layout, toolchain, offline and Studio test commands, branch and merge policy.
 558. 2026-12-21 — Alex Nguyen — Owner approved the lead's recommendations for today's seven open questions; written into the design doc (4.46 phone Index 3 columns, change log) and the gacha, power-up, Sidekick and boss specs; README merged to main (PR #49).
 559. 2026-12-21 — Alex Nguyen — Leftovers L25: the bag cap counts only this world's cast (owner 2026-12-21), server-counted via GachaService.InBag, new offline bag_world scenario (red first), offline red 0 both worlds, rules audit PASS.
+560. 2026-12-22 — Alex Nguyen — Leftovers merged L30-L41 and the test-writer adoptions (latest 109c223b): offline 112/0 and 114/0, tools green; the leftovers PR body now lists L33 and L35-L40 and has a slot for Studio pass 3.
 
 ## What's next
-**Merge orch/leftovers/bag-cap (L25) into feature/alex/leftovers, then run the owed Studio checks once the Mac tunnel is back (ui_bag_full in both worlds, the leftovers scenarios in docs/BUGS.md "Studio proof owed", relay in W1 and the full runs for PR #48) and open the leftovers PR into main with a fresh reviewer.**
+**Run leftovers Studio pass 3 at 109c223b in both worlds, one world at a time, with the source-sync guard. Fill the pass 3 line in docs/proposals/leftovers_pr_body.md, then open the leftovers PR into main with a fresh reviewer.**
 
-**Why this is next:** L25 is green offline and audited but sits on its own branch; the leftovers and relay PRs both need Studio proof before the owner can merge them.
+**Why this is next:** the leftovers PR needs Studio proof before the owner can merge it. Both Rojo links have dropped silently before, so W1's pass 2 may have run stale code.
