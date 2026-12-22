@@ -506,6 +506,8 @@ if not only or only == 0 then
 	tool("biome_meshes_test", "lune", { "run", "tools/lune/biome_meshes_test" })
 	-- UiTest/IntroFill: ui_boss intro fill reads judged only while the client draws frames; a stall is named (w1-market-boss)
 	tool("intro_fill_test", "lune", { "run", "tools/lune/intro_fill_test" })
+	-- UiTest/ToastKeptPlaying: ui_toast keeps-playing judgement; Exit then a replaced RollSerial proves Idle (R5-T)
+	tool("toast_kept_playing_test", "lune", { "run", "tools/lune/toast_kept_playing_test" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
 	tool("write_hub_dressing --check", "python3", { "tools/blender/hub/write_hub_dressing.py", "--check" })
 	tool("write_hub_remodel --check", "python3", { "tools/blender/hub/write_hub_remodel.py", "--check" })
