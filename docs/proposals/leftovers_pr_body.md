@@ -1,11 +1,11 @@
 # Leftovers: bug fixes, missing tests and owner rulings (feature/alex/leftovers -> main)
 
-Measured at leftovers tip 0252289f (2026-12-21): merges, rulings and totals after that tip are not in this draft.
+Measured at leftovers tip 1b7c4047 (2026-12-22): merges, rulings and totals after that tip are not in this draft.
 
-Draft PR body (L27, final pass L34, 2026-12-21). The deliverables are the task merges on `feature/alex/leftovers` since `main`
-(`git log origin/main..origin/feature/alex/leftovers --merges`, oldest first; the one sync merge, cfb5b96d, which
-brought leftovers into orch/leftovers/portrait-outline, carries no deliverable), then the owner rulings of 2026-12-21
-and what is not in this PR.
+Draft PR body (L27, final pass L34 2026-12-21, updated L41 2026-12-22). The deliverables are the task merges on
+`feature/alex/leftovers` since `main` (`git log origin/main..origin/feature/alex/leftovers --merges`, oldest first;
+the sync merges that brought leftovers into a task branch, cfb5b96d, c4ef816e, 13c9db5b, ad6c7539 and c147c88c,
+carry no deliverable), then the owner rulings of 2026-12-21 and what is not in this PR.
 
 ## Deliverables
 
@@ -90,6 +90,30 @@ Bugs and fixes (docs/BUGS.md has each entry, its test and its Studio state):
   ECON-01 oracle and a scroll settle wait.
 - R2 (0252289f): World 1 `ui_toast` short-window checks fixed on leftovers by 11a60857 (Studio 96/0); TopRight y=-51
   is the GUI inset, by rule.
+- L33 (6185854f): `ui_boss_guide`'s two below-rebirth failures were a stale fixture: the guide's gate reads
+  RebirthBest (design doc 4.52), so the fixture lowers RebirthBest too; new check `prompt_from_rebirth_best_1`; the
+  same fixture fixed in `ui_boss_gate` and `ui_portal_motion`; `ui_theme_check` section 14 guard (red 3 before).
+- L36 (4a74a408): Index Gallery card name row fits at the 13 px floor (Shared/IndexCardFit grows the row per extra
+  name line, at most 2; sizes proposed); test-writer adoption of the L32, L33 and L36 tests: `index_card_fit` 18 (red
+  3 with no growth), `ui_theme_check` section 15 (red 6 on the old client), section 13 pins L32's copies.
+- L35 (4fbe6ca6): Daily click rows: CLAIM scrolled into view on short windows; a PanelOpened of a panel the click
+  opened is set aside, not taken as the click's remote (ANALYTICS_SPEC); the Daily pill read from its Caption with the
+  2 s tolerance at any hour width; `click_remotes_test` 42 checks, red first.
+- L36 part 2 (03bac39b): the Team Bonus "View" link held at the 13 px floor (fixed TextSize 29, proposed);
+  `ui_theme_check` section 16 follows the label's end state (16 checks, 14 mutations red).
+- Market and boss intro tests (1f28e833): World 1 `ui_market` reads the detail through the phone-band card judge
+  (HUD_LAYOUT_SPEC 6); `ui_boss` judges the intro fill on fresh frames only, with a stall check and at least 8 moving
+  reads (`intro_fill_test` 28, red under 8 mutations).
+- L38 (b89e75c5): Summon page texts floored at 13 px (SummonScroll floorText, page-wide and on each scale change); the
+  Team View link box grows with its floored text (proposed); `ui_theme_check` section 19 runs the real code (84
+  checks, 14 mutations red); UiFixHud Summon Studio block. The 1:1 box sizes are an owner question.
+- L37 (5286ac4d): Index Sidekick and Relic card names fit at 13 px (IndexCardFit.PageGrow, proposed);
+  `index_card_pages_fit` 31 (independent 0.45 em bounds), `index_page_names_test` runs the real pages, UiFixHud
+  Studio block for both tabs, `ui_theme_check` section 18.
+- L39 (cf3e9e30): Summon texts added after Apply and then turned scaled still get the 13 px floor (each text watched
+  once, weak-keyed guard); section 19 (b), red 4 before, plus removed-text-released checks.
+- L40 (1b7c4047): the Summon TextSize hook is guarded once per text by a weak-keyed table, not the copied base
+  attribute, so copies are re-floored; section 19 (b), red 2 before, plus own-write and copied-base checks.
 
 Direct commits on the branch (no merge):
 
@@ -117,8 +141,9 @@ From docs/OWNER_QUESTIONS.md and the design doc change log (2026-12-21, "use rec
 
 ## Owner questions added 2026-12-21
 
-Every section of docs/OWNER_QUESTIONS.md dated 2026-12-21; the open ones are also on one page in
-docs/proposals/owner_decisions_2026-12-21.md.
+Every section of docs/OWNER_QUESTIONS.md dated 2026-12-21. The one-page sheet
+docs/proposals/owner_decisions_2026-12-21.md holds the earlier open ones (with the key and the Sensei position); it
+predates the Boss Team HUD, hub lawn, race map, Daily and Summon questions.
 
 | Question | Status | Lead's recommendation (or the ruling) |
 | --- | --- | --- |
@@ -141,15 +166,16 @@ docs/proposals/owner_decisions_2026-12-21.md.
 | [Boss Team HUD on phones](../OWNER_QUESTIONS.md#boss-team-hud-on-phones-2026-12-21-agent-2-l32-docsbugsmd-boss-prep-text-fits) | open | none; which part gives way on phones (note, grid, portraits or note placement) |
 | [Hub lawn vs "no grass on a slab"](../OWNER_QUESTIONS.md#hub-lawn-vs-no-grass-on-a-slab-2026-12-21-grass-regression-bugs-w2-grass-through-road) | open | none; (a) keep the lawn as built or (b) Ground under the lawn's floor parts, and the 4-stud strip bound |
 | [Race progress map: drawn line and view span](../OWNER_QUESTIONS.md#race-progress-map-drawn-line-and-view-span-2026-12-21-new-ui-race-map-race_progress_map_spec-3-open-item-2) | open | keep the road centre and say so in spec 3; amend spec 3's view span to the code |
-| [Daily rewards: footer wording and phone layout](../OWNER_QUESTIONS.md#daily-rewards-footer-wording-and-phone-layout-2026-12-21-new-ui-daily-gift-design-doc-446-hud-spec-10) | open | footer wording into the spec as proposed; keep the desktop layout on phones and retire the phone checks; retire click gift_account_bound_disabled |
+| [Daily rewards: footer wording and phone layout](../OWNER_QUESTIONS.md#daily-rewards-footer-wording-and-phone-layout-2026-12-21-new-ui-daily-gift-design-doc-446-hud-spec-10) | open | footer wording into the spec as proposed; keep the desktop layout on phones and retire the phone checks; retire click gift_account_bound_disabled (VIP Gift button removed 2026-12-08) |
+| [Summon page small text boxes at the 13 px floor](../OWNER_QUESTIONS.md#summon-page-small-text-boxes-at-the-13-px-floor-2026-12-21-agent-2-l38-docsbugsmd-summon-scroll-text-floor) | open | none; grow the boxes (off the 1:1 reference), shorten the texts, or accept the overflow; boxes keep the reference sizes until answered |
 
 ## Offline totals
 
-`/home/dev/AnimeRun/orch/bin/suite <1|2|tools>` (`lune run tools/lune/offline_suite <1|2|tools>`) at 0252289f:
+`/home/dev/AnimeRun/orch/bin/suite <1|2|tools>` (`lune run tools/lune/offline_suite <1|2|tools>`) at 1b7c4047:
 
-- World 1: 110 targets, red 0, 8,988 passed checks
-- World 2: 112 targets, red 0, 9,299 passed checks
-- tools (StyLua, Selene and the lune and python checks): 28 checks, red 0
+- World 1: 112 targets, red 0, 9,037 passed checks
+- World 2: 114 targets, red 0, 9,348 passed checks
+- tools (StyLua, Selene and the lune and python checks): 31 checks, red 0
 
 90 scenarios are excluded with a reason in `EXCLUDED` (World 1 46, World 2 44).
 
@@ -170,10 +196,13 @@ orch/bin/owed_w1_2026-12-21.txt and owed_w2_2026-12-21.txt):
   ui_race_progress_map 4. The same two clicks: no spy.
 - Since then: L31 sets up the clicks and adds the RESULT line, L32 fits the Team HUD text on desktop, and the race map
   and daily/gift merges bring those tests in line with their specs. ui_boss_guide's 2 failures
-  (`no_prompt_below_rebirth_1`, `no_talk_below_rebirth_1`) have no fix in this PR.
+  (`no_prompt_below_rebirth_1`, `no_talk_below_rebirth_1`) had no fix at 0252289f; L33 fixed them later (a stale
+  fixture; offline, Studio proof owed).
 
-Pass 2: **[PLACEHOLDER: the lead fills in Studio pass 2 here: tip, rows, PASS / UNVERIFIED / FAIL per world, what
-still fails.]**
+Pass 2 (0252289f): W2 28/3 (ui_fix_text_floor, ui_boss_guide, open_daily_claimed); W1 25/8. W1's Rojo link was later
+found dropped, so W1 pass 2 may be stale code. Pass 3 at the current tip, with a source-sync guard, is pending.
+
+Pass 3:
 
 ## Not in this PR
 
@@ -182,8 +211,8 @@ still fails.]**
   question 07b6505a). Until then the game keeps the old uploaded ids. The boss_golem upload must ship together with
   the held-back src/late/BossMagePoses.luau from 1348bbfc (golem bind, scale, anchor and in-betweens fit only the new
   GLB; assets/review/block_normals_2026-12-21/UPLOAD_MANIFEST.md).
-- Open owner questions: the 12 marked open in "Owner questions added 2026-12-21" above.
+- Open owner questions: the 13 marked open in "Owner questions added 2026-12-21" above.
 - Relay runs (PR #48, feature/alex/rec7) and anything else on rec7.
-- Studio proof beyond passes 1 and 2 above (phone rows and the by-hand list): see docs/STUDIO_OWED.md.
+- Studio proof beyond the passes above (phone rows and the by-hand list): see docs/STUDIO_OWED.md.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
