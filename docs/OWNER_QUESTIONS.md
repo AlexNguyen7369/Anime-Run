@@ -985,3 +985,13 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   counts (18 design px, 12 px at 1271 x 599), the tagline (20 = 13.3 px), and on a 874 x 402 phone (scale 0.447) any
   box under about 29 design px. There the text overflows its box. Grow those boxes (a small departure from the 1:1
   layout), shorten the texts, or accept the overflow? Until answered the boxes keep the reference sizes.
+
+## Roll pause margin for long rolls (2026-12-22, agent 3, R5; docs/BUGS.md toast-idle-cut-by-next-roll; ROLL_ANIMATION_SPEC 16)
+- Spec 16 says a longer roll "waits that much more before the next roll". The server waits exactly the roll's
+  Duration (`ExtraPause`), with no margin. So on Legendary and rarer auto rolls the next result arrives while the
+  current roll is still exiting. The client queues it, so nothing on screen is cut. But the client takes slightly
+  longer than Duration: its waits overshoot, and a panel opening or a frame hitch adds more. Because of that,
+  `ui_roll_anim` rolls_never_cut_an_animation goes red whenever it samples such a roll. Should `ExtraPause` add a
+  small margin, for example 0.25 s (placeholder)? That would slow long rolls by the margin. The alternative is to
+  keep the spec exact and have the test treat a queued result as not cut. Lead's recommendation: keep the spec, and
+  fix the test through the test-writer, because the player sees no cut.
