@@ -7,23 +7,27 @@
 -- layout rules (see simRect), and the solver is checked against the engine on the current viewport.
 -- Nothing here fires a gameplay remote; panels, scroll positions and attributes touched are restored.
 
+-- Constants and single-use helpers live in one table: the main chunk must stay well under Luau's 200-local limit
+-- (tools/lune/uitest_locals_check caps it), or the module fails to compile and every UI row hangs.
+local K = {}
+
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
+K.SoundService = game:GetService("SoundService")
 local TextChatService = game:GetService("TextChatService")
 local TextService = game:GetService("TextService")
 local UserInputService = game:GetService("UserInputService")
-local Lighting = game:GetService("Lighting")
+K.Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 
 local UiSpec = require(script.Parent:WaitForChild("UiSpec"))
 local ClickRemotes = require(script.Parent:WaitForChild("ClickRemotes"))
 local UiResponsive = require(script.Parent:WaitForChild("UiResponsive"))
-local UiLegacyControls = require(script.Parent:WaitForChild("UiLegacyControls"))
+K.UiLegacyControls = require(script.Parent:WaitForChild("UiLegacyControls"))
 local UiDuel = require(script.Parent:WaitForChild("UiDuel"))
 local UiBoostsRebirth = require(script.Parent:WaitForChild("UiBoostsRebirth"))
 local UiShopMarket = require(script.Parent:WaitForChild("UiShopMarket"))
@@ -49,13 +53,13 @@ local HudFormat = require(Shared:WaitForChild("HudFormat"))
 local CharacterCatalog = require(Shared:WaitForChild("CharacterCatalog"))
 local GachaConfig = require(Shared:WaitForChild("GachaConfig"))
 local NpcConfig = require(Shared:WaitForChild("NpcConfig"))
-local WeatherConfig = require(Shared:WaitForChild("WeatherConfig"))
+K.WeatherConfig = require(Shared:WaitForChild("WeatherConfig"))
 local QuestConfig = require(Shared:WaitForChild("QuestConfig"))
 local TrackBuilder = require(Shared:WaitForChild("TrackBuilder"))
-local TrackRegistry = require(Shared:WaitForChild("TrackRegistry"))
-local LeaderboardConfig = require(Shared:WaitForChild("LeaderboardConfig"))
-local UpgradeTree = require(Shared:WaitForChild("UpgradeTree"))
-local RaceProgressMap = require(Shared:WaitForChild("RaceProgressMap"))
+K.TrackRegistry = require(Shared:WaitForChild("TrackRegistry"))
+K.LeaderboardConfig = require(Shared:WaitForChild("LeaderboardConfig"))
+K.UpgradeTree = require(Shared:WaitForChild("UpgradeTree"))
+K.RaceProgressMap = require(Shared:WaitForChild("RaceProgressMap"))
 local RaceConfig = require(Shared:WaitForChild("RaceConfig"))
 
 local player = Players.LocalPlayer
@@ -278,8 +282,6 @@ UiScenarios.Names = {
 }
 
 local TOL = UiSpec.Tolerance
--- Constants live in one table: the chunk is at Luau's 200-local limit.
-local K = {}
 K.STATES = {
 	{ Name = "rest", Open = {} },
 	{ Name = "index_open", Open = { "RacerIndex/Panel" } },
@@ -787,7 +789,7 @@ local function intersection(a, b)
 	return R(x1, y1, x2 - x1, y2 - y1)
 end
 
-local function union(a, b)
+function K.union(a, b)
 	if not a then
 		return b
 	end
@@ -848,7 +850,7 @@ local function realRect(obj)
 	return R(obj.AbsolutePosition.X + tl.X, obj.AbsolutePosition.Y + tl.Y, obj.AbsoluteSize.X, obj.AbsoluteSize.Y)
 end
 
-local function constrain(obj, w, h)
+function K.constrain(obj, w, h)
 	local c = obj:FindFirstChildWhichIsA("UISizeConstraint")
 	if c then
 		w = math.max(c.MinSize.X, math.min(c.MaxSize.X, w))
@@ -881,7 +883,7 @@ end
 -- MarketUi's and BackpackUi's per-tab fit (Client/MarketUi and Client/BackpackUi fitTabs, the same formula, mirrored in
 -- UiSpec.Market.TabFit): each side tab's UIScale "Scale" = clamp((rail height / rail scale - (n - 1) x gap) / (n x
 -- tab size), Min, Max), the rail scale being its rendered width / design width. nil for any other UIScale.
-local function marketTabScale(obj, child, ctx)
+function K.marketTabScale(obj, child, ctx)
 	local fit = UiSpec.Market.TabFit
 	local rail = obj.Parent
 	local railPath = rail and pathOf(rail)
@@ -940,7 +942,7 @@ local function ownScale(obj, ctx)
 				or (child.Name == "UIScale" and UiResponsive.ScaleAt(pathOf(obj), ctx.vp))
 				or (child.Name == UiResponsive.HudChrome.ScaleName and hudPairScale(obj, ctx))
 				or (child.Name == UiResponsive.HudChrome.ScaleName and UiResponsive.HudChromeScale(pathOf(obj), ctx.vp))
-				or marketTabScale(obj, child, ctx)
+				or K.marketTabScale(obj, child, ctx)
 			if modelled then
 				s *= modelled
 			elseif UiResponsive.LiveScales[child.Name] then
@@ -1130,7 +1132,7 @@ end
 
 -- InventoryTabs' copied Index tabs at a variant, nil for other nodes. They exist only at runtime, so the live properties
 -- describe the live variant. ENEMIES: the retired tab's position, CHARACTERS' size. SIDEKICKS and RELICS: sideTabs' place().
-local function indexTabProps(path, variant)
+function K.indexTabProps(path, variant)
 	local head = "RacerIndex/Panel/Face/Header/Face/"
 	if path ~= head .. "EnemiesTab" and path ~= head .. "SidekicksTab" and path ~= head .. "RelicsTab" then
 		return nil
@@ -1158,7 +1160,7 @@ local function variantProps(obj, ctx)
 	local node = otherVariant(ctx.vp) and UiResponsive.Nodes[path]
 	local props = node and node[UiResponsive.VariantOf(ctx.vp)] or {}
 	if otherVariant(ctx.vp) then
-		props = indexTabProps(path, UiResponsive.VariantOf(ctx.vp)) or props
+		props = K.indexTabProps(path, UiResponsive.VariantOf(ctx.vp)) or props
 	end
 	local measured = ctx.measured and ctx.measured[obj] or {}
 	return measured.Size or props.Size or FX.prop(obj, "Size", ctx),
@@ -1181,7 +1183,7 @@ local function liveAutoSized(obj)
 end
 
 -- The live product of every UIScale on obj and its GuiObject ancestors (what its AbsoluteSize is scaled by).
-local function liveScaleOf(obj)
+function K.liveScaleOf(obj)
 	local s, node = 1, obj
 	while node and node:IsA("GuiObject") do
 		for _, child in node:GetChildren() do
@@ -1211,9 +1213,9 @@ local function sizeIn(obj, size, base, ctx, c)
 	local own = ownScale(obj, ctx)
 	local w = base.w * size.X.Scale + c * size.X.Offset
 	local h = base.h * size.Y.Scale + c * size.Y.Offset
-	w, h = constrain(obj, w / c, h / c)
+	w, h = K.constrain(obj, w / c, h / c)
 	if liveAutoSized(obj) then
-		local live = liveScaleOf(obj)
+		local live = K.liveScaleOf(obj)
 		local auto = obj.AutomaticSize
 		if obj.AbsoluteSize.X <= 0 or obj.AbsoluteSize.Y <= 0 or live <= 0 then
 			ctx.unsupported[pathOf(obj)] = "AutomaticSize (not rendered live)"
@@ -1303,7 +1305,7 @@ end
 -- 546.9 px on 2026-10-28). 1e-4 is far above float32 error and far below any real fraction of a column.
 K.GRID_FIT_EPS = 1e-4
 
-local function gridCell(obj, parent, grid, base, ctx, scale)
+function K.gridCell(obj, parent, grid, base, ctx, scale)
 	if
 		grid.FillDirection ~= Enum.FillDirection.Horizontal
 		or grid.StartCorner ~= Enum.StartCorner.TopLeft
@@ -1351,7 +1353,7 @@ end
 -- UIListLayout (no Wraps, no flex): the visible children one after another along FillDirection with Padding between
 -- them (Position and AnchorPoint ignored), the run aligned by the alignment along that axis and each child by the
 -- other alignment across it.
-local function listCell(obj, parent, list, base, ctx, scale)
+function K.listCell(obj, parent, list, base, ctx, scale)
 	local okW, wraps = pcall(function()
 		return list.Wraps
 	end)
@@ -1494,7 +1496,7 @@ end
 
 -- Compact: AnchorPoint (0.5, 0), centred, top edge K.compactTop, width
 -- clamp(COMPACT_WIDTH x parent width, COMPACT_MIN, COMPACT_MAX), height figure + UiSpec.Compact.ExtraHeight.
-local function compactNominal(base, vp, levelRect, ctx)
+function K.compactNominal(base, vp, levelRect, ctx)
 	local w = math.clamp(base.w * animNum("COMPACT_WIDTH"), animNum("COMPACT_MIN"), animNum("COMPACT_MAX"))
 	local top = K.compactTop(base, vp, ctx)
 	local h = K.compactFigureHeight((vp or viewport()).Y, top, levelRect) + UiSpec.Compact.ExtraHeight
@@ -1505,7 +1507,7 @@ end
 -- Position (0.5, 0.46)) scaled by its generated UIScale k about its centre (UiResponsive.CardRect). The
 -- docs/ROLL_ANIMATION_SPEC.md size formula (ENLARGED_WIDTH x screen width) is superseded by the owner-approved
 -- ui.json, with no ENLARGED_MAX cap (owner decision 2026-10-08).
-local function enlargedNominal(base, vp)
+function K.enlargedNominal(base, vp)
 	local r = UiResponsive.CardRect(vp, base)
 	return R(r.x, r.y, r.w, r.h)
 end
@@ -1533,9 +1535,9 @@ simRect = function(obj, ctx)
 		local base = simRect(obj.Parent, ctx)
 		if kind == "compact" then
 			local level = findPath(UiSpec.HudPair.Level)
-			r = compactNominal(base, ctx.vp, level and simRect(level, ctx), ctx)
+			r = K.compactNominal(base, ctx.vp, level and simRect(level, ctx), ctx)
 		else
-			r = enlargedNominal(base, ctx.vp)
+			r = K.enlargedNominal(base, ctx.vp)
 		end
 	elseif obj:IsA("LayerCollector") then
 		r = rootRect(obj, ctx.vp)
@@ -1568,9 +1570,9 @@ simRect = function(obj, ctx)
 		local grid = parent:FindFirstChildWhichIsA("UIGridLayout")
 		local list = parent:FindFirstChildWhichIsA("UIListLayout")
 		if grid then
-			r = gridCell(obj, parent, grid, base, ctx, c)
+			r = K.gridCell(obj, parent, grid, base, ctx, c)
 		elseif list then
-			r = listCell(obj, parent, list, base, ctx, c)
+			r = K.listCell(obj, parent, list, base, ctx, c)
 		else
 			local path = pathOf(obj)
 			local dependencies = {}
@@ -1886,7 +1888,7 @@ end
 -- docs/NPC_RACER_SPEC.md "Loser screen": shown for LOSE_SCREEN_SECONDS, hidden at once on the next Stop, and on the
 -- next Start / Reset once that time is up (they never cut the recap short). So a Start / Reset that arrives early
 -- (a real race's next Start, or network timing) is judged LoserHideGrace after the recap's time, not after it.
-local function recordAfterLose(kind)
+function K.recordAfterLose(kind)
 	local rec = events.loses[#events.loses]
 	if not rec or rec.after then
 		return
@@ -1903,7 +1905,7 @@ end
 
 function UiScenarios.Init()
 	if not legacyObserver then
-		legacyObserver = UiLegacyControls.Observe({
+		legacyObserver = K.UiLegacyControls.Observe({
 			player = player,
 			playerGui = playerGui,
 			find = findPath,
@@ -2019,7 +2021,7 @@ function UiScenarios.Init()
 						events.lastLose = os.clock()
 						task.spawn(recordLose, event)
 					elseif event.Type == "Reset" or event.Type == "Start" or event.Type == "Stop" then
-						task.spawn(recordAfterLose, event.Type)
+						task.spawn(K.recordAfterLose, event.Type)
 					end
 				end)
 			end
@@ -2098,7 +2100,7 @@ local function turboLuck()
 		or (type(GachaConfig.TURBO_LUCK) == "number" and GachaConfig.TURBO_LUCK or UiSpec.Turbo.FallbackMulti)
 end
 
-local function turboProgress(rolls)
+function K.turboProgress(rolls)
 	local count = attr("TurboCount")
 	if type(count) == "number" then
 		return math.max(0, math.floor(count))
@@ -2260,7 +2262,7 @@ local function showcaseState()
 end
 
 local function blurState()
-	local blur = Lighting:FindFirstChild(UiSpec.Showcase.Blur)
+	local blur = K.Lighting:FindFirstChild(UiSpec.Showcase.Blur)
 	if not blur then
 		return "missing"
 	elseif not blur:IsA("BlurEffect") then
@@ -2333,7 +2335,7 @@ end
 
 -- The enlarged card's animated body (UiSpec.Showcase.Body) is back at 1x (within RollAnim.SettledTolerance of the
 -- card's width): the LAND_POP has settled, so its parts' geometry is the resting one.
-local function cardBodySettled(card)
+function K.cardBodySettled(card)
 	local gui = guiOf(card)
 	local body = gui and findPath(gui.Name .. "/" .. UiSpec.Showcase.Body)
 	if not (body and body:IsA("GuiObject")) or card.AbsoluteSize.X <= 0 then
@@ -2636,7 +2638,7 @@ local function topAt(x, y)
 end
 
 -- Screen points to probe for stray clicks: the corners (CornerInset in), the centre and every AlwaysOn centre.
-local function probePoints()
+function K.probePoints()
 	local vp = viewport()
 	local tl = inset()
 	local ci = UiSpec.Showcase.CornerInset
@@ -2683,7 +2685,7 @@ local function showcaseHits()
 	if not gui then
 		return bad
 	end
-	for _, pt in probePoints() do
+	for _, pt in K.probePoints() do
 		for _, h in hitsAt(pt[2], pt[3]) do
 			if h:IsDescendantOf(gui) then
 				table.insert(bad, pt[1] .. ": " .. pathOf(h))
@@ -2695,7 +2697,7 @@ local function showcaseHits()
 end
 
 -- Waits for a moment HudSettle s after the last Rolls change / RollResult (the bar and label have settled).
-local function waitRollsStable()
+function K.waitRollsStable()
 	local deadline = os.clock() + UiSpec.Waits.RollsStable
 	while os.clock() < deadline do
 		local last = events.rollsChanged
@@ -2948,7 +2950,7 @@ end
 
 -- The look of a landed card: italic Odds, bold CarName with a dark UIStroke outline, a Glow with a UIGradient in
 -- the rarity colour, a Reel that clips its characters.
-local function styleProblems(card, spec)
+function K.styleProblems(card, spec)
 	local bad = {}
 	local odds = partOf(card, "Odds")
 	if not (odds and odds:IsA("TextLabel") and odds.FontFace.Style == Enum.FontStyle.Italic) then
@@ -3040,7 +3042,7 @@ end
 
 -- Rarity effects at landing: Ring only from Epic, Burst only from Legendary (Legendary and Mythic must show it),
 -- the full-screen Takeover only for Secret. Whether Legendary+ also shows the Ring is not specified: not tested.
-local function effectProblems(card, spec)
+function K.effectProblems(card, spec)
 	local bad = {}
 	local r = rarityRank(spec.Rarity)
 	local ring, burst = partShown(card, "Ring"), partShown(card, "Burst")
@@ -3083,7 +3085,7 @@ local function effectProblems(card, spec)
 	return bad
 end
 
-local function findFly()
+function K.findFly()
 	for _, name in declaredGuis() do
 		local gui = playerGui:FindFirstChild(name)
 		local f = gui and gui:FindFirstChild(UiSpec.RollAnim.FlyIcon, true)
@@ -3094,7 +3096,7 @@ local function findFly()
 	return nil
 end
 
-local function takesClicks(obj)
+function K.takesClicks(obj)
 	for _, d in { obj, table.unpack(obj:GetDescendants()) } do
 		if d:IsA("GuiObject") and swallows(d) then
 			return true
@@ -3374,7 +3376,7 @@ function UiScenarios.SampleRoll(ev)
 			end
 		end)
 	local function sampleFly(now)
-		local fly = findFly()
+		local fly = K.findFly()
 		if fly and effectivelyVisible(fly) then
 			local x, y = centre(realRect(fly))
 			local icon = fly:FindFirstChild(UiSpec.RollAnim.FlyIconView)
@@ -3386,7 +3388,7 @@ function UiScenarios.SampleRoll(ev)
 					w = fly.AbsoluteSize.X,
 					h = fly.AbsoluteSize.Y,
 				}
-			table.insert(rec.fly, { t = now, x = x, y = y, text = allText(fly), clicks = takesClicks(fly) })
+			table.insert(rec.fly, { t = now, x = x, y = y, text = allText(fly), clicks = K.takesClicks(fly) })
 			return true
 		end
 		return false
@@ -3476,8 +3478,8 @@ function UiScenarios.SampleRoll(ev)
 						problems = compact and compactProblems(card, ev)
 							or (spec and cardProblems(card, ev, true) or { "roll id not in CharacterCatalog" }),
 						geomPending = not compact and spec ~= nil,
-						styles = (not compact and spec) and styleProblems(card, spec) or {},
-						effects = (not compact and spec) and effectProblems(card, spec) or {},
+						styles = (not compact and spec) and K.styleProblems(card, spec) or {},
+						effects = (not compact and spec) and K.effectProblems(card, spec) or {},
 						shape = compact and compactShapeProblems(card) or nil,
 						layout = compact and compactLayoutProblems(card) or nil,
 						autoOffShown = compact and partShown(card, UiSpec.Compact.AutoOff),
@@ -3504,7 +3506,7 @@ function UiScenarios.SampleRoll(ev)
 			end
 			local h = rec.hold[key]
 			-- Settled (or leaving Hold, the latest resting moment: the enlarged card does not shrink on Exit)
-			if h and h.geomPending and (phase ~= "Hold" or cardBodySettled(card)) then
+			if h and h.geomPending and (phase ~= "Hold" or K.cardBodySettled(card)) then
 				h.geomPending = false
 				h.geomPhase = tostring(phase)
 				for _, problem in contentOutside(card) do
@@ -3902,7 +3904,7 @@ end
 -- view-switched parts such as ShopUi GiftPicker, DailyBoosts QuestTabs and the desktop-hidden Market Detail/Back are
 -- not drawn, so they are measured when their view is open). At rest the compact roll's rect is reserved even between
 -- rolls.
-local function shownInPanel(obj, panel)
+function K.shownInPanel(obj, panel)
 	while obj and obj ~= panel do
 		if obj:IsA("GuiObject") and not obj.Visible then
 			return false
@@ -3930,7 +3932,7 @@ local function elementsFor(open, vp)
 		if panel then
 			table.insert(list, { path = pathOf(panel), obj = panel, panel = true })
 			for _, b in buttonsIn(panel) do
-				if shownInPanel(b, panel) and not K.phoneHidden(pathOf(b), vp) then
+				if K.shownInPanel(b, panel) and not K.phoneHidden(pathOf(b), vp) then
 					table.insert(list, { path = pathOf(b), obj = b })
 				end
 			end
@@ -4090,7 +4092,7 @@ end
 
 -- a, b: element paths; ra, rb: their (clipped) rects; rectOf: the viewport's rect provider; vp: the viewport (the phone
 -- band rule). Returns allowed, why-not.
-local function overlapAllowed(a, b, ra, rb, rectOf, vp)
+function K.overlapAllowed(a, b, ra, rb, rectOf, vp)
 	-- While a full-screen overlay panel is open (UiSpec.FullScreenPanels), its ScreenGui may cover other ScreenGuis
 	-- (docs/HUD_LAYOUT_SPEC.md section 6); checked first, so its panel surface is not judged as a band panel's
 	if K.fullScreenCovers(a, b) then
@@ -4123,7 +4125,7 @@ local function overlapAllowed(a, b, ra, rb, rectOf, vp)
 	return false
 end
 
-local function buttonsOf(elements)
+function K.buttonsOf(elements)
 	local list = {}
 	for _, e in elements do
 		if e.obj:IsA("GuiButton") then
@@ -4337,14 +4339,14 @@ function S.ui_inventory(res)
 			elseif spec.Count == "stats" then
 				want = #GachaConfig.STATS
 			elseif spec.Count == "upgrades" then
-				want = #UpgradeTree.Tiles()
+				want = #K.UpgradeTree.Tiles()
 			elseif spec.Count == "duel_tracks" then
 				want = UiDuel.OfferedTracks()
 			elseif spec.Count == "starter_picks" then
 				want = #CharacterCatalog.STARTER_PICKS
 			elseif spec.Count == "tracks" then
 				-- One per track in the chain (Checkpoints cards); "tracks" used to fall through to 1 (got 10, want 1)
-				want = #TrackRegistry.Chain()
+				want = #K.TrackRegistry.Chain()
 			end
 			local got = counts[guiName .. "#" .. i] or 0
 			-- "dynamic": the count depends on the view last rendered; ui_daily_boosts and its clicks count the rows
@@ -4433,7 +4435,7 @@ end
 -- clear of the card; the backdrop click points (corner, INDEX button) off the AUTO button and the card. (AUTO button /
 -- hint vs the TURBO LUCK bar is retired, owner decision 2026-10-08: the HUD and its bar are hidden while the view is
 -- open, which hud_hidden_while_showcase_open checks.)
-local function showcaseAutoButtonLayout(res, vpName, sim, vp, sgui, backdrop, cardRect)
+function K.showcaseAutoButtonLayout(res, vpName, sim, vp, sgui, backdrop, cardRect)
 	local cfg = UiSpec.Showcase.AutoButton
 	local auto = sgui:FindFirstChild(cfg.Path)
 	local hint = backdrop:FindFirstChild(UiSpec.Showcase.Hint)
@@ -4542,7 +4544,7 @@ end
 
 -- Owner 2026-10-28 (UiSpec.HudPair, docs/HUD_LAYOUT_SPEC.md section 6): the Items / Upgrade pair stacks above the
 -- LEVEL bar at viewport height <= StackMaxHeight, stays beside the bars elsewhere, and is never shrunk on desktop.
-local function hudPairChecks(res)
+function K.hudPairChecks(res)
 	local spec = UiSpec.HudPair
 	local restore = setPanels({})
 	local function byName(name)
@@ -4740,7 +4742,7 @@ function S.ui_layout(res)
 						and not b.obj:IsAncestorOf(a.obj)
 						and intersects(ra, rb)
 					then
-						local allowed, why = overlapAllowed(a.path, b.path, ra, rb, rectOf, vp)
+						local allowed, why = K.overlapAllowed(a.path, b.path, ra, rb, rectOf, vp)
 						if not allowed then
 							table.insert(
 								overlaps,
@@ -4768,7 +4770,7 @@ function S.ui_layout(res)
 			checkList(res, "inside_viewport_" .. tag, outside)
 
 			-- 3. No label's drawn text runs under a button (text that hides a button or is hidden by it)
-			local buttons = buttonsOf(elements)
+			local buttons = K.buttonsOf(elements)
 			local textHits = {}
 			for _, e in elements do
 				if not e.obj:IsA("GuiButton") then
@@ -5045,7 +5047,7 @@ function S.ui_layout(res)
 						and vp.Y - ci >= cr.y
 						and vp.Y - ci <= cr.y + cr.h
 					check(res, "showcase_corner_off_card_" .. vpSpec.Name, cornerOnCard, false, not cornerOnCard)
-					showcaseAutoButtonLayout(res, vpSpec.Name, sim, vp, sgui, backdrop, cr)
+					K.showcaseAutoButtonLayout(res, vpSpec.Name, sim, vp, sgui, backdrop, cr)
 				else
 					check(res, "showcase_backdrop_full_screen_" .. vpSpec.Name, "missing", "Backdrop and Card", false)
 				end
@@ -5306,7 +5308,7 @@ function S.ui_layout(res)
 		player:SetAttribute(K.UiMotion.HOLD_PULSES, nil) -- the pulses run again
 		restore()
 	end
-	hudPairChecks(res)
+	K.hudPairChecks(res)
 	if unlocked then
 		local rf = ReplicatedStorage:FindFirstChild("UiTestSetupRequest")
 		if rf then
@@ -5318,7 +5320,7 @@ end
 
 -- docs/HUD_LAYOUT_SPEC.md section 6 / UPGRADE_TREE_SPEC.md section 5: while a full-screen overlay panel
 -- (UiSpec.FullScreenPanels) is open, a button of ANOTHER ScreenGui may lie under that overlay's ScreenGui.
-local function underOverlay(button, top, open)
+function K.underOverlay(button, top, open)
 	local g, tg = guiOf(button), guiOf(top)
 	if g == tg then
 		return false
@@ -5448,7 +5450,7 @@ function S.ui_hitboxes(res)
 								or (d:IsA("ViewportFrame") and d.ImageTransparency < 0.95)
 							local seen = drawn and clipped(d, realRect)
 							if seen then
-								content = union(content, seen)
+								content = K.union(content, seen)
 							end
 						end
 					end
@@ -5479,7 +5481,7 @@ function S.ui_hitboxes(res)
 					end
 					if top == nil then
 						table.insert(covered, path .. " not hit at its centre")
-					elseif top ~= b and not b:IsAncestorOf(top) and not underOverlay(b, top, state.Open) then
+					elseif top ~= b and not b:IsAncestorOf(top) and not K.underOverlay(b, top, state.Open) then
 						table.insert(covered, path .. " under " .. pathOf(top))
 					end
 				elseif r.w > 0 and r.h > 0 then
@@ -6512,7 +6514,7 @@ local function profileValue(rowName)
 	return value and value:IsA("TextLabel") and value.Text or nil
 end
 
-local function bestOwnedCharacter()
+function K.bestOwnedCharacter()
 	local best = nil
 	-- every world's characters: the Index and saves are shared, so World 2's profile counts World 1 rolls too
 	for _, character in CharacterCatalog.Everything() do
@@ -6618,7 +6620,7 @@ function S.ui_settings_profile(res)
 	for _, stat in GachaConfig.STATS do
 		allocation[stat] = attr("Alloc_" .. stat) or 0
 	end
-	local best = bestOwnedCharacter()
+	local best = K.bestOwnedCharacter()
 	local expected = {
 		TotalRolls = HudFormat.SpeedText(attr("Rolls") or 0),
 		BestRoll = HudFormat.Odds(best and best.Chance),
@@ -6997,10 +6999,10 @@ function S.ui_rolls(res)
 	-- when a roll came within FillQuiet s of the read (seen at the throttled background frame rate, full_run5)
 	local stable, rolls, progress, frac
 	for _ = 1, 3 do
-		stable = waitRollsStable()
+		stable = K.waitRollsStable()
 		renderFrame()
 		rolls = attr("Rolls")
-		progress = turboProgress(type(rolls) == "number" and rolls or 0)
+		progress = K.turboProgress(type(rolls) == "number" and rolls or 0)
 		frac = fillFraction()
 		if os.clock() - events.rollsChanged >= UiSpec.Turbo.FillQuiet and attr("Rolls") == rolls then
 			break
@@ -7618,7 +7620,7 @@ end
 
 -- The race recap on the loser screen (docs/NPC_RACER_SPEC.md "Loser screen (owner 2026-10-27)", UiSpec.Loser), as
 -- recordLose read it UiSpec.Loser.RecapAt s after the Result Lose, against that Result's Track / PlayerTime / NpcTime.
-local function loserRecapChecks(res, rec)
+function K.loserRecapChecks(res, rec)
 	local L = UiSpec.Loser
 	local recap = rec.recap
 	check(res, "loser_recap_sampled", recap ~= nil, "shown at " .. L.RecapAt .. " s", recap ~= nil)
@@ -7663,7 +7665,7 @@ local function loserRecapChecks(res, rec)
 	)
 	for _, row in { { "YourTime", ev.PlayerTime }, { "NpcTime", ev.NpcTime } } do
 		local name, seconds = row[1], row[2]
-		local want = type(seconds) == "number" and RaceProgressMap.FormatTime(seconds) or nil
+		local want = type(seconds) == "number" and K.RaceProgressMap.FormatTime(seconds) or nil
 		check(
 			res,
 			"loser_" .. string.lower(name),
@@ -7747,13 +7749,13 @@ function S.ui_loser(res)
 	else
 		check(res, "loser_hidden_after_reset", "no Reset/Start/Stop after the Lose", "hidden", false)
 	end
-	loserRecapChecks(res, rec)
+	K.loserRecapChecks(res, rec)
 end
 
 -- ui_plaza_on_foot (was ui_billboards' on-foot branch, which never ran: UiScenarios.Run asks for ui_billboards' Needs
 -- auto_racing first, also on the fixture path, since fb3b1e02): the pedestal billboards (UiSpec.Billboards.BestRollStats),
 -- the moved headers, no Potions header, and the outline track's runners.
-local function billboardsAtHub(res)
+function K.billboardsAtHub(res)
 	local spawnArea = Workspace:WaitForChild("SpawnArea", UiSpec.Waits.GuiAppear)
 	-- A GuiObject's rectangle lies inside its parent's, judged from UDim2 alone (a billboard's pixel size depends on
 	-- the camera): scale edges within 0..1 and offsets that only pull inward. Each ancestor up to the billboard too.
@@ -7828,7 +7830,7 @@ local function billboardsAtHub(res)
 	pedestalStats(
 		"best_roll_stats",
 		bestStats,
-		LeaderboardConfig.BEST_ROLL.TEXT_DISTANCE,
+		K.LeaderboardConfig.BEST_ROLL.TEXT_DISTANCE,
 		-- the label is "Character" (WORLD_REDESIGN_SPEC: characters, not cars; SpawnArea / LeaderboardService, w1)
 		{ Title = "BEST ROLL EVER", Odds = true, Character = true, Player = true }
 	)
@@ -7927,7 +7929,7 @@ end
 function S.ui_plaza_on_foot(res)
 	local onFoot = player:GetAttribute("AutoRacing") ~= true
 	check(res, "plaza_on_foot", onFoot and "on foot" or "auto racing", "on foot", onFoot)
-	billboardsAtHub(res)
+	K.billboardsAtHub(res)
 end
 
 function S.ui_billboards(res)
@@ -8909,7 +8911,7 @@ local function rollOddsFixture()
 	return (ok and type(fx) == "table" and UiSpec.RollOdds.Fixtures[fx.fixture]) and fx or nil
 end
 
-local function rollOddsJudge(res)
+function K.rollOddsJudge(res)
 	local cfg = UiSpec.RollOdds
 	local fx = rollOddsFixture()
 	if not fx then
@@ -8936,7 +8938,7 @@ local function rollOddsJudge(res)
 		luckOk, luckLimit = n ~= nil and fx.luck == n, tostring(n)
 	elseif want.Event then
 		-- Every other luck source is >= 1, so the luck of a roll during the event is at least the event's own
-		local eventLuck = WeatherConfig.Events[want.Event].Luck
+		local eventLuck = K.WeatherConfig.Events[want.Event].Luck
 		luckOk, luckLimit = type(fx.luck) == "number" and fx.luck >= eventLuck, ">= " .. tostring(eventLuck)
 	end
 	check(res, "roll_odds_fixture_luck", fx.luck, luckLimit, luckOk)
@@ -9018,7 +9020,7 @@ local function rollOddsChecks(res)
 	if not events.oddsRestore and rollOddsFixture() then
 		events.oddsRestore = setPanels({}) -- the harness started after the fixture: close them now
 	end
-	rollOddsJudge(res)
+	K.rollOddsJudge(res)
 	local restore, deadline = events.oddsRestore, os.clock() + 5
 	while restore == true and os.clock() < deadline do -- Init's close is still settling
 		task.wait(0.05)
@@ -10656,7 +10658,7 @@ function UiScenarios.RunClick(id)
 			probe = Instance.new("Sound")
 			probe.Name = "UiTestSoundProbe"
 			probe.Volume = UiSpec.Settings.ProbeVolume
-			probe.Parent = SoundService
+			probe.Parent = K.SoundService
 			K.feedback.PrepareSound(prep.LabelIs) -- the sound_fixtures_* fixtures and pre-mute volumes
 		end
 		prePanels = {}
