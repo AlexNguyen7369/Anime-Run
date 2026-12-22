@@ -1,11 +1,12 @@
 # Leftovers: bug fixes, missing tests and owner rulings (feature/alex/leftovers -> main)
 
-Measured at leftovers tip 1b7c4047 (2026-12-22): merges, rulings and totals after that tip are not in this draft.
+Measured at leftovers tip 714d94bb (2026-12-22): merges, rulings and totals after that tip are not in this draft.
 
-Draft PR body (L27, final pass L34 2026-12-21, updated L41 2026-12-22). The deliverables are the task merges on
-`feature/alex/leftovers` since `main` (`git log origin/main..origin/feature/alex/leftovers --merges`, oldest first;
-the sync merges that brought leftovers into a task branch, cfb5b96d, c4ef816e, 13c9db5b, ad6c7539 and c147c88c,
-carry no deliverable), then the owner rulings of 2026-12-21 and what is not in this PR.
+Draft PR body (L27, final pass L34 2026-12-21, updated L41 and again at 714d94bb, 2026-12-22). The deliverables are
+the task merges on `feature/alex/leftovers` since `main` (`git log origin/main..origin/feature/alex/leftovers
+--merges`, oldest first; the sync merges that brought leftovers into a task branch, cfb5b96d, c4ef816e, 13c9db5b,
+ad6c7539, c147c88c, 90cc163c, 5ac8d9ca and 0a21c9f0, and 4fd0aecd, which brought `main` (PR #48) into leftovers, carry
+no deliverable), then the owner rulings of 2026-12-21 and 2026-12-22 and what is not in this PR.
 
 ## Deliverables
 
@@ -114,6 +115,30 @@ Bugs and fixes (docs/BUGS.md has each entry, its test and its Studio state):
   once, weak-keyed guard); section 19 (b), red 4 before, plus removed-text-released checks.
 - L40 (1b7c4047): the Summon TextSize hook is guarded once per text by a weak-keyed table, not the copied base
   attribute, so copies are re-floored; section 19 (b), red 2 before, plus own-write and copied-base checks.
+- L41 (109c223b): this PR body updated at 1b7c4047.
+- R5 (7d33d522): BUGS toast-idle-cut-by-next-roll, a test-timing fault, no product fault; R5-T (5dc61302): `ui_toast`
+  takes a replaced RollSerial after Exit as proof of Idle (`toast_kept_playing_test` 27, red first).
+- L42-T (29a9e363): the UI harness fails loudly on a UiScenarios load error (harness_loaded FAIL result and relay);
+  UiScenarios main-chunk locals 202 -> 166 (pure rename), held by `uitest_locals_check`.
+- L43 (b5bc3cb4): rec7 613cc0df merged into leftovers ahead of PR #48 (conflicts resolved in fad073f0) with the
+  test-writer's adoption (relay BandPanels offline guards; mutations red).
+- L44, L45, L46 (99b75235, 849b6b9c, 4fcedd36): stale spec code-line citations re-pointed after the rec7 sync and
+  L42-T, then repo-wide (about 400 in all, digits only); the spec texts that disagree with the code are owner questions.
+- L48 (3bfeeabf): BUGS owed-fail-with-zero-failing-checks (test infra); L48-T (590b7fb6): `read_owed` names the reason
+  when a ui or click row is FAIL with no failing check (`studio_owed` +4 checks, red first).
+- L47 Daily (337a9400, 2887f8c0): Daily rewards keep the desktop layout on phones (owner 2026-12-22, design doc 4.46,
+  HUD spec 6); `ui_daily_cards` expects that layout on every size (DailyCardLayout, `daily_cards_layout_test` 49, red
+  first). Studio (the lead, 2026-12-22, after the tip; BUGS not yet updated): World 1 `ui_daily_cards` 69/0.
+- L47 Index card rows (b8ec73e8): placeCard owns the Index card's rows, so the grown name no longer covers Equip;
+  `ui_theme_check` 19 (d) (red 63 on the pre-fix code). Studio (the lead, 2026-12-22,
+  after the tip; BUGS still says owed): `ui_layout` World 1 936/0, World 2 947/0.
+- L47 part 2 text measure (714d94bb): in World 2 Studio every GetTextBoundsAsync call timed out (Studio's font load;
+  test infra, not a game fault, BUGS text-measure-timeout). UiFixHud now tries GetTextBoundsAsync 3 times (proposed),
+  then treats the face as unloadable for the run and estimates with a same-family GetTextSize at the nearest weight (the
+  heavier on a tie); when that enum's weight or style differs, the estimate is judged with MEASURE_SLACK 1.35
+  (proposed), from World 1 real-font ratios measured 2026-12-22 (worst 1.294, TitilliumWeb Heavy on "iiiiiiii"; real
+  texts up to 1.097). Floors unchanged at 13/14. `ui_theme_check` 1224/0 (red 39 on the pre-fix code); rules audit
+  PASS. Studio (the lead, 2026-12-22, after the tip; BUGS still says owed): World 2 `ui_fix_text_floor` 35/0.
 
 Direct commits on the branch (no merge):
 
@@ -122,9 +147,9 @@ Direct commits on the branch (no merge):
   checks; a world number skips them.
 - Rules: design doc 4.27 team row on phones and HUD_LAYOUT_SPEC (227b072b); the owner answers of 2026-12-21 written into
   the design doc, BOSS_EVENT_SPEC, CHARACTER_GACHA_SPEC, POWERUP_SPEC and SIDEKICK_SPEC (1862c40c).
-- Owner questions, answers and notes in docs/OWNER_QUESTIONS.md (last: ee91c29e).
+- Owner questions, answers and notes in docs/OWNER_QUESTIONS.md (last: 9e02ac0f).
 
-## Owner rulings implemented (2026-12-21)
+## Owner rulings implemented (2026-12-21, 2026-12-22)
 
 From docs/OWNER_QUESTIONS.md and the design doc change log (2026-12-21, "use recommendations for owner questions"):
 
@@ -138,6 +163,7 @@ From docs/OWNER_QUESTIONS.md and the design doc change log (2026-12-21, "use rec
   team effect, so fewer puffs under REDUCED EFFECTS stands (POWERUP_SPEC, SIDEKICK_SPEC, BOSS_EVENT_SPEC): written;
   L20c and L20d tests hold them. The behaviours L20e, L20f and L20g's tests pin are recorded as owner notes
   (c188db6e, d4a9e5ce, 0708eebc).
+- 2026-12-22: Daily rewards keep the desktop layout on phones (design doc 4.46, HUD spec 6): L47.
 
 ## Owner questions added 2026-12-21
 
@@ -166,16 +192,17 @@ predates the Boss Team HUD, hub lawn, race map, Daily and Summon questions.
 | [Boss Team HUD on phones](../OWNER_QUESTIONS.md#boss-team-hud-on-phones-2026-12-21-agent-2-l32-docsbugsmd-boss-prep-text-fits) | open | none; which part gives way on phones (note, grid, portraits or note placement) |
 | [Hub lawn vs "no grass on a slab"](../OWNER_QUESTIONS.md#hub-lawn-vs-no-grass-on-a-slab-2026-12-21-grass-regression-bugs-w2-grass-through-road) | open | none; (a) keep the lawn as built or (b) Ground under the lawn's floor parts, and the 4-stud strip bound |
 | [Race progress map: drawn line and view span](../OWNER_QUESTIONS.md#race-progress-map-drawn-line-and-view-span-2026-12-21-new-ui-race-map-race_progress_map_spec-3-open-item-2) | open | keep the road centre and say so in spec 3; amend spec 3's view span to the code |
-| [Daily rewards: footer wording and phone layout](../OWNER_QUESTIONS.md#daily-rewards-footer-wording-and-phone-layout-2026-12-21-new-ui-daily-gift-design-doc-446-hud-spec-10) | open | footer wording into the spec as proposed; keep the desktop layout on phones and retire the phone checks; retire click gift_account_bound_disabled (VIP Gift button removed 2026-12-08) |
+| [Daily rewards: footer wording and phone layout](../OWNER_QUESTIONS.md#daily-rewards-footer-wording-and-phone-layout-2026-12-21-new-ui-daily-gift-design-doc-446-hud-spec-10) | phone layout answered (2026-12-22, L47); rest open | footer wording into the spec as proposed; keep the desktop layout on phones and retire the phone checks; retire click gift_account_bound_disabled (VIP Gift button removed 2026-12-08) |
 | [Summon page small text boxes at the 13 px floor](../OWNER_QUESTIONS.md#summon-page-small-text-boxes-at-the-13-px-floor-2026-12-21-agent-2-l38-docsbugsmd-summon-scroll-text-floor) | open | none; grow the boxes (off the 1:1 reference), shorten the texts, or accept the overflow; boxes keep the reference sizes until answered |
 
 ## Offline totals
 
-`/home/dev/AnimeRun/orch/bin/suite <1|2|tools>` (`lune run tools/lune/offline_suite <1|2|tools>`) at 1b7c4047:
+`/home/dev/AnimeRun/orch/bin/suite <1|2|tools>` (`lune run tools/lune/offline_suite <1|2|tools>`) at 714d94bb:
 
-- World 1: 112 targets, red 0, 9,037 passed checks
-- World 2: 114 targets, red 0, 9,348 passed checks
-- tools (StyLua, Selene and the lune and python checks): 31 checks, red 0
+- World 1: 114 targets, red 0, 9,319 passed checks
+- World 2: 116 targets, red 0, 9,630 passed checks
+- tools (StyLua, Selene and the lune and python checks): 34 checks, red 0
+- `studio_owed` (the one-pass runner's own checks): 77, red 0
 
 90 scenarios are excluded with a reason in `EXCLUDED` (World 1 46, World 2 44).
 
@@ -183,7 +210,7 @@ predates the Boss Team HUD, hub lawn, race map, Daily and Summon questions.
 
 Every Studio run owed, per world, with what it proves and where it came from, is in docs/STUDIO_OWED.md (a by-hand list
 at its end). `lune run tools/lune/studio_owed <w>` builds the one-pass runner (README "Tests"); World 1's `relay` row
-belongs to feature/alex/rec7.
+came with PR #48 (feature/alex/rec7, now in `main`).
 
 Pass 1 (leftovers 21b048d9, before L31, L32 and the race-map and daily/gift test fixes; output in
 orch/bin/owed_w1_2026-12-21.txt and owed_w2_2026-12-21.txt):
@@ -200,9 +227,15 @@ orch/bin/owed_w1_2026-12-21.txt and owed_w2_2026-12-21.txt):
   fixture; offline, Studio proof owed).
 
 Pass 2 (0252289f): W2 28/3 (ui_fix_text_floor, ui_boss_guide, open_daily_claimed); W1 25/8. W1's Rojo link was later
-found dropped, so W1 pass 2 may be stale code. Pass 3 at the current tip, with a source-sync guard, is pending.
+found dropped, so W1 pass 2 may be stale code.
 
-Pass 3:
+Passes 3 and 3b (b5bc3cb4; orch/bin/owed3_w1_2026-12-22.txt, owed3_w2, owed3b_w1 and
+owed3b_w2): the same rows both times. World 1 31 PASS, 2 FAIL (`ui_layout` 932/4, `ui_daily_cards` 64/2); World 2 28
+PASS, 3 FAIL (`ui_fix_text_floor` 31/3, `ui_layout` 942/5, `ui_boss` 491/0). L47 answers the `ui_layout`,
+`ui_daily_cards` and `ui_fix_text_floor` failures; `ui_boss`'s FAIL with no failing check is BUGS
+owed-fail-with-zero-failing-checks (L48, open; L48-T makes the reader name the reason).
+
+Pass 4 (714d94bb): TBD (the full owed pass is running).
 
 ## Not in this PR
 
@@ -211,8 +244,10 @@ Pass 3:
   question 07b6505a). Until then the game keeps the old uploaded ids. The boss_golem upload must ship together with
   the held-back src/late/BossMagePoses.luau from 1348bbfc (golem bind, scale, anchor and in-betweens fit only the new
   GLB; assets/review/block_normals_2026-12-21/UPLOAD_MANIFEST.md).
-- Open owner questions: the 13 marked open in "Owner questions added 2026-12-21" above.
-- Relay runs (PR #48, feature/alex/rec7) and anything else on rec7.
+- Open owner questions: the 13 marked open (one in part) in "Owner questions added 2026-12-21" above, and the sections
+  dated 2026-12-22 in docs/OWNER_QUESTIONS.md (roll pause margin, spec wording after the relay merge, spec text that
+  disagrees with the code, relay guest BestTrack).
+- Relay runs: merged to `main` by PR #48 (d50e60d5) and synced into leftovers (4fd0aecd); not part of this PR's diff.
 - Studio proof beyond the passes above (phone rows and the by-hand list): see docs/STUDIO_OWED.md.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
