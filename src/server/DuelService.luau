@@ -156,6 +156,10 @@ function DuelService.Request(a, b)
 	if a == b then
 		return false, "Self"
 	end
+	-- A relay player (lobby or run, docs/RELAY_SPEC.md) is busy: duels never mix with a relay (design doc 4.57)
+	if a:GetAttribute("RelayState") ~= nil or b:GetAttribute("RelayState") ~= nil then
+		return false, "Busy"
+	end
 	if not (loaded(a) and loaded(b)) then
 		return false, "NotLoaded"
 	end
@@ -221,6 +225,10 @@ function DuelService.Respond(b, accept)
 		return true
 	end
 	for _, p in { duel.A, duel.B } do
+		if p:GetAttribute("RelayState") ~= nil then
+			cancel(duel, "Busy") -- joined a relay since the request (design doc 4.57)
+			return false, "Busy"
+		end
 		if not (loaded(p) and onFoot(p)) then
 			cancel(duel, "NotOnFoot")
 			return false, "NotOnFoot"

@@ -19,6 +19,17 @@ local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local GhostRun = require(script.Parent:WaitForChild("GhostRun")) -- design doc 4.54: the ghost reads the same events
+-- design doc 4.57: whether the relay's card replaces solo-run feedback now (Client/RelayRun.Suppresses; while a relay
+-- runs, or its card shows). If RelayRun is missing (10 s) or fails to load, a running relay alone counts.
+local okRelay, RelayRun = pcall(function()
+	return require(script.Parent:WaitForChild("RelayRun", 10))
+end)
+local function relaySuppresses()
+	if okRelay and type(RelayRun) == "table" and type(RelayRun.Suppresses) == "function" then
+		return RelayRun.Suppresses()
+	end
+	return Players.LocalPlayer:GetAttribute("RelayState") == "Running"
+end
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("NpcRace")
 
 local player = Players.LocalPlayer
@@ -385,7 +396,7 @@ local function hideIfDone()
 	end
 end
 
-remote.OnClientEvent:Connect(function(event)
+local function onRaceEvent(event)
 	if type(event) ~= "table" then
 		return
 	end
@@ -402,7 +413,11 @@ remote.OnClientEvent:Connect(function(event)
 		-- overlay alive for its configured duration while the new NPC is rebuilt.
 		hideIfDone()
 	elseif event.Type == "Result" and event.Result == "Lose" then
-		showLoser(event)
+		-- design doc 4.57: while a relay runs its result card replaces the loser screen; a Lobby player's solo run keeps
+		-- it (lead 2026-12-16)
+		if not relaySuppresses() then
+			showLoser(event)
+		end
 	elseif event.Type == "Reset" then
 		clearNpc()
 		-- Reset is authoritative and immediate, but must not cancel the loser
@@ -419,7 +434,16 @@ remote.OnClientEvent:Connect(function(event)
 		runStart = nil
 		hideLoser()
 	end
-end)
+end
+remote.OnClientEvent:Connect(onRaceEvent)
+-- Studio-only test seam (UiTest/UiRelayRun): LoserScreen/RaceEventTest (BindableEvent) passes a fake NpcRace event to
+-- the same handler, as BackpackUi's TabTest. Studio only.
+if game:GetService("RunService"):IsStudio() then
+	local seam = Instance.new("BindableEvent")
+	seam.Name = "RaceEventTest"
+	seam.Parent = gui
+	seam.Event:Connect(onRaceEvent)
+end
 
 local npcPhase = 0
 -- After the camera moves, or the indicator trails the head by one frame of camera motion.

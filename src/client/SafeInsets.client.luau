@@ -5,7 +5,7 @@
 -- DeviceSafeInsets and stops short of a notch (same size on screens without one).
 local Players = game:GetService("Players")
 
-local FULL_BLEED = { PanelDim = true, LoserScreen = true, RollShowcase = true, NpcIndicator = true }
+local FULL_BLEED = { PanelDim = true, LoserScreen = true, RollShowcase = true, NpcIndicator = true, RelayFlash = true } -- RelayFlash: the relay hand-off veil
 
 local function apply(gui)
 	if gui:IsA("ScreenGui") then
