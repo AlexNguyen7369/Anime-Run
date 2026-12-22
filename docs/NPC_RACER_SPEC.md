@@ -148,7 +148,7 @@ Rows, top to bottom (:251-259, :327-333):
 - `src/server/ServerTest/Scenarios.luau:6663` ("NPC racer + multiplayer pass-through"): NPC per player, left lane,
   loss resets, payouts kept, pass-through. Test numbers (`NPC_SLOW` 5, `NPC_FAST` 60, lose screen 1 s) are test values
   (:6680-6687).
-- `src/client/UiTest/UiSpec.luau:4585` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1864`, :1887, :7427:
+- `src/client/UiTest/UiSpec.luau:4585` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1865`, :1888, :7427:
   the loser recap and its timing.
 - `docs/NPC_RIVAL_SPEC.md` "Tests": `npc`, `ui_billboards`.
 - Weather cap: `npc_weather_cap` (`src/server/ServerTest/Scenarios.luau:12895`, `src/server/ServerTest/GemTests.luau:408-411`).

@@ -5,7 +5,7 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
 Cited by: `src/client/UiTest/UiContracts.luau:572`, `src/client/UiTest/UiSpec.luau:3837`,
-`src/client/UiTest/UiScenarios.luau:6294`.
+`src/client/UiTest/UiScenarios.luau:6300`.
 
 Name mapping: the file keeps its IVS name. In IVS it covered car icons and car model detail; in Anime Run car ->
 character, so it covers the art each character shows on its Index and Backpack card (DD 3 header, "rename only: car ->
@@ -50,7 +50,7 @@ What a card's art (`Art`) is today:
 
 ## Car icons (silhouette)
 
-- Index, undiscovered (owner 2026-10-20 per `src/client/UiTest/UiScenarios.luau:6294`): the art is the character's own
+- Index, undiscovered (owner 2026-10-20 per `src/client/UiTest/UiScenarios.luau:6300`): the art is the character's own
   art made black (`ImageColor3` = black), a ViewportFrame of its rig or, with a portrait, that ImageLabel. A "?" lock
   marker shows, the name reads "???", Equip and the category are hidden, rarity and odds show
   (`src/client/RollToast/Ui/RacerComponents.luau:335-348`, `src/client/RollToast/RacerUiController.luau:1152-1172`).
