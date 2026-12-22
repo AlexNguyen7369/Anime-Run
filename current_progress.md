@@ -571,7 +571,10 @@
 568. 2026-12-17 — Alex Nguyen — PR #48 re-review notes fixed (no writes after a relay loss, host busy check on every invite, accept card declines on any dismissal, lobby panel opens only on joining); unseen-card rule decided; PanelSwitch delayed open logged in BUGS.
 569. 2026-12-21 — Alex Nguyen — Relay Studio run: server relay 159/160 in both worlds (test left 7 Relay.Hooks patched); fixed and the lune runner now mirrors the Studio patches_restored check (7de54b5a); lobby and W1 banner Studio fails delegated to agents 2 and 3.
 
-## What's next
-**Run leftovers Studio pass 3 at 109c223b in both worlds, one world at a time, with the source-sync guard. Fill the pass 3 line in docs/proposals/leftovers_pr_body.md, then open the leftovers PR into main with a fresh reviewer.**
+570. 2026-12-22 — Alex Nguyen — Leftovers merged the R5 toast test-timing fix, L42-T (UI harness fails loudly; UiScenarios locals 202 to 166), the L43 rec7 sync with test-writer adoption, and the L44-L46 spec citation passes; offline 114/0 and 116/0.
+571. 2026-12-22 — Alex Nguyen — PR #48 (relay runs) merged into main as d50e60d5 after Studio evidence against main and a fresh review APPROVE, with the owner's go-ahead; main merged back into leftovers.
 
-**Why this is next:** the leftovers PR needs Studio proof before the owner can merge it. Both Rojo links have dropped silently before, so W1's pass 2 may have run stale code.
+## What's next
+**Finish leftovers Studio pass 3b at b5bc3cb4 in both worlds (owed UI rows must run, not time out), fill the pass 3 line in docs/proposals/leftovers_pr_body.md, open the leftovers PR into main, and merge it after a fresh review APPROVE (owner go-ahead 2026-12-22).**
+
+**Why this is next:** leftovers is the last open integration branch. Its Studio proof was blocked by the UI harness hang, which is fixed offline in L42-T and has not been shown working in Studio yet.
