@@ -116,7 +116,20 @@ end
 -- times wider, so an estimate is no more lenient than the face. A face with no Enum.Font of its family is not measured:
 -- it does not fit, and says why. Both values are proposed.
 local MEASURE_TRIES = 3 -- proposed
-local MEASURE_SLACK = 1.1 -- proposed: a bold face against its family's regular enum
+-- proposed. Measured by the lead (2026-12-22, World 1, Edit, where faces load): exact / estimate =
+-- GetTextBoundsAsync(Font.new(family, weight)).X / GetTextSize(text, px, Enum.Font).X, the largest over Mumon Rider,
+-- 1 in 1, 19 studs/s, EQUIP, The Golden King, Gojio's Sixfold Eyes, Cursed Talisman and Raga's Wheel at 13, 14 and 18 px:
+--   enum (family)            Regular  Bold   Heavy
+--   Kalam (Kalam)            1.000    1.065  1.065
+--   TitilliumWeb             1.000    1.050  1.099
+--   PermanentMarker          1.000    1.000  1.000
+--   Gotham (GothamSSm)       1.000    1.077  1.154 (never picked for Heavy: GothamBlack is nearer)
+--   GothamMedium             -        1.059  1.120 (never picked for Heavy)
+--   GothamBold               -        1.000  1.077
+--   GothamBlack              0.981    0.981  1.000
+-- The same ratio for heights is 1.000 in every row, and a same-weight enum gives 1.000. Every face's nearest-weight
+-- enum is under 1.1 (the closest, TitilliumWeb Heavy, 1.099); a tie in weight goes to the heavier enum.
+local MEASURE_SLACK = 1.1
 local unloadable = {} -- face key -> the error, for this run
 local enumFaces -- family -> { { Enum.Font, weight, style } }, in Enum.Font's order
 local function resetMeasure()
@@ -125,7 +138,8 @@ end
 local function faceKey(f)
 	return ("%s|%s|%s"):format(f.Family, f.Weight.Name, f.Style.Name)
 end
--- The Enum.Font of the face's family with the nearest weight (the same style first), and whether it is the same face.
+-- The Enum.Font of the face's family with the nearest weight (the same style first; a tie to the heavier enum, which
+-- draws no narrower), and whether it is the same face.
 local function enumFor(f)
 	if not enumFaces then
 		enumFaces = {}
@@ -137,11 +151,11 @@ local function enumFor(f)
 			end
 		end
 	end
-	local best, bestGap
+	local best, bestGap, bestWeight
 	for _, row in enumFaces[f.Family] or {} do
 		local gap = math.abs(row[2].Value - f.Weight.Value) + (row[3] == f.Style and 0 or 10000)
-		if best == nil or gap < bestGap then
-			best, bestGap = row[1], gap
+		if best == nil or gap < bestGap or (gap == bestGap and row[2].Value > bestWeight) then
+			best, bestGap, bestWeight = row[1], gap, row[2].Value
 		end
 	end
 	return best, bestGap == 0

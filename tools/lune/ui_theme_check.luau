@@ -1874,6 +1874,7 @@ do
 	end
 	local W = { Regular = { Name = "Regular", Value = 400 }, Bold = { Name = "Bold", Value = 700 } }
 	W.Heavy = { Name = "Heavy", Value = 800 }
+	W.Medium, W.SemiBold = { Name = "Medium", Value = 500 }, { Name = "SemiBold", Value = 600 }
 	local S = { Normal = { Name = "Normal" }, Italic = { Name = "Italic" } }
 	local KALAM, GOTHAM = "rbxasset://fonts/families/Kalam.json", "rbxasset://fonts/families/GothamSSm.json"
 	local function face(family, weight, style)
@@ -1881,6 +1882,7 @@ do
 	end
 	local enumFaces = {
 		{ { Name = "Gotham" }, face(GOTHAM, W.Regular) },
+		{ { Name = "GothamMedium" }, face(GOTHAM, W.Medium) },
 		{ { Name = "GothamBold" }, face(GOTHAM, W.Bold) },
 		{ { Name = "GothamBlack" }, face(GOTHAM, W.Heavy) },
 		{ { Name = "Kalam" }, face(KALAM, W.Regular) },
@@ -2033,6 +2035,12 @@ do
 		ts.used == "GothamBlack" and fits == false,
 		("%s %s"):format(tostring(ts.used), tostring(fits))
 	)
+	-- a Heavy face is never estimated with a lighter Gotham (the lead's World 1 ratios: Gotham 1.154, GothamMedium 1.120,
+	-- over the slack), and a tie in weight goes to the heavier enum (SemiBold 600: GothamMedium 500 / GothamBold 700)
+	run("throw", label("ABCDEFGHIJ", face(GOTHAM, W.Heavy), 99, 20), 13)
+	check("measure_heavy_picks_black", ts.used == "GothamBlack", tostring(ts.used))
+	run("throw", label("ABCDEFGHIJ", face(GOTHAM, W.SemiBold), 99, 20), 13)
+	check("measure_weight_tie_heavier", ts.used == "GothamBold", tostring(ts.used))
 	-- a face with no Enum.Font of its family: not measured, says why
 	fits, how = run("throw", label("1 in 1", face("rbxassetid://123", W.Bold), 99, 20), 14)
 	check(
