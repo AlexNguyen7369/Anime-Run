@@ -3319,6 +3319,7 @@ function UiScenarios.SampleRoll(ev)
 		ev = ev,
 		phases = { Compact = {}, Enlarged = {} }, -- { phase, t } on every Phase change
 		seen = { Compact = {}, Enlarged = {} },
+		exitSerial = {}, -- per card, its RollSerial on entering Exit
 		ratios = {}, -- the playing card's width / its contract width, every frame it is not Idle
 		spin = {}, -- per card, sampled on entering Spin (turbo badge from pop-in, reel)
 		hold = {}, -- per card, sampled on entering Hold (landed: the roll's truth, 1x)
@@ -3421,6 +3422,10 @@ function UiScenarios.SampleRoll(ev)
 				last[key] = phase
 				table.insert(rec.phases[key], { phase = tostring(phase), t = now })
 				rec.seen[key][tostring(phase)] = true
+				if phase == "Exit" and rec.exitSerial[key] == nil then
+					-- ui_toast (UiTest/ToastKeptPlaying): this serial replaced after Exit proves Idle was set
+					rec.exitSerial[key] = card:GetAttribute("RollSerial")
+				end
 				if phase == "Spin" and not rec.spin[key] then
 					local badge, reel = partOf(card, "TurboBadge"), partOf(card, "Reel")
 					rec.spin[key] = {
@@ -6705,6 +6710,8 @@ function S.ui_toast(res)
 		end
 	end
 	local want = table.concat(UiSpec.RollAnim.Phases, ",")
+	-- a record ending at Exit, then a replaced RollSerial, proves Idle (docs/BUGS.md toast-idle-cut-by-next-roll)
+	local ToastKeptPlaying = require(script.Parent:WaitForChild("ToastKeptPlaying"))
 	for _, p in allPanels() do
 		local restorePanel = setPanels({})
 		K.keepBagRoom(res)
@@ -6766,8 +6773,39 @@ function S.ui_toast(res)
 			while rec and not rec.done and os.clock() < doneBy do
 				task.wait(0.05)
 			end
-			local names = rec and seqNames(phaseSeq(rec, "Compact")) or "no record"
-			check(res, "toast_keeps_playing_while_" .. p .. "_toggles", names, want, names == want)
+			-- docs/BUGS.md toast-idle-cut-by-next-roll: the record can end at Exit (the next RollResult stops it, and the
+			-- queued play() follows setPhase("Idle") with no yield). Then read the card on: this roll's RollSerial replaced
+			-- after its Exit proves Idle was set (UiTest/ToastKeptPlaying).
+			local kept, keptGot = false, "no record"
+			if rec then
+				local phases = {}
+				for _, ph in phaseSeq(rec, "Compact") do
+					table.insert(phases, ph.phase)
+				end
+				local exitSerial = rec.exitSerial.Compact
+				local laterSerial, laterPhase = toast:GetAttribute("RollSerial"), toast:GetAttribute("Phase")
+				if phases[#phases] == "Exit" and exitSerial ~= nil then
+					local laterBy = os.clock() + animNum("EXIT") * 2 + 2
+					while laterSerial == exitSerial and laterPhase ~= "Idle" and os.clock() < laterBy do
+						RunService.Heartbeat:Wait()
+						laterSerial, laterPhase = toast:GetAttribute("RollSerial"), toast:GetAttribute("Phase")
+					end
+				end
+				kept, keptGot = ToastKeptPlaying.Judge(phases, UiSpec.RollAnim.Phases, {
+					interrupted = rec.interruptedAt ~= nil,
+					serial0 = serial0,
+					exitSerial = exitSerial,
+					laterSerial = laterSerial,
+					laterPhase = laterPhase,
+				})
+			end
+			check(
+				res,
+				"toast_keeps_playing_while_" .. p .. "_toggles",
+				keptGot,
+				want .. " (or ...,Exit then this roll's RollSerial replaced, which proves Idle)",
+				kept
+			)
 			local hold = rec and rec.hold.Compact
 			local serial1 = hold and hold.serial
 			check(
