@@ -1852,5 +1852,368 @@ do
 	)
 end
 
+-- 20. L47 part 2 (docs/BUGS.md text-measure-timeout). Studio's ui_fix_text_floor judges text by
+-- TextService:GetTextBoundsAsync, which throws when its font face fails to load (W2 2026-12-22: "HttpError: Timedout"
+-- on every call). Run, not read: UiFixHud's own textBox .. drawnPx is cut out and run on stand-in labels and a stand-in
+-- TextService that throws always, throws once, or measures. A throw is not "does not fit": the face is tried
+-- MEASURE_TRIES (3) times, then estimated by GetTextSize in its family's Enum.Font of the nearest weight, never more
+-- leniently than the face itself (MEASURE_SLACK when the weight or style differs); a face with no such enum fails as
+-- unmeasured. Stand-in metrics: a glyph 0.5 em wide (0.55 bold or heavier, i.e. 1.1 x), a line 1.35 em, wrapped by width.
+do
+	local hud = fs.readFile("src/client/UiTest/UiFixHud.luau")
+	local a = hud:find("\nlocal function textBox(t)", 1, true)
+	local b = hud:find("\n-- Where the glyphs are drawn", 1, true)
+	check("measure_block_found", a ~= nil and b ~= nil, "UiFixHud textBox .. drawnPx not found")
+	local block = a and b and hud:sub(a, b) or ""
+	local function v2(x, y)
+		return setmetatable({ X = x, Y = y }, {
+			__sub = function(p, q)
+				return v2(p.X - q.X, p.Y - q.Y)
+			end,
+		})
+	end
+	local W = { Regular = { Name = "Regular", Value = 400 }, Bold = { Name = "Bold", Value = 700 } }
+	W.Heavy = { Name = "Heavy", Value = 800 }
+	W.Medium, W.SemiBold = { Name = "Medium", Value = 500 }, { Name = "SemiBold", Value = 600 }
+	local S = { Normal = { Name = "Normal" }, Italic = { Name = "Italic" } }
+	local KALAM, GOTHAM = "rbxasset://fonts/families/Kalam.json", "rbxasset://fonts/families/GothamSSm.json"
+	local function face(family, weight, style)
+		return { Family = family, Weight = weight, Style = style or S.Normal }
+	end
+	local enumFaces = {
+		{ { Name = "Gotham" }, face(GOTHAM, W.Regular) },
+		{ { Name = "GothamMedium" }, face(GOTHAM, W.Medium) },
+		{ { Name = "GothamBold" }, face(GOTHAM, W.Bold) },
+		{ { Name = "GothamBlack" }, face(GOTHAM, W.Heavy) },
+		{ { Name = "Kalam" }, face(KALAM, W.Regular) },
+		-- a family whose heavier enum is listed first: a tie (Medium 500 between 400 and 600) still goes to the heavier
+		{ { Name = "TieSemiBold" }, face("rbxasset://fonts/families/Tie.json", W.SemiBold) },
+		{ { Name = "TieRegular" }, face("rbxasset://fonts/families/Tie.json", W.Regular) },
+		{ { Name = "Unknown" }, nil }, -- Font.fromEnum throws on it
+	}
+	local faceOfEnum = {}
+	for _, row in enumFaces do
+		faceOfEnum[row[1]] = row[2]
+	end
+	local function metric(text, px, weight, width)
+		local w = #text * px * (weight.Value >= 700 and 0.55 or 0.5)
+		local lines = math.max(1, math.ceil(w / width - 1e-9))
+		return v2(lines > 1 and width or w, lines * px * 1.35)
+	end
+	local ts = { mode = "ok", calls = 0, throws = 0, used = nil }
+	function ts:GetTextBoundsAsync(p)
+		ts.calls += 1
+		if ts.mode == "throw" or (ts.mode == "once" and ts.calls == 1) then
+			ts.throws += 1
+			error("HttpError: Timedout", 0)
+		end
+		return metric(p.Text, p.Size, p.Font.Weight, p.Width)
+	end
+	function ts:GetTextSize(text, px, enum, frame)
+		ts.used = enum.Name
+		ts.sizeCalls = (ts.sizeCalls or 0) + 1
+		if ts.sizeThrows then
+			error("GetTextSize failed", 0)
+		end
+		return metric(text, px, faceOfEnum[enum].Weight, frame.X)
+	end
+	local e = {
+		math = math,
+		string = string,
+		table = table,
+		pairs = pairs,
+		ipairs = ipairs,
+		next = next,
+		type = type,
+		pcall = pcall,
+		error = error,
+		tostring = tostring,
+		TextService = ts,
+		Vector2 = { new = v2 },
+		Instance = {
+			new = function()
+				return {}
+			end,
+		},
+		task = { wait = function() end },
+		Enum = {
+			Font = {
+				GetEnumItems = function()
+					local out = {}
+					for _, row in enumFaces do
+						table.insert(out, row[1])
+					end
+					return out
+				end,
+			},
+			FontWeight = W,
+			FontStyle = S,
+		},
+		Font = {
+			fromEnum = function(enum)
+				return faceOfEnum[enum] or error("no face")
+			end,
+		},
+		scaleOf = function()
+			return 1
+		end,
+	}
+	setmetatable(e, {
+		__index = function()
+			return nil
+		end,
+	})
+	local ok, M = pcall(function()
+		return luau.load(
+			"local scaleOf = scaleOf\n"
+				.. block
+				.. "\nreturn { fitsAt = fitsAt, drawnPx = drawnPx, reset = resetMeasure, info = measureInfo }",
+			{ debugName = "UiFixHud measure", environment = e }
+		)()
+	end)
+	check("measure_block_runs", ok and type(M) == "table", tostring(M))
+	if not (ok and type(M) == "table") then
+		M = {
+			fitsAt = function()
+				return false, "?"
+			end,
+			drawnPx = function()
+				return 0
+			end,
+		}
+	end
+	local function label(text, f, w, h, opts)
+		opts = opts or {}
+		local kids = {}
+		if opts.min then
+			kids.UITextSizeConstraint = { MinTextSize = opts.min, MaxTextSize = opts.max }
+		end
+		return {
+			Text = text,
+			FontFace = f,
+			TextWrapped = opts.wrapped ~= false,
+			TextScaled = opts.min ~= nil,
+			TextSize = 14,
+			AbsoluteSize = v2(w, h),
+			FindFirstChildOfClass = function(_, class)
+				return kids[class]
+			end,
+		}
+	end
+	local function run(mode, t, px)
+		if M.reset then
+			M.reset()
+		end
+		ts.mode, ts.calls, ts.throws, ts.used, ts.sizeThrows, ts.sizeCalls = mode, 0, 0, nil, false, 0
+		local fits, how = M.fitsAt(t, px, t.AbsoluteSize)
+		return fits, tostring(how)
+	end
+	local kalamBold = face(KALAM, W.Bold)
+	-- the W2 probe's Odds: "1 in 1" Kalam Bold, 99 x 20 at 14 px fits (bold 46.2 x 18.9; the estimate 42 x 1.35 = 56.7, 18.9)
+	local odds = label("1 in 1", kalamBold, 99, 20)
+	local fits, how = run("throw", odds, 14)
+	check("measure_timeout_still_fits", fits == true, ("fits %s (%s)"):format(tostring(fits), how))
+	check("measure_timeout_estimated", how == "estimated", how)
+	check("measure_timeout_kalam_enum", ts.used == "Kalam", tostring(ts.used))
+	check("measure_timeout_tries", ts.throws == 3, ("GetTextBoundsAsync threw %d times"):format(ts.throws))
+	-- the same face again in the run: not tried again (a W2 run would wait out every timeout)
+	ts.calls, ts.throws = 0, 0
+	fits = M.fitsAt(odds, 14, odds.AbsoluteSize)
+	check("measure_unloadable_face_kept", ts.calls == 0 and fits == true, ("%d more calls"):format(ts.calls))
+	-- a fresh run tries again
+	fits, how = run("ok", odds, 14)
+	check("measure_reset_per_run", how == "exact" and ts.calls == 1, ("%s, %d calls"):format(how, ts.calls))
+	-- an estimate never passes a text the face would overflow
+	fits, how = run("throw", label("1 in 1", kalamBold, 40, 20, { wrapped = false }), 14)
+	check("measure_estimate_too_wide_fails", fits == false, how)
+	-- "EQUIP" Kalam Bold at 13 in 34 x 18.3, wrapped: bold 35.75 wraps to 2 lines (35.1 tall); regular 32.5 would fit
+	fits, how = run("throw", label("EQUIP", kalamBold, 34, 18.3), 13)
+	check("measure_estimate_not_lenient_wrap", fits == false, how)
+	-- the nearest weight: GothamSSm Bold is Enum GothamBold (exact, no slack), Heavy Italic GothamBlack (slack)
+	fits, how = run("throw", label("ABCDEFGHIJ", face(GOTHAM, W.Bold), 71.6, 20, { wrapped = false }), 13)
+	check(
+		"measure_estimate_same_weight",
+		ts.used == "GothamBold" and fits == true,
+		("%s %s"):format(tostring(ts.used), tostring(fits))
+	)
+	fits, how = run("throw", label("ABCDEFGHIJ", face(GOTHAM, W.Heavy, S.Italic), 71.6, 20, { wrapped = false }), 13)
+	check(
+		"measure_estimate_other_style_slack",
+		ts.used == "GothamBlack" and fits == false,
+		("%s %s"):format(tostring(ts.used), tostring(fits))
+	)
+	-- a Heavy face is never estimated with a lighter Gotham (the lead's World 1 ratios: Gotham 1.154, GothamMedium 1.120,
+	-- over the slack), and a tie in weight goes to the heavier enum (SemiBold 600: GothamMedium 500 / GothamBold 700)
+	run("throw", label("ABCDEFGHIJ", face(GOTHAM, W.Heavy), 99, 20), 13)
+	check("measure_heavy_picks_black", ts.used == "GothamBlack", tostring(ts.used))
+	run("throw", label("ABCDEFGHIJ", face(GOTHAM, W.SemiBold), 99, 20), 13)
+	check("measure_weight_tie_heavier", ts.used == "GothamBold", tostring(ts.used))
+	-- a face with no Enum.Font of its family: not measured, says why
+	fits, how = run("throw", label("1 in 1", face("rbxassetid://123", W.Bold), 99, 20), 14)
+	check(
+		"measure_unmeasured_fails",
+		fits == false and how:find("unmeasured", 1, true) ~= nil and how:find("Timedout", 1, true) ~= nil,
+		how
+	)
+	-- one throw, then a measure: the measure counts (exact)
+	fits, how = run("once", odds, 14)
+	check(
+		"measure_retry_then_exact",
+		fits == true and how == "exact" and ts.calls == 2,
+		("%s %s, %d calls"):format(tostring(fits), how, ts.calls)
+	)
+	-- measured as before: the bounds against the box, 0.5 px slack
+	fits, how = run("ok", label("1 in 1", kalamBold, 46.5, 19), 14)
+	check("measure_exact_fits", fits == true and how == "exact", how)
+	fits, how = run("ok", label("1 in 1", kalamBold, 45.5, 19, { wrapped = false }), 14)
+	check("measure_exact_too_wide", fits == false and how == "exact", how)
+	-- a scaled text (13..22) in the Odds box: drawn at 15 (the largest whose 1.35 em line is within 20 + 0.5), measured or not
+	for _, mode in { "ok", "throw" } do
+		if M.reset then
+			M.reset()
+		end
+		ts.mode, ts.calls = mode, 0
+		local px = M.drawnPx(label("1 in 1", kalamBold, 99, 20, { min = 13, max = 22 }))
+		check("measure_drawn_px_" .. mode, px == 15, ("drawnPx %s"):format(tostring(px)))
+	end
+	-- L47-T (test-writer adoption): tightened. An estimate is exactly as strict as MEASURE_SLACK (1.35, the lead
+	-- 2026-12-22) on both sides, with a box between the regular width and 1.35 x it (the old "40 px" case failed even
+	-- with no slack at all). "1 in 1" at 14: Kalam Regular 42.0, x 1.35 = 56.7; the box limit is box + 0.5.
+	fits, how = run("throw", label("1 in 1", kalamBold, 50, 20, { wrapped = false }), 14)
+	check("measure_estimate_slack_judged_wider", fits == false and how == "estimated", ("%s %s"):format(tostring(fits), how))
+	fits, how = run("throw", label("1 in 1", kalamBold, 56.1, 20, { wrapped = false }), 14)
+	check("measure_estimate_slack_not_under_1_35", fits == false and how == "estimated", ("%s %s"):format(tostring(fits), how))
+	fits, how = run("throw", label("1 in 1", kalamBold, 56.3, 20, { wrapped = false }), 14)
+	check("measure_estimate_slack_exactly_1_35", fits == true and how == "estimated", ("%s %s"):format(tostring(fits), how))
+	-- wrapped, the estimate is laid out 1.35 x narrower: "1 in 1" at 14 in 50 wide is one line regular (42 <= 50) but
+	-- two lines in 50 / 1.35 = 37.0, 37.8 tall over a 20 px box
+	fits, how = run("throw", label("1 in 1", kalamBold, 50, 20), 14)
+	check("measure_estimate_wrap_narrower", fits == false and how == "estimated", ("%s %s"):format(tostring(fits), how))
+	-- and the narrowed layout is what is judged: "1 in 1 1 in 1" at 14 (regular 91 wide) in 50 x 60, wrapped, sets in
+	-- 50 / 1.35 = 37.0 as 3 lines (56.7 tall, as the bold face would: 100.1 in 50 is 3 lines) and fits; a wrapped
+	-- estimate is not failed for its own wrap width times the slack
+	fits, how = run("throw", label("1 in 1 1 in 1", kalamBold, 50, 60), 14)
+	check("measure_estimate_wrapped_multiline_fits", fits == true and how == "estimated", ("%s %s"):format(tostring(fits), how))
+	fits, how = run("throw", label("1 in 1 1 in 1", kalamBold, 50, 56), 14)
+	check("measure_estimate_wrapped_multiline_tall", fits == false and how == "estimated", ("%s %s"):format(tostring(fits), how))
+	-- the estimate's height is judged too (a 12 px box under a 18.9 px line)
+	fits, how = run("throw", label("1 in 1", kalamBold, 99, 12), 14)
+	check("measure_estimate_height_judged", fits == false and how == "estimated", ("%s %s"):format(tostring(fits), how))
+	-- unmeasured always fails, also when GetTextSize itself throws, and stays failed for the run (the cache keeps it)
+	ts.sizeThrows = true
+	fits, how = (function()
+		if M.reset then
+			M.reset()
+		end
+		ts.mode, ts.calls, ts.throws, ts.used, ts.sizeCalls = "throw", 0, 0, nil, 0
+		return M.fitsAt(odds, 14, odds.AbsoluteSize)
+	end)()
+	how = tostring(how)
+	ts.sizeThrows = false
+	check(
+		"measure_size_throw_unmeasured",
+		fits == false and how:find("^unmeasured: ") ~= nil and how:find("Timedout", 1, true) ~= nil
+			and how:find("GetTextSize failed", 1, true) ~= nil,
+		("%s %s"):format(tostring(fits), how)
+	)
+	local noEnum = label("1 in 1", face("rbxassetid://123", W.Bold), 99, 20)
+	fits, how = run("throw", noEnum, 14)
+	check("measure_unmeasured_no_estimate", fits == false and ts.sizeCalls == 0 and ts.throws == 3, how)
+	ts.calls, ts.throws = 0, 0
+	local fits2, how2 = M.fitsAt(noEnum, 14, noEnum.AbsoluteSize)
+	check(
+		"measure_unmeasured_stays_failed",
+		fits2 == false and tostring(how2):find("^unmeasured: ") ~= nil and ts.calls == 0,
+		("%s %s, %d calls"):format(tostring(fits2), tostring(how2), ts.calls)
+	)
+	-- the retry count is exactly MEASURE_TRIES = 3: two throws then a measure counts as exact; a 4th try never happens
+	if M.reset then
+		M.reset()
+	end
+	ts.mode, ts.calls, ts.throws = "throw", 0, 0
+	local twice = { mode = "twice" }
+	local realBounds = ts.GetTextBoundsAsync
+	ts.GetTextBoundsAsync = function(self, p)
+		if twice.mode == "twice" and ts.calls < 2 then
+			ts.calls += 1
+			ts.throws += 1
+			error("HttpError: Timedout", 0)
+		end
+		ts.calls += 1
+		return metric(p.Text, p.Size, p.Font.Weight, p.Width)
+	end
+	fits, how = M.fitsAt(odds, 14, odds.AbsoluteSize)
+	ts.GetTextBoundsAsync = realBounds
+	check(
+		"measure_third_try_counts",
+		fits == true and how == "exact" and ts.calls == 3,
+		("%s %s, %d calls"):format(tostring(fits), tostring(how), ts.calls)
+	)
+	check("measure_tries_value", hud:find("\nlocal MEASURE_TRIES = 3 ") ~= nil, "MEASURE_TRIES is not 3")
+	-- MEASURE_SLACK is 1.35, and never under 1.3 (the lead's worst measured nearest-weight ratio is 1.294)
+	local slackValue = tonumber(hud:match("\nlocal MEASURE_SLACK = ([%d%.]+)"))
+	check("measure_slack_value", slackValue == 1.35, ("MEASURE_SLACK %s, not 1.35"):format(tostring(slackValue)))
+	check("measure_slack_at_least_1_3", slackValue ~= nil and slackValue >= 1.3, ("MEASURE_SLACK %s < 1.3"):format(tostring(slackValue)))
+	-- the unloadable cache is per face, for every text of that face: another Kalam Bold text is not tried again, a
+	-- Kalam Regular or GothamSSm Bold face still is (measured exact)
+	run("throw", odds, 14)
+	ts.mode, ts.calls, ts.throws = "ok", 0, 0
+	fits, how = M.fitsAt(label("EQUIP", kalamBold, 99, 20), 13, v2(99, 20))
+	check("measure_unloadable_by_face", ts.calls == 0 and how == "estimated", ("%s, %d calls"):format(tostring(how), ts.calls))
+	fits, how = M.fitsAt(label("EQUIP", face(KALAM, W.Regular), 99, 20), 13, v2(99, 20))
+	check("measure_other_weight_tried", ts.calls == 1 and how == "exact", ("%s, %d calls"):format(tostring(how), ts.calls))
+	fits, how = M.fitsAt(label("EQUIP", face(GOTHAM, W.Bold), 99, 20), 13, v2(99, 20))
+	check("measure_other_family_tried", ts.calls == 2 and how == "exact", ("%s, %d calls"):format(tostring(how), ts.calls))
+	fits, how = M.fitsAt(label("EQUIP", face(KALAM, W.Bold, S.Italic), 99, 20), 13, v2(99, 20))
+	check("measure_other_style_tried", ts.calls == 3 and how == "exact", ("%s, %d calls"):format(tostring(how), ts.calls))
+	-- the info row's text names the estimated face and its error, and a fresh run is "all exact"
+	local info = M.info and tostring(M.info()) or "?"
+	check(
+		"measure_info_names_face",
+		info:find("^estimated: ") ~= nil and info:find(KALAM .. "|Bold|Normal: HttpError: Timedout", 1, true) ~= nil,
+		info
+	)
+	if M.reset then
+		M.reset()
+	end
+	check("measure_info_all_exact", M.info and M.info() == "all exact", M.info and tostring(M.info()) or "?")
+	-- the heavier tie-break does not hang on Enum.Font's order (the heavier enum listed first here)
+	run("throw", label("ABCDEFGHIJ", face("rbxasset://fonts/families/Tie.json", W.Medium), 99, 20), 13)
+	check("measure_weight_tie_heavier_any_order", ts.used == "TieSemiBold", tostring(ts.used))
+	-- a Heavy face estimated in GothamBlack is the same weight: no slack (the lead's ratio 1.000), 71.5 fits 71.6
+	fits, how = run("throw", label("ABCDEFGHIJ", face(GOTHAM, W.Heavy), 71.6, 20, { wrapped = false }), 13)
+	check(
+		"measure_heavy_black_no_slack",
+		ts.used == "GothamBlack" and fits == true and how == "estimated",
+		("%s %s %s"):format(tostring(ts.used), tostring(fits), how)
+	)
+	-- the floors stay 13 / 14 px (design doc 4.42): FLOOR 13, Index card name and Equip 13, Odds and Info 14, Team tabs 14
+	check("measure_floor_13", hud:find("\nlocal FLOOR = 13 ") ~= nil, "FLOOR is not 13")
+	check(
+		"measure_index_floors",
+		hud:find("local parts = { { tile.CharacterName, 13 } }", 1, true) ~= nil
+			and hud:find('for _, pair in { { "Odds", 14 }, { "Info", 14 } } do', 1, true) ~= nil
+			and hud:find("table.insert(parts, { d, 13 })", 1, true) ~= nil
+			and hud:find('d.Parent.Name == "Tabs") and 14 or FLOOR', 1, true) ~= nil,
+		"an Index / Team floor is not 13 / 14"
+	)
+	-- the Studio run starts each run afresh (the first statement of the first ui_fix_text_floor, which the later one
+	-- wraps as textFloor) and names what was estimated
+	local bodies = {}
+	for body in hud:gmatch("function scenarios%.ui_fix_text_floor%(res%)\n(.-)\n\tend\n") do
+		table.insert(bodies, body)
+	end
+	check(
+		"measure_reset_in_text_floor",
+		bodies[1] ~= nil and bodies[1]:match("^%s*resetMeasure%(%)") ~= nil,
+		"ui_fix_text_floor does not start with resetMeasure()"
+	)
+	check(
+		"measure_info_row",
+		table.concat(bodies, "\n"):find('h.check(res, "text_measure_info", measureInfo(),', 1, true) ~= nil,
+		"no text_measure_info row"
+	)
+end
+
 print(string.format("ui_theme_check: pass %d, fail %d", pass, fail))
 process.exit(fail == 0 and 0 or 1)
