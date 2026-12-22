@@ -3318,6 +3318,8 @@ UiSpec.DailyBoosts = {
 	DayText = "DAY %d",
 	DoneMark = "✓",
 	ClaimText = { [false] = "CLAIM DAY %d", [true] = "CLAIMED TODAY" }, -- [claimed today]; %d = min(streak + 1, 7)
+	-- The Quests view only (ui_daily_boosts quest_detail_phone_visibility). The Daily rewards cards have no phone layout:
+	-- design doc 4.46 "Daily rewards", owner 2026-12-22 (ui_daily_cards, UiTest/DailyCardLayout).
 	PhoneMaxHeight = 500,
 	-- Backpack owns potion presentation (its Misc tab; HUD_LAYOUT_SPEC section 3): the potions_* clicks judge it there.
 	-- The potion the boost_owned fixture gives (two of it, none running): its tile is Items/<id>, the click snapshot holds
@@ -3569,8 +3571,8 @@ table.insert(UiSpec.Clicks, {
 	Path = "ModalBackdrop/Modal/Content/Claim",
 	-- ScrollIntoView (L35): at a short window (World 1 1271x406) the cards keep their 140 floor and CLAIM sits below the
 	-- fold of the Content ScrollingFrame (BoostDailyUi placeDaily, "the area scrolls"); Studio pass 2 aimed at screen
-	-- y 438 of 406 and hit nothing. A player scrolls to it; whether it should fit unscrolled is the open Daily phone
-	-- layout owner question.
+	-- y 438 of 406 and hit nothing. A player scrolls to it: phones keep the desktop layout (design doc 4.46 "Daily
+	-- rewards", owner 2026-12-22), and placeDaily keeps its 140 card floor there, so the area scrolls.
 	Prepare = {
 		Open = { DAILY },
 		Showcase = false,
