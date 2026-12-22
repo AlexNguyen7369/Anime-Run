@@ -203,6 +203,9 @@ buttons stay pressable) now shows for every panel and popup without exception, a
 - The compact roll hides while any panel is open; the roll keeps playing (`src/client/RollToast/init.client.luau:854-870`).
 - The Daily `Status` line hides while a panel is open and at heights of 500 or less; a claim's answer shows inside
   the panel instead (`BoostDailyUi.client.luau:260`, `:370-374`).
+- The Daily panel has one layout on every screen: the desktop one (three columns of Days 1 to 6, Day 7 as a fourth),
+  also on phones and short windows; no Day-7-below-the-grid phone layout (DD 4.46 "Daily rewards", owner 2026-12-22;
+  `BoostDailyUi.client.luau` `placeDaily`).
 - The Auto / Upgrade pair: DD 4.27: it stacks at viewport height 400 or less (`StackMaxHeight`) and hides while a
   panel is open at 500 or less (`PanelBandMath.PHONE_MAX_HEIGHT`, the phone band; owner 2026-12-09, was 400). Taller
   screens keep it drawn. Code: `HudChrome.client.luau` (`stacked`, `hideUnderPanel`); tests: `UiSpec.HiddenWhilePanelOpen`
