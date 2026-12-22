@@ -573,8 +573,10 @@
 
 570. 2026-12-22 — Alex Nguyen — Leftovers merged the R5 toast test-timing fix, L42-T (UI harness fails loudly; UiScenarios locals 202 to 166), the L43 rec7 sync with test-writer adoption, and the L44-L46 spec citation passes; offline 114/0 and 116/0.
 571. 2026-12-22 — Alex Nguyen — PR #48 (relay runs) merged into main as d50e60d5 after Studio evidence against main and a fresh review APPROVE, with the owner's go-ahead; main merged back into leftovers.
+572. 2026-12-22 — Alex Nguyen — Leftovers merged L47 (Index card rows, Daily desktop layout on phones per the owner, text measure falls back to a GetTextSize estimate with slack 1.35 from real-font ratios) with test-writer adoptions; offline 114/0 and 116/0, Studio pass 4 at 714d94bb W1 33/33 and W2 31/31.
+
 
 ## What's next
-**Finish leftovers Studio pass 3b at b5bc3cb4 in both worlds (owed UI rows must run, not time out), fill the pass 3 line in docs/proposals/leftovers_pr_body.md, open the leftovers PR into main, and merge it after a fresh review APPROVE (owner go-ahead 2026-12-22).**
+**Run World 1's owed short-window (1271x406) Studio rows at the leftovers tip once its window is back to that size, then open the leftovers PR into main and merge it after a fresh review APPROVE (owner go-ahead 2026-12-22).**
 
-**Why this is next:** leftovers is the last open integration branch. Its Studio proof was blocked by the UI harness hang, which is fixed offline in L42-T and has not been shown working in Studio yet.
+**Why this is next:** pass 4 ran World 1 at 1271x599, so its 29 short-window rows are still owed, and leftovers is the last open integration branch before main.
