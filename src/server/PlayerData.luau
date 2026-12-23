@@ -26,6 +26,7 @@ local UpgradeService = require(script.Parent.UpgradeService)
 local MarketService = require(script.Parent.MarketService)
 local RebirthService = require(script.Parent.RebirthService)
 local AscensionService = require(script.Parent.AscensionService)
+local AudioSettingsService = require(script.Parent.AudioSettingsService)
 local BoostService = require(script.Parent.BoostService)
 local DailyLoginService = require(script.Parent.DailyLoginService)
 local QuestService = require(script.Parent.QuestService)
@@ -39,7 +40,7 @@ local ShadowStore = require(script.Parent.ShadowStore)
 local PlayerData = {}
 
 local STORE_NAME = "PlayerStats_v2" -- v2: test saves wiped for the Speed stat scale (owner 2026-10-30); v1 kept untouched
-local VERSION = 21 -- 21: AscensionPerks (design doc 4.52 perk list, owner 2026-12-16; docs/ASCENSION_SPEC.md 11.2); 20: Ascension, AscensionPoints, RebirthBest (design doc 4.52, docs/ASCENSION_SPEC.md); 19: Dojos removed, workshop level prices refunded once (design doc 4.43); 18: BossCredit (docs/BOSS_EVENT_SPEC.md "Paid spawn"); 17: SidekickPity, SidekickLegendaryPity (design doc 4.36); 16: Relics, RelicGear (design doc 4.38); 15: Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed (design doc 4.36); 14: Gems (design doc 4.35); 13: Team of up to 3 ids (docs/TEAM_AND_STAMINA_SPEC.md); 12: car Copies and the workshop Showcase (GachaService); 11: per-track NPC race personal bests
+local VERSION = 22 -- 22: AudioSettings (design doc 4.58, owner 2026-12-23; docs/AUDIO_SPEC.md 6); 21: AscensionPerks (design doc 4.52 perk list, owner 2026-12-16; docs/ASCENSION_SPEC.md 11.2); 20: Ascension, AscensionPoints, RebirthBest (design doc 4.52, docs/ASCENSION_SPEC.md); 19: Dojos removed, workshop level prices refunded once (design doc 4.43); 18: BossCredit (docs/BOSS_EVENT_SPEC.md "Paid spawn"); 17: SidekickPity, SidekickLegendaryPity (design doc 4.36); 16: Relics, RelicGear (design doc 4.38); 15: Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed (design doc 4.36); 14: Gems (design doc 4.35); 13: Team of up to 3 ids (docs/TEAM_AND_STAMINA_SPEC.md); 12: car Copies and the workshop Showcase (GachaService); 11: per-track NPC race personal bests
 -- 8: session lock, MoneyEarned, DuelWins; 9: Receipts, Codes (docs/SAVE_SPEC.md)
 local MAX_MONEY = 1e30 -- owner 2026-10-27: World 2 payouts reach about 1e20
 local AUTOSAVE_SECONDS = 60
@@ -285,6 +286,7 @@ function PlayerData.Load(player, userId)
 		)
 		-- version 20 and older: no perks. Before the gacha (Bag cap) and the Market (an equipped Ascension trail's copy).
 		AscensionService.ApplyPerks(player, data)
+		AudioSettingsService.Apply(player, data) -- version 21 and older: the defaults (design doc 4.58)
 		GachaService.Apply(player, data) -- older saves have no gacha fields: starter character, nothing allocated
 		GachaService.CheckStarter(player) -- a brand new save picks a starter (design doc 4.21)
 		UpgradeService.Apply(player, data) -- version 3 and older: no tiles, BestTrack 0, TurboCount from Rolls % 10
@@ -594,6 +596,7 @@ local function save(player, userId, release, frozen)
 		AscensionPoints = ascension.AscensionPoints,
 		RebirthBest = ascension.RebirthBest,
 		AscensionPerks = AscensionService.PerksSnapshot(player), -- design doc 4.52 perk list (VERSION 21)
+		AudioSettings = AudioSettingsService.Snapshot(player), -- design doc 4.58 (VERSION 22); shared across worlds
 		Boosts = boosts.Boosts,
 		ActiveBoosts = boosts.ActiveBoosts,
 		DailyStreak = daily.DailyStreak,

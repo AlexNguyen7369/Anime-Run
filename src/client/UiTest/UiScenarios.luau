@@ -6608,7 +6608,7 @@ function S.ui_settings_profile(res)
 	)
 	for _, path in
 		{
-			"RacerSettings/Panel/Face/SoundRow",
+			"RacerSettings/Panel/Face/TrackCameraRow", -- SOUND moved to the AUDIO tab (4.58)
 			"RacerSettings/Panel/Face/EffectsRow",
 			"RacerSettings/Panel/Face/AutoRow",
 		}
@@ -9649,6 +9649,23 @@ for cond, fn in K.lifecycleUi.After do
 	access.After[cond] = fn
 end
 UiScenarios.Needs.ui_runner_view_isolates_bad_rig = { "auto_racing" }
+-- Audio settings (UiAudioSettings; design doc 4.58, AUDIO_SPEC 6, HUD_LAYOUT_SPEC 4 AUDIO tab). Names before
+-- ui_roll_emphasized, which stays last.
+K.audio = require(script.Parent.UiAudioSettings).Build({
+	check = check,
+	find = findPath,
+	visible = effectivelyVisible,
+	frames = frames,
+})
+for name, fn in K.audio.Scenarios do
+	S[name] = fn
+end
+for cond, fn in K.audio.After do
+	access.After[cond] = fn
+end
+for _, name in K.audio.Names do
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
+end
 -- Performance audit 2026-11-29 (UiPerfAuditUi; PERF-01, 07, 08, 09). Names go before ui_roll_emphasized, which stays last.
 K.perf = require(script.Parent.UiPerfAuditUi).Build({ check = check })
 for name, fn in K.perf.Scenarios do
@@ -11027,7 +11044,7 @@ function UiScenarios.RunClick(id)
 			local controlsHidden = true
 			for _, rowPath in
 				{
-					"RacerSettings/Panel/Face/SoundRow",
+					"RacerSettings/Panel/Face/TrackCameraRow", -- SOUND moved to the AUDIO tab (4.58)
 					"RacerSettings/Panel/Face/EffectsRow",
 					"RacerSettings/Panel/Face/AutoRow",
 				}
@@ -11056,7 +11073,7 @@ function UiScenarios.RunClick(id)
 			local controlsShown = true
 			for _, rowPath in
 				{
-					"RacerSettings/Panel/Face/SoundRow",
+					"RacerSettings/Panel/Face/TrackCameraRow", -- SOUND moved to the AUDIO tab (4.58)
 					"RacerSettings/Panel/Face/EffectsRow",
 					"RacerSettings/Panel/Face/AutoRow",
 				}

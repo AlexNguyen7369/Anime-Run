@@ -227,6 +227,168 @@ settings.GhostRow = ghostRow.Face
 settings.GhostName = settings.GhostRow.GhostName
 settings.GhostToggle = settings.GhostRow.GhostToggle.Face
 
+-- AUDIO tab rows (design doc 4.58; docs/HUD_LAYOUT_SPEC.md 4, lead 2026-12-23, look proposed): MASTER, MUSIC, SFX,
+-- AMBIENCE sliders and the ROLL SOUNDS pill, built from copies of the AutoRow like the rows above; SOUND moves here.
+-- A slider shows the client's AudioSettings at once while dragged (Client/AudioSettingsClient applies them) and sends
+-- on release; the server cleans and saves (Server/AudioSettingsService).
+local AudioSettings = require(Shared.AudioSettings)
+local AUDIO_SLIDER_KEYS = AudioSettings.VOLUME_KEYS -- Master, Music, Sfx, Ambience
+local AUDIO_LABELS =
+	{ Master = "MASTER", Music = "MUSIC", Sfx = "SFX", Ambience = "AMBIENCE", RollSounds = "ROLL SOUNDS" }
+local audioSliders = {} -- key -> { Holder, Track, Fill, Knob, Value }
+local rollPills = {} -- "All" / "Rare+" -> TextButton
+local function audioRow(key)
+	local row = settings.AutoRow.Parent:Clone()
+	row.Name = key .. "Row"
+	for _, d in row:GetDescendants() do
+		d.Name = string.gsub(d.Name, "^Auto", key)
+	end
+	row.Parent = settings.AutoRow.Parent.Parent
+	local face = row.Face
+	settings[key .. "Row"] = face
+	settings[key .. "Name"] = face[key .. "Name"]
+	face[key .. "Toggle"]:Destroy() -- a slider or the pill takes the switch's place
+	return face
+end
+local function audioCorner(gui, full)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = full and UDim.new(1, 0) or UDim.new(0, UiTheme.Radius.M)
+	c.Parent = gui
+end
+for _, key in AUDIO_SLIDER_KEYS do
+	local face = audioRow(key)
+	local holder = Instance.new("Frame")
+	holder.Name = key .. "Slider"
+	holder.BackgroundTransparency = 1
+	holder.ZIndex = 3
+	holder.Parent = face
+	local track = Instance.new("TextButton") -- the whole track is the hit box (HUD_LAYOUT_SPEC 4)
+	track.Name = "Track"
+	track.Text = ""
+	track.AutoButtonColor = false
+	track.BorderSizePixel = 0
+	track.ZIndex = 3
+	audioCorner(track, true)
+	track.Parent = holder
+	AnimeSkin.Dojo.Lacquer(track) -- the dark lacquer track of the ON / OFF switches (4.46)
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.BackgroundColor3 = AnimeSkin.Dojo.Colors.GoTop
+	fill.BorderSizePixel = 0
+	fill.ZIndex = 4
+	audioCorner(fill, true)
+	fill.Parent = track
+	local knob = Instance.new("Frame")
+	knob.Name = "Knob"
+	knob.AnchorPoint = Vector2.new(0.5, 0.5)
+	knob.BackgroundColor3 = AnimeSkin.Dojo.Colors.Cream
+	knob.BorderSizePixel = 0
+	knob.ZIndex = 5
+	audioCorner(knob, true)
+	local edge = Instance.new("UIStroke")
+	edge.Thickness, edge.Color = 2, UiTheme.Outline
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Parent = knob
+	knob.Parent = track
+	local value = Instance.new("TextLabel")
+	value.Name = "Value"
+	value.BackgroundTransparency = 1
+	value.TextXAlignment = Enum.TextXAlignment.Right
+	value.ZIndex = 3
+	value.Parent = holder
+	audioSliders[key] = { Holder = holder, Track = track, Fill = fill, Knob = knob, Value = value }
+	HudButtonStyle.SetCaption(settings[key .. "Name"], AUDIO_LABELS[key])
+end
+do
+	local face = audioRow("RollSounds")
+	local pill = Instance.new("Frame")
+	pill.Name = "RollSoundsPill"
+	pill.BackgroundTransparency = 1
+	pill.ZIndex = 3
+	pill.Parent = face
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, 4)
+	list.Parent = pill
+	for order, choice in AudioSettings.ROLL_SOUNDS do
+		local button = Instance.new("TextButton")
+		button.Name = choice == "All" and "All" or "RarePlus"
+		button.Text = choice == "All" and "ALL" or "RARE+"
+		button.LayoutOrder = order
+		button.AutoButtonColor = false
+		button.ZIndex = 4
+		button.Parent = pill
+		rollPills[choice] = button
+	end
+	HudButtonStyle.SetCaption(settings.RollSoundsName, AUDIO_LABELS.RollSounds)
+end
+local function showAudio(current)
+	for key, slider in audioSliders do
+		local v = current[key]
+		slider.Fill.Size = UDim2.fromScale(v, 1)
+		slider.Knob.Position = UDim2.fromScale(v, 0.5)
+		slider.Value.Text = math.floor(v * 100 + 0.5) .. " %"
+		slider.Holder:SetAttribute("Value", v)
+	end
+	for choice, button in rollPills do
+		AnimeSkin.Button(button, current.RollSounds == choice and "Go" or "Idle") -- the picked one green
+		button:SetAttribute("On", current.RollSounds == choice)
+	end
+end
+local dragging = nil -- { Key, Input }
+local function sliderAt(key, x, send)
+	local track = audioSliders[key].Track
+	local share = (x - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X)
+	AudioSettings.Update(key, share, send) -- cleaned (0-1, 5 % steps); Changed shows it and applies the mix
+end
+for key, slider in audioSliders do
+	slider.Track.InputBegan:Connect(function(input)
+		local kind = input.UserInputType
+		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch then
+			dragging = { Key = key, Input = input }
+			sliderAt(key, input.Position.X, false)
+		end
+	end)
+	-- Keyboard / gamepad selection: each press steps up 5 % (HUD_LAYOUT_SPEC 4 "step 5"), wrapping to 0 after 100 %
+	slider.Track.Activated:Connect(function(input)
+		if
+			input
+			and input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch
+		then
+			local v = AudioSettings.Get()[key]
+			AudioSettings.Update(key, v >= 1 and 0 or v + AudioSettings.STEP)
+		end
+	end)
+end
+UserInputService.InputChanged:Connect(function(input)
+	if
+		dragging
+		and (
+			input.UserInputType == Enum.UserInputType.MouseMovement
+			or (input.UserInputType == Enum.UserInputType.Touch and input == dragging.Input)
+		)
+	then
+		sliderAt(dragging.Key, input.Position.X, false)
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input == dragging.Input) then
+		local key = dragging.Key
+		dragging = nil
+		AudioSettings.Send(key) -- on release: one send of the settled value (AUDIO_SPEC 6)
+	end
+end)
+for choice, button in rollPills do
+	button.Activated:Connect(function()
+		if AudioSettings.Get().RollSounds ~= choice then
+			AudioSettings.Update("RollSounds", choice)
+			UiFeedback.Play("Toggle")
+		end
+	end)
+end
+
 hud.Gui.DisplayOrder = 1
 local racerPanels = { Index = index, Stats = stats, Settings = settings, Rebirth = rebirth }
 for name, refs in pairs(racerPanels) do
@@ -336,9 +498,13 @@ local function animeTab(button, art)
 	return setLit
 end
 
+categoryLayout.SortOrder = Enum.SortOrder.LayoutOrder
 local settingsTab = categoryButton("SettingsTab", "SETTINGS", 84, categoryTabs)
+local audioTab = categoryButton("AudioTab", "AUDIO", 84, categoryTabs) -- design doc 4.58, HUD_LAYOUT_SPEC 4
 local profileTab = categoryButton("ProfileTab", "PLAYER PROFILE", 136, categoryTabs)
-local settingsTabLit, profileTabLit = animeTab(settingsTab, 1), animeTab(profileTab, 2)
+settingsTab.LayoutOrder, audioTab.LayoutOrder, profileTab.LayoutOrder = 1, 2, 3
+local settingsTabLit, audioTabLit, profileTabLit =
+	animeTab(settingsTab, 1), animeTab(audioTab, 2), animeTab(profileTab, 3)
 local profileHost = Instance.new("ScrollingFrame")
 profileHost.Name = "PlayerProfile"
 profileHost.BackgroundTransparency = 1 -- placed in the content area by indexFrame
@@ -391,33 +557,40 @@ for order, spec in profileRows do
 	profileLabels[row] = { name, value }
 end
 
-local SETTINGS_KEYS = { "Sound", "Effects", "Auto", "TrackCamera", "Ghost", "AutoSell" } -- the Settings tab's rows, in order
+local SETTINGS_KEYS = { "Effects", "Auto", "TrackCamera", "Ghost", "AutoSell" } -- the Settings tab's rows, in order
+-- The AUDIO tab's rows, in order (design doc 4.58, HUD_LAYOUT_SPEC 4): SOUND moved here from SETTINGS
+local AUDIO_KEYS = { "Sound", "Master", "Music", "Sfx", "Ambience", "RollSounds" }
+local CATEGORY_KEYS = { Settings = SETTINGS_KEYS, Audio = AUDIO_KEYS }
 -- The footer plate's count line for the shown tab.
-local function settingsFooterText(showSettings)
-	return showSettings and (#SETTINGS_KEYS .. " SETTINGS") or (#profileRows .. " PROFILE LINES")
+local function settingsFooterText(category)
+	local keys = CATEGORY_KEYS[category]
+	return keys and (#keys .. " SETTINGS") or (#profileRows .. " PROFILE LINES")
 end
 
 local settingsCategory = "Settings"
 local function setSettingsCategory(category)
-	settingsCategory = category == "Profile" and "Profile" or "Settings"
-	local showSettings = settingsCategory == "Settings"
-	settings.SoundRow.Parent.Visible = showSettings
-	settings.EffectsRow.Parent.Visible = showSettings
-	settings.AutoRow.Parent.Visible = showSettings
-	settings.TrackCameraRow.Parent.Visible = showSettings
-	settings.GhostRow.Parent.Visible = showSettings
-	settings.AutoSellRow.Parent.Visible = showSettings
-	profileHost.Visible = not showSettings
-	settingsTabLit(showSettings)
-	profileTabLit(not showSettings)
+	settingsCategory = (category == "Profile" or category == "Audio") and category or "Settings"
+	for name, keys in CATEGORY_KEYS do
+		for _, key in keys do
+			settings[key .. "Row"].Parent.Visible = settingsCategory == name
+		end
+	end
+	profileHost.Visible = settingsCategory == "Profile"
+	settingsTabLit(settingsCategory == "Settings")
+	audioTabLit(settingsCategory == "Audio")
+	profileTabLit(settingsCategory == "Profile")
 	settings.Gui:SetAttribute("Category", settingsCategory)
 	local footer = settings.Panel:FindFirstChild("AnimeFooterLine") -- placed by the layout pass; the text follows the tab
 	if footer then
-		footer.Text = settingsFooterText(showSettings)
+		footer.Text = settingsFooterText(settingsCategory)
 	end
 end
 settingsTab.Activated:Connect(function()
 	setSettingsCategory("Settings")
+	UiFeedback.Play("TabSwitch")
+end)
+audioTab.Activated:Connect(function()
+	setSettingsCategory("Audio")
 	UiFeedback.Play("TabSwitch")
 end)
 profileTab.Activated:Connect(function()
@@ -1964,34 +2137,62 @@ indexFrame(settings, HudIcons.Settings.Image, function(g)
 	-- Owner 2026-11-10: smaller text and real margins: rows 16 px in from the content edges, 12 px apart.
 	local u = g.u
 	local left, width = 56 + u(SPACE.Inset), g.W - 112 - 2 * u(SPACE.Inset)
-	local showSettings = settings.Gui:GetAttribute("Category") ~= "Profile" -- fit() sets the rows Visible again
-	local keys = SETTINGS_KEYS
+	local category = settings.Gui:GetAttribute("Category") or "Settings" -- fit() sets the rows Visible again
+	local showSettings = category ~= "Profile"
 	local gap = u(SPACE.Gap)
-	local rowH = math.floor((g.Height - (#keys - 1) * gap) / #keys)
+	settingsTabLit(category == "Settings")
+	audioTabLit(category == "Audio")
+	profileTabLit(category == "Profile")
+	profileHost.Visible = not showSettings
+	-- Both row tabs share one row height (the longer list's), so a row looks the same on either tab.
+	local most = math.max(#SETTINGS_KEYS, #AUDIO_KEYS)
+	local rowH = math.floor((g.Height - (most - 1) * gap) / most)
 	local toggleH = math.min(u(SPACE.ButtonSmall), rowH - u(SPACE.Inner))
 	local toggleW = 2 * toggleH
 	local slant = math.floor(rowH / 2) + u(SPACE.Inner)
-	settingsTabLit(showSettings)
-	profileTabLit(not showSettings)
-	profileHost.Visible = not showSettings
-	for i, key in keys do
-		local wrapper = settings[key .. "Row"].Parent
-		place(wrapper, left, g.Top + (i - 1) * (rowH + gap), width, rowH)
-		wrapper.ZIndex = 3
-		wrapper.Visible = showSettings
-		local name = settings[key .. "Name"]
-		place(name, slant, 0, width - 2 * slant - toggleW - u(SPACE.Inner), rowH)
-		name.TextXAlignment = Enum.TextXAlignment.Left
-		g.Role(name, "Body") -- 16 px, down from the Item size
-		local toggle = settings[key .. "Toggle"]
-		place(toggle.Parent, width - slant - toggleW, math.floor((rowH - toggleH) / 2), toggleW, toggleH)
-		local knob = toggle:FindFirstChild("Knob")
-		local caption = knob and knob:FindFirstChildWhichIsA("TextLabel")
-		if caption then
-			g.Role(caption, "Caption", true) -- fits "OFF" inside the knob
+	for name, keys in CATEGORY_KEYS do
+		for i, key in keys do
+			local wrapper = settings[key .. "Row"].Parent
+			place(wrapper, left, g.Top + (i - 1) * (rowH + gap), width, rowH)
+			wrapper.ZIndex = 3
+			wrapper.Visible = category == name
+			local nameLabel = settings[key .. "Name"]
+			local slider, pill = audioSliders[key], key == "RollSounds"
+			-- a slider takes 55 % of the row (track + "100 %"), the pill two switch widths, a switch one
+			local controlW = slider and math.floor(width * 0.55) or pill and 2 * toggleW + u(SPACE.Inner) or toggleW
+			place(nameLabel, slant, 0, width - 2 * slant - controlW - u(SPACE.Inner), rowH)
+			nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+			g.Role(nameLabel, "Body") -- 16 px, down from the Item size
+			local controlX, controlY = width - slant - controlW, math.floor((rowH - toggleH) / 2)
+			if slider then
+				local valueW = math.max(u(56), math.ceil((TEXT_FLOOR + 2) * 3.2 / baseScale(g.Frame)))
+				local trackH = math.max(6, math.floor(toggleH * 0.45))
+				place(slider.Holder, controlX, controlY, controlW, toggleH)
+				place(slider.Track, 0, math.floor((toggleH - trackH) / 2), controlW - valueW - u(SPACE.Inner), trackH)
+				slider.Fill.Position = UDim2.new()
+				slider.Knob.Size = UDim2.fromOffset(toggleH, toggleH)
+				place(slider.Value, controlW - valueW, 0, valueW, toggleH)
+				g.Role(slider.Value, "Body")
+			elseif pill then
+				local holder = settings.RollSoundsRow.RollSoundsPill
+				place(holder, controlX, controlY, controlW, toggleH)
+				holder:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, u(SPACE.Inner))
+				for _, button in rollPills do
+					button.Size = UDim2.fromOffset(toggleW, toggleH)
+					g.Role(button, "Caption", true)
+				end
+			else
+				local toggle = settings[key .. "Toggle"]
+				place(toggle.Parent, controlX, controlY, toggleW, toggleH)
+				local knob = toggle:FindFirstChild("Knob")
+				local caption = knob and knob:FindFirstChildWhichIsA("TextLabel")
+				if caption then
+					g.Role(caption, "Caption", true) -- fits "OFF" inside the knob
+				end
+			end
 		end
 	end
-	footerLine(settings, g, settingsFooterText(showSettings))
+	footerLine(settings, g, settingsFooterText(category))
 	-- PLAYER PROFILE (4.46 settings_profile frame): the cards in two columns (seven since ASCENSION, ASCENSION_SPEC
 	-- 9.5: four rows), 12 px apart; each the name over its value.
 	place(profileHost, left, g.Top, width, g.Height)
@@ -2268,13 +2469,17 @@ RunService.Heartbeat:Connect(function(dt)
 	local position = wrapper.Position
 	wrapper.Position = UDim2.new(0.5, 0, position.Y.Scale, position.Y.Offset)
 end)
--- Session-local audio preference (Client/SoundMute: through SoundGroups, no whole-game hook; lead 2026-11-30, PERF-08)
-local SoundMute = require(client.SoundMute)
+-- SOUND (design doc 4.58: now saved, AudioSettings.Muted; it still silences everything through Client/SoundMute, which
+-- Client/AudioSettingsClient drives from AudioSettings.Changed: SoundGroups, no whole-game hook; lead 2026-11-30, PERF-08)
 settings.SoundToggle.Activated:Connect(function()
-	SoundMute.Set(not SoundMute.IsMuted())
-	switch(settings.SoundToggle, not SoundMute.IsMuted())
+	AudioSettings.Update("Muted", not AudioSettings.Get().Muted)
 	UiFeedback.Play("Toggle")
 end)
+AudioSettings.Changed:Connect(function(current)
+	switch(settings.SoundToggle, not current.Muted)
+	showAudio(current)
+end)
+showAudio(AudioSettings.Get())
 settings.EffectsToggle.Activated:Connect(function()
 	local reduced = player:GetAttribute("ReduceEffects") ~= true
 	player:SetAttribute("ReduceEffects", reduced)
@@ -2292,7 +2497,7 @@ if player:GetAttribute("ReduceEffects") == nil then
 	player:SetAttribute("ReduceEffects", (level >= 1 and level <= 3) or (touchOnly and math.min(view.X, view.Y) <= 500))
 end
 switch(settings.EffectsToggle, player:GetAttribute("ReduceEffects") == true)
-switch(settings.SoundToggle, true)
+switch(settings.SoundToggle, not AudioSettings.Get().Muted)
 
 -- Non-interactive numeric labels must not overflow as saves grow.
 for _, object in ipairs({ hud.MoneyValue, gemsValue, index.IndexProgress }) do
