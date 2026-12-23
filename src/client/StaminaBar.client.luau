@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local RunnerFactory = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RunnerFactory"))
+local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local StaminaConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StaminaConfig"))
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
@@ -101,6 +102,7 @@ local function attach(copy)
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, flash)
 
 	local shown, slot, shownColor, trailTween, trailThread, stopPulse = nil, nil, nil, nil, nil, nil
+	local warned = {} -- RunSlot -> true once RaceStaminaLow played for it in this run (docs/AUDIO_SPEC.md 4.3)
 	-- Low pulse: the stroke turns the low colour and breathes. It stays lit, without the loop, under reduced motion.
 	local function setLow(low)
 		if low == (stopPulse ~= nil) then
@@ -168,7 +170,13 @@ local function attach(copy)
 			end
 		end
 		shown, slot = pct, s
-		setLow(pct * 100 <= StaminaConfig.LOW and pct > 0)
+		local low = pct * 100 <= StaminaConfig.LOW and pct > 0
+		-- One gentle warning per runner when its bar turns red, for the local player's own runner only
+		if low and stopPulse == nil and not warned[s] and owner == Players.LocalPlayer then
+			warned[s] = true
+			UiFeedback.Play("RaceStaminaLow")
+		end
+		setLow(low)
 		if stopPulse and UiMotion.Reduced() then -- switched on mid-pulse: the loop stops, the low colour stays
 			stopPulse()
 			stopPulse = function() end

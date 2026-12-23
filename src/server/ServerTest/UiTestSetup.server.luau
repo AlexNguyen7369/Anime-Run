@@ -1127,14 +1127,14 @@ function setups.hud_unlock(player)
 	unlockHud(player)
 end
 
--- ui_feedback: clients cannot read ServerStorage, so publish what its sound folder holds (docs/UI_FEEDBACK_SPEC.md 1).
-function setups.impact_sounds_report()
+-- ui_feedback: clients cannot read ServerStorage, so publish what the audio bank folder holds (docs/AUDIO_SPEC.md 1).
+function setups.audio_bank_report()
 	local report = {}
-	local folder = game:GetService("ServerStorage"):FindFirstChild("ImpactSounds")
+	local folder = game:GetService("ServerStorage"):FindFirstChild("AudioBank")
 	for _, item in folder and folder:GetChildren() or {} do
 		table.insert(report, { Name = item.Name, Class = item.ClassName, SoundId = item:IsA("Sound") and item.SoundId })
 	end
-	ReplicatedStorage:SetAttribute("UiTestImpactSounds", HttpService:JSONEncode(report))
+	ReplicatedStorage:SetAttribute("UiTestAudioBank", HttpService:JSONEncode(report))
 end
 
 function setups.stat_points(player)
@@ -2254,7 +2254,7 @@ local CLIENT_SETUPS = {
 	showdown_start = true,
 	showdown_win = true,
 	run_visual = true,
-	impact_sounds_report = true,
+	audio_bank_report = true,
 	sidekick_states = true,
 	duel_countdown = true, -- ui_boss: the Invite stays through a real Duel message
 	spy = true, -- ui_duel_pick_close_cancels: the click spy (Remotes.Duel "Cancel"); the full 'restore' removes it

@@ -25,24 +25,19 @@ local TEST_DIRS = { "src/client/UiTest/", "src/server/ServerTest/" }
 
 -- Template Sounds (never played where they are shipped): DataModel path prefix -> the consumer that clones them
 local TEMPLATES = {
-	["ServerStorage.ImpactSounds"] = {
-		Consumer = "src/client/UiFeedback.luau", -- clones each slot from the ReplicatedStorage copy, UiSfx set first
-		Why = "copied to ReplicatedStorage by ImpactSounds.server; UiFeedback clones each into the UiSfx group",
+	["ServerStorage.AudioBank"] = {
+		Consumer = "src/client/UiFeedback.luau", -- clones a bank Sound per play, its SoundGroup set first
+		Why = "the audio bank (docs/AUDIO_SPEC.md 1), copied to ReplicatedStorage by ImpactSounds.server; every cue play clones one into UiSfx / WorldSfx",
 	},
-	["ReplicatedStorage.ImpactSounds"] = {
+	["ReplicatedStorage.AudioBank"] = {
 		Consumer = "src/client/UiFeedback.luau",
-		Why = "ImpactSounds.server's copy; UiFeedback clones each into the UiSfx group",
+		Why = "ImpactSounds.server's copy of the bank; UiFeedback clones each play into its group",
 	},
 }
 -- Sound sites that parent before (or without) a SoundGroup because they land where the mute reaches them.
 -- "<file>:<var>" -> { Parent = the exact right-hand side of its Parent line, Proof = { file, plain text }, Why }
-local PARENT_OK = {
-	["src/client/RollToast/Ui/RacerMotion.luau:pressSound"] = {
-		Parent = "root",
-		Proof = { "src/client/RollToast/RacerUiController.luau", "Attach(playerGui)" },
-		Why = "Motion.Attach(playerGui): the press sound lands under PlayerGui",
-	},
-}
+-- Empty since 2026-12-23 (AUDIO_SPEC 3): RacerMotion's engine press tick is gone; the press plays the bank's UiPress.
+local PARENT_OK = {}
 local NOT_COVERED = {
 	"the place file's own saved content (Workspace and ServerStorage of the .rbxl, e.g. ServerStorage.BakedModels): not in the repo; ImpactSounds.server adopts Workspace at start, sound_groups_live walks it in Studio",
 	"uploaded models' contents (biome, portal, plaza, character assets): fetched at runtime; only their loaders' SoundGroups.Adopt call is checked (loader_*)",
@@ -207,8 +202,12 @@ local workspaceAdopted = fs.isFile("src/server/ImpactSounds.server.luau")
 		~= nil
 local shippedSounds = 0
 
+local bankShipped = {} -- project -> Sounds shipped in ServerStorage.AudioBank
 local function judge(project, dmPath, groupName)
 	shippedSounds += 1
+	if string.sub(dmPath, 1, #"ServerStorage.AudioBank.") == "ServerStorage.AudioBank." then
+		bankShipped[project] = (bankShipped[project] or 0) + 1
+	end
 	local service = string.match(dmPath, "^([^%.]+)")
 	local ok, why = false, nil
 	if groupName then
@@ -315,6 +314,11 @@ for _, project in PROJECTS do
 	else
 		check("project_exists_" .. project, false, "missing")
 	end
+end
+
+-- docs/AUDIO_SPEC.md 7: the check covers the bank; every project ships it (its Sounds are templates, judged above)
+for _, project in PROJECTS do
+	check("bank_shipped_" .. project, (bankShipped[project] or 0) > 0, "no Sound under ServerStorage.AudioBank")
 end
 
 print(

@@ -1,7 +1,8 @@
 --!nonstrict
 -- ui_feedback (design doc 4.33, docs/UI_FEEDBACK_SPEC.md; limits: UiSpec.Feedback). Owned by ui-test-writer.
--- Cue sounds load, the server folder matches the ledger, presets under reduced and normal motion, UiFx pieces, the cue
--- rate limit. The SOUND toggle needs a real click: the sound_off / sound_on clicks run cue_sounds_muted / _restored and
+-- Every cue's bank keys resolve and load, the server folder matches the bank (Shared/AudioBank, docs/AUDIO_SPEC.md 1 and
+-- 3), a play clones into UiSfx at its volume, variants never repeat, voices and the cooldown hold, signature stings never
+-- vary, presets under reduced and normal motion, UiFx pieces. The SOUND toggle needs a real click: the sound_off / sound_on clicks run cue_sounds_muted / _restored and
 -- sound_fixtures_muted / _restored (lead 2026-11-30, PERF-08), all on effective volume (Volume times SoundGroup chain);
 -- cue_sounds_muted also checks raw Sound.Volume stays authored (UI_FEEDBACK_SPEC 2: never writes Sound.Volume).
 -- Expected red until ui-juice u4: pop_grows_gui_with_hover_scale (UiMotion.Pop skips a gui with a HoverScale today).
@@ -15,7 +16,8 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
 local Spec = require(script.Parent.UiSpec)
-local UiSounds = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiSounds"))
+local AudioBank = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AudioBank"))
+local Rules = require(script.Parent.Parent:WaitForChild("UiFeedbackRules"))
 local cfg = Spec.Feedback
 local REDUCE_ATTR = Spec.Accessibility.ReduceAttr
 
@@ -27,36 +29,25 @@ function Checks.Build(h)
 	local client = script.Parent.Parent
 	local scenarios, after = {}, {}
 
-	-- Every Sound of a cue row: { Name under the UiSfx group, slot } (UiFeedback names the Also sound cue .. slot).
-	local function cueSlots(cue, row)
-		local slots = {}
-		if row.Slot then
-			table.insert(slots, { cue, row.Slot })
+	-- Every bank key a cue row can play: its Variants (else its Sound), its OffSound, and <Sound>_1..Tiers.
+	local function cueKeys(row)
+		local keys = {}
+		if row.Variants and #row.Variants > 0 then
+			for _, key in row.Variants do
+				table.insert(keys, key)
+			end
+		elseif row.Sound and not row.Tiers then
+			table.insert(keys, row.Sound)
 		end
-		if row.Also then
-			table.insert(slots, { cue .. row.Also, row.Also })
+		if row.OffSound then
+			table.insert(keys, row.OffSound)
 		end
-		return slots
-	end
-
-	-- Sounds and the Volume each must have with SOUND on, or offenders for what is missing.
-	local function cueSounds(feedback, group)
-		local list, missing = {}, {}
-		for cue, row in feedback.Cues do
-			for _, entry in cueSlots(cue, row) do
-				local sound = group and group:FindFirstChild(entry[1])
-				if sound and sound:IsA("Sound") then
-					table.insert(list, {
-						Sound = sound,
-						Name = entry[1],
-						Volume = entry[2] == row.Also and row.AlsoVolume or row.Volume,
-					})
-				else
-					table.insert(missing, entry[1] .. ": no Sound under " .. cfg.Group)
-				end
+		if row.Tiers and row.Sound then
+			for tier = 1, row.Tiers do
+				table.insert(keys, row.Sound .. "_" .. tier)
 			end
 		end
-		return list, missing
+		return keys
 	end
 
 	local function waitAllLoaded(sounds)
@@ -64,9 +55,9 @@ function Checks.Build(h)
 		local unloaded
 		repeat
 			unloaded = {}
-			for slot, sound in sounds do
+			for key, sound in sounds do
 				if sound.TimeLength <= 0 then
-					table.insert(unloaded, slot .. ": TimeLength 0")
+					table.insert(unloaded, key .. ": TimeLength 0")
 				end
 			end
 			if #unloaded > 0 then
@@ -76,24 +67,42 @@ function Checks.Build(h)
 		return unloaded
 	end
 
+	-- Counts the Sounds a cue play clones into `group` (UiFeedback names each after its cue) while fn runs.
+	local function countMade(group, cue, fn)
+		local made = {}
+		local connection = group.ChildAdded:Connect(function(child)
+			if child.Name == cue and child:IsA("Sound") then
+				table.insert(made, child)
+			end
+		end)
+		fn(made)
+		connection:Disconnect()
+		return made
+	end
+
 	local function replicatedSoundChecks(res, feedback)
 		local folder = ReplicatedStorage:WaitForChild(cfg.Folder, cfg.LoadWait)
 		check(res, "replicated_folder_present", folder ~= nil, true, folder ~= nil)
 		if not folder then
 			return
 		end
-		local sounds, unresolved = {}, {}
+		local sounds, unresolved, noId = {}, {}, {}
 		for cue, row in feedback.Cues do
-			for _, entry in cueSlots(cue, row) do
-				local sound = folder:FindFirstChild(entry[2])
-				if sound and sound:IsA("Sound") then
-					sounds[entry[2]] = sound
+			for _, key in cueKeys(row) do
+				local sound = folder:FindFirstChild(key)
+				if not AudioBank.Assets[key] then
+					table.insert(unresolved, cue .. ": " .. key .. " is not a bank key")
+				elseif not (sound and sound:IsA("Sound")) then
+					table.insert(unresolved, cue .. ": no Sound " .. key .. " in " .. cfg.Folder)
+				elseif sound.SoundId == "" then
+					table.insert(noId, key)
 				else
-					table.insert(unresolved, cue .. ": no Sound " .. entry[2])
+					sounds[key] = sound
 				end
 			end
 		end
-		checkList(res, "every_cue_slot_resolves", unresolved)
+		checkList(res, "every_cue_key_resolves", unresolved)
+		checkList(res, "every_cue_key_has_an_id", noId)
 		local preload = {}
 		for _, sound in sounds do
 			table.insert(preload, sound)
@@ -106,25 +115,63 @@ function Checks.Build(h)
 
 	local function cueSoundChecks(res, feedback, group)
 		check(res, "cue_group_present", group and group.ClassName, "SoundGroup", group and group:IsA("SoundGroup"))
-		local list, wrong = cueSounds(feedback, group)
-		for _, entry in list do
-			if entry.Sound.SoundGroup ~= group then
-				table.insert(wrong, entry.Name .. ": not in the group")
-			end
-			if math.abs(entry.Sound.Volume - entry.Volume) > 0.001 then
-				table.insert(wrong, ("%s: Volume %s, want %s"):format(entry.Name, entry.Sound.Volume, entry.Volume))
-			end
+		if not (group and group:IsA("SoundGroup")) then
+			return
 		end
-		checkList(res, "one_sound_per_cue_at_its_volume", wrong)
-		local inRoll = {}
-		for cue, row in feedback.Cues do
+		task.wait(cfg.RateLimit * 2)
+		local row = feedback.Cues[cfg.RateCue]
+		local sound = feedback.Play(cfg.RateCue)
+		check(
+			res,
+			"cue_play_clones_into_group",
+			sound and sound.Parent == group,
+			true,
+			sound ~= nil and sound.Parent == group
+		)
+		if sound then
+			check(res, "cue_play_group_set", sound.SoundGroup == group, true, sound.SoundGroup == group)
+			local want = row.Volume or AudioBank.Assets[row.Sound].Volume
+			check(res, "cue_play_volume", sound.Volume, want, math.abs(sound.Volume - want) <= 0.001)
+		end
+		local inRoll, varying = {}, {}
+		for cue, r in feedback.Cues do
 			if string.find(cue, "^Roll") or cue == "Turbo" then
-				if table.find(row.Motion or {}, "Burst") then
+				if table.find(r.Motion or {}, "Burst") then
 					table.insert(inRoll, cue)
+				end
+			end
+			if r.Sound and Rules.SIGNATURE[r.Sound] then
+				if r.Variants or (r.PitchJitter or 0) > 0 or (r.VolJitter or 0) > 0 then
+					table.insert(varying, cue)
 				end
 			end
 		end
 		checkList(res, "no_burst_in_the_roll", inRoll)
+		checkList(res, "signature_stings_fixed", varying)
+	end
+
+	-- AUDIO_SPEC 3: variants round-robin with no repeat of the last; Voices caps the Sounds of a cue at once.
+	local function variantChecks(res, feedback, group)
+		local row = feedback.Cues[cfg.VariantCue]
+		local gap = (row and row.Cooldown or cfg.RateLimit) + 0.02
+		local peak = 0
+		local made = countMade(group, cfg.VariantCue, function()
+			for _ = 1, cfg.VariantPlays do
+				feedback.Play(cfg.VariantCue)
+				peak = math.max(peak, #feedback.Live(cfg.VariantCue))
+				task.wait(gap)
+			end
+		end)
+		check(res, "variant_plays", #made, cfg.VariantPlays, #made == cfg.VariantPlays)
+		local repeats = 0
+		for i = 2, #made do
+			if made[i].SoundId == made[i - 1].SoundId then
+				repeats += 1
+			end
+		end
+		check(res, "variant_never_repeats", repeats, 0, repeats == 0)
+		local voices = row and row.Voices or 1
+		check(res, "voices_cap_holds", peak, "<= " .. voices, peak <= voices)
 	end
 
 	-- ServerStorage is not readable here: UiTestSetup publishes the folder's contents as an attribute.
@@ -142,32 +189,26 @@ function Checks.Build(h)
 			check(res, "server_folder_reported", raw, "JSON list of the ServerStorage folder", false)
 			return
 		end
-		local names, extras, wrong = {}, 0, {}
+		local names, wrong = {}, {}
 		for _, item in report do
 			names[item.Name] = true
-			if not table.find(cfg.Impacts, item.Name) then
-				extras += 1
-			end
-			local ledger = UiSounds.Assets[item.Name]
+			local row = AudioBank.Assets[item.Name]
 			if item.Class ~= "Sound" then
 				table.insert(wrong, item.Name .. " is a " .. tostring(item.Class))
-			elseif not ledger then
-				table.insert(wrong, item.Name .. " is not in UiSounds.Assets")
-			elseif ledger.Id ~= item.SoundId then
-				table.insert(wrong, ("%s: SoundId %s, ledger %s"):format(item.Name, item.SoundId, ledger.Id))
-			elseif not (ledger.Creator and ledger.Name) then
-				table.insert(wrong, item.Name .. ": ledger row without Creator or Name")
+			elseif not (row and AudioBank.HasSound(item.Name)) then
+				table.insert(wrong, item.Name .. " is not a bank key with a Sound")
+			elseif row.Id ~= item.SoundId then
+				table.insert(wrong, ("%s: SoundId %s, bank %s"):format(item.Name, item.SoundId, row.Id))
 			end
 		end
 		local missing = {}
-		for _, slot in cfg.Impacts do
-			if not names[slot] then
-				table.insert(missing, slot)
+		for key in AudioBank.Assets do
+			if AudioBank.HasSound(key) and not names[key] then
+				table.insert(missing, key)
 			end
 		end
-		checkList(res, "server_has_every_impact", missing)
-		check(res, "server_extras_count", extras, "<= " .. cfg.MaxExtras, extras <= cfg.MaxExtras)
-		checkList(res, "server_sounds_in_ledger", wrong)
+		checkList(res, "server_has_every_bank_sound", missing)
+		checkList(res, "server_sounds_in_bank", wrong)
 	end
 
 	local function visiblePieces()
@@ -249,19 +290,15 @@ function Checks.Build(h)
 		checkList(res, "reduced_presets_end_at_rest", wrong)
 
 		-- Spec section 2: motion lands at once, sound still plays. Rebirth uses Slam, Burst and Shake.
-		local sound = group and group:FindFirstChild("Rebirth")
-		local played = 0
-		local connection = sound and sound.Played:Connect(function()
-			played += 1
-		end)
 		local frame = newFrame(gui)
-		feedback.Play("Rebirth", frame)
-		check(res, "reduced_cue_shows_no_pieces", visiblePieces(), 0, visiblePieces() == 0)
-		task.wait(cfg.PlayedWait)
-		check(res, "reduced_cue_still_plays_sound", played, ">= 1", played >= 1)
-		if connection then
-			connection:Disconnect()
-			sound:Stop()
+		local made = countMade(group, "Rebirth", function()
+			feedback.Play("Rebirth", frame)
+			check(res, "reduced_cue_shows_no_pieces", visiblePieces(), 0, visiblePieces() == 0)
+			task.wait(cfg.PlayedWait)
+		end)
+		check(res, "reduced_cue_still_plays_sound", #made, ">= 1", #made >= 1)
+		for _, sound in made do
+			sound:Destroy()
 		end
 	end
 
@@ -336,26 +373,20 @@ function Checks.Build(h)
 	end
 
 	local function rateLimitChecks(res, feedback, group)
-		local sound = group and group:FindFirstChild(cfg.RateCue)
-		if not (sound and sound:IsA("Sound")) then
-			check(res, "rate_limit_cue_sound", "missing", cfg.RateCue, false)
-			return
-		end
 		task.wait(cfg.RateLimit * 2) -- clear of any earlier play
-		local played = 0
-		local connection = sound.Played:Connect(function()
-			played += 1
-		end)
-		for _ = 1, 20 do
+		local made = countMade(group, cfg.RateCue, function(list)
+			for _ = 1, 20 do
+				feedback.Play(cfg.RateCue)
+			end
+			task.wait(cfg.PlayedWait)
+			check(res, "rate_limit_plays_once_in_a_tight_loop", #list, 1, #list == 1)
 			feedback.Play(cfg.RateCue)
+			task.wait(cfg.PlayedWait)
+			check(res, "rate_limit_plays_again_after_it", #list, 2, #list == 2)
+		end)
+		for _, sound in made do
+			sound:Destroy()
 		end
-		task.wait(cfg.PlayedWait)
-		check(res, "rate_limit_plays_once_in_a_tight_loop", played, 1, played == 1)
-		feedback.Play(cfg.RateCue)
-		task.wait(cfg.PlayedWait)
-		check(res, "rate_limit_plays_again_after_it", played, 2, played == 2)
-		connection:Disconnect()
-		sound:Stop()
 	end
 
 	function scenarios.ui_feedback(res)
@@ -378,7 +409,10 @@ function Checks.Build(h)
 		serverFolderChecks(res)
 		local group = SoundService:WaitForChild(cfg.Group, cfg.LoadWait)
 		cueSoundChecks(res, feedback, group)
-		rateLimitChecks(res, feedback, group)
+		if group then
+			rateLimitChecks(res, feedback, group)
+			variantChecks(res, feedback, group)
+		end
 
 		if GuiService.ReducedMotionEnabled then
 			h.stateMissing(res, "normal_motion", "roblox_reduced_motion_off", "Roblox Reduced Motion is on")
@@ -437,6 +471,9 @@ function Checks.Build(h)
 			for _, made in muteState.Made do
 				made:Destroy()
 			end
+			for _, entry in muteState.CueProbe do
+				entry.Sound:Destroy()
+			end
 		end
 		muteState = nil
 	end
@@ -475,13 +512,13 @@ function Checks.Build(h)
 			return
 		end
 		clearMuteState()
-		muteState = { Made = {}, Fixtures = {}, Chains = {}, Cue = {}, Character = {} }
+		muteState = { Made = {}, Fixtures = {}, Chains = {}, Cue = {}, Character = {}, CueProbe = {} }
+		-- Cue Sounds live only while they play: a looped cue is held across the clicks as the cue probe
 		local feedbackModule = client:FindFirstChild(cfg.Module)
-		if feedbackModule then
-			local list = cueSounds(require(feedbackModule), SoundService:FindFirstChild(cfg.Group))
-			for _, entry in list do
-				muteState.Cue[entry.Sound] = groupChain(entry.Sound.SoundGroup)
-			end
+		local probe = feedbackModule and require(feedbackModule).Play(cfg.MuteProbeCue)
+		if probe then
+			table.insert(muteState.CueProbe, { Sound = probe, Name = cfg.MuteProbeCue, Volume = probe.Volume })
+			muteState.Cue[probe] = groupChain(probe.SoundGroup)
 		end
 		-- A grouped mix like BiomeEnvironment's Ambience: a SoundGroup nested in another, both not at Volume 1.
 		local outer = Instance.new("SoundGroup")
@@ -554,14 +591,30 @@ function Checks.Build(h)
 		end
 	end
 
-	local function volumeCheck(name, wantFor)
+	-- The held cue probe (prepareSound) and, while muted, a cue played after the click (fresh: silent at once).
+	local function volumeCheck(name, wantFor, fresh)
 		return function(res)
 			local feedbackModule = client:FindFirstChild(cfg.Module)
 			if not feedbackModule then
 				check(res, name, "missing", cfg.Module, false)
 				return
 			end
-			local list, wrong = cueSounds(require(feedbackModule), SoundService:FindFirstChild(cfg.Group))
+			local list, wrong = table.clone(muteState and muteState.CueProbe or {}), {}
+			if #list == 0 then
+				table.insert(wrong, cfg.MuteProbeCue .. ": no cue probe (run sound_off first; is the bank loaded?)")
+			end
+			if fresh then
+				task.wait(cfg.RateLimit * 2)
+				local sound = require(feedbackModule).Play(cfg.MuteFreshCue)
+				if sound then
+					table.insert(
+						list,
+						{ Sound = sound, Name = cfg.MuteFreshCue .. " (played while muted)", Fresh = true }
+					)
+				else
+					table.insert(wrong, cfg.MuteFreshCue .. ": did not play while muted")
+				end
+			end
 			for _, entry in list do
 				local want = wantFor(entry)
 				local now = effectiveVolume(entry.Sound)
@@ -576,17 +629,13 @@ function Checks.Build(h)
 	end
 	local cueSoundsMutedEffective = volumeCheck("cue_sounds_muted", function()
 		return 0
-	end)
-	-- UI_FEEDBACK_SPEC 2: never writes Sound.Volume (lead 2026-11-30). The toggle silences the UiSfx group, so while
-	-- muted every cue Sound keeps its raw Sound.Volume at its row Volume (AlsoVolume for an Also sound). Limit: 0.001.
+	end, true)
+	-- AUDIO_SPEC 2 / UI_FEEDBACK_SPEC 2: never writes Sound.Volume. The toggle silences the UiSfx group, so while muted
+	-- the cue probe keeps its raw Sound.Volume. Limit: 0.001.
 	function after.cue_sounds_muted(res)
 		cueSoundsMutedEffective(res)
-		local feedbackModule = client:FindFirstChild(cfg.Module)
-		if not feedbackModule then
-			return -- cue_sounds_muted already failed on the missing module
-		end
-		local list, wrong = cueSounds(require(feedbackModule), SoundService:FindFirstChild(cfg.Group))
-		for _, entry in list do
+		local wrong = {}
+		for _, entry in muteState and muteState.CueProbe or {} do
 			local raw = entry.Sound.Volume
 			if math.abs(raw - entry.Volume) > 0.001 then
 				table.insert(wrong, ("%s: Sound.Volume %s, want %s"):format(entry.Name, raw, entry.Volume))
@@ -594,7 +643,7 @@ function Checks.Build(h)
 		end
 		checkList(res, "cue_sounds_muted_raw_volume_kept", wrong)
 	end
-	-- Authored: the row's Volume times the cue's group chain as it was before muting (UiSfx's own Volume included)
+	-- Authored: the probe's Volume times its group chain as it was before muting (UiSfx's own Volume included)
 	after.cue_sounds_restored = volumeCheck("cue_sounds_restored", function(entry)
 		local chain = muteState and muteState.Cue[entry.Sound]
 		return chain and entry.Volume * chain

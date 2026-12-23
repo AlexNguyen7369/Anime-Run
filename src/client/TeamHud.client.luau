@@ -807,6 +807,8 @@ ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RunEvent").OnClientEvent
 		UiFeedback.Play("TagIn")
 	elseif ev.Kind == "Exhausted" then
 		UiFeedback.Play("Exhausted", row)
+	elseif ev.Kind == "PowerUpTaken" then -- docs/AUDIO_SPEC.md 4.3 (Client/PowerUpView pops the ring)
+		UiFeedback.Play(ev.Type == "Stamina" and "RacePowerStamina" or "RacePowerSpeed")
 	end
 end)
 

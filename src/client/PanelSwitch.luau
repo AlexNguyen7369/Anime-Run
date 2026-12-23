@@ -538,6 +538,7 @@ function PanelSwitch.Close(name)
 			return
 		end
 		wanted[name] = false
+		UiFeedback.Play("PanelClose") -- docs/AUDIO_SPEC.md 4.2 (was never wired)
 		if accents[name] and UiTransition.Play(accents[name]) then
 			task.delay(UiTransition.Cover(), function()
 				if wanted[name] == false then

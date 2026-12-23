@@ -255,7 +255,8 @@ local function showCountdown(message)
 		countdown.Text = text
 		if text ~= lastTick then
 			lastTick = text
-			UiFeedback.Play("DuelTick", countdown)
+			-- docs/AUDIO_SPEC.md 4.3: the duel countdown is DuelTick (RaceDuelTick, Pop) per number; RaceGo on GO
+			UiFeedback.Play(if text == "GO!" then "RaceGo" else "DuelTick", countdown)
 		end
 	end
 	task.spawn(function()

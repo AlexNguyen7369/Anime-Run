@@ -937,6 +937,9 @@ function Asc.Send()
 		return remotes:WaitForChild(Asc.Config.REMOTE):InvokeServer()
 	end)
 	Asc.Reply = ok and (success and "ASCENDED!" or tostring(message)) or "Connection error"
+	if ok and success then
+		UiFeedback.Play("MetaAscension") -- docs/AUDIO_SPEC.md 4.2: its own signature sting
+	end
 	Asc.Busy = false
 	Asc.Refresh()
 	local reply = Asc.Reply
@@ -1012,7 +1015,7 @@ end
 settings.AutoToggle.Activated:Connect(function()
 	player:SetAttribute("TopDownView", player:GetAttribute("TopDownView") ~= true)
 	refreshTopDown()
-	UiFeedback.Play("Toggle")
+	UiFeedback.Play("Toggle", nil, { Off = player:GetAttribute("TopDownView") ~= true })
 end)
 refreshTopDown()
 
@@ -1035,7 +1038,7 @@ PanelSwitch.SetBack("Settings", RollOptions.Back)
 settings.TrackCameraToggle.Activated:Connect(function()
 	player:SetAttribute("TrackCamera", player:GetAttribute("TrackCamera") == false)
 	refreshTrackCamera()
-	UiFeedback.Play("Toggle")
+	UiFeedback.Play("Toggle", nil, { Off = player:GetAttribute("TrackCamera") == false })
 end)
 refreshTrackCamera()
 
@@ -1047,7 +1050,7 @@ end
 settings.GhostToggle.Activated:Connect(function()
 	player:SetAttribute("GhostRace", player:GetAttribute("GhostRace") == false)
 	refreshGhost()
-	UiFeedback.Play("Toggle")
+	UiFeedback.Play("Toggle", nil, { Off = player:GetAttribute("GhostRace") == false })
 end)
 refreshGhost()
 
@@ -2216,10 +2219,24 @@ end
 -- it counts up, in place of that gain's plain "+$X".
 local CASH_OUT_COVER = 0.5 -- s: a gain this close to a cash-out notice is that payout (either may replicate first)
 local lastCashOut = -math.huge
+-- docs/AUDIO_SPEC.md 4.3: the cash-out coin ladder's tier (RaceCashOut_1..5) from the payout the server sent, as a
+-- share of the Money shown (old or new: either may replicate first; placeholder steps 1 %, 5 %, 15 %, 40 %)
+local CASH_OUT_TIERS = { 0.01, 0.05, 0.15, 0.4 }
+local function cashOutTier(amount)
+	local share = amount / math.max(1, money.Value)
+	local tier = 1
+	for i, step in CASH_OUT_TIERS do
+		if share >= step then
+			tier = i + 1
+		end
+	end
+	return tier
+end
 remotes:WaitForChild("RunEvent").OnClientEvent:Connect(function(ev)
 	if type(ev) == "table" and ev.Kind == "CashOut" and type(ev.Amount) == "number" and ev.Amount > 0 then
 		lastCashOut = os.clock()
 		floatAtMoney("Cashed out +" .. format.MoneyText(ev.Amount))
+		UiFeedback.Play("RaceCashOut", nil, { Tier = cashOutTier(ev.Amount) })
 	end
 end)
 local lastMoney = money.Value

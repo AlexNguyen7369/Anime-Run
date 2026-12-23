@@ -1,69 +1,61 @@
 --!nonstrict
--- One table of UI moments: cue name to sound and motion (design doc 4.33, docs/UI_FEEDBACK_SPEC.md section 2; the pairing
--- is the SFX audit in docs/UI_AUDIT.md, every value a placeholder). Display only.
+-- One table of moments: cue name to sound and motion (design doc 4.33 / 4.58, docs/AUDIO_SPEC.md section 3,
+-- docs/UI_FEEDBACK_SPEC.md section 2). The rows live in the UiFeedbackCues folder (Core here, World by Lane C), each Sound
+-- is a key of the one audio bank (Shared/AudioBank, the Sounds copied to ReplicatedStorage.AudioBank at start), and the
+-- playback rules (variants, jitter, voices, cooldown, tiers, ROLL SOUNDS) are Client/UiFeedbackRules. Display only.
+-- Each play clones the key's bank Sound into its SoundGroup (UiSfx, or WorldSfx for PlayAt), Volume and SoundGroup set
+-- before it is parented: the SOUND toggle (Client/SoundMute) silences it through the group, and nothing writes a played
+-- Sound's Volume (Stop's fade tweens a per-Sound group nested in its own).
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AudioBank = require(Shared:WaitForChild("AudioBank"))
+local SoundGroups = require(Shared:WaitForChild("SoundGroups"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local Rules = require(script.Parent:WaitForChild("UiFeedbackRules"))
+
+-- Lane A's Shared/AudioSettings (ROLL SOUNDS): optional until it lands; missing means "All".
+local okSettings, AudioSettings = pcall(function()
+	return require(Shared:FindFirstChild("AudioSettings"))
+end)
+if not okSettings then
+	AudioSettings = nil
+end
 
 local UiFeedback = {}
 
-local RATE_LIMIT = 0.05
+UiFeedback.UI_GROUP = "UiSfx"
+UiFeedback.WORLD_GROUP = SoundGroups.WORLD or "WorldSfx"
+UiFeedback.ROLLOFF = { Min = 10, Max = 60 } -- studs, PlayAt (AUDIO_SPEC 4.5, placeholder)
 
--- Slot, Volume: its Sound (no Slot: silent on purpose). Also, AlsoVolume: a second slot. Pitch: PlaybackSpeed.
--- OptIn: the audit's "only sometimes" sounds; they play only with opts.Sound = true.
--- Motion: UiMotion presets run in order. No Motion: the call site keeps its own (Mark, Fade, SlideIn, a roll's Pop).
-UiFeedback.Cues = {
-	PanelOpen = { Slot = "Whoosh", Volume = 0.3 },
-	PanelClose = {},
-	TabSwitch = { Slot = "Tap", Volume = 0.2 },
-	ShopBought = { Slot = "Chime", Volume = 2.5, Motion = { "Pop" } },
-	MarketBought = { Slot = "Coin", Volume = 1.35, Motion = { "Impact", "Fly" } },
-	Equip = { Slot = "Thunk", Volume = 0.3, Motion = { "Pop" } },
-	UpgradeBought = { Slot = "Coin", Volume = 1.2, Motion = { "Impact" } },
-	Denied = { Slot = "Denied", Volume = 1.05, Motion = { "Shake" } },
-	DailyClaim = { Slot = "Chime", Volume = 3, Motion = { "Slam", "Burst" } },
-	QuestClaim = { Slot = "Chime", Volume = 2.25, Motion = { "Pop", "Shine", "Burst" } },
-	Rebirth = { Slot = "Boom", Volume = 0.8, Motion = { "Slam", "Burst", "Shake" } },
-	RebirthBar = { Motion = { "Fill" } }, -- the requirement bar following Money; not a moment, so silent
-	Toggle = { Slot = "Tap", Volume = 0.2 },
-	-- Roll rows: no Burst (ROLL_ANIMATION_SPEC bans speed streaks).
-	RollTick = { Slot = "Tap", Volume = 0.05, OptIn = true },
-	RollLand1 = {},
-	RollLand2 = { Slot = "Tap", Volume = 0.15 },
-	RollLand3 = { Slot = "Thunk", Volume = 0.35, Motion = { "Pop" } },
-	RollLand4 = { Slot = "Crack", Volume = 0.36, Motion = { "Impact" } },
-	RollLand5 = { Slot = "Boom", Volume = 0.7, Motion = { "Shine" } },
-	RollSecret = { Slot = "Boom", Also = "Chime", Volume = 0.9, AlsoVolume = 4.5, Motion = { "Slam", "Shake" } },
-	EnemyVs = { Slot = "Slash", Volume = 0.5, Motion = { "Slam" } },
-	EnemyDefeated = { Slot = "Crack", Volume = 0.42, Motion = { "Slam", "Burst" } },
-	EnemyPass = { Slot = "Tap", Volume = 0.15, OptIn = true, Motion = { "Pop" } },
-	LoseRibbon = { Slot = "Thunk", Volume = 0.6, Motion = { "Impact" } },
-	LoseRow = { Slot = "Tap", Volume = 0.1, OptIn = true },
-	MoneySmall = {},
-	MoneyBig = { Slot = "Coin", Volume = 1.2, Motion = { "Fly" } },
-	Turbo = { Slot = "Crack", Volume = 0.21, Motion = { "Pop", "Fill", "Shine" } },
-	TagIn = { Slot = "Whoosh", Volume = 0.5, Motion = { "Pop" } },
-	Exhausted = { Slot = "Thunk", Volume = 0.4, Motion = { "Shake" } },
-	BadgeNew = { Slot = "Tap", Volume = 0.1, OptIn = true },
-	ToastLow = {},
-	ToastMid = { Slot = "Whoosh", Volume = 0.4 },
-	ToastHigh = { Slot = "Thunk", Volume = 0.5, Motion = { "Slam" } },
-	CheckpointBonus = { Slot = "Chime", Volume = 2, Motion = { "Pop", "Fly" } },
-	StarterPick = { Slot = "Crack", Volume = 0.36, Motion = { "Slam" } },
-	AutoOn = { Slot = "Chime", Volume = 2.25, Motion = { "Burst" } }, -- the auto-roll tutorial's last step (design doc 4.21)
-	DuelTick = { Slot = "Tap", Volume = 0.3, Motion = { "Pop" } },
-	DuelInvite = { Slot = "Chime", Volume = 2, Motion = { "Pop" } },
-	DuelWin = { Slot = "Boom", Volume = 0.7, Motion = { "Slam", "Burst" } },
-	DuelLose = { Slot = "Thunk", Volume = 0.5, Motion = { "Shake" } },
-	BossScream = { Motion = { "Shake" } }, -- no sound until BossRoar is approved (BossVfx "cue:")
-}
+-- The merged rows of every ModuleScript in UiFeedbackCues (UiFeedbackRules.Merge: Core first, a later module replaces).
+local modules = {}
+for _, m in script.Parent:WaitForChild("UiFeedbackCues"):GetChildren() do
+	if m:IsA("ModuleScript") then
+		table.insert(modules, { Name = m.Name, Cues = require(m) })
+	end
+end
+UiFeedback.Cues, UiFeedback.Replaced = Rules.Merge(modules)
 
-local sounds = {} -- cue -> its Sounds, filled when the copied folder has arrived; until then cues only run motion
-local lastPlayed = {}
+local templates = {} -- bank key -> its Sound in ReplicatedStorage.AudioBank, once the folder has arrived
+local state = {} -- cue -> { Last, LastAt }
+local live = {} -- cue -> its playing Sounds, oldest first
+local lastCueAt = -math.huge -- os.clock() of the last cue that asked for a sound (UiPress skips the same press)
 local warned = {}
+local random = Random.new()
+local ctx = {
+	Bank = AudioBank.Assets,
+	Rand = function(n)
+		return random:NextInteger(1, n)
+	end,
+	Uniform = function()
+		return random:NextNumber()
+	end,
+}
 
 local function warnOnce(message)
 	if not warned[message] then
@@ -72,64 +64,146 @@ local function warnOnce(message)
 	end
 end
 
+-- SoundService.<name> (Lane A's SoundGroups.Get when it has landed), made on first use, never duplicated
+local function topGroup(name)
+	if SoundGroups.Get then
+		return SoundGroups.Get(name)
+	end
+	local group = SoundService:FindFirstChild(name)
+	if not (group and group:IsA("SoundGroup")) then
+		group = Instance.new("SoundGroup")
+		group.Name = name
+		group.Volume = 1
+		group.Parent = SoundService
+	end
+	return group
+end
+
+-- A cue's own group under UiSfx (row.Group): its volume is the call site's to set (UiFeedback.SetGroupVolume)
+local function cueGroup(name)
+	local parent = topGroup(UiFeedback.UI_GROUP)
+	local group = parent:FindFirstChild(name)
+	if not (group and group:IsA("SoundGroup")) then
+		group = Instance.new("SoundGroup")
+		group.Name = name
+		group.Volume = 1
+		group.Parent = parent
+	end
+	return group
+end
+
 task.spawn(function()
-	local folder = ReplicatedStorage:WaitForChild("ImpactSounds", 30)
+	local folder = ReplicatedStorage:WaitForChild("AudioBank", 30)
 	if not folder then
-		warnOnce("ReplicatedStorage.ImpactSounds is missing: cues stay silent")
+		warnOnce("ReplicatedStorage.AudioBank is missing: cues stay silent")
 		return
 	end
-	local UiSounds = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiSounds"))
-	local templates = {}
-	for slot in UiSounds.Assets do
-		templates[slot] = folder:WaitForChild(slot, 5)
-		if not templates[slot] then
-			warnOnce("no Sound for slot " .. slot)
+	local preload = {}
+	for _, row in UiFeedback.Cues do
+		local keys = table.clone(Rules.Keys(row))
+		if row.OffSound then
+			table.insert(keys, row.OffSound)
 		end
-	end
-	local group = Instance.new("SoundGroup")
-	group.Name = "UiSfx"
-	group.Parent = SoundService
-	local all = {}
-	for cue, row in UiFeedback.Cues do
-		local list = {}
-		for _, slot in { row.Slot, row.Also } do
-			if templates[slot] then
-				local sound = templates[slot]:Clone()
-				sound.Name = #list == 0 and cue or cue .. slot
-				-- The SOUND toggle (Client/SoundMute) silences cues through UiSfx, a top group it zeroes; it never
-				-- writes Sound.Volume. The group is set before parenting, so a cue made while muted is silent at once.
-				sound.Volume = slot == row.Also and row.AlsoVolume or row.Volume
-				sound.SoundGroup = group
-				sound.Parent = group
-				table.insert(list, sound)
-				table.insert(all, sound)
+		if row.Tiers and row.Sound then
+			for tier = 1, row.Tiers do
+				table.insert(keys, row.Sound .. "_" .. tier)
 			end
 		end
-		sounds[cue] = list
+		for _, key in keys do
+			if not templates[key] and AudioBank.HasSound(key) then
+				local sound = folder:WaitForChild(key, 5)
+				if sound and sound:IsA("Sound") then
+					templates[key] = sound
+					if sound.SoundId ~= "" then
+						table.insert(preload, sound)
+					end
+				else
+					warnOnce("no Sound for bank key " .. key)
+				end
+			end
+		end
 	end
-	ContentProvider:PreloadAsync(all)
+	ContentProvider:PreloadAsync(preload)
 end)
 
-local function playSound(cue, row, opts)
-	if row.OptIn and not opts.Sound then
-		return
+local function prune(cue)
+	local list = live[cue]
+	if not list then
+		return {}
 	end
-	local now = os.clock()
-	if lastPlayed[cue] and now - lastPlayed[cue] < RATE_LIMIT then
-		return
+	for i = #list, 1, -1 do
+		local sound = list[i]
+		if not sound.Parent or (not sound.IsPlaying and not sound.Looped) then
+			table.remove(list, i)
+			if sound.Parent then
+				sound:Destroy()
+			end
+		end
 	end
-	lastPlayed[cue] = now
-	for _, sound in sounds[cue] or {} do
-		sound.PlaybackSpeed = opts.Pitch or row.Pitch or 1
-		-- Restarts a sound still playing, like HudPressSound.
-		sound:Stop()
-		sound:Play()
+	return list
+end
+
+local function duck(plan)
+	if plan.Duck and SoundGroups.Duck then
+		local ok, err = pcall(SoundGroups.Duck, plan.Duck.To or 0, plan.Duck.Hold or 1)
+		if not ok then
+			warnOnce("Duck failed: " .. tostring(err))
+		end
 	end
+end
+
+-- Plays `cue`'s sound under `parent` (nil: its group, 2D). Returns the Sound, or nil when nothing plays.
+local function playSound(cue, row, opts, parent)
+	if row.Sound or row.Variants then
+		lastCueAt = os.clock()
+	end
+	state[cue] = state[cue] or {}
+	ctx.Now = os.clock()
+	ctx.RarePlus = AudioSettings ~= nil
+		and AudioSettings.RollSoundsRarePlus ~= nil
+		and AudioSettings.RollSoundsRarePlus() == true
+	local plan = Rules.Plan(row, opts, state[cue], ctx)
+	local template = plan and templates[plan.Key]
+	if not (template and template.SoundId ~= "") then
+		return nil
+	end
+	local list = prune(cue)
+	for _ = 1, Rules.Excess(list, plan.Voices) do
+		local oldest = table.remove(list, 1)
+		oldest:Destroy()
+	end
+	local group = parent and topGroup(UiFeedback.WORLD_GROUP)
+		or (plan.Group and cueGroup(plan.Group))
+		or topGroup(UiFeedback.UI_GROUP)
+	local sound = template:Clone()
+	sound.Name = cue
+	sound.Volume = plan.Volume
+	sound.PlaybackSpeed = plan.Pitch
+	sound.Looped = plan.Looped
+	if parent then
+		sound.RollOffMinDistance = UiFeedback.ROLLOFF.Min
+		sound.RollOffMaxDistance = UiFeedback.ROLLOFF.Max
+	end
+	-- The group before the parent: a Sound made while muted is silent at once (sound_group_check)
+	sound.SoundGroup = group
+	sound.Parent = parent or group
+	if not plan.Looped then
+		sound.Ended:Once(function()
+			sound:Destroy()
+		end)
+	end
+	sound:Play()
+	table.insert(list, sound)
+	live[cue] = list
+	duck(plan)
+	return sound
 end
 
 -- opts (all optional): Origin (gui or Vector2 for Burst and Fly, default gui), Target (Fly's gui; none: no coins), Count,
 -- OnLanded (Fly), Color (shards, coins, flash), Pitch, Sound (see OptIn), Bar and Goal (Fill's bar and its goal Size),
--- NoBurst (the Burst is skipped), NoShake (Impact without its Shake). Never yields. The rate limit covers the sound only: dropping motion would drop a gui's Pop and a Fly's OnLanded.
+-- NoBurst (the Burst is skipped), NoShake (Impact without its Shake), Tier (a tiered row's <Sound>_<Tier>), Off (a toggle
+-- turned off). Never yields. Returns the Sound that plays, or nil. The cooldown covers the sound only: dropping motion
+-- would drop a gui's Pop and a Fly's OnLanded.
 function UiFeedback.Play(cue, gui, opts)
 	local row = UiFeedback.Cues[cue]
 	if not row then
@@ -141,7 +215,7 @@ function UiFeedback.Play(cue, gui, opts)
 	if cue == "Denied" and gui and gui:IsA("GuiButton") and not gui.Active then
 		gui = nil
 	end
-	playSound(cue, row, opts)
+	local sound = playSound(cue, row, opts)
 	for _, preset in row.Motion or {} do
 		if preset == "Fly" then
 			UiMotion.Fly(opts.Origin or gui, opts.Target, opts.Count or 8, opts.Color, opts.OnLanded)
@@ -162,6 +236,68 @@ function UiFeedback.Play(cue, gui, opts)
 			end
 		end
 	end
+	return sound
+end
+
+-- A world sound (3D, WorldSfx) at `parent` (a BasePart or an Attachment): AUDIO_SPEC 4.5. Sound only. Returns the Sound.
+function UiFeedback.PlayAt(cue, parent, opts)
+	local row = UiFeedback.Cues[cue]
+	if not row then
+		warnOnce("unknown cue " .. tostring(cue))
+		return nil
+	end
+	if not (typeof(parent) == "Instance" and (parent:IsA("BasePart") or parent:IsA("Attachment"))) then
+		warnOnce("PlayAt " .. tostring(cue) .. ": no part or attachment")
+		return nil
+	end
+	return playSound(cue, row, opts or {}, parent)
+end
+
+-- Stops a Sound this module played, or every playing Sound of a cue name, fading over `fade` s (0: at once).
+function UiFeedback.Stop(target, fade)
+	local list = type(target) == "string" and prune(target) or { target }
+	for _, sound in table.clone(list) do
+		if typeof(sound) == "Instance" and sound.Parent then
+			if fade and fade > 0 and sound.SoundGroup then
+				-- AUDIO_SPEC 2: never write Sound.Volume. The fade moves the Sound into its own group (nested in the
+				-- one it had, so the mute and sliders still reach it) and tweens that group's Volume.
+				local fader = Instance.new("SoundGroup")
+				fader.Name = sound.Name .. "Fade"
+				fader.Volume = 1
+				fader.Parent = sound.SoundGroup
+				sound.SoundGroup = fader
+				local tween = TweenService:Create(fader, TweenInfo.new(fade), { Volume = 0 })
+				tween.Completed:Once(function()
+					sound:Destroy()
+					fader:Destroy()
+				end)
+				tween:Play()
+			else
+				sound:Destroy()
+			end
+		end
+	end
+end
+
+-- The playing Sounds of `cue`, oldest first (tests and loops).
+function UiFeedback.Live(cue)
+	return table.clone(prune(cue))
+end
+
+-- The Volume of a cue's own group (a row's Group, under UiSfx), e.g. the run wind following speed. Never a top group.
+function UiFeedback.SetGroupVolume(name, volume)
+	cueGroup(name).Volume = math.clamp(volume, 0, 1)
+end
+
+-- The button press tick (AUDIO_SPEC 3): UiPress, skipped when the same press also plays a cue. It waits for the frame's
+-- other press handlers (deferred), then plays only if none of them asked for a sound since the press.
+function UiFeedback.Press()
+	local pressedAt = os.clock()
+	task.defer(function()
+		if lastCueAt < pressedAt then
+			UiFeedback.Play("UiPress")
+		end
+	end)
 end
 
 -- The HUD's Money number, the far end of a Fly; nil before the HUD exists.

@@ -84,7 +84,7 @@ local function tellColor(rarity)
 	return rarity == "Secret" and Color3.fromRGB(215, 120, 255) or SidekickView.RarityColor(rarity)
 end
 local function landCue(rarity)
-	return SidekickView.LAND_CUES[rarity] or "RollLand1"
+	return SidekickView.LAND_CUES[rarity] or "RollCommon"
 end
 
 -- Plays `results` ({ Id, Sold }, or { Row } for a catalog row of another kind) over the game world. onClose runs when the player clicks
