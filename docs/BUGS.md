@@ -2,7 +2,7 @@
 
 Format: name | kind (fault/failure) | file:line | found-by | summary
 
-- (OPEN 2026-12-22, follow-up for the product agent after PR #50 merges; small leak, no visible fault) team-hud-camera-listener-leak | fault | src/client/TeamHud.client.luau:297-305 (watchCamera) | PR #50 review (non-blocking) | watchCamera runs on every CurrentCamera change and connects a new ViewportSize listener on the new camera, but never disconnects the one on the old camera, so each camera swap leaves a listener (and its placeUnderPanel closure) behind. Fix: keep the connection and disconnect it before connecting the next.
+- (FIXED 2026-12-23: watchCamera keeps one connection and disconnects it before connecting the next) team-hud-camera-listener-leak | fault | src/client/TeamHud.client.luau:297-305 (watchCamera) | PR #50 review (non-blocking) | watchCamera runs on every CurrentCamera change and connects a new ViewportSize listener on the new camera, but never disconnects the one on the old camera, so each camera swap leaves a listener (and its placeUnderPanel closure) behind. Fix: keep the connection and disconnect it before connecting the next.
 
 - (OPEN 2026-12-22, follow-up for the test-writer after PR #50 merges; test file, comment only) track-chain-w2-cash-citation | failure | src/server/ServerTest/TrackChainTests.luau:589 | PR #50 review (non-blocking) | The runner_pad_cash_literal comment cites docs/WORLD2_SPEC.md:221-234 for World 2's Cash; the Cash table is at 230-234 (221-229 are the Rewards text and the reading chosen). Fix: cite 230-234.
 

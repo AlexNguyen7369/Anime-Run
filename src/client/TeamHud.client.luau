@@ -294,10 +294,15 @@ local function placeUnderPanel()
 	overlay.Visible = not hide
 end
 PanelSwitch.OnChange(placeUnderPanel)
+local viewportConn -- one ViewportSize listener at a time: the old camera's is dropped on a CurrentCamera change
 local function watchCamera()
+	if viewportConn then
+		viewportConn:Disconnect()
+		viewportConn = nil
+	end
 	local camera = workspace.CurrentCamera
 	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeUnderPanel)
+		viewportConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeUnderPanel)
 	end
 	placeUnderPanel()
 end
