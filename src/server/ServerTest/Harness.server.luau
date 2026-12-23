@@ -75,6 +75,17 @@ local function runBatch()
 	end
 	print("[SERVERTEST] START")
 	warmUp()
+	-- The real players' load state before the first scenario: a join load that failed (DataFailed from the start) is told
+	-- apart from a scenario that changed it (real_players_load_state_kept below).
+	for _, player in game:GetService("Players"):GetPlayers() do
+		print(
+			("[SERVERTEST] REAL_PLAYER %s DataLoaded=%s DataFailed=%s"):format(
+				player.Name,
+				tostring(player:GetAttribute("DataLoaded")),
+				tostring(player:GetAttribute("DataFailed"))
+			)
+		)
+	end
 
 	-- Track the worst frame time per scenario (reported as metrics.max_dt).
 	local maxDt = 0
@@ -155,17 +166,29 @@ local function runBatch()
 		table.move(found, 1, #found, #names + 1, names)
 	end
 
+	local Support = require(script.Parent.AcceptanceSupport)
 	for _, name in names do
 		maxDt = 0
+		local realBefore = Support.realPlayersSnapshot()
 		local ok, res = pcall(Scenarios.Run, name)
 		if not ok then
 			res = { scenario = name, pass = false, error = tostring(res), checks = {}, metrics = {} }
 		end
 		-- audit 2026-11-29 T-18: put back every production value a test patched through AcceptanceSupport.patch; one
 		-- left patched by a scenario that did not error is a fail of that scenario (it would alter every later one)
-		local leftPatched = require(script.Parent.AcceptanceSupport).restoreAll()
+		local leftPatched = Support.restoreAll()
 		if leftPatched > 0 and type(res.checks) == "table" then
 			table.insert(res.checks, { name = "patches_restored", value = leftPatched, limit = 0, pass = false })
+			res.pass = false
+		end
+		-- lead 2026-12-21: a scenario that leaves a real player's DataLoaded / DataFailed changed fails, and the state is
+		-- put back (every later scenario that needs a loaded real player would fail for it, depending on the order)
+		local realChanged, realWhat = Support.realPlayersRestore(realBefore)
+		if realChanged > 0 and type(res.checks) == "table" then
+			table.insert(
+				res.checks,
+				{ name = "real_players_load_state_kept", value = realWhat, limit = 0, pass = false }
+			)
 			res.pass = false
 		end
 		-- audit 2026-11-29 T-09: a scenario that ran zero checks (body skipped or emptied) is a fail, never a pass

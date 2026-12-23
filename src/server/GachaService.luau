@@ -296,7 +296,16 @@ local function owns(player, id)
 end
 
 GachaService.Owns = owns
--- Bag spaces in use: every copy takes 1 (design doc 4.36). Copies counts the duplicates after the first.
+
+-- Whether a character takes space in this place's bag: only this world's cast does (owner 2026-12-21,
+-- BAG_AND_AUTOSELL_SPEC "Space"; the roster is shared across worlds, design doc 4.47). A character with no World (the
+-- starter picks, the starter, Kami) and an id the catalog no longer knows count in every world (proposed reading).
+function GachaService.InBag(id)
+	local spec = CharacterCatalog.Get(id)
+	return not spec or spec.World == nil or spec.World == WorldConfig.Id
+end
+
+-- Bag spaces in use: every copy of this world's cast takes 1 (design doc 4.36). Copies counts the duplicates after the first.
 function GachaService.BagUsed(player)
 	local data = player:FindFirstChild("GachaData")
 	if not data then
@@ -304,7 +313,9 @@ function GachaService.BagUsed(player)
 	end
 	local used = 0
 	for _, entry in data:GetChildren() do
-		used += 1 + cleanCopies(entry:GetAttribute("Copies"))
+		if GachaService.InBag(entry.Name) then
+			used += 1 + cleanCopies(entry:GetAttribute("Copies"))
+		end
 	end
 	return used
 end

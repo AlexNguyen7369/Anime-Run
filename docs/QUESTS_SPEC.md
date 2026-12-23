@@ -48,9 +48,9 @@ fixed where the change log rules them ("Win 3 races", "Win 20 races"), else **pr
 - Daily quests reset at 00:00 UTC: period key `floor(now / 86400)` (`src/shared/QuestConfig.luau:7`, `:73`).
 - Weekly quests reset at Monday 00:00 UTC: key `floor((now + 3 days) / 604800)` (`src/shared/QuestConfig.luau:8`,
   `:71`).
-- When the key changes, that period's progress and claims start empty (`src/server/QuestService.luau:42-51`). The
-  reset happens on the player's next progress, claim, load or save (`src/server/QuestService.luau:55`, `:87`, `:103`,
-  `:138`).
+- When the key changes, that period's progress and claims start empty (`src/server/QuestService.luau:43-52`). The
+  reset happens on the player's next progress, claim, load or save (`src/server/QuestService.luau:56`, `:88`, `:104`,
+  `:139`).
 - `QuestConfig.SecondsUntil` gives the seconds to the next reset (`src/shared/QuestConfig.luau:76-81`).
 
 | Number | Value | Status |
@@ -61,41 +61,41 @@ fixed where the change log rules them ("Win 3 races", "Win 20 races"), else **pr
 ## Progress
 
 The server counts every metric; a metric adds 1 to each unclaimed quest of that metric in both periods, capped at
-the quest's target (`src/server/QuestService.luau:98-117`).
+the quest's target (`src/server/QuestService.luau:99-118`).
 
 | Metric | Counted when | Where |
 |---|---|---|
-| Races | the runner wins a track against its enemy (not while travelling) | `src/server/RaceService.luau:487-493` |
-| Rolls | every roll, an auto-sold roll included | `src/server/GachaService.luau:419` |
-| Discoveries | a roll gives a character the player did not own | `src/server/GachaService.luau:420-422` |
-| Potions | the player uses a potion | `src/server/BoostService.luau:134` |
+| Races | the runner wins a track against its enemy (not while travelling) | `src/server/RaceService.luau:545-551` |
+| Rolls | every roll, an auto-sold roll included | `src/server/GachaService.luau:476` |
+| Discoveries | a roll gives a character the player did not own | `src/server/GachaService.luau:478-480` |
+| Potions | the player uses a potion | `src/server/BoostService.luau:135` |
 
 ## Claims
 
-- `Remotes.QuestClaim` (RemoteFunction) takes `(weekly: boolean, id: string)` (`src/server/QuestService.luau:167-179`).
-- Refused with a reason, changing nothing (`src/server/QuestService.luau:128-150`, `:162-178`): before the save loads
+- `Remotes.QuestClaim` (RemoteFunction) takes `(weekly: boolean, id: string)` (`src/server/QuestService.luau:171-183`).
+- Refused with a reason, changing nothing (`src/server/QuestService.luau:129-151`, `:166-182`): before the save loads
   or while World travel holds the player frozen (`Travelling`, W2-02, `docs/WORLD2_SPEC.md` "Undecided arrival")
   ("Data not loaded"; a failed load plays on unsaved), bad arguments ("Invalid quest"), a second call within
   `REMOTE_COOLDOWN` ("Please wait"), an unknown id ("Unknown quest"), already claimed ("Already claimed"), progress
   under the target ("Quest incomplete").
 - A claim marks the quest claimed, adds the potion reward to the player's potions and pays the Gems
-  (`src/server/QuestService.luau:151-155`). Each quest is claimed at most once per period.
+  (`src/server/QuestService.luau:152-159`). Each quest is claimed at most once per period.
 
 | Number | Value | Where | Status |
 |---|---|---|---|
-| `REMOTE_COOLDOWN` | 0.2 s between two claims | `src/server/QuestService.luau:11` | **proposed** |
+| `REMOTE_COOLDOWN` | 0.2 s between two claims | `src/server/QuestService.luau:12` | **proposed** |
 
 ## Save and replication
 
 - Saved keys (DD 7, lines 1071-1072): `QuestDailyKey`, `QuestWeeklyKey` (period keys), `QuestDaily`, `QuestWeekly`
-  (id -> progress), `QuestDailyClaimed`, `QuestWeeklyClaimed` (id -> 1) (`src/server/QuestService.luau:85-96`;
-  `src/server/PlayerData.luau:558`, `:592-597`).
-- On load, saved maps are cleaned (string ids, whole counts >= 0) (`src/server/QuestService.luau:13-23`, `:73-83`;
-  `src/server/PlayerData.luau:291`). A player with no save starts at the current periods (`src/server/QuestService.luau:25-40`,
-  `src/server/PlayerData.luau:237`).
+  (id -> progress), `QuestDailyClaimed`, `QuestWeeklyClaimed` (id -> 1) (`src/server/QuestService.luau:86-97`;
+  `src/server/PlayerData.luau:562`, `:601-606`).
+- On load, saved maps are cleaned (string ids, whole counts >= 0) (`src/server/QuestService.luau:14-24`, `:74-84`;
+  `src/server/PlayerData.luau:295`). A player with no save starts at the current periods (`src/server/QuestService.luau:26-41`,
+  `src/server/PlayerData.luau:238`).
 - Replicated as player attributes `QuestDailyKey`, `QuestWeeklyKey`, and JSON strings `QuestDailyProgress`,
-  `QuestWeeklyProgress`, `QuestDailyClaimed`, `QuestWeeklyClaimed` (`src/server/QuestService.luau:53-62`).
-- `QuestService` is a required boot step (`src/server/Main.server.luau:378`).
+  `QuestWeeklyProgress`, `QuestDailyClaimed`, `QuestWeeklyClaimed` (`src/server/QuestService.luau:54-63`).
+- `QuestService` is a required boot step (`src/server/Main.server.luau:441`).
 
 ## UI
 
@@ -104,33 +104,33 @@ Display only (DD 4.42:595). `Client/BoostDailyUi` draws the Quests view of the s
 (`src/client/QuestAnimeStyle.luau:1-17`).
 
 - Opened from the Quests button in the right column (`HudChrome/ShopColumn/Quests`, key Q); a second press closes it
-  (`src/client/HudChrome.client.luau:168`, `:179`; `src/client/BoostDailyUi.client.luau:832-844`). New 2026-11-30 (owner,
+  (`src/client/HudChrome.client.luau:177`, `:188`; `src/client/BoostDailyUi.client.luau:845-857`). New 2026-11-30 (owner,
   DD 4.43 "Sakura Dojo Hub" item 6): a Quests board in the hub whose prompt opens the Quests panel, with a QUESTS header
   (`docs/WORLD_REDESIGN_SPEC.md` 4.5); not built yet.
-- DAILY and WEEKLY tabs (`src/client/BoostDailyUi.client.luau:155-166`, `:818-831`).
+- DAILY and WEEKLY tabs (`src/client/BoostDailyUi.client.luau:155-166`, `:831-844`).
 - One row per quest: name, "<current> / <target> • <reward>", and a button "CLAIM" (active), "IN PROGRESS" or "CLAIMED"
   (UI fix pass 2026-12-08: was "LOCKED", which misnamed DD 4.42 / 4.46's in-progress state; the wording is **proposed**).
-  Rows are tinted by state: Ready, Progress, Claimed (`src/client/BoostDailyUi.client.luau:715-791`;
+  Rows are tinted by state: Ready, Progress, Claimed (`src/client/BoostDailyUi.client.luau:727-804`;
   `src/client/QuestAnimeStyle.luau:12-17`, colours **placeholder**).
 - A detail card for the selected row: "DAILY QUEST" / "WEEKLY QUEST", the name, a progress bar with
-  "<current> / <target>  (<pct>%)", and "REWARD • x<n> <potion> • <gems> Gems" (`src/client/BoostDailyUi.client.luau:660-682`).
-  Hidden on phones (`src/client/BoostDailyUi.client.luau:348`).
-- Footer: "<n> READY · <claimed> / <total> CLAIMED" (`src/client/BoostDailyUi.client.luau:792`).
-- A claim calls `QuestClaim` and shows "Claimed <potion>" or the server's reason (`src/client/BoostDailyUi.client.luau:777-790`).
-  An open view redraws when the quest attributes change (`src/client/BoostDailyUi.client.luau:801-816`).
+  "<current> / <target>  (<pct>%)", and "REWARD • x<n> <potion> • <gems> Gems" (`src/client/BoostDailyUi.client.luau:672-694`).
+  Hidden on phones (`src/client/BoostDailyUi.client.luau:360`).
+- Footer: "<n> READY · <claimed> / <total> CLAIMED" (`src/client/BoostDailyUi.client.luau:805`).
+- A claim calls `QuestClaim` and shows "Claimed <potion>" or the server's reason (`src/client/BoostDailyUi.client.luau:790-803`).
+  An open view redraws when the quest attributes change (`src/client/BoostDailyUi.client.luau:814-829`).
 - The HUD Quests button shows a badge with the number of claimable quests, from the same attributes
-  (`src/client/HudChrome.client.luau:472-494`, `:604-610`).
+  (`src/client/HudChrome.client.luau:483-505`, `:618-624`).
 
 ## Tests
 
 - UI: `quest_incomplete` and `quest_complete` fixtures (today's `daily_races` at 0 or at its target) and the
-  `quest_claim_*` clicks (`src/server/ServerTest/UiTestSetup.server.luau:1542-1550`;
-  `src/client/UiTest/UiSpec.luau:3310-3320`).
+  `quest_claim_*` clicks (`src/server/ServerTest/UiTestSetup.server.luau:1786-1820`;
+  `src/client/UiTest/UiSpec.luau:3662-3705`).
 - Server: quest claims and their Gems in `src/server/ServerTest/GemTests.luau` (`:21-26`). No server test reads the
   saved quest keys by name.
 
 ## Open
 
 - Question, DD 4.42:594 "Same footprint and proportions as the Index". On phones the quest detail card is hidden
-  (`src/client/BoostDailyUi.client.luau:348`); the Index layout on phones was not compared. Owner to confirm this is
+  (`src/client/BoostDailyUi.client.luau:360`); the Index layout on phones was not compared. Owner to confirm this is
   allowed.

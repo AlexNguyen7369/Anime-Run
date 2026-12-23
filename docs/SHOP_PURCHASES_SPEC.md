@@ -4,8 +4,8 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/server/ServerTest/ShopPurchaseTests.luau:2` (sections 1-4), `src/server/ServerTest/Scenarios.luau:12732`,
-`src/client/UiTest/UiSpec.luau:861` (section 3).
+Cited by: `src/server/ServerTest/ShopPurchaseTests.luau:2` (sections 1-4), `src/server/ServerTest/Scenarios.luau:12908`,
+`src/client/UiTest/UiSpec.luau:926` (section 3).
 
 `docs/MONETIZATION_SPEC.md` is the parent spec for passes, ownership, odds and restricted players. It says it
 "Replaces `GAMEPASS_SHOP_SPEC` and `SHOP_PURCHASES_SPEC`, which code cited but which were never in this repo". DD 7
@@ -63,37 +63,37 @@ Other developer products handled by the same receipt code, specified elsewhere:
 
 ## 2. Receipts
 
-`ShopService.ProcessReceipt` (`src/server/ShopService.luau:248-304`) is `MarketplaceService.ProcessReceipt`
-(`:439`).
+`ShopService.ProcessReceipt` (`src/server/ShopService.luau:253-309`) is `MarketplaceService.ProcessReceipt`
+(`:444`).
 
-1. Gifts first: `GiftService.ProcessReceipt` answers any gift product (`:249-252`; `docs/GIFT_SPEC.md`).
+1. Gifts first: `GiftService.ProcessReceipt` answers any gift product (`:254-257`; `docs/GIFT_SPEC.md`).
 2. The product must be known (offline double with an id, boss spawn, a gem pack, or a `Products` entry with `Grants`),
-   the buyer must be in this server, and loaded: `DataLoaded`, not `DataFailed`, not `Travelling` (`:55-59`,
-   `:265-267`). Otherwise `NotProcessedYet`, so Roblox retries later (a receipt during world travel waits for the
+   the buyer must be in this server, and loaded: `DataLoaded`, not `DataFailed`, not `Travelling` (`:56-60`,
+   `:270-272`). Otherwise `NotProcessedYet`, so Roblox retries later (a receipt during world travel waits for the
    next session).
-3. A purchase id already being granted answers `NotProcessedYet` (`:270-272`).
+3. A purchase id already being granted answers `NotProcessedYet` (`:275-277`).
 4. A purchase id already in the player's `Receipts` answers `PurchaseGranted` and grants nothing. If its earlier save
-   failed in this session, it saves again first and answers `NotProcessedYet` until a save holds it (`:273-289`).
-5. Otherwise `commit` (`:146-177`): record the purchase id, grant, then save.
-   - A grant that errors or refuses drops the id and answers `NotProcessedYet` (`:164-168`).
-   - A successful save answers `PurchaseGranted` (`:171-174`).
+   failed in this session, it saves again first and answers `NotProcessedYet` until a save holds it (`:278-294`).
+5. Otherwise `commit` (`:147-178`): record the purchase id, grant, then save.
+   - A grant that errors or refuses drops the id and answers `NotProcessedYet` (`:165-169`).
+   - A successful save answers `PurchaseGranted` (`:172-175`).
    - A failed save keeps both the grant and the id and answers `NotProcessedYet`; Roblox's retry is answered by a new
-     save and grants nothing twice (`:143-145`, `:175-176`).
-6. Potion products grant through `BoostService.Add` (`:72-76`, `:300-303`). Receipts never touch Money (`:1-2`).
-7. A receipt is honoured whatever the policy says now: "Roblox has taken the Robux" (`:293`).
+     save and grants nothing twice (`:144-146`, `:176-177`).
+6. Potion products grant through `BoostService.Add` (`:73-77`, `:305-308`). Receipts never touch Money (`:1-2`).
+7. A receipt is honoured whatever the policy says now: "Roblox has taken the Robux" (`:298`).
 
-`Receipts` keeps the last `MAX_RECEIPTS` = 100 purchase ids (**proposed**; `src/server/ShopService.luau:17`,
-`:150-153`); the oldest is dropped first. Gift receipts have their own store (`docs/GIFT_SPEC.md`).
+`Receipts` keeps the last `MAX_RECEIPTS` = 100 purchase ids (**proposed**; `src/server/ShopService.luau:18`,
+`:151-154`); the oldest is dropped first. Gift receipts have their own store (`docs/GIFT_SPEC.md`).
 
 Prompts. The client prompts potion packs itself (`MarketplaceService:PromptProductPurchase`,
-`src/client/ShopUi.client.luau:322-324`). The server prompts gem packs and the boss spawn through the `GemPackBuy` and
-`BossBuy` remotes (`src/server/ShopService.luau:339-376`), which refuse a restricted player with "Not available on your
-account" (`:23`, `:343-345`, `:364-366`), an id of 0 with "Coming soon", and presses closer than `PAID_COOLDOWN`
-0.25 s (**proposed**, `:21`, `:425-430`) with "Please wait".
+`src/client/ShopUi.client.luau:324-326`). The server prompts gem packs and the boss spawn through the `GemPackBuy` and
+`BossBuy` remotes (`src/server/ShopService.luau:344-381`), which refuse a restricted player with "Not available on your
+account" (`:24`, `:348-350`, `:369-371`), an id of 0 with "Coming soon", and presses closer than `PAID_COOLDOWN`
+0.25 s (**proposed**, `:22`, `:430-435`) with "Please wait".
 
 ## 3. Codes
 
-`ShopService.Redeem` (`src/server/ShopService.luau:378-405`), remote `RedeemCode` (RemoteFunction, `:411-414`).
+`ShopService.Redeem` (`src/server/ShopService.luau:383-410`), remote `RedeemCode` (RemoteFunction, `:416-419`).
 Codes live in `Server/CodeConfig` (`src/server/CodeConfig.luau`), server only, never in Shared (`:2`; test
 `shop_code_config_server_only`).
 
@@ -101,34 +101,34 @@ Order of checks and the exact replies:
 
 | Check | Reply | Ref |
 |---|---|---|
-| Not a string | "Invalid code" | `:339-341` |
-| Trimmed and upper-cased; empty or longer than `MAX_CODE_LENGTH` 32 | "Invalid code" | `:342-345` |
-| Player not loaded | "Data not loaded" | `:346-348` |
-| Within `CODE_COOLDOWN` 2 s of the last try | "Please wait" | `:349-353` |
-| Not in `CodeConfig.Codes` | "Invalid code" | `:354-357` |
-| Already redeemed by this player | "Already redeemed" | `:358-361` |
-| Success: grants the code's potions, records the code | "Code redeemed!" | `:362-364` |
+| Not a string | "Invalid code" | `:384-386` |
+| Trimmed and upper-cased; empty or longer than `MAX_CODE_LENGTH` 32 | "Invalid code" | `:387-390` |
+| Player not loaded | "Data not loaded" | `:391-393` |
+| Within `CODE_COOLDOWN` 2 s of the last try | "Please wait" | `:394-398` |
+| Not in `CodeConfig.Codes` | "Invalid code" | `:399-402` |
+| Already redeemed by this player | "Already redeemed" | `:403-406` |
+| Success: grants the code's potions, records the code | "Code redeemed!" | `:407-409` |
 
-- A failed known-code try still starts the cooldown (it is set before the lookup, `:353`).
+- A failed known-code try still starts the cooldown (it is set before the lookup, `:398`).
 - Codes are once per player, not once per server: another player can redeem the same code.
 - Codes grant potions only, through `BoostService`; never Money (`src/server/CodeConfig.luau:3`). DD 4.13 (line 192)
   removed "Speed rewards and codes" with the Speed stat; Speed potions are not the Speed stat and stay (DD 4.7).
 - Live codes: `RELEASE` = `LuckII` x2, `SpeedII` x2, `StaminaII` x2 (`src/server/CodeConfig.luau:6`, marked
   "placeholder until the owner adds real codes"; **proposed**).
-- `MAX_CODE_LENGTH` 32 and `CODE_COOLDOWN` 2 s are **proposed** (`src/server/ShopService.luau:18-19`).
+- `MAX_CODE_LENGTH` 32 and `CODE_COOLDOWN` 2 s are **proposed** (`src/server/ShopService.luau:19-20`).
 - The Shop shows the reply in its Status label and footer; a failed or erroring call shows "Try again"
-  (`src/client/ShopUi.client.luau:515-533`). The UI test accepts only "Invalid code", "Please wait" or
-  "Data not loaded" after typing a non-code (`src/client/UiTest/UiSpec.luau:861-862`).
+  (`src/client/ShopUi.client.luau:517-535`). The UI test accepts only "Invalid code", "Please wait" or
+  "Data not loaded" after typing a non-code (`src/client/UiTest/UiSpec.luau:926-927`).
 
 ## 4. Saved state: Snapshot and Apply
 
 - Saved keys `Receipts` (array of purchase id strings) and `Codes` (sorted array of upper-case codes)
-  (`src/server/ShopService.luau:133-141`; written by `src/server/PlayerData.luau:603-604`). Both are in the DD 7 save
+  (`src/server/ShopService.luau:134-142`; written by `src/server/PlayerData.luau:612-613`). Both are in the DD 7 save
   list (line 1073). Versions and migration: `docs/SAVE_SPEC.md` (section 2a).
-- `Apply` (`src/server/ShopService.luau:110-131`): a missing or wrong-typed field loads as empty; non-string and empty
+- `Apply` (`src/server/ShopService.luau:111-132`): a missing or wrong-typed field loads as empty; non-string and empty
   entries are skipped; receipts beyond 100 keep the newest; codes are upper-cased.
 - A rebirth keeps both (test `shop_rebirth_keeps_receipts_codes`).
-- A leave clears only the redeem cooldown; receipts and codes stay for the leave save (`:444-448`).
+- A leave clears only the redeem cooldown; receipts and codes stay for the leave save (`:449-453`).
 
 ## Open
 

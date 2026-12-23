@@ -14,6 +14,7 @@ local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
+local PanelBand = require(script.Parent:WaitForChild("PanelBand"))
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 local Palette = UiTheme.Palette
 local DuelConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DuelConfig"))
@@ -42,15 +43,16 @@ local root = make("ScreenGui", "DuelUi", playerGui, {
 
 local function panel(name, title, close)
 	local frame = make("Frame", name, root, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		-- Leave a fixed lower band for the responsive Race control. The desktop HUD
-		-- scales taller than the compact phone variant, so 146 is the shared safe top.
-		Position = UDim2.new(0.5, 0, 0, 146),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.58, 0.43),
 		BorderSizePixel = 0,
 		Visible = false,
 		Active = true,
 	})
+	-- DUEL_SPEC 3 (owner 2026-12-21): in the shared panel band like every other panel (design doc 4.42 "Panel size",
+	-- the phone band on phones), at most the frame's width; the frame's aspect does the rest
+	PanelBand.Fit(frame, AnimeSkin.Units.W)
 	-- Navy gradient card with a blue glow edge (Backpack look); opaque so it covers what is behind it.
 	UiTheme.Plate(frame, Color3.fromRGB(108, 132, 204))
 	frame.BackgroundTransparency = 0

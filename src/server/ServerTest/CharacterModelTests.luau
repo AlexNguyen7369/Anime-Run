@@ -1,6 +1,7 @@
 --!nonstrict
 -- BRIEF: docs/OWNER_QUESTIONS.md "2026-11-24 w2-cast in game" item 1 (proposed) (Server/CharacterModelService): a world's server loads its own cast at start; another
--- world's character or Sidekick loads once, when a player in the server owns it or a rig wears it.
+-- world's character or Sidekick loads once, when a player in the server owns it or a rig wears it. A failed late load is tried
+-- again after each of LATE_RETRY_AFTER's waits (proposed, CHARACTER_GACHA_SPEC "Avatar pipeline"; docs/BUGS.md late-model-no-retry).
 -- The load rules run where the service has not started (tools/lune): models come from ServerStorage.BakedModels, InsertService,
 -- Players and RunnerFactory.Restyle are stubbed. In a live server only the state the real Start left is checked.
 -- On demand: ReplicatedStorage attributes ServerTestOnly = "character_models", then ServerTestRun = true.
@@ -17,6 +18,7 @@ local Tests = {}
 
 local UID = 990257000
 local READY_WAIT = 12 -- seconds: a failing asset is retried after 1, 2 and 3 s
+local GIVE_UP_WAIT = 40 -- seconds: every late retry of a doomed asset is one more set of those tries
 local LIVE_WAIT = 60
 local POLL = 0.05
 local TRIES = 3
@@ -142,8 +144,8 @@ local function mocked(flag, cleanup)
 			table.insert(lazySides, row.Id)
 		end
 	end
-	flag("test_has_other_world_ids", #lazy >= 9 and #lazySides >= 4, #lazy .. "/" .. #lazySides, "9/4")
-	local early, earlyWorn, owned, gained, worn, lateData, failing, flaky, quiet = table.unpack(lazy, 1, 9)
+	flag("test_has_other_world_ids", #lazy >= 10 and #lazySides >= 4, #lazy .. "/" .. #lazySides, "10/4")
+	local early, earlyWorn, owned, gained, worn, lateData, failing, flaky, quiet, doomed = table.unpack(lazy, 1, 10)
 	local eagerFail
 	for id in Assets do
 		if Service.Eager(id) and Catalog.Get(id) and Catalog.Get(id).Rollable then
@@ -176,7 +178,7 @@ local function mocked(flag, cleanup)
 		end
 		return names
 	end
-	local unbaked = { [failing] = true, [flaky] = true, [eagerFail] = true }
+	local unbaked = { [failing] = true, [flaky] = true, [eagerFail] = true, [doomed] = true }
 	for id, row in Assets do
 		if not unbaked[id] then
 			bake(row.Asset, partNames(id), baked)
@@ -190,13 +192,27 @@ local function mocked(flag, cleanup)
 		end
 	end
 	local tries, flakyAsset = {}, Assets[flaky].Asset
+	local mended = {} -- asset id -> true: its later tries work (the network came back)
 	InsertService.LoadAsset = function(_, assetId)
 		tries[assetId] = (tries[assetId] or 0) + 1
 		if assetId == flakyAsset and tries[assetId] == TRIES then
 			return bake(assetId, partNames(flaky), nil)
 		end
+		if assetId == Assets[failing].Asset and mended[assetId] then
+			return bake(assetId, partNames(failing), nil)
+		end
 		error("no network")
 	end
+	-- Late retries wait on this gate, not the clock: asked[id] lists the waits asked for, released[id] how many may end
+	local asked, released = {}, {}
+	Service.SetRetryWait(function(seconds, id)
+		asked[id] = asked[id] or {}
+		table.insert(asked[id], seconds)
+		local n = #asked[id]
+		while (released[id] or 0) < n do
+			task.wait(POLL)
+		end
+	end)
 
 	local nextUid = UID
 	local function newPlayer(ids, bag)
@@ -359,9 +375,11 @@ local function mocked(flag, cleanup)
 	arrives("data_after_join_loads", lateData)
 	-- an own-world id that is already here
 	gain(p, ownId)
-	-- failing and flaky uploads, each asked for twice while the first load is still running
+	-- failing, doomed and flaky uploads, each asked for twice while the first load is still running
 	gain(p, failing)
-	newRig(failing)
+	local failingRig = newRig(failing)
+	gain(p, doomed)
+	newRig(doomed)
 	gain(p, flaky)
 	newRig(flaky)
 	flag("failed_not_loaded_at_once", root:GetAttribute("Loaded_" .. failing) ~= true)
@@ -369,6 +387,43 @@ local function mocked(flag, cleanup)
 		return root:GetAttribute("Loaded_" .. failing) == true
 	end, READY_WAIT) and root:FindFirstChild(failing) == nil)
 	flag("failed_load_one_set_of_tries", tries[Assets[failing].Asset] == TRIES, tries[Assets[failing].Asset], TRIES)
+	-- the late retry: one wait asked for per failed model, the first of LATE_RETRY_AFTER; none for a load that worked
+	local RETRY = Service.LATE_RETRY_AFTER
+	local firstWaits = waitUntil(function()
+		return asked[failing] ~= nil and asked[doomed] ~= nil
+	end, READY_WAIT)
+	local firstOk = firstWaits
+		and RETRY ~= nil
+		and #asked[failing] == 1
+		and asked[failing][1] == RETRY[1]
+		and #asked[doomed] == 1
+		and asked[doomed][1] == RETRY[1]
+	flag(
+		"failed_late_load_waits_to_retry",
+		firstOk,
+		asked[failing] and table.concat(asked[failing], ",") or "none",
+		RETRY and RETRY[1] or "LATE_RETRY_AFTER"
+	)
+	local restyledBefore = restyled[failingRig] and restyled[failingRig][failing] or 0 -- no model yet: Restyle skips it
+	mended[Assets[failing].Asset] = true
+	released[failing] = 1
+	arrives("late_retry_loads_the_model", failing)
+	flag(
+		"late_retry_restyles_its_rigs",
+		restyledBefore == 0
+			and waitUntil(function()
+				return restyled[failingRig] ~= nil and restyled[failingRig][failing] == 1
+			end, 2),
+		tostring(restyledBefore) .. "->" .. tostring(restyled[failingRig] and restyled[failingRig][failing]),
+		"0->1"
+	)
+	flag(
+		"late_retry_one_more_try",
+		tries[Assets[failing].Asset] == TRIES + 1 and #asked[failing] == 1,
+		tries[Assets[failing].Asset],
+		TRIES + 1
+	)
+	released[doomed] = math.huge -- every wait ends at once; each try still fails
 	arrives("retried_load_arrives", flaky)
 	flag("retried_load_one_set_of_tries", tries[flakyAsset] == TRIES, tries[flakyAsset], TRIES)
 	flag("own_world_id_not_loaded_again", count(root, ownId) == 1, count(root, ownId), 1)
@@ -404,7 +459,26 @@ local function mocked(flag, cleanup)
 	task.wait(0.1)
 	wantSides[lazySides[2]], wantSides[lazySides[3]] = true, true
 	flag("sidekicks_once_and_no_others", wrongFolders(sideRoot, wantSides) == "", wrongFolders(sideRoot, wantSides), "")
-	for _, id in { owned, gained, worn, lateData, flaky, quiet } do
+	-- the doomed upload: every wait of LATE_RETRY_AFTER asked for in turn, then no more tries and still no model
+	local doomedAsset = Assets[doomed].Asset
+	local allTries = TRIES * (1 + (RETRY and #RETRY or 0))
+	waitUntil(function()
+		return (tries[doomedAsset] or 0) >= allTries
+	end, GIVE_UP_WAIT)
+	task.wait(0.3)
+	local growing = RETRY ~= nil and #RETRY >= 1
+	for i = 2, RETRY and #RETRY or 0 do
+		growing = growing and RETRY[i] > RETRY[i - 1]
+	end
+	flag(
+		"late_retry_waits_grow",
+		growing and table.concat(asked[doomed] or {}, ",") == table.concat(RETRY or {}, ","),
+		table.concat(asked[doomed] or {}, ","),
+		RETRY and table.concat(RETRY, ",") or "LATE_RETRY_AFTER"
+	)
+	flag("late_retry_gives_up", tries[doomedAsset] == allTries, tries[doomedAsset], allTries)
+	flag("given_up_model_stays_placeholder", root:FindFirstChild(doomed) == nil)
+	for _, id in { owned, gained, worn, lateData, flaky, quiet, failing } do
 		want[id] = true
 	end
 	flag("characters_once_and_no_others", wrongFolders(root, want) == "", wrongFolders(root, want), "")
@@ -416,6 +490,7 @@ function Tests.character_models()
 	local RunnerFactory = require(Shared.RunnerFactory)
 	local root = ReplicatedStorage:FindFirstChild("CharacterModels")
 	local restyle = RunnerFactory.Restyle
+	local Service = require(Server.CharacterModelService)
 	local getPlayers, loadAsset = Players.GetPlayers, not root and InsertService.LoadAsset or nil
 	local ok, err = xpcall(function()
 		if root then
@@ -427,6 +502,7 @@ function Tests.character_models()
 	end, debug.traceback)
 	flag("character_models_completed", ok, ok and 1 or tostring(err))
 	RunnerFactory.Restyle = restyle
+	Service.SetRetryWait(nil)
 	for _, instance in cleanup do
 		instance:Destroy()
 	end

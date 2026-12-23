@@ -798,3 +798,242 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - 2026-12-16 relay (proposed, RELAY_SPEC 6): a player who presses Stop or dies mid-relay is out and is paid nothing for later wins. Should a stopped player still get the pad pay for tracks the others win after they leave?
 - 2026-12-22 relay (PR #48 review, as built under the proposed reading above, RELAY_SPEC 6): when the player on the last leg presses Stop (or dies, or leaves), the relay ends with no team exhausted. Their leg ends "Stopped" (src/server/RaceService.luau:1158-1164), so RelayService's onLegOver (src/server/RelayService.luau:424-449) takes them out with a YOU'RE OUT `Result` and nothing more (dropRunning, :381-395), finds no later leg (startLeg), skips `PayShareAll` because the reason is not "Exhausted" (:444-446), and calls finish(relay, nil) (:447; finish :360-378). So nobody gets the exhausted share: not the stopper, and not the players who already ran (design doc 4.57: "The exhausted share goes to every player too"). The others get `Lost = false` with no `Failed`, which their card shows as RELAY COMPLETE (src/client/RelayRun.luau:273-276), the title RELAY_SPEC 8 gives to "the last team exhausted". The same happens when every later player is no longer ready. Solo runs match on pay: a solo Stop pays no exhausted share either (RaceService.luau:1046 pays it only on exhaustion). Is this intended? If not, choose: (a) the others get the exhausted share when the last leg stops; (b) their card says RELAY ENDED instead of RELAY COMPLETE; (c) both.
 - 2026-12-16 relay (proposed, RELAY_SPEC 3): a won track's extras (Gems, win boost, event drop, Races quest, badges) go to the active leg's player only; pad pay goes to everyone.
+
+## Phone band over the team row (2026-12-21, agent 4, leftovers L5; docs/BUGS.md ui-short-window-contracts)
+- At viewport height 500 or less an open panel's band reaches the screen bottom - 8 and covers the team row (three
+  circles above the TURBO LUCK bar, `TeamHud`), whose `OpenTeam` button opens Team Setup. Studio `ui_hitboxes` fails
+  on `RacerHud/Level/Team/OpenTeam` under the panel (World 1, 1271x406).
+- Design doc 4.42 lets only the second column's Bosses and Team buttons go under panels; the phone band (owner
+  2026-12-08, UI_SCROLL_SPEC "Phone band") names the Race anchor, TURBO bar, Money, weather icon and potion bottles,
+  and every other overlap fails. So the product is outside the written rule.
+- Pick one: (a) hide the team row while a panel is open on phones, as Auto / Upgrade do (4.27); (b) let the phone band
+  cover it (add `RacerHud/Level/Team` to the phone Covers); (c) keep the band's bottom clear of the row on phones.
+- ANSWERED 2026-12-21, owner: "option a, hide the team row while a panel is open". Written into design doc 4.27.
+
+## Duel panels: DUEL_SPEC 3 vs design doc 4.42 (2026-12-21, agent 2, leftovers L10)
+- DUEL_SPEC 3 (fixed): duel panels "sit centred, below the Race button and above the TURBO bar"; ui_layout enforces it.
+  Design doc 4.42 "Panel size" puts every panel and popup in the shared band, which reaches above Race (and on phones
+  over Race and TURBO). The two conflict.
+- Built meanwhile (no rule change): DuelUi fits its panels into the DUEL_SPEC 3 area so text meets the 13 px floor.
+- Question: should duel panels move into the shared band like every other panel (DUEL_SPEC 3 rewritten, its two
+  ui_layout checks replaced by the band checks), or keep their own spot below Race and above TURBO?
+- Measured (agent 2, L10, 5cd4e618): on desktop the DUEL_SPEC 3 area gives Body about 15.8 px at 1271x599 (passes
+  13 px). On phones it is too short: at 874x402 the area is about 164 px tall and Body draws about 10.9 px, under the
+  13 px floor (4.42), so phones break one rule or the other until you choose. The 8 px clearance below Race and above
+  TURBO reuses the band GAP (implementation choice, no doc value).
+- ANSWERED 2026-12-21, owner (lead's recommendation): duel panels move into the shared 4.42 band; DUEL_SPEC 3 rewritten.
+- DONE 2026-12-21 (agent 2, leftovers L24): DUEL_SPEC 3 rewritten; DuelUi fits through PanelBand.Fit; ui_layout's
+  duel checks are the band panels' (UiSpec.BandPanels).
+
+## Block-built models after the normals fix (2026-12-21, agent 3, leftovers L12; BUGS sidekick-block-normals)
+- tools/blender/build_boss_event.py built every chamfered block with a self-crossing ring, so faces twisted. Fixed in
+  249dc5b3 (faces outward by construction, a build check fails on an inward face). Nothing in assets/ was rebuilt or
+  uploaded, so the game looks the same today.
+- The next build of any block-built model changes its approved look (141 of 272 parts change shading, same face counts):
+  boss_raga, side_raga, side_ant, side_curse, side_dogs, side_fist, side_fox, side_knight, side_pig, side_reaper,
+  side_reindeer. boss_golem (QUAD loft) likely has the same twist, not fixed.
+- Question: re-render, review and re-upload these 11 (before/after sheet: assets/review/block_normals_2026-12-21/),
+  and should boss_golem's loft be fixed the same way?
+- ANSWERED 2026-12-21, owner (lead's recommendation): re-render, review sheet, re-upload the 11; fix boss_golem's loft the same way. Waits on the Blender MCP.
+
+## Bag cap with the shared roster (2026-12-21, agent 4 sweep L18; BUGS ui-bagfull-fixture-shared-roster)
+- The roster is shared across worlds (4.47): 90 characters, 47 World 1 (3 event-only) and 43 World 2. Each distinct
+  character counts 1 toward the bag (cap 80), and BAG_AND_AUTOSELL_SPEC lets players sell spares only, never a last copy.
+- So a collector owning more than 80 distinct characters, with no Inventory pass or upgrade, can never roll with Auto
+  Sell off.
+- Question: intended (buy Inventory or upgrade), or should the bag count only this world's cast, or should a
+  character's first copy not count toward the cap?
+- ANSWERED 2026-12-21, owner (lead's recommendation): the bag cap counts only the characters of this world's cast.
+
+## Event-only character models (2026-12-21, agent 4 L15 audit)
+- Regular characters may share a model (jk_patch wears foe_jk2). The Studio test `weather_variant_own_model_*`
+  requires each event-only character (ds_water, jk_night, sea_gold) to use its own model; no spec line says so.
+- Question: may an event-only character share another character's model?
+- ANSWERED 2026-12-21, owner (lead's recommendation): no; each event-only character wears its own model (CHARACTER_GACHA_SPEC).
+
+## Portrait outlines after the blob fix (2026-12-21, agent 1, leftovers L14; BUGS portrait-outline-blobs)
+- render_portrait.py inked open gaps between close parts as outline (black blobs). Fixed: only background enclosed by
+  the figure is inked. No portrait in assets/ was replaced and nothing was uploaded.
+- Re-rendering would change 77 of 87 portraits (and their head cuts); sheet of the 8 biggest changes:
+  assets/review/portrait_outline_2026-12-21/portrait_outline_before_after.png (README there lists every id).
+- Question: re-render and re-upload the 77 portraits with the fix?
+- ANSWERED 2026-12-21, owner (lead's recommendation): re-render and re-upload the 77. Waits on the Blender MCP.
+
+## Phone Index columns: 4.46 "5 columns" vs the 13/14 px floors (2026-12-21, agent 2, leftovers L22)
+- Design doc 4.46 (Per-GUI layouts): "Index ... Phone: same parts, 5 columns". The bullet's lead-in says the frames'
+  numbers are placeholders; "5 columns" itself is not marked. Code has used 3 phone columns since 8807c71a (2026-11-10).
+- At 874x402, 5 columns give about 74 px cards with 55 px of text width: 14 px odds ("1 in 2.5M" needs 63-70 px) and a
+  13 px name (about 8 characters) do not fit, so 5 columns break the 4.42 text floors with today's card.
+- Question: keep 3 phone columns (4.46 amended), 5 columns with shorter card text, or a different phone card?
+- ANSWERED 2026-12-21, owner (lead's recommendation): keep 3 phone columns; 4.46 amended.
+
+## Unwritten client behaviours pinned by new tests (2026-12-21, agent 3, leftovers L20c/L20d audits)
+- The code does these, no spec writes them, and the new lune tests now hold them. Say if any should change; the matching
+  check is dropped or changed then.
+  1. A power-up ring or the Sidekick altar model farther than TURN_DISTANCE (250 studs, placeholder in code) holds still
+     (powerup_view_test, sidekick_altar_view_test).
+  2. Boss line: on refill the rigs and the held copy come back with a small puff each (BOSS_EVENT_SPEC says only "then all
+     refill") (boss_line_run_test refill_small_puffs_rigs_and_held).
+  3. Boss line: when a place opens the line closes up gradually (CLOSE_RATE 6/s, placeholder in code)
+     (closes_up_gradually, closed_up_to_one_gap).
+- Possible conflict: BOSS_EVENT_SPEC line 63 "fewer puffs under REDUCED EFFECTS" (BossTeamRig PUFFS_REDUCED) vs the
+  2026-11-12 Effects-setting rule that boss effects are all or nothing. Does team smoke count as a boss effect?
+- ANSWERED 2026-12-21, owner (lead's recommendation): all three written into the specs as they are; team smoke is a team effect, so fewer puffs under REDUCED EFFECTS stands.
+
+## More unwritten client behaviours pinned by tests (2026-12-21, agent 3, leftovers L20e audit)
+- RunnerEffectMotion: PANEL_ART_GIFTING_SPEC 2 names only "orbits, rings, volume emission" and rest under reduced motion;
+  the mode paths (orbit, orbitZ, precess, box, ring), tagged Attachments only, and "no FxBase or no Parent: left alone"
+  are code only (runner_effect_motion_test).
+- BestRollView: LEADERBOARD_SPEC 3a has spin, bob and flap; turning about the CharacterMount with the server's placement
+  read once, the bob's lowest point above the mount, the bob rate, wings flapping in opposite directions about
+  PivotOffset, and no mount = no motion are code only (best_roll_view_test).
+- Lead's recommendation: write them into those specs as they are (rates stay **proposed**). Say if any should change.
+
+## Bag cap: characters with no world (2026-12-21, agent 4, leftovers L25)
+- Built with the per-world bag cap: the three starter picks, the starter, Kami and ids the catalog no longer knows count
+  in both worlds, as before; `punch_hero` (exclusive) is World 1, so it counts only there. Marked **proposed** in
+  BAG_AND_AUTOSELL_SPEC "Space"; tests `bag_world` hold it. Say if any should count nowhere instead.
+
+## BiomeAmbience behaviours pinned by its new test (2026-12-21, agent 3, leftovers L20f audit)
+- Code only, now held by biome_ambience_test: a tagged non-Model is ignored; untagging stops motion; BasePivot wins over
+  GetPivot; the bob is vertical only over the pivot's x/z; the rock is a roll about the pivot's Z; ReducedStill moves
+  again once ReduceEffects is off; its parts return exactly to rest. Lead's recommendation: write them into
+  BIOME_DRESSING_SPEC "Ambient motion" as they are.
+
+## World 2 dark props: re-export batch 11 (2026-12-21, dark-props-bake; BUGS w2-dark-props)
+- The colour fix is in code and 100 of 112 World 2 meshes were re-exported 2026-11-26. 12 still use the 2026-11-23
+  uploads with linear colours; 10 of them are placed and draw dark in game (AntIsland IslandVolcano; DevilTokyo HQ;
+  ElvenPlains RuinedCastle, Town; HauntedTunnel Mountain, School, OldWoodHouse; KaijuBase DefenseHQ; RuinedCityZ HeroHQ,
+  Crater). Steps: docs/W2_REEXPORT_PLAN.md batch 11 (bake, upload with your Open Cloud key, Studio compare, apply).
+- Lead's recommendation: go. Question: upload batch 11?
+
+## Biome specs disagree on mesh preloading (2026-12-21, biome-meshes-test audit)
+- BIOME_ENVIRONMENT_SPEC 8 says BiomeMeshes preloads Mesh, Texture and Skybox rows; BIOME_DRESSING_SPEC "Assets" item 3
+  and the code preload Texture and Skybox only. Lead's recommendation: amend BIOME_ENVIRONMENT_SPEC 8 to match the code.
+
+## Nine more Sidekicks with the block chord fault (2026-12-21, block-rebuild; BUGS w2-sidekick-block-chords)
+- side_acrobat, side_box, side_cat, side_dark, side_dragon, side_general, side_hound, side_lucky and side_shaman (built
+  through sidekick_solid.solid_blocks) carry the same chord faces the golem had: a rebuild changes their shading (54
+  parts, same faces and points). All 9 are uploaded today. Lead's recommendation: fix solid_blocks the same way, rebuild,
+  review sheet, re-upload with the others. Question: include them?
+- Upload status: the 76 portraits, the 12 rebuilt models and World 2 batch 11 are ready (manifests in
+  assets/review/portrait_outline_2026-12-21/ and block_normals_2026-12-21/, docs/W2_REEXPORT_PLAN.md). Uploading needs
+  ROBLOX_OPEN_CLOUD_KEY and ROBLOX_CREATOR_ID on the devbox (not set).
+
+## Specs that no longer match the code (2026-12-21, agent 2, leftovers L26)
+- Best Roll (corrected 2026-12-21, L30): not a question. LEADERBOARD_SPEC 17/88/102 at (83.9, 3.1) was stale spec
+  text: design doc 4.43 "Sakura Dojo Hub" item 1 moves the pedestal beside the Race Start gate opposite the Sensei, and its
+  ring spot (DD 620) is marked replaced; WRS 4.5 / report.md draft 2 give (-42.0, 84.1), **proposed**, as the code has.
+  L30 amended LEADERBOARD_SPEC, keeping the old value as "was".
+- Sensei (still open): CHECKPOINT_SPEC 56-57 says world (-80.0, 57.9); CheckpointConfig:9-11 and HubLayout:22 say
+  (-85.7, 40.0), from report.md draft 2 (approved with item 9). The design doc does not settle it: DD 620 still lists
+  "Unchanged: ... the Sensei (-80.0, 57.9)" with no replacement note (the arrangement is fixed there), DD 627 "Kept: ...
+  the Sensei", and WRS 116 "the gate pad and the Sensei stay", while item 1 says only "the Sensei stays beside the Race
+  Start gate". Question: did the item 9 approval move the Sensei to (-85.7, 40.0)? If yes, DD 620/627, WRS 116/217 and
+  CHECKPOINT_SPEC get replacement notes; if no, the code moves back to (-80.0, 57.9).
+- Stale wording (lead's recommendation: amend the specs to the code, which was reviewed when it changed): LEADERBOARD_SPEC 41
+  (boards start as three, not RarestCharacter alone), 40 and 67 (code gone); RENDERING_SPEC 146 (UiMotion reads only
+  ReducedMotionEnabled), 157/191 (EdgeHaze now follows REDUCED EFFECTS, PERF-07), 108 (flicker every 4 on FLICKER_HZ);
+  RACE_PROGRESS_MAP_SPEC 104; SPAWN_AND_ROLLS_SPEC 22 (FLOOR_REACH gone); WEATHER_EVENTS_SPEC 217 (open item resolved).
+
+## VFX showcase (admin /tp vfxarea) behaviours pinned by its new test (2026-12-21, agent 3, L20g audit)
+- Does "within SHOW_RADIUS" (ADMIN_COMMANDS_SPEC 7) include the edge? Code uses <=; the test leaves the edge open.
+  Lead's recommendation: yes, inclusive, as coded.
+- Code only, now held by vfx_showcase_test: runners at HIP_HEIGHT; facing along the loop and moving the way they face;
+  run cycle at the loop SPEED; the VfxShowcase folder and runners named for their item; no character = nothing built;
+  a fresh build on return. Lead's recommendation: write them into ADMIN_COMMANDS_SPEC 7 as they are.
+
+## Boss Team HUD on phones (2026-12-21, agent 2, L32; docs/BUGS.md boss-prep-text-fits)
+- Since the 13 px floor (design doc 4.42), at a phone's frame scale (about 0.63) the HUD's text no longer fits its boxes:
+  the note needs 2 lines, taller than the room between the footer plate and the grid, and 2-line names would leave the
+  slots' portraits about 34 px tall. Desktop is fixed (BOSS_EVENT_SPEC "Team HUD", proposed sizes). Which part gives
+  way on phones: a shorter note (the spec quotes its words), a smaller grid (fewer rows visible), smaller portraits, or
+  the note moved off the plate? Until answered, phones keep their old sizes and the text overflows its box (it never
+  draws under 13 px).
+
+## Hub lawn vs "no grass on a slab" (2026-12-21, grass-regression; BUGS w2-grass-through-road)
+- Since Studio run 4 (8d35df3a, 2026-12-02) the hub's lawn keeps Grass terrain under its Grass-coloured floor parts, so
+  blades can rise through those parts, and the lawn runs to the paving's cover with no 2-4 stud strip measured. Your
+  answer to q34 (2026-11-25, before the remodel) says the spawn plaza keeps a brown strip of 0 to 4 and "no grass on a
+  slab"; design doc 4.43 item 13 (2026-12-02) puts grass between the paths. The offline harness GRASS check still holds
+  the old plaza and stays red (2 points, 1,204 columns, both worlds); no road is affected. Grass under paving is fixed.
+- Question: (a) keep the lawn as built (q34 no longer covers the hub's lawn; the harness then checks the paving only),
+  or (b) Ground under the lawn's floor parts too (the lawn's colour comes from the parts only)? And should the 4-stud
+  bound apply to the strip at the paving's edges?
+
+## Race progress map: drawn line and view span (2026-12-21, new-ui-race-map; RACE_PROGRESS_MAP_SPEC 3, Open item 2)
+- Which line does the map draw? The code draws the road centre while YOU runs the right lane (`LANE_OFFSET` 10 studs),
+  so YOU sits about 7-8 px beside the line and the colour split (spec 3 "split exactly at the player's progress") can
+  be up to about 19 studs from YOU over a track. The test now holds the split at the player's progress on the drawn
+  route. Lead's recommendation: keep the road centre (the look is still Open item 2) and say so in spec 3.
+- View span: spec 3 says the view shows 260 studs from the centre to the top or bottom edge; the code (`ViewPoint`,
+  `VIEW_SPAN` 260) shows 260 studs over the whole canvas height (130 centre to edge). One of the two needs correcting.
+  Lead's recommendation: amend spec 3 to the code (the look was reviewed as built), unless the map should zoom out 2x.
+
+## Daily rewards: footer wording and phone layout (2026-12-21, new-ui-daily-gift; design doc 4.46, HUD spec 10)
+- Footer line: the code shows "DAY n OF 7 · CLAIM TODAY'S REWARD!" or "· NEXT REWARD IN …" on the footer plate (4.42
+  moved the count line there); no spec quotes it, so the test checks only that it is drawn. Lead's recommendation:
+  write the code's wording into the spec as **proposed**.
+- Phone layout: the phone branch of `ui_daily_cards` expects Day 7 below the grid and a different column layout, but
+  `BoostDailyUi.placeDaily` keeps the desktop layout on phones (three columns, Day 7 as a fourth). No rule names a phone
+  layout. World 1 Studio (1271x406) already fails `daily_phone_day7_below_grid`, so short desktop windows take the
+  phone path too. Lead's recommendation: keep the desktop layout everywhere and retire the phone branch's two checks,
+  unless phones should get the Day-7-below layout.
+  Answered 2026-12-22: keep the desktop layout on phones, recorded in docs/GAME_DESIGN_REQUIREMENTS.md 4.46 "Daily
+  rewards" and HUD spec 6. Obsolete checks for the test-writer to retire: `ui_daily_cards` `daily_live_columns` and
+  `daily_phone_day7_below_grid`.
+  Done (L47-T, 2887f8c0): `daily_phone_day7_below_grid` retired, replaced by `daily_desktop_featured_full_height`;
+  `daily_live_columns` kept and re-pointed to expect the desktop columns on every window.
+- The click `gift_account_bound_disabled` (UiSpec ~4449) still targets the VIP Gift button removed on 2026-12-08
+  (GAMEPASS_SHOP_SPEC 2). Lead's recommendation: retire it (the no-pill checks in ui_gift_cards now hold the rule).
+
+## Summon page small text boxes at the 13 px floor (2026-12-21, agent 2, L38; docs/BUGS.md summon-scroll-text-floor)
+- The Summon page is drawn 1:1 to your reference image (design doc 4.45, owner 2026-11-19). Its texts now never draw
+  under 13 px (4.42), but some boxes are shorter than one 13 px line at the page's scale: the rate rows' titles and
+  counts (18 design px, 12 px at 1271 x 599), the tagline (20 = 13.3 px), and on a 874 x 402 phone (scale 0.447) any
+  box under about 29 design px. There the text overflows its box. Grow those boxes (a small departure from the 1:1
+  layout), shorten the texts, or accept the overflow? Until answered the boxes keep the reference sizes.
+
+## Roll pause margin for long rolls (2026-12-22, agent 3, R5; docs/BUGS.md toast-idle-cut-by-next-roll; ROLL_ANIMATION_SPEC 16)
+- Spec 16 says a longer roll "waits that much more before the next roll". The server waits exactly the roll's
+  Duration (`ExtraPause`), with no margin. So on Legendary and rarer auto rolls the next result arrives while the
+  current roll is still exiting. The client queues it, so nothing on screen is cut. But the client takes slightly
+  longer than Duration: its waits overshoot, and a panel opening or a frame hitch adds more. Because of that,
+  `ui_roll_anim` rolls_never_cut_an_animation goes red whenever it samples such a roll. Should `ExtraPause` add a
+  small margin, for example 0.25 s (placeholder)? That would slow long rolls by the margin. The alternative is to
+  keep the spec exact and have the test treat a queued result as not cut. Lead's recommendation: keep the spec, and
+  fix the test through the test-writer, because the player sees no cut.
+
+## Spec wording after the relay merge (2026-12-22, agent 1, L44; proposed clarifications, nothing changed)
+- RACE_PROGRESS_MAP_SPEC 128, "The Start event carries only this player's best". During a relay, BestTime is nil
+  (design doc 4.54: no ghost in a relay). Proposed: add "(nil during a relay)". Lead's recommendation: yes, wording
+  only.
+- DUEL_SPEC Open item PERF-14 still says DuelService.Tick "makes two tables every Heartbeat even with no duel". The
+  code now returns early when there is no duel (DuelService.luau ~329-331, which cites PERF-14). Can the item be
+  marked closed? Lead's recommendation: close it, citing those lines.
+
+## Spec text that disagrees with the code (2026-12-22, agent 1, L46 citation pass; nothing changed, owner decides)
+- LEADERBOARD_SPEC:41 says LeaderboardService starts with "the RarestCharacter board alone" (and section 1 retires
+  leaderboards). The code, Main.server.luau:481-488, starts all four LIVE_BOARDS (Sakura Dojo Hub item 2). Which
+  one is right?
+- RENDERING_SPEC:106 says Range 20; the code uses 40. RENDERING_SPEC:109 says one strip in 11 flickers; the code's
+  FLICKER_EVERY is 4. Should the spec follow the code, or the code follow the spec?
+- RENDERING_SPEC:156/190 say the edge haze always returns 9 layers. The code's Layers(reduced) now takes the
+  ReduceEffects flag. Proposed: update the wording to match the code.
+- WEATHER_EVENTS_SPEC:217 says the Characters/*.luau:3 comments wrongly claim these characters roll in their
+  weather. Those comments now say "never rolled", so the sentence is stale. Proposed: delete it.
+- Citations whose target code no longer exists: LEADERBOARD_SPEC:67 (the SIGN_* constants), SPAWN_AND_ROLLS_SPEC:22
+  (FLOOR_REACH), RENDERING_SPEC:157/191 (EdgeHaze:51), UPGRADE_TREE_DESIGN:114 (edge colours, now in Look.Tile).
+  Proposed: rewrite those sentences to describe the current code.
+Lead's recommendation: where the code's look was reviewed as built (Range, flicker, haze), amend the spec to match
+the code. The leaderboard question needs your call.
+
+## Relay: a guest's BestTrack jumps past uncleared tracks (2026-12-22, PR #48 merge review; design doc 4.57 (b))
+- Under rule (b), a guest who wins a track beyond their own BestTrack during their leg moves BestTrack, and so their
+  Checkpoint, straight to that track through `reachTrack`. Example: BestTrack 2, and they win Track 5. They get
+  first-clear Gems for Track 5, but never for Tracks 3-4, because first-clear pays only for tracks higher than
+  BestTrack. This follows the approved wording, but may not be what you expected. Options:
+  (a) keep it as is;
+  (b) pay the skipped tracks' first-clear Gems as well;
+  (c) don't move a guest's BestTrack in a relay.
+  Lead's recommendation: (b), if the Gem total is acceptable; otherwise (a).

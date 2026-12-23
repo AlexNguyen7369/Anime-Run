@@ -196,7 +196,8 @@ Placeholder `Chance` (1 in N) and `SpeedMulti` per id (within the bands above; t
 
 Event-only characters (owner 2026-11-03: not rollable, undiscovered Index tiles; owner 2026-12-16: dropped during their weather, design doc 4.55; owner 2026-10-28: in scope; names owner-approved 2026-10-28; odds and multis copied from
 the IVS event cars). They belong to a series and count toward its Series bonus. Discovery and equipping persist after
-the event.
+the event. Each event-only character wears its own model, never another character's (owner 2026-12-21; Studio test
+`weather_variant_own_model_*`).
 
 | Id | Character | Based on | Series | Rarity | Cat. | Event | Chance | SpeedMulti |
 |---|---|---|---|---|---|---|---|---|
@@ -304,6 +305,11 @@ Sidekicks and boss (design doc section 5, one list): Pochito (Pochita, Chainsaw 
   `tools/blender/avatar_assets.json`, generated `Shared/CharacterModelAssets`). `Server/CharacterModelService` loads
   them into `ReplicatedStorage.CharacterModels/<id>/<part>` at start; `RunnerFactory` clones those, and falls back to
   the placeholder block rig for anything without a model (`starter`, event-only characters).
+- Late loads retry (2026-12-21, docs/BUGS.md late-model-no-retry): a character or Sidekick model that loads on demand
+  (another world's, design doc 4.47 "Models") and fails is tried again after **proposed** 30, 60 and 120 seconds
+  (`CharacterModelService.LATE_RETRY_AFTER`); each try is one `fetch` (up to 3 requests). After the last it stays on the
+  placeholder until a new server. `Loaded_<model>` still turns true after the first try, so the loading screen never waits on
+  a retry; rigs wearing it are re-skinned when a retry works. Models loaded at start are not retried (unchanged).
 - Baked copies (owner 2026-11-06): `LoadAsset` refuses collaborators in Studio because the assets are under the owner's
   account, so each model is also saved in the place at `ServerStorage.BakedModels/<asset id>`. The game clones that copy
   first and calls `LoadAsset` only when there is none. A newly uploaded model must be baked by the owner, or collaborators

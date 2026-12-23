@@ -1368,10 +1368,10 @@ local function perfStructure()
 		end
 		return worst, at
 	end
-	-- FLAG (PERF-05): only WinPads have a Touched listener under a track (MoneyService); BIOME_ENVIRONMENT_SPEC.md:373
+	-- FLAG (PERF-05): only WinPads have a Touched listener under a track (MoneyService); BIOME_ENVIRONMENT_SPEC.md:390
 	-- has CanTouch off on meshes, proposed: off on every other track part too. A flat road slab (no Support<i>) stands
 	-- 1 stud out of the terrain: proposed no shadow. Proposed: at most 3,500 shadow casters within the 1,024-stud
-	-- streaming target (BIOME_ENVIRONMENT_SPEC.md:703) of any road sample (the audit's worst less the flat slabs' share).
+	-- streaming target (BIOME_ENVIRONMENT_SPEC.md:740) of any road sample (the audit's worst less the flat slabs' share).
 	do
 		local g = perfGroup("FLAG")
 		for _, e in entries do
@@ -1610,8 +1610,9 @@ local function perfStructure()
 		g.done()
 	end
 	-- EDGE LAYERS (PERF-07): World 2's band is EdgeHaze.Layers() nested full-height layers; REDUCED EFFECTS (design doc
-	-- 4.10 "Heavy layers follow the REDUCED EFFECTS setting", BIOME_ENVIRONMENT_SPEC.md:715) must thin it. Proposed: at
-	-- most 3 layers when reduced (a solid base, one soft step and the top fade), Layers(true)
+	-- 4.10 "Heavy layers follow the REDUCED EFFECTS setting", BIOME_ENVIRONMENT_SPEC.md:752) must thin it. Approved
+	-- (owner 2026-11-30, BIOME_ENVIRONMENT_SPEC.md:525): at most 3 layers when reduced, Layers(true); which 3 is
+	-- proposed (:526, EdgeHaze.REDUCED_STEPS: the near-solid base, one soft step half way up the fade, the faint top)
 	do
 		local g = perfGroup("EDGE LAYERS")
 		local EH = req(Shared.EdgeHaze)
@@ -1620,7 +1621,7 @@ local function perfStructure()
 		g.check("edge_layers_reduced", reduced <= 3, reduced, 3)
 		g.done()
 	end
-	-- TOTAL: Workspace BaseParts at most 60k counting road, dressing and meshes (BIOME_ENVIRONMENT_SPEC.md:709, proposed
+	-- TOTAL: Workspace BaseParts at most 60k counting road, dressing and meshes (BIOME_ENVIRONMENT_SPEC.md:748, proposed
 	-- there); the track models only, so the plaza's share is outside this count
 	do
 		local g = perfGroup("TOTAL")
@@ -2239,7 +2240,12 @@ end
 -- docs/BUGS.md w2-grass-through-road: the engine grows grass blades on Grass terrain taller than the 2 studs between the
 -- corridor's top and the road's, so no column under a road, its walls or a clear slab (checkpoint apron, WinPad, plaza
 -- floor) is Grass. Every waypoint, across the road and its walls every 4 studs.
+-- GRASS HUB (docs/BUGS.md hub-mound-grass-under-paving): no column under the Sakura Dojo Hub's paving cover
+-- (HubTerrain.Cover over this world's HubRemodel: paths, plazas, polys, terraces, the koi pond, the court and the spawn
+-- terrace, grown by the kerb and margin) is Grass, on the 4-stud columns TerrainBuilder writes, every one in the hub's reach.
 do
+	local HT = req(Shared.HubTerrain)
+	local hubCover = HT.Remodel() and HT.Cover(HT.Remodel(), HT.Layout()) or nil
 	local gpass, gfail, first = 0, 0, {}
 	local function column(where, x, z)
 		local _, _, material = TS.Column(x, z)
@@ -2276,9 +2282,31 @@ do
 			end
 		end
 	end
+	local hubPaved = 0 -- GRASS HUB (see the block's head)
+	if hubCover then
+		local reach = math.ceil((HT.FarRim() + HT.REACH) / 4) * 4 -- the hub's whole reach (HubTerrain.Prepare)
+		for x = -reach + 2, reach, 4 do
+			for z = -reach + 2, reach, 4 do
+				if HT.Covered(hubCover, x, z) then
+					hubPaved += 1
+					column("hub paving", x, z)
+				end
+			end
+		end
+	end
 	for where, n in first do
 		print(string.format("GRASS FAIL %s %d columns", where, n))
 	end
+	if hubCover and hubPaved == 0 then
+		gfail += 1 -- a cover map with no column sampled is a broken check, not a pass
+	end
+	print(
+		string.format(
+			"GRASS HUB paved columns %d%s",
+			hubPaved,
+			hubCover and hubPaved == 0 and " FAIL (no paving sampled)" or ""
+		)
+	)
 	print(string.format("GRASS CHECKS pass %d fail %d", gpass, gfail))
 	-- The collar (owner 2026-11-25, item 3: a brown strip of 2 to 4 studs): bare ground round a clear slab, as drawn
 	-- (a bare column's centre plus half a voxel), stays within COLLAR_MAX of its real footprint (turned with it, not its

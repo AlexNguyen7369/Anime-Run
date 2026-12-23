@@ -32,7 +32,7 @@ The game has two places in one universe:
 | `src/server/ServerTest` | Server test scenarios (Studio harness, most also run offline). |
 | `src/client/UiTest` | UI test scenarios (Studio only). |
 | `tools/lune` | Offline checks and the offline test suite. |
-| `tools/blender` | Blender build, bake and export scripts. |
+| `tools/blender` | Blender build, bake, export and check scripts (see `tools/blender/README.md`). |
 | `assets` | Source art, models and review sheets. |
 | `docs` | Design doc, feature specs, audits and plans. |
 
@@ -52,12 +52,14 @@ selene src
 Offline, from the repo root:
 
 ```sh
-lune run tools/lune/offline_suite 1   # World 1
-lune run tools/lune/offline_suite 2   # World 2
+lune run tools/lune/offline_suite 1       # World 1
+lune run tools/lune/offline_suite 2       # World 2
+lune run tools/lune/offline_suite tools   # lints and standalone checks
 ```
 
-- The suite runs every green server scenario against a pinned floor of passed checks. It also runs StyLua, Selene and
-  the standalone checks (`ui_theme_check`, `analytics_check`, `sound_group_check`, `reply_format_check` and others).
+- A world run runs every green server scenario against a pinned floor of passed checks. The `tools` run (or a run with
+  no argument, which does both worlds too) runs StyLua, Selene and the standalone checks (`ui_theme_check`,
+  `analytics_check`, `sound_group_check`, `reply_format_check`, `studio_owed` and others).
 - A red is a finding to fix, never a floor to lower. Every scenario not run offline is in `EXCLUDED` with its reason.
 - Each target has a 300 s timeout and the suite runs `SUITE_JOBS` targets at once (default 4); on a busy machine run
   one world at a time.
@@ -65,6 +67,7 @@ lune run tools/lune/offline_suite 2   # World 2
   `FRAMES=1` (its row in `offline_suite.luau` says so); `SIGNALS=deferred` runs signals deferred as Studio does (see the
   header of `tools/lune/server_scenarios.luau`).
 - `lune run tools/lune/registration_check` lists scenarios and client scripts that no test covers.
+- `tools/blender/run_checks.sh` runs the Blender regression checks (it skips when Blender is not installed).
 
 In Studio (Play mode), on the server:
 
@@ -73,6 +76,21 @@ In Studio (Play mode), on the server:
 - UI scenarios: set the ReplicatedStorage attribute `UiTestScenario` to a scenario name. Results print as `[UITEST]`
   lines on the client. Setting `UiTestRun` runs them all.
 - Tests run on an isolated save (`SaveIsolated`), never on a real player's data.
+
+Studio runs still owed (fixes proven offline only) are listed per world in `docs/STUDIO_OWED.md`. To run a world's
+rows in one pass:
+
+1. `lune run tools/lune/studio_owed <1|2>` checks the list and writes `build/studio/run_owed_w<1|2>.lua`.
+2. Play that world's place at its window (World 1 1271x406, World 2 1271x599) and run the built file with the Studio
+   MCP's `execute_luau` in the Server datamodel. It runs the rows of one branch (default `leftovers`) and that
+   window: the server rows, then the UI and click rows, each with a time budget, and sets the ReplicatedStorage
+   attribute `OwedDone` when it ends.
+3. Run `tools/studio/read_owed.client.luau` the same way in the Client datamodel for each row's result (PASS,
+   UNVERIFIED, FAIL, TIMEOUT, SKIP or ERROR) with the failing checks. UNVERIFIED is a relay pass with no readable
+   `[UITEST]` result line, and it does not count as a pass. Click rows still need their mouse press at the harness's
+   `[UITEST] CLICK` target.
+
+The list's "by hand" section is what no runner can check.
 
 ## Branches and merging
 

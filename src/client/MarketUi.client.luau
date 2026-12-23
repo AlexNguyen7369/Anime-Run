@@ -605,6 +605,9 @@ frame = require(script.Parent:WaitForChild("PanelFrame")).Attach(panel, {
 	Close = close,
 	MaxWidth = 900,
 }).Frame
+for _, b in tabButtons do
+	b:SetAttribute("AnimeRailTab", true) -- design doc 4.27: may shrink on phones (AnimeSkin's one exception to 13 px)
+end
 local lit = frame.Tabs(tabButtons)
 for order, entry in KINDS do
 	tabs[entry[1]].Lit = lit[order]

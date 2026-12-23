@@ -55,77 +55,77 @@ formula `BASE_SPEED x SPEED_GROWTH ^ (n - 1)` (:71).
 - Recommended speed on the Tracks panel: `math.floor(Speed) + 1` (`src/shared/NpcConfig.luau:79-81`; DD 4.15:230,
   "proposed").
 - Weather: at each race start the speed is multiplied by the current weather's `NpcSpeed`, then capped at
-  `MAX_CRUISE - 1` = 799 studs/s (**proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:428-429`). Only Night
+  `MAX_CRUISE - 1` = 799 studs/s (**proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:483-484`). Only Night
   Race changes it, x1.25 (`src/shared/WeatherConfig.luau:34`; **placeholder**, DD 4.49:996-997): Track 10 in a Night
   Race runs 779 x 1.25 = 974, capped to 799.
-- A test hook `options.NpcSpeeds[n]` replaces the speed (`src/server/RaceService.luau:425`).
+- A test hook `options.NpcSpeeds[n]` replaces the speed (`src/server/RaceService.luau:480`).
 
 ## 3. Path and track time
 
 - The enemy runs the LEFT lane: the race path shifted `-TrackBuilder.LANE_OFFSET` (10 studs; the player runs +10, right)
-  (`src/shared/NpcRacer.luau:33-44`, `src/shared/TrackBuilder.luau:38`).
+  (`src/shared/NpcRacer.luau:34-45`, `src/shared/TrackBuilder.luau:39`).
 - No physics. `NpcRacer.Profile` gives the time at every waypoint, so the track time is known at the start
-  (`src/shared/NpcRacer.luau:47-63`). It keeps the IVS corner limit: in a curve the speed is at most
-  `sqrt(GRIP_MU x g x GRIP_FRACTION / curvature)`, `GRIP_MU = 1.2`, `GRIP_FRACTION = 0.55` (:16-18, :49-53; carried
+  (`src/shared/NpcRacer.luau:48-64`). It keeps the IVS corner limit: in a curve the speed is at most
+  `sqrt(GRIP_MU x g x GRIP_FRACTION / curvature)`, `GRIP_MU = 1.2`, `GRIP_FRACTION = 0.55` (:16-18, :50-54; carried
   from IVS "so NPC track times are unchanged", DD 3). See Open for the wording question.
 - Enemies have no stamina (`docs/NPC_RIVAL_SPEC.md`).
 
 ## 4. Race flow (server)
 
-`src/server/RaceService.luau`, NPC mode (`options.Npc`, set for every player run at :989).
+`src/server/RaceService.luau`, NPC mode (`options.Npc`, set for every player run at :1202).
 
-1. Route: each track entry gets its enemy config, lane and profile (:67-86).
-2. Race start (`startRace`, :416-465): waits until the track is built (:418-423), applies the weather multiplier and
-   the 799 cap (:428-429), rebuilds the profile if the speed changed (:430-433), records `NpcTime = profile.TotalTime`
-   (:434), rolls the track's power-ups (:436-441), and sends `Start` { Track, ServerStart, Speed, Color, Label, Model,
-   BestTime } (:442-451). It also sets `ShowdownActive` on the player for `SHOWDOWN_SECONDS` = 2 (**proposed**, :64,
-   :452-464).
-3. Every tick the run's `runTime` grows by the rail step except while the run is held (:777-779). When the runner
-   reaches the track's finish index the race is decided (:780-786).
-4. Decision (`finishRace`, :482-546): `win = playerTime < NpcTime and not frozen` (:488). A tie loses (strict `<`;
-   DD 3:39 "before"). A player frozen by World travel (`Travelling`) does not win (:485-488; W2-02).
-5. Win: best time recorded, quest progress, pad cash x checkpoint bonus paid at the finish, Gems paid (:491-505); the
-   next track's race starts, or after the last track the run loops back to the start track (:522-533).
-6. Loss: nothing is paid; earlier payouts stay (:506). The runner goes back at once (`backToStart`, :538), stamina
-   refills from slot 1 (:540-542), `Reset` { Track = start track, LostAt } is sent (:543) and the start track's race
-   starts again (:544, :472-479). The loser screen is presentation only; the reset does not wait for it (:536-537).
-7. Stop: `Stop` is sent (:945-947) and `ShowdownActive` is cleared (:939-944).
+1. Route: each track entry gets its enemy config, lane and profile (:70-89).
+2. Race start (`startRace`, :470-523): waits until the track is built (:473-478), applies the weather multiplier and
+   the 799 cap (:483-484), rebuilds the profile if the speed changed (:485-488), records `NpcTime = profile.TotalTime`
+   (:490), rolls the track's power-ups (:492-497), and sends `Start` { Track, ServerStart, Speed, Color, Label, Model,
+   BestTime } (:498-509). It also sets `ShowdownActive` on the player for `SHOWDOWN_SECONDS` = 2 (**proposed**, :67,
+   :510-522).
+3. Every tick the run's `runTime` grows by the rail step except while the run is held (:975-977). When the runner
+   reaches the track's finish index the race is decided (:978-987).
+4. Decision (`finishRace`, :540-657): `win = playerTime < NpcTime and not frozen` (:546). A tie loses (strict `<`;
+   DD 3:39 "before"). A player frozen by World travel (`Travelling`) does not win (:543-546; W2-02).
+5. Win: best time recorded, quest progress, pad cash x checkpoint bonus paid at the finish, Gems paid (:574-614); the
+   next track's race starts, or after the last track the run loops back to the start track (:630-641).
+6. Loss: nothing is paid; earlier payouts stay (:614). The runner goes back at once (`backToStart`, :649), stamina
+   refills from slot 1 (:651-653), `Reset` { Track = start track, LostAt } is sent (:654) and the start track's race
+   starts again (:655, :530-537). The loser screen is presentation only; the reset does not wait for it (:647-648).
+7. Stop: `Stop` is sent (:1150-1152) and `ShowdownActive` is cleared (:1144-1149).
 
-Events go only to the owning player (`npcRemote:FireClient(player, event)`, :301-303); the remote is
-`Remotes.NpcRace` (:1013-1017). Players pass through each other (`Runners` collision group, :60, :1023).
+Events go only to the owning player (`npcRemote:FireClient(player, event)`, :333-335); the remote is
+`Remotes.NpcRace` (:1226-1230). Players pass through each other (`Runners` collision group, :63, :1236).
 
 ## 5. Drawing the enemy (client)
 
 `src/client/NpcRacerView.client.luau`.
 
-- On `Start` the previous enemy is removed and a new one is built in this client's Workspace only (:130-147, :143).
-  Lanes are built once from the same chain as the server (:26-30). The event's Speed, Color, Label and Model win over
-  the local config (:137-140).
-- The model (`NpcRacer.BuildModel`, `src/shared/NpcRacer.luau:105-126`) is the runner rig in the enemy's model, or a
+- On `Start` the previous enemy is removed and a new one is built in this client's Workspace only (:142-159, :155).
+  Lanes are built once from the same chain as the server (:38-42). The event's Speed, Color, Label and Model win over
+  the local config (:149-152).
+- The model (`NpcRacer.BuildModel`, `src/shared/NpcRacer.luau:106-127`) is the runner rig in the enemy's model, or a
   clone from `ReplicatedStorage.NpcModels`; its own name label is removed; every part is anchored, with CanCollide,
-  CanTouch and CanQuery off (:91-100). It is named `NPC_<Label>` with attributes `IsNpc` and `TrackNumber` (:121-123).
+  CanTouch and CanQuery off (:91-100). It is named `NPC_<Label>` with attributes `IsNpc` and `TrackNumber` (:122-124).
 - Each render step after the camera, the pose is `NpcRacer.PoseAt(path, profile, serverNow - ServerStart)`; the run
-  animation stops when the enemy reaches its finish (:422-437).
-- Indicator and edge pointer: `docs/NPC_RIVAL_SPEC.md` and DD 4.26:373-377. Code: :34-119 (indicator 340 x 96 px,
+  animation stops when the enemy reaches its finish (:450-464).
+- Indicator and edge pointer: `docs/NPC_RIVAL_SPEC.md` and DD 4.26:373-377. Code: :46-131 (indicator 340 x 96 px,
   pointer 150 x 84 px, margins 175 / 60 / 175 px; placeholders).
-- `Reset` and `Stop` remove the enemy (:404-405, :415-416).
+- `Reset` and `Stop` remove the enemy (:421-422, :432-433).
 - Showdown banners (DD 4.28) are drawn by `src/client/EnemyShowdown.client.luau` from the same events (VS 1.6 s,
   DEFEATED 1.4 s, at least 1 s before the next VS; :26-29; placeholders).
 
 ## Loser screen (owner 2026-10-27)
 
-Shown on a `Result` with `Result = "Lose"` (`src/client/NpcRacerView.client.luau:402-403`). Non-interactive overlay.
+Shown on a `Result` with `Result = "Lose"` (`src/client/NpcRacerView.client.luau:415-420`). Non-interactive overlay.
 
 | Item | Value | Ref | Status |
 |---|---|---|---|
 | Time on screen | `LOSE_SCREEN_SECONDS` = 3 s | `src/shared/NpcConfig.luau:15` | **proposed** |
-| ScreenGui | `LoserScreen`, DisplayOrder 61, above every other game GUI | :162-168 | **proposed** |
-| Shade | full screen, RGB(40, 6, 16), transparency 0.3 | :170-176 | **proposed** |
-| Card | 834 x 431 px, overhang 14, Index frame (DD 4.42), shrinks to fit small screens | :152, :178-201, :231 | **proposed** |
-| Banner | "YOU LOST" on a vermilion band (DD 4.46) | :227-243 | **proposed** |
-| Row stagger | 0.06 s; ribbon slide 0.25 s; row slide 0.22 s from 0.12 s | :153, :344-364 | **proposed** |
+| ScreenGui | `LoserScreen`, DisplayOrder 61, above every other game GUI | :174-180 | **proposed** |
+| Shade | full screen, RGB(40, 6, 16), transparency 0.3 | :182-188 | **proposed** |
+| Card | 834 x 431 px, overhang 14, Index frame (DD 4.42), shrinks to fit small screens | :164, :189-212, :243 | **proposed** |
+| Banner | "YOU LOST" on a vermilion band (DD 4.46) | :239-255 | **proposed** |
+| Row stagger | 0.06 s; ribbon slide 0.25 s; row slide 0.22 s from 0.12 s | :165, :356-376 | **proposed** |
 
-Rows, top to bottom (:251-259, :327-333):
+Rows, top to bottom (:262-271, :338-344):
 
 | Row | Text |
 |---|---|
@@ -137,36 +137,36 @@ Rows, top to bottom (:251-259, :327-333):
 | `Pb` | `PB <best time>` or `PB --` |
 | `BackTo` | `Back to the start` (start track 1) or `Back to checkpoint <n>` |
 
-- A countdown bar drains over `LOSE_SCREEN_SECONDS` (:365-371); the screen hides when it ends (:373-377).
-- REDUCED EFFECTS: rows show at once, with no slide (:350-363).
-- The next `Start` or `Reset` never cuts the recap short; once its time is up they hide it at once (:380-385,
-  :399-401, :414). `Reset` updates the `BackTo` row to the reset track (:408-413). `Stop` hides it at once (:415-418).
+- A countdown bar drains over `LOSE_SCREEN_SECONDS` (:377-383); the screen hides when it ends (:385-389).
+- REDUCED EFFECTS: rows show at once, with no slide (:362-375).
+- The next `Start` or `Reset` never cuts the recap short; once its time is up they hide it at once (:392-397,
+  :412-414, :431). `Reset` updates the `BackTo` row to the reset track (:423-428). `Stop` hides it at once (:432-435).
 - The race itself does not wait: the server has already reset the runner and started the next race (section 4).
 
 ## 6. Tests
 
-- `src/server/ServerTest/Scenarios.luau:6657` ("NPC racer + multiplayer pass-through"): NPC per player, left lane,
+- `src/server/ServerTest/Scenarios.luau:6663` ("NPC racer + multiplayer pass-through"): NPC per player, left lane,
   loss resets, payouts kept, pass-through. Test numbers (`NPC_SLOW` 5, `NPC_FAST` 60, lose screen 1 s) are test values
-  (:6674-6681).
-- `src/client/UiTest/UiSpec.luau:4355` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1812`, :1835, :7422:
+  (:6680-6687).
+- `src/client/UiTest/UiSpec.luau:4723` (`UiSpec.Loser`) and `src/client/UiTest/UiScenarios.luau:1865`, :1888, :7621:
   the loser recap and its timing.
 - `docs/NPC_RIVAL_SPEC.md` "Tests": `npc`, `ui_billboards`.
-- Weather cap: `npc_weather_cap` (`src/server/ServerTest/Scenarios.luau:12752`, `src/server/ServerTest/GemTests.luau:404-407`).
+- Weather cap: `npc_weather_cap` (`src/server/ServerTest/Scenarios.luau:12931`, `src/server/ServerTest/GemTests.luau:408-411`).
 
 ## Open
 
 - Fixed (commit c4bc1f5c): CORE-02 / ECON-02. `startRace` caps the enemy at `RaceConfig.MAX_CRUISE - 1` (799,
-  **proposed**) after the weather multiplier (`src/server/RaceService.luau:428-429`); tests
+  **proposed**) after the weather multiplier (`src/server/RaceService.luau:483-484`); tests
   `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
-  (`src/server/ServerTest/GemTests.luau:404-407`).
+  (`src/server/ServerTest/GemTests.luau:408-411`).
 - Wording question, not a DD conflict: `docs/NPC_RIVAL_SPEC.md` says enemies "run the whole track at their speed", but
   `NpcRacer.Profile` slows them in tight curves (`src/shared/NpcRacer.luau:16-18`, :50-53), while the player's runner
   holds cruise everywhere (DD 3:41). Owner to confirm the corner limit stays. Still open.
 - Wording question: `docs/NPC_RIVAL_SPEC.md` says "A loss plays out to the finish, then the loser screen shows ... and
   the player goes back". Code decides at the player's finish, resets the runner at once and shows the loser screen as
-  an overlay during the next race (`src/server/RaceService.luau:536-544`, `src/client/NpcRacerView.client.luau:399-414`).
+  an overlay during the next race (`src/server/RaceService.luau:647-655`, `src/client/NpcRacerView.client.luau:412-431`).
   The comment `src/shared/NpcConfig.luau:15` ("before the player is sent back to the spawn") is stale. Still open.
-- Dormant test hook: `options.LoseScreenSeconds` is listed (`src/server/RaceService.luau:171`) but nothing in
+- Dormant test hook: `options.LoseScreenSeconds` is listed (`src/server/RaceService.luau:190`) but nothing in
   RaceService reads it. Still open.
 - W2-06 (optional): the comment `src/shared/NpcConfig.luau:45` ("the per-world cruise table keeps the studs/s band")
   should read "one rarity table plus the per-world carry factor" (DD 4.47:878-880). Still open.

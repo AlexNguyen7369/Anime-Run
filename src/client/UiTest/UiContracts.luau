@@ -14,6 +14,8 @@ local RaceConfig = require(Shared.RaceConfig)
 local Monetization = require(Shared.MonetizationConfig)
 local Daily = require(Shared.DailyLoginConfig)
 local Spec = require(script.Parent.UiSpec)
+local DailyCardLayout = require(script.Parent:WaitForChild("DailyCardLayout"))
+local WorldConfig = require(Shared.WorldConfig)
 local Handscroll = require(script.Parent.Parent:WaitForChild("DojoHandscroll"))
 
 local Contracts = {}
@@ -53,10 +55,6 @@ function Contracts.Build(h)
 			task.wait()
 		end
 	end
-	local function sameLine(a, b)
-		return math.abs(a.AbsolutePosition.Y - b.AbsolutePosition.Y) <= Spec.Tolerance
-	end
-
 	-- Independent oracle from design doc 4.15 (never the UI's own IsOpen / Effective helpers): Track 1 and every track
 	-- up to BestTrack + 1 are open; the current checkpoint is the saved one clamped into that range.
 	local function checkpointState()
@@ -253,9 +251,15 @@ function Contracts.Build(h)
 		scenarios.ui_checkpoints(res)
 	end
 
-	-- docs/CHARACTER_GACHA_SPEC.md "Launch cast": every catalog character has its Index tile with its public odds and
-	-- Order; Count / Rarities are for the 44 regular characters, the event-only ones (Event set) are checked apart.
+	-- docs/CHARACTER_GACHA_SPEC.md "Launch cast" / "World 2 cast": every catalog character of this place's world has its
+	-- Index tile with its public odds and Order; Count / Rarities are for the world's regular characters
+	-- (UiSpec.CharacterCastByWorld), the event-only ones (Event set) are checked apart.
 	function scenarios.ui_catalog_manifest(res)
+		local castSpec = Spec.CharacterCastByWorld[WorldConfig.Id]
+		check(res, "cast_spec_for_world", castSpec ~= nil, true)
+		if not castSpec then
+			return
+		end
 		local cast = Catalog.All()
 		local restore = h.setPanels({ "RacerIndex/Panel" })
 		h.frames(2)
@@ -279,7 +283,7 @@ function Contracts.Build(h)
 				"cast_base_rollable_" .. entry.Id,
 				entry.Rollable == true
 					and entry.GamepassId == nil
-					and (entry.Event == nil or Spec.CharacterCast.Events[entry.Id] == entry.Event),
+					and (entry.Event == nil or castSpec.Events[entry.Id] == entry.Event),
 				true
 			)
 			if tile then
@@ -289,25 +293,26 @@ function Contracts.Build(h)
 				check(res, "cast_tile_order_" .. entry.Id, tile.LayoutOrder, entry.Order)
 			end
 		end
-		check(res, "cast_count", regular, Spec.CharacterCast.Count)
-		for id, event in Spec.CharacterCast.Events do
+		check(res, "cast_count", regular, castSpec.Count)
+		for id, event in castSpec.Events do
 			check(res, "cast_event_character_" .. id, events[id], event)
 			events[id] = nil
 		end
 		check(res, "cast_no_other_event_characters", next(events) == nil, true)
-		for rarity, amount in Spec.CharacterCast.Rarities do
+		for rarity, amount in castSpec.Rarities do
 			check(res, "cast_rarity_" .. rarity, rarities[rarity] or 0, amount)
 			rarities[rarity] = nil
 		end
 		check(res, "cast_no_other_rarities", next(rarities) == nil, true)
 		h.checkList(res, "cast_tiles_present", missing)
+		-- the catch-all is Chance = 1 (owner 2026-11-03; CharacterCatalog: "the catch-all (Chance = 1) last"), not nil
 		local catchalls = {}
 		for _, character in Catalog.All() do
-			if character.Chance == nil then
+			if character.Chance == 1 then
 				table.insert(catchalls, character.Id)
 			end
 		end
-		check(res, "index_single_original_catchall", table.concat(catchalls, ","), "sea_navigator")
+		check(res, "index_single_original_catchall", table.concat(catchalls, ","), castSpec.CatchAll)
 		check(res, "index_excludes_starter", h.find(root .. Catalog.STARTER_ID) == nil, true)
 		restore()
 	end
@@ -419,9 +424,27 @@ function Contracts.Build(h)
 		restore()
 	end
 
+	-- Sets LocalPlayer attributes locally (never replicated); returns a function that puts them back.
+	local function setAttrs(values)
+		local saved = {}
+		for name, value in values do
+			saved[name] = { v = h.player:GetAttribute(name) }
+			h.player:SetAttribute(name, value)
+		end
+		return function()
+			for name, s in saved do
+				h.player:SetAttribute(name, s.v)
+			end
+		end
+	end
+
 	function scenarios.ui_gift_cards(res)
+		-- Fixture: an unrestricted buyer (PaidRandomRestricted = false, set locally). Studio's policy answer varies and an
+		-- unclear one counts as restricted (MONETIZATION_SPEC "Restricted players", Server/PassService), which greys the paid-luck Gift (ECON-06,
+		-- owner 2026-11-30); that case is ui_shop_gift_restricted_paid_luck's (UiAuditUi). Here every giftable card is on.
+		local restoreAttrs = setAttrs({ PaidRandomRestricted = false })
 		local restore = h.setPanels({ "ShopUi/Backdrop" })
-		h.frames(2)
+		h.frames(3)
 		-- heading: the section heading's Subtitle that carries the reason for every card in it (false: missing; nil: the
 		-- card itself shows it)
 		local function gift(section, id, enabled, reason, heading)
@@ -455,22 +478,54 @@ function Contracts.Build(h)
 			end
 			check(res, prefix .. "_one_control", count, 1)
 		end
+		-- Owner 2026-12-08 (fix pass; GAMEPASS_SHOP_SPEC section 2, GIFT_SPEC sections 1 and 5, replaces the greyed Gift
+		-- pill this test was written for): gamepasses and Server Luck cannot be gifted and draw NO Gift pill; the
+		-- Gamepasses heading and the Server Luck note say "no gifting" (with the why: account-bound, server-wide) once.
+		-- note: the visible TextLabel that must carry the reason (false: missing).
+		local function noGift(section, id, reason, note)
+			local card = required(res, Spec.Shop.Items .. "/" .. section .. "/**/" .. id, "GuiObject")
+			local prefix = "gift_" .. id
+			if card then
+				local pills = 0
+				for _, child in card:GetDescendants() do
+					if child.Name == Spec.Gifts.Button and child:IsA("GuiButton") then
+						pills += 1
+					end
+				end
+				check(res, prefix .. "_no_pill", pills, 0)
+			end
+			local said = note
+				and note:IsA("TextLabel")
+				and h.visible(note)
+				and containsText(note.Text, Spec.Gifts.NoGifting)
+				and containsText(note.Text, reason)
+			check(res, prefix .. "_reason", said == true, true)
+		end
 		local passHeading = h.find(Spec.Shop.Items .. "/Gamepasses/Title/Subtitle") or false
 		for _, pass in Monetization.Gamepasses do
-			gift("Gamepasses", pass.Id, false, Spec.Gifts.Reasons.Account, passHeading)
+			noGift("Gamepasses", pass.Id, Spec.Gifts.Reasons.Account, passHeading)
 		end
+		local luckNote = h.find(Spec.Shop.Items .. "/ServerLuck/Banner/Note") or false
 		for _, product in Monetization.Products do
-			local eligible = product.Section == "Potions" or product.Section == "Bundle"
-			local enabled = eligible and (product.ProductId or 0) > 0 and (product.GiftProductId or 0) > 0
+			-- GIFT_SPEC section 1, an independent oracle (not MonetizationConfig.ShowsGift): only the potion packs and the
+			-- bundle are giftable; Server Luck is not. A Shop section this list does not know fails here.
+			local giftable = product.Section == "Potions" or product.Section == "Bundle"
+			if not giftable then
+				check(res, "gift_" .. product.Id .. "_known_section", product.Section, "ServerLuck")
+				noGift(product.Section, product.Id, Spec.Gifts.Reasons.Server, luckNote)
+				continue
+			end
+			local enabled = (product.ProductId or 0) > 0 and (product.GiftProductId or 0) > 0
 			local section = product.Section == "Bundle" and "Potions" or product.Section
 			gift(
 				section,
 				product.Section == "Bundle" and "Bundle" or product.Id,
 				enabled,
-				eligible and Spec.Gifts.Reasons.Unavailable or Spec.Gifts.Reasons.Server
+				Spec.Gifts.Reasons.Unavailable
 			)
 		end
 		restore()
+		restoreAttrs()
 	end
 
 	function scenarios.ui_cosmetic_art(res)
@@ -491,16 +546,44 @@ function Contracts.Build(h)
 	end
 
 	function scenarios.ui_daily_cards(res)
+		-- Fixture (set locally, never replicated; restored at the end): an unbroken 3-day streak with today unclaimed, so
+		-- Days 1-3 are claimed and Day 4 is today. The live save's DailyStreak / DailyLast vary from run to run.
+		local today = math.floor(os.time() / 86400)
+		local restoreAttrs = setAttrs({ DailyStreak = 3, DailyLast = today - 1 })
 		local restore = h.setPanels({})
+		h.switch.Close("Daily")
+		local backdrop = h.find(Spec.DailyBoosts.Panel)
+		local deadline = os.clock() + Spec.Waits.PanelClose -- the close motion (design doc 4.20) ends before reopening
+		while backdrop and h.visible(backdrop) and os.clock() < deadline do
+			task.wait()
+		end
+		local openedAt = os.clock()
 		h.switch.Action("Daily")
 		h.frames(2)
 		local area = required(res, Spec.DailyBoosts.Content .. "/RewardCards", "Frame")
 		if not area then
 			restore()
+			restoreAttrs()
 			return
 		end
+		-- Design doc 4.46 (owner 2026-11-20): the panel unrolls and its content inks in (Client/DojoHandscroll fades each
+		-- block's ImageTransparency in), and the cards rise in one after another (HUD spec section 10 tile cascade,
+		-- Client/BoostDailyUi showDaily). Sample at rest (UiSpec.Waits.PanelMotion), or unclaimed cards read dimmed and
+		-- the rows out of line.
+		waitHandscroll(h.find(Spec.DailyBoosts.Modal), openedAt)
+		while os.clock() < openedAt + Spec.Waits.PanelMotion do
+			task.wait()
+		end
 		local cards, total = {}, 0
+		-- Independent oracle, design doc 4.46 Daily rewards (ECON-01, owner 2026-11-30): the saved streak counts only while
+		-- DailyLast is today or yesterday; a missed day, or the day after Day 7, restarts at Day 1 with no day claimed.
 		local streak = math.clamp(h.player:GetAttribute("DailyStreak") or 0, 0, #Daily.Rewards)
+		local last = h.player:GetAttribute("DailyLast") or -1
+		local claimedToday = last == today
+		if not claimedToday and (last ~= today - 1 or streak >= #Daily.Rewards) then
+			streak = 0
+		end
+		check(res, "daily_fixture_claimed_days", streak, 3)
 		for _, child in area:GetChildren() do
 			if child:IsA("Frame") then
 				total += 1
@@ -530,33 +613,26 @@ function Contracts.Build(h)
 			end
 		end
 		if #cards == 7 then
-			-- Judge the actual branch, not the shape copied from the implementation in a simulated viewport.
-			local phone = workspace.CurrentCamera.ViewportSize.Y <= Spec.DailyBoosts.PhoneMaxHeight
-			check(res, "daily_live_first_row", sameLine(cards[1], cards[2]), true)
-			check(res, "daily_live_columns", sameLine(cards[1], cards[3]), not phone)
-			if phone then
-				check(
-					res,
-					"daily_phone_day7_below_grid",
-					cards[7].AbsolutePosition.Y
-						>= cards[6].AbsolutePosition.Y + cards[6].AbsoluteSize.Y - Spec.Tolerance,
-					true
-				)
-			else
-				check(
-					res,
-					"daily_desktop_featured_beside_grid",
-					cards[7].AbsolutePosition.X
-						>= cards[3].AbsolutePosition.X + cards[3].AbsoluteSize.X - Spec.Tolerance,
-					true
-				)
-				check(res, "daily_desktop_featured_larger", cards[7].AbsoluteSize.Y > cards[1].AbsoluteSize.Y, true)
+			-- Design doc 4.46 "Daily rewards" / HUD spec 6 (owner 2026-12-22): one layout on every screen, the desktop one
+			-- (Days 1-6 in three columns, Day 7 the fourth), phones and short windows included, so nothing here branches
+			-- on the viewport. The judgement is UiTest/DailyCardLayout (tools/lune/daily_cards_layout_test).
+			local rects = {}
+			for day, card in cards do
+				local p, s = card.AbsolutePosition, card.AbsoluteSize
+				rects[day] = { X = p.X, Y = p.Y, W = s.X, H = s.Y }
+			end
+			for _, c in DailyCardLayout.Judge(rects, Spec.Tolerance) do
+				h.check(res, c.Name, c.Got, c.Want, c.Ok)
 			end
 			h.geometry.Group(res, "daily_cards", area, cards)
 		end
-		local countdown = required(res, Spec.DailyBoosts.Content .. "/NextReward", "TextLabel")
-		check(res, "daily_countdown_drawn", countdown ~= nil and h.visible(countdown) and countdown.Text ~= "", true)
+		-- Design doc 4.42 "One frame for every panel" (owner 2026-11-10): the count line sits on the frame's footer plate
+		-- (QuestAnimeStyle's Footer on the AnimeQuests layer), which replaced Content/NextReward. Its wording is in no
+		-- spec yet (owner question), so only that it is drawn is judged.
+		local footer = required(res, Spec.DailyBoosts.Footer, "TextLabel")
+		check(res, "daily_countdown_drawn", footer ~= nil and h.visible(footer) and footer.Text ~= "", true)
 		restore()
+		restoreAttrs()
 	end
 
 	---------------------------------------------------------------------------------------------------------------

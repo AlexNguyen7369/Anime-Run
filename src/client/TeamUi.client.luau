@@ -308,9 +308,17 @@ local function pad(gui, left, right)
 		{ PaddingLeft = UDim.new(0, left or 0), PaddingRight = UDim.new(0, right or 0) }
 	)
 end
+-- Design doc 4.42 "Nothing under 13 px"; tab text 14 px or more (docs/BUGS.md team-text-floor). A constraint's sizes
+-- are screen px; a fixed TextSize is drawn times the Fit scale.
+local TEXT_FLOOR, TAB_FLOOR = 13, 14
 local function fitText(gui, maxSize)
 	gui.TextScaled = true
-	make("UITextSizeConstraint", "Limit", gui, { MaxTextSize = maxSize, MinTextSize = 8 })
+	make(
+		"UITextSizeConstraint",
+		"Limit",
+		gui,
+		{ MaxTextSize = math.max(maxSize, TEXT_FLOOR), MinTextSize = TEXT_FLOOR }
+	)
 end
 local function hoverable(button)
 	local scale = button:FindFirstChild("HoverScale") or make("UIScale", "HoverScale", button, {})
@@ -700,6 +708,10 @@ local bonusButton = make("TextButton", "BonusButton", header, {
 	Size = UDim2.fromOffset(76, 38),
 })
 DojoScroll.Link(bonusButton, "View")
+-- A fixed size, as every text on the page, so floorText holds it at 13 px drawn (design doc 4.42; docs/BUGS.md
+-- team-bonus-link-floor): Link's scaled label had no floor and followed its box down (11 px at 1271 x 406, 1 px in W2)
+bonusButton.LinkLabel.TextScaled = false
+bonusButton.LinkLabel.TextSize = textSize(KALAM, 24) -- proposed: 29 px at design scale, inside the link's 30-unit box
 bonusButton.LinkLabel.FontFace = KALAM
 bonusButton.LinkLabel.TextColor3 = VERM
 
@@ -1251,6 +1263,68 @@ local trayItems = { tabs, sortButton, search }
 -- Sort follow the right edge, the roster takes the width.
 local trayFull = UDim2.new() -- the tray's unrolled size (the open animation grows it to this)
 local W = STAGE_W
+-- Design doc 4.42 "Nothing under 13 px", tab text 14 (docs/BUGS.md team-fixed-text-under-13, team-text-floor): every
+-- fixed-size text on the page is drawn times the Fit scale k, so each keeps its own size (its base, remembered in the
+-- TeamBaseTextSize attribute, and followed when the code sets a new one) and is raised to ceil(floor / k) where that is
+-- larger: TextSize x k stays 13 px (tabs 14) or more at any window height. Scaled texts have fitText's constraint.
+local floorK = 1
+local isTab = {}
+for _, b in tabButtons do
+	isTab[b] = true
+end
+local function floorText(d)
+	if not (d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox")) or d.TextScaled then
+		return
+	end
+	local own = d:GetAttribute("TeamBaseTextSize")
+	if not own then
+		own = d.TextSize
+		d:SetAttribute("TeamBaseTextSize", own)
+		d:GetPropertyChangedSignal("TextSize"):Connect(function()
+			local want = d:GetAttribute("TeamFlooredTextSize")
+			if d.TextSize ~= want then -- the page's own code set a new size: that is the base now
+				d:SetAttribute("TeamBaseTextSize", d.TextSize)
+				floorText(d)
+			end
+		end)
+	end
+	local size = math.max(own, math.ceil((isTab[d] and TAB_FLOOR or TEXT_FLOOR) / floorK))
+	d:SetAttribute("TeamFlooredTextSize", size)
+	d.TextSize = size
+end
+-- The Cruise line: its inline <font size> is drawn times k too, so it is floored as floorText does and rebuilt by
+-- layout() as well as by render() (a window resized while the page is open)
+local cruiseValue = nil
+local function cruiseText()
+	if cruiseValue == nil then
+		return
+	end
+	cruiseTotal.Text = string.format(
+		'Cruise: <font family="rbxasset://fonts/families/Kalam.json" size="%d">%s</font>',
+		math.max(34, math.ceil(TEXT_FLOOR / floorK)),
+		HudFormat.RateText(cruiseValue)
+	)
+end
+panel.DescendantAdded:Connect(function(d)
+	task.defer(function()
+		if d.Parent then
+			floorText(d)
+		end
+	end)
+end)
+
+-- The floor raises the link's size to ceil(13 / k) (35 units at k 0.376): the button grows with it so the text stays in
+-- its box (the label is 0.8 of the button's height), at most to the pill below (y 734) and the paper's edge (x 392).
+-- All proposed (docs/BUGS.md summon-scroll-text-floor, the Team link part).
+local LINK_W, LINK_H, LINK_MAX_W, LINK_MAX_H = 76, 38, 100, 54
+local LINK_BASE = textSize(KALAM, 24)
+local function fitLink()
+	local size = math.max(LINK_BASE, math.ceil(TEXT_FLOOR / floorK)) -- what floorText gives the link (not a tab)
+	local w = math.clamp(math.ceil(LINK_W * size / LINK_BASE), LINK_W, LINK_MAX_W)
+	local h = math.clamp(math.ceil(size / 0.8), LINK_H, LINK_MAX_H)
+	bonusButton.Size = UDim2.fromOffset(w, h)
+end
+
 local function layout()
 	local size = root.AbsoluteSize
 	if size.Y <= 0 or size.X <= 0 then
@@ -1258,6 +1332,12 @@ local function layout()
 	end
 	local k = size.Y / DESIGN_H
 	fit.Scale = k
+	floorK = k
+	for _, d in panel:GetDescendants() do
+		floorText(d)
+	end
+	cruiseText()
+	fitLink()
 	W = size.X / k
 	panel.Size = UDim2.fromOffset(W, DESIGN_H)
 	local spare = W - STAGE_W
@@ -1751,10 +1831,8 @@ function render()
 	count.Text = string.format("%d / %d", n, SLOTS)
 	fill.Size = UDim2.fromScale(n / SLOTS, 1)
 	-- Cruise where the reference shows Lv. and Power (4.45 open question; display only, the draft's members summed).
-	cruiseTotal.Text = string.format(
-		'Cruise: <font family="rbxasset://fonts/families/Kalam.json" size="34">%s</font>',
-		HudFormat.RateText(total)
-	)
+	cruiseValue = total
+	cruiseText()
 	local changed = dirty()
 	-- An off button dulls its paper and ink (Ink owns the transparencies).
 	for button, on in { [deploy] = changed and n > 0, [quick] = n < SLOTS } do

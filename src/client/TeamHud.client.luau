@@ -27,6 +27,7 @@ local Palette = UiTheme.Palette
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
+local BandMath = require(shared:WaitForChild("PanelBandMath"))
 local NeonTrim = require(script.Parent:WaitForChild("NeonTrim"))
 
 local SLOTS = StaminaConfig.TEAM_SIZE -- 3 in both worlds (design doc 4.2, 4.47)
@@ -280,6 +281,28 @@ openTeam.Activated:Connect(function()
 		notice:SetAttribute("Message", "Edit your event team with Edit Team")
 	end
 end)
+
+-- Design doc 4.27 (owner 2026-12-21): at viewport height 500 or less an open panel's band reaches the screen bottom
+-- and covers the row, so the row (circles, OpenTeam, the badge / marker / card overlay) hides while any panel is open,
+-- on the Auto / Upgrade pair's condition (PanelBandMath.HideUnderPanel), and shows again when it closes. Taller
+-- screens keep it drawn. The rule names no exemption, so this holds in a boss event too (the row then shows the event
+-- roster, 4.37), as it does for the pair.
+local function placeUnderPanel()
+	local camera = workspace.CurrentCamera
+	local hide = BandMath.HideUnderPanel(camera and camera.ViewportSize.Y, PanelSwitch.AnyOpen())
+	row.Visible = not hide
+	overlay.Visible = not hide
+end
+PanelSwitch.OnChange(placeUnderPanel)
+local function watchCamera()
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeUnderPanel)
+	end
+	placeUnderPanel()
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+watchCamera()
 
 local function teamIds()
 	return string.split(player:GetAttribute(inEvent() and "BossTeam" or "Team") or "", ",")

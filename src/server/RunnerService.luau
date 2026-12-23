@@ -485,6 +485,21 @@ function RunnerService.ApplyCharacter(player)
 		return
 	end
 	RunnerFactory.Restyle(runner, characterIdOf(player))
+	-- Restyle's swap moves PrimaryPart to a part created this frame. Clients get that reference before the part itself
+	-- and resolve it to nil, then lose the old Torso, so their rig's PrimaryPart stayed nil after a tag-in (measured in
+	-- Studio 2026-12-21, docs/BUGS.md first-tag-in-camera-on-avatar). After a replication step the new part exists on
+	-- every client: set the reference again so it replicates and resolves. A tag-in runs in RaceService's PreSimulation,
+	-- before this frame's Heartbeat, so the wait is two Heartbeats (one full frame later). Server code reads the same
+	-- Torso throughout; ui_tagin_primarypart guards this.
+	local torso = runner.PrimaryPart
+	task.spawn(function()
+		RunService.Heartbeat:Wait()
+		RunService.Heartbeat:Wait()
+		if torso and runner.Parent and runner.PrimaryPart == torso then
+			runner.PrimaryPart = nil
+			runner.PrimaryPart = torso
+		end
+	end)
 	RunnerEffects.Apply(runner, player, activeSlot(player))
 	local run = runs[player]
 	if run and run.Refresh then

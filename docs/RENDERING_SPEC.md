@@ -4,8 +4,8 @@ Written from the code on 2026-11-30 for owner review (CORE-05; DD 7 "Missing spe
 (`docs/GAME_DESIGN_REQUIREMENTS.md`) is the top rule; this spec never contradicts it.
 Open refreshed against the integrated code (0a7ca41f) on 2026-11-30.
 
-Cited by: `src/shared/LightingConfig.luau:2` (section 1), `src/shared/TrackBuilder.luau:453` (section 2),
-`src/server/Main.server.luau:189` (section 1, start order).
+Cited by: `src/shared/LightingConfig.luau:2` (section 1), `src/shared/TrackBuilder.luau:457` (section 2),
+`src/server/Main.server.luau:190` (section 1, start order).
 
 Related specs (cross-reference, not repeated here): `docs/BIOME_ENVIRONMENT_SPEC.md` section 5 (per-zone client
 atmosphere), section 5.4 (World 2 band-edge haze) and section 8 (performance and the REDUCED EFFECTS quality hook);
@@ -22,11 +22,11 @@ server's `Lighting` stays untouched."). The plaza follows the same rule (DD 4.24
 
 ### Start order
 
-- `src/server/Main.server.luau:188-195`: the "Lighting" start step calls `LightingConfig.Apply()`. It runs before the
-  "WeatherService" step (`src/server/Main.server.luau:204`), so the weather snapshot holds this baseline.
+- `src/server/Main.server.luau:189-196`: the "Lighting" start step calls `LightingConfig.Apply()`. It runs before the
+  "WeatherService" step (`src/server/Main.server.luau:205`), so the weather snapshot holds this baseline.
 - `src/server/WeatherService.luau:103-112`: `WeatherService.Start` snapshots `ClockTime`, `Brightness`,
   `OutdoorAmbient` and the sky props; a clear weather restores them (`src/server/WeatherService.luau:25-32`).
-- The step is `Required = false` (`src/server/Main.server.luau:191`): a failure there does not stop the server.
+- The step is `Required = false` (`src/server/Main.server.luau:192`): a failure there does not stop the server.
 
 ### Lighting properties (`src/shared/LightingConfig.luau:9-19`)
 
@@ -50,7 +50,7 @@ all are **proposed**.
 Each effect is found by name under `Lighting`, or made when missing (`src/shared/LightingConfig.luau:44-61`). Lighting
 holds one Atmosphere only: an existing one is reused whatever its name (`:52-53`). The names `Grade`, `Bloom` and
 `SunRays` are a contract: `Client/BiomeEnvironment` blends these three by name
-(`src/client/BiomeEnvironment.client.luau:93-97`).
+(`src/client/BiomeEnvironment.client.luau:94-98`).
 
 | Effect (Name) | Values (all **proposed**) | Ref |
 |---|---|---|
@@ -64,22 +64,22 @@ holds one Atmosphere only: an existing one is reused whatever its name (`:52-53`
 - `WeatherService` (server) during a weather event, then restores the baseline (above).
 - Client-local only: `Client/BiomeEnvironment` per zone (BIOME_ENVIRONMENT_SPEC 5); the Sidekick summon preview saves
   and sets neutral portrait lighting (Brightness 1.6, Ambient and OutdoorAmbient RGB 140, 140, 150, Exposure -0.15,
-  GlobalShadows off) and restores it after (`src/client/SidekickUi.client.luau:386-401`; values **proposed**).
+  GlobalShadows off) and restores it after (`src/client/SidekickUi.client.luau:409-424`; values **proposed**).
 
 ## 2. Track part materials
 
-`src/shared/TrackBuilder.luau` builds every road piece with `newPart` (`src/shared/TrackBuilder.luau:316-328`; default
+`src/shared/TrackBuilder.luau` builds every road piece with `newPart` (`src/shared/TrackBuilder.luau:317-332`; default
 material SmoothPlastic).
 
 | Part | Material | Ref |
 |---|---|---|
-| Road slab (`Road<i>`) | Asphalt **proposed** | `src/shared/TrackBuilder.luau:453` |
-| Walls | Concrete **proposed** | `src/shared/TrackBuilder.luau:472` |
-| Supports | Concrete **proposed** | `src/shared/TrackBuilder.luau:499` |
-| WinPad | Neon | `src/shared/TrackBuilder.luau:562` |
+| Road slab (`Road<i>`) | Asphalt **proposed** | `src/shared/TrackBuilder.luau:457` |
+| Walls | Concrete **proposed** | `src/shared/TrackBuilder.luau:476` |
+| Supports | Concrete **proposed** | `src/shared/TrackBuilder.luau:503` |
+| WinPad | Neon | `src/shared/TrackBuilder.luau:570` |
 
-Road slab thickness 2 studs (`ROAD_THICKNESS`, `src/shared/TrackBuilder.luau:48`, **proposed**); ground top at -1
-(`GROUND_TOP`, `:52`). Road colours come from the biome theme (`colors.Road`), not from this spec.
+Road slab thickness 2 studs (`ROAD_THICKNESS`, `src/shared/TrackBuilder.luau:49`, **proposed**); ground top at -1
+(`GROUND_TOP`, `:53`). Road colours come from the biome theme (`colors.Road`), not from this spec.
 
 ## 3. Shadows
 
@@ -89,11 +89,11 @@ shadows; at most 3,500 shadow casters within 1,024 studs."
 - A flat road slab is a `Road` part with no `Support<i>` sibling (the audit's check, PERF-05).
 - Shadow casters are counted within 1,024 studs of any 400-stud road sample (PERF-05 `shadow_casters_in_radius`).
 - Code today:
-  - Biome props: only a prop over 30 studs across casts (`src/shared/BiomeDressing.luau:241-248`,
-    `src/server/BiomeAssets.luau:163-166`; BIOME_ENVIRONMENT_SPEC 8). A def's `CastShadow` overrides it.
-  - Tunnel light strips and their SurfaceLights cast no shadow (`src/shared/Tunnel.luau:576`, `:584`).
+  - Biome props: only a prop over 30 studs across casts (`src/shared/BiomeDressing.luau:272-279`,
+    `src/server/BiomeAssets.luau:176-179`; BIOME_ENVIRONMENT_SPEC 8). A def's `CastShadow` overrides it.
+  - Tunnel light strips and their SurfaceLights cast no shadow (`src/shared/Tunnel.luau:582`, `:610`).
   - Road, walls and supports keep the Roblox default `CastShadow = true` (`newPart`,
-    `src/shared/TrackBuilder.luau:316-328`). See Open.
+    `src/shared/TrackBuilder.luau:317-332`). See Open.
 
 ## 4. Lights
 
@@ -102,11 +102,11 @@ Counted around any road sample (PERF-06 `lights_near`, `lights_in_radius`).
 
 Code today:
 
-- Tunnel ceiling strips every `LightEvery` studs (default 24, `src/shared/Tunnel.luau:562`), each with one
-  SurfaceLight (Range 20, Brightness 2, Angle 120, colour CFE8FF; `src/shared/Tunnel.luau:50-51`, `:578-585`;
+- Tunnel ceiling strips every `LightEvery` studs (default 24, `src/shared/Tunnel.luau:568`), each with one
+  SurfaceLight (Range 20, Brightness 2, Angle 120, colour CFE8FF; `src/shared/Tunnel.luau:50-51`, `:604-611`;
   **proposed**), plus side rows on every `SIDE_LIGHTS` = 3rd strip (`src/shared/Tunnel.luau:44`).
 - Flicker: one strip in 11 flickers within 300 studs of the camera, checked every Heartbeat
-  (`src/client/BiomeEnvironment.client.luau:626-627`, `:649-663`; both placeholders in the code comment, **proposed**).
+  (`src/client/BiomeEnvironment.client.luau:672-673`, `:705-724`; both placeholders in the code comment, **proposed**).
 - The audit measured 73 lights within 256 studs and 482 within 1,024 studs (PERF-06). See Open.
 
 ## 5. CanTouch
@@ -116,44 +116,44 @@ DD 7 line 1100 (fixed): "`CanTouch` only on WinPads". The approved check counts 
 
 Code today:
 
-- WinPad: `CanTouch = true` (`src/shared/TrackBuilder.luau:564`); `MoneyService` listens to its `Touched`
-  (`src/server/MoneyService.luau:355-365`), but a touch pays nothing: a track is paid once, at its finish, by
-  RaceService (`MoneyService.PadTouched`, `:342-347`; rules audit ECON-11, commit 6ae63a87).
-- Track start part: `CanTouch = false` (`src/shared/TrackBuilder.luau:619`).
+- WinPad: `CanTouch = true` (`src/shared/TrackBuilder.luau:572`); `MoneyService` listens to its `Touched`
+  (`src/server/MoneyService.luau:356-366`), but a touch pays nothing: a track is paid once, at its finish, by
+  RaceService (`MoneyService.PadTouched`, `:343-348`; rules audit ECON-11, commit 6ae63a87).
+- Track start part: `CanTouch = false` (`src/shared/TrackBuilder.luau:628`).
 - Biome visual parts: `CanTouch = false` (`src/shared/BiomeDressing.luau:112-117`).
-- Tunnel bands and strips: `CanTouch = false` (`src/shared/Tunnel.luau:525`, `:575`).
+- Tunnel bands and strips: `CanTouch = false` (`src/shared/Tunnel.luau:531`, `:581`).
 - Road, walls and supports keep the default `CanTouch = true` (`newPart`). See Open.
 - Outside the track models, two kinds of parts rely on `Touched`: the spawn-area pads
-  (`src/server/RunnerService.luau:614-626`) and the world gates (`src/server/WorldTravel.luau:423-432`). See Open.
+  (`src/server/RunnerService.luau:629-641`) and the world gates (`src/server/WorldTravel.luau:429-438`). See Open.
 
 ## 6. Model wrappers
 
 DD 7 line 1099 (fixed): "No one-part Model wrappers around props."
 
-Code today: `BiomeDressing.place` wraps every prop in a Model (`src/shared/BiomeDressing.luau:171-174`); heroes clone
+Code today: `BiomeDressing.place` wraps every prop in a Model (`src/shared/BiomeDressing.luau:202-205`); heroes clone
 the `HeroLodTemplate` Model. The audit counted 12,706 one-part wrappers in World 1 (PERF-04). See Open.
 
 ## 7. REDUCED EFFECTS
 
 The setting is Settings > REDUCED EFFECTS: the player attribute `ReduceEffects`, not saved.
 
-- Toggle: `src/client/RollToast/RacerUiController.luau:1561-1566`.
+- Toggle: `src/client/RollToast/RacerUiController.luau:2261-2266`.
 - Low-end default (DD 4.20, lines 276-278): "while the player has not chosen REDUCED EFFECTS this session (the toggle
   is not saved), it starts on when Roblox's graphics level is 1-3 or the device is touch-only with a small screen
   (shorter side 500 px or less, **proposed**). The toggle still flips it." Code:
-  `src/client/RollToast/RacerUiController.luau:1567-1576`.
+  `src/client/RollToast/RacerUiController.luau:2267-2276`.
 - UI motion: `Client/UiMotion` treats Roblox Reduced Motion or `ReduceEffects` as reduced
-  (`src/client/UiMotion.luau:15`; DD 4.20, lines 265-266).
+  (`src/client/UiMotion.luau:28`; DD 4.20, lines 265-266).
 - Biomes (DD 4.9, line 154: "Heavy layers follow the REDUCED EFFECTS setting."). What turns off is listed in
   BIOME_ENVIRONMENT_SPEC 8 "Quality hook": zone and landmark particles, one-shots, per-zone post-FX (Grade, Bloom,
   SunRays stay at the section 1 baseline), client-local `GlobalShadows = false`, mesh prop shadows, every second
   tunnel strip, the tunnel flicker, `BiomeEffect` beams and lights, and far hero detail. Code:
-  `src/client/BiomeEnvironment.client.luau:196`, `:207`, `:588-594`, `:600-617`, `:638`, `:651`, `:666-681`.
+  `src/client/BiomeEnvironment.client.luau:228`, `:239`, `:632-638`, `:644-661`, `:690`, `:709`, `:726-741`.
 - Boss effects (DD 4.37, line 528): "the in-game Effects setting (the `ReduceEffects` toggle) and Roblox Reduced Motion
   turn boss visual effects off completely (no particles, beams, circles, trails, flashes, light pulses or camera
   shake ...). Gameplay telegraphs stay in both modes". Details: `docs/BOSS_EVENT_SPEC.md`.
 - World 2 edge haze (DD 7 line 1102, fixed): "World 2 edge haze: at most 3 layers under REDUCED EFFECTS." Code today:
-  `EdgeHaze.Layers()` returns one layer per band, 9 bands (`src/shared/EdgeHaze.luau:15-25`, `:146-154`), and
+  `EdgeHaze.Layers()` returns one layer per band, 9 bands (`src/shared/EdgeHaze.luau:15-25`, `:152-167`), and
   `Client/EdgeHaze` does not read `ReduceEffects` (`src/client/EdgeHaze.client.luau:51`). See Open.
 - Runner effects (DD 7 line 1106, fixed): "Runner effects at most 400 particles per runner". Code today:
   `RunnerEffects` has no cap and does not read `ReduceEffects` (PERF-11). See Open.
@@ -176,18 +176,18 @@ Studio perf tests.
 ## Open
 
 - Shadows: DD 7 line 1100 "flat road slabs cast no shadows; at most 3,500 shadow casters within 1,024 studs". Road
-  slabs keep default `CastShadow = true` (`src/shared/TrackBuilder.luau:316-328`, `:447-454`); audit worst 4,980.
+  slabs keep default `CastShadow = true` (`src/shared/TrackBuilder.luau:317-332`, `:451-458`); audit worst 4,980.
   Ruling "Perf: CanTouch / shadows" (PERF-05).
 - CanTouch: DD 7 line 1100 "`CanTouch` only on WinPads". Road, wall and support parts keep default `CanTouch = true`
-  (`src/shared/TrackBuilder.luau:316-328`); audit 19,441 in World 1. Ruling PERF-05.
-- CanTouch scope (question): the spawn-area pads (`src/server/RunnerService.luau:614-626`) and world gates
-  (`src/server/WorldTravel.luau:423-432`) need `Touched` but are not WinPads. The approved check counts only track
+  (`src/shared/TrackBuilder.luau:317-332`); audit 19,441 in World 1. Ruling PERF-05.
+- CanTouch scope (question): the spawn-area pads (`src/server/RunnerService.luau:629-641`) and world gates
+  (`src/server/WorldTravel.luau:429-438`) need `Touched` but are not WinPads. The approved check counts only track
   models; the DD line has no scope. Owner to confirm the rule covers track parts only.
 - Lights: DD 7 line 1101 "at most 24 within 256 studs and at most 128 within 1,024 studs". Tunnel strips
-  (`src/shared/Tunnel.luau:560-600`) give 73 / 482 (audit). Ruling "Perf: lights" (PERF-06).
-- Model wrappers: DD 7 line 1099 "No one-part Model wrappers around props". `src/shared/BiomeDressing.luau:174`
+  (`src/shared/Tunnel.luau:566-598`) give 73 / 482 (audit). Ruling "Perf: lights" (PERF-06).
+- Model wrappers: DD 7 line 1099 "No one-part Model wrappers around props". `src/shared/BiomeDressing.luau:205`
   wraps every prop. Ruling "Perf: Model wrappers" (PERF-04).
-- Edge haze: DD 7 line 1102 "at most 3 layers under REDUCED EFFECTS". `src/shared/EdgeHaze.luau:146-154` always
+- Edge haze: DD 7 line 1102 "at most 3 layers under REDUCED EFFECTS". `src/shared/EdgeHaze.luau:152-167` always
   returns 9 layers; `src/client/EdgeHaze.client.luau:51` ignores `ReduceEffects`. Ruling "Perf: edge haze" (PERF-07).
 - Runner particles: DD 7 line 1106 "Runner effects at most 400 particles per runner". No cap in
   `src/shared/RunnerEffects.luau`; audit worst 599. Ruling "Perf: particles, duel tick, themes" (PERF-11).

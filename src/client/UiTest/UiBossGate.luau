@@ -41,7 +41,7 @@ function Module.Build(h)
 		local need = hubOk and type(HubLayout) == "table" and HubLayout.Eligibility and HubLayout.Eligibility.BossGate
 			or 2
 		local wasLive, wasOpen = Config.LIVE, ReplicatedStorage:GetAttribute(Config.OPEN_ATTRIBUTE)
-		local wasRebirth = player:GetAttribute("RebirthLevel")
+		local wasRebirth, wasBest = player:GetAttribute("RebirthLevel"), player:GetAttribute("RebirthBest")
 		-- the prompt opens the popup only with the Bosses button shown, which the starter pick and the roll tutorial hide: the
 		-- isolated test save is put past them on the server (UiTestSetup boss_ui_gear:0, as UiBossPaid; NeedsStarter off, a
 		-- roll, the HUD unlocked) and put back with restore:boss_ui at the end
@@ -59,6 +59,8 @@ function Module.Build(h)
 			local prompt = gate:FindFirstChild(Config.PROMPT, true)
 			local function state(open, rebirth)
 				ReplicatedStorage:SetAttribute(Config.OPEN_ATTRIBUTE, open)
+				-- the gate reads the highest rebirth (design doc 4.52, RebirthConfig.Best): both at the level under test
+				player:SetAttribute("RebirthBest", rebirth)
 				player:SetAttribute("RebirthLevel", rebirth)
 				task.wait(0.2)
 			end
@@ -104,6 +106,7 @@ function Module.Build(h)
 		-- the popup closed at the end, whatever failed above (a press toggles it, as the button)
 		if panel.Visible then
 			Config.LIVE = true
+			player:SetAttribute("RebirthBest", need)
 			player:SetAttribute("RebirthLevel", need)
 			press:Fire(gate:FindFirstChild(Config.PROMPT, true))
 			task.wait(WAIT)
@@ -113,6 +116,7 @@ function Module.Build(h)
 		h.requestSetup("restore:boss_ui")
 		ReplicatedStorage:SetAttribute(Config.OPEN_ATTRIBUTE, wasOpen)
 		player:SetAttribute("RebirthLevel", wasRebirth)
+		player:SetAttribute("RebirthBest", wasBest)
 		h.check(res, "completed", done and "ok" or tostring(err), "ok", done)
 	end
 

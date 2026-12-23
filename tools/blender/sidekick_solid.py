@@ -1,19 +1,9 @@
-# Helper for new Sidekick builds: winds every block outward. Blender's recalc can turn a wide thin block inside out, and the
-# portrait pass hides back faces, so such a block vanishes from the drawing.
-from mathutils import Vector
-
-
-def outward(verts, faces):
-	"""Faces of a convex solid, wound so each normal points away from the middle."""
-	vs = [Vector(v) for v in verts]
-	mid = sum(vs, Vector()) / len(vs)
-	out = []
-	for f in faces:
-		pts = [vs[i] for i in f]
-		n = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
-		c = sum(pts, Vector()) / len(pts)
-		out.append(list(f) if n.dot(c - mid) >= 0 else list(reversed(f)))
-	return out
+# Helper for new Sidekick builds: every block a Sidekick builds through m.block is a checked convex solid.
+# Model.block lofts its rings with Model._block_loft (tools/blender/build_boss_event.py), which walks each ring in order,
+# so every face points out by construction. This helper used to re-wind each block's faces with its own outward(): over
+# the old crossed-ring loft that turned the chord faces outward and let them through (docs/BUGS.md
+# w2-sidekick-block-chords). It no longer touches the faces: it keeps Model.block's winding and asks Model.add for the
+# convex check, so a block with a face pointing inward or cutting through the solid fails the build (InwardFaces).
 
 
 def solid_blocks(m):
@@ -21,13 +11,15 @@ def solid_blocks(m):
 
 	def new_add(part, ramp, verts, faces, **kw):
 		if live[0]:
-			faces, kw["keep"] = outward(verts, faces), True
+			kw["keep"], kw["convex"] = True, True
 		add(part, ramp, verts, faces, **kw)
 
 	def new_block(*args, **kw):
 		live[0] = True
-		block(*args, **kw)
-		live[0] = False
+		try:
+			block(*args, **kw)
+		finally:
+			live[0] = False
 
 	m.add, m.block = new_add, new_block
 	return m

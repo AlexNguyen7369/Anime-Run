@@ -62,7 +62,7 @@ function Tests.boss_paid()
 			eq("config_product_id_" .. pack.Id, pack.ProductId, REAL_PACK_IDS[pack.Id])
 		end
 		-- audit 2026-11-29 T-03 / T-04: the packs, in order, as the spec's table (docs/SIDEKICK_SPEC.md:24-29: Gems and
-		-- Robux; :31 "Prices ... stay placeholder") and the boss spawn's price (design doc 4.37 line 464, BOSS_EVENT_SPEC:200)
+		-- Robux; :31 "Prices ... stay placeholder") and the boss spawn's price (design doc 4.37 line 482, BOSS_EVENT_SPEC:231)
 		local GEM_PACKS = { { 1000, 199 }, { 2500, 449 }, { 10000, 1499 }, { 30000, 3999 } }
 		eq("config_gem_pack_count_literal", #Monetization.GemPacks, #GEM_PACKS)
 		for i, row in GEM_PACKS do

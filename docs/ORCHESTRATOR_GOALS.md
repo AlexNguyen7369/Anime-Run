@@ -409,7 +409,7 @@ Deliverables:
 Out of scope in phase 1: uploads, game code, test changes, any change to a fixed rule, other bosses' arenas.
 
 ## rec7: Seven recommendations: Copies stars, Ascension perks, ghost races, event drops, run styles, funnel, relay (owner 2026-12-16)
-Status: active
+Status: done (merged into main 2026-12-22, PR #48, d50e60d5; fresh review APPROVE; owner go-ahead 2026-12-22)
 Owner-confirmed: 2026-12-16 ("continue all, impelemnt through all"; picks in the design doc change log; "continue with loop intergations until fully implemented all tasks with 0 regression bugs")
 Branch: feature/alex/rec7
 Deliverables:
@@ -422,3 +422,14 @@ Deliverables:
 - relay: Relay runs 4.57 (lead); spec docs/RELAY_SPEC.md waits for the owner's review, built last after approval
 - Goal check: full harness on feature/alex/rec7 (both worlds) red 0, then PR into main with a fresh reviewer
 Out of scope: friends' ghosts, Party API lobbies (open question), publishing (on hold).
+
+## leftovers: Clear the open bug list and the board's leftover items
+Status: active (owner 2026-12-21, "see most recent tasks and any leftover tasks, delegate work between agents 1-4 and push them out")
+Owner-confirmed: 2026-12-21
+Branch: feature/alex/leftovers (from main)
+Deliverables:
+- L1 | Agent 1: client bugs daily-status-never-clears, enemies-page-wrong-count, index-equip-on-team-members, secret-rainbow-border-invisible | each reproduced red first, then green; offline suite red 0; rules audit PASS
+- L2 | Agent 2: UI harness bugs ui-harness-daily-popup, ui-team-boss-button-race, ui-team-page-left-open, ui-boss-guide-money-relics | the same
+- L3 | Agent 3: server and loading bugs late-model-no-retry, loading-shared-model | the same
+- L4 | Agent 4: index-enemies-tab-phone-overlap (IndexUi layout at phone sizes) | the same
+Out of scope: relay (PR #48), rule changes, World 2 art and asset uploads, publishing.

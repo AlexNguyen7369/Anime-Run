@@ -76,6 +76,7 @@ local function sideTabs(refs, enemies)
 		caption.TextScaled = true
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 22
+		limit.MinTextSize = 14 -- design doc 4.42 toolbar: tab text 14 px or more (docs/BUGS.md inventory-tabs-min-1)
 		limit.Parent = caption
 		return tab
 	end
@@ -100,7 +101,7 @@ local function sideTabs(refs, enemies)
 	return sidekicks, relics
 end
 
-function Tabs.Attach(refs, player, refreshCars)
+function Tabs.Attach(refs, player, refreshCharacters)
 	local enemies = enemiesTab(refs)
 	local enemiesFace = enemies.Face
 	local sidekicksTab, relicsTab = sideTabs(refs, enemies)
@@ -134,7 +135,7 @@ function Tabs.Attach(refs, player, refreshCars)
 		markTab(enemiesFace, tab == "Enemies")
 		markTab(sidekicksFace, tab == "Sidekicks")
 		markTab(relicsFace, tab == "Relics")
-		refreshCars()
+		refreshCharacters()
 	end
 	refs.CharactersTab.Activated:Connect(function()
 		if refs.Gui:GetAttribute("InventoryTab") ~= "Characters" then

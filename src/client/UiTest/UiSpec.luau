@@ -987,6 +987,9 @@ UiSpec.BandPanels = {
 	["CheckpointUi/Panel"] = 1200,
 	["DailyBoosts/ModalBackdrop/Modal"] = 1200,
 	["RacerBackpack/Panel"] = 1200, -- its frame is 670 tall, not 620 (4.46 Items; UiResponsive.FrameHeights)
+	-- the duel panels (owner 2026-12-21, DUEL_SPEC 3 rewritten: in the shared band like every other panel)
+	["DuelUi/PickPanel"] = 1200,
+	["DuelUi/InvitePanel"] = 1200,
 	["RelayUi/RelayPanel"] = 1200, -- Client/RelayUi: AnimeSkin.Units.W (docs/RELAY_SPEC.md section 7, 2026-12-21)
 	["RelayUi/InvitePanel"] = 1200,
 	-- retired: RacerTeam/Panel, Team Setup is a full-screen page (design doc 4.45, owner 2026-11-17)
@@ -1095,6 +1098,9 @@ UiSpec.HiddenWhilePanelOpen = {
 	-- there while any panel is open. "phone_band" holds at those viewports only.
 	["HudChrome/AutoSlot/Auto"] = "phone_band",
 	["HudChrome/UpgradeSlot/Upgrade"] = "phone_band",
+	-- The team row with its OpenTeam button (DD 4.27, owner 2026-12-21): the same phone-band rule, Client/TeamHud through
+	-- the same PanelBandMath.HideUnderPanel
+	["RacerHud/Level/Team"] = "phone_band",
 }
 -- Design doc 4.40 (owner 2026-11-10, docs/BOSS_EVENT_SPEC.md): while the local player's attribute BossEvent is true,
 -- Client/HudChrome hides both columns (the six tiles under these prefixes); TopRight and Auto / Upgrade stay. Owner
@@ -1325,6 +1331,9 @@ UiSpec.Compact = {
 	TextBand = 20, -- px each for the odds and the name under the figure
 	ExtraHeight = 40, -- odds band (20) + name band (20)
 	SplitTolerance = 0.02, -- proportional tolerance for Roblox's layout rounding
+	-- Phones (viewport height <= PhoneBand.PhoneMaxHeight): the roll's bottom within this share of the screen height
+	-- (docs/HUD_LAYOUT_SPEC.md section 5 "Compact roll" phone limits, owner 2026-12-08, proposed; RollToast COMPACT_PHONE_BAND)
+	PhoneShare = 0.3,
 }
 
 -- The roll animation (docs/ROLL_ANIMATION_SPEC.md). Numbers are read from Shared/RollAnimConfig; Fallback is the
@@ -1634,8 +1643,9 @@ UiSpec.ServerSetup = {
 	{
 		Id = "index_states",
 		When = "before UiTestRun (ui_index needs a discovered, an undiscovered AND an equipped catalog tile)",
-		What = "Owns every catalog character but the rarest (stays '???'), equips the first owned one, sets every "
-			.. "Alloc_* to 0 so StatPoints = FreePoints >= 1.",
+		What = "Owns every catalog character but the rarest (stays '???'), equips the first owned one, fills Team "
+			.. "slots 2 and 3 with owned characters (team_later_slots_equip_and_green), sets every Alloc_* to 0 so "
+			.. "StatPoints = FreePoints >= 1. 'restore:index_states' puts the saved Team back with the rest.",
 	},
 	{
 		Id = "stat_points",
@@ -1646,7 +1656,7 @@ UiSpec.ServerSetup = {
 	{
 		Id = "auto_racing",
 		When = "before UiTestRun and the showcase clicks (NPC on track, auto-rolls)",
-		What = "Puts the player in auto race (AutoRacing == true). Empties spares if the bag is half full (design doc 4.41), until its restore.",
+		What = "Puts the player in auto race (AutoRacing == true). Empties spares if the bag is half full (design doc 4.41), and, if still full (a save with more distinct characters than the bag holds), takes whole entries off the end until it is below half full, never Team, BossTeam, equipped or event-only ones (ServerTest/BagRoom), until its restore.",
 	},
 	{
 		Id = "run_visual",
@@ -1774,7 +1784,7 @@ UiSpec.ServerSetup = {
 	{
 		Id = "auto_roll_on",
 		When = "before UiTestRun if AutoRoll is false (a scenario fails with state_missing:auto_roll_on)",
-		What = "Turns auto-rolling back on (AutoRoll = true). Empties spares if the bag is half full (design doc 4.41), until its restore.",
+		What = "Turns auto-rolling back on (AutoRoll = true). Empties spares if the bag is half full (design doc 4.41), and, if still full (a save with more distinct characters than the bag holds), takes whole entries off the end until it is below half full, never Team, BossTeam, equipped or event-only ones (ServerTest/BagRoom), until its restore.",
 	},
 	{
 		Id = "restore",
@@ -1790,8 +1800,11 @@ UiSpec.ServerSetup = {
 -- Click coordinates: UiTestClickTarget.x/y and the "[UITEST] CLICK" line are in mcp user_mouse_input's space:
 -- pixels from the top-left of the area BELOW the top bar (= AbsolutePosition of an inset-respecting ScreenGui).
 -- user_mouse_input adds the top-bar inset itself. screenX/screenY (window pixels, top bar included) are given
--- for reference only. The harness then checks where the press REALLY landed (UserInputService.InputBegan
--- position, top bar added back; fallback GetMouseLocation) and that the target button was topmost there.
+-- for reference only. The driver presses (x, y) exactly as published, also when y is negative: a target in the top
+-- bar row of an IgnoreGuiInset gui (the HUD's TopRight pills) has y = its screen y - inset < 0, and pressing
+-- screenY instead would land one inset too low (L35, Studio pass 2: (980, -29) landed on the Daily pill).
+-- The harness then checks where the press REALLY landed (UserInputService.InputBegan position, top bar added back;
+-- fallback GetMouseLocation) and that the target button was topmost there.
 UiSpec.ClickSpace = "below_topbar"
 -- Mouse clicks need an UNEMULATED game view. Under Studio device emulation (e.g. 750x361 phone) the emulated screen is
 -- drawn scaled inside the Studio viewport, and user_mouse_input's coordinates are NOT mapped through that transform
@@ -1876,7 +1889,10 @@ Manual = "<reason>": a check ui-tester's tools can not perform (owner decision 2
 Expect:
  Panels   = { [panelPath] = visibleAfter }  (every other declared panel must keep its visibility)
  Showcase = true/false: showcase open after the click (default: unchanged)
- Remote   = { Name, Arg } exactly one call of that remote and no other remote; Remote = false: no remote at all
+ Remote   = { Name, Arg } exactly one call of that remote and no other remote; Remote = false: no remote at all.
+            A panel the click opens reports itself with Remotes.PanelOpened(<its PanelSwitch name>) (ANALYTICS_SPEC
+            "PanelOpened remote"): one such report per opened panel is not counted (Client/UiTest/ClickRemotes, L35);
+            any other report still is
             { Name, Args = { ... } }: the call's whole argument list, in order
             { Name, ArgsJson = "[...]" }: the same as JSON, for a table argument
  After    = post-conditions once the server / UI answered
@@ -2981,6 +2997,9 @@ Fixture run protocol (ui-tester), per FixtureChecks entry, in order:
      nil/stale: read it with execute_luau in the CLIENT datamodel (Players.LocalPlayer), or read the console line.
      The same holds for every result attribute the client harness sets on LocalPlayer: "UiTestResult" (full run),
      "UiTestClickResult" and "UiTestClickTarget" (clicks).
+     After the JSON line a lone scenario or click also prints a short "[UITEST] RESULT <scenario> pass=<bool>
+     checks=<n> fail=<n> chars=<json length> fails=<up to 8 failing check names>" line (L31): tools/studio/read_owed
+     uses it when the full line can not be read back from the Output.
   4. Before step 2 of the next fixture, clear the stale result on the client (or compare the JSON's "scenario" and wait
      for a new value) so a previous run's result is not taken for this one.
   5. Restore the setup (snapshot restore) after the scenario's result arrived.
@@ -3286,6 +3305,9 @@ UiSpec.DailyBoosts = {
 	Title = "DailyBoosts/ModalBackdrop/Modal/Title",
 	Close = "DailyBoosts/ModalBackdrop/Modal/Close",
 	Content = "DailyBoosts/ModalBackdrop/Modal/Content",
+	Modal = "DailyBoosts/ModalBackdrop/Modal", -- the PanelFrame panel its handscroll unrolls (UiSpec.SharedFrames Daily)
+	-- the count line on the frame's footer plate (design doc 4.42, owner 2026-11-10; replaced Content/NextReward)
+	Footer = "DailyBoosts/ModalBackdrop/Modal/AnimeQuests/Footer",
 	QuestTabs = "DailyBoosts/ModalBackdrop/Modal/QuestTabs",
 	QuestDetail = "DailyBoosts/ModalBackdrop/Modal/QuestDetail",
 	DailyTitle = "DAILY REWARDS",
@@ -3296,17 +3318,31 @@ UiSpec.DailyBoosts = {
 	DayText = "DAY %d",
 	DoneMark = "✓",
 	ClaimText = { [false] = "CLAIM DAY %d", [true] = "CLAIMED TODAY" }, -- [claimed today]; %d = min(streak + 1, 7)
+	-- The Quests view only (ui_daily_boosts quest_detail_phone_visibility). The Daily rewards cards have no phone layout:
+	-- design doc 4.46 "Daily rewards", owner 2026-12-22 (ui_daily_cards, UiTest/DailyCardLayout).
 	PhoneMaxHeight = 500,
-	FixtureBoost = "LuckI", -- retained for the shared click snapshot helper; Backpack owns potion presentation
+	-- Backpack owns potion presentation (its Misc tab; HUD_LAYOUT_SPEC section 3): the potions_* clicks judge it there.
+	-- The potion the boost_owned fixture gives (two of it, none running): its tile is Items/<id>, the click snapshot holds
+	-- its Boost_ / BoostUntil_ attributes.
+	FixtureBoost = "LuckI",
+	PotionBottles = "RacerProgression/PotionStatus", -- the active bottles, <Category>Potion (HUD_LAYOUT_SPEC section 5)
 }
 table.insert(CLOSED, "DailyBoosts/ModalBackdrop")
 for _, item in
 	{
-		{ Id = "daily_unclaimed", What = "DailyLast = -1: today's reward can be claimed (the modal may auto-open)." },
+		{
+			Id = "daily_unclaimed",
+			What = "DailyLast = -1: today's reward can be claimed (no auto-open: DismissDaily marked today shown).",
+		},
 		{ Id = "daily_claimed", What = "DailyLast = today's UTC day: CLAIMED TODAY, the button counts down." },
+		{
+			Id = "boost_owned",
+			What = "Unsaved Boost_LuckI = 2, BoostUntil_LuckI = 0 (UiSpec.DailyBoosts.FixtureBoost): the Backpack's "
+				.. "Misc tab has its tile and no bottle runs for it.",
+		},
 	}
 do
-	item.When = "before the daily_* click that names it, after 'snapshot'; restore puts the attributes back"
+	item.When = "before the daily_* / potions_* click that names it, after 'snapshot'; restore puts the attributes back"
 	table.insert(UiSpec.ServerSetup, item)
 end
 local DAILY = "DailyBoosts/ModalBackdrop"
@@ -3324,6 +3360,37 @@ table.insert(UiSpec.Clicks, {
 	Path = "Panel/Header/Close",
 	Prepare = only("RacerBackpack/Panel"),
 	Expect = { Panels = { ["RacerBackpack/Panel"] = false }, Remote = false },
+})
+-- Potions (HUD_LAYOUT_SPEC section 3: a potion tile asks the server to use one). A chain before the tab loop, which ends
+-- on Characters: the Misc tab shows the server's inventory, then a use is only asked for, never shown before the server
+-- says so (UseBoost is a RemoteFunction progression_spy proxies; the refused reply leaves Count and the bottles as they were).
+table.insert(UiSpec.Clicks, {
+	Id = "potions_misc_tab",
+	Gui = "RacerBackpack",
+	Path = "Panel/Tabs/MiscTab",
+	Prepare = (function()
+		local prepare = only("RacerBackpack/Panel")
+		prepare.OpenFirst, prepare.LeavePanels, prepare.RequireShown = true, true, true
+		return prepare
+	end)(),
+	NeedSetup = { "boost_owned", "spy", "progression_spy" },
+	Expect = {
+		Panels = { ["RacerBackpack/Panel"] = true },
+		Remote = false,
+		After = { "bag_shows_server_inventory" },
+	},
+})
+table.insert(UiSpec.Clicks, {
+	Id = "potions_use",
+	Gui = "RacerBackpack",
+	Path = "Panel/Items/" .. UiSpec.DailyBoosts.FixtureBoost,
+	Prepare = { KeepPanels = true, Showcase = false, RequireShown = true, Intercept = "UseBoost", EndPanels = {} },
+	NeedSetup = { "boost_owned", "spy", "progression_spy" },
+	Expect = {
+		Panels = { ["RacerBackpack/Panel"] = true },
+		Remote = { Name = "UseBoost", Args = { UiSpec.DailyBoosts.FixtureBoost } },
+		After = { "boost_not_optimistic", "bag_shows_server_inventory" },
+	},
 })
 -- Before the tab loop, which ends on Characters. Bag art needs entries, so it has its own fixture.
 table.insert(UiSpec.Clicks, {
@@ -3491,13 +3558,28 @@ table.insert(UiSpec.Clicks, {
 	Path = "TopRight/Daily",
 	Prepare = { Closed = CLOSED, Showcase = false },
 	NeedSetup = { "daily_unclaimed", "spy", "progression_spy" },
-	Expect = { Panels = { [DAILY] = true }, Remote = false, After = { "daily_rewards_view" } },
+	-- daily_shows_server_streak: the cards' completion marks and Claim follow DailyStreak / DailyLast (L20b: in no click since the fork)
+	Expect = {
+		Panels = { [DAILY] = true },
+		Remote = false,
+		After = { "daily_rewards_view", "daily_shows_server_streak" },
+	},
 })
 table.insert(UiSpec.Clicks, {
 	Id = "daily_claim",
 	Gui = "DailyBoosts",
 	Path = "ModalBackdrop/Modal/Content/Claim",
-	Prepare = { Open = { DAILY }, Showcase = false, Intercept = "DailyClaim", TargetActive = true },
+	-- ScrollIntoView (L35): at a short window (World 1 1271x406) the cards keep their 140 floor and CLAIM sits below the
+	-- fold of the Content ScrollingFrame (BoostDailyUi placeDaily, "the area scrolls"); Studio pass 2 aimed at screen
+	-- y 438 of 406 and hit nothing. A player scrolls to it: phones keep the desktop layout (design doc 4.46 "Daily
+	-- rewards", owner 2026-12-22), and placeDaily keeps its 140 card floor there, so the area scrolls.
+	Prepare = {
+		Open = { DAILY },
+		Showcase = false,
+		Intercept = "DailyClaim",
+		TargetActive = true,
+		ScrollIntoView = true,
+	},
 	NeedSetup = { "daily_unclaimed", "spy", "progression_spy" },
 	Expect = {
 		Remote = { Name = "DailyClaim", Arg = "none" },
@@ -3511,13 +3593,25 @@ table.insert(UiSpec.Clicks, {
 	-- Starts closed (the Daily pill toggles: pressing it with Daily open closes it), then the click opens it
 	Prepare = { Closed = CLOSED, Showcase = false },
 	NeedSetup = { "daily_claimed", "spy", "progression_spy" },
-	Expect = { Panels = { [DAILY] = true }, Remote = false, After = { "daily_rewards_view" } },
+	-- daily_shows_server_streak: the cards' completion marks and Claim follow DailyStreak / DailyLast (L20b: in no click since the fork)
+	Expect = {
+		Panels = { [DAILY] = true },
+		Remote = false,
+		After = { "daily_rewards_view", "daily_shows_server_streak" },
+	},
 })
 table.insert(UiSpec.Clicks, {
 	Id = "daily_claim_claimed_fires_nothing",
 	Gui = "DailyBoosts",
 	Path = "ModalBackdrop/Modal/Content/Claim",
-	Prepare = { Open = { DAILY }, Showcase = false, Intercept = "DailyClaim", TargetActive = false },
+	-- the same CLAIM below the fold on a short window as daily_claim (L35)
+	Prepare = {
+		Open = { DAILY },
+		Showcase = false,
+		Intercept = "DailyClaim",
+		TargetActive = false,
+		ScrollIntoView = true,
+	},
 	NeedSetup = { "daily_claimed", "spy", "progression_spy" },
 	Expect = { Remote = false, After = { "daily_not_optimistic" } },
 })
@@ -3676,9 +3770,10 @@ UiSpec.Duel = {
 	ShowGrace = 0.3, -- s after a message for the UI to show its state
 	Grace = 0.75, -- s around the "about 1 s" / "3 s" hide times
 	BoundaryGuard = 0.25, -- s around each whole second of the countdown where either text is accepted
-	-- The panels ui_layout places like the other panels: centred horizontally, top at least UiSpec.PanelTopMargin
-	-- below the Race button, bottom at least that far above the TURBO LUCK bar (the rule the progression panels
-	-- already have; no new number). <prefix>_centred_x / _below_autorace / _above_turbo at every viewport.
+	-- The panels' check prefixes. Since the owner's 2026-12-21 answer (DUEL_SPEC 3) they sit in the shared panel band
+	-- (design doc 4.42 "Panel size"; the phone band on phones), are UiSpec.BandPanels, and ui_layout judges them with
+	-- the band checks at every viewport: <prefix>_centred_x (in the band), _below_autorace / _above_turbo (the band's
+	-- limits), _clear_of_nav, _inside_band, _band_centred_y and _positive_size.
 	Panels = { ["DuelUi/PickPanel"] = "duel_pick_panel", ["DuelUi/InvitePanel"] = "duel_invite_panel" },
 	-- The server fixtures' message content (UiTestSetup duel_*)
 	Fixture = { Opponent = "UiTestRival", Tracks = { 1, 2, 3 }, Track = 2, SecondTracks = { 2 } },
@@ -4164,6 +4259,19 @@ UiSpec.CharacterCast = {
 	Rarities = { Common = 1, Uncommon = 7, Rare = 7, Epic = 9, Legendary = 9, Mythic = 9, Secret = 2 },
 	-- spec "Event-only characters": also in the Index with their odds; not part of Count / Rarities
 	Events = { ds_water = "rain", jk_night = "night", sea_gold = "gold" },
+	CatchAll = "sea_navigator", -- the one Chance = 1 (owner 2026-11-03: every rollable character has a number)
+}
+-- Each world's Index cast (L20c): Catalog.All() is the place's world only, so ui_catalog_manifest compares with that
+-- world's row. World 2: docs/CHARACTER_GACHA_SPEC.md "World 2 cast", docs/WORLD2_SPEC.md "Cast in game" (43 characters,
+-- no event-only ones; Server/ServerTest/World2CastTests CAST).
+UiSpec.CharacterCastByWorld = {
+	[1] = UiSpec.CharacterCast,
+	[2] = {
+		Count = 43,
+		Rarities = { Common = 1, Uncommon = 5, Rare = 6, Epic = 8, Legendary = 9, Mythic = 10, Eternal = 4 },
+		Events = {},
+		CatchAll = "punch_rider",
+	},
 }
 
 -- Sidekick summon screen (Client/SidekickUi, assets/studio/RacerSidekicks.rbxm; design doc 4.36, docs/SIDEKICK_SPEC.md "Summon
@@ -4370,6 +4478,8 @@ table.insert(UiSpec.Guis.ShopUi.Buttons, {
 UiSpec.Gifts = {
 	Button = "Gift",
 	Reasons = { Account = "account", Server = "server", Unavailable = "unavailable" },
+	-- Owner 2026-12-08 (GAMEPASS_SHOP_SPEC section 2): a no-gift section's heading or note says this instead of a pill
+	NoGifting = "no gifting",
 }
 table.insert(UiSpec.Clicks, {
 	Id = "gift_account_bound_disabled",
@@ -4391,7 +4501,7 @@ table.insert(UiSpec.Clicks, {
 -- Misc tab (the old Bag is gone). The generated header keeps one visible tab, CharactersTab, which shows the character gallery
 -- and asks the server nothing; the CONSUMABLES tab and its host stay hidden (ui_index index_no_consumables_view).
 UiSpec.IndexTabs = {
-	CarsTab = "RacerIndex/Panel/Face/Header/Face/CharactersTab",
+	CharactersTab = "RacerIndex/Panel/Face/Header/Face/CharactersTab",
 	ConsumablesTab = "RacerIndex/Panel/Face/Header/Face/ConsumablesTab",
 	GridHost = "RacerIndex/Panel/Face/GridHost",
 	ConsumablesHost = "RacerIndex/Panel/Face/ConsumablesHost",
@@ -4626,7 +4736,12 @@ UiSpec.Loser = {
 -- docs/RACE_PROGRESS_MAP_SPEC.md "Look": Path2D route lines (UiRaceProgressMap).
 UiSpec.RaceMapLook = {
 	Lines = { "RouteOutline", "RouteDriven", "RouteAhead" },
-	FadeGroup = "RouteFade", -- optional CanvasGroup inside the canvas that holds the lines
+	-- Spec 3: two nested CanvasGroups, each with a UIGradient edge fade; the lines sit in the inner one.
+	FadeGroup = "RouteFade", -- in the canvas: fades the left / right edges
+	FadeGroupInner = "RouteFadeY", -- in RouteFade: fades the top / bottom edges, holds the lines
+	StatusPill = "StatusPill", -- spec 3 "The status is a pill": a round Frame beside (behind) the status text
+	ViewSpan = 260, -- studs over the canvas height (proposed; Client/RaceProgressMap VIEW_SPAN)
+	HillFixture = "Hill", -- Shared.Tracks module used when the place's chain has no hill (World 2)
 	Status = { "^AHEAD %d+%.%ds$", "^BEHIND %d+%.%ds$", "^EVEN$" },
 }
 

@@ -14,9 +14,9 @@ Design doc rules:
   are left untouched." "The Best Roll pedestal stays and keeps showing the server's best roll." "Speed Doubler game
   passes are removed for now".
 - DD 4.13, line 192 (owner 2026-11-01): removed "the Speed leaderboard".
-- DD 4.43, line 616 (owner 2026-11-11): the Best Roll building stands on the showpiece ring at (83.9, 3.1), front
+- DD 4.43, line 620 (owner 2026-11-11): the Best Roll building stands on the showpiece ring at (83.9, 3.1), front
   facing the spawn. (Spot replaced 2026-11-30 by DD 4.43 "Sakura Dojo Hub" item 1: beside the Race Start gate opposite the
-  Sensei.)
+  Sensei, at world (-42.0, 84.1) (`docs/WORLD_REDESIGN_SPEC.md` 4.5, **proposed**).)
 - DD 4.43 "Sakura Dojo Hub" item 2 (owner 2026-11-30): the leaderboards return as new board models; the logic and stores
   are kept (replaces DD 4.16's removal).
 - DD 7, line 1085 (owner 2026-11-30, approved as recommended): `docs/LEADERBOARD_SPEC.md` is written from the code for
@@ -53,17 +53,17 @@ Leaderboards are **retired**: removed from the plaza (DD 4.16, owner 2026-11-01)
 - The Speed board (`LB_Speed_v3`) was removed with the Speed stat; its store is untouched
   (`src/shared/LeaderboardConfig.luau:12-13`).
 - Scores are whole numbers from 0 to 9e18 (OrderedDataStore int64) (`src/server/LeaderboardService.luau:79-85`,
-  `:111-125`). The MONEY EARNED board stores scores above 9e18 log-scaled, so the order stays correct and about 13
+  `:111-126`). The MONEY EARNED board stores scores above 9e18 log-scaled, so the order stays correct and about 13
   significant digits show (DD 4.41 line 589, owner 2026-11-30; `moneyScore` / `moneyFromScore`, `:91-108`; commit
   6ae63a87). `SCALE_STEP` 1024 and `SCALE_PER_LOG` 8e12 are **proposed** (`:92-93`).
-- Writes (`src/server/LeaderboardService.luau:128-153`): when a player leaves and every `WRITE_INTERVAL` for everyone
+- Writes (`src/server/LeaderboardService.luau:129-154`): when a player leaves and every `WRITE_INTERVAL` for everyone
   in the server; only scores above 0; never from a save that did not load, a test save or a harness session.
-- Reads (`src/server/LeaderboardService.luau:244-265`): every `REFRESH`, the top `TOP_N` of each active board, names
+- Reads (`src/server/LeaderboardService.luau:257-278`): every `REFRESH`, the top `TOP_N` of each active board, names
   looked up once per user (fallback "Player <id>"). Every DataStore call is in `pcall`; a failure keeps the last good
   rows; with no store the labels say `NO_DATA`. The loops pause while server tests run
-  (`src/server/LeaderboardService.luau:289-315`).
+  (`src/server/LeaderboardService.luau:302-328`).
 - Dormant sign code: `render` writes rows into `SpawnArea/Leaderboards/Board_<Id>`, which no longer exists, so it does
-  nothing (`src/server/LeaderboardService.luau:193-212`). `SIGN_SIZE`, `SIGN_X` and `SIGN_Z` are no longer read
+  nothing (`src/server/LeaderboardService.luau:199-225`). `SIGN_SIZE`, `SIGN_X` and `SIGN_Z` are no longer read
   (`src/shared/LeaderboardConfig.luau:19-23`).
 
 | Number | Value | Where | Status |
@@ -82,45 +82,47 @@ No leaderboard signs or banners on the plaza (DD 4.16).
 
 The pedestal stays and shows the best roll (DD 4.16, line 244).
 
-- Built by `Shared/SpawnArea` as `Workspace.SpawnArea.BestRoll` (`src/shared/SpawnArea.luau:1365-1429`): a round
+- Built by `Shared/SpawnArea` as `Workspace.SpawnArea.BestRoll` (`src/shared/SpawnArea.luau:2109-2171`): a round
   three-layer stone platform with a gold stripe (`Pedestal`, `Stripe`, `Top`), a `CharacterMount` attachment on top,
   and a `Stats` billboard with `Title` "BEST ROLL EVER", `Odds`, `Character` and `Player`.
-- Placed at its ring slot, world (83.9, 3.1) (`src/shared/LeaderboardConfig.luau:25-35`; DD 4.43, line 616). Under DD 4.43
-  "Hub layout H1" (owner 2026-11-30) Best Roll keeps its place; the Shop it once faced moved into the Market cluster
-  behind the spawn. Replaced 2026-11-30 by DD 4.43 "Sakura Dojo Hub" item 1: Best Roll moves beside the Race Start gate,
-  opposite the Sensei (`docs/WORLD_REDESIGN_SPEC.md` 4.5, **proposed**).
-- Filled by `LeaderboardService` from row 1 of the `RarestCharacter` board (`src/server/LeaderboardService.luau:214-241`):
+- Placed beside the Race Start gate, flanking its left end opposite the Sensei, at world (-42.0, 84.1) (DD 4.43 "Sakura
+  Dojo Hub" item 1, owner 2026-11-30; `docs/WORLD_REDESIGN_SPEC.md` 4.5 and `assets/hub_draft/report.md` "Positions
+  (draft 2)", **proposed**; `src/shared/HubLayout.luau:23`, `src/shared/LeaderboardConfig.luau:44-46`). Was its ring
+  slot at (83.9, 3.1) (DD 4.43 "Spawn showpiece", owner 2026-11-11), kept under "Hub layout H1" (owner 2026-11-30).
+- Filled by `LeaderboardService` from row 1 of the `RarestCharacter` board (`src/server/LeaderboardService.luau:227-254`):
   `Odds` = "1 in <Chance>" (`HudFormat.Odds`), `Character` = the catalog character with that `Chance`, `Player` =
   "by <name>"; `NO_DATA` with no row. The character's runner rig stands on the mount at `MODEL_SCALE`, its name label
   removed; it is rebuilt only when the character changes.
 - `Client/BestRollView` turns the rig at `SPIN` degrees per second, bobs it when the rig has `Hover`, and flaps parts
   named `Wing_L` / `Wing_R`; display only, nothing replicates per frame (`src/client/BestRollView.client.luau:1-67`).
-- Contract: `src/client/UiTest/UiSpec.luau:1463-1471` (`BestRollStats`).
+- Contract: `src/client/UiTest/UiSpec.luau:1562-1570` (`BestRollStats`).
 
 | Number | Value | Where | Status |
 |---|---|---|---|
-| Position (world) | (83.9, 3.1) | `src/shared/LeaderboardConfig.luau:28` | fixed (DD 4.43:616, the arrangement); size **proposed** |
-| `RADIUS` | 9 studs | `src/shared/LeaderboardConfig.luau:30` | **proposed** |
-| `HEIGHT` | 2 studs | `src/shared/LeaderboardConfig.luau:31` | **proposed** |
-| `MODEL_SCALE` | 3.5 | `src/shared/LeaderboardConfig.luau:32` | **proposed** |
-| `SPIN` | 45 degrees/s | `src/shared/LeaderboardConfig.luau:33` | **proposed** |
-| `TEXT_DISTANCE` | 150 studs | `src/shared/LeaderboardConfig.luau:34` | **proposed** |
+| Position (world) | (-42.0, 84.1); was (83.9, 3.1) | `src/shared/HubLayout.luau:23`, `src/shared/LeaderboardConfig.luau:44-46` | beside the gate opposite the Sensei fixed (DD 4.43 "Sakura Dojo Hub" item 1); coordinates and size **proposed** (WRS 4.5) |
+| `RADIUS` | 9 studs | `src/shared/LeaderboardConfig.luau:47` | **proposed** |
+| `HEIGHT` | 2 studs | `src/shared/LeaderboardConfig.luau:48` | **proposed** |
+| `MODEL_SCALE` | 3.5 | `src/shared/LeaderboardConfig.luau:49` | **proposed** |
+| `SPIN` | 45 degrees/s | `src/shared/LeaderboardConfig.luau:50` | **proposed** |
+| `TEXT_DISTANCE` | 150 studs | `src/shared/LeaderboardConfig.luau:51` | **proposed** |
 | Bob | lift 1, amplitude 0.4 studs (x `MODEL_SCALE`); wing flap 25 degrees | `src/client/BestRollView.client.luau:15-17` | **proposed** |
-| Billboard | 36 x 11 studs, 26 studs up | `src/shared/SpawnArea.luau:1424` | **proposed** |
+| Billboard | 36 x 11 studs, 26 studs up | `src/shared/SpawnArea.luau:2166` | **proposed** |
 
 ## 4. Tests
 
-The leaderboard scenario is retired with the boards (`src/server/ServerTest/Scenarios.luau:12730`). The pedestal's
-labels are checked by `BestRollStats` (`src/client/UiTest/UiSpec.luau:1463-1471`). Harness sessions never reach the
-boards (`src/server/ServerTest/HarnessSave.luau:3`, `src/server/LeaderboardService.luau:129-131`).
+The leaderboard scenario is retired with the boards (`src/server/ServerTest/Scenarios.luau:12873`). The pedestal's
+labels are checked by `BestRollStats` (`src/client/UiTest/UiSpec.luau:1562-1570`). Harness sessions never reach the
+boards (`src/server/ServerTest/HarnessSave.luau:3`, `src/server/LeaderboardService.luau:130-132`).
+The pedestal runner's motion (3a) is tested offline by `tools/lune/best_roll_view_test` (in `tools/lune/offline_suite`,
+2026-12-21): the turn about the CharacterMount, Hover's bob above it, the wings' flap, late-streamed parts.
 
 ## Open
 
 - Question, DD 4.16:244 "keeps showing the server's best roll". The pedestal shows row 1 of the global
   `LB_RarestCar_v1` store: the rarest character any player ever owned in any server, not this server's best
-  (`src/server/LeaderboardService.luau:224-228`). It counts owned characters, so a character got without a roll (a
+  (`src/server/LeaderboardService.luau:237-241`). It counts owned characters, so a character got without a roll (a
   grant or admin command) counts too (`src/server/LeaderboardService.luau:111-119`). Owner to confirm the reading.
 - Question, DD 4.16:243 "Board data stores are left untouched". The `RarestCharacter` store is still written to feed
-  the pedestal (`src/server/LeaderboardService.luau:286-288`, `:303-315`; `src/server/Main.server.luau:392`). The
+  the pedestal (`src/server/LeaderboardService.luau:299-301`, `:316-328`; `src/server/Main.server.luau:486`). The
   `MoneyEarned`, `Rolls` and Speed stores are not written. Owner to confirm that writing the one store the pedestal
   needs is allowed.

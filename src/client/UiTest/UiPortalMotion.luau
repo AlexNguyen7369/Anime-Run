@@ -386,8 +386,14 @@ function Module.Build(h)
 					Locked = portal:GetAttribute("Locked"),
 					BestTrack = player:GetAttribute("BestTrack"),
 					RebirthLevel = player:GetAttribute("RebirthLevel"),
+					RebirthBest = player:GetAttribute("RebirthBest"),
 					ReduceEffects = player:GetAttribute("ReduceEffects"),
 				}
+				-- the rule reads the highest rebirth (design doc 4.52, WorldConfig.MeetsGateRule of RebirthBest): both together
+				local function rebirth(level)
+					player:SetAttribute("RebirthBest", level)
+					player:SetAttribute("RebirthLevel", level)
+				end
 				local function lit()
 					local n = 0
 					for _, e in wpEmitters do
@@ -398,7 +404,7 @@ function Module.Build(h)
 				local ok, closeErr = pcall(function()
 					player:SetAttribute("ReduceEffects", nil)
 					player:SetAttribute("BestTrack", WorldConfig.GATE_TRACK)
-					player:SetAttribute("RebirthLevel", WorldConfig.GATE_REBIRTH)
+					rebirth(WorldConfig.GATE_REBIRTH)
 					portal:SetAttribute("Locked", true)
 					task.wait(SETTLE)
 					check("world_gate_locked_emitters_off", lit(), 0, lit() == 0)
@@ -412,10 +418,10 @@ function Module.Build(h)
 					portal:SetAttribute("Locked", false)
 					task.wait(LIVE)
 					check("world_gate_open_emitters_on_live", lit(), "> 0 within " .. LIVE .. " s", lit() > 0)
-					player:SetAttribute("RebirthLevel", WorldConfig.GATE_REBIRTH - 1)
+					rebirth(WorldConfig.GATE_REBIRTH - 1)
 					task.wait(LIVE)
 					check("world_gate_rule_unmet_emitters_off", lit(), 0, lit() == 0)
-					player:SetAttribute("RebirthLevel", WorldConfig.GATE_REBIRTH)
+					rebirth(WorldConfig.GATE_REBIRTH)
 					player:SetAttribute("BestTrack", WorldConfig.GATE_TRACK - 1)
 					task.wait(LIVE)
 					check("world_gate_track_unmet_emitters_off", lit(), 0, lit() == 0)
@@ -423,6 +429,7 @@ function Module.Build(h)
 				portal:SetAttribute("Locked", saved.Locked)
 				player:SetAttribute("BestTrack", saved.BestTrack)
 				player:SetAttribute("RebirthLevel", saved.RebirthLevel)
+				player:SetAttribute("RebirthBest", saved.RebirthBest)
 				player:SetAttribute("ReduceEffects", saved.ReduceEffects)
 				check("world_gate_closed_completed", ok and "ok" or tostring(closeErr), "ok", ok)
 			end

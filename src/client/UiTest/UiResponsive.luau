@@ -2113,19 +2113,45 @@ local PAGE_CELLS = {
 	CellHeight = { Desktop = 168, Phone = 168 },
 	Columns = { Desktop = 7, Phone = 3 },
 }
+local CARD_PAGE_CELLS = table.clone(PAGE_CELLS)
+CARD_PAGE_CELLS.CellHeight = { Desktop = 200, Phone = 175 }
 Model.Grids = {
 	["RacerIndex/Panel/Face/GridHost/Gallery"] = {
 		HostMargin = 112,
 		Inset = 14,
-		Gap = 16,
+		Gap = 12, -- IndexAnimeStyle.Card.Between (4.42 "12 between cards and rows"; was 16)
 		MaxWidth = 178,
-		CellHeight = { Desktop = 176, Phone = 150 },
+		-- IndexAnimeStyle.Card (lead 2026-12-21, taller card: the odds and multi 14 px, name 13 px, 4.42 padding 12; was 176 / 150)
+		CellHeight = { Desktop = 200, Phone = 175 },
+		-- plus the name row's growth for this world's names (Shared/IndexCardFit.Grow; BUGS index-card-name-width)
+		Grow = { Desktop = 0, Phone = 0 },
 		Columns = { Desktop = 7, Phone = 3 },
 	},
 	["RacerIndex/Panel/Face/GridHost/EnemiesPage"] = PAGE_CELLS,
-	["RacerIndex/Panel/Face/GridHost/SidekicksPage"] = PAGE_CELLS,
-	["RacerIndex/Panel/Face/GridHost/RelicsPage"] = PAGE_CELLS,
+	-- their tiles take the Index card (IndexAnimeStyle fitPage), so its height; width as fitCells
+	-- each page plus its own name growth (Shared/IndexCardFit.PageGrow; BUGS index-sidekick-relic-card-name-width)
+	["RacerIndex/Panel/Face/GridHost/SidekicksPage"] = table.clone(CARD_PAGE_CELLS),
+	["RacerIndex/Panel/Face/GridHost/RelicsPage"] = table.clone(CARD_PAGE_CELLS),
 }
+do
+	local shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+	local fit = require(shared:WaitForChild("IndexCardFit"))
+	local names = fit.GalleryNames(require(shared:WaitForChild("CharacterCatalog")))
+	local gallery = Model.Grids["RacerIndex/Panel/Face/GridHost/Gallery"]
+	for _, variant in { "Desktop", "Phone" } do
+		gallery.Grow[variant] = fit.Grow(names, variant)
+	end
+	local world = require(shared:WaitForChild("WorldConfig")).Id
+	local sidekicks, relics =
+		require(shared:WaitForChild("SidekickConfig")), require(shared:WaitForChild("RelicConfig"))
+	for _, page in { "SidekicksPage", "RelicsPage" } do
+		local cells = Model.Grids["RacerIndex/Panel/Face/GridHost/" .. page]
+		cells.Grow = {}
+		for _, variant in { "Desktop", "Phone" } do
+			cells.Grow[variant] = fit.PageGrow(page, world, variant, sidekicks, relics)
+		end
+	end
+end
 
 -- Which generated variant a viewport uses (the generated fit(): phone = ViewportSize.Y <= PHONE_MAX_HEIGHT).
 function Model.VariantOf(viewport)

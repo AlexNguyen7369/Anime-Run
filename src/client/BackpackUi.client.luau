@@ -152,7 +152,7 @@ local function swatch(parent, item, kind, pos, size)
 end
 
 local sortMode = SORTS[1]
-local function ownedCars()
+local function ownedCharacters()
 	return RosterCard.Owned(player, sortMode)
 end
 
@@ -801,7 +801,7 @@ function render()
 	elseif inRelics then
 		shown = renderRelics()
 	elseif current == "Characters" then
-		local owned = ownedCars()
+		local owned = ownedCharacters()
 		local still = false
 		for _, spec in owned do
 			still = still or spec.Id == chosenCharacter
@@ -1161,6 +1161,8 @@ end)
 local tabButtons = {}
 for order, name in TAB_NAMES do
 	tabButtons[order] = tabs[name].Button
+	-- design doc 4.27: these may shrink on phones to fit (AnimeSkin's one exception to the 13 px floor)
+	tabButtons[order]:SetAttribute("AnimeRailTab", true)
 end
 for order, setLit in g.Tabs(tabButtons) do
 	tabs[TAB_NAMES[order]].SetLit = setLit

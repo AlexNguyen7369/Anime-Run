@@ -361,6 +361,7 @@ before any Studio work.
 ### 4.27 Phone and tablet HUD (owner 2026-11-03)
 - Phone and tablet HUDs shrink; desktop never does (owner 2026-10-28, confirmed for Anime Run 2026-11-03). The Auto / Upgrade pair (4.40) may shrink on 4:3 tablets.
 - At viewport height 400 or less (`StackMaxHeight`) the Auto / Upgrade pair stacks. At viewport height 500 or less (the phone band of 4.42, `PHONE_MAX_HEIGHT`) it hides while a panel is open, since the panel reaches the screen bottom there (owner 2026-12-09, "Hide Auto/Upgrade (Recommended)"; was 400 or less). Taller screens keep it drawn.
+- The team row (the three circles above the TURBO LUCK bar, `TeamHud`, with its `OpenTeam` button) also hides while a panel is open at viewport height 500 or less, for the same reason, and shows again when the panel closes (owner 2026-12-21, option (a) of OWNER_QUESTIONS "Phone band over the team row"). Taller screens keep it drawn.
 - Backpack tabs may shrink on phones to fit the rail, as Market's do (minimum scale 0.1).
 - Test rule: a roll that plays behind the loading screen still counts, but its animation timing is not judged, because no player sees it.
 
@@ -580,7 +581,7 @@ before any Studio work.
   by HUD option A's lacquer counter plates, 4.46; owner 2026-11-23: option A reverted, no box again; owner 2026-11-24: the plates are gone and this no-box rule stands again, 4.46 "HUD look"); the Gems counter sits directly under the Money counter (bottom-left); the UNBANKED line is removed. Each checkpoint payout shows a short "Cashed out +$X" notice by the Money counter as the Money counts up. Sizes and timing **proposed**.
 
 ### 4.41 Character bag and auto sell (owner 2026-11-04)
-- The bag holds 80 characters. + Inventory adds 100. A new upgrade tree Inventory branch adds 50 per tier (5 tiers; owner 2026-11-04, fixed, as `BAG_AND_AUTOSELL_SPEC` says: ECON-10, owner 2026-11-30, approved as recommended). Every copy takes 1 space.
+- The bag holds 80 characters. + Inventory adds 100. A new upgrade tree Inventory branch adds 50 per tier (5 tiers; owner 2026-11-04, fixed, as `BAG_AND_AUTOSELL_SPEC` says: ECON-10, owner 2026-11-30, approved as recommended). Every copy takes 1 space. Only this world's cast takes space in this world's bag (owner 2026-12-21, change log; the roster is shared, 4.47).
 - A full bag stops rolling until there is space. Only rolling is blocked: passes, daily rewards, codes and gifts still land. A save already over the cap keeps everything and cannot roll until it is below the cap.
 - Full bag warning (owner 2026-11-05, replaces the fixed banner): auto roll is never turned off by a full bag and keeps trying at its normal pace. Each blocked try shows red "BAG FULL" text on the screen, with no background, gone within 1 second.
 - Bag full tip (owner 2026-11-20): the first BAG FULL of a session also points a 4.21 style spotlight at the Items button with "Sell spares in your Bag, or turn on Auto Sell in Settings". Nothing is dimmed or blocked; it closes after 6 s (**proposed**) or when the Bag opens. Nothing is saved for it.
@@ -845,7 +846,8 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
 - Per-GUI layouts (owner approved the references 2026-11-20, https://claude.ai/artifact/QBw9E424FXKxbjNo76eKRe,
   frames in `assets/ui/scroll_redesign/drafts/`). Each panel keeps the game's own tabs, buttons and content; only the
   look changes. Numbers in the frames are placeholders.
-  - Index: Characters tab; locked entries as silhouettes; count on the footer plate. Phone: same parts, 5 columns; every
+  - Index: Characters tab; locked entries as silhouettes; count on the footer plate. Phone: same parts, 3 columns (owner 2026-12-21, was 5: five
+    columns cannot hold the 4.42 text floors); every
     panel follows the same phone rules.
   - Items: team marker, copies, studs/s, Sidekick and Relic names; Sell spares on the footer row; the panel is 50 px
     taller to fit two rows (**proposed**).
@@ -855,6 +857,9 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   - Quests: ready, in progress and claimed rows; a claimed row gets a seal; a thin progress bar per row.
   - Daily rewards: 7 days; claimed days get a seal; today glows vermilion. After Day 7 the streak starts again at Day 1
     the next day, so an unbroken streak cycles Days 1 to 7; a missed day also restarts at Day 1 (ECON-01) (owner 2026-11-30, approved as recommended).
+    Phones keep the desktop layout: three columns of Days 1 to 6 with Day 7 as a fourth, the same on every screen size;
+    no separate phone layout (owner 2026-12-22, approved as recommended; OWNER_QUESTIONS "Daily rewards: footer wording
+    and phone layout").
   - Rebirth, Stats, Settings (lacquer ON / OFF switches) and the Settings Profile tab.
   - Tracks: one scrolling list of long track cards with the road shots. Duel pick and invite.
   - Popups are small handscrolls with the same header: starter choice (no close button, as today), item menu and sell
@@ -969,7 +974,7 @@ the owner before any build. Spec: `docs/UI_SCROLL_SPEC.md`. Every size, timing a
   - A World 1 character (Saitamo included) runs at x0.1 of its final cruise in World 2. The starter and the starter picks
     run the same in both worlds, so an empty World 2 team is never stuck. World 2 characters run in World 1 at full cruise.
   - The Index lists its own world's characters and summon Sidekicks. Discoveries, stat points, Copies, the bag and
-    worn gear stay shared, and every owned character or Sidekick of the other world still shows in the Bag and the Team.
+    worn gear stay shared (each world's bag cap counts only its own cast, 4.41, owner 2026-12-21), and every owned character or Sidekick of the other world still shows in the Bag and the Team.
   - Series names: Dandadun, Kaijo No. 8 and Frierin replace the real titles Dandadan, Kaiju No. 8 and Frieren (section 5).
   - World 2's enemies are the rollable villains (Track 10: Makina).
   - Daily login Day 7 in World 2 gives its rarest unowned character up to Legendary (owner 2026-11-24). World 1's Day 7 is unchanged.
@@ -1292,6 +1297,9 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-22: owner, asked by the lead on OWNER_QUESTIONS "Daily rewards: footer wording and phone layout", picked "Desktop layout (Recommended)" (phone layout only; the footer wording and the `gift_account_bound_disabled` click stay open): Daily rewards keep the desktop layout on phones, Days 1 to 6 in three columns with Day 7 as a fourth, the same on every screen size, no separate phone layout (4.46 "Daily rewards", HUD_LAYOUT_SPEC 6). The phone-only check `daily_phone_day7_below_grid` is retired (replaced by `daily_desktop_featured_full_height`) and `daily_live_columns` now expects the desktop columns everywhere (L47, L47-T).
+- 2026-12-21: owner, verbatim: "continue, merge each fix as agents report, go ahead and merge read me to main and any use reccomendations for owner questions". The lead's recommendations, now rules: 4.46 phone Index 3 columns (was 5); duel panels move into the shared 4.42 band (DUEL_SPEC 3 rewritten); the bag cap counts only the characters of this world's cast (BAG_AND_AUTOSELL_SPEC); an event-only character wears its own model (CHARACTER_GACHA_SPEC); far power-up rings and the altar model hold still, and the boss line's refill puffs and gradual close-up are written (POWERUP_SPEC, SIDEKICK_SPEC, BOSS_EVENT_SPEC); boss team smoke is a team effect, not a boss effect, so fewer puffs under REDUCED EFFECTS stands; the 11 block-built models (and boss_golem's loft fix) and 77 portraits are re-rendered with the fixes and re-uploaded.
+- 2026-12-21: owner, verbatim: "option a, hide the team row while a panel is open": at viewport height 500 or less the team row (`TeamHud`, `OpenTeam`) hides while a panel is open, as the Auto / Upgrade pair does (4.27).
 - 2026-12-16: owner, after the lead's seven recommendations, verbatim "continue all, impelemnt through all", then picked "Stamina stars, keep copies (Recommended)", "Animation only (Recommended)", "Weather-event drop (Recommended)" and "Spec now, build last (Recommended)"; the three not asked (Ascension perks, ghost races, onboarding funnel steps) taken as recommended: adds 4.53 Copies stars, 4.54 Ghost races, 4.55 Event characters drop during their weather (amends section 3), 4.56 Series run styles, 4.57 Relay runs (rules only), the 4.52 perk list with VERSION 21, and onboarding funnel steps 9-11 (`docs/ANALYTICS_SPEC.md`).
 - 2026-12-16: owner approved `docs/RELAY_SPEC.md` with the lead's recommended answers (verbatim "relay spec approved, use your recommended answers, build it"): 4.57 gains the NPC-no-pause, own-leg credit and friends-only answers; relay build starts.
 - 2026-12-09: owner, asked directly by the lead after the fourth-board renders (`assets/hub_pieces/boards_asc/`), verbatim: "A: move ~9 studs (Recommended)": the four-board row (HIGHEST ASCENSION added on one plinth 68 x 8, centres -24 / -8 / 8 / 24, art as rendered) does not fit the L1 spot (1.8 from the runner lane and 0.0 from the court ring, against 3 and 4), so it moves to world (0.30, -124.33), yaw 0, facing the spawn; the closed Items to gate 270 path and the boards' plaza follow it (4.52, 4.43 items 2 and 13; WORLD_REDESIGN_SPEC 4.5; values **proposed**). The art was approved earlier the same day, verbatim: "the leaderboard art is also approved".

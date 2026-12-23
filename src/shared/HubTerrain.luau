@@ -427,7 +427,8 @@ function HubTerrain.At(hub, x, z, roadD)
 	if u < 0 then
 		-- under the garden's lawn (remodel draft 3) the ground is Grass too, so a mound's foot, the pond's and the court's
 		-- edges never show bare soil between the paths (Studio run 3); by the roads it stays the bare corridor's Ground
-		local lawn = hub.Layered and roadD >= hub.Guard and not HubTerrain.Covered(hub.Cover, x, z)
+		local covered = HubTerrain.Covered(hub.Cover, x, z)
+		local lawn = hub.Layered and roadD >= hub.Guard and not covered
 		local y, mat = G, lawn and M.Grass or M.Ground
 		local bank = perDegree(hub.Bank, a)
 		local w = HubTerrain.BANK.Width
@@ -443,8 +444,10 @@ function HubTerrain.At(hub, x, z, roadD)
 		if hub.Mounds and roadD >= hub.Guard then
 			local my = HubTerrain.MoundAt(hub.Mounds, x, z)
 			if my and my > y and my > TOP - HubTerrain.MOUND_SINK + 0.05 then
-				-- a mound's grass shows (no paving stands over a mound): Grass, kept so by TerrainShape
-				y, mat, lawn = my, M.Grass, hub.Layered
+				-- a mound's grass shows: Grass, kept so by TerrainShape; but where a mound's foot runs under the paving's cover
+				-- (a terrace, the koi bridge path, the pond) Ground, as the rest of the cover, so no blade pokes through a
+				-- paved part (docs/BUGS.md w2-grass-through-road, harness GRASS HUB)
+				y, mat, lawn = my, covered and M.Ground or M.Grass, hub.Layered and not covered
 			end
 		end
 		local c = hub.Court

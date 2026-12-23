@@ -71,6 +71,44 @@ function Support.restoreAll()
 	return restored
 end
 
+-- Test isolation (lead 2026-12-21, W2 run: shop_purchases found no loaded real player): the session's REAL players
+-- (Players:GetPlayers(); fake players are Folders) keep the load state they had before a scenario. snapshot() before it,
+-- realPlayersRestore(snap) after: puts back DataLoaded / DataFailed on every real player still here and returns how many
+-- it had to put back plus their names, so the harness fails that scenario (as patches_restored) and later ones are spared.
+local LOAD_KEYS = { "DataLoaded", "DataFailed" }
+function Support.realPlayersSnapshot()
+	local snap = {}
+	for _, player in game:GetService("Players"):GetPlayers() do
+		local row = {}
+		for _, key in LOAD_KEYS do
+			row[key] = player:GetAttribute(key)
+		end
+		snap[player] = row
+	end
+	return snap
+end
+function Support.realPlayersRestore(snap)
+	local changed, names = 0, {}
+	for player, row in snap do
+		-- a join load still running before the scenario (neither loaded nor failed) decides on its own: never put back
+		local decided = row.DataLoaded == true or row.DataFailed == true
+		if decided and player.Parent then
+			for _, key in LOAD_KEYS do
+				local now = player:GetAttribute(key)
+				if now ~= row[key] then
+					changed += 1
+					table.insert(
+						names,
+						("%s.%s=%s (was %s)"):format(player.Name, key, tostring(now), tostring(row[key]))
+					)
+					player:SetAttribute(key, row[key])
+				end
+			end
+		end
+	end
+	return changed, table.concat(names, ", ")
+end
+
 function Support.report(name)
 	local result = { scenario = name, pass = true, checks = {}, metrics = {} }
 	local function flag(label, ok, value, limit)

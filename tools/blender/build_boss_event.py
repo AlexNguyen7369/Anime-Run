@@ -2,6 +2,9 @@
 #   Blender -b --factory-startup --python tools/blender/build_boss_event.py -- build [<id> ...]
 #   Blender -b --factory-startup --python tools/blender/build_boss_event.py -- sheet
 #   Blender -b --factory-startup --python tools/blender/build_boss_event.py -- export <id> ...
+#   Blender -b --factory-startup --python-exit-code 1 --python tools/blender/build_boss_event.py -- check [<id> ...]
+# check builds each model's meshes only (no save, no render) and exits 1 if a convex solid has a face pointing inward or
+# cutting through it (a crossed ring).
 # export reads assets/characters_avatar/<id>/<id>.blend and writes build/avatar_glb/<id>.glb for upload_avatar.py.
 # avatar_merge.py keeps only meshes under an R15 name and avatar_paint.py always makes 6 body blocks, so these models do
 # not use them: each is a set of named parts with their origin at the joint, faceted solids on one ramp texture
@@ -44,6 +47,32 @@ def lerp(a, b, t):
 	return a + (b - a) * t
 
 
+class InwardFaces(RuntimeError):
+	"""A convex solid with a face whose normal points into it (docs/BUGS.md sidekick-block-normals): the baked light
+	swaps its lit and dark sides, or the face drops out of a render. Raised by Model.add, so the build fails."""
+
+
+def inward_faces(faces, centre, verts=(), tol=0.0):
+	"""The faces (bmesh) of a convex solid whose normal does not point away from `centre`: normal . (face centre - centre)
+	not above zero. A self-crossing face (a ring out of order) has a near-zero normal and counts too. With verts, also a
+	face that cuts through the solid, some vertex more than tol in front of its plane: a loft over a crossed ring makes
+	such chord faces, each one facing out, so the first test alone passes them (boss_golem's QUAD loft before the fix)."""
+	bad = []
+	for f in faces:
+		fc = f.calc_center_median()
+		if f.normal.length < 0.5 or f.normal.dot(fc - centre) <= 1e-9 or any(f.normal.dot(v - fc) > tol for v in verts):
+			bad.append(f)
+	return bad
+
+
+# Model.block's ring, clockwise seen from above: the corners' points are written (+x+y), (-x+y), (-x-y), (+x-y), each pair
+# in the wrong order for a walk round the ring, so swap within each pair, then reverse.
+BLOCK_RING = (6, 7, 4, 5, 2, 3, 0, 1)
+# How far, as a share of a convex solid's largest extent, a vertex may sit in front of a face's plane: lofted quads between
+# rows of different chamfer are a little out of plane. A crossed ring's chord face leaves a whole chamfer (10%+) in front.
+CONVEX_TOL = 0.02
+
+
 class Model:
 	def __init__(self, cid, ramps, parts, pose=None, a=0.5, b=0.42, atlas_h=256, neon=(), glow=1.25, light=LIGHT):
 		"""parts = name -> (joint position, parent name or None). pose = name -> display rotation in degrees. a, b = default paint level and facet contrast. neon = parts drawn emissive, at glow strength. light = the baked light direction."""
@@ -53,9 +82,10 @@ class Model:
 		self.uv = {n: b.loops.layers.uv.new("UVMap") for n, b in self.bm.items()}
 		self.count = 0
 
-	def add(self, part, ramp, verts, faces, a=None, b=None, g=0.08, tone=0.03, jit=0.0, extra=None, smooth=False, keep=False):
+	def add(self, part, ramp, verts, faces, a=None, b=None, g=0.08, tone=0.03, jit=0.0, extra=None, smooth=False, keep=False, convex=False):
 		"""One solid. One light value per triangle from its normal, a soft height gradient inside: hard facets, soft paint.
-		smooth: the light value follows vertex normals instead, on smooth-shaded faces. keep: trust the winding, for open surfaces."""
+		smooth: the light value follows vertex normals instead, on smooth-shaded faces. keep: trust the winding, for open surfaces.
+		convex: the solid is convex, so every face must point away from its centre; one that does not fails the build (InwardFaces)."""
 		self.count += 1
 		a, b = self.a if a is None else a, self.b if b is None else b
 		rng = random.Random(f"{self.cid}{self.count}")
@@ -65,6 +95,16 @@ class Model:
 			tmp.faces.new([vs[i] for i in f])
 		if not keep:
 			bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces[:])
+		if convex:
+			tmp.normal_update()
+			centre = sum((v.co for v in tmp.verts), Vector()) / len(tmp.verts)
+			pts = [v.co for v in tmp.verts]
+			size = max((max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)))
+			bad = inward_faces(tmp.faces, centre, pts, CONVEX_TOL * size)
+			if bad:
+				count = len(tmp.faces)
+				tmp.free()
+				raise InwardFaces(f"{self.cid} {part} solid {self.count}: {len(bad)} of {count} faces point inward or cut through it")
 		bmesh.ops.triangulate(tmp, faces=tmp.faces[:])
 		for v in tmp.verts:
 			if jit:
@@ -95,7 +135,11 @@ class Model:
 		return verts, faces
 
 	def block(self, part, ramp, x, y, z1, z0, hw, hd, ch=0.05, flare=0.0, mids=(), **kw):
-		"""A chunky chamfered box from z1 down to z0. flare widens the bottom; mids add rows, more big planes under jit."""
+		"""A chunky chamfered box from z1 down to z0. flare widens the bottom; mids add rows, more big planes under jit.
+		Each corner writes its two chamfer points in the order below, which is not their order round the ring (a loft over
+		it crosses itself). The faces walk the ring as BLOCK_RING gives it, clockwise seen from above, so every face points out
+		by construction and recalc_face_normals is not needed (docs/BUGS.md sidekick-block-normals). The points keep their
+		order, so a jittered block moves exactly as before."""
 		rows = [(z1, hw - ch, hd - ch), (z1 - ch, hw, hd)]
 		rows += [(m, hw + flare * (z1 - m) / (z1 - z0), hd + flare * (z1 - m) / (z1 - z0)) for m in mids]
 		rows += [(z0 + ch, hw + flare, hd + flare), (z0, hw + flare - ch, hd + flare - ch)]
@@ -103,7 +147,21 @@ class Model:
 		for z, w, d in rows:
 			c = 0.2 * min(w, d)
 			rings.append([(x + qx * w + ax * c, y + qy * d + ay * c, z) for qx, qy, cs in ((1, 1, ((-1, 0), (0, -1))), (-1, 1, ((0, -1), (1, 0))), (-1, -1, ((1, 0), (0, 1))), (1, -1, ((0, 1), (-1, 0)))) for ax, ay in cs])
-		self.add(part, ramp, *self._loft(rings), **kw)
+		self.add(part, ramp, *self._block_loft(rings), keep=True, convex=True, **kw)
+
+	@staticmethod
+	def _block_loft(rings):
+		"""A loft over chamfered-box rings, top row first, each ring's 8 points in the corner order Model.block writes. The
+		faces walk the ring as BLOCK_RING gives it, so every face points out by construction; points keep their order."""
+		verts = [p for r in rings for p in r]
+		n, last = len(BLOCK_RING), len(rings) - 1
+
+		def at(i, k):
+			return i * n + BLOCK_RING[k % n]
+
+		faces = [(at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)) for i in range(last) for k in range(n)]  # sides
+		faces += [[at(0, k) for k in reversed(range(n))], [at(last, k) for k in range(n)]]  # top up, bottom down
+		return verts, faces
 
 	def path(self, part, ramp, pts, hw, hd=None, n=8, **kw):
 		"""A loft along a polyline. hw is across (lateral), hd the other way; scalars or one per point. n = 4 or 8: boxy; other n: round."""
@@ -988,19 +1046,7 @@ def golem_crack(m, part, n, pts, w=0.05):
 	m.plate(part, "crack", left + right[::-1], n * 0.03, a=0.5, b=0.1, g=0.0, tone=0.0)
 
 
-def outward(verts, faces):
-	"""Faces of a convex solid wound to face away from its centre. Model.add's recalc_face_normals turns these lofts inside out,
-	which swaps the baked light and dark sides."""
-	vs = [Vector(v) for v in verts]
-	c = sum(vs, Vector()) / len(vs)
-	out = []
-	for f in faces:
-		n = sum(((vs[f[i]] - c).cross(vs[f[(i + 1) % len(f)]] - c) for i in range(len(f))), Vector())
-		mid = sum((vs[i] for i in f), Vector()) / len(f)
-		out.append(list(f) if n.dot(mid - c) >= 0 else list(reversed(f)))
-	return out
-
-
+# Model.block's corner order (see BLOCK_RING), so a QUAD ring lofts with Model._block_loft.
 QUAD = ((1, 1, ((-1, 0), (0, -1))), (-1, 1, ((0, -1), (1, 0))), (-1, -1, ((1, 0), (0, 1))), (1, -1, ((0, 1), (-1, 0))))
 
 
@@ -1013,8 +1059,7 @@ def boss_golem():
 	for n, (_, _, (x, y, rows), _) in GOLEM_BLOCKS.items():
 		corner = 0.42 if n == "Torso" else 0.24
 		rings = [[(x + qx * w + ax * corner * min(w, d), y + dy + qy * d + ay * corner * min(w, d), z) for qx, qy, cs in QUAD for ax, ay in cs] for z, w, d, dy in rows]
-		verts, faces = m._loft(rings)
-		m.add(n, "stone", verts, outward(verts, faces), jit=0.05 if n == "Torso" else 0.035, tone=0.03, g=0.04, keep=True)
+		m.add(n, "stone", *m._block_loft(rings), jit=0.05 if n == "Torso" else 0.035, tone=0.03, g=0.04, keep=True, convex=True)
 	for part, n, pts in GOLEM_CRACKS:
 		golem_crack(m, part, n, pts)
 		if part.endswith("L"):
@@ -1405,6 +1450,21 @@ def export_glb(cid):
 	print(f"EXPORTED {cid} tris={tris} {os.path.getsize(path)} bytes")
 
 
+def check(ids):
+	"""Builds each model's meshes (no save, no render) and returns 1 if any convex solid has an inward face, else 0."""
+	failed = 0
+	for cid in ids or sorted({*BUILDS, *MODELS}):
+		build_avatar.reset()
+		try:
+			m = (BUILDS.get(cid) or MODELS[cid])()
+			print(f"CHECK ok {cid} solids={getattr(m, 'count', '?')}")
+		except InwardFaces as e:
+			failed += 1
+			print(f"CHECK FAIL {e}")
+	print(f"CHECK models_failed={failed}")
+	return 1 if failed else 0
+
+
 def main():
 	argv = sys.argv[sys.argv.index("--") + 1 :]
 	if argv[0] == "build":
@@ -1415,6 +1475,8 @@ def main():
 	elif argv[0] == "export":
 		for cid in argv[1:]:
 			export_glb(cid)
+	elif argv[0] == "check":
+		sys.exit(check(argv[1:]))
 
 
 if __name__ == "__main__":

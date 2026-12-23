@@ -1,6 +1,7 @@
 # Board
 
 ## Doing
+- leftovers (feature/alex/leftovers, owner 2026-12-21): L1 agent 1 client bugs (daily status, enemies count, EQUIP on Team, Secret border); L2 agent 2 UI harness bugs (daily popup, Team/Boss button race, Team page left open, boss guide money/relics); L3 agent 3 late-model retry and shared-model preload; L4 agent 4 Index Enemies tab phone overlap
 - rec7 (feature/alex/rec7, owner 2026-12-16): six deliverables merged via PR #47; relay built, green offline, draft PR #48 (fresh review APPROVE); waiting on Studio runs (Mac tunnel down) and owner merge
 - world2 w2-cast: 42 World 2 models and drawn portraits (docs/WORLD2_CAST.md), branch orch/world2/cast (drafts done 2026-11-23, 37 of 42 at 7/10; in game on orch/world2/cast-ingame 2026-11-24; Studio run and merge left)
 - u5 / c3 compatibility check: stopped on the owner's word 2026-11-04, not fully verified. UI `[UITEST] END pass=44 fail=0`; server `[CARTEST] END pass=49 fail=1` (`data`, fix 0fa4d06 not run), final server run skipped; audit FAIL, 5 of 6 addressed, not re-audited
@@ -10,7 +11,6 @@
 
 ## Next
 - world2 Studio queue (blocked: Studio MCP not connected 2026-11-24): `roll_anim`, `world2_summon`, `boss_models_placed` in the World 2 window; boss leftovers; full server suite in World 1 (handoff.md top)
-- Sidekick Details lists each Sidekick of the current rotation under its rarity total at its own rate (SIDEKICK_SPEC Panels, design doc 6, owner 2026-11-20). After the audit-fixes merge.
 - boss-anim-rework follow-up: Enuma beam follows Ea's full turn (retire `BEAM_YAW_SLACK` with the older hips check), beam lands on the deck, near-camera Zoltraak circles, barrage room brightness (see handoff.md)
 - boss-king: owner's look at `/boss king` in Studio and rulings on `docs/OWNER_QUESTIONS.md` (2026-11-11 boss-king open items)
 - boss-mage-2: owner plays `/elfboss` and rules on `docs/OWNER_QUESTIONS.md` (2026-11-11 boss-mage-2), pose data join size first
@@ -21,6 +21,7 @@
 - Design doc 4.25 track loading: Tracks 1-5 first, the rest by proximity
 
 ## Done
+- 2026-12-21 Sidekick Details per-rotation rates: already on main (93b2b790, tests fe3cf67b, pity odds 224221e2); covered by ui_sidekicks sidekick_odds_dialog_per_sidekick and Scenarios.sidekick_rotation; board item was stale (agent 1)
 - 2026-11-24 world2 w2-roll-anim (e9d7cfad, feature/alex/world2-place): `roll_anim` follows each world's cast, World 2 skip removed; offline lune World 1 77/77, World 2 77/77; rules audit PASS; Studio run owed in both places
 - 2026-11-23 ui-scroll: every GUI in the Scroll Dojo look with the centre-out handscroll, merged into main (PR #27)
 - 2026-11-17 PR #21 into main: car-vocab rename, power-up boosts, Sakura Dojo pages; runner 88/88 and 12 more scenarios fail=0; audits PASS; fresh review APPROVE

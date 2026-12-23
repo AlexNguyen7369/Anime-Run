@@ -119,8 +119,8 @@ local PAYOUT = {
 	-- retired WorkshopConfig.Levels[2..10].Price = Cost(500, L - 1); PlayerData VERSION 19 refunds them (design doc 4.43)
 	WORKSHOP = { 500, 16000, 320000, 10000000, 210000000, 6700000000, 140000000000, 4300000000000, 89000000000000 },
 	MONEY_CAP = 1e30, -- PlayerData MAX_MONEY, MoneyService MAX_MONEY / MAX_AWARD (owner 2026-10-27; was 1e15)
-	-- audit 2026-11-29 T-03: World 2 pad Cash for Tracks 1..10, the table in docs/WORLD2_SPEC.md:221-226 (Track N =
-	-- 31,640,625,000 x 2^N, :218). WORLD2_STEP = 2 is a placeholder (:219): a retune changes this table and the doc.
+	-- audit 2026-11-29 T-03: World 2 pad Cash for Tracks 1..10, the table in docs/WORLD2_SPEC.md:230-234 (Track N =
+	-- 31,640,625,000 x 2^N, :223). WORLD2_STEP = 2 is a placeholder (:224): a retune changes this table and the doc.
 	W2_CASH = {
 		63281250000,
 		126562500000,
@@ -134,7 +134,7 @@ local PAYOUT = {
 		32400000000000,
 	},
 	-- audit 2026-11-29 T-03: checkpoint bonus min(x3, 1 + 10% x k) for k = 0..22 tracks past the checkpoint,
-	-- docs/GAME_DESIGN_REQUIREMENTS.md:224-226 (+10% per track and cap x3 are placeholders, owner 2026-11-20)
+	-- docs/GAME_DESIGN_REQUIREMENTS.md:238-240 (+10% per track and cap x3 are placeholders, owner 2026-11-20)
 	BONUS = {
 		[0] = 1,
 		1.1,
@@ -575,7 +575,7 @@ local function checkCheckpoint(checks, spec, layout, expect)
 		wantCash = world2 and step and PAYOUT.CASH[10] * step ^ spec.Number or PAYOUT.cash(spec.Number)
 	end
 	check(checks, "cash_equal_payout_curve", cash or -1, wantCash, cash ~= nil and wantCash >= 1 and cash == wantCash)
-	-- audit 2026-11-29 T-03: the doc's literal, not a value read from PayoutCurve (World 2: WORLD2_SPEC.md:221-226)
+	-- audit 2026-11-29 T-03: the doc's literal, not a value read from PayoutCurve (World 2: WORLD2_SPEC.md:230-234)
 	local literalCash = type(spec.Number) == "number"
 		and (world2 and PAYOUT.W2_CASH[spec.Number] or PAYOUT.CASH[spec.Number])
 	check(checks, "cash_literal_from_doc", cash or -1, literalCash or -1, literalCash ~= nil and cash == literalCash)
@@ -12894,6 +12894,7 @@ end
 -- Phase-two tests stay in their own module so existing collaborator checks remain intact.
 local Phase2Tests = require(script.Parent.Phase2Tests)
 Scenarios.weather = Phase2Tests.weather
+Scenarios.weather_variant_models = Phase2Tests.weather_variant_models
 Scenarios.rebirth = Phase2Tests.rebirth
 Scenarios.daily_login = Phase2Tests.daily_login
 Scenarios.checkpoints = Phase2Tests.checkpoints
@@ -12920,6 +12921,8 @@ Scenarios.road_surface_clear = require(script.Parent.RoadSurfaceTests).road_surf
 Scenarios.passes = require(script.Parent.MonetizationTests).passes -- docs/MONETIZATION_SPEC.md
 Scenarios.odds = require(script.Parent.MonetizationTests).odds
 Scenarios.bag = require(script.Parent.MonetizationTests).bag -- docs/BAG_AND_AUTOSELL_SPEC.md
+Scenarios.bag_room = require(script.Parent.BagRoomTests).bag_room -- the UI harness's bag room (BUGS.md ui-bagfull-fixture-shared-roster)
+Scenarios.bag_world = require(script.Parent.BagWorldTests).bag_world -- the bag counts this world's cast only (BAG_AND_AUTOSELL_SPEC, owner 2026-12-21)
 Scenarios.squad = require(script.Parent.SquadTests).squad -- docs/SQUAD_BONUS_SPEC.md (design doc 4.50)
 Scenarios.gifting = require(script.Parent.GiftTests).gifting
 Scenarios.gift_mailbox = require(script.Parent.GiftTests).gift_mailbox
@@ -12973,6 +12976,10 @@ Scenarios.ghost_race = require(script.Parent.GhostRaceTests).ghost_race -- desig
 Scenarios.event_drops = require(script.Parent.EventDropTests).event_drops -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops"
 Scenarios.relay = require(script.Parent.RelayTests).relay -- design doc 4.57, docs/RELAY_SPEC.md (server half)
 Scenarios.fix_pass = require(script.Parent.FixPassTests).fix_pass -- the UI fix pass (started by the owner 2026-12-08), offline half
+Scenarios.index_card_fit = require(script.Parent.IndexCardFitTests).index_card_fit -- the Index card name at 13 px (BUGS index-card-name-width)
+Scenarios.index_card_pages_fit = require(script.Parent.IndexCardPagesTests).index_card_pages_fit -- Sidekick / Relic cards at 13 px (BUGS index-sidekick-relic-card-name-width)
+Scenarios.boss_hud_fit = require(script.Parent.BossHudFitTests).boss_hud_fit -- the boss Team HUD at 13 px (BOSS_EVENT_SPEC "Team HUD", BUGS boss-prep-text-fits)
+Scenarios.duel_band = require(script.Parent.DuelBandTests).duel_band -- the duel panels in the shared band (DUEL_SPEC 3, owner 2026-12-21)
 Scenarios.boss_guide = require(script.Parent.BossGuideTests).boss_guide -- docs/BOSS_GUIDE_SPEC.md
 Scenarios.world2_team = require(script.Parent.World2TeamTests).world2_team -- design doc 4.47 Team of 3 in World 2 and its migration
 -- deliverables w2-summon, w2-boss: Summon gives this place's Sidekick set with shared pity; boss models are in the place
@@ -13056,6 +13063,10 @@ do
 	Scenarios.duel_countdown_forfeit_no_win = security.duel_countdown_forfeit_no_win -- S-09, design doc 4.49
 	Scenarios.duel_pick_cancel = security.duel_pick_cancel -- U05 (server side), design doc 4.49
 	Scenarios.duel_held_target_and_target_left = security.duel_held_target_and_target_left -- design doc 4.49 (owner 2026-11-30)
+	-- S-12, an Edit-mode manual run only (lead 2026-12-21, L20d): it reads Script.Source, which needs plugin security, so
+	-- no Play harness list can run it and it is in no TestConfig list. Its rule is checked offline on every full suite run by
+	-- tools/lune/harness_guard_check. Run it by hand from an Edit-mode command: require ServerTest.Scenarios, then
+	-- .harness_scripts_guard_studio().
 	Scenarios.harness_scripts_guard_studio = security.harness_scripts_guard_studio
 	Scenarios.boss_dodge_huge_index_refused = security.boss_dodge_huge_index_refused
 	Scenarios.auto_toggle_burst_limited = security.auto_toggle_burst_limited

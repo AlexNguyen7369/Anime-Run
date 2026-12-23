@@ -172,7 +172,7 @@ path's kerb and miss the sky-loop arch posts at 62 studs along.
 Fixed rules it would change:
 - "World gate: gate draft B (shrine gatehouse). Position, lock rule and destination unchanged."
   (docs/WORLD_REDESIGN_SPEC.md:139); "`SpawnArea.WorldGate`, hub-local (194, -176) on the plaza's south-east corner"
-  (docs/WORLD2_SPEC.md:163); `SpawnArea.WORLD_GATE_POS` (src/shared/SpawnArea.luau:694). New hub-local (78, 30).
+  (docs/WORLD2_SPEC.md:163); `SpawnArea.WORLD_GATE_POS` (src/shared/SpawnArea.luau:741). New hub-local (78, 30).
 - "Fuller layout approved (owner 2026-11-25 ...): statue (-16.5, 4.4)" (docs/WORLD_REDESIGN_SPEC.md:151) and the
   pedestal lines that follow it (docs/WORLD_REDESIGN_SPEC.md:212, docs/GAME_DESIGN_REQUIREMENTS.md:328 and :597,
   docs/MONETIZATION_SPEC.md:59): the Saitamo pedestal leaves the terrace for slot 1. Line 151 already lets the statue
@@ -222,10 +222,10 @@ All others as L0.
 Clearances: all 2 studs or more.
 
 Fixed rules it would change:
-- The World gate's position (docs/WORLD_REDESIGN_SPEC.md:139, docs/WORLD2_SPEC.md:163, src/shared/SpawnArea.luau:694).
+- The World gate's position (docs/WORLD_REDESIGN_SPEC.md:139, docs/WORLD2_SPEC.md:163, src/shared/SpawnArea.luau:741).
   New hub-local (42.3, -73.5).
 - "Boss gate (new) ... spot S4 (2.5, 94.8) facing the spawn, full size, owner 2026-11-25 "approved all""
-  (docs/WORLD_REDESIGN_SPEC.md:141); `BossGateConfig.SPOT` (src/shared/BossGateConfig.luau:18). It moves 9.7 studs.
+  (docs/WORLD_REDESIGN_SPEC.md:141); `BossGateConfig.SPOT` (src/shared/BossGateConfig.luau:19). It moves 9.7 studs.
 - "Ring of radius 84 ...: one slot every 45 degrees from the gate's angle ... Shop (-83.9, -3.1)" and "sizes
   proposed, the arrangement fixed" (docs/WORLD_REDESIGN_SPEC.md:108 and :105; docs/GAME_DESIGN_REQUIREMENTS.md:597).
   The Shop keeps the ring's radius, 123 degrees further round, between the Market and the Index.

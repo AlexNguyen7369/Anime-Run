@@ -7,6 +7,23 @@
 --   may shrink to anything). Roblox fits scaled text in the drawn box and clamps it there, so that minimum is screen px
 --   already: the lead's Studio run (2026-12-08, Rebirth at UIScale 0.611) had the footer line's 28-unit box at 17.1 px
 --   with MinTextSize 22 and TextFits false, which only a 22 px (not 22 x 0.611) minimum explains.
+--   The duel panels (docs/BUGS.md duel-panels-text-under-13; lead 2026-12-21): with DuelUi/PickPanel, then
+--   DuelUi/InvitePanel open, every drawn text reads at 13 px or more as DRAWN (written while their Index frame's roles
+--   kept a px(10) minimum, docs/BUGS.md index-frame-min-text-size, since floored at 13): a fixed TextSize times its
+--   UIScales; a scaled text the largest whole size up to its MaxTextSize at which it fits its box, as Roblox draws it.
+--   Opening and closing PickPanel sends a stray "Cancel" that DuelService answers NoRequest (no duel is pending).
+--   The Index cards (docs/BUGS.md index-card-text-under-13; lead 2026-12-21, taller card): with RacerIndex open on the
+--   Characters gallery, each drawn card's odds and Info (the speed multi) read at 14 px or more and its name and Equip
+--   caption at 13 or more, as DRAWN (as the duel block), and each fits its box at that floor size (no overflow); the
+--   gallery's host carries the 16-unit AnimeScrollFade.
+--   The Index's Sidekick and Relic pages (L37): each tab opened, every card's name, as its real name, drawn at 13 px or
+--   more and fitting its box at 13 px (index_sidekicks_* / index_relics_*).
+--   The Team page (L22): with RacerTeam/Panel open, every drawn text at 13 px or more (its tabs 14) as drawn. Its fixed
+--   texts follow the page's Fit scale (window height / 1080): run it at a short window (375 px) too.
+--   The Summon page (L38; docs/BUGS.md summon-scroll-text-floor): with RacerSidekicks/Canvas open, every drawn text
+--   (TextBoxes too) at 13 px or more as drawn; its fixed texts follow the canvas's ResponsiveScale, so run it on a phone
+--   (874 x 402) too. A text that overflows its box at its drawn size is listed in summon_text_overflow_info, which never
+--   fails: whether those boxes grow is open (docs/OWNER_QUESTIONS.md "Summon page small text boxes at the 13 px floor").
 -- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its
 --   alignment) lie inside every clipping ancestor; the WARNING title's first letter starts clear of its plate's tint
 --   bar (AnimePlate), which is drawn in the title's own vermilion.
@@ -34,6 +51,7 @@ local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
+local TextService = game:GetService("TextService")
 
 local FLOOR = 13 -- px on screen (design doc 4.42)
 local PLATE_MARGIN = 2 -- px of plate each side of the footer text (proposed: the least that reads as a plate)
@@ -74,6 +92,139 @@ local function screenPx(t)
 		return limit and limit.MinTextSize or 1 -- screen px (see the header), not times the UIScales
 	end
 	return t.TextSize * scale
+end
+-- The text's box on screen, its UIPadding taken off.
+local function textBox(t)
+	local size = t.AbsoluteSize
+	local pad = t:FindFirstChildOfClass("UIPadding")
+	if pad then
+		local scale = scaleOf(t)
+		local w = pad.PaddingLeft.Scale * size.X + pad.PaddingLeft.Offset * scale
+		w += pad.PaddingRight.Scale * size.X + pad.PaddingRight.Offset * scale
+		local hgt = pad.PaddingTop.Scale * size.Y + pad.PaddingTop.Offset * scale
+		hgt += pad.PaddingBottom.Scale * size.Y + pad.PaddingBottom.Offset * scale
+		size -= Vector2.new(w, hgt)
+	end
+	return size
+end
+-- Measuring (L47 part 2, docs/BUGS.md text-measure-timeout). GetTextBoundsAsync loads the font face before it measures
+-- and throws when that load fails (the lead's World 2 run, 2026-12-22: "HttpError: Timedout" on every call, for bundled
+-- rbxasset faces that measured in World 1). A throw is not "does not fit": the face is tried MEASURE_TRIES times, then
+-- counts as unloadable for the rest of the run (so a run does not wait out every timeout) and its texts are estimated by
+-- GetTextSize in the Enum.Font of the same family with the nearest weight. When that enum's weight or style differs
+-- (Kalam Bold set in Enum.Font.Kalam), the text is set in a box MEASURE_SLACK times narrower and judged MEASURE_SLACK
+-- times wider, so an estimate is no more lenient than the face. A face with no Enum.Font of its family is not measured:
+-- it does not fit, and says why. Both values are proposed.
+local MEASURE_TRIES = 3 -- proposed
+-- proposed (the lead, 2026-12-22; was 1.1, not safe). Measured by the lead (World 1, Edit, where faces load): exact /
+-- estimate = GetTextBoundsAsync(Font.new(family, weight)).X / GetTextSize(text, px, Enum.Font).X, the largest over the
+-- 8 Index texts (Mumon Rider, 1 in 1, 19 studs/s, EQUIP, The Golden King, Gojio's Sixfold Eyes, Cursed Talisman, Raga's
+-- Wheel), panel texts (REBIRTH, Rebirth for x2 Gold, Total Distance, Best Time 1:23.45, Settings, Music Volume, SUMMON
+-- x10, Team Power 12,345, Equip Best, Auto Delete Rares, 0123456789, Daily Reward Day 7, CLAIM!, Not enough coins) and
+-- WWWWWWWW, mmmmmmmm, iiiiiiii, at 13, 14 and 18 px, for each face's nearest-weight enum:
+--   Kalam Bold on Kalam               1.125 (real text at 14 px: "Settings" 1.097)
+--   TitilliumWeb Bold                 1.188 ("iiiiiiii", pixel rounding on narrow glyphs; real texts at most 1.061)
+--   TitilliumWeb Heavy                1.294 ("iiiiiiii"; real text at 14 px: "Settings" 1.091)
+--   GothamSSm Bold on GothamBold      1.000
+--   GothamSSm Heavy on GothamBlack    1.000 (a lighter Gotham for Heavy, 1.154, is never picked)
+--   PermanentMarker                   1.000
+-- The same ratio for heights is 1.000 everywhere, and a same-weight enum gives 1.000. 1.35 covers the worst, 1.294, with
+-- margin. The slack only makes an estimate stricter (the box narrowed, the width judged wider): a larger slack risks a
+-- false failure, never a false pass. A tie in weight goes to the heavier enum.
+local MEASURE_SLACK = 1.35 -- proposed
+local unloadable = {} -- face key -> the error, for this run
+local enumFaces -- family -> { { Enum.Font, weight, style } }, in Enum.Font's order
+local function resetMeasure()
+	table.clear(unloadable)
+end
+local function faceKey(f)
+	return ("%s|%s|%s"):format(f.Family, f.Weight.Name, f.Style.Name)
+end
+-- The Enum.Font of the face's family with the nearest weight (the same style first; a tie to the heavier enum, which
+-- draws no narrower), and whether it is the same face.
+local function enumFor(f)
+	if not enumFaces then
+		enumFaces = {}
+		for _, item in Enum.Font:GetEnumItems() do
+			local ok, g = pcall(Font.fromEnum, item)
+			if ok and g then
+				enumFaces[g.Family] = enumFaces[g.Family] or {}
+				table.insert(enumFaces[g.Family], { item, g.Weight, g.Style })
+			end
+		end
+	end
+	local best, bestGap, bestWeight
+	for _, row in enumFaces[f.Family] or {} do
+		local gap = math.abs(row[2].Value - f.Weight.Value) + (row[3] == f.Style and 0 or 10000)
+		if best == nil or gap < bestGap or (gap == bestGap and row[2].Value > bestWeight) then
+			best, bestGap, bestWeight = row[1], gap, row[2].Value
+		end
+	end
+	return best, bestGap == 0
+end
+-- Whether the text fits `box` at `px`, and how it was measured: "exact", "estimated" or "unmeasured: <error>".
+local function fitsAt(t, px, box)
+	local f = t.FontFace
+	local key = faceKey(f)
+	local width = t.TextWrapped and box.X or 1e6
+	local err = unloadable[key]
+	if err == nil then
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text, params.Font, params.Size, params.Width = t.Text, f, px, width
+		for try = 1, MEASURE_TRIES do
+			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+			if ok then
+				return bounds.X <= box.X + 0.5 and bounds.Y <= box.Y + 0.5, "exact"
+			end
+			err = tostring(bounds)
+			if try < MEASURE_TRIES then
+				task.wait(0.25 * try)
+			end
+		end
+		unloadable[key] = err
+	end
+	local item, same = enumFor(f)
+	if item == nil then
+		return false, "unmeasured: " .. err
+	end
+	local slack = same and 1 or MEASURE_SLACK
+	local ok, size = pcall(TextService.GetTextSize, TextService, t.Text, px, item, Vector2.new(width / slack, 1e6))
+	if not ok then
+		return false, "unmeasured: " .. err .. "; " .. tostring(size)
+	end
+	return size.X * slack <= box.X + 0.5 and size.Y <= box.Y + 0.5, "estimated"
+end
+-- What fitsAt fell back on this run, for the info row: "all exact" or each estimated face and its error.
+local function measureInfo()
+	local out = {}
+	for key, err in unloadable do
+		table.insert(out, key .. ": " .. err)
+	end
+	table.sort(out)
+	return #out == 0 and "all exact" or ("estimated: " .. table.concat(out, "; "))
+end
+-- The size a text is drawn at, in screen px: a fixed TextSize times every UIScale above it; a scaled text the largest
+-- whole size from its MinTextSize up to its MaxTextSize (screen px, see the header) at which it fits its box.
+local function drawnPx(t)
+	if not t.TextScaled then
+		return t.TextSize * scaleOf(t)
+	end
+	local limit = t:FindFirstChildOfClass("UITextSizeConstraint")
+	local lo, hi = limit and limit.MinTextSize or 1, math.min(limit and limit.MaxTextSize or 100, 100)
+	local box = textBox(t)
+	if fitsAt(t, hi, box) then
+		return hi
+	end
+	lo = math.floor(lo)
+	while hi - lo > 1 do
+		local mid = math.floor((lo + hi) / 2)
+		if fitsAt(t, mid, box) then
+			lo = mid
+		else
+			hi = mid
+		end
+	end
+	return lo
 end
 -- Where the glyphs are drawn: TextBounds placed in the box by the alignment (padding included).
 local function glyphs(t)
@@ -128,6 +279,7 @@ function Module.Build(h)
 	end
 
 	function scenarios.ui_fix_text_floor(res)
+		resetMeasure() -- each run measures afresh (a face unloadable last run is tried again)
 		for _, name in { "RacerRebirth", "RacerStats", "RacerSettings" } do
 			local restore = h.setPanels({ name .. "/Panel" })
 			task.wait(0.3) -- the layout passes are deferred
@@ -152,6 +304,235 @@ function Module.Build(h)
 			end
 			restore()
 		end
+		-- The duel panels, as drawn (see the header)
+		for _, path in { "DuelUi/PickPanel", "DuelUi/InvitePanel" } do
+			local restore = h.setPanels({ path })
+			task.wait(0.3) -- the layout passes are deferred
+			local gui = playerGui:FindFirstChild("DuelUi")
+			local panel = gui and gui:FindFirstChild(string.match(path, "/(.+)$"))
+			local tag = string.gsub(path, "/", "_")
+			local small, count = {}, 0
+			for _, d in panel and panel:GetDescendants() or {} do
+				if isText(d) and drawn(d) and d.AbsoluteSize.X > 0 then
+					count += 1
+					local px = drawnPx(d)
+					if px < FLOOR - 0.01 then
+						table.insert(small, ("%s %q %.1fpx"):format(d:GetFullName(), d.Text, px))
+					end
+				end
+			end
+			h.check(res, tag .. "_shown", panel ~= nil and drawn(panel), true, panel ~= nil and drawn(panel))
+			h.check(res, tag .. "_texts_found", count, ">= 1", count >= 1)
+			list(res, tag .. "_drawn_text_13px", small)
+			restore()
+		end
+	end
+
+	-- The Index cards, as drawn (see the header)
+	local function indexCards(res)
+		local restore = h.setPanels({ "RacerIndex/Panel" })
+		task.wait(0.3) -- the layout passes are deferred
+		local gui = playerGui:FindFirstChild("RacerIndex")
+		local host = gui and gui:FindFirstChild("GridHost", true)
+		local gallery = host and host:FindFirstChild("Gallery")
+		local small, spill, tiles = {}, {}, 0
+		for _, tile in gallery and gallery:GetChildren() or {} do
+			if tile:IsA("GuiObject") and drawn(tile) and tile:FindFirstChild("CharacterName") then
+				tiles += 1
+				local parts = { { tile.CharacterName, 13 } }
+				for _, pair in { { "Odds", 14 }, { "Info", 14 } } do
+					local label = tile:FindFirstChild(pair[1])
+					if label then
+						table.insert(parts, { label, pair[2] })
+					end
+				end
+				local equip = tile:FindFirstChild("Equip")
+				for _, d in equip and equip:GetChildren() or {} do
+					if d:IsA("TextLabel") then
+						table.insert(parts, { d, 13 })
+					end
+				end
+				for _, pair in parts do
+					local label, floor = pair[1], pair[2]
+					if isText(label) and drawn(label) and label.Text ~= "" and label.AbsoluteSize.X > 0 then
+						local px = drawnPx(label)
+						if px < floor - 0.01 then
+							table.insert(
+								small,
+								("%s %q %.1fpx < %d"):format(label:GetFullName(), label.Text, px, floor)
+							)
+						end
+						-- the floor holds only if the text fits its box at that size (a floor over a short box overflows)
+						local fits, how = fitsAt(label, floor, textBox(label))
+						if not fits then
+							table.insert(
+								spill,
+								("%s %q at %d px (%s)"):format(label:GetFullName(), label.Text, floor, how)
+							)
+						end
+					end
+				end
+			end
+			if tiles >= 14 then
+				break -- two desktop rows are enough: every card is laid out alike
+			end
+		end
+		h.check(res, "index_cards_found", tiles, ">= 1", tiles >= 1)
+		list(res, "index_card_text_drawn_floor", small)
+		list(res, "index_card_text_fits_at_floor", spill)
+		local fade = host and host:FindFirstChild("AnimeScrollFade")
+		h.check(res, "index_scroll_fade", fade ~= nil, true, fade ~= nil)
+		restore()
+	end
+	-- The Index's Sidekick and Relic card pages (docs/BUGS.md index-sidekick-relic-card-name-width, L37): each tab opened
+	-- as InventoryTabs' show() does (InventoryTab, then only that page visible), every card's name drawn at 13 px or more
+	-- and fitting its box at 13 px. An unowned card reads "???", so each name is judged with its real name (the
+	-- config's, by the tile's Id) for the check and put back after: the box must hold every name the page can show.
+	local function indexCardPages(res)
+		local shared = ReplicatedStorage:WaitForChild("Shared")
+		local configs = {
+			Sidekicks = require(shared:WaitForChild("SidekickConfig")),
+			Relics = require(shared:WaitForChild("RelicConfig")),
+		}
+		local restore = h.setPanels({ "RacerIndex/Panel" })
+		task.wait(0.3)
+		local gui = playerGui:FindFirstChild("RacerIndex")
+		local host = gui and gui:FindFirstChild("GridHost", true)
+		local was = gui and gui:GetAttribute("InventoryTab")
+		local shown = {}
+		for _, pageName in { "Gallery", "EnemiesPage", "SidekicksPage", "RelicsPage" } do -- InventoryTabs' pages
+			local page = host and host:FindFirstChild(pageName)
+			if page then
+				shown[page] = page.Visible
+			end
+		end
+		for _, tab in { "Sidekicks", "Relics" } do
+			local pageName = tab .. "Page"
+			local tag = "index_" .. string.lower(tab)
+			local page = host and host:FindFirstChild(pageName)
+			if gui and page then
+				gui:SetAttribute("InventoryTab", tab)
+				for other in shown do
+					other.Visible = other == page
+				end
+			end
+			task.wait(0.4) -- the deferred restyle (IndexAnimeStyle queues on InventoryTab) and layout
+			local small, spill, tiles, texts = {}, {}, 0, {}
+			for _, tile in page and page:GetChildren() or {} do
+				local name = tile:IsA("GuiObject") and drawn(tile) and tile:FindFirstChild("CharacterName")
+				local row = name and configs[tab].Get(tile.Name)
+				if name and row and row.Name then
+					tiles += 1
+					texts[name] = name.Text
+					name.Text = row.Name
+				end
+			end
+			task.wait(0.1) -- the new texts laid out
+			for name in texts do
+				if isText(name) and drawn(name) and name.AbsoluteSize.X > 0 then
+					local px = drawnPx(name)
+					if px < FLOOR - 0.01 then
+						table.insert(small, ("%s %q %.1fpx < %d"):format(name:GetFullName(), name.Text, px, FLOOR))
+					end
+					local fits, how = fitsAt(name, FLOOR, textBox(name))
+					if not fits then
+						table.insert(spill, ("%s %q at %d px (%s)"):format(name:GetFullName(), name.Text, FLOOR, how))
+					end
+				end
+			end
+			for name, text in texts do
+				name.Text = text
+			end
+			h.check(res, tag .. "_tab_shown", page ~= nil and drawn(page), true, page ~= nil and drawn(page))
+			h.check(res, tag .. "_cards_found", tiles, ">= 5", tiles >= 5)
+			list(res, tag .. "_card_name_drawn_floor", small)
+			list(res, tag .. "_card_text_fits_at_floor", spill)
+		end
+		for page, visible in shown do
+			page.Visible = visible
+		end
+		if gui then
+			gui:SetAttribute("InventoryTab", was)
+		end
+		restore()
+	end
+	-- The Team page (docs/BUGS.md team-fixed-text-under-13, L22): with RacerTeam/Panel open, every drawn text reads at
+	-- 13 px or more (tabs 14), as drawn; its fixed texts are drawn times the page's Fit scale (window height / 1080), so
+	-- this bites at short windows (run again at 375 px or so)
+	local function teamTexts(res)
+		local restore = h.setPanels({ "RacerTeam/Panel" })
+		task.wait(0.4) -- layout and the deferred floor
+		local gui = playerGui:FindFirstChild("RacerTeam")
+		local panel = gui and gui:FindFirstChild("Panel")
+		local small, count = {}, 0
+		for _, d in panel and panel:GetDescendants() or {} do
+			-- TextBoxes too (Search), by their text or placeholder
+			local box = d:IsA("TextBox") and (d.Text ~= "" or d.PlaceholderText ~= "")
+			if (isText(d) or box) and drawn(d) and d.AbsoluteSize.X > 0 then
+				count += 1
+				local floor = (d.Parent and d.Parent.Name == "Tabs") and 14 or FLOOR
+				local px = drawnPx(d)
+				if px < floor - 0.01 then
+					table.insert(small, ("%s %q %.1fpx < %d"):format(d:GetFullName(), d.Text, px, floor))
+				end
+			end
+		end
+		h.check(res, "team_texts_found", count, ">= 1", count >= 1)
+		list(res, "team_text_drawn_floor", small)
+		restore()
+	end
+	-- The Summon page (see the header): the floor fails; an overflow is info until the owner rules (L38)
+	local function summonTexts(res)
+		local restore = h.setPanels({ "RacerSidekicks/Canvas" })
+		task.wait(0.5) -- the page's layout and the deferred floor
+		local gui = playerGui:FindFirstChild("RacerSidekicks")
+		local canvas = gui and gui:FindFirstChild("Canvas")
+		local small, spill, count = {}, {}, 0
+		for _, d in canvas and canvas:GetDescendants() or {} do
+			local box = d:IsA("TextBox") and (d.Text ~= "" or d.PlaceholderText ~= "")
+			if (isText(d) or box) and drawn(d) and d.AbsoluteSize.X > 0 then
+				count += 1
+				local px = drawnPx(d)
+				if px < FLOOR - 0.01 then
+					table.insert(small, ("%s %q %.1fpx"):format(d:GetFullName(), d.Text, px))
+				end
+				if d.Text ~= "" and not fitsAt(d, math.max(px, FLOOR), textBox(d)) then
+					local size = textBox(d)
+					table.insert(
+						spill,
+						("%s %q at %.0f px in %.0fx%.0f"):format(
+							d:GetFullName(),
+							d.Text,
+							math.max(px, FLOOR),
+							size.X,
+							size.Y
+						)
+					)
+				end
+			end
+		end
+		h.check(res, "summon_page_shown", canvas ~= nil and drawn(canvas), true, canvas ~= nil and drawn(canvas))
+		h.check(res, "summon_texts_found", count, ">= 1", count >= 1)
+		list(res, "summon_text_drawn_floor", small)
+		h.check(
+			res,
+			"summon_text_overflow_info",
+			#spill == 0 and "none" or (#spill .. ": " .. table.concat(spill, "; ")),
+			"info: owner question L38 open",
+			true
+		)
+		restore()
+	end
+	local textFloor = scenarios.ui_fix_text_floor
+	function scenarios.ui_fix_text_floor(res)
+		textFloor(res)
+		indexCards(res)
+		indexCardPages(res)
+		teamTexts(res)
+		summonTexts(res)
+		-- info, never fails: a face GetTextBoundsAsync could not load was judged by estimate (docs/BUGS.md
+		-- text-measure-timeout)
+		h.check(res, "text_measure_info", measureInfo(), "info: estimated faces listed", true)
 	end
 
 	function scenarios.ui_fix_rebirth_clip(res)

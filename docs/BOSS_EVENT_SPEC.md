@@ -62,9 +62,14 @@ Design doc 4.37 (owner 2026-11-05). Numbers are **placeholders** tuned in `Share
 - Trust (S-05, owner 2026-11-30, approved as recommended; replaces the client time stamp, which a script could forge): the server judges a Dodge press, and each rhythm circle click, by its own arrival time, not by a client stamp. A press counts if it arrives inside the window widened by a latency allowance (half the player's measured round trip, at most 0.25 s, **proposed**) and before the move lands; a late press is a miss.
 
 ## Line run (owner 2026-11-06)
-- All of a player's team runs at once, in a line behind the held runner, and every character in the line drains at once. A character at 0 vanishes in smoke and stays gone until the team timer ends. The last one gone starts the 8.5 s wait, then all refill.
-- The front is the first slot still in the line; the held runner wears that character, and its cruise sets the line's speed (**proposed**). `BossLine` (player attribute, slots in the line) drives the client rigs. `Client/BossLineRun` draws every member's line for everyone in the event (**proposed**), with `BossPrepRun`'s rigs, gap and smoke; fewer puffs under REDUCED EFFECTS.
+- All of a player's team runs at once, in a line behind the held runner, and every character in the line drains at once. A character at 0 vanishes in smoke and stays gone until the team timer ends. The last one gone starts the 8.5 s wait, then all refill: each rig and the held copy come back with a small puff (owner
+  2026-12-21). When a place in the line opens, the rigs behind close up gradually, 6 studs/s (`CLOSE_RATE`,
+  **placeholder**, owner 2026-12-21), to one gap.
+- The front is the first slot still in the line; the held runner wears that character, and its cruise sets the line's speed (**proposed**). `BossLine` (player attribute, slots in the line) drives the client rigs. `Client/BossLineRun` draws every member's line for everyone in the event (**proposed**), with `BossPrepRun`'s rigs, gap and smoke; fewer puffs under REDUCED EFFECTS (team smoke is a team effect, not a
+  boss effect, so the all-or-nothing boss effects rule of 2026-11-12 does not cover it; owner 2026-12-21).
 - A gone slot on the minibar reads tired.
+- Tests, offline: `tools/lune/boss_line_run_test` (in `tools/lune/offline_suite`, 2026-12-21): rigs behind the front from
+  `BossLine` / `BossTeam`, a gone slot's smoke, closing up, the refill, cleanup at the event's or run's end and on leaving.
 
 ## Phase 2 (owner 2026-11-06)
 - First HP 0: Phase 1's rewards are processed at once. Scream of 6 s (owner 2026-11-06, was 3 s): no damage and no moves; runs and stamina continue (**proposed**). HP = Phase 1's max + 50,000, the bar filling during the scream. Title "Fully Adapted Raga", bold red (owner 2026-11-06).
@@ -85,6 +90,14 @@ Design doc 4.37 (owner 2026-11-05). Numbers are **placeholders** tuned in `Share
 
 ## Team HUD
 - Versus look (owner 2026-11-10, option T2 of the UI proposals): the player's 3 slots are on the left as drawn portraits (not the 3D model), each with its Sidekick badge. Big Raga's portrait is on the right, with a red VS mark between them. TEAM DAMAGE and the average stamina are beside Raga's portrait. The eligible-character grid runs along the bottom, and the note and the red warning are on the footer plate. Index frame at the wider panel size (design doc 4.42). Positions and sizes are **proposed**. The rules below are unchanged.
+- Text at the 13 px floor (design doc 4.42; 2026-12-21, docs/BUGS.md boss-prep-text-fits): on desktop the grid's cells
+  and the footer plate are sized from the frame's scale, `Shared/BossHudFit` (all values **proposed**). A character's name
+  may wrap to 2 lines: a cell widens until every name shown does, and its name row is as tall as the lines its longest
+  name takes (at most 2) at 13 px, never under the Caption size. The footer plate widens (up to the content width) until
+  the note, and in turn the red warning, fits on as few lines as it can, and grows as tall as those lines. Line height 1.6
+  and a 0.72 average letter width (em) are generous estimates of the two faces. The slots' row above the grid keeps at
+  least 40 px for the portraits. Phones keep the base cell (64 x 68) and the 28-unit plate: which part gives way there is
+  an open owner question (docs/OWNER_QUESTIONS.md, "Boss Team HUD on phones").
 - Three slots, chosen from the player's characters with a Sidekick; the note reads "Only characters with Sidekicks can be equipped for bosses". Fewer than 3 such characters means fewer slots filled, and the team runs with 1 or 2.
 - Saved team (owner 2026-11-05): saved `LastBossTeam` (comma ids; additive, no `Version` change) updates on each accepted pick and at the lock. A join starts from its ids still owned and wearing a Sidekick.
 - X in the header closes the HUD with at least 1 pick; with none, red text "Select a character first" fades in 1 s. Edit Team, centred above the minibar, reopens it during preparation. Both go at the spawn.

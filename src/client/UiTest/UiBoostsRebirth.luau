@@ -1,7 +1,8 @@
 --!nonstrict
--- The Rebirth panel's live parts and the Bag / Daily Rewards gui (Client/BoostDailyUi): what they show against the
--- server's attributes and the config modules. Owned by ui-test-writer. Nothing here invokes a remote; the clicks
--- (UiSpec.Clicks rebirth_*, bag_*, daily_*) only run with the RemoteFunctions intercepted (Prepare.Intercept).
+-- The Rebirth panel's live parts, the Daily Rewards gui (Client/BoostDailyUi) and the potions (the Backpack's Misc tab,
+-- Client/BackpackUi; the active bottles, Client/ProgressionUi): what they show against the server's attributes and the
+-- config modules. Owned by ui-test-writer. Nothing here invokes a remote; the clicks (UiSpec.Clicks rebirth_*, daily_*,
+-- potions_*) only run with the RemoteFunctions intercepted (Prepare.Intercept).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -16,9 +17,9 @@ local Extras = {}
 local SOLD_TICK_WAIT = 20 -- s: a tick at the slowest roll interval, after an emphasized roll's wait
 
 -- h: check, checkList, find, visible, setPanels, player, pathOf, render, provider, viewports, contains, intersects,
--- rstr (UiScenarios' helpers). Returns { Scenarios, After, Snapshot, BoostToken }.
+-- rstr (UiScenarios' helpers). Returns { Scenarios, After, Snapshot }.
 function Extras.Build(h)
-	local RB, DB = Spec.Rebirth, Spec.DailyBoosts
+	local RB, DB, BP = Spec.Rebirth, Spec.DailyBoosts, Spec.Backpack
 	local scenarios, after = {}, {}
 
 	local function attr(name)
@@ -427,23 +428,28 @@ function Extras.Build(h)
 		)
 	end
 
-	-- Bag / Daily Rewards ---------------------------------------------------------------------------------------
+	-- Daily Rewards and potions ------------------------------------------------------------------------------
 
 	-- The DailyRewardButton's text against the server's DailyLast. Returns shown, wanted, ok.
+	-- The HUD Daily pill draws its words on its Caption label; the TextButton's own Text is "" (Client/HudChrome pill(),
+	-- the countdown written to that label once claimed). L35: reading the button's Text saw "" in Studio pass 2.
 	local function dailyButton()
 		local button = h.find(DB.Daily)
-		local text = button and button:IsA("TextButton") and button.Text or "missing"
+		local caption = button and button:IsA("TextButton") and button:FindFirstChild("Caption")
+		local text = caption and caption:IsA("TextLabel") and caption.Text or "missing"
 		if attr("DailyLast") ~= today() then
 			return text, DB.DailyText[false], text == DB.DailyText[false]
 		end
 		local left = 86400 - os.time() % 86400
 		local want = DB.DailyText[true]:format(math.floor(left / 3600), math.floor(left / 60) % 60, left % 60)
-		local hh, mm, ss = string.match(text, "(%d%d):(%d%d):(%d%d)$")
+		local hh, mm, ss = string.match(text, "(%d+):(%d%d):(%d%d)$")
 		local shownLeft = hh and (tonumber(hh) * 3600 + tonumber(mm) * 60 + tonumber(ss))
-		local prefix = string.sub(want, 1, #want - 8)
+		-- the words before the clock: the hour has one or two digits, so cut at the clock, not at a fixed length
+		-- (L35 review: under 10 h the old cut kept the whole clock and the tolerance never applied)
+		local prefix = string.match(want, "^(.-)%d+:%d%d:%d%d$")
 		local ok = shownLeft ~= nil
-			and string.sub(text, 1, #prefix) == prefix
-			and #text == #want
+			and prefix ~= nil
+			and string.match(text, "^(.-)%d+:%d%d:%d%d$") == prefix
 			and math.abs(shownLeft - left) <= DB.TimerTolerance
 		return text, want, ok
 	end
@@ -451,49 +457,84 @@ function Extras.Build(h)
 	local function modalView()
 		local title = h.find(DB.Title)
 		local text = title and title:IsA("TextLabel") and title.Text or ""
-		-- "BAG • CONSUMABLES" / "DAILY REWARDS • 7 DAYS"
-		return has(text, DB.DailyTitle) and "daily" or has(text, DB.BagTitle) and "bag" or "unknown", text
+		-- "DAILY REWARDS • 7 DAYS" (the Quests view shares the modal; potions live in the Backpack)
+		return has(text, DB.DailyTitle) and "daily" or "unknown", text
 	end
 
-	-- Where the Bag view differs from the server's inventory: one row per potion owned or active, nothing else.
-	local function bagProblems()
-		local view, title = modalView()
-		local content = h.find(DB.Content)
-		if view ~= "bag" or not content then
-			return { ("modal shows %q, not the Bag"):format(title) }
+	-- Where the Backpack's Misc tab differs from the server's potion inventory (HUD_LAYOUT_SPEC section 3, "Backpack
+	-- owns potion presentation"): one tile per potion with Boost_<id> > 0, named by its id, its Count "x<n>" shortened like
+	-- every number (HudFormat.Short); no tile for a potion the server says is not owned, no other tile.
+	local function potionTileProblems()
+		local panel, items = h.find(BP.Panel), h.find(BP.Items)
+		if not (panel and items and panel:IsA("GuiObject") and h.visible(panel)) then
+			return { BP.Panel .. " not shown" }
 		end
-		local bad = {}
+		if panel:GetAttribute("Tab") ~= "Misc" then
+			return { ("Backpack shows the %s tab, not Misc"):format(tostring(panel:GetAttribute("Tab"))) }
+		end
+		local bad, owned = {}, {}
 		for _, category in BoostConfig.Order do
 			for _, item in BoostConfig.ItemsFor(category) do
 				local count = attr("Boost_" .. item.Id) or 0
-				local active = (attr("BoostUntil_" .. item.Id) or 0) > os.time()
-				local row = content:FindFirstChild(item.Id)
-				local label, use = row and row:FindFirstChild("Label"), row and row:FindFirstChild("Use")
-				if count <= 0 and not active then
-					if row then
-						table.insert(bad, item.Id .. ": row shown with none owned")
+				local tile = items:FindFirstChild(item.Id)
+				if count <= 0 then
+					if tile then
+						table.insert(bad, item.Id .. ": tile shown with Boost_" .. item.Id .. " = " .. tostring(count))
 					end
-				elseif not (label and label:IsA("TextLabel") and use and use:IsA("TextButton")) then
-					table.insert(bad, item.Id .. ": no row with Label and Use")
 				else
-					-- Counts are shortened like every number ("x1.2k", docs/HUD_LAYOUT_SPEC.md section 8)
-					local short = "x" .. HudFormat.Short(count)
-					local at = string.find(label.Text, short, 1, true)
-					local nextChar = at and string.sub(label.Text, at + #short, at + #short)
-					if not (has(label.Text, item.Name) and at and not string.match(nextChar, "[%w%.]")) then
-						table.insert(bad, ("%s: label %q, want %s %s"):format(item.Id, label.Text, item.Name, short))
-					end
-					local usable = count > 0 and not active
-					if use.Active ~= usable then
+					owned[item.Id] = true
+					local label = tile and tile:FindFirstChild("Count")
+					local want = "x" .. HudFormat.Short(count)
+					if not (tile and tile:IsA("GuiButton")) then
+						table.insert(bad, ("%s: no tile, server owns %d"):format(item.Id, count))
+					elseif not (label and label:IsA("TextLabel") and label.Text == want) then
 						table.insert(
 							bad,
-							("%s: Use Active=%s, want %s"):format(item.Id, tostring(use.Active), tostring(usable))
+							("%s: Count %q, want %q"):format(item.Id, label and label.Text or "missing", want)
 						)
 					end
-					local textOk = (active and has(use.Text, DB.ActiveText)) or (not active and use.Text == DB.UseText)
-					if not textOk then
-						table.insert(bad, ("%s: Use shows %q"):format(item.Id, use.Text))
-					end
+				end
+			end
+		end
+		for _, child in items:GetChildren() do
+			if child:IsA("GuiButton") and not owned[child.Name] then
+				table.insert(bad, child.Name .. ": a tile the server's inventory has no potion for")
+			end
+		end
+		return bad
+	end
+
+	-- Where the active potion bottles (HUD_LAYOUT_SPEC section 5) differ from the server's BoostUntil_<id>: a bottle per
+	-- category shows only while the server says a tier of it runs, naming the strongest. A potion within a second of
+	-- its expiry is not judged (the bottles refresh on their own tick).
+	local function potionBottleProblems()
+		local now = os.time()
+		local bad = {}
+		for _, category in BoostConfig.Order do
+			local best, unsure = nil, false
+			for _, item in BoostConfig.ItemsFor(category) do
+				local untilAt = attr("BoostUntil_" .. item.Id)
+				if type(untilAt) == "number" and math.abs(untilAt - now) <= 1 then
+					unsure = true
+				elseif
+					type(untilAt) == "number"
+					and untilAt > now
+					and not (best and best.Multiplier >= item.Multiplier)
+				then
+					best = item
+				end
+			end
+			local bottle = h.find(DB.PotionBottles .. "/" .. category .. "Potion")
+			if not bottle then
+				table.insert(bad, category .. ": no bottle slot")
+			elseif not unsure then
+				local shownId = bottle.Visible and bottle:GetAttribute("PotionId") or nil
+				local wantId = best and best.Id or nil
+				if shownId ~= wantId then
+					table.insert(
+						bad,
+						("%s bottle shows %s, server says %s"):format(category, tostring(shownId), tostring(wantId))
+					)
 				end
 			end
 		end
@@ -716,31 +757,29 @@ function Extras.Build(h)
 		local text, want, ok = dailyButton()
 		h.check(res, "daily_button_follows_server_daily_last", text, want, ok)
 		-- Whatever the modal last rendered must be the server's truth (the clicks render and re-check each view)
-		local view = modalView()
-		if view == "daily" then
+		-- (Potions are judged in the Backpack by the potions_* clicks: bag_shows_server_inventory, boost_not_optimistic.)
+		if modalView() == "daily" then
 			h.checkList(res, "daily_view_matches_server", dailyProblems())
-		elseif view == "bag" then
-			-- The Bag re-renders once a second while shown; hidden, it keeps its last render (not judged)
-			local panel = h.find(DB.Panel)
-			if panel and panel:IsA("GuiObject") and h.visible(panel) then
-				h.checkList(res, "bag_view_matches_server", bagProblems())
-			end
 		end
 	end
 
+	-- The Backpack's potions are the server's inventory (potions_misc_tab, potions_use)
 	function after.bag_shows_server_inventory(res)
-		h.checkList(res, "bag_shows_server_inventory", bagProblems())
+		h.checkList(res, "bag_shows_server_inventory", potionTileProblems())
 	end
 	function after.daily_shows_server_streak(res)
 		h.checkList(res, "daily_shows_server_streak", dailyProblems())
 		local text, want, ok = dailyButton()
 		h.check(res, "daily_button_follows_server_daily_last", text, want, ok)
 	end
-	-- After the (intercepted, refused) click: the server's values are what they were
+	-- After the (intercepted, refused) use click (potions_use): the server's values are what they were, and the client
+	-- shows no more than the server says: the potion's Count is not taken down and no bottle starts for it.
 	function after.boost_not_optimistic(res, ctx)
 		for _, key in { "Boost_" .. DB.FixtureBoost, "BoostUntil_" .. DB.FixtureBoost } do
 			h.check(res, "unchanged_" .. string.lower(key), attr(key), ctx.pre[key], attr(key) == ctx.pre[key])
 		end
+		h.checkList(res, "boost_not_optimistic_count", potionTileProblems())
+		h.checkList(res, "boost_not_optimistic_bottle", potionBottleProblems())
 	end
 	function after.daily_not_optimistic(res, ctx)
 		for _, key in { "DailyLast", "DailyStreak" } do
@@ -757,16 +796,7 @@ function Extras.Build(h)
 		return into
 	end
 
-	-- "{boost}" in a click path: the fixture's potion, when the server says the Bag has a row for it.
-	local function boostToken()
-		local id = DB.FixtureBoost
-		if (attr("Boost_" .. id) or 0) > 0 or (attr("BoostUntil_" .. id) or 0) > os.time() then
-			return id
-		end
-		return nil
-	end
-
-	return { Scenarios = scenarios, After = after, Snapshot = snapshot, BoostToken = boostToken }
+	return { Scenarios = scenarios, After = after, Snapshot = snapshot }
 end
 
 return Extras

@@ -7,8 +7,8 @@
 --        ManualScenarios, a Needs or OnDemand row);
 --   T-31 every UI After handler (`after.<name>`) is used by a click in UiSpec.luau;
 --   T-11 no `flag("<name>", true)` literal pass in either test folder;
---   T-20 every src/client/*.client.luau and src/server/*Service.luau is named in at least one test file, or is in
---        UNTESTED with a reason.
+--   T-20 every src/client/*.client.luau and src/server/*Service.luau is named in at least one test file (ServerTest,
+--        UiTest, or a tools/lune test that offline_suite runs), or is in UNTESTED with a reason.
 -- Run from the repo root:  lune run tools/lune/registration_check       exit 1 on any failed check.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -19,6 +19,7 @@ local UI = "src/client/UiTest"
 -- Scenario functions registered in Scenarios.luau but deliberately in no TestConfig list.
 local ONLY_WIRED = {
 	plaza_build_pending = "PlazaBuildTests.PENDING is empty since the merchants (2026-11-25): nothing to run",
+	harness_scripts_guard_studio = "an Edit-mode manual run only (lead 2026-12-21): it reads Script.Source, which needs plugin security; offline cover: tools/lune/harness_guard_check",
 }
 -- Exported functions of *Tests modules that are helpers, not scenarios (called by a scenario, never run alone).
 local HELPERS = {}
@@ -142,12 +143,27 @@ end
 
 -- T-31: every After handler is used by a click
 local spec = uiText[UI .. "/UiSpec.luau"] or ""
+-- Clicks UiSpec takes from another UiTest module (`require(...("<Module>")).Click`, e.g. LifecycleUiAuditTests): the
+-- names in that module's own `.Click = { ... }` table's After list count as listed too (L20c, lead 2026-12-21).
+local moduleAfter = {}
+for module in string.gmatch(spec, 'require%(script%.Parent:WaitForChild%("([%w_]+)"%)%)%.Click') do
+	local src = uiText[UI .. "/" .. module .. ".luau"] or ""
+	local block = string.match(src, "\n[%w_]+%.Click = (%b{})")
+	for list in string.gmatch(block or "", "After = (%b{})") do
+		for name in string.gmatch(list, '"([%w_]+)"') do
+			moduleAfter[name] = module
+		end
+	end
+end
+local function clickListed(name)
+	return string.find(spec, '"' .. name .. '"', 1, true) ~= nil or moduleAfter[name] ~= nil
+end
 for path, src in uiText do
 	for name in string.gmatch(src, "\n%s*after%.([%w_]+) = function") do
-		check("after_used_" .. name, string.find(spec, '"' .. name .. '"', 1, true) ~= nil, "no click lists it")
+		check("after_used_" .. name, clickListed(name), "no click lists it")
 	end
 	for name in string.gmatch(src, "\n%s*function after%.([%w_]+)%(") do
-		check("after_used_" .. name, string.find(spec, '"' .. name .. '"', 1, true) ~= nil, "no click lists it")
+		check("after_used_" .. name, clickListed(name), "no click lists it")
 	end
 	local _ = path
 end
@@ -166,6 +182,14 @@ end
 local testText = {}
 for _, dir in { SERVER, UI } do
 	for _, path in files(dir, "%.luau$") do
+		table.insert(testText, read(path))
+	end
+end
+-- The offline tests of client scripts in tools/lune (run as tool("<name>", "lune", { "run", "tools/lune/<name>" })), but
+-- only those offline_suite runs: a file there that no run reaches names nothing (2026-12-21, L20).
+for name in string.gmatch(suite, '"run", "tools/lune/([%w_]+)"') do
+	local path = "tools/lune/" .. name .. ".luau"
+	if fs.isFile(path) then
 		table.insert(testText, read(path))
 	end
 end
