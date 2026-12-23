@@ -812,15 +812,15 @@ CAT = [
 	("RacePowerStamina", "sfx", R, "blue stamina ring, refresh", "new", race_power_stamina, True, False, "soft bubbly rising arpeggio and air swell"),
 	("RaceStaminaLow", "ui", R, "stamina-red warning (once per runner)", "new", race_stamina_low, False, False, "gentle two-note fall with tremolo"),
 	("RaceTagIn", "sfx", R, "tag-in swoosh plus clap hit", "TagIn", race_tag_in, True, False, "synth clap = 3 noise bursts plus decay"),
-	("RaceLeadGain", "ui", R, "you took the lead", "new", race_lead_gain, False, False, ""),
-	("RaceLeadLose", "ui", R, "rival passed you", "EnemyPass", race_lead_lose, False, False, "muted; keep OptIn like the old cue"),
+	("RaceLeadGain", "ui", R, "you took the lead", "EnemyPass", race_lead_gain, False, False, "keep OptIn like the old cue"),
+	("RaceLeadLose", "ui", R, "rival passed you", "new", race_lead_lose, False, False, "muted"),
 	("RaceTrackWon", "sting", R, "track won", "EnemyDefeated", race_track_won, True, False, "original 3-note pickup into D-major chord"),
 	*[
 		(f"RaceCashOut_{t}", "sfx", R, f"cash-out coin ladder, payout tier {t}", "new", (lambda t: lambda r: race_cash_out(r, t))(t), True, False, "tiers, not round-robin: more coins and higher pitch per tier")
 		for t in range(1, 6)
 	],
 	("RaceCheckpointBonus", "sfx", R, "checkpoint bonus", "CheckpointBonus", race_checkpoint, True, False, ""),
-	("RaceLose", "sting", R, "YOU LOST sting (light, not sad)", "LoseRibbon", race_lose, True, False, "cartoon G-E-C fall into a soft bwomp; LoseRow left unmapped (suggest no sound)"),
+	("RaceLose", "sting", R, "YOU LOST sting (light, not sad)", "LoseRibbon", race_lose, True, False, "cartoon G-E-C fall into a soft bwomp; LoseRow stays silent (lead decision)"),
 	("RaceExhausted", "sfx", R, "team exhausted", "Exhausted", race_exhausted, False, False, "deflating synth glide plus breathy noise (no voice)"),
 	("RaceNewBest", "sting", R, "ghost NEW BEST", "new", race_new_best, True, False, "ethereal chorus pad and rising bells"),
 	("RaceHandOff", "sfx", R, "relay hand-off", "new", race_hand_off, True, False, ""),
