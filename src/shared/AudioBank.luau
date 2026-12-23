@@ -1059,7 +1059,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusBossKing",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusBossMage = {
 		Id = "rbxassetid://116315815173589",
@@ -1069,7 +1069,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusBossMage",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusBossPhase2 = {
 		Id = "rbxassetid://1843498124",
@@ -1079,7 +1079,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusBossPhase2",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusBossRaga = {
 		Id = "rbxassetid://1837246602",
@@ -1089,7 +1089,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusBossRaga",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusStingAscension = {
 		Id = "rbxassetid://9039943805",
@@ -1099,7 +1099,7 @@ AudioBank.Assets = {
 		Volume = 0.9,
 		Looped = false,
 		Fallback = "MusStingAscension",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusStingRebirth = {
 		Id = "rbxassetid://1839901317",
@@ -1109,7 +1109,7 @@ AudioBank.Assets = {
 		Volume = 0.9,
 		Looped = false,
 		Fallback = "MusStingRebirth",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusStingVictory = {
 		Id = "rbxassetid://1836473422",
@@ -1119,7 +1119,7 @@ AudioBank.Assets = {
 		Volume = 0.9,
 		Looped = false,
 		Fallback = "MusStingVictory",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusW1Final = {
 		Id = "rbxassetid://134766455010964",
@@ -1129,7 +1129,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusW1Final",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusW1Plaza = {
 		Id = "rbxassetid://95012971325885",
@@ -1139,7 +1139,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusW1Plaza",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusW1Race = {
 		Id = "rbxassetid://9042791658",
@@ -1149,7 +1149,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusW1Race",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusW2Final = {
 		Id = "rbxassetid://101690334917465",
@@ -1159,7 +1159,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusW2Final",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusW2Plaza = {
 		Id = "rbxassetid://1842959451",
@@ -1169,7 +1169,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusW2Plaza",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusW2Race = {
 		Id = "rbxassetid://72987766089965",
@@ -1179,7 +1179,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusW2Race",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusWeatherGoldRush = {
 		Id = "rbxassetid://1847692770",
@@ -1189,7 +1189,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusWeatherGoldRush",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusL_MusWeatherNight = {
 		Id = "rbxassetid://9040337653",
@@ -1199,7 +1199,7 @@ AudioBank.Assets = {
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusWeatherNight",
-		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
+		Reviewed = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)",
 	},
 	MusStingAscension = {
 		Id = "rbxassetid://106233311520795",

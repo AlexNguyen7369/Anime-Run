@@ -587,6 +587,7 @@
 583. 2026-12-23 — Alex Nguyen — Final audio rules-audit fixes on feature/alex/audio-rehaul: music silent until saved settings load, duel countdown plays RaceCount_3/2/1, new audio_loudness_check (476 checks, 4 sting peaks accepted), ambience duck floor and retired UI_FEEDBACK_SPEC 1 written into the specs, SAVE_SPEC cites.
 584. 2026-12-23 — Alex Nguyen — Studio W1 fixes on feature/alex/audio-rehaul: AudioSettings.CleanField kept Muted=false as nil so unmuting never applied or saved (fixed, audio_settings 45→47 red first); ui_layout's settings model ported to the SETTINGS/AUDIO two-tab rows.
 585. 2026-12-23 — Alex Nguyen — Owner ruling: World 2 plaza licensed track "Infinite Void" swapped for APM "Crystal City" (1842959451), bank regenerated, AUDIO_SPEC 8 records the ruling and the listen-before-ship rule.
+586. 2026-12-23 — Alex Nguyen — Second audio rules-audit fixes: duck floor moved into AUDIO_SPEC 2, loudness check skips only gated readings (BossDefeat LUFS accepted, 490 checks), owner's 2026-12-23 licensed-track ruling written into DD section 5 and the change log, licensed rows marked "not heard yet"; merged PR #52 and origin/main in.
 
 ## What's next
 **Owner listens to the 15 licensed tracks on the listening page; then finish the Studio World 2 run and open and merge the audio PR to main.**

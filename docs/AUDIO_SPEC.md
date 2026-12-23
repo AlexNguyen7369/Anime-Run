@@ -29,14 +29,14 @@ Everything else here, keys and group children included, is **proposed** or **pla
 - Loudness of the files (placeholder): music -17 LUFS-I, stings -16 LUFS-I, ambience -24 LUFS-I, SFX peak -3 dBFS and
   UI peak -6 dBFS then balanced by ear; true peak at most -1.5 dBTP (four stings, RollSecret,
   RollEternal, BossDefeat and MusStingRebirth, sit at -1.2 to -1.4 dBTP: accepted, at most -1.0; lead 2026-12-23,
-  proposed). OGG Vorbis q6, 44.1 kHz; SFX mono, music and
+  proposed; BossDefeat, a 2.4 s sting, also reads -17.6 LUFS-I against -16: accepted the same way). OGG Vorbis q6, 44.1 kHz; SFX mono, music and
   ambience stereo. Bank volumes sit between 0.3 and 1 (no more x4.5 boosts), except ambience
   loops and one-shots, which keep BIOME_ENVIRONMENT_SPEC 6's ranges (placeholder).
 - Ducking: a cue row's `Duck = { To = 0.25, Hold = 1.0 }` tweens `MusicDuck` and `AmbienceDuck` down for
-  the sting, then back over 0.6 s. Ducks never stack lower than the lowest asked.
+  the sting, then back over 0.6 s. Ducks never stack lower than the lowest asked. Every duck takes both;
+  ambience never goes under 0.5 (`SoundGroups.AMBIENCE_DUCK_FLOOR`; lead 2026-12-23, proposed).
 
 ## 3. Cue playback rules (`Client/UiFeedback`)
-  Every duck takes both; ambience never goes under 0.5 (`SoundGroups.AMBIENCE_DUCK_FLOOR`; lead 2026-12-23, proposed).
 - Call sites still use `UiFeedback.Play(cue, gui, opts)`; a moment never plays a sound any other way. World sounds
   (3D, in `WorldSfx`) use `UiFeedback.PlayAt(cue, attachmentOrPart)`.
 - Row fields: `Sound` (bank key), `Volume`, `Pitch`, `Variants` (round-robin, no repeat of the last), `PitchJitter`
@@ -140,7 +140,7 @@ id). World 2: `AmbW2<Biome>` loop + `AmbW2<Biome>_A/_B` one-shots for all 10 bio
 
 ## 7. Tests
 - Offline: `tools/lune/audio_loudness_check` (every bank file within its family target, from the ledger's
-  ebur128 readings), `sound_group_check` covers the
+  ebur128 readings; SFX and UI true peak at most 1.5 dB above their sample-peak target), `sound_group_check` covers the
   bank, music and 3D world sounds (group set before Parent; the RacerMotion exception is removed).
 - UI: every bank key loads (TimeLength > 0); every cue resolves; variants rotate; cooldown and voices; duck tweens and
   restores; sliders write top groups; slider while muted is restored; ROLL SOUNDS Rare+ silences Common.

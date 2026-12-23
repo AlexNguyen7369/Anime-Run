@@ -2,8 +2,9 @@
 -- Offline check, docs/AUDIO_SPEC.md 2 and 7: every bank file in assets/audio/ledger.json (ebur128 readings taken when it
 -- was mastered, tools/audio/synth.py measure) sits within its family's loudness target (placeholders):
 --   true peak at most -1.5 dBTP, except the rows in ACCEPTED (lead 2026-12-23, at most -1.0 dBTP);
---   music -17, sting -16, ambience -24 LUFS-I within 1.5 LU, for files of 3 s or more (shorter ones read the gate's -70);
---   sfx and ui are mastered to a -3 / -6 dBFS sample peak, so their true peak stays within 1.5 dB of it.
+--   music -17, sting -16, ambience -24 LUFS-I within 1.5 LU (a file too short for the meter's gate reads -70 and is
+--   skipped; BossDefeat is an accepted exception, AUDIO_SPEC 2);
+--   sfx and ui are mastered to a -3 / -6 dBFS sample peak, so their true peak is at most 1.5 dB above it.
 -- Run from the repo root: `lune run tools/lune/audio_loudness_check`. Exit 1 on any failing check.
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
@@ -14,6 +15,7 @@ local MAX_TRUE_PEAK = -1.5
 local ACCEPTED = { RollSecret = true, RollEternal = true, BossDefeat = true, MusStingRebirth = true }
 local ACCEPTED_PEAK = -1.0
 local LUFS = { music = -17, sting = -16, ambience = -24 }
+local LUFS_ACCEPTED = { BossDefeat = true }
 local LUFS_RANGE = 1.5
 local PEAK = { sfx = -3, ui = -6 }
 local PEAK_RANGE = 1.5
@@ -34,7 +36,7 @@ for _, row in ledger do
 	local key, family = row.key, row.family
 	local cap = if ACCEPTED[key] then ACCEPTED_PEAK else MAX_TRUE_PEAK
 	check("true_peak " .. key, type(row.true_peak) == "number" and row.true_peak <= cap, row.true_peak)
-	if LUFS[family] and (row.seconds or 0) >= 3 then
+	if LUFS[family] and type(row.lufs) == "number" and row.lufs > -69 and not LUFS_ACCEPTED[key] then
 		check("lufs " .. key, math.abs(row.lufs - LUFS[family]) <= LUFS_RANGE, row.lufs)
 	end
 	if PEAK[family] then
