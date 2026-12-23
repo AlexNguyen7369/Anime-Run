@@ -528,8 +528,8 @@ Atmosphere = {
 
 ## 6. Audio (client only)
 - Audio rehaul (owner 2026-12-23, design doc 4.58): World 1's Tournament Wasteland, Burning Cursed City, Skypeia and
-  Spirit Realm Desert loops are replaced by in-house loops that match their biome, and all 10 World 2 biomes and the
-  Rift Shrine get a loop and two one-shots (`docs/AUDIO_SPEC.md` 4.6). Weather layer loops play under `Ambience`.
+  Spirit Realm Desert loops are replaced by in-house loops that match their biome, and all 10 World 2 biomes get a loop and two
+  one-shots, and the Rift Shrine a loop (no one-shots, proposed) (`docs/AUDIO_SPEC.md` 4.6). Weather layer loops play under `Ambience`.
 - Source: in-house loops and one-shots. Agents make them with python3 (numpy filtered noise, tones, layered and
   looped seamlessly, 30-60 s, OGG) in `assets/audio/<BiomeKey>/` and upload them under the owner's account (owner
   2026-10-30). Ids go in the bank ledger (`src/shared/AudioBank.luau`). Free Creator Store sounds (Lane D, owner 2026-10-30) are allowed too, with
