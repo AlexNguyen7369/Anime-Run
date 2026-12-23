@@ -20,7 +20,7 @@ local Server = script.Parent.Parent
 local Tests = {}
 
 local UID = 990138000
-local VERSION = 21 -- 21: AscensionPerks (design doc 4.52 perk list); 20: Ascension (design doc 4.52); 19: Dojos removed (design doc 4.43); 18: BossCredit; 17: SidekickPity, SidekickLegendaryPity
+local VERSION = 22 -- 22: AudioSettings (design doc 4.58); 21: AscensionPerks (design doc 4.52 perk list); 20: Ascension (design doc 4.52); 19: Dojos removed (design doc 4.43); 18: BossCredit; 17: SidekickPity, SidekickLegendaryPity
 local SLOT0 = 1000000 -- far from today, so the live slot cannot pass by accident
 local MYTHIC_AT, LEGENDARY_AT = 300, 100 -- design doc 4.36
 

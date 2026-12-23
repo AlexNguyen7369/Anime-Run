@@ -60,6 +60,7 @@ Tests.HANDLERS = {
 	BossUseCredit = "ShopService",
 	PrepareGift = "GiftService",
 	PanelOpened = "AnalyticsEvents", -- design doc 7 "Analytics": display only, a known panel name, rate-limited
+	SetAudioSettings = "AudioSettingsService", -- design doc 4.58: (key, value), a known key, cleaned, 4 a second
 }
 -- Handlers that take no client argument at all: junk can not reach them, and a loaded player's call is a real action.
 Tests.ARGS_IGNORED = {
@@ -86,6 +87,7 @@ local STARTS = {
 	ShopService = "Start",
 	GiftService = "Start",
 	AnalyticsEvents = "Start",
+	AudioSettingsService = "Start",
 }
 
 local HUGE_TEXT = string.rep("x", 10000)

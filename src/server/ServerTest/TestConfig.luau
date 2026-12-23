@@ -85,6 +85,8 @@ return {
 		"relay_ui", -- design doc 4.57, RELAY_SPEC 7 (proposed): relay lobby strip, picker, START, busy check, Closed toasts
 		"run_styles", -- design doc 4.56, CHARACTER_GACHA_SPEC "Series run styles": resolution, poses, accent, NPC pose only
 		"ascension_perks", -- design doc 4.52 perk list (owner 2026-12-16), ASCENSION_SPEC 11
+		"audio_settings", -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
+		"audio_sound_groups", -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		"ghost_race", -- design doc 4.54, docs/GHOST_RACE_SPEC.md: pace maths, show rules, NEW BEST, no ghost in duels/bosses
 		"event_drops", -- design doc 4.55, WEATHER_EVENTS_SPEC "Event drops": matching weather, won track only, 1 in 400 without luck
 		"relay", -- design doc 4.57, docs/RELAY_SPEC.md: free friends, cap 3, hand-off at the same distance, pay to all, own-leg credit
