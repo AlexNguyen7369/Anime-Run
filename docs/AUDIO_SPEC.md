@@ -60,8 +60,8 @@ Old cue in brackets where one exists.
 | Eternal | `RollEternal` | 5 s (DD 4.47, fixed) | the signature sting, darker mix (its own fixed file, not a `Variants` entry), Duck 0 [RollSecret] |
 - A sting fits inside its hold at the shortest TimeScale (2 s interval: hold x0.71); any tail past that is a release
   under -30 dB.
-- Tap to skip a Secret or Eternal takeover (ROLL_ANIMATION_SPEC) fades the sting over 0.2 s and releases the duck
-  (proposed).
+- Tap to skip a Secret or Eternal takeover (ROLL_ANIMATION_SPEC) fades the sting over 0.2 s and releases the duck: music and
+  ambience return to full over 0.2 s (proposed).
 - A tick that rolls several characters plays only the rarest one's sting (as the animation does).
 - `RollAnnounce`: the server-wide big-roll announcement chime for everyone else on the server.
 - ROLL SOUNDS = Rare+ silences only the `RollCommon` and `RollUncommon` landings; spin ticks play for every roll.
