@@ -12,6 +12,7 @@ local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local duelRemote = remotes:WaitForChild("Duel")
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
+local MusicStings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MusicStings"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local PanelBand = require(script.Parent:WaitForChild("PanelBand"))
@@ -381,6 +382,7 @@ duelRemote.OnClientEvent:Connect(function(message)
 		showCountdown(message)
 	elseif message.Type == "Result" then
 		showToast(resultText[message.Result] or "DRAW", resultCue[message.Result] or "ToastHigh")
+		MusicStings.After(resultCue[message.Result], UiFeedback.Play) -- AUDIO_SPEC 5: a win then MusStingVictory
 	elseif message.Type == "Cancelled" and QUIET_REASONS[message.Reason] then
 		-- The target left while being picked (owner 2026-11-30, ruling b): the panels close quietly, no toast, and the U05
 		-- close hook sends no "Cancel"

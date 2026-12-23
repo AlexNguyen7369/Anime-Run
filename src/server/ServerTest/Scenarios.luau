@@ -12909,6 +12909,7 @@ Scenarios.shop_purchases = require(script.Parent.ShopPurchaseTests).shop_purchas
 Scenarios.environment = require(script.Parent.EnvironmentTests).environment -- docs/BIOME_DRESSING_SPEC.md
 Scenarios.biome_audio = require(script.Parent.EnvironmentTests).biome_audio -- BIOME_ENVIRONMENT_SPEC 6, AUDIO_SPEC 4.6
 Scenarios.music_state = require(script.Parent.MusicStateTests).music_state -- AUDIO_SPEC 5: slot priority, licensed then fallback
+Scenarios.music_stings = require(script.Parent.MusicStateTests).music_stings -- AUDIO_SPEC 5: stings after Rebirth, MetaAscension, DuelWin
 -- docs/BIOME_ENVIRONMENT_SPEC.md section 10 (on demand, TestConfig.OnDemand)
 do
 	local env = require(script.Parent.EnvironmentTests)
