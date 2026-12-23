@@ -12,7 +12,7 @@ local Server = script.Parent.Parent
 local Tests = {}
 
 local UID = 990301000
-local VERSION = 21 -- 21: AscensionPerks (design doc 4.52 perk list); 20: Ascension (design doc 4.52); PlayerData save version (as World2ProofTests)
+local VERSION = 22 -- 22: AudioSettings (design doc 4.58); 21: AscensionPerks (design doc 4.52 perk list); 20: Ascension (design doc 4.52); PlayerData save version (as World2ProofTests)
 
 function Tests.world2_sendback()
 	local r, flag = H.report("world2_sendback")

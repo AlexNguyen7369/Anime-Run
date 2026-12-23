@@ -11,7 +11,7 @@ local Server = script.Parent.Parent
 local Tests = {}
 
 local UID = -75600 -- fake players' UserIds count down from here
-local VERSION = 21 -- PlayerData: 21 adds AscensionPerks (design doc 4.52 perk list, owner 2026-12-16)
+local VERSION = 22 -- 22: AudioSettings (design doc 4.58); PlayerData: 21 adds AscensionPerks (design doc 4.52 perk list, owner 2026-12-16)
 local BAG, VIOLET, GOLD, PRISM =
 	"bag_plus_10", "ascension_violet_trail", "ascension_gold_trail", "ascension_prism_trail"
 
@@ -251,7 +251,7 @@ function Tests.ascension_perks()
 		)
 		saveData.Save(old, oldId)
 		local oldRecord = store.data[saveData.KeyFor(oldId)] or {}
-		flag("save_version_21", oldRecord.Version == VERSION, oldRecord.Version, VERSION)
+		flag("save_version_current", oldRecord.Version == VERSION, oldRecord.Version, VERSION)
 		flag(
 			"migration_20_writes_empty_perks",
 			type(oldRecord.AscensionPerks) == "table"

@@ -440,6 +440,14 @@ local bootReport = require(script.Parent.Boot).Run({
 	},
 	{ Name = "QuestService", Required = true, Fn = QuestService.Start }, -- UTC daily and weekly quests (docs/QUESTS_SPEC.md)
 	{
+		Name = "AudioSettingsService",
+		Required = false,
+		Fn = function()
+			-- design doc 4.58: Remotes.SetAudioSettings, the saved audio sliders (docs/AUDIO_SPEC.md 6)
+			require(script.Parent.AudioSettingsService).Start()
+		end,
+	},
+	{
 		Name = "BadgeAwards",
 		Required = false,
 		Fn = function()

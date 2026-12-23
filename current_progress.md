@@ -577,8 +577,9 @@
 573. 2026-12-23 — Alex Nguyen — Leftovers merged into main by PR #50 (566e24bd) on the owner's direct instruction, after offline suites 114/0 and 116/0, Studio passes 4 and 5 and a fresh review whose only blocking items were Studio evidence; goal leftovers marked done.
 574. 2026-12-23 — Alex Nguyen — Closed the PR #50 review follow-ups: TeamHud watchCamera drops the old camera's ViewportSize listener, and TrackChainTests cites WORLD2_SPEC 230-234 (test-writer); offline 114/0 and 116/0, tools 34 green, World 1 Studio play clean.
 575. 2026-12-23 — Alex Nguyen — Audio rehaul rules and samples on feature/alex/audio-rehaul: market research (5 lanes), DD 4.58 + docs/AUDIO_SPEC.md + SAVE v22 (rules audit fixes applied), tools/audio synthesis kit and lane generators, 162 owner-approved in-house sounds in assets/audio with ledger.json, and the Phase 2 lane contract.
+576. 2026-12-23 — Alex Nguyen — Audio Lane A on feature/alex/audio-mix: saved AudioSettings (PlayerData v22, SetAudioSettings key/value remote, 4/s, cleaned), SoundGroups Get/buses/Duck/Apply, client apply on join, new Settings AUDIO tab (SOUND saved, four sliders, ROLL SOUNDS pill); audio_settings 45 and audio_sound_groups 26 red on the base then green, offline 116/0 and 118/0, rules audit fix applied.
 
 ## What's next
-**Build the audio rehaul in three lanes (A mix/sliders/save on agent 1, B bank/cues on agent 2, C music/ambience/boss/world on agent 3), fill the uploaded asset ids, then run Studio in both worlds.**
+**Finish audio Lanes B (bank and cues, including the ROLL SOUNDS Rare+ gate and moving UiFeedback/BiomeEnvironment to SoundGroups.Get) and C (music, ambience, boss, world), merge A, B and C into feature/alex/audio-rehaul, fill the uploaded ids, then run Studio in both worlds (ui_audio_settings, sound_off/sound_on, settings_show_audio included).**
 
-**Why this is next:** the owner approved every sample on 2026-12-23, so the game code, ids and Studio verification are all that stand between the approved sounds and the game; merging still needs a fresh owner go-ahead.
+**Why this is next:** Lane A's sliders and ROLL SOUNDS only take effect once Lane B and C modules use SoundGroups.Get and AudioSettings.RollSoundsRarePlus, and the UI checks written for Lane A run only in Studio; merging to main still needs a fresh owner go-ahead.
