@@ -101,6 +101,26 @@ task.spawn(function()
 	ContentProvider:PreloadAsync(preload)
 end)
 
+-- design doc 4.58 "Hybrid": an in-house sting with a licensed (Lane L) row whose Fallback is it plays the licensed track
+-- when that has loaded. Lane L rows have no Sound in the bank folder, so their templates are made here (never parented).
+local licensed = {}
+for key, row in AudioBank.Assets do
+	if row.Lane == "L" and row.Fallback and row.Family == "sting" and type(row.Id) == "string" and row.Id ~= "" then
+		local sound = Instance.new("Sound")
+		sound.Name = key
+		sound.SoundId = row.Id
+		sound.Volume = row.Volume or 1
+		licensed[row.Fallback] = sound
+	end
+end
+task.spawn(function()
+	local list = {}
+	for _, sound in licensed do
+		table.insert(list, sound)
+	end
+	ContentProvider:PreloadAsync(list)
+end)
+
 local function prune(cue)
 	local list = live[cue]
 	if not list then
@@ -134,6 +154,10 @@ local function playSound(cue, row, opts, parent)
 	ctx.RarePlus = AudioSettings.RollSoundsRarePlus()
 	local plan = Rules.Plan(row, opts, state[cue], ctx)
 	local template = plan and templates[plan.Key]
+	local alt = plan and licensed[plan.Key]
+	if alt and alt.IsLoaded then
+		template = alt
+	end
 	if not (template and template.SoundId ~= "") then
 		return nil
 	end

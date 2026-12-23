@@ -118,8 +118,9 @@ id). World 2: `AmbW2<Biome>` loop + `AmbW2<Biome>_A/_B` one-shots for all 10 bio
 - `Client/Music` picks the slot from state the server already replicates (zone, world, track index, boss phase,
   weather); priority boss > weather > final > race > plaza. Crossfade 1.5 s between `MusicA` and `MusicB`.
 - Each slot plays its L track; if it is not loaded after 8 s or fails, it plays the S fallback.
-- Stings are one-shots and play the in-house track (preloaded, so they land on cue); licensed sting ids stay in the bank
-  as alternates (lead 2026-12-23, proposed). Rebirth plays `MusStingRebirth` after `MetaRebirth`'s burst, Ascension
+- Stings follow the same Hybrid rule (design doc 4.58): a sting plays its licensed track when that track has loaded
+  (licensed and in-house stings are preloaded at join), else its in-house fallback, so it always lands on cue. Rebirth plays
+  `MusStingRebirth` after `MetaRebirth`'s burst, Ascension
   `MusStingAscension` after `MetaAscension`, a duel win `MusStingVictory` after `RaceDuelWin`; a boss win plays
   `BossVictory` only and a track win `RaceTrackWon` only (too frequent for a music sting).
   The sting follows its moment's cue by a delay (lead 2026-12-23, placeholder): Rebirth 1.6 s, Ascension 2.5 s, duel win

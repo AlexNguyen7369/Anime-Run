@@ -221,6 +221,22 @@ for cue, row in cues do
 	end
 end
 checkList("cues_keys_resolve", unresolved)
+-- design doc 4.58 "Hybrid": every music sting cue has a licensed (Lane L) row that falls back to it (UiFeedback.licensed)
+local noLicensed = {}
+for cue, row in cues do
+	if row.Sound and string.match(row.Sound, "^MusSting") then
+		local found = false
+		for _, a in assets do
+			if a.Lane == "L" and a.Fallback == row.Sound and a.Id and a.Id ~= "" then
+				found = true
+			end
+		end
+		if not found then
+			table.insert(noLicensed, cue)
+		end
+	end
+end
+checkList("stings_have_licensed_primary", noLicensed)
 checkList("cues_signature_stings_fixed", sig)
 local rare = {}
 for cue, row in cues do
