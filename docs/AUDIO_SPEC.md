@@ -122,6 +122,8 @@ id). World 2: `AmbW2<Biome>` loop + `AmbW2<Biome>_A/_B` one-shots for all 10 bio
   as alternates (lead 2026-12-23, proposed). Rebirth plays `MusStingRebirth` after `MetaRebirth`'s burst, Ascension
   `MusStingAscension` after `MetaAscension`, a duel win `MusStingVictory` after `RaceDuelWin`; a boss win plays
   `BossVictory` only and a track win `RaceTrackWon` only (too frequent for a music sting).
+  The sting follows its moment's cue by a delay (lead 2026-12-23, placeholder): Rebirth 1.6 s, Ascension 2.5 s, duel win
+  0.8 s (`Shared/MusicStings`), and it still plays if the panel closed meanwhile.
 - Music is display only and never decides anything.
 
 ## 6. Settings and save

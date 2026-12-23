@@ -100,4 +100,49 @@ function Tests.music_state()
 	return r
 end
 
+-- music_stings (AUDIO_SPEC 5, lead 2026-12-23): Shared/MusicStings follows Rebirth with MusStingRebirth after 1.6 s,
+-- MetaAscension with MusStingAscension after 2.5 s, DuelWin with MusStingVictory after 0.8 s; every other cue (boss and
+-- track wins included) gets nothing. Offline: lune run tools/lune/server_scenarios <1|2> Scenarios.music_stings
+function Tests.music_stings()
+	local r, flag = H.report("music_stings")
+	local M = H.module(Shared, "MusicStings")
+	flag("module", M ~= nil and type(M.After) == "function")
+	if not (M and type(M.After) == "function") then
+		return r
+	end
+	local realDelay = M.Delay
+	local scheduled = {}
+	M.Delay = function(seconds, fn)
+		table.insert(scheduled, { Seconds = seconds, Fn = fn })
+	end
+	local played = {}
+	local function play(cue)
+		table.insert(played, cue)
+	end
+	local want = {
+		{ "Rebirth", "MusStingRebirth", 1.6 },
+		{ "MetaAscension", "MusStingAscension", 2.5 },
+		{ "DuelWin", "MusStingVictory", 0.8 },
+	}
+	for _, w in want do
+		table.clear(scheduled)
+		table.clear(played)
+		local ok, key = pcall(M.After, w[1], play)
+		local s = scheduled[1]
+		flag(("follow_%s_scheduled"):format(w[1]), ok and key == w[2] and #scheduled == 1 and #played == 0)
+		flag(("follow_%s_delay"):format(w[1]), s ~= nil and s.Seconds == w[3], s and s.Seconds, w[3])
+		if s then
+			s.Fn()
+		end
+		flag(("follow_%s_plays"):format(w[1]), #played == 1 and played[1] == w[2])
+	end
+	for _, cue in { "BossVictory", "RaceTrackWon", "DuelLose", "MetaRebirth", "ToastHigh" } do
+		table.clear(scheduled)
+		local ok, key = pcall(M.After, cue, play)
+		flag(("no_follow_%s"):format(cue), ok and key == nil and #scheduled == 0)
+	end
+	M.Delay = realDelay
+	return r
+end
+
 return Tests

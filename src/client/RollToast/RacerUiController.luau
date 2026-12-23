@@ -40,6 +40,7 @@ local client = script.Parent:IsA("LocalScript") and script.Parent.Parent or scri
 local PanelSwitch = require(client.PanelSwitch)
 local UiMotion = require(client.UiMotion)
 local UiFeedback = require(client.UiFeedback)
+local MusicStings = require(Shared:WaitForChild("MusicStings"))
 local StarBadge = require(client.StarBadge)
 local PanelBand = require(client.PanelBand)
 local PanelFrame = require(client.PanelFrame)
@@ -730,6 +731,7 @@ local function playRebirthMoment()
 	local token = rebirthSlamToken
 	UiMotion.Fade(rebirthSlam, true, 0.05)
 	UiFeedback.Play("Rebirth", rebirthSlam)
+	MusicStings.After("Rebirth", UiFeedback.Play) -- AUDIO_SPEC 5: MusStingRebirth after the burst
 	task.delay(1.4, function() -- placeholder
 		if rebirthSlamToken == token then
 			UiMotion.Fade(rebirthSlam, false, 0.25)
@@ -1112,6 +1114,7 @@ function Asc.Send()
 	Asc.Reply = ok and (success and "ASCENDED!" or tostring(message)) or "Connection error"
 	if ok and success then
 		UiFeedback.Play("MetaAscension") -- docs/AUDIO_SPEC.md 4.2: its own signature sting
+		MusicStings.After("MetaAscension", UiFeedback.Play) -- AUDIO_SPEC 5: then MusStingAscension
 	end
 	Asc.Busy = false
 	Asc.Refresh()
