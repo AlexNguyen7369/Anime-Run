@@ -73,14 +73,16 @@ Old cue in brackets where one exists.
 `UiToggleOn` / `UiToggleOff` [Toggle], `UiEquip` [Equip], `UiDenied` [Denied], `UiToastLow/Mid/High` [Toast*],
 `UiBadgeNew` [BadgeNew], `MetaUpgrade` [UpgradeBought], `MetaCoin_1..4` [MoneyBig, sell], `MetaMarketBuy`
 [MarketBought], `MetaShopBuy` [ShopBought], `MetaDailyClaim` [DailyClaim], `MetaQuestClaim` [QuestClaim],
-`MetaRebirth` [Rebirth], `MetaAscension` (new), `MetaStarUp` (new), `MetaBadge` (new), `MetaSquadJoin` (new).
+`MetaRebirth` [Rebirth], `MetaAscension` (new), `MetaStarUp` (new), `MetaBadge` (new; owed: plays once the server sends a badge-awarded event to the client), `MetaSquadJoin` (new).
 
 ### 4.3 Racing
-`RaceVs` [EnemyVs], `RaceCount_3/2/1`, `RaceGo` (new, on race start), `RaceRunWind` (loop on the local runner, pitch and
-volume follow speed), `RaceStep_1..5` (local runner footsteps, quiet), `RacePowerSpeed`, `RacePowerStamina`,
+`RaceVs` [EnemyVs] (solo track start), `RaceCount_3/2/1`, `RaceGo` (new; only where a countdown exists, the duel), `RaceRunWind` (loop on the local runner, pitch and
+volume follow speed), `RaceStep_1..5` (local runner footsteps, quiet, volume 0.2: the one bank row under 0.3; wind and steps are 2D in
+`UiSfx`, the SFX slider covers them), `RacePowerSpeed`, `RacePowerStamina`,
 `RaceStaminaLow` (once per runner when it turns red), `RaceTagIn` [TagIn], `RaceLeadGain` [EnemyPass], `RaceLeadLose`,
-`RaceTrackWon` [EnemyDefeated], `RaceCashOut_1..5` (pitch tier from the payout size the server sent) [MoneySmall],
-`RaceCheckpointBonus` [CheckpointBonus], `RaceLose` [LoseRibbon, LoseRow], `RaceExhausted` [Exhausted],
+`RaceTrackWon` [EnemyDefeated], `RaceCashOut_1..5` (display tier from the payout the server sent as a share of current
+Money: 1 / 5 / 15 / 40 %, placeholder) [MoneySmall],
+`RaceCheckpointBonus` [CheckpointBonus], `RaceLose` [LoseRibbon; LoseRow stays silent], `RaceExhausted` [Exhausted],
 `RaceNewBest`, `RaceHandOff` (relay), `RaceDuelTick` [DuelTick], `RaceDuelInvite` [DuelInvite], `RaceDuelWin`
 [DuelWin], `RaceDuelLose` [DuelLose].
 
