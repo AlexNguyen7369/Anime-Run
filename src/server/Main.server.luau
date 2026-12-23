@@ -21,7 +21,18 @@ do
 	local remotes = ReplicatedStorage:FindFirstChild("Remotes") or Instance.new("Folder")
 	remotes.Name = "Remotes"
 	remotes.Parent = ReplicatedStorage
-	for _, name in { "Duel", "Relay", "BossHits", "AdminMessage", "BossEventChat", "MarketOpen", "HubPrompt" } do
+	for _, name in
+		{
+			"Duel",
+			"Relay",
+			"BossHits",
+			"AdminMessage",
+			"BossEventChat",
+			"MarketOpen",
+			"HubPrompt",
+			"BadgeAwarded", -- Server/BadgeAwards: a new badge, to that player (Client/AudioMoments plays MetaBadge)
+		}
+	do
 		if not remotes:FindFirstChild(name) then
 			local remote = Instance.new("RemoteEvent")
 			remote.Name = name

@@ -6,6 +6,8 @@
 -- * RaceStep_1..5: the local runner's footsteps, quiet, faster with speed (placeholder cadence). Other runners are silent.
 -- * MetaStarUp: one of the player's characters went up a Copies star (GachaData.<id>.Copies, Shared/StarConfig), played
 --   once the roll that did it has finished (design doc 4.53).
+-- * MetaBadge: the server awarded this player a new badge (Remotes.BadgeAwarded, Server/BadgeAwards, design doc 4.51);
+--   after the roll that earned it (a Mythic Pull) has finished, as MetaStarUp.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -82,12 +84,15 @@ end)
 
 -- MetaStarUp ------------------------------------------------------------------------------------------------------------
 local levels = setmetatable({}, { __mode = "k" })
-local function starUp()
+local function afterRoll(cue)
 	local deadline = os.clock() + STAR_WAIT
 	while UiFeedback.RollPhase() ~= "Idle" and os.clock() < deadline do
 		task.wait(0.2)
 	end
-	UiFeedback.Play("MetaStarUp")
+	UiFeedback.Play(cue)
+end
+local function starUp()
+	afterRoll("MetaStarUp")
 end
 local function watch(entry)
 	levels[entry] = StarConfig.StarLevel(entry:GetAttribute("Copies"))
@@ -108,4 +113,16 @@ task.spawn(function()
 		watch(entry)
 	end
 	data.ChildAdded:Connect(watch)
+end)
+
+-- MetaBadge -------------------------------------------------------------------------------------------------------------
+task.spawn(function()
+	local remotes = ReplicatedStorage:WaitForChild("Remotes", 60)
+	local remote = remotes and remotes:WaitForChild("BadgeAwarded", 60)
+	if not remote then
+		return
+	end
+	remote.OnClientEvent:Connect(function()
+		task.spawn(afterRoll, "MetaBadge")
+	end)
 end)

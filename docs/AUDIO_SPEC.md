@@ -73,7 +73,7 @@ Old cue in brackets where one exists.
 `UiToggleOn` / `UiToggleOff` [Toggle], `UiEquip` [Equip], `UiDenied` [Denied], `UiToastLow/Mid/High` [Toast*],
 `UiBadgeNew` [BadgeNew], `MetaUpgrade` [UpgradeBought], `MetaCoin_1..4` [MoneyBig, sell], `MetaMarketBuy`
 [MarketBought], `MetaShopBuy` [ShopBought], `MetaDailyClaim` [DailyClaim], `MetaQuestClaim` [QuestClaim],
-`MetaRebirth` [Rebirth], `MetaAscension` (new), `MetaStarUp` (new), `MetaBadge` (new; owed: plays once the server sends a badge-awarded event to the client), `MetaSquadJoin` (new).
+`MetaRebirth` [Rebirth], `MetaAscension` (new), `MetaStarUp` (new), `MetaBadge` (new; on `Remotes.BadgeAwarded`, which `Server/BadgeAwards` fires to the player on a real new award only, after any roll in progress; `Client/AudioMoments`, lead 2026-12-23), `MetaSquadJoin` (new).
 
 ### 4.3 Racing
 `RaceVs` [EnemyVs] (solo track start), `RaceCount_3/2/1`, `RaceGo` (new; only where a countdown exists, the duel), `RaceRunWind` (loop on the local runner, pitch and

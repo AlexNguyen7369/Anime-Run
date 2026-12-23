@@ -42,6 +42,10 @@ Line numbers are the hook lines as of the code commit on `feature/alex/badges`.
   then `AwardBadge` if not owned. Both are inside `pcall`.
 - A `pcall` error or a `false` from `AwardBadge` marks nothing: the next trigger of that key tries again (DD 4.51).
   A `UserHasBadgeAsync` error is not cached either.
+- A real new award (`AwardBadge` returned true) tells that player's client: `Remotes.BadgeAwarded:FireClient(player,
+  key)` (made by `Server/Main` at start; server to client only, no handler), so `Client/AudioMoments` plays `MetaBadge`
+  (DD 4.58, `docs/AUDIO_SPEC.md` 4.2; lead 2026-12-23). Never for a badge already owned (the join check included), a
+  failed award or a repeated trigger. A notify error is caught and never undoes the award. Test seam: `BadgeAwards.Notify`.
 - The cache is per server session, keyed by UserId, and dropped when the player leaves.
 - The Roblox calls go through an adapter (`BadgeAwards.SetAdapter`): `{ Has = fn(userId, badgeId), Award = fn(userId,
   badgeId) }`. The default adapter is `BadgeService`; tests inject a fake and never reach the real one.
@@ -82,3 +86,6 @@ Line numbers are the hook lines as of the code commit on `feature/alex/badges`.
 - The triggers: a race win (First Victory; Track Ten only in World 1 at track 10), a rebirth, a defeated boss's members,
   a Mythic roll (not a lower rarity), `SquadFriends` > 0 (not 0).
 - Every name and description in `BadgeConfig` is free of the roster's real names (section 5) and every id is 0.
+- Notify (`Remotes.BadgeAwarded`, 2026-12-23): once per real new award (also after a retried failure), never for an
+  owned badge (the join check included) or a failed award; a notify error keeps the award. Client side:
+  `tools/lune/audio_moments_test` (MetaBadge plays on the event, after the roll).
