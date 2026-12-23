@@ -586,7 +586,7 @@ function M.make(helpers)
 			if apiOk then
 				local cash = TrackBuilder.CashFor(n)
 				-- audit 2026-11-29 T-03: the pad's Cash as the doc's literal (World 1: design doc payout curve, $100 then
-				-- x10 / x7.5; World 2: docs/WORLD2_SPEC.md:221-234, WORLD2_STEP a placeholder), not read from CashFor
+				-- x10 / x7.5; World 2: docs/WORLD2_SPEC.md:230-234, WORLD2_STEP a placeholder), not read from CashFor
 				local literal = (require(Shared.WorldConfig).Id == 2 and M.W2_CASH or M.W1_CASH)[n]
 				check("runner_pad_cash_literal", cash, literal or -1, literal ~= nil and cash == literal)
 				-- an Epic Balanced (about the old HALF_STAT cruise) and a Secret Balanced, as the race scenario uses
