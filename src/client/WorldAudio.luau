@@ -2,9 +2,8 @@
 -- Lane C's audio plumbing (design doc 4.58, docs/AUDIO_SPEC.md 1, 2, 4.5, 5; tools/audio/PHASE2_CONTRACT.md). Display only.
 -- - Row(key) / Id(key): a bank row (Shared/AudioBank, Lane B) with a usable Id, else nil. The bank is required once with
 --   pcall: no bank, no row, or Id "" gives silence, never an error (AUDIO_SPEC 1).
--- - MusicBus() / AmbienceBus() / WorldGroup(): the SoundGroups (Shared/SoundGroups, Lane A) Music > MusicDuck,
---   Ambience > AmbienceDuck and WorldSfx. Until Lane A's helpers are there, the same chain is found or made here, so
---   SoundMute still silences it through its top group.
+-- - MusicBus() / AmbienceBus() / WorldGroup(): Shared/SoundGroups' Music > MusicDuck, Ambience > AmbienceDuck and the
+--   server's WorldSfx; the sliders and SoundMute act on the top groups, ducks on the Duck children.
 -- - Sound(key, parent, props): a Sound for a bank key with its SoundGroup set before Parent (BIOME_ENVIRONMENT_SPEC 6
 --   content rule; tools/lune/sound_group_check reads this file). Nothing writes Volume after the caller sets it.
 -- - Loop3D(key, part): a looped 3D hum in WorldSfx, rolloff 10-60 studs (AUDIO_SPEC 4.5).
@@ -13,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SoundGroups = require(Shared:WaitForChild("SoundGroups"))
 
 local WorldAudio = {}
 WorldAudio.ROLLOFF_MIN = 10 -- placeholder (AUDIO_SPEC 4.5): studs at full volume
@@ -55,59 +55,19 @@ function WorldAudio.Id(key)
 	return row and row.Id or nil
 end
 
-local groupsModule = nil
-local function groups()
-	if groupsModule == nil then
-		local ok, result = pcall(require, Shared:WaitForChild("SoundGroups"))
-		groupsModule = ok and result or false
-	end
-	return groupsModule or nil
-end
-
--- FindFirstChild-or-create along chain under SoundService, each new group at Volume 1 (Lane A's SoundGroups.Get rule)
-local function chainOf(names)
-	local parent = SoundService
-	for _, name in names do
-		local group = parent:FindFirstChild(name)
-		if not (group and group:IsA("SoundGroup")) then
-			group = Instance.new("SoundGroup")
-			group.Name = name
-			group.Volume = 1
-			group.Parent = parent
-		end
-		parent = group
-	end
-	return parent
-end
-
-local function viaGroups(fn, names)
-	local g = groups()
-	if g and type(g[fn]) == "function" then
-		local ok, group = pcall(g[fn])
-		if ok and typeof(group) == "Instance" and group:IsA("SoundGroup") then
-			return group
-		end
-	end
-	return chainOf(names)
-end
-
 function WorldAudio.MusicBus()
-	return viaGroups("MusicBus", { "Music", "MusicDuck" })
+	return SoundGroups.MusicBus()
 end
 
 function WorldAudio.AmbienceBus()
-	return viaGroups("AmbienceBus", { "Ambience", "AmbienceDuck" })
+	return SoundGroups.AmbienceBus()
 end
 
+-- WorldSfx is the server's (it replicates); nil if it has not arrived in WORLD_WAIT (that sound is skipped: silence)
+WorldAudio.WORLD_WAIT = 10
 function WorldAudio.WorldGroup()
-	local g = groups()
-	if g and type(g.WORLD) == "string" then
-		local group = SoundService:FindFirstChild(g.WORLD)
-		if group and group:IsA("SoundGroup") then
-			return group
-		end
-	end
-	return chainOf({ "WorldSfx" })
+	local group = SoundService:WaitForChild(SoundGroups.WORLD, WorldAudio.WORLD_WAIT)
+	return group and group:IsA("SoundGroup") and group or nil
 end
 
 -- A Sound for a bank key (nil when the key has no usable id). props: Volume, Looped, Name, Group (default WorldSfx),
@@ -118,6 +78,10 @@ function WorldAudio.Sound(key, parent, props)
 		return nil
 	end
 	props = props or {}
+	local group = props.Group or WorldAudio.WorldGroup()
+	if not group then
+		return nil
+	end
 	local row = WorldAudio.Row(key)
 	local sound = Instance.new("Sound")
 	sound.Name = props.Name or key
@@ -129,7 +93,7 @@ function WorldAudio.Sound(key, parent, props)
 		sound.RollOffMinDistance = props.RollOffMinDistance
 		sound.RollOffMaxDistance = props.RollOffMaxDistance or WorldAudio.ROLLOFF_MAX
 	end
-	sound.SoundGroup = props.Group or WorldAudio.WorldGroup() -- before Parent: the mute reaches it at once
+	sound.SoundGroup = group -- before Parent: the mute reaches it at once
 	sound.Parent = parent
 	return sound
 end

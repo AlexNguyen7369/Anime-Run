@@ -129,26 +129,11 @@ local function start(slot, key)
 	end
 end
 
--- AUDIO_SPEC 6: on join the saved settings are applied before any music starts. Shared/AudioSettings (Lane A) holds them;
--- wait until its Get() answers (at most SETTINGS_WAIT), then start. Without the module (before Lane A) start at once.
-local SETTINGS_WAIT = 10 -- placeholder: s
+-- AUDIO_SPEC 6: on join the saved settings are applied before any music starts (Shared/AudioSettings, Lane A)
+local SETTINGS_WAIT = 5 -- placeholder: s; past it the music starts on the defaults, which Apply then corrects
+local AudioSettings = require(Shared:WaitForChild("AudioSettings"))
 local function waitForSettings()
-	local module = Shared:WaitForChild("AudioSettings", 2)
-	if not module then
-		return
-	end
-	local ok, AudioSettings = pcall(require, module)
-	if not (ok and type(AudioSettings) == "table" and type(AudioSettings.Get) == "function") then
-		return
-	end
-	local t0 = os.clock()
-	while os.clock() - t0 < SETTINGS_WAIT do
-		local okGet, settings = pcall(AudioSettings.Get)
-		if okGet and settings ~= nil then
-			return
-		end
-		task.wait(0.2)
-	end
+	AudioSettings.WaitLoaded(SETTINGS_WAIT)
 end
 
 task.spawn(function()
