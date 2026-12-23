@@ -10,6 +10,7 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local CharacterCatalog = require(shared.CharacterCatalog)
 local HudFormat = require(shared.HudFormat)
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 -- design doc 4.57: whether the relay's card replaces solo-run feedback now (Client/RelayRun.Suppresses; while a relay
 -- runs, or its card shows). If RelayRun is missing (10 s) or fails to load, a running relay alone counts.
 local okRelay, RelayRun = pcall(function()
@@ -86,6 +87,7 @@ local function onRunEvent(ev)
 		show("TRAVEL FAILED, TRY AGAIN", 3)
 	elseif ev.Kind == "WorldGate" and type(ev.Text) == "string" then -- Server/WorldTravel: why the gate refused
 		show(ev.Text, 3)
+		WorldAudio.Play("WorldGateLocked", toast) -- AUDIO_SPEC 4.5
 	end
 end
 ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RunEvent").OnClientEvent:Connect(onRunEvent)

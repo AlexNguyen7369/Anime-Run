@@ -19,7 +19,8 @@
 -- rolling about it, EnumaHitBurst and EnumaHitSmoke where it meets the deck.
 -- Effects off (design doc 4.37 "Boss effects have no reduced version", BOSS_EVENT_SPEC "Effects setting"): under ReduceEffects or
 -- Roblox Reduced Motion nothing is drawn (no portals, weapons, wind, glow, flashes, trails or shields); LastStrikes and LastImpact
--- still log every volley and the beam.
+-- still log every volley and the beam. Sounds (docs/AUDIO_SPEC.md 4.4) play with effects on or off: Client/WorldAudio cues, 3D
+-- on his Torso or Ea (Gates, Charge, Shields; 2D before his model loads), Enuma 2D for the whole arena.
 -- Spots come from a seed of the schedule start and the cycle, so every client draws the same ones. All sizes, counts
 -- and colours are placeholders to judge from a capture. Debug field: BossEffects attribute LastStrikes, JSON { Move, Strikes }.
 -- BossVfxForce (client-local test attribute, as Client/BossVfx): not nil holds off the schedule; Portals, Volley (with its portals),
@@ -41,6 +42,7 @@ local Poses =
 	require(Shared:WaitForChild("LateData")).Get(require(Shared:WaitForChild("BossCatalog")).Get("boss_king").Poses)
 local BossVfx = require(script.Parent:WaitForChild("BossVfx"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 
 local Kit = BossVfx.Kit
 local sequence = Kit.sequence
@@ -474,6 +476,12 @@ local function him()
 	return king.Rest.Position
 end
 
+-- His Torso, nil before his model loads: a 3D cue's spot (nil plays it 2D)
+local function torsoPart()
+	local model = king and king.Him and king.Him.Model
+	return model and model:FindFirstChild("Torso", true)
+end
+
 local function eaPart()
 	if not (ea and ea.Parent) then
 		local model = king.Him and king.Him.Model
@@ -807,7 +815,7 @@ end
 
 -- The volleys never fire from his chest: a shot with no ready portal yet (a forced or early volley) waits for the first one.
 local function playVolley()
-	-- cue: KingGates (a rush of blades)
+	WorldAudio.PlayAt("KingGates", torsoPart())
 	local list = plan()
 	logStrikes(list)
 	fireRng = rngFor("Fire")
@@ -843,7 +851,7 @@ end
 
 -- The charge: the room goes red, wind lines are drawn into Ea's tip through the 3 s, the edges pulse.
 local function playCharge()
-	-- cue: KingCharge (a rising wind)
+	WorldAudio.PlayAt("KingCharge", eaPart())
 	if reduced() then
 		return 0
 	end
@@ -993,7 +1001,7 @@ end
 -- The beam: a white core in a red beam in a dark cyclone rolling about it, from Ea's tip, pitched down to the lanes, swept once
 -- around the room over the Window; dark smoke streams off it, and where it meets the deck a red-white burst and dark smoke follow.
 local function playBeam()
-	-- cue: KingEnuma (a tearing roar)
+	WorldAudio.Play("KingEnuma")
 	if reduced() then -- effects off: the hit logged only
 		Kit.impact("Enuma", Arena.Center, 1.0, 20, BEAM)
 		return 0
@@ -1380,8 +1388,8 @@ end
 
 -- 5 to 7 shields hover in a ring about his chest, each facing out, turning with the ring; held until BossFortified turns false.
 local function playShields()
-	-- cue: KingShields (a ring of clangs)
 	shatter()
+	WorldAudio.PlayAt("KingShields", torsoPart())
 	if reduced() then
 		return 0
 	end

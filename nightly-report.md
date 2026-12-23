@@ -1,5 +1,24 @@
 # Nightly report
 
+## Nightly run 2026-12-23 → 14:55 (audio rehaul end to end)
+
+### Blocked (needs you)
+- Licensed music: 15 Creator Store tracks (music slots and stings) are wired as primaries but not yet heard. AUDIO_SPEC 8 needs your ears first. Question: on the listening page (https://claude.ai/artifact/GPA22FSgspU2fMyRjcpWs9, "Licensed music picks"), Keep, Swap or Drop each one? State: merged to main with REVIEWED_L reading "not heard yet"; the in-house fallback plays if a licensed track fails to load. Publishing stays on hold until then.
+- In-game listening pass in both worlds (plan verification step), owner only.
+
+### Done
+- Audio rehaul lanes A (mix, saved sliders, save v22), B (AudioBank, cues, rolls, racing, meta) and C (music, ambience, boss, world) plus the badge, mix2 and stings follow-ups merged into feature/alex/audio-rehaul; 162 in-house sounds uploaded, all moderation Approved (assets/audio/uploaded.json).
+- Stings follow Hybrid (licensed first, in-house fallback) in UiFeedback; ui_feedback_rules 39/0 (64a1861b).
+- Two rules-audit passes (6 findings, then 4), all fixed (633fe517, 5a77237a); new audio_loudness_check 490/0 in the offline suite.
+- Unmute was lost on save (AudioSettings.CleanField turned false into nil), fixed with tests clean_field_keeps_false and unmute_saved (f5c658ae); settings layout model updated for the AUDIO tab.
+- "Infinite Void" swapped for APM "Crystal City" 1842959451 per your ruling (abd215ab).
+- Checks: offline suite W1 119 targets red 0 (9512), W2 121 red 0 (9829); stylua clean; selene 0 errors. Studio W1 server 177/0, UI 139/6, then all six pass when run alone after the fixes. Studio W2 server 177/0, UI 139/6, same count as the PR #48 W2 baseline; none of the five reported in detail is caused by audio (two need a phone viewport, ui_perf_far_runner passes alone, ui_run_visual needs a focused window, ui_character_icons fails in IndexAnimeStyle.luau:764 which audio does not touch).
+- PR #53 opened and merged into main, on your "merge when W2 finishes".
+
+### Decisions I made for you
+- Merged with W2 UI at 139/6 because the count matches the pre-audio baseline and no failure traces to audio files. Revert: revert the PR #53 merge commit on main.
+- ui_character_icons W2 failure (portrait height in pixels, not 0.53 scale) left for a separate fix; it is outside the audio scope. Revert: n/a.
+
 ## Nightly run 2026-11-24 00:10 (World 2 cast in game)
 
 ### Blocked (needs you)

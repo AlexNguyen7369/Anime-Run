@@ -43,7 +43,7 @@ return Kit.fromDraft("AntIsland", require(script.Parent.AntIslandDraft), {
 		},
 		Grade = { Saturation = -0.1, TintColor = Color3.new(1, 1, 1):Lerp(hex("FFB070"), 0.3) },
 	},
-	Audio = { Volume = 0.35 }, -- no sounds yet
+	Audio = { Loop = "AmbW2AntIsland", OneShots = { "AmbW2AntIsland_A", "AmbW2AntIsland_B" }, Volume = 0.35 }, -- bank keys (AUDIO_SPEC 4.6)
 	-- The sea's look (WORLD2_SPEC "Track 7's sea"; proposed): the approved draft's sea colour (biomes/AntIsland.py OCEAN
 	-- 1C4260), set on the client per zone (Client/BiomeEnvironment), so only this zone's water has it
 	Atmosphere = {

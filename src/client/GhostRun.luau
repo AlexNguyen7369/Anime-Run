@@ -18,6 +18,7 @@ local TrackBuilder = require(Shared:WaitForChild("TrackBuilder"))
 local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 
 -- design doc 4.57: whether the relay's card replaces solo-run feedback now (Client/RelayRun.Suppresses; while a relay
 -- runs, or its card shows). If RelayRun is missing (10 s) or fails to load, a running relay alone counts.
@@ -203,6 +204,7 @@ function GhostRun.OnRaceEvent(event)
 	elseif event.Type == "Result" then
 		if GhostRace.IsNewBest(event, priorBest[event.Track]) then
 			showToast(event.PlayerTime)
+			UiFeedback.Play("RaceNewBest") -- docs/AUDIO_SPEC.md 4.3
 		end
 	elseif event.Type == "Reset" or event.Type == "Stop" then
 		clear()

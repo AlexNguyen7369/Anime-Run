@@ -4157,24 +4157,43 @@ end
 function S.ui_motion(res)
 	waitGuis()
 	local cfg = UiSpec.Motion
-	local sound = findPath(cfg.Sound)
-	check(
-		res,
-		"hud_press_sound_present",
-		sound and sound.ClassName or "missing",
-		"Sound",
-		sound ~= nil and sound:IsA("Sound")
-	)
-	if sound and sound:IsA("Sound") then
-		check(res, "hud_press_sound_id", sound.SoundId, cfg.SoundId, sound.SoundId == cfg.SoundId)
-		check(
-			res,
-			"hud_press_sound_pop_pitch",
-			sound.PlaybackSpeed,
-			cfg.PlaybackSpeed,
-			math.abs(sound.PlaybackSpeed - cfg.PlaybackSpeed) <= 0.01
-		)
-		check(res, "hud_press_sound_audible", sound.Volume, cfg.Volume, math.abs(sound.Volume - cfg.Volume) <= 0.01)
+	-- The press tick (AUDIO_SPEC 3): no engine HudPressSound; UiPress is a cue of bank keys; Press() alone plays it
+	-- (deferred a frame), and a press whose handlers play a cue skips it.
+	local retired = findPath(cfg.RetiredSound)
+	check(res, "hud_press_sound_retired", retired and retired:GetFullName() or "none", "none", retired == nil)
+	local feedbackModule = script.Parent.Parent:FindFirstChild("UiFeedback")
+	local feedback = feedbackModule and require(feedbackModule)
+	local row = feedback and feedback.Cues[cfg.PressCue]
+	local keys = row and row.Variants or {}
+	local wrongKeys = {}
+	for _, key in cfg.PressKeys do
+		if not table.find(keys, key) then
+			table.insert(wrongKeys, key .. ": not a UiPress variant")
+		end
+	end
+	checkList(res, "press_tick_is_bank_uipress", wrongKeys)
+	local uiGroup = game:GetService("SoundService"):FindFirstChild("UiSfx")
+	if feedback and type(feedback.Press) == "function" and uiGroup then
+		-- Each play clones a Sound named after its cue into UiSfx (Client/UiFeedback): count the UiPress ones
+		local made = 0
+		local conn = uiGroup.ChildAdded:Connect(function(child)
+			if child.Name == cfg.PressCue then
+				made += 1
+			end
+		end)
+		task.wait(0.1) -- clear of the cue cooldown
+		feedback.Press()
+		task.wait(cfg.PressWait)
+		check(res, "press_tick_plays_alone", made, 1, made == 1)
+		made = 0
+		task.wait(0.1)
+		feedback.Press()
+		feedback.Play(cfg.PressSkipCue)
+		task.wait(cfg.PressWait)
+		check(res, "press_tick_skipped_with_a_cue", made, 0, made == 0)
+		conn:Disconnect()
+	else
+		check(res, "press_tick_api", "missing", "UiFeedback.Press", false)
 	end
 
 	-- Render current dynamic quest rows so their RacerHover contract is covered.
@@ -6589,7 +6608,7 @@ function S.ui_settings_profile(res)
 	)
 	for _, path in
 		{
-			"RacerSettings/Panel/Face/SoundRow",
+			"RacerSettings/Panel/Face/TrackCameraRow", -- SOUND moved to the AUDIO tab (4.58)
 			"RacerSettings/Panel/Face/EffectsRow",
 			"RacerSettings/Panel/Face/AutoRow",
 		}
@@ -9630,6 +9649,23 @@ for cond, fn in K.lifecycleUi.After do
 	access.After[cond] = fn
 end
 UiScenarios.Needs.ui_runner_view_isolates_bad_rig = { "auto_racing" }
+-- Audio settings (UiAudioSettings; design doc 4.58, AUDIO_SPEC 6, HUD_LAYOUT_SPEC 4 AUDIO tab). Names before
+-- ui_roll_emphasized, which stays last.
+K.audio = require(script.Parent.UiAudioSettings).Build({
+	check = check,
+	find = findPath,
+	visible = effectivelyVisible,
+	frames = frames,
+})
+for name, fn in K.audio.Scenarios do
+	S[name] = fn
+end
+for cond, fn in K.audio.After do
+	access.After[cond] = fn
+end
+for _, name in K.audio.Names do
+	table.insert(UiScenarios.Names, #UiScenarios.Names, name)
+end
 -- Performance audit 2026-11-29 (UiPerfAuditUi; PERF-01, 07, 08, 09). Names go before ui_roll_emphasized, which stays last.
 K.perf = require(script.Parent.UiPerfAuditUi).Build({ check = check })
 for name, fn in K.perf.Scenarios do
@@ -11008,7 +11044,7 @@ function UiScenarios.RunClick(id)
 			local controlsHidden = true
 			for _, rowPath in
 				{
-					"RacerSettings/Panel/Face/SoundRow",
+					"RacerSettings/Panel/Face/TrackCameraRow", -- SOUND moved to the AUDIO tab (4.58)
 					"RacerSettings/Panel/Face/EffectsRow",
 					"RacerSettings/Panel/Face/AutoRow",
 				}
@@ -11037,7 +11073,7 @@ function UiScenarios.RunClick(id)
 			local controlsShown = true
 			for _, rowPath in
 				{
-					"RacerSettings/Panel/Face/SoundRow",
+					"RacerSettings/Panel/Face/TrackCameraRow", -- SOUND moved to the AUDIO tab (4.58)
 					"RacerSettings/Panel/Face/EffectsRow",
 					"RacerSettings/Panel/Face/AutoRow",
 				}

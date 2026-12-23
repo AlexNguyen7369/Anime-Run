@@ -440,15 +440,16 @@ return {
 		},
 	}),
 	Audio = {
-		Loop = "AmbFireRoar",
+		Loop = "AmbW1BurningCity",
 		OneShots = { "SfxDistantExplosion", "SfxSiren" },
 		Volume = 0.35,
 		Reverb = "City",
 	},
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Tris is the generation cap. Reviewed is the rules
-	-- auditor's signature (spec 4.1). Sound rows: Creator Store audio ids used directly (no insert, nothing to strip).
+	-- auditor's signature (spec 4.1).
+	-- Sounds: Audio names bank keys (Shared/AudioBank, BIOME_ENVIRONMENT_SPEC 6); this ledger holds no sound ids (2026-12-23).
 	Assets = {
 		-- generate_mesh size 16 x 60 x 16 (came back 15.9 x 35.9 x 16)
 		BurningTowerMesh = meshRow(
@@ -587,30 +588,6 @@ return {
 			Lane = "A",
 			Prompt = "in-house 128 px lumpy soft smoke puff from summed blurred blobs and noise, light grey on transparent, tinted ash grey by the emitter",
 			Notes = "drawn with python3 + numpy (assets/biomes/PirateCoast/smoke_particle.png), uploaded from Studio",
-			Reviewed = "2026-10-31 rules-auditor",
-		},
-		AmbFireRoar = {
-			Kind = "Sound",
-			Id = "rbxassetid://9112823563",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9112823563: Lava Rumble 2 (SFX), thick rumbling eruptive roar, loop, 59.8 s (the low fire roar; search found no ProSoundEffects fire-crackle loop)",
-			Reviewed = "2026-10-31 rules-auditor",
-		},
-		SfxDistantExplosion = {
-			Kind = "Sound",
-			Id = "rbxassetid://9114224675",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9114224675: Earthquake Explosion 5 (SFX), hard impact, crumbling debris, booms and a long rumbling tail, 13.2 s",
-			Reviewed = "2026-10-31 rules-auditor",
-		},
-		SfxSiren = {
-			Kind = "Sound",
-			Id = "rbxassetid://9119165420",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9119165420: Siren Yelp 1 (SFX), emergency siren start, pass and stop, 31.7 s",
 			Reviewed = "2026-10-31 rules-auditor",
 		},
 	},

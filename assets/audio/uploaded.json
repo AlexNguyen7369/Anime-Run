@@ -1,0 +1,812 @@
+{
+ "UiPress_1": {
+  "assetId": "114953425849989",
+  "operationId": "3fe21f9b-5923-45e6-9e18-d67ed20c6bcf",
+  "moderation": "Approved"
+ },
+ "RollTick_1": {
+  "operationId": "f6807fab-5916-44e0-b36b-a029924c294f",
+  "assetId": "76016905570790",
+  "moderation": "Approved"
+ },
+ "RollTick_2": {
+  "operationId": "394b4b67-d99f-4493-be87-a39004968356",
+  "assetId": "113626948928103",
+  "moderation": "Approved"
+ },
+ "RollTick_3": {
+  "operationId": "11d97eb2-6113-4dc1-bc24-ca19cf6dc58f",
+  "assetId": "81052198171295",
+  "moderation": "Approved"
+ },
+ "RollTick_4": {
+  "operationId": "683fabe0-9e41-48bb-912a-dcda6a468cb6",
+  "assetId": "81734238667346",
+  "moderation": "Approved"
+ },
+ "RollCommon": {
+  "operationId": "f52973f0-5a5b-4e8d-9218-cff9fa6857d3",
+  "assetId": "121562324027401",
+  "moderation": "Approved"
+ },
+ "RollUncommon": {
+  "operationId": "15fce659-812b-45d7-840b-bc6aa9e35c3b",
+  "assetId": "121303737105738",
+  "moderation": "Approved"
+ },
+ "RollRare": {
+  "operationId": "91df5fd4-c465-4fd9-be8b-5fadeb3d1c87",
+  "assetId": "72332944026057",
+  "moderation": "Approved"
+ },
+ "RollEpic": {
+  "operationId": "2ce3960e-4899-474c-8346-e5b608cde7b9",
+  "assetId": "73197602431387",
+  "moderation": "Approved"
+ },
+ "RollLegendary": {
+  "operationId": "75867415-c56b-4044-a3d9-557f0cf3a7c8",
+  "assetId": "125896789902048",
+  "moderation": "Approved"
+ },
+ "RollMythic": {
+  "operationId": "bcaf97d9-4240-43cd-aa5c-1291f4c984b0",
+  "assetId": "103030949499482",
+  "moderation": "Approved"
+ },
+ "RollSecret": {
+  "operationId": "166d4cbc-2d57-468b-9032-ab6c0bb85e0d",
+  "assetId": "78514500492086",
+  "moderation": "Approved"
+ },
+ "RollEternal": {
+  "operationId": "d3722b1e-3395-4018-8af4-efdc3ef7851b",
+  "assetId": "70445582960279",
+  "moderation": "Approved"
+ },
+ "RollAnnounce": {
+  "operationId": "fdf037f0-0f56-447f-ae14-3d4de1c86dcf",
+  "assetId": "113358830989681",
+  "moderation": "Approved"
+ },
+ "RollTurbo": {
+  "operationId": "19d15d9a-83cf-47c4-bc14-969ca4ef4e51",
+  "assetId": "113285466707498",
+  "moderation": "Approved"
+ },
+ "RollStarterPick": {
+  "operationId": "406a7c10-ba4d-4f5d-9741-23ae00b01d79",
+  "assetId": "71695931701146",
+  "moderation": "Approved"
+ },
+ "RollAutoOn": {
+  "operationId": "c366f9e1-bec9-4f9f-aaa0-69e3238ec457",
+  "assetId": "123010856293436",
+  "moderation": "Approved"
+ },
+ "UiPress_2": {
+  "operationId": "b60bdffd-c71b-43bf-96b3-53145494022a",
+  "assetId": "137710996524191",
+  "moderation": "Approved"
+ },
+ "UiPress_3": {
+  "operationId": "b51af249-f00f-44d2-8929-0eb88d8e8108",
+  "assetId": "132494316383088",
+  "moderation": "Approved"
+ },
+ "UiPanelOpen": {
+  "operationId": "95c8415a-5920-400a-bbde-66586065a9a2",
+  "assetId": "78954821930099",
+  "moderation": "Approved"
+ },
+ "UiPanelClose": {
+  "operationId": "f5cc6717-2b29-4c39-8f67-25432b83a9d9",
+  "assetId": "113359078957913",
+  "moderation": "Approved"
+ },
+ "UiTab": {
+  "operationId": "ced3d002-8ce5-4a45-838d-596c3db6743f",
+  "assetId": "129263630912749",
+  "moderation": "Approved"
+ },
+ "UiToggleOn": {
+  "operationId": "002ad90e-32f6-4e0e-ae9b-ce4bc6f9e35b",
+  "assetId": "79876479456748",
+  "moderation": "Approved"
+ },
+ "UiToggleOff": {
+  "operationId": "32fdf789-63e8-4605-82dc-ed8275ce6f22",
+  "assetId": "122829250886379",
+  "moderation": "Approved"
+ },
+ "UiEquip": {
+  "operationId": "3677bfd7-990e-4dac-80d5-fd9600e16c33",
+  "assetId": "82217410363354",
+  "moderation": "Approved"
+ },
+ "UiDenied": {
+  "operationId": "580a160e-ed7c-4131-9fb5-df09001eae61",
+  "assetId": "76949416292555",
+  "moderation": "Approved"
+ },
+ "UiToastLow": {
+  "operationId": "86bed937-3c6a-4e2f-8044-0a6a369df040",
+  "assetId": "92079510431424",
+  "moderation": "Approved"
+ },
+ "UiToastMid": {
+  "operationId": "d586b317-ad01-491d-864a-21c00c0425fb",
+  "assetId": "111597412662487",
+  "moderation": "Approved"
+ },
+ "UiToastHigh": {
+  "operationId": "cd835c9b-af3d-48c6-ab61-f89aecae5f29",
+  "assetId": "127108035655499",
+  "moderation": "Approved"
+ },
+ "UiBadgeNew": {
+  "operationId": "5cdb40f1-58b5-41b2-ad26-234f56d4b272",
+  "assetId": "120597079672323",
+  "moderation": "Approved"
+ },
+ "MetaUpgrade": {
+  "operationId": "0178131d-b5a4-45c5-a71a-ca5486c6df38",
+  "assetId": "122242045652495",
+  "moderation": "Approved"
+ },
+ "MetaCoin_1": {
+  "operationId": "1353317d-2873-4963-8f56-c9fe70798bdd",
+  "assetId": "81647777401234",
+  "moderation": "Approved"
+ },
+ "MetaCoin_2": {
+  "operationId": "a033513c-4e90-4670-bc60-20274d23841f",
+  "assetId": "115860036232764",
+  "moderation": "Approved"
+ },
+ "MetaCoin_3": {
+  "operationId": "0b470945-c6a5-4082-a72c-8e6ea742e8c4",
+  "assetId": "79713710477960",
+  "moderation": "Approved"
+ },
+ "MetaCoin_4": {
+  "operationId": "72808e34-7a0c-4825-b1b4-47526c4f2a46",
+  "assetId": "128582289811467",
+  "moderation": "Approved"
+ },
+ "MetaMarketBuy": {
+  "operationId": "3e01f885-312f-4daa-a895-7dd2c9d0ce4b",
+  "assetId": "132545105427852",
+  "moderation": "Approved"
+ },
+ "MetaShopBuy": {
+  "operationId": "63c02276-83b8-4533-8dc1-42c5bf7e313f",
+  "assetId": "118922519875474",
+  "moderation": "Approved"
+ },
+ "MetaDailyClaim": {
+  "operationId": "c5e6dcfa-7ddd-42c4-a723-393685057fae",
+  "assetId": "78232693562361",
+  "moderation": "Approved"
+ },
+ "MetaQuestClaim": {
+  "operationId": "18b9be2e-303f-4fc3-995d-0ccf508794f2",
+  "assetId": "123716109739489",
+  "moderation": "Approved"
+ },
+ "MetaRebirth": {
+  "operationId": "b00a1110-b6bd-420d-8279-a82c52e1a28a",
+  "assetId": "112741127245355",
+  "moderation": "Approved"
+ },
+ "MetaAscension": {
+  "operationId": "e6408f11-c904-42cc-a95d-902b58a2486f",
+  "assetId": "111460017813290",
+  "moderation": "Approved"
+ },
+ "MetaStarUp": {
+  "operationId": "1992d7ba-411a-4be8-a8a9-5f1abfd447f7",
+  "assetId": "109580490095722",
+  "moderation": "Approved"
+ },
+ "MetaBadge": {
+  "operationId": "30df963c-744e-47ed-bef8-b9a9668424b7",
+  "assetId": "96667631844329",
+  "moderation": "Approved"
+ },
+ "MetaSquadJoin": {
+  "operationId": "7386fff2-c70b-4b8b-9f9a-ff828c15b845",
+  "assetId": "120593715307210",
+  "moderation": "Approved"
+ },
+ "RaceVs": {
+  "operationId": "677da4b6-bdb3-43de-9069-cb7256981670",
+  "assetId": "88585295966352",
+  "moderation": "Approved"
+ },
+ "RaceCount_3": {
+  "operationId": "ff936396-9888-4803-8a85-3430b0253215",
+  "assetId": "97695394180242",
+  "moderation": "Approved"
+ },
+ "RaceCount_2": {
+  "operationId": "e6b2cca3-5203-424d-af93-d1cf1f02a4b2",
+  "assetId": "132566868824265",
+  "moderation": "Approved"
+ },
+ "RaceCount_1": {
+  "operationId": "86f8c5bd-efd6-4fbd-b7f7-117987f830f0",
+  "assetId": "81786239103973",
+  "moderation": "Approved"
+ },
+ "RaceGo": {
+  "operationId": "63e1aadb-4c8d-4df5-9224-fafbd4caf7a5",
+  "assetId": "84731440525063",
+  "moderation": "Approved"
+ },
+ "RaceRunWind": {
+  "operationId": "9023ecb7-7f55-4958-ac7a-5774478bc501",
+  "assetId": "84274177861442",
+  "moderation": "Approved"
+ },
+ "RaceStep_1": {
+  "operationId": "17d0e5fc-94cf-4760-91f7-baba73285cc5",
+  "assetId": "139111507662944",
+  "moderation": "Approved"
+ },
+ "RaceStep_2": {
+  "operationId": "0d736752-d810-4f5f-b3b2-8719c5352f93",
+  "assetId": "112636875313624",
+  "moderation": "Approved"
+ },
+ "RaceStep_3": {
+  "operationId": "157ca0d2-f68f-4ad6-9929-508a7a9fa1f8",
+  "assetId": "118601139164448",
+  "moderation": "Approved"
+ },
+ "RaceStep_4": {
+  "operationId": "bf22a28b-1bf3-47f4-a560-1d15058656c9",
+  "assetId": "131717031769234",
+  "moderation": "Approved"
+ },
+ "RaceStep_5": {
+  "operationId": "9e6b331d-d6a1-4e6c-bdd4-6cd7db269055",
+  "assetId": "138755811269945",
+  "moderation": "Approved"
+ },
+ "RacePowerSpeed": {
+  "operationId": "437dfe59-4c7e-4923-b46e-5ca810fd5246",
+  "assetId": "135625931216033",
+  "moderation": "Approved"
+ },
+ "RacePowerStamina": {
+  "operationId": "dba13957-31aa-4a4b-991e-712533fcab81",
+  "assetId": "129315434033235",
+  "moderation": "Approved"
+ },
+ "RaceStaminaLow": {
+  "operationId": "41b2a9e7-343e-4109-bd85-920c220e0ad4",
+  "assetId": "130671209261207",
+  "moderation": "Approved"
+ },
+ "RaceTagIn": {
+  "operationId": "74be0379-b952-4e7f-a1b8-041c5cf7b8fb",
+  "assetId": "91566394510115",
+  "moderation": "Approved"
+ },
+ "RaceLeadGain": {
+  "operationId": "a78992ad-84f4-4922-8820-2569148a1d7c",
+  "assetId": "128547169369793",
+  "moderation": "Approved"
+ },
+ "RaceLeadLose": {
+  "operationId": "489044b9-af73-48f0-b697-d7dc013e4825",
+  "assetId": "113604008005414",
+  "moderation": "Approved"
+ },
+ "RaceTrackWon": {
+  "operationId": "69b69835-3a6b-441f-a69e-e7fb6bb1d6ee",
+  "assetId": "86036535735325",
+  "moderation": "Approved"
+ },
+ "RaceCashOut_1": {
+  "operationId": "37c2e52a-697a-4f37-9ee7-9ca0abca77f7",
+  "assetId": "81907294972624",
+  "moderation": "Approved"
+ },
+ "RaceCashOut_2": {
+  "operationId": "177d5de0-e97f-4823-8d07-3ff41fa64386",
+  "assetId": "115006055184219",
+  "moderation": "Approved"
+ },
+ "RaceCashOut_3": {
+  "operationId": "15236067-b154-485a-86fd-ff9acb9d6d2f",
+  "assetId": "80992426844960",
+  "moderation": "Approved"
+ },
+ "RaceCashOut_4": {
+  "operationId": "2b3e7bbc-ca8b-4932-a277-a008b0450d49",
+  "assetId": "114295348146705",
+  "moderation": "Approved"
+ },
+ "RaceCashOut_5": {
+  "operationId": "af2ce5cf-96fd-4c01-818d-f5e4e47403b2",
+  "assetId": "91604278848888",
+  "moderation": "Approved"
+ },
+ "RaceCheckpointBonus": {
+  "operationId": "d3697b13-be33-4ef6-8fe9-22120843142e",
+  "assetId": "76362404494887",
+  "moderation": "Approved"
+ },
+ "RaceLose": {
+  "operationId": "6e9292db-3f3e-4d42-a98d-3de785526cfe",
+  "assetId": "80300146823542",
+  "moderation": "Approved"
+ },
+ "RaceExhausted": {
+  "operationId": "8a308bc3-6bab-406b-98ca-b08cfd702d68",
+  "assetId": "126171615313091",
+  "moderation": "Approved"
+ },
+ "RaceNewBest": {
+  "operationId": "dd0c7cad-4b1a-4a48-9f9b-b4f49640852e",
+  "assetId": "76217867081718",
+  "moderation": "Approved"
+ },
+ "RaceHandOff": {
+  "operationId": "3bbbf8a4-455c-4c87-b6b4-36ecd012d576",
+  "assetId": "139051529463042",
+  "moderation": "Approved"
+ },
+ "RaceDuelTick": {
+  "operationId": "ab9dbdce-fb11-4e39-9fe3-952f6ebcc996",
+  "assetId": "114841671535736",
+  "moderation": "Approved"
+ },
+ "RaceDuelInvite": {
+  "operationId": "defe20d4-294d-4b01-b2ea-ec28e3b368b6",
+  "assetId": "87193254810391",
+  "moderation": "Approved"
+ },
+ "RaceDuelWin": {
+  "operationId": "b73a90eb-2d38-48d0-95c7-2888ff69a2d1",
+  "assetId": "79682628279522",
+  "moderation": "Approved"
+ },
+ "RaceDuelLose": {
+  "operationId": "dfabe5e5-588c-4d28-ac6b-dc79ee65ae7b",
+  "assetId": "135424084629766",
+  "moderation": "Approved"
+ },
+ "BossRiseRumble": {
+  "operationId": "75e8cde5-acd3-4e6e-923e-dad8474ea058",
+  "assetId": "116537155950205",
+  "moderation": "Approved"
+ },
+ "BossRoar": {
+  "operationId": "aaa432b0-4342-4784-811a-b2d7e73f815b",
+  "assetId": "104770699953963",
+  "moderation": "Approved"
+ },
+ "BossSlash": {
+  "operationId": "9e07c9f5-4c5e-41c6-9b16-ae3fdb07f2a5",
+  "assetId": "108836131882017",
+  "moderation": "Approved"
+ },
+ "BossImpact": {
+  "operationId": "73352861-b39a-46ea-bc24-1c2e708c7bb4",
+  "assetId": "126193931027045",
+  "moderation": "Approved"
+ },
+ "BossCharge": {
+  "operationId": "905c28f1-bb89-4437-b4a4-c22e69e8b830",
+  "assetId": "122521166624709",
+  "moderation": "Approved"
+ },
+ "BossWheelClick": {
+  "operationId": "489e88b2-2be0-4930-9e06-8faade5e8924",
+  "assetId": "83538064308973",
+  "moderation": "Approved"
+ },
+ "BossEnraged": {
+  "operationId": "4be46a57-c257-4bad-8621-2aa6479ae7d8",
+  "assetId": "136460825577752",
+  "moderation": "Approved"
+ },
+ "BossScream": {
+  "operationId": "a9f76fb7-3bec-4e5e-a753-71c7902c2643",
+  "assetId": "122444175240537",
+  "moderation": "Approved"
+ },
+ "MageLightning_1": {
+  "operationId": "74039af5-8022-45d1-87ec-8db11a7a6cca",
+  "assetId": "72412819244690",
+  "moderation": "Approved"
+ },
+ "MageLightning_2": {
+  "operationId": "4020bab3-e25d-4fd7-b5f1-f1d8f37f55c7",
+  "assetId": "129394293763627",
+  "moderation": "Approved"
+ },
+ "MageLightning_3": {
+  "operationId": "f7c2933c-d3c2-46b0-a0b7-ff342387bf50",
+  "assetId": "100875072399710",
+  "moderation": "Approved"
+ },
+ "MageBarrage": {
+  "operationId": "9abdfd6e-0a2b-417d-a902-22e4d864219a",
+  "assetId": "109809671280640",
+  "moderation": "Approved"
+ },
+ "GolemSlam": {
+  "operationId": "bdffa08a-3d29-45b6-8fc8-0ea743ea39ff",
+  "assetId": "103451282689218",
+  "moderation": "Approved"
+ },
+ "GolemSweep": {
+  "operationId": "317bda88-8e58-40d2-8e39-d5ae5ab8980f",
+  "assetId": "101867844461453",
+  "moderation": "Approved"
+ },
+ "KingGates": {
+  "operationId": "4a652f30-939e-41ea-9d18-620a28972fb5",
+  "assetId": "132896875896828",
+  "moderation": "Approved"
+ },
+ "KingCharge": {
+  "operationId": "70fcca4e-0ce3-4be1-babc-215fb3f3b638",
+  "assetId": "135294235227439",
+  "moderation": "Approved"
+ },
+ "KingEnuma": {
+  "operationId": "f793c59a-4365-4953-bc18-aa9cd2af4d99",
+  "assetId": "86239737449520",
+  "moderation": "Approved"
+ },
+ "KingShields": {
+  "operationId": "97677470-eddb-4fe0-95fa-89e2528718ba",
+  "assetId": "129142972443958",
+  "moderation": "Approved"
+ },
+ "BossTelegraph": {
+  "operationId": "417b5de5-db8e-4a08-aca5-f9e7c90c00ef",
+  "assetId": "74161757231793",
+  "moderation": "Approved"
+ },
+ "BossNiceDodge": {
+  "operationId": "1fbad369-ece3-4b23-840c-a13f1f09fde0",
+  "assetId": "80414802096168",
+  "moderation": "Approved"
+ },
+ "BossHit": {
+  "operationId": "fcc08def-100c-4628-9f37-2048c4d1696c",
+  "assetId": "93910916698276",
+  "moderation": "Approved"
+ },
+ "BossVictory": {
+  "operationId": "ea424926-569b-46cf-abe9-b7c2fc14d2dc",
+  "assetId": "94192168099403",
+  "moderation": "Approved"
+ },
+ "BossDefeat": {
+  "operationId": "88affc92-df55-42bf-a7a6-97d14bf19629",
+  "assetId": "86157077893497",
+  "moderation": "Approved"
+ },
+ "BossInvite": {
+  "operationId": "d5d1b518-7895-4f15-8a35-f45b4a90888d",
+  "assetId": "86112054168049",
+  "moderation": "Approved"
+ },
+ "WorldRainLoop": {
+  "operationId": "1d0198c7-f35a-4e80-aca8-12b6b2787683",
+  "assetId": "98464923822100",
+  "moderation": "Approved"
+ },
+ "WorldNightLoop": {
+  "operationId": "8029a41d-b3a4-4c26-b2f8-304fba7a9d67",
+  "assetId": "127912433178443",
+  "moderation": "Approved"
+ },
+ "WorldGoldRushLoop": {
+  "operationId": "a789216b-7ef0-413a-a2bb-110bd5abbe2a",
+  "assetId": "132752274994035",
+  "moderation": "Approved"
+ },
+ "WorldAuroraLoop": {
+  "operationId": "4525efbc-db4f-4ea9-be2b-fe2691e4be58",
+  "assetId": "140456032838595",
+  "moderation": "Approved"
+ },
+ "WorldWeatherStart": {
+  "operationId": "a1de14be-149d-4746-95e6-40908df1dfee",
+  "assetId": "79007036487675",
+  "moderation": "Approved"
+ },
+ "WorldPortalHum": {
+  "operationId": "6217f433-5e7a-40a9-8f32-6a2743322970",
+  "assetId": "97979897972867",
+  "moderation": "Approved"
+ },
+ "WorldRaceGateHum": {
+  "operationId": "beccf29d-b20e-4463-bb25-7bc5e1fac979",
+  "assetId": "119247439189754",
+  "moderation": "Approved"
+ },
+ "WorldBossGateCharge": {
+  "operationId": "07b35a2b-f060-4298-9c2e-dd9e0bcf38a5",
+  "assetId": "99766327336303",
+  "moderation": "Approved"
+ },
+ "WorldBossGateBurst": {
+  "operationId": "95759224-0cb6-44c4-ae25-ce3f5a68f4ec",
+  "assetId": "82960047398230",
+  "moderation": "Approved"
+ },
+ "WorldTravel": {
+  "operationId": "4be2e8b1-179e-4f08-8a10-b799c309cf4a",
+  "assetId": "77570860896930",
+  "moderation": "Approved"
+ },
+ "WorldGateLocked": {
+  "operationId": "0e287ad9-9815-4f5f-8146-14bf4ed2d24e",
+  "assetId": "72768986440295",
+  "moderation": "Approved"
+ },
+ "MusW1Plaza": {
+  "operationId": "f544804d-7684-4046-a5c4-425fbd3edf3e",
+  "assetId": "128897300590640",
+  "moderation": "Approved"
+ },
+ "MusW2Plaza": {
+  "operationId": "2146c82f-6bfa-4da8-9d5b-6401a7de8c7f",
+  "assetId": "88671937311968",
+  "moderation": "Approved"
+ },
+ "MusW1Race": {
+  "operationId": "b62e10bd-0bf6-430e-a73f-5f7bb5c52d3c",
+  "assetId": "105218761542052",
+  "moderation": "Approved"
+ },
+ "MusW2Race": {
+  "operationId": "ee4b8c98-8657-49dd-b2de-15527d805018",
+  "assetId": "92273528414597",
+  "moderation": "Approved"
+ },
+ "MusW1Final": {
+  "operationId": "bc2c0d49-2869-4935-bfe4-de18f74af7c9",
+  "assetId": "85841895159856",
+  "moderation": "Approved"
+ },
+ "MusW2Final": {
+  "operationId": "ada5b8b0-85a6-49df-8d44-58775a8746f6",
+  "assetId": "90309897991232",
+  "moderation": "Approved"
+ },
+ "MusBossRaga": {
+  "operationId": "3bb4fb0c-03a4-4b90-be3b-bc81c3e27789",
+  "assetId": "130074646301077",
+  "moderation": "Approved"
+ },
+ "MusBossMage": {
+  "operationId": "32c67fbc-9ddd-48bd-9a04-2c718dcf8139",
+  "assetId": "77690990686245",
+  "moderation": "Approved"
+ },
+ "MusBossKing": {
+  "operationId": "eb774d0d-51dc-4163-90ce-3c5a6fcc417b",
+  "assetId": "100063882302509",
+  "moderation": "Approved"
+ },
+ "MusBossPhase2": {
+  "operationId": "466272fa-9d93-4a1c-a4e5-7ae64498e42b",
+  "assetId": "120523545149842",
+  "moderation": "Approved"
+ },
+ "MusWeatherNight": {
+  "operationId": "d25e3f11-83fe-4cb1-96f3-9d440beeae95",
+  "assetId": "109681404597430",
+  "moderation": "Approved"
+ },
+ "MusWeatherGoldRush": {
+  "operationId": "2c91e1b3-73cb-4460-8797-275e8633ebe7",
+  "assetId": "134391646912713",
+  "moderation": "Approved"
+ },
+ "AmbW1Wasteland": {
+  "operationId": "f7d2f0c7-f623-4c8e-80ef-5bd7ac3b031d",
+  "assetId": "97886433192079",
+  "moderation": "Approved"
+ },
+ "AmbW1BurningCity": {
+  "operationId": "504f657d-0adb-4ecc-8720-ab111bf8ab7e",
+  "assetId": "79331410250477",
+  "moderation": "Approved"
+ },
+ "AmbW1Skypeia": {
+  "operationId": "dbea0304-2e24-4f82-85f5-8a779561896f",
+  "assetId": "136517245024583",
+  "moderation": "Approved"
+ },
+ "AmbW1SpiritDesert": {
+  "operationId": "fa7b62f0-a3b7-499b-96b1-723e240d31d6",
+  "assetId": "81852539180461",
+  "moderation": "Approved"
+ },
+ "AmbW2ElvenPlains": {
+  "operationId": "6bd0cf78-ab2a-4894-8209-87055b41a2f3",
+  "assetId": "71509144374374",
+  "moderation": "Approved"
+ },
+ "AmbW2DemonCastle": {
+  "operationId": "e80b50cd-6ba2-4abb-8bc4-ebd7e16230c7",
+  "assetId": "129345859979773",
+  "moderation": "Approved"
+ },
+ "AmbW2RuinedCityZ": {
+  "operationId": "18ad3a6d-bd97-49ca-a61b-3726003a17cc",
+  "assetId": "124532637940509",
+  "moderation": "Approved"
+ },
+ "AmbW2HauntedTunnel": {
+  "operationId": "04d94130-1ec0-4921-a3a5-9262ae583ab6",
+  "assetId": "134859350851354",
+  "moderation": "Approved"
+ },
+ "AmbW2KaijuBase": {
+  "operationId": "80fb86af-4340-44cc-b5f1-779fdc1da8f3",
+  "assetId": "119344457096429",
+  "moderation": "Approved"
+ },
+ "AmbW2DevilTokyo": {
+  "operationId": "73549012-0df7-44fc-981d-4903a07d3ba6",
+  "assetId": "122679204238064",
+  "moderation": "Approved"
+ },
+ "AmbW2AntIsland": {
+  "operationId": "bdd8b591-a831-4d95-8225-888f2eebf60e",
+  "assetId": "139599430586459",
+  "moderation": "Approved"
+ },
+ "AmbW2MonsterDen": {
+  "operationId": "b0d83b9e-92e3-45a1-b598-79aa3b580746",
+  "assetId": "99449490552148",
+  "moderation": "Approved"
+ },
+ "AmbW2GoldenCity": {
+  "operationId": "195241ec-83a5-4bac-990e-49dc6b305491",
+  "assetId": "113590281960318",
+  "moderation": "Approved"
+ },
+ "AmbW2HellGate": {
+  "operationId": "3ffb1a5f-53e8-4d1c-9da5-3b40a607a131",
+  "assetId": "89381113661432",
+  "moderation": "Approved"
+ },
+ "AmbW2RiftShrine": {
+  "operationId": "f24d220f-9acd-499c-87aa-a49f9b107b87",
+  "assetId": "94959223870551",
+  "moderation": "Approved"
+ },
+ "AmbW1SkypeiaBell": {
+  "operationId": "fcb53eda-ee2d-4d85-a98b-6421089ade9a",
+  "assetId": "96709197913689",
+  "moderation": "Approved"
+ },
+ "AmbW2ElvenPlains_A": {
+  "operationId": "41ccaf77-7dce-413f-ab0e-30e584f4af1b",
+  "assetId": "83029740379133",
+  "moderation": "Approved"
+ },
+ "AmbW2ElvenPlains_B": {
+  "operationId": "f048bcd6-1297-4868-a48e-c83b3810ef57",
+  "assetId": "118317110646625",
+  "moderation": "Approved"
+ },
+ "AmbW2DemonCastle_A": {
+  "operationId": "2ae7f40e-dea6-468a-88e2-420084f089ae",
+  "assetId": "139195481387456",
+  "moderation": "Approved"
+ },
+ "AmbW2DemonCastle_B": {
+  "operationId": "52008ece-e39b-46a5-8275-49c57fb322c8",
+  "assetId": "75985435336673",
+  "moderation": "Approved"
+ },
+ "AmbW2RuinedCityZ_A": {
+  "operationId": "c151adae-9a4e-4744-9f83-5462ab882f56",
+  "assetId": "125869426226396",
+  "moderation": "Approved"
+ },
+ "AmbW2RuinedCityZ_B": {
+  "operationId": "b929d8d8-d59e-4350-a5e4-3f5f250a35af",
+  "assetId": "101878679723625",
+  "moderation": "Approved"
+ },
+ "AmbW2HauntedTunnel_A": {
+  "operationId": "29fa53d2-f51c-4787-b343-d1ff46061a3b",
+  "assetId": "110550285793986",
+  "moderation": "Approved"
+ },
+ "AmbW2HauntedTunnel_B": {
+  "operationId": "e8e10a8e-db02-4bbe-b616-24a8c591d06b",
+  "assetId": "91021703957368",
+  "moderation": "Approved"
+ },
+ "AmbW2KaijuBase_A": {
+  "operationId": "8e153085-1bc8-4a52-a325-7cfa75ff43a9",
+  "assetId": "111944653377380",
+  "moderation": "Approved"
+ },
+ "AmbW2KaijuBase_B": {
+  "operationId": "e785d39d-343a-4804-ac85-20a03322ff64",
+  "assetId": "116807894565022",
+  "moderation": "Approved"
+ },
+ "AmbW2DevilTokyo_A": {
+  "operationId": "e55212d7-2c35-4fcf-88d8-bd357f305fa2",
+  "assetId": "119574796729354",
+  "moderation": "Approved"
+ },
+ "AmbW2DevilTokyo_B": {
+  "operationId": "c28853c0-67d3-4bde-82e1-0d48c3d60e88",
+  "assetId": "75680712540066",
+  "moderation": "Approved"
+ },
+ "AmbW2AntIsland_A": {
+  "operationId": "39b6b41a-b635-470b-8573-750868c99179",
+  "assetId": "109459569429912",
+  "moderation": "Approved"
+ },
+ "AmbW2AntIsland_B": {
+  "operationId": "24477fda-afdb-464c-8d03-83c817c6a77e",
+  "assetId": "70958051531840",
+  "moderation": "Approved"
+ },
+ "AmbW2MonsterDen_A": {
+  "operationId": "a17ecd28-2dc2-434a-86f0-75c6c54f3982",
+  "assetId": "131001384163610",
+  "moderation": "Approved"
+ },
+ "AmbW2MonsterDen_B": {
+  "operationId": "b6b7a82c-1d3f-40f3-9663-e716fdcb1d71",
+  "assetId": "84098105968008",
+  "moderation": "Approved"
+ },
+ "AmbW2GoldenCity_A": {
+  "operationId": "9dd97392-3239-4223-84c4-dde034bc1075",
+  "assetId": "115983684095696",
+  "moderation": "Approved"
+ },
+ "AmbW2GoldenCity_B": {
+  "operationId": "dd98a583-2dfd-4385-98f1-266e662b7be9",
+  "assetId": "133985309091487",
+  "moderation": "Approved"
+ },
+ "AmbW2HellGate_A": {
+  "operationId": "20441441-e45e-4528-ad7c-d9fc6a66abe9",
+  "assetId": "103638140535617",
+  "moderation": "Approved"
+ },
+ "AmbW2HellGate_B": {
+  "operationId": "245985cc-067e-4cec-b141-a1190a693c76",
+  "assetId": "91888983936975",
+  "moderation": "Approved"
+ },
+ "MusStingVictory": {
+  "operationId": "5e4a30be-99ab-4de4-91f1-d9b1cd645f9a",
+  "assetId": "84870911985097",
+  "moderation": "Approved"
+ },
+ "MusStingRebirth": {
+  "operationId": "386fe465-41fd-4d5c-be1b-1944ca4b72f3",
+  "assetId": "135097804941628",
+  "moderation": "Approved"
+ },
+ "MusStingAscension": {
+  "operationId": "5ebea4bf-ef0c-413f-864a-d556f2b4536f",
+  "assetId": "106233311520795",
+  "moderation": "Approved"
+ }
+}

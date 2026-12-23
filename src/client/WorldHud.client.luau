@@ -4,13 +4,15 @@
 --   right-aligned with HudChrome's right column, so it sits in the gap above that column and right of the race map
 --   (Client/RaceProgressMap keeps 8 px left of the column) at every tested viewport, phones included.
 -- * Travel: while the server holds a trip (player attribute Travelling, Server/WorldTravel.Go) TeamToast shows
---   "Travelling to World N..."; a failed trip already shows TeamToast's "TRAVEL FAILED, TRY AGAIN".
+--   "Travelling to World N..."; a failed trip already shows TeamToast's "TRAVEL FAILED, TRY AGAIN". The trip's start
+--   plays WorldTravel (AUDIO_SPEC 4.5).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WorldConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WorldConfig"))
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 local NeonTrim = require(script.Parent:WaitForChild("NeonTrim"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -83,5 +85,14 @@ local function travelling()
 		toast:SetAttribute("Message", "Travelling to World " .. (3 - WorldConfig.Id) .. "...")
 	end
 end
-player:GetAttributeChangedSignal("Travelling"):Connect(travelling)
+-- A trip starts (Server/WorldTravel.Go) with the data loaded; World 2's arrival freeze sets Travelling before it is
+local function tripStarts()
+	travelling()
+	if
+		player:GetAttribute("Travelling") and (player:GetAttribute("DataLoaded") or player:GetAttribute("DataFailed"))
+	then
+		WorldAudio.Play("WorldTravel")
+	end
+end
+player:GetAttributeChangedSignal("Travelling"):Connect(tripStarts)
 travelling()

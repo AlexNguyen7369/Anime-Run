@@ -321,10 +321,10 @@ return {
 		Volume = 0.3,
 		Reverb = "Plain",
 	},
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Reviewed is left for the rules auditor (spec 4.1).
-	-- Sound rows: Creator Store audio ids used directly (no insert, nothing to strip).
+	-- Sounds: Audio names bank keys (Shared/AudioBank, BIOME_ENVIRONMENT_SPEC 6); this ledger holds no sound ids (2026-12-23).
 	Assets = {
 		DomeVillageMesh = meshRow(
 			"rbxassetid://108593349617864",
@@ -425,30 +425,6 @@ return {
 			Prompt = "in-house 6-face 1024 px green day sky: colour by elevation only (pale green horizon to deeper green zenith, teal below the horizon), three pale cream suns of different sizes (two on Ft, one on Rt), no clouds",
 			Reviewed = "2026-11-01 rules-auditor",
 			Notes = "drawn with python3 + numpy (assets/biomes/Space/skybox/sky_<Face>.png), uploaded from Studio",
-		},
-		AmbAlienBreeze = {
-			Kind = "Sound",
-			Id = "rbxassetid://9119392572",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Reviewed = "2026-11-01 rules-auditor",
-			Notes = "Creator Store 9119392572: Space Presence 1, low airy hollow wind-like ambience (breeze and low hum), 41 s",
-		},
-		SfxPoolBubbles = {
-			Kind = "Sound",
-			Id = "rbxassetid://9112752575",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Reviewed = "2026-11-01 rules-auditor",
-			Notes = "Creator Store 9112752575: Bubbles Dribble Small Bloops 3, small bubbles in streams (a bubbling pool), 13.9 s",
-		},
-		SfxFarWindTone = {
-			Kind = "Sound",
-			Id = "rbxassetid://9125438342",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Reviewed = "2026-11-01 rules-auditor",
-			Notes = "Creator Store 9125438342: Chimney Wind Airy Hiss Swirling Tone Humming, a far wind tone, 27 s",
 		},
 	},
 }

@@ -2,7 +2,8 @@
 -- The Dodge bar (design doc 4.37, docs/BOSS_EVENT_SPEC.md "Dodge bar"): before each boss move a slider sweeps a bar above the
 -- roster minibar, from Shared/BossDodge and the event's server time. A press asks the server, which decides. Contract:
 -- Client/UiTest/UiBossEvent, UiBossMage. No bar while a Stone Golem stands (BossMinionStart): BossOsuUi owns its attacks
--- and shows their result through this gui's ShowResult event.
+-- and shows their result through this gui's ShowResult event. Sounds (docs/AUDIO_SPEC.md 4.4, Client/WorldAudio, 2D, with effects
+-- off too): BossTelegraph as a bar opens, BossNiceDodge and BossHit with the result; the motion stays this file's own.
 local ContextActionService = game:GetService("ContextActionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -19,6 +20,7 @@ local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local RunnerVisual = require(script.Parent:WaitForChild("RunnerVisual"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -264,6 +266,7 @@ end
 -- "Nice Dodge!" pops out at the player in gold, then settles (design doc 4.37, owner 2026-11-06).
 local function showDodged()
 	showResult(BossDodge.DodgeText, GOLD)
+	WorldAudio.Play("BossNiceDodge") -- sound only: the pop below is the motion
 	resultScale.Scale = POP_FROM
 	local out = UiMotion.Create(
 		resultScale,
@@ -280,6 +283,7 @@ end
 -- The hit's words, red, flashing at the player (owner 2026-11-06).
 local function showHit(words)
 	showResult(words, RED)
+	WorldAudio.Play("BossHit") -- sound only: the shake below is the motion
 	resultScale.Scale = HIT_POP
 	UiMotion.Create(resultScale, TweenInfo.new(POP_OUT_SECONDS, Enum.EasingStyle.Quad), { Scale = 1 }):Play()
 	stopResultFlash = UiMotion.Pulse(result, { TextTransparency = 0.65 }, HIT_FLASH_PERIOD)
@@ -323,6 +327,7 @@ local function openPrompt(index, at, name, startAt)
 	wheel.Image = BossCatalog.Current().DodgeIcon or RelicConfig.WheelArt
 	place()
 	dodge.Visible = true
+	WorldAudio.Play("BossTelegraph")
 	UiMotion.Create(
 		barScale,
 		TweenInfo.new(BAR_ANIM_SECONDS, Enum.EasingStyle.Back, Enum.EasingDirection.Out),

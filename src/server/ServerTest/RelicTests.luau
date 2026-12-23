@@ -59,7 +59,7 @@ local Server = script.Parent.Parent
 local Tests = {}
 
 local UID = 990138000
-local VERSION = 21 -- 21: AscensionPerks (design doc 4.52 perk list); 20: Ascension (design doc 4.52); 19: Dojos removed (design doc 4.43)
+local VERSION = 22 -- 22: AudioSettings (design doc 4.58); 21: AscensionPerks (design doc 4.52 perk list); 20: Ascension (design doc 4.52); 19: Dojos removed (design doc 4.43)
 local BOSS = "big_raga"
 local STATS = { "Damage", "AttackSpeed", "Luck", "Money", "Speed", "Stamina" }
 local STAT_COUNT = { Common = 1, Rare = 1, Epic = 2, Legendary = 3, Mythic = 4, Secret = 6 } -- design doc 4.38

@@ -24,6 +24,7 @@ local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local PanelBand = require(script.Parent:WaitForChild("PanelBand"))
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local Dojo = AnimeSkin.Dojo
 
@@ -296,6 +297,7 @@ function RelayRun.OnMessage(msg)
 		refreshBanner()
 		if type(msg.Leg) == "number" and msg.Leg > 1 then
 			showFlash()
+			UiFeedback.Play("RaceHandOff") -- docs/AUDIO_SPEC.md 4.3
 		end
 	elseif msg.Kind == "Result" then
 		out = true

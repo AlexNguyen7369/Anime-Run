@@ -1,9 +1,13 @@
 # UI feedback spec (design doc 4.33)
 
 Owner rule, 2026-11-04. Every timing, volume, pitch and cue pairing below is a **placeholder**. The cue pairing per moment
-lives in `docs/UI_AUDIT.md` (SFX audit) and in the `UiFeedback` table, which must agree.
+lives in `docs/UI_AUDIT.md` (SFX audit; after the bank lands: `docs/AUDIO_SPEC.md` 4) and in the `UiFeedback` table, which must agree.
 
 ## 1. Sounds
+- **Superseded 2026-12-23 (owner, design doc 4.58):** the sounds below move into one uncapped audio bank
+  (`src/shared/AudioBank.luau`, `ServerStorage/AudioBank`), with variants, jitter, voices and ducking. `docs/AUDIO_SPEC.md`
+  sections 1-4 rule. The bank landed 2026-12-23: this section is retired history only (ImpactSounds,
+  UiSounds and the `HudPressSound` pin are gone; the press tick is `UiPress`).
 - `ServerStorage/ImpactSounds`: 5 `Sound`s, slots Tap, Thunk, Crack, Boom, Slash. They ship as Rojo models under
   `assets/sfx/ImpactSounds`, so nothing depends on saving the place. The owner swaps one by editing its id there.
 - A server script copies the folder to `ReplicatedStorage/ImpactSounds` at start. Clients only read that copy.
@@ -14,6 +18,8 @@ lives in `docs/UI_AUDIT.md` (SFX audit) and in the `UiFeedback` table, which mus
 - `HudPressSound` stays as it is (`RacerMotion`, harness pin): the base tick on every button.
 
 ## 2. Cues
+- **Superseded in part 2026-12-23 (design doc 4.58):** a cue may own several Sounds (variants and voices,
+  `docs/AUDIO_SPEC.md` 3); the group, mute and call-site rules below still hold. The press tick becomes bank key `UiPress`.
 - `Client/UiFeedback`: one table, cue name to motion and sound. Call sites use `UiFeedback.Play(cue, gui)`. A moment never
   plays a sound or an impact preset any other way.
 - One `Sound` per cue, under `SoundService` in SoundGroup `UiSfx`. Volume is set once at creation; the SOUND toggle silences the

@@ -141,7 +141,11 @@ if PlazaLook.Atmosphere then
 	PLAZA.Particles = PLAZA.Particles or petals
 end
 -- Reuses Track 1's reviewed forest ambience, quieter (rows in BiomeThemes/Speedway)
-local PLAZA_AUDIO = { Loop = "AmbForest", OneShots = { "SfxWindChime" }, Volume = 0.2 }
+-- The plaza's sounds (bank keys, BIOME_ENVIRONMENT_SPEC 6): World 1's Sakura Dojo Hub keeps its Lane D bed; World 2's
+-- Rift Shrine has its own loop (AUDIO_SPEC 4.6)
+local PLAZA_AUDIO = require(script.Parent:WaitForChild("WorldConfig")).Id == 2
+		and { Loop = "AmbW2RiftShrine", Volume = 0.25 }
+	or { Loop = "AmbForest", OneShots = { "SfxWindChime" }, Volume = 0.2 }
 local PLAZA_PETAL = {
 	Kind = "Texture",
 	Id = "rbxassetid://130260166899982",
@@ -332,6 +336,36 @@ end
 -- An id that names an asset: rbxassetid://0 marks a row not uploaded yet (the World 2 track skies, Kit.draftSky)
 local function realId(id)
 	return type(id) == "string" and id ~= "" and string.match(id, "^rbxassetid://0+$") == nil
+end
+
+-- The audio bank (Shared/AudioBank, Lane B), required once with pcall: no bank gives silence, never an error
+local bank, bankTried = nil, false
+local function audioBank()
+	if not bankTried then
+		bankTried = true
+		local source = script.Parent:FindFirstChild("AudioBank")
+		local ok, result = false, nil
+		if source then
+			ok, result = pcall(require, source)
+		end
+		bank = ok and type(result) == "table" and type(result.Assets) == "table" and result or nil
+	end
+	return bank
+end
+
+-- Tests: a stand-in bank ({ Assets = {...} }), or nil to read Shared/AudioBank again
+function BiomeEnvironment.SetBank(stand)
+	bank, bankTried = stand, stand ~= nil
+end
+
+-- The bank row of an Audio key (Loop or a OneShot, BIOME_ENVIRONMENT_SPEC 6) with a usable Id, or nil (silence)
+function BiomeEnvironment.Sound(key)
+	local b = audioBank()
+	local row = b and type(key) == "string" and b.Assets[key]
+	if type(row) ~= "table" or not realId(row.Id) then
+		return nil
+	end
+	return row
 end
 
 -- The usable ledger row (reviewed, with an Id, of `kind` when given) of `key` in a biome's Assets (spec 4.4), or nil.

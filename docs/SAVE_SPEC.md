@@ -27,7 +27,7 @@ DD 3 (DD:47): "Session-locked saves through `UpdateAsync`" (carried over from IV
 | DataStore | `PlayerStats_v2` (v1 kept untouched) | `src/server/PlayerData.luau:41` |
 | Key | `Player_<UserId>` | `src/server/PlayerData.luau:202-207` |
 | Studio test key | `Test_<TestSaveKey>_<UserId>` when ReplicatedStorage attribute `TestSaveKey` is set in Studio | `src/server/PlayerData.luau:200-205` |
-| `VERSION` | 21 (DD 4.52: 20 with `Ascension`, `AscensionPoints` and `RebirthBest`; 21 with `AscensionPerks`, owner 2026-12-16) | `src/server/PlayerData.luau:42` |
+| `VERSION` | 22 (DD 4.52: 20 with `Ascension`, `AscensionPoints` and `RebirthBest`; 21 with `AscensionPerks`, owner 2026-12-16; 22 with `AudioSettings`, DD 4.58, owner 2026-12-23) | `src/server/PlayerData.luau:43` |
 
 ### Load (one `UpdateAsync` per attempt)
 
@@ -148,7 +148,8 @@ Load applies them at `:276-306` (each service's `Apply`); save reads them at `:5
 | `Checkpoint` | whole number >= 1 (DD 4.15) | 1 | `PlayerData.luau:303` | `:614` |
 | `RaceBestTimes` | section 2b | `{}` | `RaceTimeService.luau:37-53` | `RaceTimeService.luau:55-61` |
 | `OfflineAt` | `os.time()` of the save | none | never read | `PlayerData.luau:617` |
-| `Version` | 21 | missing = old | `:381`, `:213` | `:618` |
+| `AudioSettings` | `{ Master, Music, Sfx, Ambience` (0-1, step 0.05), `Muted` (bool), `RollSounds` ("All"/"Rare+") `}` (DD 4.58, `docs/AUDIO_SPEC.md` 6) | `{ 1, 0.7, 1, 1, false, "All" }` (placeholder) | `AudioSettingsService.Apply` (`src/server/AudioSettingsService.luau:24`, called from `src/server/PlayerData.luau:289`) | `AudioSettingsService.Snapshot` (`src/server/AudioSettingsService.luau:30`, called from `src/server/PlayerData.luau:599`) |
+| `Version` | 22 | missing = old | `:381`, `:213` | `:618` |
 | `Worlds` | section 2c | none | `WorldSave.luau:30-50` | `WorldSave.luau:59-83` |
 | `GiftMailbox`, `GiftReceipts` | section 2d | `{}` | `PlayerData.luau:300`, `:408` | `:649`, `:655` |
 | `Lock`, `SessionSeq` | section 1 | none | `:88-93` | `:635`, `:656-659` |
@@ -237,8 +238,9 @@ A record with no `Version` counts as old (`src/server/PlayerData.luau:210-213`).
 | 19 | Dojos removed (DD 4.43): workshop refund, drop `WorkshopLevel`, `WorkshopStat`, `Showcase` | below |
 | 20 | `Ascension`, `AscensionPoints`, `RebirthBest` (DD 4.52, `docs/ASCENSION_SPEC.md` section 3) | 0, 0 and the saved `RebirthLevel`; shared across worlds (top level, never folded) |
 | 21 | `AscensionPerks` (DD 4.52 perk list, owner 2026-12-16; `docs/ASCENSION_SPEC.md` 11.2) | empty (`Spent` 0, nothing owned); shared across worlds (top level, never folded) |
+| 22 | `AudioSettings = { Master, Music, Sfx, Ambience, Muted, RollSounds }` (DD 4.58, owner 2026-12-23; `docs/AUDIO_SPEC.md` 6) | defaults 1 / 0.7 / 1 / 1, `false`, `"All"` (placeholder); numbers clamped to 0-1 and rounded to 0.05 on load and on set; shared across worlds (top level, never folded) |
 
-The list is from `src/server/PlayerData.luau:42-43` and `Scenarios.luau:3196`.
+The list is from `src/server/PlayerData.luau:43-44` and `Scenarios.luau:3196`.
 
 VERSION 19 (DD 4.43, DD:613, fixed): "at the first load after the change, a save with `WorkshopLevel` above 1 gets
 Money += the sum of `PayoutCurve.Cost(500, level - 1)` for levels 2 to `WorkshopLevel` (level 5 = 10,336,500), once.

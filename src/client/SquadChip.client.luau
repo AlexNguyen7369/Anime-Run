@@ -18,6 +18,7 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local GachaConfig = require(shared:WaitForChild("GachaConfig"))
 local UiTheme = require(shared:WaitForChild("UiTheme"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local HudIcons = require(script.Parent:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("HudIcons"))
 local NeonTrim = require(script.Parent:WaitForChild("NeonTrim"))
 
@@ -278,6 +279,7 @@ local function changed()
 		text = n > 0 and ("SQUAD +" .. percent(n) .. "%: FRIENDS HERE") or nil
 	elseif n > shown then
 		text = "A FRIEND JOINED! SQUAD +" .. percent(n) .. "%"
+		UiFeedback.Play("MetaSquadJoin") -- docs/AUDIO_SPEC.md 4.2
 	elseif n > 0 then
 		text = "A FRIEND LEFT. SQUAD +" .. percent(n) .. "%"
 	else

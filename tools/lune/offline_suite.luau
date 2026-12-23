@@ -83,9 +83,11 @@ local GREEN = {
 		{ "Scenarios.bag_room", 12 }, -- new 2026-12-21 (L19: the UI harness bag room on a save over the cap)
 		{ "Scenarios.bag_world", 25 }, -- new 2026-12-21 (L25: the bag counts this world's cast only, owner 2026-12-21)
 		{ "Scenarios.world2_welcome", 26 },
-		{ "Scenarios.badges", 64 }, -- design doc 4.51 (2026-12-08)
+		{ "Scenarios.badges", 73 }, -- design doc 4.51 (2026-12-08); 73 with BadgeAwarded notify (2026-12-23)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.ascension_perks", 98 }, -- design doc 4.52 perk list (owner 2026-12-16)
+		{ "Scenarios.audio_settings", 47 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
+		{ "Scenarios.audio_sound_groups", 40 }, -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		{ "Scenarios.analytics", 132, { FRAMES = "1" } }, -- design doc 7 "Analytics" (2026-12-09; funnel steps 9-11 2026-12-16)
 		{ "Scenarios.ghost_race", 45, { FRAMES = "1" } }, -- design doc 4.54 Ghost races (2026-12-16)
 		{ "Scenarios.event_drops", 59, { FRAMES = "1" } }, -- design doc 4.55 Event drops (2026-12-16)
@@ -96,6 +98,9 @@ local GREEN = {
 		{ "Scenarios.stars", 63 }, -- design doc 4.53 Copies stars (2026-12-16)
 		{ "Scenarios.stars_ui", 14 }, -- design doc 4.53, STARS_SPEC 3 texts (2026-12-16)
 		{ "Scenarios.run_styles", 56 }, -- design doc 4.56 Series run styles (2026-12-16; +4 NPC stride)
+		{ "Scenarios.music_stings", 15 }, -- AUDIO_SPEC 5: stings after Rebirth, MetaAscension, DuelWin (2026-12-23)
+		{ "Scenarios.music_state", 31 }, -- AUDIO_SPEC 5: music slot priority, licensed then fallback (2026-12-23)
+		{ "Scenarios.biome_audio", 47 }, -- BIOME_ENVIRONMENT_SPEC 6 bank keys (2026-12-23; needs Shared/AudioBank, Lane B)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
 		{ "Scenarios.index_card_fit", 18 }, -- 4.42: the Index card name at 13 px (BUGS index-card-name-width)
@@ -121,7 +126,7 @@ local GREEN = {
 		{ "Scenarios.world_travel_review", 55 },
 		{ "Scenarios.world_travel", 27 },
 		{ "WorldIdTests.world_id_race", 4 },
-		{ "RemoteGuardTests.remote_guards", 162 }, -- new 2026-11-29 (T-01)
+		{ "RemoteGuardTests.remote_guards", 170 }, -- new 2026-11-29 (T-01); 170 with SetAudioSettings (design doc 4.58)
 		-- L20b (2026-12-21): registered in Scenarios.luau but in no list until now; today's counts
 		{ "Scenarios.passes_finished_signal_needs_ownership", 7, { FRAMES = "1" } }, -- waits a Heartbeat (SecurityAuditTests:186)
 		{ "Scenarios.equip_mid_run_keeps_slot_cruise", 7 },
@@ -202,9 +207,11 @@ local GREEN = {
 		{ "Scenarios.bag_room", 12 }, -- new 2026-12-21 (L19: the UI harness bag room on a save over the cap)
 		{ "Scenarios.bag_world", 25 }, -- new 2026-12-21 (L25: the bag counts this world's cast only, owner 2026-12-21)
 		{ "Scenarios.world2_welcome", 24 },
-		{ "Scenarios.badges", 65 }, -- design doc 4.51 (2026-12-08)
+		{ "Scenarios.badges", 74 }, -- design doc 4.51 (2026-12-08); 74 with BadgeAwarded notify (2026-12-23)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.ascension_perks", 98 }, -- design doc 4.52 perk list (owner 2026-12-16)
+		{ "Scenarios.audio_settings", 47 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
+		{ "Scenarios.audio_sound_groups", 40 }, -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		{ "Scenarios.analytics", 128, { FRAMES = "1" } }, -- design doc 7 "Analytics" (2026-12-09; funnel steps 9-11 2026-12-16)
 		{ "Scenarios.ghost_race", 45, { FRAMES = "1" } }, -- design doc 4.54 Ghost races (2026-12-16)
 		{ "Scenarios.event_drops", 59, { FRAMES = "1" } }, -- design doc 4.55 Event drops (2026-12-16)
@@ -215,6 +222,9 @@ local GREEN = {
 		{ "Scenarios.stars", 65 }, -- design doc 4.53 Copies stars (2026-12-16)
 		{ "Scenarios.stars_ui", 14 }, -- design doc 4.53, STARS_SPEC 3 texts (2026-12-16)
 		{ "Scenarios.run_styles", 56 }, -- design doc 4.56 Series run styles (2026-12-16; +4 NPC stride)
+		{ "Scenarios.music_stings", 15 }, -- AUDIO_SPEC 5: stings after Rebirth, MetaAscension, DuelWin (2026-12-23)
+		{ "Scenarios.music_state", 31 }, -- AUDIO_SPEC 5: music slot priority, licensed then fallback (2026-12-23)
+		{ "Scenarios.biome_audio", 53 }, -- BIOME_ENVIRONMENT_SPEC 6 bank keys (2026-12-23; needs Shared/AudioBank, Lane B)
 		{ "Scenarios.fix_pass", 17 }, -- the UI fix pass (owner 2026-12-08)
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
 		{ "Scenarios.index_card_fit", 18 }, -- 4.42: the Index card name at 13 px (BUGS index-card-name-width)
@@ -241,7 +251,7 @@ local GREEN = {
 		{ "Scenarios.world_travel", 27 },
 		{ "World2TrackTests.world2_tracks", 121 },
 		{ "WorldIdTests.world_id_race", 4 },
-		{ "RemoteGuardTests.remote_guards", 162 }, -- new 2026-11-29 (T-01)
+		{ "RemoteGuardTests.remote_guards", 170 }, -- new 2026-11-29 (T-01); 170 with SetAudioSettings (design doc 4.58)
 		-- L20b (2026-12-21): registered in Scenarios.luau but in no list until now; today's counts
 		{ "Scenarios.passes_finished_signal_needs_ownership", 7, { FRAMES = "1" } }, -- waits a Heartbeat (SecurityAuditTests:186)
 		{ "Scenarios.equip_mid_run_keeps_slot_cruise", 7 },
@@ -466,6 +476,10 @@ if not only or only == 0 then
 	tool("check_hybrid", "lune", { "run", "tools/summon/check_hybrid.luau", process.cwd })
 	-- lead 2026-11-30: the mute's implementation limit; every Sound our content makes carries a SoundGroup
 	tool("sound_group_check", "lune", { "run", "tools/lune/sound_group_check" })
+	tool("ui_feedback_rules_test", "lune", { "run", "tools/lune/ui_feedback_rules_test" }) -- 2026-12-23: audio bank + cue rules (AUDIO_SPEC 1, 3)
+	tool("audio_moments_test", "lune", { "run", "tools/lune/audio_moments_test" }) -- 2026-12-23: run wind, steps, star up, badge (AUDIO_SPEC 4.2, 4.3)
+	tool("audio_release_test", "lune", { "run", "tools/lune/audio_release_test" }) -- 2026-12-23: skip releases the duck; toggles pass Off (AUDIO_SPEC 4.1)
+	tool("audio_loudness_check", "lune", { "run", "tools/lune/audio_loudness_check" }) -- 2026-12-23: bank files within their loudness targets (AUDIO_SPEC 2, 7)
 	tool("analytics_check", "lune", { "run", "tools/lune/analytics_check" }) -- 2026-12-09: every Money / Gems change logged, panel names
 	tool("ui_theme_check", "lune", { "run", "tools/lune/ui_theme_check" }) -- 2026-12-08 UI fix pass: fonts, outline, radii, motion switches, picker focus
 	-- the real RacerComponents Sidekick / Relic pages draw only names IndexCardFit.PageNames sizes for (L37; BUGS

@@ -494,12 +494,12 @@ return {
 	}),
 	-- Spec 6 / 7: wind with far jungle birds (loop); a deep distant bell toll (in-house) and a far thunder roll
 	Audio = {
-		Loop = "AmbSkyJungle",
-		OneShots = { "SfxBellToll", "SfxThunderRoll" },
+		Loop = "AmbW1Skypeia",
+		OneShots = { "AmbW1SkypeiaBell", "SfxThunderRoll" },
 		Volume = 0.35,
 		Reverb = "Mountains",
 	},
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Reviewed is left for the rules auditor (spec 4.1).
 	-- Creator Store sounds are used by id (no insert, nothing to strip; BUGS creator-store-backdoor-skybox); creator,
@@ -582,31 +582,6 @@ return {
 			Id = "rbxassetid://98654695655274",
 			Prompt = "in-house 128 px round soft glow with faint grain, white on transparent, tinted pale gold by the emitter",
 			Notes = "drawn with python3 + numpy (assets/biomes/Snow/mote_particle.png), uploaded from Studio",
-			Reviewed = "2026-10-31 rules-auditor",
-		},
-		AmbSkyJungle = {
-			Kind = "Sound",
-			Id = "rbxassetid://9112748018",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9112748018: Birds And Cicadas 2, distant birds, insects, light wind, loop, 46.3 s",
-			Reviewed = "2026-10-31 rules-auditor",
-		},
-		-- Studio tools upload images only, so the one-shot is a Creator Store bell. Orchestrator default 2026-10-31.
-		SfxBellToll = {
-			Kind = "Sound",
-			Id = "rbxassetid://9113804175",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9113804175: Church Bell Single Hits Double At Head 2, one hit, long ringing decay, 8.8 s",
-			Reviewed = "2026-10-31 rules-auditor",
-		},
-		SfxThunderRoll = {
-			Kind = "Sound",
-			Id = "rbxassetid://9120021237",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9120021237: Thunder Rumbling 1, rumbling, booming, long decays, 24.3 s",
 			Reviewed = "2026-10-31 rules-auditor",
 		},
 	},

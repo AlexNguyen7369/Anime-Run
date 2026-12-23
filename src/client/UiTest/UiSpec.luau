@@ -232,18 +232,73 @@ UiSpec.Guis = {
 				Text = "SETTINGS",
 			},
 			{
+				-- The AUDIO tab (design doc 4.58, HUD_LAYOUT_SPEC 4, proposed): SOUND, the four sliders, ROLL SOUNDS
+				Path = "Panel/Face/Header/Face/CategoryTabs/AudioTab",
+				Does = "local",
+				Effect = "audio_category",
+				Text = "AUDIO",
+			},
+			{
 				Path = "Panel/Face/Header/Face/CategoryTabs/ProfileTab",
 				Does = "local",
 				Effect = "profile_category",
 				Text = "PLAYER PROFILE",
 			},
 			{
-				-- Session-local mute: every Sound's effective volume (Volume times its SoundGroup chain) goes to 0, new
-				-- ones too, with no whole-game DescendantAdded hook (lead 2026-11-30, PERF-08); label "OFF" while muted
+				-- The mute, saved (AudioSettings.Muted, design doc 4.58; SetAudioSettings ("Muted", on)): every Sound's
+				-- effective volume (Volume times its SoundGroup chain) goes to 0, new ones too, with no whole-game
+				-- DescendantAdded hook (lead 2026-11-30, PERF-08); label "OFF" while muted. In the AUDIO tab.
 				Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
-				Does = "local",
+				Does = "remote",
+				Remote = "SetAudioSettings",
 				Effect = "mute",
 				Label = "UiSpec.Settings.SoundText[not muted]",
+			},
+			{
+				-- MASTER slider (AUDIO tab): the whole track is the hit box; drag shows at once, release sends
+				-- SetAudioSettings ("Master", value 0-1 in 5 % steps). Driven through AudioSettings by ui_audio_settings.
+				Path = "Panel/Face/MasterRow/Face/MasterSlider/Track",
+				Does = "remote",
+				Remote = "SetAudioSettings",
+				ClickCoverage = "ui_audio_settings",
+			},
+			{
+				-- MUSIC slider (AUDIO tab): the whole track is the hit box; drag shows at once, release sends
+				-- SetAudioSettings ("Music", value 0-1 in 5 % steps). Driven through AudioSettings by ui_audio_settings.
+				Path = "Panel/Face/MusicRow/Face/MusicSlider/Track",
+				Does = "remote",
+				Remote = "SetAudioSettings",
+				ClickCoverage = "ui_audio_settings",
+			},
+			{
+				-- SFX slider (AUDIO tab): the whole track is the hit box; drag shows at once, release sends
+				-- SetAudioSettings ("Sfx", value 0-1 in 5 % steps). Driven through AudioSettings by ui_audio_settings.
+				Path = "Panel/Face/SfxRow/Face/SfxSlider/Track",
+				Does = "remote",
+				Remote = "SetAudioSettings",
+				ClickCoverage = "ui_audio_settings",
+			},
+			{
+				-- AMBIENCE slider (AUDIO tab): the whole track is the hit box; drag shows at once, release sends
+				-- SetAudioSettings ("Ambience", value 0-1 in 5 % steps). Driven through AudioSettings by ui_audio_settings.
+				Path = "Panel/Face/AmbienceRow/Face/AmbienceSlider/Track",
+				Does = "remote",
+				Remote = "SetAudioSettings",
+				ClickCoverage = "ui_audio_settings",
+			},
+			{
+				-- ROLL SOUNDS pill (AUDIO tab): SetAudioSettings ("RollSounds", "All"); the picked one green
+				Path = "Panel/Face/RollSoundsRow/Face/RollSoundsPill/All",
+				Does = "remote",
+				Remote = "SetAudioSettings",
+				ClickCoverage = "ui_audio_settings",
+			},
+			{
+				-- ROLL SOUNDS pill (AUDIO tab): SetAudioSettings ("RollSounds", "Rare+"); the picked one green
+				Path = "Panel/Face/RollSoundsRow/Face/RollSoundsPill/RarePlus",
+				Does = "remote",
+				Remote = "SetAudioSettings",
+				ClickCoverage = "ui_audio_settings",
 			},
 			{
 				-- LocalPlayer attribute ReduceEffects (no shake, no flashes); label "ON" while effects are reduced
@@ -461,8 +516,9 @@ UiSpec.AutoRollText = {
 UiSpec.Settings = {
 	Title = "SETTINGS",
 	CategoryAttribute = "Category",
-	Categories = { Settings = "Settings", Profile = "Profile" },
+	Categories = { Settings = "Settings", Audio = "Audio", Profile = "Profile" },
 	SettingsTab = "RacerSettings/Panel/Face/Header/Face/CategoryTabs/SettingsTab",
+	AudioTab = "RacerSettings/Panel/Face/Header/Face/CategoryTabs/AudioTab",
 	ProfileTab = "RacerSettings/Panel/Face/Header/Face/CategoryTabs/ProfileTab",
 	ProfileHost = "RacerSettings/Panel/Face/PlayerProfile",
 	ProfileRows = { "TotalRolls", "BestRoll", "CharactersDiscovered", "Speed", "Luck", "SessionTime", "Ascension" },
@@ -1158,10 +1214,13 @@ UiSpec.PanelDimmers = {
 }
 
 UiSpec.Motion = {
-	Sound = "HudPressSound",
-	SoundId = "rbxasset://sounds/volume_slider.ogg",
-	PlaybackSpeed = 1.35,
-	Volume = 0.22,
+	-- docs/AUDIO_SPEC.md 3 (2026-12-23): the press tick is the bank's UiPress (Client/UiFeedback.Press, UiSfx), skipped
+	-- when the same press plays a cue; the engine volume_slider.ogg Sound (HudPressSound under PlayerGui) is retired.
+	RetiredSound = "HudPressSound",
+	PressCue = "UiPress",
+	PressKeys = { "UiPress_1", "UiPress_2", "UiPress_3" },
+	PressSkipCue = "TabSwitch", -- a cue with a sound, played in the same frame as the press: the tick must not play
+	PressWait = 0.3, -- s for the deferred tick to start
 	Scale = "HoverScale",
 	-- Owner 2026-10-27 (docs/HUD_LAYOUT_SPEC.md section 1, design doc "HUD art and hover"): hover is scale-only,
 	-- "slight enlargement (1.035), never a white outlined button box". Every target carries HoverScale at rest 1;
@@ -2205,6 +2264,17 @@ UiSpec.Clicks = {
 		},
 	},
 	{
+		Id = "settings_show_audio",
+		Gui = "RacerSettings",
+		Path = "Panel/Face/Header/Face/CategoryTabs/AudioTab",
+		Prepare = only("RacerSettings/Panel"),
+		Expect = {
+			Panels = { ["RacerSettings/Panel"] = true },
+			Remote = false,
+			After = { "settings_audio_category" },
+		},
+	},
+	{
 		Id = "settings_show_controls",
 		Gui = "RacerSettings",
 		Path = "Panel/Face/Header/Face/CategoryTabs/SettingsTab",
@@ -2418,13 +2488,21 @@ UiSpec.Clicks = {
 		Id = "sound_off",
 		Gui = "RacerSettings",
 		Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
-		Prepare = { Open = { "RacerSettings/Panel" }, Showcase = false, SoundProbe = true, LabelIs = "ON" },
+		-- SOUND is in the AUDIO tab (design doc 4.58): the tab is pressed first; the click saves Muted
+		Prepare = {
+			Open = { "RacerSettings/Panel" },
+			Showcase = false,
+			SoundProbe = true,
+			LabelIs = "ON",
+			PressFirst = { Path = UiSpec.Settings.AudioTab, Until = "RacerSettings/Panel/Face/SoundRow" },
+		},
 		NeedSetup = { "spy" },
 		-- sound_fixtures_muted, stream_hook_cheap_muted, mute_no_game_hook: lead 2026-11-30 (PERF-08), see UiFeedbackChecks
 		-- and UiPerfAuditUi
 		Expect = {
-			Remote = false,
+			Remote = { Name = "SetAudioSettings", Args = { "Muted", true } },
 			After = {
+				"sound_saved_muted",
 				"sound_label_off",
 				"sound_probe_muted",
 				"cue_sounds_muted",
@@ -2438,11 +2516,24 @@ UiSpec.Clicks = {
 		Id = "sound_on",
 		Gui = "RacerSettings",
 		Path = "Panel/Face/SoundRow/Face/SoundToggle/Face",
-		Prepare = { Open = { "RacerSettings/Panel" }, Showcase = false, SoundProbe = true, LabelIs = "OFF" },
+		-- SOUND is in the AUDIO tab (design doc 4.58): the tab is pressed first; the click saves Muted
+		Prepare = {
+			Open = { "RacerSettings/Panel" },
+			Showcase = false,
+			SoundProbe = true,
+			LabelIs = "OFF",
+			PressFirst = { Path = UiSpec.Settings.AudioTab, Until = "RacerSettings/Panel/Face/SoundRow" },
+		},
 		NeedSetup = { "spy" },
 		Expect = {
-			Remote = false,
-			After = { "sound_label_on", "sound_probe_restored", "cue_sounds_restored", "sound_fixtures_restored" },
+			Remote = { Name = "SetAudioSettings", Args = { "Muted", false } },
+			After = {
+				"sound_saved_unmuted",
+				"sound_label_on",
+				"sound_probe_restored",
+				"cue_sounds_restored",
+				"sound_fixtures_restored",
+			},
 		},
 	},
 	{
@@ -4749,18 +4840,22 @@ UiSpec.RaceMapLook = {
 -- values: a change there moves them here.
 UiSpec.Feedback = {
 	Module = "UiFeedback", -- ModuleScript in StarterPlayerScripts.Client
-	Folder = "ImpactSounds", -- ReplicatedStorage copy of ServerStorage.ImpactSounds
-	Group = "UiSfx", -- SoundGroup under SoundService holding one Sound per cue
+	Folder = "AudioBank", -- ReplicatedStorage copy of ServerStorage.AudioBank (docs/AUDIO_SPEC.md 1)
+	Group = "UiSfx", -- SoundGroup under SoundService: each cue play clones its bank Sound in here
 	FxGui = "UiFx",
 	ProbeGui = "UiTestFeedbackProbe", -- the test's own guis, destroyed at the end of the scenario
-	Impacts = { "Tap", "Thunk", "Crack", "Boom", "Slash" },
-	MaxExtras = 4,
-	ServerSetup = "impact_sounds_report",
-	ServerAttr = "UiTestImpactSounds", -- ReplicatedStorage attribute: JSON list { Name, Class, SoundId }
+	ServerSetup = "audio_bank_report",
+	ServerAttr = "UiTestAudioBank", -- ReplicatedStorage attribute: JSON list { Name, Class, SoundId }
 	ReportWait = 5, -- s for that attribute to replicate
 	LoadWait = 20, -- s for the folder, the group and every Sound's TimeLength
-	RateCue = "Toggle", -- a cue with a sound and no motion
-	RateLimit = 0.05,
+	RateCue = "Toggle", -- a cue with a sound, no motion and the default cooldown
+	RateLimit = 0.05, -- UiFeedbackRules.DEFAULT_COOLDOWN
+	VariantCue = "RaceStep", -- round-robin: never the same key twice in a row (AUDIO_SPEC 3)
+	VariantPlays = 8,
+	VoicesCue = "MoneyBig", -- Voices = 3: never more than that many at once
+	RarePlusCue = "RollCommon", -- ROLL SOUNDS = Rare+ silences it (Shared/AudioSettings, Lane A)
+	MuteProbeCue = "RaceRunWind", -- a looped cue held across the sound_off / sound_on clicks
+	MuteFreshCue = "TabSwitch", -- played while muted: silent at once
 	PlayedWait = 0.3, -- s for Sound.Played to arrive
 	MaxPieces = 24,
 	BurstGone = 1, -- s: a Burst's pieces are gone
@@ -4771,9 +4866,9 @@ UiSpec.Feedback = {
 	PopPeak = 1.05, -- the gui's on-screen width grows at least this much (Pop is +12%)
 }
 table.insert(UiSpec.ServerSetup, {
-	Id = "impact_sounds_report",
+	Id = "audio_bank_report",
 	When = "asked for by ui_feedback through UiTestSetupRequest",
-	What = "Publishes what ServerStorage.ImpactSounds holds as ReplicatedStorage attribute UiTestImpactSounds.",
+	What = "Publishes what ServerStorage.AudioBank holds as ReplicatedStorage attribute UiTestAudioBank.",
 })
 
 local SIDEKICKS = "RacerSidekicks/Canvas"

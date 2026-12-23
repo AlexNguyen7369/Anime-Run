@@ -527,10 +527,15 @@ Atmosphere = {
   soft step half way up the fade and the faint top). With the setting off the normal look is unchanged.
 
 ## 6. Audio (client only)
+- Audio rehaul (owner 2026-12-23, design doc 4.58): World 1's Tournament Wasteland, Burning Cursed City, Skypeia and
+  Spirit Realm Desert loops are replaced by in-house loops that match their biome, and all 10 World 2 biomes get a loop and two
+  one-shots, and the Rift Shrine a loop (no one-shots, proposed) (`docs/AUDIO_SPEC.md` 4.6). Weather layer loops play under `Ambience`.
 - Source: in-house loops and one-shots. Agents make them with python3 (numpy filtered noise, tones, layered and
   looped seamlessly, 30-60 s, OGG) in `assets/audio/<BiomeKey>/` and upload them under the owner's account (owner
-  2026-10-30). Ids go in the ledger. Free Creator Store sounds (Lane D, owner 2026-10-30) are allowed too, with
+  2026-10-30). Ids go in the bank ledger (`src/shared/AudioBank.luau`). Free Creator Store sounds (Lane D, owner 2026-10-30) are allowed too, with
   the same ledger row (id + creator) and no official show audio.
+- Ids live in the audio bank (DD 4.33 as changed 2026-12-23, `docs/AUDIO_SPEC.md` 1); a biome module's `Audio` names bank
+  keys (`Loop = "AmbW1Wasteland"`), not asset ids, and the biome `Assets` ledger no longer holds sound ids.
 - Per biome: 1 loop and at most 2 one-shots. One-shots play at random every 10-25 s (placeholder), at random
   positions 30-80 studs from the camera, volume 0.15-0.25.
 - Loop volume is 0.3 (placeholder, per-biome override 0.2-0.45). The sounds live in a client-made `SoundGroup`
@@ -778,7 +783,7 @@ Owner redesign 2026-10-31.
 ### 9.1 Files
 - `src/shared/BiomeThemes/init.luau` plus one `src/shared/BiomeThemes/<Key>.luau` per biome, API `BiomeThemes[key]`.
 - Each biome module returns its dressing data plus `Terrain` (3.3), `Atmosphere` (5.2), `Audio`
-  (`{ Loop, OneShots, Volume, Reverb }`) and `Assets` (4.4).
+  (`{ Loop, OneShots, Volume, Reverb }`, Loop and OneShots naming audio bank keys since 2026-12-23) and `Assets` (4.4).
 - Framework: `src/shared/TerrainShape.luau` (pure), `src/server/TerrainBuilder.luau`, `src/server/BiomeAssets.luau`
   (registry), `src/client/BiomeEnvironment.client.luau` (zone, atmosphere, audio, quality hook),
   `BiomeDressing.SnapToTerrain` and mesh defs in `BiomeDressing`, the `Main.server.luau` order (3.1), the baseplate

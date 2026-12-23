@@ -3193,7 +3193,7 @@ function Scenarios.data()
 	local function viewed(record)
 		return WorldSave.View(record, WORLD)
 	end
-	local DATA_VERSION = 21 -- 21: AscensionPerks (design doc 4.52 perk list); docs/SAVE_SPEC.md: VERSION 20 adds Ascension, AscensionPoints, RebirthBest (design doc 4.52); 19 refunds and drops WorkshopLevel, WorkshopStat, Showcase (design doc 4.43); 18 adds BossCredit; 17 adds SidekickPity, SidekickLegendaryPity; 16 adds Relics, RelicGear; 15 adds Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed; 14 Gems; 13 Team; 12 Copies and Showcase; 11 RaceBestTimes
+	local DATA_VERSION = 22 -- 22: AudioSettings (design doc 4.58); 21: AscensionPerks (design doc 4.52 perk list); docs/SAVE_SPEC.md: VERSION 20 adds Ascension, AscensionPoints, RebirthBest (design doc 4.52); 19 refunds and drops WorkshopLevel, WorkshopStat, Showcase (design doc 4.43); 18 adds BossCredit; 17 adds SidekickPity, SidekickLegendaryPity; 16 adds Relics, RelicGear; 15 adds Sidekicks, CharacterGear, SidekickAutoSell, SidekickFreeUsed; 14 Gems; 13 Team; 12 Copies and Showcase; 11 RaceBestTimes
 	local checks = {}
 	local PlayerData = serverModule("PlayerData")
 	local Money = serverModule("MoneyService")
@@ -4857,7 +4857,7 @@ function Scenarios.data()
 		PlayerData.Load(pDoc, 9843)
 		PlayerData.Save(pDoc, 9843)
 		local snapshot = sDoc.data["Player_9843"] or {}
-		flag("save_is_version_21", snapshot.Version == 21, snapshot.Version, 21) -- design doc 4.52: 21 with AscensionPerks (owner 2026-12-16)
+		flag("save_is_version_22", snapshot.Version == 22, snapshot.Version, 22) -- design doc 4.58: 22 with AudioSettings; 4.52: 21 with AscensionPerks (owner 2026-12-16)
 		flag("save_has_cars_key", type(snapshot.Cars) == "table" and snapshot.Characters == nil)
 		local sorted = type(snapshot.Cars) == "table"
 		for i = 2, sorted and #snapshot.Cars or 0 do
@@ -12907,6 +12907,9 @@ Scenarios.powerups = require(script.Parent.PowerUpTests).powerups -- design doc 
 Scenarios.duel = require(script.Parent.DuelTests).duel -- docs/DUEL_SPEC.md section 4
 Scenarios.shop_purchases = require(script.Parent.ShopPurchaseTests).shop_purchases -- docs/SHOP_PURCHASES_SPEC.md
 Scenarios.environment = require(script.Parent.EnvironmentTests).environment -- docs/BIOME_DRESSING_SPEC.md
+Scenarios.biome_audio = require(script.Parent.EnvironmentTests).biome_audio -- BIOME_ENVIRONMENT_SPEC 6, AUDIO_SPEC 4.6
+Scenarios.music_state = require(script.Parent.MusicStateTests).music_state -- AUDIO_SPEC 5: slot priority, licensed then fallback
+Scenarios.music_stings = require(script.Parent.MusicStateTests).music_stings -- AUDIO_SPEC 5: stings after Rebirth, MetaAscension, DuelWin
 -- docs/BIOME_ENVIRONMENT_SPEC.md section 10 (on demand, TestConfig.OnDemand)
 do
 	local env = require(script.Parent.EnvironmentTests)
@@ -12967,6 +12970,8 @@ Scenarios.world2_welcome = require(script.Parent.World2WelcomeTests).world2_welc
 Scenarios.badges = require(script.Parent.BadgeTests).badges -- design doc 4.51, docs/BADGES_SPEC.md
 Scenarios.ascension = require(script.Parent.AscensionTests).ascension -- design doc 4.52, docs/ASCENSION_SPEC.md
 Scenarios.ascension_perks = require(script.Parent.AscensionPerkTests).ascension_perks -- design doc 4.52 perk list (owner 2026-12-16), ASCENSION_SPEC 11
+Scenarios.audio_settings = require(script.Parent.AudioSettingsTests).audio_settings -- design doc 4.58 saved sliders, AUDIO_SPEC 6, SAVE_SPEC v22
+Scenarios.audio_sound_groups = require(script.Parent.AudioSettingsTests).audio_sound_groups -- design doc 4.58, AUDIO_SPEC 2: Get, buses, Apply, Duck
 Scenarios.analytics = require(script.Parent.AnalyticsTests).analytics -- design doc 7 "Analytics", docs/ANALYTICS_SPEC.md
 -- design doc 4.46 "neon dojo trim" (2026-12-08), UPGRADE_TREE_SPEC section 5 "Colours"
 Scenarios.upgrade_tree_look = require(script.Parent.UpgradeLookTests).upgrade_tree_look

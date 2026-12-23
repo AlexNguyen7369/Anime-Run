@@ -14,12 +14,14 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Arena = require(Shared.BossArenaConfig)
 local BossCatalog = require(Shared.BossCatalog)
 local Env = require(Shared.BiomeEnvironment)
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 local LateData = require(Shared.LateData)
 local WeatherConfig = require(Shared.WeatherConfig)
 
@@ -379,13 +381,11 @@ local function configureParticles()
 	end
 end
 
--- Audio: SoundGroup "Ambience" (Volume 1) with two sub-groups A / B that crossfade. The Settings SOUND toggle
--- (Client/SoundMute) zeroes the top group Ambience, never A / B, so the crossfade may write them while muted; the
--- one-shots carry Ambience too, so a Sound made in Workspace while muted is silent with no hook.
-local ambience = SoundService:FindFirstChild("Ambience") or Instance.new("SoundGroup")
-ambience.Name = "Ambience"
-ambience.Volume = 1
-ambience.Parent = SoundService
+-- Audio (spec 6, AUDIO_SPEC 2): the bus Ambience > AmbienceDuck (Shared/SoundGroups, Lane A; Client/WorldAudio until
+-- then) holds two sub-groups A / B that crossfade. The Settings SOUND toggle (Client/SoundMute) and the AMBIENCE slider
+-- write the top group Ambience, stings duck AmbienceDuck, and the crossfade writes only A / B; the one-shots carry the
+-- bus too, so a Sound made in Workspace while muted is silent with no hook. Keys resolve through the bank (Env.Sound).
+local ambience = WorldAudio.AmbienceBus()
 local loops = {}
 for _, name in { "A", "B" } do
 	local group = Instance.new("SoundGroup")
@@ -403,7 +403,7 @@ local active, idle = loops.A, loops.B
 
 local function startLoop()
 	active, idle = idle, active
-	local row = Env.Asset(zone, audio.Loop, "Sound")
+	local row = Env.Sound(audio.Loop)
 	active.Sound:Stop()
 	active.Sound.SoundId = row and row.Id or ""
 	active.Volume = row and (audio.Volume or Env.LOOP_VOLUME) or 0
@@ -604,7 +604,7 @@ task.spawn(function()
 		task.wait(rng:NextNumber(Env.ONESHOT_EVERY.Min, Env.ONESHOT_EVERY.Max))
 		local shots = audio.OneShots or {}
 		local camera = Workspace.CurrentCamera
-		local row = #shots > 0 and Env.Asset(zone, shots[rng:NextInteger(1, #shots)], "Sound")
+		local row = #shots > 0 and Env.Sound(shots[rng:NextInteger(1, #shots)])
 		if row and camera and not reduced() then
 			local angle = rng:NextNumber(0, 2 * math.pi)
 			local dist = rng:NextNumber(Env.ONESHOT_DISTANCE.Min, Env.ONESHOT_DISTANCE.Max)
@@ -626,6 +626,53 @@ task.spawn(function()
 		end
 	end
 end)
+
+-- Weather layer (spec 6, AUDIO_SPEC 4.5): while a weather event runs, its loop plays under the ambience bus in its own
+-- group (faded over WEATHER_FADE), and WorldWeatherStart marks the change. Clear (or no event) is silence. Not cut by
+-- REDUCED EFFECTS. Values placeholders.
+local WEATHER_LOOPS =
+	{ rain = "WorldRainLoop", night = "WorldNightLoop", gold = "WorldGoldRushLoop", aurora = "WorldAuroraLoop" }
+local WEATHER_VOLUME = 0.3
+local WEATHER_FADE = 2
+local weatherGroup = ambience:FindFirstChild("AmbienceWeather")
+if not (weatherGroup and weatherGroup:IsA("SoundGroup")) then
+	weatherGroup = Instance.new("SoundGroup")
+	weatherGroup.Name = "AmbienceWeather"
+	weatherGroup.Volume = 0
+	weatherGroup.Parent = ambience
+end
+local weatherKey, weatherSound = nil, nil
+local function onWeather(first)
+	local key = WEATHER_LOOPS[ReplicatedStorage:GetAttribute("WeatherEvent") or ""]
+	if key == weatherKey then
+		return
+	end
+	weatherKey = key
+	local old = weatherSound
+	weatherSound = nil
+	TweenService:Create(weatherGroup, TweenInfo.new(WEATHER_FADE), { Volume = 0 }):Play()
+	task.delay(WEATHER_FADE, function()
+		if old then
+			old:Destroy()
+		end
+		if weatherKey ~= key or not key then
+			return
+		end
+		weatherSound =
+			WorldAudio.Sound(key, weatherGroup, { Looped = true, Volume = WEATHER_VOLUME, Group = weatherGroup })
+		if weatherSound then
+			weatherSound:Play()
+			TweenService:Create(weatherGroup, TweenInfo.new(WEATHER_FADE), { Volume = 1 }):Play()
+		end
+	end)
+	if key and not first then
+		WorldAudio.Play("WorldWeatherStart")
+	end
+end
+ReplicatedStorage:GetAttributeChangedSignal("WeatherEvent"):Connect(function()
+	onWeather(false)
+end)
+task.spawn(onWeather, true)
 
 -- REDUCED EFFECTS (spec 8): mesh shadows off and far hero detail hidden; post-FX, shadows and particles follow
 -- `reduced()` in the blend loop above

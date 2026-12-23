@@ -416,7 +416,7 @@ before any Studio work.
 
 ### 4.33 UI feedback: impact, motion and sound (owner 2026-11-04)
 - UI moments pair motion with sound and feel lively, with extra impact on big moments (roll landing, enemy defeated, Rebirth, claims, purchases). Detail and placeholder timings: `docs/UI_FEEDBACK_SPEC.md`.
-- 5 short impact sounds live in a Folder `ServerStorage/ImpactSounds`, the one place to swap one. The server copies the folder to ReplicatedStorage at start, because clients cannot read ServerStorage. Up to 4 more free Creator Store sounds: reward chime, whoosh, coin, denied. Each id and its creator is logged in the UI sound ledger (section 5 audio rules hold).
+- Every sound lives in one audio bank (`Shared/AudioBank` ledger, Folder `ServerStorage/AudioBank`, the one place to swap one); the server copies the folder to ReplicatedStorage at start, because clients cannot read ServerStorage. No cap on the number of sounds. Each id and its source (in-house script + seed, Creator Store creator, or licensed track) is logged in the bank ledger (section 5 audio rules hold). Rule changed by the owner 2026-12-23 (audio rehaul, 4.58); it replaces "5 impact sounds + up to 4 extras".
 - 4.20 still holds: motion goes through `Client/UiMotion`, display only, no animation hides a number or blocks input for more than ~0.2 s, disabled buttons do not move, panel numbers update at once. 4.28 and the roll spec's limits still hold. Reduced motion cuts the motion, not the sound; the SOUND toggle silences every cue.
 - Audit fixes from the owner's UI improvement request, owner to review: panels close on outside click (Duel excluded), Upgrades has no EXIT and hides the HUD buttons while open, Quests has a claimable badge.
 
@@ -1177,6 +1177,25 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   update only for tracks won during their own leg; pad pay still goes to everyone. (c) Only Roblox friends of the host
   fill a relay; parties (Roblox Party API) are not a lobby source.
 
+### 4.58 Audio: music, sound bank and audio settings (owner 2026-12-23)
+- Full audio rehaul. Detail, keys and placeholder timings and volumes: `docs/AUDIO_SPEC.md`.
+- Music plays in every place: one track per state (World 1 and World 2 plaza, World 1 and World 2 race, each world's
+  final biome, each boss and its Phase 2, Night Race and Gold Rush weather) plus short stings (victory, Rebirth,
+  Ascension). Each music slot has a free licensed Creator Store track as its primary and an in-house track as its
+  fallback; the fallback plays if the licensed track fails to load or is taken down (owner 2026-12-23, "Hybrid").
+- Roll audio escalates with rarity: each rarity has its own landing sting that fits inside its roll hold time
+  (`docs/ROLL_ANIMATION_SPEC.md`), the rarity is told by sound within 1 s, Legendary and above get a short silence before
+  the hit, Secret and Eternal get the game's signature sting, Eternal its darker mix. Music ducks under the big stings.
+- Every moment in `docs/AUDIO_SPEC.md` section 4 has a sound: racing, power-ups, stamina, Rebirth, Ascension, boss moves,
+  weather, portals, World 2 ambience. Repeating sounds use variants and small pitch changes; signature stings never vary.
+- Audio settings (owner 2026-12-23, "Saved sliders"): Settings has MASTER, MUSIC, SFX and AMBIENCE sliders (0-100 %,
+  default 100 / 70 / 100 / 100, placeholder), the SOUND toggle and ROLL SOUNDS (All / Rare+; Rare+ silences Common and
+  Uncommon landings). All are saved in the player's profile through the server (`AudioSettings`, `docs/SAVE_SPEC.md`,
+  VERSION 22); the server clamps every value. The SOUND toggle now persists; it still silences everything.
+- Audio stays on Sound and SoundGroup (top groups `Music`, `UiSfx`, `WorldSfx`, `Ambience`); the 4.33 mute rules hold.
+- Section 5 holds for every sound: made in-house or free Creator Store / Roblox-licensed, no show audio, no theme
+  melody, no voice line and no sound-alike character voice. Boss roars and screams are synthesized, never a voice.
+
 ## 5. Characters and intellectual property (owner 2026-10-28)
 
 - Characters are **based on real anime characters with tweaked names** (parody look-alikes), e.g. "Narito" for a
@@ -1188,7 +1207,10 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
   - Never use an official character name, series title, logo, sound, voice line or ripped model / texture. Character
     art is made in-house. World art, VFX and audio are made in-house or taken from free Roblox Creator Store assets
     (owner 2026-10-30): free only, no anime IP in them (no fan-made character models, show symbols or ripped
-    assets), every script stripped, each id and its creator logged in the biome asset ledger.
+    assets), every script stripped, each id and its creator logged in the biome asset ledger. Music may also be a free
+    Roblox-licensed Creator Store track (4.58, owner 2026-12-23), never a cover of or named after anime music, nor
+    titled close to an anime technique or term (owner 2026-12-23), and heard by the owner before it ships; audio ids
+    and their source are logged in the audio bank ledger (`src/shared/AudioBank.luau`, 4.33).
   - Real character or series names never appear in the game title, description, thumbnails, icons, badges or
     developer product names.
   - Keep one list of every parody and its source (`docs/CHARACTER_GACHA_SPEC.md`) so a takedown can be answered by
@@ -1241,14 +1263,14 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 ## 7. Technical and data requirements
 
 - Rojo project, Luau, `--!nonstrict`, tabs, same layout as IVS (`src/shared`, `src/server`, `src/client`).
-- Save (`PlayerData` VERSION 21: 20 added 4.52 Ascension's `Ascension`, `AscensionPoints` and `RebirthBest`, 21 added the 4.52 perks' `AscensionPerks` (owner 2026-12-16); the shipped list is the rule, CORE-11, owner 2026-11-30, approved as recommended): `Money`, `Gems`,
+- Save (`PlayerData` VERSION 22: 20 added 4.52 Ascension's `Ascension`, `AscensionPoints` and `RebirthBest`, 21 added the 4.52 perks' `AscensionPerks` (owner 2026-12-16), 22 added 4.58's `AudioSettings` (owner 2026-12-23); the shipped list is the rule, CORE-11, owner 2026-11-30, approved as recommended): `Money`, `Gems`,
   `BossCredit`, `LastBossTeam`, `Sidekicks`, `CharacterGear`, `SidekickAutoSell`, `SidekickFreeUsed`, `SidekickPity`,
   `SidekickLegendaryPity`, `Relics`, `RelicGear`, `Cars` (sorted owned character ids; the IVS key name stays), `Copies`,
   `Team = { id1, id2, id3 }`, `Equipped`, `Rolls`, `StatAlloc` (incl. `Stamina`), `AutoSell`, `AutoSellChance`, `Upgrades`,
   `BestTrack`, `TurboCount`, `RebirthLevel`, `Boosts` and `ActiveBoosts` (potions), `DailyStreak`, `DailyLast`, the quest
   keys (`QuestDailyKey`, `QuestWeeklyKey`, `QuestDaily`, `QuestWeekly`, `QuestDailyClaimed`, `QuestWeeklyClaimed`),
   `OwnedAuras`, `OwnedTrails`, `SlotItems`, `MoneyEarned`, `DuelWins`, `Receipts`, `Codes`, `Checkpoint`, `RaceBestTimes`,
-  `OfflineAt`, `Version`; World 2's own keys under `Worlds.W2` (`BestTrack`, `Checkpoint`, `RaceBestTimes`, `Team`,
+  `OfflineAt`, `AudioSettings` (4.58), `Version`; World 2's own keys under `Worlds.W2` (`BestTrack`, `Checkpoint`, `RaceBestTimes`, `Team`,
   `Equipped`, `Awakening`, `Welcomed`; `WORLD2_SPEC` "Save"); `GiftMailbox` and `GiftReceipts`; the session bookkeeping
   below. `Speed` is no longer written (old saves keep it, never read). (`Showcase`, `WorkshopLevel` and `WorkshopStat` dropped 2026-11-11, 4.43.) Unknown ids are kept. Stamina is never saved. Pass ownership is never saved: Roblox owns it.
   Boss-event fields (owner 2026-11-04): `docs/BOSS_EVENT_SPEC.md`.
@@ -1297,6 +1319,8 @@ Spec: `docs/PORTAL_MOTION_SPEC.md`; drafts `docs/PORTAL_MOTION_DRAFT.md`.
 None open here; 4.25 marks its own open question.
 
 ## Change log
+- 2026-12-23: owner, verbatim "i want an audio rehaul ... i want a full mraket research before going ahead with the design and implementation", approved the lead's plan and picked "Hybrid (Recommended)" music, "Saved sliders (Recommended)", "Yes, rewrite them" and "Listening page (Recommended)": adds 4.58 Audio (music, audio bank, saved audio settings, `docs/AUDIO_SPEC.md`, SAVE VERSION 22); 4.33's "5 impact sounds + up to 4 extras" becomes one uncapped audio bank; music and per-category volume come into scope. Also in the approved plan: the SOUND toggle is now saved; new ROLL SOUNDS (All / Rare+); World 1's Tournament Wasteland, Burning Cursed City, Skypeia and Spirit Realm Desert loops are replaced; the button press tick becomes bank key `UiPress` (UI_FEEDBACK_SPEC 1's `HudPressSound` pin retired; the harness pin is changed by test-writer); audio ids move from biome ledgers into the bank.
+- 2026-12-23: owner picked "Swap it (Recommended)" for the licensed World 2 plaza track "Infinite Void" (close to a Jujutsu Kaisen technique name) and "I'll listen first (Recommended)" for the 15 licensed tracks: section 5's licensed-track safeguard now also bars titles close to an anime technique or term, and every licensed track is heard by the owner before it ships. MusW2Plaza becomes APM "Crystal City" (1842959451).
 - 2026-12-22: owner, asked by the lead on OWNER_QUESTIONS "Daily rewards: footer wording and phone layout", picked "Desktop layout (Recommended)" (phone layout only; the footer wording and the `gift_account_bound_disabled` click stay open): Daily rewards keep the desktop layout on phones, Days 1 to 6 in three columns with Day 7 as a fourth, the same on every screen size, no separate phone layout (4.46 "Daily rewards", HUD_LAYOUT_SPEC 6). The phone-only check `daily_phone_day7_below_grid` is retired (replaced by `daily_desktop_featured_full_height`) and `daily_live_columns` now expects the desktop columns everywhere (L47, L47-T).
 - 2026-12-21: owner, verbatim: "continue, merge each fix as agents report, go ahead and merge read me to main and any use reccomendations for owner questions". The lead's recommendations, now rules: 4.46 phone Index 3 columns (was 5); duel panels move into the shared 4.42 band (DUEL_SPEC 3 rewritten); the bag cap counts only the characters of this world's cast (BAG_AND_AUTOSELL_SPEC); an event-only character wears its own model (CHARACTER_GACHA_SPEC); far power-up rings and the altar model hold still, and the boss line's refill puffs and gradual close-up are written (POWERUP_SPEC, SIDEKICK_SPEC, BOSS_EVENT_SPEC); boss team smoke is a team effect, not a boss effect, so fewer puffs under REDUCED EFFECTS stands; the 11 block-built models (and boss_golem's loft fix) and 77 portraits are re-rendered with the fixes and re-uploaded.
 - 2026-12-21: owner, verbatim: "option a, hide the team row while a panel is open": at viewport height 500 or less the team row (`TeamHud`, `OpenTeam`) hides while a panel is open, as the Auto / Upgrade pair does (4.27).

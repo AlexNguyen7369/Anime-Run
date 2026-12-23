@@ -712,11 +712,10 @@ return {
 		Volume = 0.3,
 		Reverb = "StoneCorridor",
 	},
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Reviewed is left for the rules auditor (spec 4.1).
-	-- Sound rows: Creator Store audio ids used directly (no insert, nothing to strip); creator, free and public-domain
-	-- checked on economy.roblox.com asset details 2026-10-31.
+	-- Sounds: Audio names bank keys (Shared/AudioBank, BIOME_ENVIRONMENT_SPEC 6); this ledger holds no sound ids (2026-12-23).
 	Assets = {
 		CollapsedEscalatorMesh = meshRow(
 			"rbxassetid://95717321326261",
@@ -970,30 +969,6 @@ return {
 			Lane = "A",
 			Prompt = "in-house plain dark underground skybox, 6 faces 1024 px, near-black blue-grey with a faint lighter band low on the sides",
 			Notes = "drawn with python3 + numpy (assets/biomes/Desert/draw_textures.py)",
-			Reviewed = SIGNED,
-		},
-		AmbTunnelHum = {
-			Kind = "Sound",
-			Id = "rbxassetid://9112795463",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9112795463: Hollow Rumble 1, deep steady drone, dark, loop, 106 s (tunnel hum and ventilation drone)",
-			Reviewed = SIGNED,
-		},
-		SfxTrainRumble = {
-			Kind = "Sound",
-			Id = "rbxassetid://9117150616",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9117150616: old elevated train pass-by, track clack, metal rattle, brake squeal, 30 s (a distant train rumble; no announcement)",
-			Reviewed = SIGNED,
-		},
-		SfxChime = {
-			Kind = "Sound",
-			Id = "rbxassetid://9125491593",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9125491593: Door Chimes Various Tone Sequences Door Bell, generic tone sequence, 5 s (a made-up chime; never a real station melody)",
 			Reviewed = SIGNED,
 		},
 	},

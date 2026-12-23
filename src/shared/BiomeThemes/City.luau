@@ -307,11 +307,10 @@ return {
 		Clouds = { Cover = 0.35, Density = 0.35, Color = hex("FFFFFF") },
 	}),
 	Audio = { Loop = "AmbCityPark", OneShots = { "SfxRobotServo", "SfxSchoolChime" }, Volume = 0.3, Reverb = "City" },
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Reviewed is left for the rules auditor (spec 4.1).
-	-- Sound rows: Creator Store audio ids used directly (no insert, nothing to strip); creator and description checked
-	-- on economy.roblox.com asset details 2026-10-31.
+	-- Sounds: Audio names bank keys (Shared/AudioBank, BIOME_ENVIRONMENT_SPEC 6); this ledger holds no sound ids (2026-12-23).
 	Assets = {
 		AcademyTowerMesh = meshRow(
 			"rbxassetid://115906473849228",
@@ -409,29 +408,5 @@ return {
 		TrainingRobotTex = textureRow("rbxassetid://115408430161884", "TrainingRobotMesh"),
 		OfficeBlockTex = textureRow("rbxassetid://78990773065293", "OfficeBlockMesh"),
 		ShopFrontTex = textureRow("rbxassetid://78923597411725", "ShopFrontMesh"),
-		AmbCityPark = {
-			Kind = "Sound",
-			Id = "rbxassetid://9112841159",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9112841159: Parking Lot Ambience 1, distant freeway, light wind, birds and voices, loop, 36 s (orchestrator default 2026-10-31: birds plus far voices over a city bed)",
-		},
-		SfxRobotServo = {
-			Kind = "Sound",
-			Id = "rbxassetid://9118331528",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9118331528: Robot Servo 1, big low end clunks and switches, slow, strained, 6.5 s",
-		},
-		SfxSchoolChime = {
-			Kind = "Sound",
-			Id = "rbxassetid://9125491820",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9125491820: Door Chimes Various Tone Sequences Door Bell 12, tone sequence, 4.9 s (stands in for a school chime)",
-		},
 	},
 }

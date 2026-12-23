@@ -1888,23 +1888,38 @@ RUNTIME["RacerSettings/Panel"] = function(out, frame, input)
 	local g = racerChrome(out, frame, input.Small, u)
 	g.tabsRow("Face/Header/Face/CategoryTabs")
 	local left, width = 56 + u(SPACE.Inset), g.W - 112 - 2 * u(SPACE.Inset)
-	local keys = { "Sound", "Effects", "Auto", "TrackCamera", "Ghost", "AutoSell" } -- + GHOST (design doc 4.54)
+	-- SETTINGS and AUDIO rows (design doc 4.58, HUD_LAYOUT_SPEC 4: SOUND moved to AUDIO); both share the longer list's
+	-- row height. A slider takes 55 % of the row, the ROLL SOUNDS pill two switch widths, a switch one.
+	local lists = {
+		{ "Effects", "Auto", "TrackCamera", "Ghost", "AutoSell" }, -- + GHOST (design doc 4.54)
+		{ "Sound", "Master", "Music", "Sfx", "Ambience", "RollSounds" },
+	}
+	local most = math.max(#lists[1], #lists[2])
 	local gap = u(SPACE.Gap)
-	local rowH = math.floor((g.Height - (#keys - 1) * gap) / #keys)
+	local rowH = math.floor((g.Height - (most - 1) * gap) / most)
 	local toggleH = math.min(u(SPACE.ButtonSmall), rowH - u(SPACE.Inner))
 	local toggleW = 2 * toggleH
 	local slant = math.floor(rowH / 2) + u(SPACE.Inner)
-	for i, key in keys do
-		local row = key .. "Row"
-		g.put("Face/" .. row, placeProps(left, g.Top + (i - 1) * (rowH + gap), width, rowH))
-		g.put(
-			"Face/" .. row .. "/Face/" .. key .. "Name",
-			placeProps(slant, 0, width - 2 * slant - toggleW - u(SPACE.Inner), rowH)
-		)
-		g.put(
-			"Face/" .. row .. "/Face/" .. key .. "Toggle",
-			placeProps(width - slant - toggleW, math.floor((rowH - toggleH) / 2), toggleW, toggleH)
-		)
+	local SLIDERS = { Master = true, Music = true, Sfx = true, Ambience = true }
+	for _, keys in lists do
+		for i, key in keys do
+			local row = key .. "Row"
+			local controlW = if SLIDERS[key]
+				then math.floor(width * 0.55)
+				elseif key == "RollSounds" then 2 * toggleW + u(SPACE.Inner)
+				else toggleW
+			g.put("Face/" .. row, placeProps(left, g.Top + (i - 1) * (rowH + gap), width, rowH))
+			g.put(
+				"Face/" .. row .. "/Face/" .. key .. "Name",
+				placeProps(slant, 0, width - 2 * slant - controlW - u(SPACE.Inner), rowH)
+			)
+			if not SLIDERS[key] and key ~= "RollSounds" then
+				g.put(
+					"Face/" .. row .. "/Face/" .. key .. "Toggle",
+					placeProps(width - slant - toggleW, math.floor((rowH - toggleH) / 2), toggleW, toggleH)
+				)
+			end
+		end
 	end
 	g.footer("Face/AnimeFooterLine", input.Scale)
 	local host = g.put("Face/PlayerProfile", placeProps(left, g.Top, width, g.Height))

@@ -290,7 +290,7 @@ return {
 		},
 	}),
 	Audio = { Loop = "AmbForest", OneShots = { "SfxWoodpecker", "SfxWindChime" }, Volume = 0.3, Reverb = "Forest" },
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Tris is the generation cap.
 	Assets = {
@@ -400,30 +400,6 @@ return {
 			Creator = "Olivercove",
 			Reviewed = LEDGER_REVIEW,
 			Notes = "Creator Store 8416719130 (clear day skybox, plain gradient); no scripts",
-		},
-		AmbForest = {
-			Kind = "Sound",
-			Id = "rbxassetid://9112806209",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Reviewed = LEDGER_REVIEW,
-			Notes = "Creator Store 9112806209: dawn forest ambience loop (birds, leaves, wind), 46 s",
-		},
-		SfxWoodpecker = {
-			Kind = "Sound",
-			Id = "rbxassetid://1845384510",
-			Lane = "D",
-			Creator = "APMOfficial",
-			Reviewed = LEDGER_REVIEW,
-			Notes = "Creator Store 1845384510: woodpecker knock, 5.8 s",
-		},
-		SfxWindChime = {
-			Kind = "Sound",
-			Id = "rbxassetid://9120749869",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Reviewed = LEDGER_REVIEW,
-			Notes = "Creator Store 9120749869: glass and ceramic wind chimes, 7.5 s",
 		},
 	},
 }
