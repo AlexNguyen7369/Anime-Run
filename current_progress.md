@@ -588,8 +588,9 @@
 584. 2026-12-23 — Alex Nguyen — Studio W1 fixes on feature/alex/audio-rehaul: AudioSettings.CleanField kept Muted=false as nil so unmuting never applied or saved (fixed, audio_settings 45→47 red first); ui_layout's settings model ported to the SETTINGS/AUDIO two-tab rows.
 585. 2026-12-23 — Alex Nguyen — Owner ruling: World 2 plaza licensed track "Infinite Void" swapped for APM "Crystal City" (1842959451), bank regenerated, AUDIO_SPEC 8 records the ruling and the listen-before-ship rule.
 586. 2026-12-23 — Alex Nguyen — Second audio rules-audit fixes: duck floor moved into AUDIO_SPEC 2, loudness check skips only gated readings (BossDefeat LUFS accepted, 490 checks), owner's 2026-12-23 licensed-track ruling written into DD section 5 and the change log, licensed rows marked "not heard yet"; merged PR #52 and origin/main in.
+587. 2026-12-23 — Alex Nguyen — Finished the audio rehaul Studio checks (W2 server 177/0, UI 139/6 same as baseline, none from audio) and merged it to main as PR #53.
 
 ## What's next
-**Owner listens to the 15 licensed tracks on the listening page; then finish the Studio World 2 run and open and merge the audio PR to main.**
+**Owner listens to the 15 licensed tracks on the listening page and marks each Keep, Swap or Drop; then record them as heard in the bank ledger.**
 
-**Why this is next:** the owner ruled every licensed track is heard before it ships (AUDIO_SPEC 8), and that listen is the last gate before the owner's merge go-ahead applies.
+**Why this is next:** AUDIO_SPEC 8 says every licensed track is heard by the owner before it ships, and that listen is the last audio gate before publishing.

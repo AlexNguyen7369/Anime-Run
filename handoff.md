@@ -1,3 +1,9 @@
+## RESUME HERE (2026-12-23 14:55, lead): audio rehaul merged to main (PR #53)
+- Owner go-ahead "keep going, merge when W2 finishes" used for PR #53 (feature/alex/audio-rehaul). Main now has DD 4.58, docs/AUDIO_SPEC.md, SAVE v22 AudioSettings, AudioBank (207 keys, 162 uploaded, all Approved), Music.client, ambience both worlds, boss/weather/portal audio, AUDIO tab sliders.
+- Owed by the owner before publishing (on hold anyway): hear the 15 licensed picks on the listening page https://claude.ai/artifact/GPA22FSgspU2fMyRjcpWs9 (Keep/Swap/Drop, stored in its `reviews` db), then mark REVIEWED_L heard in tools/audio/write_bank.py and regenerate the bank; in-game listening pass both worlds.
+- Studio at merge: W1 3d4bcb1f-aee4-4bad-a5ae-4775be632beb, W2 7015b838-dfc6-443f-8958-6b81bc21be6b; Rojo serves /home/dev/AnimeRun/repo (ports 34881 W1, 34882 W2). W2 UI 139/6: ui_character_icons fails on the Index portrait size (IndexAnimeStyle.luau:764, pixel height vs 0.53 scale), not audio; worth its own fix.
+- Next: the owner's licensed-track listen, then the owner's next task.
+
 ## RESUME HERE (2026-12-23, lead): audio rehaul on feature/alex/audio-rehaul (worktree agents/audio)
 - Owner 2026-12-23: plan approved, "approved all" samples, then "keep going, merge when lanes finish" (go-ahead for lanes -> audio-rehaul -> main PR once green). Rules: DD 4.58, docs/AUDIO_SPEC.md, SAVE v22, HUD_LAYOUT_SPEC 4 AUDIO tab (proposed). Contract: tools/audio/PHASE2_CONTRACT.md.
 - Lanes: A agent-1 feature/alex/audio-mix (SoundGroups helpers, AudioSettings, PlayerData v22, SetAudioSettings, AUDIO tab); B agent-2 feature/alex/audio-cues (AudioBank from assets/audio/ledger.json + legacy_biome_sounds.json, UiFeedback, call sites); C agent-3 feature/alex/audio-world (Music.client, UiFeedbackCues/World, biome Audio keys, boss/world wiring).
