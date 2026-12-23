@@ -174,6 +174,14 @@ function Tests.audio_settings()
 		task.wait(1.05)
 		flag("rate_limit_window_passes", (service.Set(p, "Muted", true)) == true)
 		flag("muted_saved", service.Snapshot(p).Muted == true)
+		-- 2026-12-23 Studio: CleanField turned false into nil (`x and x or nil`), so an unmute was never applied or saved
+		flag(
+			"clean_field_keeps_false",
+			config.CleanField("Muted", false) == false,
+			tostring(config.CleanField("Muted", false))
+		)
+		task.wait(1.05)
+		flag("unmute_saved", (service.Set(p, "Muted", false)) == true and service.Snapshot(p).Muted == false)
 		flag(
 			"rare_plus_set",
 			(service.Set(p, "RollSounds", "Rare+")) == true and service.Snapshot(p).RollSounds == "Rare+"

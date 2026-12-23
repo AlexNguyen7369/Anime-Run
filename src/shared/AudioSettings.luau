@@ -33,7 +33,7 @@ function AudioSettings.CleanField(key, value)
 	if isVolumeKey(key) then
 		return AudioSettings.CleanVolume(value)
 	elseif key == "Muted" then
-		return type(value) == "boolean" and value or nil
+		return if type(value) == "boolean" then value else nil -- not `and value or nil`: false would turn into nil
 	elseif key == "RollSounds" then
 		return table.find(AudioSettings.ROLL_SOUNDS, value) and value or nil
 	end

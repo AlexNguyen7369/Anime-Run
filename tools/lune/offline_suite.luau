@@ -86,7 +86,7 @@ local GREEN = {
 		{ "Scenarios.badges", 73 }, -- design doc 4.51 (2026-12-08); 73 with BadgeAwarded notify (2026-12-23)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.ascension_perks", 98 }, -- design doc 4.52 perk list (owner 2026-12-16)
-		{ "Scenarios.audio_settings", 45 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
+		{ "Scenarios.audio_settings", 47 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
 		{ "Scenarios.audio_sound_groups", 40 }, -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		{ "Scenarios.analytics", 132, { FRAMES = "1" } }, -- design doc 7 "Analytics" (2026-12-09; funnel steps 9-11 2026-12-16)
 		{ "Scenarios.ghost_race", 45, { FRAMES = "1" } }, -- design doc 4.54 Ghost races (2026-12-16)
@@ -210,7 +210,7 @@ local GREEN = {
 		{ "Scenarios.badges", 74 }, -- design doc 4.51 (2026-12-08); 74 with BadgeAwarded notify (2026-12-23)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.ascension_perks", 98 }, -- design doc 4.52 perk list (owner 2026-12-16)
-		{ "Scenarios.audio_settings", 45 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
+		{ "Scenarios.audio_settings", 47 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
 		{ "Scenarios.audio_sound_groups", 40 }, -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		{ "Scenarios.analytics", 128, { FRAMES = "1" } }, -- design doc 7 "Analytics" (2026-12-09; funnel steps 9-11 2026-12-16)
 		{ "Scenarios.ghost_race", 45, { FRAMES = "1" } }, -- design doc 4.54 Ghost races (2026-12-16)
