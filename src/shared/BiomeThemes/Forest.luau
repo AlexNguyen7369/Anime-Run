@@ -188,12 +188,12 @@ return {
 		},
 	}),
 	Audio = {
-		Loop = "AmbWastelandWind",
+		Loop = "AmbW1Wasteland",
 		OneShots = { "SfxRockCrack", "SfxPebbles" },
 		Volume = 0.35,
 		Reverb = "Mountains",
 	},
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Tris is the generation cap.
 	Assets = {
@@ -273,30 +273,6 @@ return {
 			Lane = "D",
 			Creator = "Tarbunlier",
 			Notes = "Creator Store 11088930981 (Arid Sky: hazy pale sky, plain clouds); no scripts",
-		},
-		AmbWastelandWind = {
-			Kind = "Sound",
-			Id = "rbxassetid://102354126031648",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "Vibe Shift Studios",
-			Notes = "Creator Store 102354126031648: desert_wind_loop, 10 s (verified creator)",
-		},
-		SfxRockCrack = {
-			Kind = "Sound",
-			Id = "rbxassetid://9125869504",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9125869504: rock cracks, rock-on-rock impact with debris, 1.3 s",
-		},
-		SfxPebbles = {
-			Kind = "Sound",
-			Id = "rbxassetid://9117270138",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9117270138: pebbles movement, small handfuls, 5.9 s",
 		},
 	},
 }

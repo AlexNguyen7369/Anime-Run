@@ -3,11 +3,15 @@
 -- docs/HUB_BUILD_CONTRACT.md). Server/HubPrompts decides every press and sends Remotes.HubPrompt to that player; this only
 -- opens what it is told (PanelSwitch; the Market on the tab it names) or shows the denied text for a moment. It never decides
 -- eligibility. The Bosses popup is Client/BossEventUi's own: it opens on the same rule from the replicated RebirthBest (design doc 4.52)
--- (BossGateConfig.PromptOpens), so "Bosses" needs nothing here.
+-- (BossGateConfig.PromptOpens), so "Bosses" needs nothing here. A denial right after this player pressed the boss gate's
+-- prompt plays WorldGateLocked (AUDIO_SPEC 4.5; the answer does not name its prompt, the press does).
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
+local GateConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BossGateConfig"))
 local UiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiTheme"))
 
 local SHOW = 2.5 -- seconds the denied text stays (proposed)
@@ -15,6 +19,7 @@ local DISPLAY_ORDER = 60 -- over the HUD and panels, under the read-only notice 
 local TOP = 120 -- px from the top (under the top bar and the HUD row; proposed)
 -- The Market's tab names (HubLayout.Prompts Tab) -> MarketUi's kinds
 local MARKET_KIND = { Potions = "Potion", Trails = "Trail", Auras = "Aura" }
+local GATE_ANSWER = 2 -- s: a denial this soon after the gate's press is the gate's (proposed)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -55,12 +60,23 @@ local function denied(text)
 	end)
 end
 
+local gatePressAt = -math.huge
+ProximityPromptService.PromptTriggered:Connect(function(prompt)
+	if prompt.Name == GateConfig.PROMPT then
+		gatePressAt = os.clock()
+	end
+end)
+
 local function open(result)
 	if type(result) ~= "table" then
 		return
 	end
 	if type(result.Denied) == "string" then
 		denied(result.Denied)
+		if os.clock() - gatePressAt <= GATE_ANSWER then
+			gatePressAt = -math.huge
+			WorldAudio.Play("WorldGateLocked", plate)
+		end
 		return
 	end
 	local panel = result.Open

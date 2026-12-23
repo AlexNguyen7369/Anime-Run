@@ -1,6 +1,8 @@
 --!nonstrict
 -- The boss rewards popup (design doc 4.37, docs/BOSS_EVENT_SPEC.md "Rewards"). Contract: Client/UiTest/UiBossPhase2. Display only: the
 -- server already paid; this shows RunEvent's BossRewards once the player is out of the event, and leaves the way for any open panel.
+-- Sounds (docs/AUDIO_SPEC.md 4.4, Client/WorldAudio): the message's Outcome on arrival, Defeated BossVictory, Survived BossDefeat.
+-- BossVictory is the boss win's only sting (MusStingVictory on top would stack two ducks to 0; its moment is the lead's call).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,6 +20,7 @@ local DojoHandscroll = require(script.Parent:WaitForChild("DojoHandscroll"))
 local AnimeSkin = require(script.Parent:WaitForChild("AnimeSkin"))
 local PanelFrame = require(script.Parent:WaitForChild("PanelFrame"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 
 -- R1 "Victory banner" (BOSS_EVENT_SPEC "Rewards", owner 2026-11-10). Proposed: sizes in the Index frame's units, rows
@@ -235,6 +238,11 @@ ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RunEvent").OnClientEvent
 		return
 	end
 	message, seen = ev, false
+	if ev.Outcome == "Defeated" then
+		WorldAudio.Play("BossVictory")
+	elseif ev.Outcome == "Survived" then
+		WorldAudio.Play("BossDefeat")
+	end
 	title.Text = ev.Outcome == "Survived" and "Fully Adapted Raga survived" or BossCatalog.Get(ev.Boss).DefeatedTitle
 	total, share, countAt = tonumber(ev.Damage) or 0, tonumber(ev.Share), nil
 	count(1)
@@ -266,7 +274,7 @@ RunService.Heartbeat:Connect(function()
 		closing = false
 		panel.Visible = true
 		DojoHandscroll.Open(panel) -- design doc 4.46: unrolls from its centre, the close live as it shows
-		UiFeedback.Play("ToastHigh")
+		UiFeedback.Play("ToastHigh") -- the win's sting is BossVictory at the message (one victory sound, no stacked ducks)
 		countAt = os.clock()
 	end
 	if countAt then

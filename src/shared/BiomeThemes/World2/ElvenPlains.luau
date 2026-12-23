@@ -19,7 +19,7 @@ return Kit.fromDraft("ElvenPlains", require(script.Parent.ElvenPlainsDraft), {
 		Materials = { Corridor = M.Grass, Ridge = M.Grass, Cliff = M.Rock, Bed = M.Ground },
 		CliffSlope = 0.9,
 	},
-	Audio = { Volume = 0.35 }, -- no sounds yet
+	Audio = { Loop = "AmbW2ElvenPlains", OneShots = { "AmbW2ElvenPlains_A", "AmbW2ElvenPlains_B" }, Volume = 0.35 }, -- bank keys (AUDIO_SPEC 4.6)
 	-- Asset ledger (spec 4.4): one Lane B row per exported draft mesh. Id is set by tools/blender/world2/upload_props.py,
 	-- Reviewed by the rules audit; until both are set the registry builds the parts fallback.
 	Assets = {

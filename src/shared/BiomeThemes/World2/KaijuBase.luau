@@ -19,7 +19,7 @@ return Kit.fromDraft("KaijuBase", require(script.Parent.KaijuBaseDraft), {
 		Materials = { Corridor = M.Ground, Ridge = M.Ground, Cliff = M.Rock, Bed = M.Ground },
 		CliffSlope = 0.9,
 	},
-	Audio = { Volume = 0.35 }, -- no sounds yet
+	Audio = { Loop = "AmbW2KaijuBase", OneShots = { "AmbW2KaijuBase_A", "AmbW2KaijuBase_B" }, Volume = 0.35 }, -- bank keys (AUDIO_SPEC 4.6)
 	-- Asset ledger (spec 4.4): one Lane B row per exported draft mesh. Id is set by tools/blender/world2/upload_props.py,
 	-- Reviewed by the rules audit; until both are set the registry builds the parts fallback.
 	Assets = {

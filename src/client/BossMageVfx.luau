@@ -28,6 +28,8 @@
 -- Effects off (design doc 4.37 "Boss effects have no reduced version", BOSS_EVENT_SPEC "Effects setting"): under ReduceEffects or
 -- Roblox Reduced Motion nothing is drawn but the strike marks, the room is not dimmed; LastStrikes and LastImpact still log every
 -- strike. The capture (BossVfx.ScrubTime, Studio only) holds the effects with Kit.hold: delays go through Kit.after.
+-- Sounds (docs/AUDIO_SPEC.md 4.4) play with effects on or off: Client/WorldAudio cues, 3D on her Torso (Lightning, Barrage) or
+-- the golem's FistR (Slam, Sweep), 2D before the model loads.
 local HttpService = game:GetService("HttpService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -43,6 +45,7 @@ local Poses =
 	require(Shared:WaitForChild("LateData")).Get(require(Shared:WaitForChild("BossCatalog")).Get("boss_mage").Poses)
 local BossVfx = require(script.Parent:WaitForChild("BossVfx"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 
 local Kit = BossVfx.Kit
 local sequence = Kit.sequence
@@ -319,6 +322,12 @@ local chargeRays, chargeFlare = {}, nil -- its starburst: two rays facing the ca
 
 local function reduced()
 	return UiMotion.Reduced()
+end
+
+-- A part of her rig or the golem's, nil before its model loads: a 3D cue's spot (nil plays it 2D)
+local function rigPart(rig, name)
+	local model = rig and rig.Model
+	return model and model:FindFirstChild(name, true)
 end
 
 -- The same generator on every client for one move of one cycle: the schedule start and the cycle number, both from server time.
@@ -720,7 +729,7 @@ local function staffBurst(tip)
 end
 
 local function playLightning()
-	-- cue: MageLightning (a crack of thunder)
+	WorldAudio.PlayAt("MageLightning", rigPart(mage.Her, "Torso"))
 	local list, rng = plan("Lightning")
 	logStrikes("Lightning", list)
 	if reduced() then
@@ -853,7 +862,7 @@ local function playGather()
 end
 
 local function playSlam()
-	-- cue: GolemSlam (a deep thud)
+	WorldAudio.PlayAt("GolemSlam", rigPart(mage.Golem, "FistR"))
 	local fist = mage:GolemFrame("FistR").Position:Lerp(mage:GolemFrame("FistL").Position, 0.5)
 	local at = Vector3.new(fist.X, Arena.Y + 0.3, fist.Z)
 	if reduced() then -- effects off: the hit logged only
@@ -975,7 +984,7 @@ end
 
 -- The sweep's hit (its dust is SWEEP_ROWS, from the fist).
 local function playSweep()
-	-- cue: GolemSweep (a grinding rush)
+	WorldAudio.PlayAt("GolemSweep", rigPart(mage.Golem, "FistR"))
 	Kit.impact("Sweep", Arena.Center, 1.2, 20, 0.5)
 	return 0
 end
@@ -1183,7 +1192,7 @@ local function beam(circle, target, k)
 end
 
 local function playBarrage()
-	-- cue: MageBarrage (a volley of zaps)
+	WorldAudio.PlayAt("MageBarrage", rigPart(mage.Her, "Torso"))
 	local list = plan("Barrage")
 	logStrikes("Barrage", list)
 	if reduced() then
