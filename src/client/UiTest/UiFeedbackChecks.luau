@@ -174,6 +174,49 @@ function Checks.Build(h)
 		check(res, "voices_cap_holds", peak, "<= " .. voices, peak <= voices)
 	end
 
+	-- AUDIO_SPEC 2: ROLL SOUNDS = Rare+ silences the Common landing (Shared/AudioSettings, set locally and never
+	-- sent: send = false, then restored); a Rare landing still plays.
+	local function rarePlusChecks(res, feedback, group)
+		local AudioSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AudioSettings"))
+		local saved = AudioSettings.Get().RollSounds
+		AudioSettings.Update("RollSounds", "Rare+", false)
+		task.wait(cfg.RateLimit * 2)
+		local muted = countMade(group, cfg.RarePlusCue, function()
+			feedback.Play(cfg.RarePlusCue)
+			task.wait(cfg.PlayedWait)
+		end)
+		local rare = feedback.Play("RollRare")
+		AudioSettings.Update("RollSounds", saved, false)
+		check(res, "rare_plus_silences_common", #muted, 0, #muted == 0)
+		check(res, "rare_plus_keeps_rare", rare ~= nil, true, rare ~= nil)
+		task.wait(cfg.RateLimit * 2)
+		local back = countMade(group, cfg.RarePlusCue, function()
+			feedback.Play(cfg.RarePlusCue)
+			task.wait(cfg.PlayedWait)
+		end)
+		check(res, "rare_plus_restored_plays_common", #back, 1, #back == 1)
+		for _, sound in { rare, table.unpack(muted), table.unpack(back) } do
+			if sound then
+				sound:Destroy()
+			end
+		end
+	end
+
+	-- Voices: a burst of plays of VoicesCue never holds more than its row's Voices at once.
+	local function voicesChecks(res, feedback)
+		local row = feedback.Cues[cfg.VoicesCue]
+		local voices = row and row.Voices or 1
+		local gap = (row and row.Cooldown or cfg.RateLimit) + 0.02
+		local peak = 0
+		for _ = 1, voices + 3 do
+			feedback.Play(cfg.VoicesCue)
+			peak = math.max(peak, #feedback.Live(cfg.VoicesCue))
+			task.wait(gap)
+		end
+		check(res, "voices_cap_holds_" .. cfg.VoicesCue, peak, "<= " .. voices, peak >= 1 and peak <= voices)
+		feedback.Stop(cfg.VoicesCue)
+	end
+
 	-- ServerStorage is not readable here: UiTestSetup publishes the folder's contents as an attribute.
 	local function serverFolderChecks(res)
 		local ok, err = h.requestSetup(cfg.ServerSetup)
@@ -412,6 +455,8 @@ function Checks.Build(h)
 		if group then
 			rateLimitChecks(res, feedback, group)
 			variantChecks(res, feedback, group)
+			voicesChecks(res, feedback)
+			rarePlusChecks(res, feedback, group)
 		end
 
 		if GuiService.ReducedMotionEnabled then

@@ -9,27 +9,19 @@
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AudioBank = require(Shared:WaitForChild("AudioBank"))
 local SoundGroups = require(Shared:WaitForChild("SoundGroups"))
+local AudioSettings = require(Shared:WaitForChild("AudioSettings"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
 local Rules = require(script.Parent:WaitForChild("UiFeedbackRules"))
 
--- Lane A's Shared/AudioSettings (ROLL SOUNDS): optional until it lands; missing means "All".
-local okSettings, AudioSettings = pcall(function()
-	return require(Shared:FindFirstChild("AudioSettings"))
-end)
-if not okSettings then
-	AudioSettings = nil
-end
-
 local UiFeedback = {}
 
-UiFeedback.UI_GROUP = "UiSfx"
-UiFeedback.WORLD_GROUP = SoundGroups.WORLD or "WorldSfx"
+UiFeedback.UI_GROUP = SoundGroups.UI
+UiFeedback.WORLD_GROUP = SoundGroups.WORLD
 UiFeedback.ROLLOFF = { Min = 10, Max = 60 } -- studs, PlayAt (AUDIO_SPEC 4.5, placeholder)
 
 -- The merged rows of every ModuleScript in UiFeedbackCues (UiFeedbackRules.Merge: Core first, a later module replaces).
@@ -64,22 +56,13 @@ local function warnOnce(message)
 	end
 end
 
--- SoundService.<name> (Lane A's SoundGroups.Get when it has landed), made on first use, never duplicated
+-- SoundService.<name> through SoundGroups.Get (PHASE2_CONTRACT: the sliders reach only groups it makes)
 local function topGroup(name)
-	if SoundGroups.Get then
-		return SoundGroups.Get(name)
-	end
-	local group = SoundService:FindFirstChild(name)
-	if not (group and group:IsA("SoundGroup")) then
-		group = Instance.new("SoundGroup")
-		group.Name = name
-		group.Volume = 1
-		group.Parent = SoundService
-	end
-	return group
+	return SoundGroups.Get(name)
 end
 
--- A cue's own group under UiSfx (row.Group): its volume is the call site's to set (UiFeedback.SetGroupVolume)
+-- A cue's own group under UiSfx (row.Group): its volume is the call site's to set (UiFeedback.SetGroupVolume).
+-- Nested in UiSfx, so the slider and mute reach it; SoundGroups.Get models only its top and duck groups.
 local function cueGroup(name)
 	local parent = topGroup(UiFeedback.UI_GROUP)
 	local group = parent:FindFirstChild(name)
@@ -144,11 +127,8 @@ local function prune(cue)
 end
 
 local function duck(plan)
-	if plan.Duck and SoundGroups.Duck then
-		local ok, err = pcall(SoundGroups.Duck, plan.Duck.To or 0, plan.Duck.Hold or 1)
-		if not ok then
-			warnOnce("Duck failed: " .. tostring(err))
-		end
+	if plan.Duck then
+		SoundGroups.Duck(plan.Duck.To or 0, plan.Duck.Hold or 1)
 	end
 end
 
@@ -159,9 +139,7 @@ local function playSound(cue, row, opts, parent)
 	end
 	state[cue] = state[cue] or {}
 	ctx.Now = os.clock()
-	ctx.RarePlus = AudioSettings ~= nil
-		and AudioSettings.RollSoundsRarePlus ~= nil
-		and AudioSettings.RollSoundsRarePlus() == true
+	ctx.RarePlus = AudioSettings.RollSoundsRarePlus()
 	local plan = Rules.Plan(row, opts, state[cue], ctx)
 	local template = plan and templates[plan.Key]
 	if not (template and template.SoundId ~= "") then
