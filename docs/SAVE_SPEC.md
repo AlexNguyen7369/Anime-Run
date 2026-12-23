@@ -27,7 +27,7 @@ DD 3 (DD:47): "Session-locked saves through `UpdateAsync`" (carried over from IV
 | DataStore | `PlayerStats_v2` (v1 kept untouched) | `src/server/PlayerData.luau:41` |
 | Key | `Player_<UserId>` | `src/server/PlayerData.luau:202-207` |
 | Studio test key | `Test_<TestSaveKey>_<UserId>` when ReplicatedStorage attribute `TestSaveKey` is set in Studio | `src/server/PlayerData.luau:200-205` |
-| `VERSION` | 22 (DD 4.52: 20 with `Ascension`, `AscensionPoints` and `RebirthBest`; 21 with `AscensionPerks`, owner 2026-12-16; 22 with `AudioSettings`, DD 4.58, owner 2026-12-23) | `src/server/PlayerData.luau:42` |
+| `VERSION` | 22 (DD 4.52: 20 with `Ascension`, `AscensionPoints` and `RebirthBest`; 21 with `AscensionPerks`, owner 2026-12-16; 22 with `AudioSettings`, DD 4.58, owner 2026-12-23) | `src/server/PlayerData.luau:43` |
 
 ### Load (one `UpdateAsync` per attempt)
 
@@ -240,7 +240,7 @@ A record with no `Version` counts as old (`src/server/PlayerData.luau:210-213`).
 | 21 | `AscensionPerks` (DD 4.52 perk list, owner 2026-12-16; `docs/ASCENSION_SPEC.md` 11.2) | empty (`Spent` 0, nothing owned); shared across worlds (top level, never folded) |
 | 22 | `AudioSettings = { Master, Music, Sfx, Ambience, Muted, RollSounds }` (DD 4.58, owner 2026-12-23; `docs/AUDIO_SPEC.md` 6) | defaults 1 / 0.7 / 1 / 1, `false`, `"All"` (placeholder); numbers clamped to 0-1 and rounded to 0.05 on load and on set; shared across worlds (top level, never folded) |
 
-The list is from `src/server/PlayerData.luau:42-43` and `Scenarios.luau:3196`.
+The list is from `src/server/PlayerData.luau:43-44` and `Scenarios.luau:3196`.
 
 VERSION 19 (DD 4.43, DD:613, fixed): "at the first load after the change, a save with `WorkshopLevel` above 1 gets
 Money += the sum of `PayoutCurve.Cost(500, level - 1)` for levels 2 to `WorkshopLevel` (level 5 = 10,336,500), once.

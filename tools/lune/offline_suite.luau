@@ -86,6 +86,8 @@ local GREEN = {
 		{ "Scenarios.badges", 64 }, -- design doc 4.51 (2026-12-08)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.ascension_perks", 98 }, -- design doc 4.52 perk list (owner 2026-12-16)
+		{ "Scenarios.audio_settings", 45 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
+		{ "Scenarios.audio_sound_groups", 26 }, -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		{ "Scenarios.analytics", 132, { FRAMES = "1" } }, -- design doc 7 "Analytics" (2026-12-09; funnel steps 9-11 2026-12-16)
 		{ "Scenarios.ghost_race", 45, { FRAMES = "1" } }, -- design doc 4.54 Ghost races (2026-12-16)
 		{ "Scenarios.event_drops", 59, { FRAMES = "1" } }, -- design doc 4.55 Event drops (2026-12-16)
@@ -123,7 +125,7 @@ local GREEN = {
 		{ "Scenarios.world_travel_review", 55 },
 		{ "Scenarios.world_travel", 27 },
 		{ "WorldIdTests.world_id_race", 4 },
-		{ "RemoteGuardTests.remote_guards", 162 }, -- new 2026-11-29 (T-01)
+		{ "RemoteGuardTests.remote_guards", 170 }, -- new 2026-11-29 (T-01); 170 with SetAudioSettings (design doc 4.58)
 		-- L20b (2026-12-21): registered in Scenarios.luau but in no list until now; today's counts
 		{ "Scenarios.passes_finished_signal_needs_ownership", 7, { FRAMES = "1" } }, -- waits a Heartbeat (SecurityAuditTests:186)
 		{ "Scenarios.equip_mid_run_keeps_slot_cruise", 7 },
@@ -207,6 +209,8 @@ local GREEN = {
 		{ "Scenarios.badges", 65 }, -- design doc 4.51 (2026-12-08)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.ascension_perks", 98 }, -- design doc 4.52 perk list (owner 2026-12-16)
+		{ "Scenarios.audio_settings", 45 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
+		{ "Scenarios.audio_sound_groups", 26 }, -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		{ "Scenarios.analytics", 128, { FRAMES = "1" } }, -- design doc 7 "Analytics" (2026-12-09; funnel steps 9-11 2026-12-16)
 		{ "Scenarios.ghost_race", 45, { FRAMES = "1" } }, -- design doc 4.54 Ghost races (2026-12-16)
 		{ "Scenarios.event_drops", 59, { FRAMES = "1" } }, -- design doc 4.55 Event drops (2026-12-16)
@@ -245,7 +249,7 @@ local GREEN = {
 		{ "Scenarios.world_travel", 27 },
 		{ "World2TrackTests.world2_tracks", 121 },
 		{ "WorldIdTests.world_id_race", 4 },
-		{ "RemoteGuardTests.remote_guards", 162 }, -- new 2026-11-29 (T-01)
+		{ "RemoteGuardTests.remote_guards", 170 }, -- new 2026-11-29 (T-01); 170 with SetAudioSettings (design doc 4.58)
 		-- L20b (2026-12-21): registered in Scenarios.luau but in no list until now; today's counts
 		{ "Scenarios.passes_finished_signal_needs_ownership", 7, { FRAMES = "1" } }, -- waits a Heartbeat (SecurityAuditTests:186)
 		{ "Scenarios.equip_mid_run_keeps_slot_cruise", 7 },

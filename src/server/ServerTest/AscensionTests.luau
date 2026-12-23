@@ -429,7 +429,7 @@ function Tests.ascension()
 		)
 		saveData.Save(cur, curId)
 		local record = store.data[saveData.KeyFor(curId)] or {}
-		flag("save_version_21", record.Version == 21, record.Version, 21) -- 21: AscensionPerks (DD 4.52 perk list)
+		flag("save_version_22", record.Version == 22, record.Version, 22) -- 22: AudioSettings (DD 4.58); 21: AscensionPerks
 		flag(
 			"save_writes_three_keys",
 			record.Ascension == 3 and record.AscensionPoints == 2 and record.RebirthBest == MAX,
