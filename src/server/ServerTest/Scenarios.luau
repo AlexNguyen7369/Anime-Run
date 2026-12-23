@@ -12907,6 +12907,8 @@ Scenarios.powerups = require(script.Parent.PowerUpTests).powerups -- design doc 
 Scenarios.duel = require(script.Parent.DuelTests).duel -- docs/DUEL_SPEC.md section 4
 Scenarios.shop_purchases = require(script.Parent.ShopPurchaseTests).shop_purchases -- docs/SHOP_PURCHASES_SPEC.md
 Scenarios.environment = require(script.Parent.EnvironmentTests).environment -- docs/BIOME_DRESSING_SPEC.md
+Scenarios.biome_audio = require(script.Parent.EnvironmentTests).biome_audio -- BIOME_ENVIRONMENT_SPEC 6, AUDIO_SPEC 4.6
+Scenarios.music_state = require(script.Parent.MusicStateTests).music_state -- AUDIO_SPEC 5: slot priority, licensed then fallback
 -- docs/BIOME_ENVIRONMENT_SPEC.md section 10 (on demand, TestConfig.OnDemand)
 do
 	local env = require(script.Parent.EnvironmentTests)

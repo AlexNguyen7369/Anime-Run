@@ -1808,7 +1808,6 @@ local function ledgerRowProblem(row)
 end
 
 -- Every asset key a biome def uses: { Kind, Key } for Mesh = / Skybox = / Sound = strings anywhere (ledger excluded)
--- and the Audio Loop / OneShots keys (spec 6, 9.1)
 local function usedAssetKeys(def)
 	local out, seen = {}, {}
 	local function walk(t)
@@ -1826,15 +1825,7 @@ local function usedAssetKeys(def)
 		end
 	end
 	walk(def)
-	local audio = type(def.Audio) == "table" and def.Audio or {}
-	if type(audio.Loop) == "string" then
-		table.insert(out, { Kind = "Sound", Key = audio.Loop })
-	end
-	for _, key in type(audio.OneShots) == "table" and audio.OneShots or {} do
-		if type(key) == "string" then
-			table.insert(out, { Kind = "Sound", Key = key })
-		end
-	end
+	-- The Audio Loop / OneShots name bank keys, not ledger rows (BIOME_ENVIRONMENT_SPEC 6, AUDIO_SPEC 4.6): biome_audio
 	return out
 end
 
@@ -1951,6 +1942,126 @@ function Tests.assets_ip()
 		live[tostring(n)] = { parts = #parts, hits = hits, first = firstBad }
 	end
 	r.metrics.live = live
+	return r
+end
+
+-- biome_audio (BIOME_ENVIRONMENT_SPEC 6 bank-key rule, AUDIO_SPEC 4.6, design doc 4.58): in this world, every zone's
+-- Audio (the plaza 0, tracks 1-10, the boss arena) names a Loop and at most 2 OneShots, each a key of Shared/AudioBank
+-- (Lane B) with Family ambience (loop) or sfx/ambience (one-shot) when the row names one; the four World 1 replacements and the World 2 keys are the
+-- spec's; no biome Assets ledger holds a Sound row any more; Shared/BiomeEnvironment.Sound resolves through the bank and a
+-- missing key or empty Id gives nil (silence), never an error. Offline: lune run tools/lune/server_scenarios <1|2>
+-- Scenarios.biome_audio
+local W1_AUDIO = {
+	Forest = "AmbW1Wasteland",
+	PirateCoast = "AmbW1BurningCity",
+	Snow = "AmbW1Skypeia",
+	Volcano = "AmbW1SpiritDesert",
+}
+
+function Tests.biome_audio()
+	local r, flag = report("biome_audio")
+	local Env = module(Shared, "BiomeEnvironment")
+	local WorldConfig = require(Shared.WorldConfig)
+	local bankModule = module(Shared, "AudioBank")
+	local assets = bankModule and type(bankModule.Assets) == "table" and bankModule.Assets or nil
+	flag("audio_bank", assets ~= nil)
+	flag("env_sound_api", Env ~= nil and type(Env.Sound) == "function")
+	if not Env then
+		return r
+	end
+	local world = WorldConfig.Id
+	r.metrics.world = world
+	local zones = { 0, Env.ARENA_ZONE }
+	for n = 1, 10 do
+		table.insert(zones, n)
+	end
+	local bad = {}
+	for _, z in zones do
+		local audio = Env.Audio(z) or {}
+		local label = z == Env.ARENA_ZONE and "arena" or tostring(z)
+		local loopRow = assets and type(audio.Loop) == "string" and assets[audio.Loop]
+		flag(
+			("loop_in_bank_%s"):format(label),
+			type(loopRow) == "table" and (loopRow.Family == nil or loopRow.Family == "ambience")
+		)
+		local shots = type(audio.OneShots) == "table" and audio.OneShots or {}
+		flag(("oneshots_at_most_2_%s"):format(label), #shots <= 2, #shots, 2)
+		local missing = 0
+		for _, key in shots do
+			local row = assets and assets[key]
+			if
+				not (type(row) == "table" and (row.Family == nil or row.Family == "sfx" or row.Family == "ambience"))
+			then
+				missing += 1
+				bad[label] = key
+			end
+		end
+		flag(("oneshots_in_bank_%s"):format(label), missing == 0, missing, 0)
+		if not loopRow then
+			bad[label] = bad[label] or tostring(audio.Loop)
+		end
+	end
+	r.metrics.unresolved = bad
+	local biomeOf = {}
+	for n = 1, 10 do
+		biomeOf[n] = Env.BiomeOf(n)
+	end
+	if world == 1 then
+		for n, biome in biomeOf do
+			local want = W1_AUDIO[biome]
+			if want then
+				flag(("w1_replacement_%s"):format(biome), (Env.Audio(n) or {}).Loop == want)
+			end
+		end
+		local skypeia = nil
+		for n, biome in biomeOf do
+			if biome == "Snow" then
+				skypeia = Env.Audio(n)
+			end
+		end
+		flag("w1_skypeia_bell", skypeia ~= nil and table.find(skypeia.OneShots or {}, "AmbW1SkypeiaBell") ~= nil)
+	else
+		for n, biome in biomeOf do
+			local audio = Env.Audio(n) or {}
+			local shots = audio.OneShots or {}
+			flag(
+				("w2_keys_%s"):format(tostring(biome)),
+				audio.Loop == "AmbW2" .. tostring(biome)
+					and #shots == 2
+					and table.find(shots, "AmbW2" .. tostring(biome) .. "_A") ~= nil
+					and table.find(shots, "AmbW2" .. tostring(biome) .. "_B") ~= nil
+			)
+		end
+		flag("w2_plaza_rift_shrine", (Env.Audio(0) or {}).Loop == "AmbW2RiftShrine")
+	end
+	-- No Sound rows left in any loaded theme's Assets ledger (ids live in the bank)
+	local Themes = module(Shared, "BiomeThemes") or {}
+	local soundRows = 0
+	for name, theme in Themes do
+		for key, row in type(theme) == "table" and type(theme.Assets) == "table" and theme.Assets or {} do
+			if type(row) == "table" and row.Kind == "Sound" then
+				soundRows += 1
+				bad["assets:" .. tostring(name)] = tostring(key)
+			end
+		end
+	end
+	flag("no_sound_rows_in_theme_assets", soundRows == 0, soundRows, 0)
+	-- Resolution: a stand-in bank; a missing key or an empty Id is nil, never an error
+	if type(Env.Sound) == "function" and type(Env.SetBank) == "function" then
+		Env.SetBank({
+			Assets = { K = { Id = "rbxassetid://123", Family = "ambience" }, E = { Id = "", Family = "sfx" } },
+		})
+		local okK, rowK = pcall(Env.Sound, "K")
+		local okE, rowE = pcall(Env.Sound, "E")
+		local okM, rowM = pcall(Env.Sound, "Missing")
+		local okN, rowN = pcall(Env.Sound, nil)
+		Env.SetBank(nil)
+		flag("sound_resolves_id", okK and type(rowK) == "table" and rowK.Id == "rbxassetid://123")
+		flag("sound_empty_id_silent", okE and rowE == nil)
+		flag("sound_missing_key_silent", okM and rowM == nil and okN and rowN == nil)
+	else
+		flag("sound_resolves_id", false)
+	end
 	return r
 end
 

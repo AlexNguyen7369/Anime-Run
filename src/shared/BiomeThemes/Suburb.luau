@@ -423,10 +423,10 @@ return {
 		},
 	}),
 	Audio = { Loop = "AmbNightCrickets", OneShots = { "SfxOwl", "SfxWoodClapper" }, Volume = 0.3, Reverb = "Forest" },
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Reviewed is left for the rules auditor (spec 4.1).
-	-- Sound rows: Creator Store audio ids used directly (no insert, nothing to strip).
+	-- Sounds: Audio names bank keys (Shared/AudioBank, BIOME_ENVIRONMENT_SPEC 6); this ledger holds no sound ids (2026-12-23).
 	Assets = {
 		WisteriaArchMesh = meshRow(
 			"rbxassetid://126046240061880",
@@ -512,30 +512,6 @@ return {
 			Lane = "A",
 			Prompt = "in-house 128 px round glow: bright core and a soft halo, white on transparent, tinted lantern yellow by the emitter",
 			Notes = "drawn with python3 (assets/biomes/Suburb/firefly_particle.png), uploaded from Studio",
-		},
-		AmbNightCrickets = {
-			Kind = "Sound",
-			Id = "rbxassetid://9112764040",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9112764040: Crickets Canyon 1, night chirping with a breeze, loop, 36 s",
-		},
-		SfxOwl = {
-			Kind = "Sound",
-			Id = "rbxassetid://9117181540",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9117181540: owl hooting, reverberant, 5.5 s",
-		},
-		SfxWoodClapper = {
-			Kind = "Sound",
-			Id = "rbxassetid://9125574134",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9125574134: wood mallet hits wood, triple impact, 1.3 s (stands in for a wooden clapper)",
 		},
 	},
 }

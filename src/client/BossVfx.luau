@@ -4,7 +4,9 @@
 -- sees the same effect at the same moment. Everything lives in the arena's BossEffects folder, and leaves it within 6 s; the two
 -- things the engine needs elsewhere, a Lighting grade and a screen-edge gui, end by themselves.
 -- All sizes and counts are placeholders to judge by eye. A particle tops out near 100 studs, so the shapes that must read from 900
--- studs are parts with a Decal or Neon; particles are the texture around them. Sounds: only the "cue:" hooks below.
+-- studs are parts with a Decal or Neon; particles are the texture around them. Sounds (docs/AUDIO_SPEC.md 4.4): Client/WorldAudio
+-- cues, 3D on the effect's part (Impact, Charge, Slash, WheelClick), 2D for what the whole arena hears (rise, Roar, scream,
+-- enraged); with effects off each still plays, 2D.
 local HttpService = game:GetService("HttpService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -23,6 +25,7 @@ local BossRaga = require(script.Parent:WaitForChild("BossRaga"))
 local BossShake = require(script.Parent:WaitForChild("BossShake"))
 local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 
 local FORCE = "BossVfxForce" -- client-local test attribute: not nil holds off the schedule, an event name plays that event
 local RED, HOT, ORANGE = Color3.fromRGB(255, 36, 24), Color3.fromRGB(255, 226, 190), Color3.fromRGB(255, 120, 40)
@@ -56,6 +59,7 @@ local previousMove, previousTime = nil, nil
 local screaming = false
 local tone, toneGoal = nil, nil -- Phase 2's ColorCorrectionEffect and the look it is heading for
 local risePlay, aura = nil, nil
+local riseHeard, enragedHeard = false, false -- their 2D cue played for this rise, this time below LOW_HP
 -- Big Raga's poses and impact point, read on Start: The Elf Mage's effects use only Kit, so they never wait for his (design doc 7)
 local Poses, impactPoint = nil, nil
 
@@ -472,9 +476,9 @@ local function shockwave(center)
 end
 
 local function playImpact()
-	-- cue: BossImpact (a boom with a crack on top)
 	local center = impactPoint + (impactPoint - Arena.Center) * Vector3.new(1, 0, 1) * (raga.Growth - 1)
 	local spot = holder("ImpactSpot", CFrame.new(center), Vector3.new(160, 1, 160))
+	WorldAudio.PlayAt("BossImpact", spot)
 	expire(spot, 4.4)
 	local total = 0
 	total += burst(
@@ -586,13 +590,13 @@ end
 
 -- Charged glow on the blade arm: a Beam along the blade that swells until the strike, with embers coming off it.
 local function playCharge()
-	-- cue: BossCharge (a rising whine)
 	local tip = Vector3.new(Poses.Bind.Sword.Tip[1], Poses.Bind.Sword.Tip[3], Poses.Bind.Sword.Tip[2])
 		* Poses.Scale
 		* Arena.BossScale
 	tip = Vector3.new(-tip.X, tip.Y, tip.Z)
 	local part = holder("BladeCharge", bladeCFrame())
 	tracked[part] = bladeCFrame
+	WorldAudio.PlayAt("BossCharge", part)
 	blade = part
 	local base, point = Instance.new("Attachment"), Instance.new("Attachment")
 	base.Parent = part
@@ -641,7 +645,7 @@ local function playSlash()
 	if not blade or not blade.Parent then
 		return
 	end
-	-- cue: BossSlash (a heavy whoosh)
+	WorldAudio.PlayAt("BossSlash", blade)
 	local base, point = blade:FindFirstChildOfClass("Attachment"), nil
 	for _, child in blade:GetChildren() do
 		if child:IsA("Attachment") and child ~= base then
@@ -695,7 +699,7 @@ end
 -- Roar ------------------------------------------------------------------------------------------------------------------------
 
 local function playRoar()
-	-- cue: BossRoar
+	WorldAudio.Play("BossRoar")
 	local mouth = raga:Point("Head", MOUTH)
 	local spot = holder("RoarSpot", CFrame.new(mouth), Vector3.new(60, 60, 60))
 	expire(spot, 4)
@@ -795,10 +799,10 @@ end
 
 -- The scream (BOSS_EVENT_SPEC "Phase 2"): a Roar held for its whole length, from one spot on the mouth, in even pulses over `seconds`.
 local function playScream(seconds)
-	-- cue: BossRoar
-	if reduced() then -- effects off: the boss bar's own feedback (UI) only
-		local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("RacerBossEvent")
-		UiFeedback.Play("BossScream", gui and gui:FindFirstChild("BossBar"))
+	-- Its sound and the boss bar's shake: the BossScream cue, once, with effects on or off (no BossRoar on top)
+	local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("RacerBossEvent")
+	UiFeedback.Play("BossScream", gui and gui:FindFirstChild("BossBar"))
+	if reduced() then -- effects off: the sound and the boss bar's own feedback (UI) only
 		effects:SetAttribute("LastParticles", 0)
 		return
 	end
@@ -879,8 +883,6 @@ local function playScream(seconds)
 		0.6
 	)
 	pulseEdges(RED, 0.65, seconds / 3, 3)
-	local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("RacerBossEvent")
-	UiFeedback.Play("BossScream", gui and gui:FindFirstChild("BossBar"))
 	effects:SetAttribute("LastParticles", total)
 end
 
@@ -888,10 +890,10 @@ end
 
 local function playClick(scale)
 	scale = scale or 1
-	-- cue: BossWheelClick (the clunk of one step)
 	local frame = raga:Frame("Wheel")
 	local hub = frame.Position
 	local spot = holder("WheelSpot", CFrame.new(hub), Vector3.new(220, 220, 20))
+	WorldAudio.PlayAt("BossWheelClick", spot)
 	expire(spot, 3)
 	local total = 0
 	total += burst(
@@ -973,14 +975,21 @@ local function playClick(scale)
 end
 
 local EVENTS = { Impact = playImpact, Roar = playRoar, WheelClick = playClick }
+local EVENT_CUES = { Impact = "BossImpact", Roar = "BossRoar", WheelClick = "BossWheelClick" } -- with effects off, 2D
 
--- Effects off (design doc 4.37 "Boss effects have no reduced version"): nothing drawn, no particles asked for.
+-- Effects off (design doc 4.37 "Boss effects have no reduced version"): nothing drawn, no particles asked for; the sound still
+-- plays (AUDIO_SPEC 4.4).
 local function playEvent(name)
 	local play = EVENTS[name]
 	if not (play and effects and raga) then
 		return
 	end
-	effects:SetAttribute("LastParticles", reduced() and 0 or play())
+	if reduced() then
+		WorldAudio.Play(EVENT_CUES[name])
+		effects:SetAttribute("LastParticles", 0)
+		return
+	end
+	effects:SetAttribute("LastParticles", play())
 end
 
 -- The rise --------------------------------------------------------------------------------------------------------------------
@@ -990,7 +999,7 @@ local function daisTop()
 end
 
 local function startRise()
-	-- cue: BossRiseRumble (a looped rumble with this shake)
+	-- its sound: BossRiseRumble, once from BossVfx.Step (with effects off too)
 	local play = { Stage = 0 }
 	local spot =
 		holder("RiseSpot", CFrame.new(daisTop()), Vector3.new(2 * Arena.DaisRadius + 40, 1, 2 * Arena.DaisRadius + 40))
@@ -1108,7 +1117,7 @@ end
 
 -- Below LOW_HP only, for as long as it holds. Tongues hugging the body and embers rising off it; no faster schedule, no damage.
 local function startAura()
-	-- cue: BossEnraged
+	-- its sound: BossEnraged, once from BossVfx.Step (with effects off too)
 	local bodyFrame = function()
 		return raga:Frame("UpperTorso") * CFrame.new(0, 60 * Arena.BossScale, 0)
 	end
@@ -1153,13 +1162,17 @@ end
 
 -- Moments of the schedule, per move, on top of the bake's own Events.
 local TIMED = {
-	attack = { { 0.7, playCharge }, { 1.4, playSlash } },
+	attack = { { 0.7, playCharge, "BossCharge" }, { 1.4, playSlash, "BossSlash" } }, -- the cue: heard 2D with effects off
 }
 
 local function fireBetween(move, from, to)
 	for _, row in TIMED[move] or {} do
-		if row[1] > from and row[1] <= to and not reduced() then
-			row[2]()
+		if row[1] > from and row[1] <= to then
+			if reduced() then
+				WorldAudio.Play(row[3])
+			else
+				row[2]()
+			end
 		end
 	end
 	for _, event in Poses.Moves[move].Events do
@@ -1192,6 +1205,7 @@ function BossVfx.Start(folder, boss)
 	effects, raga = folder, boss
 	previousMove, previousTime = nil, nil
 	screaming = false
+	riseHeard, enragedHeard = false, false
 	if boss == nil then
 		-- Another boss's Vfx (BossMageVfx, BossKingVfx) borrows the Kit's helpers only: Big Raga's poses are not delivered
 		-- in their events (per-boss late data), so waiting for them here would hang that boss's Start forever.
@@ -1219,6 +1233,10 @@ function BossVfx.Step(since, move, localTime, screamLeft)
 		return
 	end
 	local rising = since ~= nil and since < Event.RiseSeconds
+	if rising and not riseHeard then
+		WorldAudio.Play("BossRiseRumble") -- once (3.8 s), 2D: the whole arena hears it, effects off too
+	end
+	riseHeard = rising
 	local showRise = rising and not reduced()
 	if showRise and not risePlay then
 		risePlay = startRise()
@@ -1232,7 +1250,12 @@ function BossVfx.Step(since, move, localTime, screamLeft)
 
 	local hp, max = ReplicatedStorage:GetAttribute("BossEventHp"), ReplicatedStorage:GetAttribute("BossEventMaxHp")
 	local fighting = ReplicatedStorage:GetAttribute("BossEventPhase") == "Fight" and not rising
-	local low = fighting and hp and max and max > 0 and hp / max < LOW_HP and not reduced()
+	local below = fighting and hp and max and max > 0 and hp / max < LOW_HP or false
+	if below and not enragedHeard then
+		WorldAudio.Play("BossEnraged") -- 2D, effects off too
+	end
+	enragedHeard = below
+	local low = below and not reduced()
 	if low and not aura then
 		aura = startAura()
 	elseif aura and not low then
@@ -1248,10 +1271,15 @@ function BossVfx.Step(since, move, localTime, screamLeft)
 		-- The wheel's dead stop (BOSS_EVENT_SPEC "Phase 2"), for a client that saw the scream.
 		if not reduced() then
 			playClick(2.5)
+		else
+			WorldAudio.Play("BossWheelClick")
 		end
 		local gui = Players.LocalPlayer:FindFirstChild("PlayerGui")
 		gui = gui and gui:FindFirstChild("RacerBossEvent")
-		UiFeedback.Play("BossScream", gui and gui:FindFirstChild("BossBar"))
+		local bar = gui and gui:FindFirstChild("BossBar")
+		if bar then
+			UiMotion.Shake(bar) -- the bar's jolt only: the BossScream cue (its sound) played at the scream's start
+		end
 	end
 	screaming = screamLeft ~= nil
 

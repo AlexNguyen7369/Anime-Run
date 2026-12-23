@@ -324,12 +324,11 @@ return {
 			},
 		},
 	}),
-	Audio = { Loop = "AmbDesertWind", OneShots = { "SfxFarHowl", "SfxSandHiss" }, Volume = 0.3, Reverb = "Arena" },
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	Audio = { Loop = "AmbW1SpiritDesert", OneShots = { "SfxFarHowl", "SfxSandHiss" }, Volume = 0.3, Reverb = "Arena" },
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Reviewed is left for the rules auditor (spec 4.1).
-	-- Sound rows: Creator Store audio ids used directly (no insert, nothing to strip), checked on the Creator Store
-	-- API 2026-10-31 (creator ProSoundEffects, free audio).
+	-- Sounds: Audio names bank keys (Shared/AudioBank, BIOME_ENVIRONMENT_SPEC 6); this ledger holds no sound ids (2026-12-23).
 	Assets = {
 		BoneArchMesh = meshRow(
 			"rbxassetid://110904618566239",
@@ -429,30 +428,6 @@ return {
 				Up = "rbxassetid://96048088775849",
 			},
 			Notes = "drawn with python3 + numpy (assets/biomes/Volcano/sky_<face>.png)",
-			Reviewed = "2026-11-01 rules-auditor",
-		},
-		AmbDesertWind = {
-			Kind = "Sound",
-			Id = "rbxassetid://9119392572",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9119392572: Space Presence 1, low airy steady wind-like ambience with a drone, loop, 41 s",
-			Reviewed = "2026-11-01 rules-auditor",
-		},
-		SfxFarHowl = {
-			Kind = "Sound",
-			Id = "rbxassetid://9113957077",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9113957077: Coyote Yowl 4, a distant howl, 6 s",
-			Reviewed = "2026-11-01 rules-auditor",
-		},
-		SfxSandHiss = {
-			Kind = "Sound",
-			Id = "rbxassetid://9118771237",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9118771237: Sand Slide 5, long hissing sand skid, 9 s",
 			Reviewed = "2026-11-01 rules-auditor",
 		},
 	},

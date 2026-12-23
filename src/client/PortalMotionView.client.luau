@@ -27,6 +27,10 @@
 --     2026-11-30). Its shards' 0.25 size and its smaller particles are the sheet's own (owner 2026-11-30).
 --   - Boss Gate: closed (Shared/BossGateConfig.IsOpen false) plays gyre2, bare; when it opens for this player the change
 --     plays gyre3 from that moment (charge-in, burst, the leaves swing); open already when first seen, the open loop.
+--   - Sound (AUDIO_SPEC 4.5, Client/WorldAudio): a WorldPortalHum loop on the World Portal's Portal part and a
+--     WorldRaceGateHum loop on the pagoda gate's PrimaryPart, once per part instance (found by the same 1 s place poll; a
+--     streamed-in part is a new one, its Sound goes with it). The change plays WorldBossGateCharge at the gate, then
+--     WorldBossGateBurst at the sheet's break; a gate open when first seen plays neither.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -34,6 +38,7 @@ local Workspace = game:GetService("Workspace")
 
 local PortalMotion = require(script.Parent:WaitForChild("PortalMotion"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 local Sheets = require(script.Parent:WaitForChild("PortalMotionSheets"))
 local Keys = require(script.Parent:WaitForChild("PortalPieceKeys"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -64,6 +69,11 @@ local DEFAULT_BODY = Color3.fromRGB(46, 40, 41)
 local BURST = { SealBurst = true } -- one burst at the break (the sheet's note: Emit, not a steady rate)
 local LANDS = { "WorldPortal", "RaceStart", "BossGate" }
 local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
+-- The gate's break, seconds after it opens: gyre3's `swap` (doors, fire, burst all start there)
+local GATE_SHEET = Sheets[PortalMotion.LANDMARKS.BossGate.Sheet]
+local GATE_BREAK = GATE_SHEET.events.open.curves.swap.t0
+local HUM = { WorldPortal = "WorldPortalHum", RaceStart = "WorldRaceGateHum" }
+local hummed = setmetatable({}, { __mode = "k" }) -- part -> its hum Sound (one per part instance)
 
 local folder = Instance.new("Folder")
 folder.Name = "PortalMotion"
@@ -472,19 +482,23 @@ player:GetAttributeChangedSignal("BestTrack"):Connect(refreshClosed)
 player:GetAttributeChangedSignal("RebirthLevel"):Connect(refreshClosed)
 player:GetAttributeChangedSignal("RebirthBest"):Connect(refreshClosed)
 
--- Where each landmark stands now, or nil while its gate is not here
+-- Where each landmark stands now, or nil while its gate is not here; `parts`: land -> the gate's part its sounds sit on
 local function anchorFrames()
 	local frames = { RaceStart = rowFrame("HeroTorii") }
+	local parts = {}
 	local area = Workspace:FindFirstChild("SpawnArea")
 	if not area then
-		return frames, nil
+		return frames, nil, parts
 	end
 	local spawn = area:FindFirstChild("Spawn")
 	local toward = spawn and spawn:IsA("BasePart") and spawn.CFrame.Position or area:GetPivot().Position
 	-- Race Start's gyro in the pagoda gate's opening (the torii and its mesh row are gone with the Sakura Dojo Hub, item 1)
 	local raceGate = area:FindFirstChild("StartGate")
-	if not frames.RaceStart and raceGate and raceGate:IsA("Model") and raceGate.PrimaryPart then
-		frames.RaceStart = flatFrame(raceGate.PrimaryPart.CFrame.Position, toward, BASE.RaceStart)
+	if raceGate and raceGate:IsA("Model") and raceGate.PrimaryPart then
+		parts.RaceStart = raceGate.PrimaryPart
+		if not frames.RaceStart then
+			frames.RaceStart = flatFrame(raceGate.PrimaryPart.CFrame.Position, toward, BASE.RaceStart)
+		end
 	end
 	local portal = nil
 	for land, name in { WorldPortal = "WorldGate", BossGate = "BossGate" } do
@@ -496,21 +510,37 @@ local function anchorFrames()
 				flatFrame(at, toward, BASE[land], land == "WorldPortal" and HubLayout.Front("WorldPortal") or nil)
 			if land == "WorldPortal" then
 				portal = gate:FindFirstChild("Portal")
+				parts.WorldPortal = portal and portal:IsA("BasePart") and portal or nil
+			else
+				parts.BossGate = gate.PrimaryPart or gate:FindFirstChildWhichIsA("BasePart")
 			end
 		end
 	end
-	return frames, portal
+	return frames, portal, parts
+end
+
+-- A hum on each gate part not yet humming (nil from Loop3D, no bank id: tried again at the next poll)
+local function hum(parts)
+	for land, key in HUM do
+		local part = parts[land]
+		local sound = part and hummed[part]
+		if part and not (sound and sound.Parent == part) then
+			hummed[part] = WorldAudio.Loop3D(key, part)
+		end
+	end
 end
 
 local function refreshAnchors()
-	local frames, portal = anchorFrames()
+	local frames, portal, parts = anchorFrames()
 	watchPortal(portal)
+	hum(parts)
 	for _, land in LANDS do
 		local frame = frames[land]
 		if frame then
 			local state = landmarks[land] or build(land)
 			landmarks[land] = state
 			state.Frame = frame
+			state.SoundPart = parts[land]
 			if land == "WorldPortal" then
 				state.Closed = gateClosed(portal)
 			end
@@ -524,6 +554,7 @@ local function rebuildLand(land)
 		state.Model:Destroy()
 		local fresh = build(land)
 		fresh.Frame, fresh.Closed, fresh.Near = state.Frame, state.Closed, state.Near
+		fresh.SoundPart, fresh.ChargeFor, fresh.BreakFor = state.SoundPart, state.ChargeFor, state.BreakFor
 		landmarks[land] = fresh
 	end
 end
@@ -595,6 +626,22 @@ local function emittersOff(state)
 	end
 end
 
+-- The open change's sounds, once each per opening; none for a gate open before it was seen (openAt long ago)
+local function gateSounds(state, t)
+	local tau = openAt and t - openAt
+	if not tau or tau > GATE_BREAK + 1 then
+		return
+	end
+	if state.ChargeFor ~= openAt and tau < GATE_BREAK then
+		state.ChargeFor = openAt
+		WorldAudio.PlayAt("WorldBossGateCharge", state.SoundPart)
+	end
+	if state.BreakFor ~= openAt and tau >= GATE_BREAK then
+		state.BreakFor = openAt
+		WorldAudio.PlayAt("WorldBossGateBurst", state.SoundPart)
+	end
+end
+
 local function update(state, t, dt, eye)
 	local frame = state.Frame
 	if not frame or (frame.Position - eye).Magnitude > CULL_DISTANCE then
@@ -607,6 +654,7 @@ local function update(state, t, dt, eye)
 	state.Culled = false
 	if state.Land == "BossGate" then
 		seenGate = true
+		gateSounds(state, t)
 	end
 	easeNear(state, dt)
 	local sheet, opts = play(state)

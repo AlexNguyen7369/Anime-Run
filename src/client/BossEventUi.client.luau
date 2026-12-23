@@ -5,7 +5,8 @@
 -- BossButton only opens the BossesPanel popup (BOSS_EVENT_SPEC "Paid spawn" and "Bosses cards", contract: Client/UiTest/UiBossPaid).
 -- In an event the live card's Go teleports; BossAction is the paid spawn through Remotes.BossBuy and BossUseCredit, greyed during
 -- an event; the server judges every press.
--- Sound and effects are not in yet. Hook, when they are approved: UiFeedback.Play with an existing cue where "cue:" is marked.
+-- Sounds (docs/AUDIO_SPEC.md 4.4): a refused press plays Denied (sound only: the shake is this file's own), the fight's warning
+-- ToastHigh, the invite BossInvite (Client/WorldAudio; the Pop is this file's own).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
@@ -49,7 +50,9 @@ local WOOD = UiTheme.Scroll.Skins.Parchment -- RodTop / RodBottom: the handscrol
 local Icons = require(script.Parent:WaitForChild("RollToast"):WaitForChild("Ui"):WaitForChild("HudIcons"))
 local PanelSwitch = require(script.Parent:WaitForChild("PanelSwitch"))
 local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
+local UiFeedback = require(script.Parent:WaitForChild("UiFeedback"))
 local UiMotion = require(script.Parent:WaitForChild("UiMotion"))
+local WorldAudio = require(script.Parent:WaitForChild("WorldAudio"))
 
 -- The boss's own texts and portrait (warning, invite, bar title, Bosses line, versus card) are BossCatalog.Current()'s, read at
 -- use time and again when ReplicatedStorage's BossEventBoss changes; nil is Big Raga (design doc 4.37 "Second boss").
@@ -1504,7 +1507,8 @@ local function ask(remoteName, target, showRefusal)
 	local called, ok, message = pcall(remote.InvokeServer, remote)
 	busy = false
 	if not (called and ok) then
-		UiMotion.Shake(target, 6, 0.2) -- cue: Denied
+		UiMotion.Shake(target, 6, 0.2)
+		UiFeedback.Play("Denied")
 		if showRefusal then
 			showPrompt(called and tostring(message or "Try again") or "Connection error")
 		end
@@ -1573,7 +1577,8 @@ end)
 for id, e in cards do
 	e.Go.Activated:Connect(function()
 		if not e.Go.Active then
-			UiMotion.Shake(e.Go, 6, 0.2) -- cue: Denied
+			UiMotion.Shake(e.Go, 6, 0.2)
+			UiFeedback.Play("Denied")
 		else
 			ask("BossEventTeleport", e.Go, true)
 		end
@@ -1588,12 +1593,14 @@ detailsBack.Activated:Connect(function()
 end)
 bossAction.Activated:Connect(function()
 	if not bossAction.Active then
-		UiMotion.Shake(bossAction, 6, 0.2) -- cue: Denied
+		UiMotion.Shake(bossAction, 6, 0.2)
+		UiFeedback.Play("Denied")
 	elseif (player:GetAttribute("BossCredit") or 0) >= 1 then
 		ask("BossUseCredit", bossAction, true)
 	elseif player:GetAttribute("PaidRandomRestricted") == true then
 		showPrompt(RESTRICTED_TEXT)
-		UiMotion.Shake(bossAction, 6, 0.2) -- cue: Denied
+		UiMotion.Shake(bossAction, 6, 0.2)
+		UiFeedback.Play("Denied")
 	else
 		ask("BossBuy", bossAction, true)
 	end
@@ -1609,7 +1616,8 @@ hudClose.Activated:Connect(function()
 		ask("BossEventPrepRun", hudClose)
 		return
 	end
-	UiMotion.Shake(hudClose, 6, 0.2) -- cue: Denied
+	UiMotion.Shake(hudClose, 6, 0.2)
+	UiFeedback.Play("Denied")
 	for _, fade in warningFades do
 		fade:Cancel()
 	end
@@ -1873,7 +1881,7 @@ local function render()
 				stopText()
 				stopStroke()
 			end
-			-- cue: ToastHigh
+			UiFeedback.Play("ToastHigh") -- sound only: the bar's Pop and the flash are the motion
 		end
 	end
 	if warningUntil > 0 and os.clock() >= warningUntil then
@@ -1890,7 +1898,10 @@ local function render()
 		invitedStart = start
 		inviteUntil = os.clock() + Cfg.InviteSeconds
 		invite.Visible = declinedStart ~= start
-		UiMotion.Pop(invite) -- cue: DuelInvite
+		UiMotion.Pop(invite)
+		if invite.Visible then
+			WorldAudio.Play("BossInvite") -- sound only: the Pop above is the motion
+		end
 	elseif not joinable or declinedStart == start or os.clock() >= inviteUntil then
 		invite.Visible = false
 	end

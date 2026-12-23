@@ -267,7 +267,7 @@ return {
 		},
 	}),
 	Audio = { Loop = "AmbSurfGulls", OneShots = { "SfxShipBell", "SfxRopeCreak" }, Volume = 0.35, Reverb = "Plain" },
-	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox"|"Sound", Id = "rbxassetid://N",
+	-- Asset ledger (spec 4.4): key = { Kind = "Mesh"|"Texture"|"Skybox", Id = "rbxassetid://N",
 	-- Lane = "A"|"B"|"C"|"D", Prompt = "...", Creator = "<Lane D only>", Tris = N, Reviewed = "<date> <who>",
 	-- Notes = "..." }. Only reviewed rows with an Id are used. Tris is the generation cap.
 	Assets = {
@@ -369,30 +369,6 @@ return {
 			Lane = "D",
 			Creator = "User727116306",
 			Notes = "Creator Store 2716603671 (Realistic Cloudy Sky: blue sky, white cumulus, plain); no scripts",
-		},
-		AmbSurfGulls = {
-			Kind = "Sound",
-			Id = "rbxassetid://9112751378",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9112751378: British Surf Birds 1, surf on rocks with seagulls, loop, 36 s",
-		},
-		SfxShipBell = {
-			Kind = "Sound",
-			Id = "rbxassetid://9113584742",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9113584742: brass hand bell, single taps, long ring, 6.6 s",
-		},
-		SfxRopeCreak = {
-			Kind = "Sound",
-			Id = "rbxassetid://9120806093",
-			Reviewed = "2026-10-31 rules-auditor",
-			Lane = "D",
-			Creator = "ProSoundEffects",
-			Notes = "Creator Store 9120806093: wood creaking while hanging on a rope, 7.1 s",
 		},
 	},
 }

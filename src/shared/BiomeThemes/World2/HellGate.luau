@@ -21,7 +21,7 @@ return Kit.fromDraft("HellGate", require(script.Parent.HellGateDraft), {
 	},
 	-- In-house gradient sky from the draft's stops (owner 2026-11-25, question 33; docs/WORLD2_SPEC.md "Track skies")
 	Skybox = "W2_HellGate_Sky",
-	Audio = { Volume = 0.35 }, -- no sounds yet
+	Audio = { Loop = "AmbW2HellGate", OneShots = { "AmbW2HellGate_A", "AmbW2HellGate_B" }, Volume = 0.35 }, -- bank keys (AUDIO_SPEC 4.6)
 	-- Asset ledger (spec 4.4): the track sky's row (Kit.draftSky), then one Lane B row per exported draft mesh. Id is set by tools/blender/world2/upload_props.py,
 	-- Reviewed by the rules audit; until both are set the registry builds the parts fallback.
 	Assets = {

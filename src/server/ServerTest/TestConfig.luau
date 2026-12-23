@@ -83,6 +83,8 @@ return {
 		"upgrade_tree_look", -- design doc 4.46 "neon dojo trim": the Upgrades tree in ink and gold, states apart
 		"ascension_ui", -- design doc 4.52, ASCENSION_SPEC 9 (proposed): tab, button, texts, titles, rank glow colours
 		"relay_ui", -- design doc 4.57, RELAY_SPEC 7 (proposed): relay lobby strip, picker, START, busy check, Closed toasts
+		"biome_audio", -- BIOME_ENVIRONMENT_SPEC 6, AUDIO_SPEC 4.6: every zone's Audio names bank keys, World 2 included
+		"music_state", -- AUDIO_SPEC 5: Client/Music slot priority and licensed-then-fallback source
 		"run_styles", -- design doc 4.56, CHARACTER_GACHA_SPEC "Series run styles": resolution, poses, accent, NPC pose only
 		"ascension_perks", -- design doc 4.52 perk list (owner 2026-12-16), ASCENSION_SPEC 11
 		"audio_settings", -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
