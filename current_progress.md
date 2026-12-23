@@ -574,9 +574,11 @@
 570. 2026-12-22 — Alex Nguyen — Leftovers merged the R5 toast test-timing fix, L42-T (UI harness fails loudly; UiScenarios locals 202 to 166), the L43 rec7 sync with test-writer adoption, and the L44-L46 spec citation passes; offline 114/0 and 116/0.
 571. 2026-12-22 — Alex Nguyen — PR #48 (relay runs) merged into main as d50e60d5 after Studio evidence against main and a fresh review APPROVE, with the owner's go-ahead; main merged back into leftovers.
 572. 2026-12-22 — Alex Nguyen — Leftovers merged L47 (Index card rows, Daily desktop layout on phones per the owner, text measure falls back to a GetTextSize estimate with slack 1.35 from real-font ratios) with test-writer adoptions; offline 114/0 and 116/0, Studio pass 4 at 714d94bb W1 33/33 and W2 31/31.
+573. 2026-12-23 — Alex Nguyen — Leftovers merged into main by PR #50 (566e24bd) on the owner's direct instruction, after offline suites 114/0 and 116/0, Studio passes 4 and 5 and a fresh review whose only blocking items were Studio evidence; goal leftovers marked done.
+574. 2026-12-23 — Alex Nguyen — Closed the PR #50 review follow-ups: TeamHud watchCamera drops the old camera's ViewportSize listener, and TrackChainTests cites WORLD2_SPEC 230-234 (test-writer); offline 114/0 and 116/0, tools 34 green, World 1 Studio play clean.
 
 
 ## What's next
-**Run World 1's owed short-window (1271x406) Studio rows at the leftovers tip once its window is back to that size, then open the leftovers PR into main and merge it after a fresh review APPROVE (owner go-ahead 2026-12-22).**
+**Start the owner's next task (to be named by the owner).**
 
-**Why this is next:** pass 4 ran World 1 at 1271x599, so its 29 short-window rows are still owed, and leftovers is the last open integration branch before main.
+**Why this is next:** every leftovers task and review follow-up is merged into main, and Studio runs main's code, so the next goal starts from a clean, current base.

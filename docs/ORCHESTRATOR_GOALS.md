@@ -424,7 +424,7 @@ Deliverables:
 Out of scope: friends' ghosts, Party API lobbies (open question), publishing (on hold).
 
 ## leftovers: Clear the open bug list and the board's leftover items
-Status: active (owner 2026-12-21, "see most recent tasks and any leftover tasks, delegate work between agents 1-4 and push them out")
+Status: done (merged to main by PR #50 as 566e24bd on 2026-12-23, owner "approved, all done. straight to the merge"; opened owner 2026-12-21, "see most recent tasks and any leftover tasks, delegate work between agents 1-4 and push them out")
 Owner-confirmed: 2026-12-21
 Branch: feature/alex/leftovers (from main)
 Deliverables:
