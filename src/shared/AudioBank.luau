@@ -1162,10 +1162,10 @@ AudioBank.Assets = {
 		Reviewed = "2026-12-23 lead, Creator Store listing (APMOfficial, Roblox-licensed)",
 	},
 	MusL_MusW2Plaza = {
-		Id = "rbxassetid://1842960025",
+		Id = "rbxassetid://1842959451",
 		Lane = "L",
 		Family = "music",
-		Source = "APMOfficial: Infinite Void",
+		Source = "APMOfficial: Crystal City",
 		Volume = 0.6,
 		Looped = true,
 		Fallback = "MusW2Plaza",

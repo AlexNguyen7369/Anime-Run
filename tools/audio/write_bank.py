@@ -51,7 +51,7 @@ ONESHOT_BASE, ONESHOT_MIN, ONESHOT_MAX = 0.2, 0.15, 0.25
 # Lane L primaries (contract table); Fallback = the slot's Lane S key.
 MUSIC_L = [
 	("MusW1Plaza", "95012971325885", "Akiba Vibe"),
-	("MusW2Plaza", "1842960025", "Infinite Void"),
+	("MusW2Plaza", "1842959451", "Crystal City"),  # owner 2026-12-23: replaced "Infinite Void" (too close to a JJK technique name)
 	("MusW1Race", "9042791658", "Driving Electro Rock"),
 	("MusW2Race", "72987766089965", "Digital Revolution"),
 	("MusW1Final", "134766455010964", "Cobra Steel (Underscore)"),

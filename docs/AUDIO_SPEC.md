@@ -150,6 +150,8 @@ id). World 2: `AmbW2<Biome>` loop + `AmbW2<Biome>_A/_B` one-shots for all 10 bio
 ## 8. IP (design doc section 5, fixed)
 No show audio, theme melody, jingle, station melody, voice line or sound-alike voice. Melodies are original. Licensed
 tracks with an anime show's name or that cover anime music are not used.
+Owner 2026-12-23: a licensed title close to an anime technique or term is swapped too (MusW2Plaza "Infinite Void" →
+APM "Crystal City", 1842959451). Every licensed track is heard before it ships (owner listening pass).
 
 ## 9. Research summary (2026-12-23)
 - Roblox competitors: rarity-escalating roll audio is the genre's audio hook (Sol's RNG, PS99 Huge hatch); music by

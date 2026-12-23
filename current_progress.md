@@ -585,8 +585,9 @@
 581. 2026-12-23 — Alex Nguyen — Audio stings on feature/alex/audio-stings: Shared/MusicStings plays MusStingRebirth 1.6 s after Rebirth, MusStingAscension 2.5 s after MetaAscension and MusStingVictory 0.8 s after DuelWin (lead ruling written into AUDIO_SPEC 5, placeholders); music_stings 15 red then green, offline 119/0 and 121/0, rules audit fixes applied.
 582. 2026-12-23 — Alex Nguyen — Final audio rules-audit fixes on feature/alex/audio-rehaul: music silent until saved settings load, duel countdown plays RaceCount_3/2/1, new audio_loudness_check (476 checks, 4 sting peaks accepted), ambience duck floor and retired UI_FEEDBACK_SPEC 1 written into the specs, SAVE_SPEC cites.
 583. 2026-12-23 — Alex Nguyen — Studio W1 fixes on feature/alex/audio-rehaul: AudioSettings.CleanField kept Muted=false as nil so unmuting never applied or saved (fixed, audio_settings 45→47 red first); ui_layout's settings model ported to the SETTINGS/AUDIO two-tab rows.
+584. 2026-12-23 — Alex Nguyen — Owner ruling: World 2 plaza licensed track "Infinite Void" swapped for APM "Crystal City" (1842959451), bank regenerated, AUDIO_SPEC 8 records the ruling and the listen-before-ship rule.
 
 ## What's next
-**Verify the merged audio rehaul on feature/alex/audio-rehaul: offline suites both worlds, Studio World 1 then World 2 (bank loads, music states, ducks, sliders, boss and world cues), rules audit, then the PR to main.**
+**Owner listens to the 15 licensed tracks on the listening page; then finish the Studio World 2 run and open and merge the audio PR to main.**
 
-**Why this is next:** every lane and follow-up is merged; the remaining checks are integration and Studio-only, and the owner's go-ahead (2026-12-23) merges to main once they are green.
+**Why this is next:** the owner ruled every licensed track is heard before it ships (AUDIO_SPEC 8), and that listen is the last gate before the owner's merge go-ahead applies.
