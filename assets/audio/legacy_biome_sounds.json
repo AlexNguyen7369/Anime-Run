@@ -1,0 +1,212 @@
+{
+ "AmbCityPark": {
+  "Id": "rbxassetid://9112841159",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "City"
+ },
+ "SfxRobotServo": {
+  "Id": "rbxassetid://9118331528",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "City"
+ },
+ "SfxSchoolChime": {
+  "Id": "rbxassetid://9125491820",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "City"
+ },
+ "AmbTunnelHum": {
+  "Id": "rbxassetid://9112795463",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Desert"
+ },
+ "SfxTrainRumble": {
+  "Id": "rbxassetid://9117150616",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Desert"
+ },
+ "SfxChime": {
+  "Id": "rbxassetid://9125491593",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Desert"
+ },
+ "AmbSurfGulls": {
+  "Id": "rbxassetid://9112751378",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Docks"
+ },
+ "SfxShipBell": {
+  "Id": "rbxassetid://9113584742",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Docks"
+ },
+ "SfxRopeCreak": {
+  "Id": "rbxassetid://9120806093",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Docks"
+ },
+ "AmbWastelandWind": {
+  "Id": "rbxassetid://102354126031648",
+  "Lane": "D",
+  "Creator": "Vibe Shift Studios",
+  "Name": null,
+  "Biome": "Forest"
+ },
+ "SfxRockCrack": {
+  "Id": "rbxassetid://9125869504",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Forest"
+ },
+ "SfxPebbles": {
+  "Id": "rbxassetid://9117270138",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Forest"
+ },
+ "AmbFireRoar": {
+  "Id": "rbxassetid://9112823563",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "PirateCoast"
+ },
+ "SfxDistantExplosion": {
+  "Id": "rbxassetid://9114224675",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "PirateCoast"
+ },
+ "SfxSiren": {
+  "Id": "rbxassetid://9119165420",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "PirateCoast"
+ },
+ "AmbSkyJungle": {
+  "Id": "rbxassetid://9112748018",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Snow"
+ },
+ "SfxBellToll": {
+  "Id": "rbxassetid://9113804175",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Snow"
+ },
+ "SfxThunderRoll": {
+  "Id": "rbxassetid://9120021237",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Snow"
+ },
+ "AmbAlienBreeze": {
+  "Id": "rbxassetid://9119392572",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Space"
+ },
+ "SfxPoolBubbles": {
+  "Id": "rbxassetid://9112752575",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Space"
+ },
+ "SfxFarWindTone": {
+  "Id": "rbxassetid://9125438342",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Space"
+ },
+ "AmbForest": {
+  "Id": "rbxassetid://9112806209",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Speedway"
+ },
+ "SfxWoodpecker": {
+  "Id": "rbxassetid://1845384510",
+  "Lane": "D",
+  "Creator": "APMOfficial",
+  "Name": null,
+  "Biome": "Speedway"
+ },
+ "SfxWindChime": {
+  "Id": "rbxassetid://9120749869",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Speedway"
+ },
+ "AmbNightCrickets": {
+  "Id": "rbxassetid://9112764040",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Suburb"
+ },
+ "SfxOwl": {
+  "Id": "rbxassetid://9117181540",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Suburb"
+ },
+ "SfxWoodClapper": {
+  "Id": "rbxassetid://9125574134",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Suburb"
+ },
+ "AmbDesertWind": {
+  "Id": "rbxassetid://9119392572",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Volcano"
+ },
+ "SfxFarHowl": {
+  "Id": "rbxassetid://9113957077",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Volcano"
+ },
+ "SfxSandHiss": {
+  "Id": "rbxassetid://9118771237",
+  "Lane": "D",
+  "Creator": "ProSoundEffects",
+  "Name": null,
+  "Biome": "Volcano"
+ }
+}
