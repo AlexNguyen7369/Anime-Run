@@ -3,7 +3,7 @@
 -- records plays. Checks: no wind or steps while the local runner stands or is not there; RaceRunWind starts once while
 -- it runs, its pitch and RaceRun group volume rise with RunSpeed and stay in range; RaceStep comes faster at a higher
 -- speed; another player's runner is silent; a boss event or the run's end stops the wind (with a fade); MetaStarUp plays
--- only when a Copies star level goes up, and waits for the roll to finish.
+-- only when a Copies star level goes up, and waits for the roll to finish; MetaBadge plays on Remotes.BadgeAwarded.
 -- Run from the repo root: `lune run tools/lune/audio_moments_test`. Exit 1 on any failing check.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -93,6 +93,14 @@ function player:WaitForChild(n)
 	return gachaData
 end
 
+local badgeRemote = { OnClientEvent = signal() }
+local remotes = {
+	WaitForChild = function(_, n)
+		assert(n == "BadgeAwarded", n)
+		return badgeRemote
+	end,
+}
+
 local thresholds = { 5, 15, 40, 100, 250 }
 local shared = {
 	RaceConfig = { MAX_CRUISE = 800 },
@@ -118,6 +126,9 @@ local services = {
 	Players = { LocalPlayer = player },
 	ReplicatedStorage = {
 		WaitForChild = function(_, n)
+			if n == "Remotes" then
+				return remotes
+			end
 			assert(n == "Shared", n)
 			return {
 				WaitForChild = function(_, m)
@@ -246,6 +257,19 @@ check("star_up_after_the_roll", count("MetaStarUp") == 1, count("MetaStarUp"))
 entry:SetAttribute("Copies", 9) -- same star level
 entry:SetAttribute("Copies", 2) -- Awakening spend lowers it: silent
 check("star_up_only_on_rise", count("MetaStarUp") == 1, count("MetaStarUp"))
+
+-- MetaBadge: the server's BadgeAwarded plays it, after the roll that earned it
+rollPhase = "Land"
+table.clear(sleepers)
+badgeRemote.OnClientEvent:Fire("MythicPull")
+check("badge_waits_for_the_roll", count("MetaBadge") == 0, count("MetaBadge"))
+rollPhase = "Idle"
+for _, co in table.clone(sleepers) do
+	coroutine.resume(co)
+end
+check("badge_plays_on_award", count("MetaBadge") == 1, count("MetaBadge"))
+badgeRemote.OnClientEvent:Fire("SquadUp")
+check("badge_plays_each_award", count("MetaBadge") == 2, count("MetaBadge"))
 
 print(("[AUDIO_MOMENTS] pass=%d fail=%d"):format(pass, fail))
 process.exit(fail > 0 and 1 or 0)

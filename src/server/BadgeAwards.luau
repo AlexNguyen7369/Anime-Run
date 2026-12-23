@@ -5,6 +5,9 @@
 -- Per server session and UserId: what the player is known to own (UserHasBadgeAsync asked once per badge, or an award that
 -- went through) and the awards in flight. Dropped when the player leaves.
 -- Tests inject an adapter (SetAdapter) in place of BadgeService: { Has = fn(userId, badgeId), Award = fn(userId, badgeId) }.
+-- A real new award (AwardBadge returned true) tells that player's client: Remotes.BadgeAwarded:FireClient(player, key), so
+-- Client/AudioMoments plays MetaBadge (DD 4.58, docs/AUDIO_SPEC.md 4.2). Never for a badge already owned, a failed award or
+-- a repeated trigger. Server to client only: no OnServerEvent handler.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -20,6 +23,17 @@ local function rebirthBest(player)
 end
 
 local BadgeAwards = {}
+
+BadgeAwards.REMOTE = "BadgeAwarded" -- RemoteEvent in ReplicatedStorage.Remotes, made by Server/Main at start
+
+-- Tells `player`'s client that badge `key` was just awarded. Test seam: replace to record (fake players are no Players).
+function BadgeAwards.Notify(player, key)
+	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+	local remote = remotes and remotes:FindFirstChild(BadgeAwards.REMOTE)
+	if remote and remote:IsA("RemoteEvent") and typeof(player) == "Instance" and player:IsA("Player") then
+		remote:FireClient(player, key)
+	end
+end
 
 local function badgeService()
 	return game:GetService("BadgeService")
@@ -60,7 +74,7 @@ local function userIdOf(player)
 end
 
 -- `cache` is the player's has[] row, held so a leave during the calls never breaks them
-local function run(cache, userId, badgeId)
+local function run(cache, userId, badgeId, player, key)
 	local known = cache[badgeId]
 	if known == nil then
 		local ok, owned = pcall(adapter.Has, userId, badgeId)
@@ -76,6 +90,10 @@ local function run(cache, userId, badgeId)
 	local ok, awarded = pcall(adapter.Award, userId, badgeId)
 	if ok and awarded == true then
 		cache[badgeId] = true
+		local told, err = pcall(BadgeAwards.Notify, player, key)
+		if not told then
+			warn("BadgeAwards: notify failed: " .. tostring(err))
+		end
 	elseif not ok then
 		warn("BadgeAwards: award failed, retried on the next trigger: " .. tostring(awarded))
 	end
@@ -96,7 +114,7 @@ function BadgeAwards.Award(player, key)
 	local cache, flying = has[userId], inFlight[userId]
 	flying[badgeId] = true
 	task.spawn(function()
-		local ok, err = pcall(run, cache, userId, badgeId)
+		local ok, err = pcall(run, cache, userId, badgeId, player, key)
 		if not ok then
 			warn("BadgeAwards: " .. tostring(err))
 		end

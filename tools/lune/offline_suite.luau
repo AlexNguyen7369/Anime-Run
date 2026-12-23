@@ -83,7 +83,7 @@ local GREEN = {
 		{ "Scenarios.bag_room", 12 }, -- new 2026-12-21 (L19: the UI harness bag room on a save over the cap)
 		{ "Scenarios.bag_world", 25 }, -- new 2026-12-21 (L25: the bag counts this world's cast only, owner 2026-12-21)
 		{ "Scenarios.world2_welcome", 26 },
-		{ "Scenarios.badges", 64 }, -- design doc 4.51 (2026-12-08)
+		{ "Scenarios.badges", 73 }, -- design doc 4.51 (2026-12-08); 73 with BadgeAwarded notify (2026-12-23)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.ascension_perks", 98 }, -- design doc 4.52 perk list (owner 2026-12-16)
 		{ "Scenarios.audio_settings", 45 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
@@ -206,7 +206,7 @@ local GREEN = {
 		{ "Scenarios.bag_room", 12 }, -- new 2026-12-21 (L19: the UI harness bag room on a save over the cap)
 		{ "Scenarios.bag_world", 25 }, -- new 2026-12-21 (L25: the bag counts this world's cast only, owner 2026-12-21)
 		{ "Scenarios.world2_welcome", 24 },
-		{ "Scenarios.badges", 65 }, -- design doc 4.51 (2026-12-08)
+		{ "Scenarios.badges", 74 }, -- design doc 4.51 (2026-12-08); 74 with BadgeAwarded notify (2026-12-23)
 		{ "Scenarios.ascension", 82 }, -- design doc 4.52 (2026-12-09)
 		{ "Scenarios.ascension_perks", 98 }, -- design doc 4.52 perk list (owner 2026-12-16)
 		{ "Scenarios.audio_settings", 45 }, -- design doc 4.58 saved sliders (owner 2026-12-23), AUDIO_SPEC 6, SAVE_SPEC v22
@@ -475,7 +475,7 @@ if not only or only == 0 then
 	-- lead 2026-11-30: the mute's implementation limit; every Sound our content makes carries a SoundGroup
 	tool("sound_group_check", "lune", { "run", "tools/lune/sound_group_check" })
 	tool("ui_feedback_rules_test", "lune", { "run", "tools/lune/ui_feedback_rules_test" }) -- 2026-12-23: audio bank + cue rules (AUDIO_SPEC 1, 3)
-	tool("audio_moments_test", "lune", { "run", "tools/lune/audio_moments_test" }) -- 2026-12-23: run wind, steps, star up (AUDIO_SPEC 4.2, 4.3)
+	tool("audio_moments_test", "lune", { "run", "tools/lune/audio_moments_test" }) -- 2026-12-23: run wind, steps, star up, badge (AUDIO_SPEC 4.2, 4.3)
 	tool("analytics_check", "lune", { "run", "tools/lune/analytics_check" }) -- 2026-12-09: every Money / Gems change logged, panel names
 	tool("ui_theme_check", "lune", { "run", "tools/lune/ui_theme_check" }) -- 2026-12-08 UI fix pass: fonts, outline, radii, motion switches, picker focus
 	-- the real RacerComponents Sidekick / Relic pages draw only names IndexCardFit.PageNames sizes for (L37; BUGS

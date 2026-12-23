@@ -86,6 +86,13 @@ function Tests.badges()
 		and type(awards.Rolled) == "function"
 		and type(awards.Start) == "function"
 	flag("badges_api_exists", api == true)
+	-- DD 4.58 / AUDIO_SPEC 4.2 MetaBadge: a real new award tells that player's client (Remotes.BadgeAwarded)
+	flag(
+		"notify_remote_named",
+		awards and awards.REMOTE == "BadgeAwarded",
+		awards and tostring(awards.REMOTE),
+		"BadgeAwarded"
+	)
 	if not api then
 		return r
 	end
@@ -130,9 +137,18 @@ function Tests.badges()
 	for i, key in KEYS do
 		ids[key] = 9000 + i
 	end
+	local notified = {} -- userId:key -> count of BadgeAwards.Notify calls
+	local function notes(userId, key)
+		return notified[userId .. ":" .. key] or 0
+	end
+	local savedNotify = awards.Notify
 	local ok, err = xpcall(function()
 		awards.SetAdapter(fake)
 		awards.ResetSession()
+		awards.Notify = function(player, key)
+			local id = player:GetAttribute("UserId")
+			notified[tostring(id) .. ":" .. tostring(key)] = (notified[tostring(id) .. ":" .. tostring(key)] or 0) + 1
+		end
 
 		-- An id of 0 never reaches the adapter, for every key and every trigger
 		local p0, u0 = newPlayer()
@@ -167,6 +183,8 @@ function Tests.badges()
 		local p2, u2 = newPlayer()
 		awards.Award(p2, "FirstVictory")
 		flag("second_player_own_award", fake.count(u2, ids.FirstVictory) == 1, fake.count(u2, ids.FirstVictory), 1)
+		flag("notify_once_on_new_award", notes(u1, "FirstVictory") == 1, notes(u1, "FirstVictory"), 1)
+		flag("notify_second_player", notes(u2, "FirstVictory") == 1, notes(u2, "FirstVictory"), 1)
 
 		-- Already owned on Roblox: asked once, cached, never awarded
 		local p3, u3 = newPlayer()
@@ -176,6 +194,7 @@ function Tests.badges()
 		flag("owned_not_awarded", fake.count(u3, ids.Reborn) == 0, fake.count(u3, ids.Reborn), 0)
 		local asks3 = fake.hasCalls[u3 .. ":" .. ids.Reborn] or 0
 		flag("owned_has_cached", asks3 == 1, asks3, 1)
+		flag("owned_never_notifies", notes(u3, "Reborn") == 0, notes(u3, "Reborn"), 0)
 
 		-- A failed award (error, then false) breaks nothing and is retried on the next trigger
 		local p4, u4 = newPlayer()
@@ -186,10 +205,25 @@ function Tests.badges()
 		fake.falseAward = 1
 		awards.Award(p4, "BossBreaker")
 		flag("false_award_not_counted", fake.count(u4, ids.BossBreaker) == 0, fake.count(u4, ids.BossBreaker), 0)
+		flag("failed_award_never_notifies", notes(u4, "BossBreaker") == 0, notes(u4, "BossBreaker"), 0)
 		awards.Award(p4, "BossBreaker")
 		flag("failed_award_retried", fake.count(u4, ids.BossBreaker) == 1, fake.count(u4, ids.BossBreaker), 1)
 		awards.Award(p4, "BossBreaker")
 		flag("retried_award_then_once", fake.count(u4, ids.BossBreaker) == 1, fake.count(u4, ids.BossBreaker), 1)
+		flag("retried_award_notifies_once", notes(u4, "BossBreaker") == 1, notes(u4, "BossBreaker"), 1)
+		-- The join check on a save whose milestones are already owned on Roblox: no sound (only real new awards)
+		local pj, uj = newPlayer()
+		fake.owned[uj] = { [ids.Reborn] = true }
+		pj:SetAttribute("RebirthBest", 2)
+		awards.JoinCheck(pj)
+		flag("join_owned_never_notifies", notes(uj, "Reborn") == 0, notes(uj, "Reborn"), 0)
+		-- A Notify error never breaks the award
+		awards.Notify = function()
+			error("fake notify failed")
+		end
+		local pn, un = newPlayer()
+		flag("notify_error_never_throws", pcall(awards.Award, pn, "RiftWalker") == true)
+		flag("notify_error_award_kept", fake.count(un, ids.RiftWalker) == 1, fake.count(un, ids.RiftWalker), 1)
 		-- a UserHasBadgeAsync error is not cached either: the next trigger asks again and awards
 		local p5, u5 = newPlayer()
 		fake.failHas = 1
@@ -335,6 +369,7 @@ function Tests.badges()
 		flag("id_0_player_untouched", fake.owned[u0] == nil)
 	end, debug.traceback)
 	flag("badges_completed", ok, ok and 1 or tostring(err))
+	awards.Notify = savedNotify
 	H.restoreAll()
 	if awards.SetAdapter then
 		awards.SetAdapter(nil) -- back to BadgeService
