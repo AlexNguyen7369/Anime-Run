@@ -576,9 +576,9 @@
 572. 2026-12-22 — Alex Nguyen — Leftovers merged L47 (Index card rows, Daily desktop layout on phones per the owner, text measure falls back to a GetTextSize estimate with slack 1.35 from real-font ratios) with test-writer adoptions; offline 114/0 and 116/0, Studio pass 4 at 714d94bb W1 33/33 and W2 31/31.
 573. 2026-12-23 — Alex Nguyen — Leftovers merged into main by PR #50 (566e24bd) on the owner's direct instruction, after offline suites 114/0 and 116/0, Studio passes 4 and 5 and a fresh review whose only blocking items were Studio evidence; goal leftovers marked done.
 574. 2026-12-23 — Alex Nguyen — Closed the PR #50 review follow-ups: TeamHud watchCamera drops the old camera's ViewportSize listener, and TrackChainTests cites WORLD2_SPEC 230-234 (test-writer); offline 114/0 and 116/0, tools 34 green, World 1 Studio play clean.
-
+575. 2026-12-23 — Alex Nguyen — Audio rehaul rules and samples on feature/alex/audio-rehaul: market research (5 lanes), DD 4.58 + docs/AUDIO_SPEC.md + SAVE v22 (rules audit fixes applied), tools/audio synthesis kit and lane generators, 162 owner-approved in-house sounds in assets/audio with ledger.json, and the Phase 2 lane contract.
 
 ## What's next
-**Start the owner's next task (to be named by the owner).**
+**Build the audio rehaul in three lanes (A mix/sliders/save on agent 1, B bank/cues on agent 2, C music/ambience/boss/world on agent 3), fill the uploaded asset ids, then run Studio in both worlds.**
 
-**Why this is next:** every leftovers task and review follow-up is merged into main, and Studio runs main's code, so the next goal starts from a clean, current base.
+**Why this is next:** the owner approved every sample on 2026-12-23, so the game code, ids and Studio verification are all that stand between the approved sounds and the game; merging still needs a fresh owner go-ahead.
