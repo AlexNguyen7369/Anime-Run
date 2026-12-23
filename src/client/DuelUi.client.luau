@@ -256,8 +256,13 @@ local function showCountdown(message)
 		countdown.Text = text
 		if text ~= lastTick then
 			lastTick = text
-			-- docs/AUDIO_SPEC.md 4.3: the duel countdown is DuelTick (RaceDuelTick, Pop) per number; RaceGo on GO
-			UiFeedback.Play(if text == "GO!" then "RaceGo" else "DuelTick", countdown)
+			-- docs/AUDIO_SPEC.md 4.3: the duel countdown plays RaceCount_3/2/1 (Pop) per number, RaceGo on GO
+			local n = tonumber(text)
+			if text == "GO!" then
+				UiFeedback.Play("RaceGo", countdown)
+			elseif n and n >= 1 and n <= 3 then
+				UiFeedback.Play("RaceCount", countdown, { Tier = n })
+			end
 		end
 	end
 	task.spawn(function()

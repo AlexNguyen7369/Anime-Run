@@ -27,13 +27,16 @@ Everything else here, keys and group children included, is **proposed** or **pla
 - Sliders write top groups on the client: `Music = Master * Music`, `UiSfx = WorldSfx = Master * Sfx`,
   `Ambience = Master * Ambience`. A write while muted is recorded and restored on unmute (`SoundMute`).
 - Loudness of the files (placeholder): music -17 LUFS-I, stings -16 LUFS-I, ambience -24 LUFS-I, SFX peak -3 dBFS and
-  UI peak -6 dBFS then balanced by ear; true peak at most -1.5 dBTP. OGG Vorbis q6, 44.1 kHz; SFX mono, music and
+  UI peak -6 dBFS then balanced by ear; true peak at most -1.5 dBTP (four stings, RollSecret,
+  RollEternal, BossDefeat and MusStingRebirth, sit at -1.2 to -1.4 dBTP: accepted, at most -1.0; lead 2026-12-23,
+  proposed). OGG Vorbis q6, 44.1 kHz; SFX mono, music and
   ambience stereo. Bank volumes sit between 0.3 and 1 (no more x4.5 boosts), except ambience
   loops and one-shots, which keep BIOME_ENVIRONMENT_SPEC 6's ranges (placeholder).
-- Ducking: a cue row's `Duck = { To = 0.25, Hold = 1.0 }` tweens `MusicDuck` (and `AmbienceDuck` when set) down for
+- Ducking: a cue row's `Duck = { To = 0.25, Hold = 1.0 }` tweens `MusicDuck` and `AmbienceDuck` down for
   the sting, then back over 0.6 s. Ducks never stack lower than the lowest asked.
 
 ## 3. Cue playback rules (`Client/UiFeedback`)
+  Every duck takes both; ambience never goes under 0.5 (`SoundGroups.AMBIENCE_DUCK_FLOOR`; lead 2026-12-23, proposed).
 - Call sites still use `UiFeedback.Play(cue, gui, opts)`; a moment never plays a sound any other way. World sounds
   (3D, in `WorldSfx`) use `UiFeedback.PlayAt(cue, attachmentOrPart)`.
 - Row fields: `Sound` (bank key), `Volume`, `Pitch`, `Variants` (round-robin, no repeat of the last), `PitchJitter`
@@ -76,14 +79,14 @@ Old cue in brackets where one exists.
 `MetaRebirth` [Rebirth], `MetaAscension` (new), `MetaStarUp` (new), `MetaBadge` (new; on `Remotes.BadgeAwarded`, which `Server/BadgeAwards` fires to the player on a real new award only, after any roll in progress; `Client/AudioMoments`, lead 2026-12-23), `MetaSquadJoin` (new).
 
 ### 4.3 Racing
-`RaceVs` [EnemyVs] (solo track start), `RaceCount_3/2/1`, `RaceGo` (new; only where a countdown exists, the duel), `RaceRunWind` (loop on the local runner, pitch and
-volume follow speed), `RaceStep_1..5` (local runner footsteps, quiet, volume 0.2: the one bank row under 0.3; wind and steps are 2D in
+`RaceVs` [EnemyVs] (solo track start), `RaceCount_3/2/1` (the duel countdown's numbers, with Pop), `RaceGo` (new; only where a countdown exists, the duel), `RaceRunWind` (loop on the local runner, pitch and
+volume follow speed), `RaceStep_1..5` (local runner footsteps, quiet, volume 0.2: the one sfx row under 0.3, ambience one-shots are exempt per section 2; wind and steps are 2D in
 `UiSfx`, the SFX slider covers them), `RacePowerSpeed`, `RacePowerStamina`,
 `RaceStaminaLow` (once per runner when it turns red), `RaceTagIn` [TagIn], `RaceLeadGain` [EnemyPass], `RaceLeadLose`,
 `RaceTrackWon` [EnemyDefeated], `RaceCashOut_1..5` (display tier from the payout the server sent as a share of current
 Money: 1 / 5 / 15 / 40 %, placeholder) [MoneySmall],
 `RaceCheckpointBonus` [CheckpointBonus], `RaceLose` [LoseRibbon; LoseRow stays silent], `RaceExhausted` [Exhausted],
-`RaceNewBest`, `RaceHandOff` (relay), `RaceDuelTick` [DuelTick], `RaceDuelInvite` [DuelInvite], `RaceDuelWin`
+`RaceNewBest`, `RaceHandOff` (relay), `RaceDuelTick` (retired 2026-12-23 lead: the duel countdown plays `RaceCount_3/2/1`; the key stays in the bank unused), `RaceDuelInvite` [DuelInvite], `RaceDuelWin`
 [DuelWin], `RaceDuelLose` [DuelLose].
 
 ### 4.4 Boss events
@@ -133,10 +136,11 @@ id). World 2: `AmbW2<Biome>` loop + `AmbW2<Biome>_A/_B` one-shots for all 10 bio
 - Saved as `AudioSettings = { Master, Music, Sfx, Ambience, Muted, RollSounds }` (VERSION 22, `docs/SAVE_SPEC.md`).
   Missing = defaults. The client sends `SetAudioSettings` (at most 4 per second, debounced on slider release); the
   server clamps numbers to 0-1, rounds to 0.05, accepts only `"All"`/`"Rare+"`, and saves it with the profile.
-- On join the client applies the saved settings before any music starts.
+- On join the client applies the saved settings before any music starts; the music stays silent until they arrive.
 
 ## 7. Tests
-- Offline: `tools/audio/loudness_report.py` (every bank file within its family target), `sound_group_check` covers the
+- Offline: `tools/lune/audio_loudness_check` (every bank file within its family target, from the ledger's
+  ebur128 readings), `sound_group_check` covers the
   bank, music and 3D world sounds (group set before Parent; the RacerMotion exception is removed).
 - UI: every bank key loads (TimeLength > 0); every cue resolves; variants rotate; cooldown and voices; duck tweens and
   restores; sliders write top groups; slider while muted is restored; ROLL SOUNDS Rare+ silences Common.

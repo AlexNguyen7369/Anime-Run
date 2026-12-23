@@ -130,10 +130,11 @@ local function start(slot, key)
 end
 
 -- AUDIO_SPEC 6: on join the saved settings are applied before any music starts (Shared/AudioSettings, Lane A)
-local SETTINGS_WAIT = 5 -- placeholder: s; past it the music starts on the defaults, which Apply then corrects
+-- The music stays silent until they arrive (a saved Muted or Music = 0 must never hear the defaults first).
 local AudioSettings = require(Shared:WaitForChild("AudioSettings"))
 local function waitForSettings()
-	AudioSettings.WaitLoaded(SETTINGS_WAIT)
+	while not AudioSettings.WaitLoaded(10) do
+	end
 end
 
 task.spawn(function()

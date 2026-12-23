@@ -6,7 +6,8 @@ lives in `docs/UI_AUDIT.md` (SFX audit; after the bank lands: `docs/AUDIO_SPEC.m
 ## 1. Sounds
 - **Superseded 2026-12-23 (owner, design doc 4.58):** the sounds below move into one uncapped audio bank
   (`src/shared/AudioBank.luau`, `ServerStorage/AudioBank`), with variants, jitter, voices and ducking. `docs/AUDIO_SPEC.md`
-  sections 1-4 rule; this section stays as the history of the first pass until the bank lands.
+  sections 1-4 rule. The bank landed 2026-12-23: this section is retired history only (ImpactSounds,
+  UiSounds and the `HudPressSound` pin are gone; the press tick is `UiPress`).
 - `ServerStorage/ImpactSounds`: 5 `Sound`s, slots Tap, Thunk, Crack, Boom, Slash. They ship as Rojo models under
   `assets/sfx/ImpactSounds`, so nothing depends on saving the place. The owner swaps one by editing its id there.
 - A server script copies the folder to `ReplicatedStorage/ImpactSounds` at start. Clients only read that copy.

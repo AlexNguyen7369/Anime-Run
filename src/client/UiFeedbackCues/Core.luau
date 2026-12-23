@@ -78,7 +78,7 @@ local Cues = {
 	AutoOn = { Sound = "RollAutoOn", Motion = { "Burst" } }, -- the auto-roll tutorial's last step (design doc 4.21)
 	-- Racing (4.3)
 	EnemyVs = { Sound = "RaceVs", Motion = { "Slam" } },
-	RaceCount = { Sound = "RaceCount", Tiers = 3 },
+	RaceCount = { Sound = "RaceCount", Tiers = 3, Motion = { "Pop" } }, -- the duel countdown numbers (DuelUi)
 	RaceGo = { Sound = "RaceGo" },
 	RaceRunWind = { Sound = "RaceRunWind", Looped = true, Group = "RaceRun" },
 	RaceStep = repeating({
@@ -100,7 +100,6 @@ local Cues = {
 	Exhausted = { Sound = "RaceExhausted", Motion = { "Shake" } },
 	RaceNewBest = { Sound = "RaceNewBest" },
 	RaceHandOff = { Sound = "RaceHandOff" },
-	DuelTick = { Sound = "RaceDuelTick", Motion = { "Pop" } },
 	DuelInvite = { Sound = "RaceDuelInvite", Motion = { "Pop" } },
 	DuelWin = { Sound = "RaceDuelWin", Motion = { "Slam", "Burst" } },
 	DuelLose = { Sound = "RaceDuelLose", Motion = { "Shake" } },

@@ -148,7 +148,7 @@ Load applies them at `:276-306` (each service's `Apply`); save reads them at `:5
 | `Checkpoint` | whole number >= 1 (DD 4.15) | 1 | `PlayerData.luau:303` | `:614` |
 | `RaceBestTimes` | section 2b | `{}` | `RaceTimeService.luau:37-53` | `RaceTimeService.luau:55-61` |
 | `OfflineAt` | `os.time()` of the save | none | never read | `PlayerData.luau:617` |
-| `AudioSettings` | `{ Master, Music, Sfx, Ambience` (0-1, step 0.05), `Muted` (bool), `RollSounds` ("All"/"Rare+") `}` (DD 4.58, `docs/AUDIO_SPEC.md` 6) | `{ 1, 0.7, 1, 1, false, "All" }` (placeholder) | `AudioSettingsService.Apply` (proposed) | `AudioSettingsService.Snapshot` (proposed) |
+| `AudioSettings` | `{ Master, Music, Sfx, Ambience` (0-1, step 0.05), `Muted` (bool), `RollSounds` ("All"/"Rare+") `}` (DD 4.58, `docs/AUDIO_SPEC.md` 6) | `{ 1, 0.7, 1, 1, false, "All" }` (placeholder) | `AudioSettingsService.Apply` (`src/server/AudioSettingsService.luau:24`, called from `src/server/PlayerData.luau:289`) | `AudioSettingsService.Snapshot` (`src/server/AudioSettingsService.luau:30`, called from `src/server/PlayerData.luau:599`) |
 | `Version` | 22 | missing = old | `:381`, `:213` | `:618` |
 | `Worlds` | section 2c | none | `WorldSave.luau:30-50` | `WorldSave.luau:59-83` |
 | `GiftMailbox`, `GiftReceipts` | section 2d | `{}` | `PlayerData.luau:300`, `:408` | `:649`, `:655` |

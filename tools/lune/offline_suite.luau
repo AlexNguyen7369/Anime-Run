@@ -479,6 +479,7 @@ if not only or only == 0 then
 	tool("ui_feedback_rules_test", "lune", { "run", "tools/lune/ui_feedback_rules_test" }) -- 2026-12-23: audio bank + cue rules (AUDIO_SPEC 1, 3)
 	tool("audio_moments_test", "lune", { "run", "tools/lune/audio_moments_test" }) -- 2026-12-23: run wind, steps, star up, badge (AUDIO_SPEC 4.2, 4.3)
 	tool("audio_release_test", "lune", { "run", "tools/lune/audio_release_test" }) -- 2026-12-23: skip releases the duck; toggles pass Off (AUDIO_SPEC 4.1)
+	tool("audio_loudness_check", "lune", { "run", "tools/lune/audio_loudness_check" }) -- 2026-12-23: bank files within their loudness targets (AUDIO_SPEC 2, 7)
 	tool("analytics_check", "lune", { "run", "tools/lune/analytics_check" }) -- 2026-12-09: every Money / Gems change logged, panel names
 	tool("ui_theme_check", "lune", { "run", "tools/lune/ui_theme_check" }) -- 2026-12-08 UI fix pass: fonts, outline, radii, motion switches, picker focus
 	-- the real RacerComponents Sidekick / Relic pages draw only names IndexCardFit.PageNames sizes for (L37; BUGS
