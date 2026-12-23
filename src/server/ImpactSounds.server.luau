@@ -1,5 +1,7 @@
 --!nonstrict
--- Clients cannot read ServerStorage, so they get a copy of the UI sounds (docs/UI_FEEDBACK_SPEC.md section 1).
+-- Clients cannot read ServerStorage, so they get a copy of the audio bank's Sounds (design doc 4.33 / 4.58,
+-- docs/AUDIO_SPEC.md section 1: ServerStorage/AudioBank, one Sound per Shared/AudioBank key). The name is historical
+-- (it copied the old ImpactSounds folder).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -10,9 +12,9 @@ local SoundGroups = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChil
 SoundGroups.World()
 SoundGroups.Adopt(workspace)
 
-local folder = ServerStorage:FindFirstChild("ImpactSounds")
+local folder = ServerStorage:FindFirstChild("AudioBank")
 if folder then
 	folder:Clone().Parent = ReplicatedStorage
 else
-	warn("[ImpactSounds] ServerStorage.ImpactSounds is missing: UI cues stay silent")
+	warn("[AudioBank] ServerStorage.AudioBank is missing: every cue stays silent")
 end

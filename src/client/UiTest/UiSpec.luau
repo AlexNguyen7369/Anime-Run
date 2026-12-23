@@ -1214,10 +1214,13 @@ UiSpec.PanelDimmers = {
 }
 
 UiSpec.Motion = {
-	Sound = "HudPressSound",
-	SoundId = "rbxasset://sounds/volume_slider.ogg",
-	PlaybackSpeed = 1.35,
-	Volume = 0.22,
+	-- docs/AUDIO_SPEC.md 3 (2026-12-23): the press tick is the bank's UiPress (Client/UiFeedback.Press, UiSfx), skipped
+	-- when the same press plays a cue; the engine volume_slider.ogg Sound (HudPressSound under PlayerGui) is retired.
+	RetiredSound = "HudPressSound",
+	PressCue = "UiPress",
+	PressKeys = { "UiPress_1", "UiPress_2", "UiPress_3" },
+	PressSkipCue = "TabSwitch", -- a cue with a sound, played in the same frame as the press: the tick must not play
+	PressWait = 0.3, -- s for the deferred tick to start
 	Scale = "HoverScale",
 	-- Owner 2026-10-27 (docs/HUD_LAYOUT_SPEC.md section 1, design doc "HUD art and hover"): hover is scale-only,
 	-- "slight enlargement (1.035), never a white outlined button box". Every target carries HoverScale at rest 1;
@@ -4837,18 +4840,22 @@ UiSpec.RaceMapLook = {
 -- values: a change there moves them here.
 UiSpec.Feedback = {
 	Module = "UiFeedback", -- ModuleScript in StarterPlayerScripts.Client
-	Folder = "ImpactSounds", -- ReplicatedStorage copy of ServerStorage.ImpactSounds
-	Group = "UiSfx", -- SoundGroup under SoundService holding one Sound per cue
+	Folder = "AudioBank", -- ReplicatedStorage copy of ServerStorage.AudioBank (docs/AUDIO_SPEC.md 1)
+	Group = "UiSfx", -- SoundGroup under SoundService: each cue play clones its bank Sound in here
 	FxGui = "UiFx",
 	ProbeGui = "UiTestFeedbackProbe", -- the test's own guis, destroyed at the end of the scenario
-	Impacts = { "Tap", "Thunk", "Crack", "Boom", "Slash" },
-	MaxExtras = 4,
-	ServerSetup = "impact_sounds_report",
-	ServerAttr = "UiTestImpactSounds", -- ReplicatedStorage attribute: JSON list { Name, Class, SoundId }
+	ServerSetup = "audio_bank_report",
+	ServerAttr = "UiTestAudioBank", -- ReplicatedStorage attribute: JSON list { Name, Class, SoundId }
 	ReportWait = 5, -- s for that attribute to replicate
 	LoadWait = 20, -- s for the folder, the group and every Sound's TimeLength
-	RateCue = "Toggle", -- a cue with a sound and no motion
-	RateLimit = 0.05,
+	RateCue = "Toggle", -- a cue with a sound, no motion and the default cooldown
+	RateLimit = 0.05, -- UiFeedbackRules.DEFAULT_COOLDOWN
+	VariantCue = "RaceStep", -- round-robin: never the same key twice in a row (AUDIO_SPEC 3)
+	VariantPlays = 8,
+	VoicesCue = "MoneyBig", -- Voices = 3: never more than that many at once
+	RarePlusCue = "RollCommon", -- ROLL SOUNDS = Rare+ silences it (Shared/AudioSettings, Lane A)
+	MuteProbeCue = "RaceRunWind", -- a looped cue held across the sound_off / sound_on clicks
+	MuteFreshCue = "TabSwitch", -- played while muted: silent at once
 	PlayedWait = 0.3, -- s for Sound.Played to arrive
 	MaxPieces = 24,
 	BurstGone = 1, -- s: a Burst's pieces are gone
@@ -4859,9 +4866,9 @@ UiSpec.Feedback = {
 	PopPeak = 1.05, -- the gui's on-screen width grows at least this much (Pop is +12%)
 }
 table.insert(UiSpec.ServerSetup, {
-	Id = "impact_sounds_report",
+	Id = "audio_bank_report",
 	When = "asked for by ui_feedback through UiTestSetupRequest",
-	What = "Publishes what ServerStorage.ImpactSounds holds as ReplicatedStorage attribute UiTestImpactSounds.",
+	What = "Publishes what ServerStorage.AudioBank holds as ReplicatedStorage attribute UiTestAudioBank.",
 })
 
 local SIDEKICKS = "RacerSidekicks/Canvas"

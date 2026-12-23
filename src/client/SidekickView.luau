@@ -11,15 +11,17 @@ local UiTheme = require(shared:WaitForChild("UiTheme"))
 
 local SidekickView = {}
 
--- Same landing cues as the character roll (Client/RollToast).
+-- Same landing cues as the character roll (Client/RollToast; docs/AUDIO_SPEC.md 4.1: Sidekick summons and Relic chests
+-- reuse the ladder, and Eternal has its own sting instead of the old silent fallback).
 SidekickView.LAND_CUES = {
-	Common = "RollLand1",
-	Uncommon = "RollLand1",
-	Rare = "RollLand2",
-	Epic = "RollLand3",
-	Legendary = "RollLand4",
-	Mythic = "RollLand5",
+	Common = "RollCommon",
+	Uncommon = "RollUncommon",
+	Rare = "RollRare",
+	Epic = "RollEpic",
+	Legendary = "RollLegendary",
+	Mythic = "RollMythic",
 	Secret = "RollSecret",
+	Eternal = "RollEternal",
 }
 
 local function decode(player, attribute)

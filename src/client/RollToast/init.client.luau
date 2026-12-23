@@ -68,17 +68,17 @@ local SHARDS = { { -0.42, 0.1, 0.3 }, { 0.42, 0.1, 0.3 }, { -0.3, -0.36, 0.2 }, 
 local SHOWCASE_ORDER = 14 -- above the HUD and DuelUi (12), below the loser screen (20)
 local BLUR_SIZE = 14
 local TAKEOVER_TITLE = 1 -- s the Secret title covers the screen (placeholder)
-local TICK_PITCH_RISE = 0.5 -- the last RollTick plays this much above pitch 1 (placeholder)
--- Rarity to landing cue (SFX audit in docs/UI_AUDIT.md). Secret is RollSecret, played on its title.
+local TICK_PITCH_RISE = 0.6 -- the reel's RollTick pitch runs 1.0 to 1.6 (docs/AUDIO_SPEC.md 4.1, placeholder)
+-- Rarity to landing cue (docs/AUDIO_SPEC.md 4.1, the rarity ladder): one cue and one bank key per rarity.
 local LAND_CUES = {
-	Common = "RollLand1",
-	Uncommon = "RollLand1",
-	Rare = "RollLand2",
-	Epic = "RollLand3",
-	Legendary = "RollLand4",
-	Mythic = "RollLand5",
+	Common = "RollCommon",
+	Uncommon = "RollUncommon",
+	Rare = "RollRare",
+	Epic = "RollEpic",
+	Legendary = "RollLegendary",
+	Mythic = "RollMythic",
 	Secret = "RollSecret",
-	Eternal = "RollSecret", -- design doc 4.47
+	Eternal = "RollEternal", -- design doc 4.47: its own darker sting
 }
 local AUTO_BUTTON_SIZE = Vector2.new(180, 44)
 local AUTO_BUTTON_BOTTOM = 38 -- keeps the toggle below the card on small phones
@@ -1248,8 +1248,8 @@ local function play(roll)
 				tween(b.FigureScale, math.min(SWAP_POP_TIME, slot), { Scale = 1 }, Enum.EasingStyle.Back)
 			end
 		end
-		if i > 1 and roll.Emphasized then
-			UiFeedback.Play("RollTick", nil, { Sound = true, Pitch = 1 + TICK_PITCH_RISE * i / #slots })
+		if i > 1 then -- AUDIO_SPEC 4.1: spin ticks play for every roll (ROLL SOUNDS Rare+ keeps them)
+			UiFeedback.Play("RollTick", nil, { Pitch = 1 + TICK_PITCH_RISE * (i - 1) / math.max(1, #slots - 1) })
 		end
 		elapsed += slot
 		if not after(started + elapsed - os.clock()) then
@@ -1269,7 +1269,7 @@ local function play(roll)
 	-- Never on Body: LAND_POP stays the only size change it gets. No visible body (a panel is open): sound only.
 	local landed = visibleBody()
 	UiFeedback.Play(
-		LAND_CUES[spec.Rarity] or "RollLand1",
+		LAND_CUES[spec.Rarity] or "RollCommon",
 		isTopTier(spec) and takeover.Visible and takeoverText or (landed and landed.Wave),
 		{ Color = rarityColor(spec), NoShake = true }
 	)
@@ -1364,6 +1364,9 @@ end
 backdrop.Activated:Connect(function()
 	if takeover.Visible then
 		takeover.Visible = false -- tap to skip the Secret takeover
+		-- AUDIO_SPEC 4.1 (proposed): the skip fades the Secret / Eternal sting over 0.2 s
+		UiFeedback.Stop("RollSecret", 0.2)
+		UiFeedback.Stop("RollEternal", 0.2)
 		return
 	end
 	if RollOptions.IsOpen() then

@@ -19,8 +19,8 @@
       }
     },
     "ServerStorage": {
-      "ImpactSounds": {
-        "$path": "assets/sfx/ImpactSounds"
+      "AudioBank": {
+        "$path": "assets/sfx/AudioBank"
       },
       "LateData": {
         "$path": "src/late"

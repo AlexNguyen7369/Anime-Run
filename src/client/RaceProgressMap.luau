@@ -296,7 +296,11 @@ function Controller.Attach(hud, player, remote, options)
 		local word = value:match("^%a+")
 		if word == "AHEAD" or word == "BEHIND" then
 			if lead and lead ~= word then
+				-- docs/AUDIO_SPEC.md 4.3: taking the lead plays RaceLeadGain (EnemyPass), losing it the quieter RaceLeadLose
 				UiFeedback.Play("EnemyPass", pill, { Sound = word == "AHEAD" })
+				if word ~= "AHEAD" then
+					UiFeedback.Play("RaceLeadLose")
+				end
 			end
 			lead = word
 		end

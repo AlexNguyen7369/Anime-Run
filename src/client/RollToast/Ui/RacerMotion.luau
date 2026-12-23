@@ -1,22 +1,12 @@
 --!nonstrict
 -- Local visual feedback only; never changes gameplay or layout spacing.
 local UiMotion = require(script.Parent.Parent.Parent:WaitForChild("UiMotion"))
+local UiFeedback = require(script.Parent.Parent.Parent:WaitForChild("UiFeedback"))
 local UserInputService = game:GetService("UserInputService")
 local Motion = {}
 
 function Motion.Attach(root)
 	local connected = setmetatable({}, { __mode = "k" })
-	local pressSound = root:FindFirstChild("HudPressSound")
-	if not pressSound then
-		pressSound = Instance.new("Sound")
-		pressSound.Name = "HudPressSound"
-		-- Roblox's bundled slider tick becomes a soft, short bubble-pop when
-		-- pitched up. Keeping it as rbxasset avoids an external audio upload.
-		pressSound.SoundId = "rbxasset://sounds/volume_slider.ogg"
-		pressSound.PlaybackSpeed = 1.35
-		pressSound.Volume = 0.22
-		pressSound.Parent = root
-	end
 	local function attach(object)
 		-- Full-screen click catchers never scale: a UIScale grows / shrinks from the top-left, so the press shrink
 		-- (0.97) pulled ItemMenu's Scrim off its right and bottom edges and a press there never released on it.
@@ -79,10 +69,8 @@ function Motion.Attach(root)
 				animate(hovering and 1.035 or 1)
 			end)
 			object.Activated:Connect(function()
-				-- Restarting one short local sound keeps rapid clicks responsive without
-				-- creating a Sound instance per button press.
-				pressSound:Stop()
-				pressSound:Play()
+				-- docs/AUDIO_SPEC.md 3: the bank's UiPress tick (UiSfx), skipped when this press also plays a cue
+				UiFeedback.Press()
 				animate(0.94)
 				task.delay(0.08, function()
 					if object.Parent and object.Visible then
