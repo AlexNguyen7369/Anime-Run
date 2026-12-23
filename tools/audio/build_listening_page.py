@@ -33,7 +33,7 @@ def area_of(row):
 	]:
 		if k.startswith(pre):
 			return name
-	return a or "Other"
+	return {"Roll": "Rolls", "Race": "Racing"}.get(a, a) or "Other"
 
 
 def main():
