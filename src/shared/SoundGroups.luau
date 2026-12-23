@@ -63,9 +63,13 @@ local applied = {} -- top group name -> the Volume Apply last gave it (a group m
 
 -- The named group: found, or made (Volume 1, or Apply's value for a top group). MusicDuck lives in Music and
 -- AmbienceDuck in Ambience. WorldSfx is the server's (it replicates): the client never makes it, so this waits for it.
-function SoundGroups.Get(name)
+-- parentName (optional): a named child group in that group (e.g. Get("RaceRun", SoundGroups.UI)), made at Volume 1, so
+-- the parent's slider and the mute still reach it. Its Volume is the caller's; Apply never writes it.
+function SoundGroups.Get(name, parentName)
 	local parent = SoundService
-	if PARENT[name] then
+	if parentName then
+		parent = SoundGroups.Get(parentName)
+	elseif PARENT[name] then
 		parent = SoundGroups.Get(PARENT[name])
 	end
 	if name == SoundGroups.WORLD then
@@ -135,6 +139,16 @@ function SoundGroups.Duck(to, hold)
 		duckTo(1, SoundGroups.DUCK_UP)
 	end
 	task.delay(ends - now, release)
+end
+
+SoundGroups.RELEASE = 0.2 -- s, Release's return to 1 (AUDIO_SPEC 4.1, proposed)
+
+-- Ends any duck now (AUDIO_SPEC 4.1: tap to skip a Secret / Eternal sting): MusicDuck and AmbienceDuck go back to 1
+-- over RELEASE. The released duck's own timer does nothing after this; a later Duck works as usual.
+function SoundGroups.Release()
+	duck.Serial += 1 -- the pending release belongs to the ended duck
+	duck.Active, duck.To, duck.Ends = false, 1, 0
+	duckTo(1, SoundGroups.RELEASE)
 end
 
 -- Whether a duck is holding (tests, Client/Music).

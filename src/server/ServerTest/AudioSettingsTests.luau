@@ -317,6 +317,45 @@ function Tests.audio_sound_groups()
 		flag("duck_restores_ambience", ambBus.Volume == 1, ambBus.Volume, 1)
 		local active = groups.Ducking()
 		flag("duck_released", active == false)
+
+		-- Release (AUDIO_SPEC 4.1: tap to skip a Secret / Eternal sting): the duck ends at once, back to 1 over 0.2 s,
+		-- and the duck's own later release does not fire again
+		flag("release_exists", type(groups.Release) == "function")
+		if type(groups.Release) == "function" then
+			local times = {}
+			H.patch(groups, "Tween", function(group, volume, seconds)
+				group.Volume = volume
+				table.insert(times, seconds)
+			end)
+			groups.Duck(0, 0.4)
+			task.wait(0.05)
+			flag("release_duck_held", near(bus.Volume, 0), bus.Volume, 0)
+			table.clear(times)
+			groups.Release()
+			flag("release_music_back", bus.Volume == 1, bus.Volume, 1)
+			flag("release_ambience_back", ambBus.Volume == 1, ambBus.Volume, 1)
+			flag("release_over_0_2s", times[1] == 0.2 and times[2] == 0.2, tostring(times[1]), 0.2)
+			flag("release_not_ducking", (groups.Ducking()) == false)
+			groups.Duck(0.5, 0.8) -- a new duck after the release, held past the released duck's old timer (~0.48 s)
+			task.wait(0.03)
+			flag("duck_after_release", near(bus.Volume, 0.5), bus.Volume, 0.5)
+			task.wait(0.55) -- the released duck's old timer has fired: it must not end this duck early
+			flag("old_timer_keeps_new_duck", near(bus.Volume, 0.5), bus.Volume, 0.5)
+			task.wait(0.5)
+			flag("duck_after_release_restores", bus.Volume == 1, bus.Volume, 1)
+			groups.Release() -- with no duck: harmless
+			flag("release_without_duck", bus.Volume == 1)
+		end
+
+		-- A named child group (Lane B's cue groups under UiSfx): made once, nested, Volume 1, top groups untouched
+		local child = groups.Get("RaceRun", groups.UI)
+		flag("child_in_parent", child ~= nil and child.Parent == ui and child:IsA("SoundGroup"))
+		flag("child_made_once", groups.Get("RaceRun", groups.UI) == child)
+		flag("child_starts_full", child ~= nil and child.Volume == 1)
+		flag("child_not_top", SoundService:FindFirstChild("RaceRun") == nil)
+		if child then
+			table.insert(made, child)
+		end
 		groups.Apply({ Master = 1, Music = 1, Sfx = 1, Ambience = 1 })
 	end, debug.traceback)
 	flag("audio_sound_groups_ran", ok, ok and 1 or tostring(err), 1)
