@@ -79,6 +79,7 @@ def main():
 					"lufs": r.get("lufs"),
 					"peak": r.get("true_peak"),
 					"notes": r.get("notes", ""),
+					"vol": r.get("suggested_volume"),
 					"lane": lane,
 				}
 			)

@@ -360,9 +360,13 @@ def master(wav_in, ogg_out, family, stereo=None, tp=-1.5):
 	return ogg_out
 
 
-def render(x, key, family, out_root, stereo=None, meta=None):
-	"""Write WAV to a temp dir, master to <out_root>/<key>.ogg, return a ledger dict."""
-	x = fade(trim_tail(x) if family not in ("music", "ambience") else x)
+def render(x, key, family, out_root, stereo=None, meta=None, loop=None):
+	"""Write WAV to a temp dir, master to <out_root>/<key>.ogg, return a ledger dict.
+	loop (default: True for music/ambience) skips trim and edge fades so the wrap point stays seamless."""
+	if loop is None:
+		loop = family in ("music", "ambience")
+	if not loop:
+		x = fade(trim_tail(x))
 	with tempfile.TemporaryDirectory() as d:
 		w = os.path.join(d, "x.wav")
 		write_wav(w, x)
