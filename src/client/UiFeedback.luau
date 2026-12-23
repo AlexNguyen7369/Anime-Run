@@ -62,17 +62,9 @@ local function topGroup(name)
 end
 
 -- A cue's own group under UiSfx (row.Group): its volume is the call site's to set (UiFeedback.SetGroupVolume).
--- Nested in UiSfx, so the slider and mute reach it; SoundGroups.Get models only its top and duck groups.
+-- Nested in UiSfx through SoundGroups.Get(name, UiSfx), so the slider and mute reach it.
 local function cueGroup(name)
-	local parent = topGroup(UiFeedback.UI_GROUP)
-	local group = parent:FindFirstChild(name)
-	if not (group and group:IsA("SoundGroup")) then
-		group = Instance.new("SoundGroup")
-		group.Name = name
-		group.Volume = 1
-		group.Parent = parent
-	end
-	return group
+	return SoundGroups.Get(name, UiFeedback.UI_GROUP)
 end
 
 task.spawn(function()
@@ -233,6 +225,12 @@ end
 
 -- Stops a Sound this module played, or every playing Sound of a cue name, fading over `fade` s (0: at once).
 function UiFeedback.Stop(target, fade)
+	-- A cue with a Duck (the Secret / Eternal stings) also ends its duck now, even if its Sound already ended: the
+	-- duck's hold can outlast it (AUDIO_SPEC 4.1, tap to skip).
+	local row = type(target) == "string" and UiFeedback.Cues[target]
+	if row and row.Duck then
+		SoundGroups.Release()
+	end
 	local list = type(target) == "string" and prune(target) or { target }
 	for _, sound in table.clone(list) do
 		if typeof(sound) == "Instance" and sound.Parent then

@@ -2472,8 +2472,9 @@ end)
 -- SOUND (design doc 4.58: now saved, AudioSettings.Muted; it still silences everything through Client/SoundMute, which
 -- Client/AudioSettingsClient drives from AudioSettings.Changed: SoundGroups, no whole-game hook; lead 2026-11-30, PERF-08)
 settings.SoundToggle.Activated:Connect(function()
-	AudioSettings.Update("Muted", not AudioSettings.Get().Muted)
-	UiFeedback.Play("Toggle")
+	local muted = not AudioSettings.Get().Muted
+	AudioSettings.Update("Muted", muted)
+	UiFeedback.Play("Toggle", nil, { Off = muted }) -- UiToggleOff when SOUND goes off
 end)
 AudioSettings.Changed:Connect(function(current)
 	switch(settings.SoundToggle, not current.Muted)
@@ -2484,7 +2485,7 @@ settings.EffectsToggle.Activated:Connect(function()
 	local reduced = player:GetAttribute("ReduceEffects") ~= true
 	player:SetAttribute("ReduceEffects", reduced)
 	switch(settings.EffectsToggle, reduced)
-	UiFeedback.Play("Toggle")
+	UiFeedback.Play("Toggle", nil, { Off = not reduced }) -- the switch's on state is REDUCED EFFECTS on
 end)
 -- Low-end default (owner 2026-11-20, design doc 4.20): with no choice yet this session (nothing is saved), REDUCED EFFECTS
 -- starts on at a low graphics level (1-3) or on a small touch-only screen. The toggle still flips it.
