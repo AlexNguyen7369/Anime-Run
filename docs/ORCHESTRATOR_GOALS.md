@@ -10,6 +10,20 @@ Game rules stay in `docs/GAME_DESIGN_REQUIREMENTS.md` and the specs.
   own targeted scenarios green plus `stylua` / `selene`; tests are a development tool, not a gate that delays work.
   One full compatibility check (full harness `[SERVERTEST] END fail=0` + rules audit) runs once all features are built.
 
+## audio: Full audio rehaul (owner 2026-12-23, design doc 4.58)
+Status: active
+Owner-confirmed: 2026-12-23 (plan approved; Hybrid music, saved sliders, rules rewritten, listening page)
+Branch: feature/alex/audio-rehaul (lanes feature/alex/audio-mix, audio-cues, audio-world)
+Spec: design doc 4.58 and 4.33, docs/AUDIO_SPEC.md
+Deliverables:
+- a0 | Rules: DD 4.58, AUDIO_SPEC, SAVE VERSION 22 | rules audit PASS; owner approves rule text
+- a1 | Proposal samples + listening page | every key rendered within its loudness target; owner approves sounds
+- a2 | Mix, sliders, AudioSettings save (lane A) | sliders + save scenarios fail=0; SaveTests v22 green
+- a3 | AudioBank + cues: rolls, racing, meta, UI (lane B) | ui_feedback, roll, mute scenarios fail=0
+- a4 | Music, ambience, boss, world (lane C) | music state test, EnvironmentTests (W2 audio) fail=0
+- a5 | Uploads + ledger, full harness both worlds, owner listening pass | [UITEST]/[SERVERTEST] END fail=0; rules audit PASS
+Out of scope: Audio API migration, voice lines, gameplay and economy.
+
 ## anime-world: World redesign, every car model scrapped (replaces anime-maps)
 Status: active (owner 2026-10-28)
 Owner-confirmed: 2026-10-28 (scope); deliverables w1-w5 confirmed by owner 2026-10-28
@@ -177,12 +191,12 @@ Branch: feature/alex/anime-world
 Spec: design doc 4.33, docs/UI_FEEDBACK_SPEC.md
 Deliverables:
 - u0 | Live UI audit and SFX audit, rules written | `docs/UI_AUDIT.md` with captures reviewed; rules audit PASS
-- u1 | 5 impacts in `ServerStorage/ImpactSounds`, up to 4 extras, `UiFeedback` cue table, `UiMotion` presets | every cue resolves to a loaded sound; `ui_motion`, `ui_reduced_motion` fail=0
+- u1 | 5 impacts in `ServerStorage/ImpactSounds`, up to 4 extras (superseded 2026-12-23 by goal `audio`, DD 4.33 as changed), `UiFeedback` cue table, `UiMotion` presets | every cue resolves to a loaded sound; `ui_motion`, `ui_reduced_motion` fail=0
 - u2 | Consistency: one source for tokens, tint removed, kit bypasses closed | `ui_buttons`, `ui_hud` fail=0; stylua / selene clean
 - u3 | Big moments: roll, showdown, defeat, Rebirth, money | `ui_roll_anim`, `ui_roll_emphasized`, `ui_showdown` fail=0; Studio captures
 - u4 | Panels and small moments: open, tab, purchase, claim, denied, toggles, bars | targeted UI scenarios fail=0; new `ui_feedback` fail=0
 - u5 | Compatibility check, owner 2026-11-04 "ensure ui and sfx are completely green, run compat check after the plan is fully finished": merge `orch/core/c3t`, full UI and server harness | `[UITEST] END fail=0`, `[CARTEST] END fail=0`, rules audit PASS; owner listens and looks. Status 2026-11-04: not met, stopped on the owner's word: UI pass=44 fail=0; server pass=49 fail=1 (`data`, fix not run), final server run skipped; audit FAIL, not re-audited
-Out of scope: camera shake, per-category volume, music, gameplay and economy.
+Out of scope: camera shake, gameplay and economy. (Per-category volume and music came into scope 2026-12-23: goal `audio`.)
 
 ## sensei-cards: Sensei Tracks panel as one list of road-screenshot cards (owner 2026-11-04, design doc 4.15)
 Status: active

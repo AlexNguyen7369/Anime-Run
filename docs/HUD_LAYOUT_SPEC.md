@@ -123,6 +123,9 @@ Buying and equipping go to the server (`MarketPurchase`, `MarketEquip`). On phon
 Every Settings toggle is an ON / OFF switch on a dark track, ON green on the right, OFF muted on the left (off is not
 an error); the whole track is the hit box (`src/client/RollToast/RacerUiController.luau:256-274`). The switch look
 follows DD 4.46 ("Settings (lacquer ON / OFF switches)"). Colours and sizes are **proposed**.
+- Audio rows (DD 4.58): MASTER, MUSIC, SFX, AMBIENCE are lacquer sliders (dark track, green fill, round knob, value
+  "70 %" at the right, step 5); ROLL SOUNDS is a two-segment pill (ALL / RARE+), the picked one green. Look and sizes
+  **proposed**; owner reviews from a Studio capture.
 
 ## 5. Top-right pills and the bottom-right status strip
 

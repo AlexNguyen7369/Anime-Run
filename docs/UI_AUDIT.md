@@ -69,7 +69,7 @@ Known items checked:
 
 ## SFX audit
 
-All volumes are placeholders. Roll rows use no Burst and no speed streaks (ROLL_ANIMATION_SPEC). Press tick = existing `HudPressSound`, plays on every button already. "None" for sound means fatigue risk, on purpose.
+All volumes are placeholders. Roll rows use no Burst and no speed streaks (ROLL_ANIMATION_SPEC). Press tick = existing `HudPressSound`, plays on every button already (to become bank key `UiPress`, DD 4.58, 2026-12-23). "None" for sound means fatigue risk, on purpose.
 
 | moment | trigger file:line | current motion | proposed motion | cue | sound slot | vol | frequency |
 |---|---|---|---|---|---|---|---|
