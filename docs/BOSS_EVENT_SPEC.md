@@ -96,8 +96,12 @@ Design doc 4.37 (owner 2026-11-05). Numbers are **placeholders** tuned in `Share
   name takes (at most 2) at 13 px, never under the Caption size. The footer plate widens (up to the content width) until
   the note, and in turn the red warning, fits on as few lines as it can, and grows as tall as those lines. Line height 1.6
   and a 0.72 average letter width (em) are generous estimates of the two faces. The slots' row above the grid keeps at
-  least 40 px for the portraits. Phones keep the base cell (64 x 68) and the 28-unit plate: which part gives way there is
-  an open owner question (docs/OWNER_QUESTIONS.md, "Boss Team HUD on phones").
+  least 40 px for the portraits.
+- Phones (owner 2026-12-24, "go ahead with your rulings to the questions", lead's pick, delegated; docs/OWNER_QUESTIONS.md "Boss Team HUD on phones"): the grid
+  gives way. On phones the eligible-character grid shows fewer rows and scrolls, so the note keeps its quoted words on
+  the footer plate (which grows as tall as its lines), the names keep their size (up to 2 lines) and the slots'
+  portraits keep their size (at least 40 px); every text stays at or over the 13 px floor. Rows shown and sizes are
+  **proposed**. (Was, until built: phones keep the base cell, 64 x 68, and the 28-unit plate, with the text overflowing.)
 - Three slots, chosen from the player's characters with a Sidekick; the note reads "Only characters with Sidekicks can be equipped for bosses". Fewer than 3 such characters means fewer slots filled, and the team runs with 1 or 2.
 - Saved team (owner 2026-11-05): saved `LastBossTeam` (comma ids; additive, no `Version` change) updates on each accepted pick and at the lock. A join starts from its ids still owned and wearing a Sidekick.
 - X in the header closes the HUD with at least 1 pick; with none, red text "Select a character first" fades in 1 s. Edit Team, centred above the minibar, reopens it during preparation. Both go at the spawn.

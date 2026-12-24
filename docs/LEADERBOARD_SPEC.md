@@ -32,22 +32,27 @@ permanent.
 
 **Ascension (design doc 4.52, owner 2026-12-09):** a fourth board, "HIGHEST ASCENSION" (`Id` `Ascension`, store
 `LB_Ascension_v1`, score = the rank, written when above 0, value "Rank n", **proposed**), on the same plinth as the three
-(amends 4.43 item 2; placement and model **proposed**). It is in `LIVE_BOARDS`, so it is written and read now; `Placed =
-false` keeps the hub from building its sign until the wider plinth and fourth board mesh are approved
-(`docs/ASCENSION_SPEC.md` section 8).
+(amends 4.43 item 2; placement and model **proposed**). It is in `LIVE_BOARDS`, so it is written and read now, and no
+board has `Placed = false`, so the hub builds all four signs on the one plinth (`src/shared/LeaderboardConfig.luau:11-25`,
+`src/shared/SpawnArea.luau:1554`; `docs/ASCENSION_SPEC.md` section 8). (The code is right: owner 2026-12-24, "go ahead with your rulings to the questions". Was:
+"`Placed = false` keeps the hub from building its sign until the wider plinth and fourth board mesh are approved".)
 
-Leaderboards are **retired**: removed from the plaza (DD 4.16, owner 2026-11-01). No board sign is built
-(`src/shared/SpawnArea.luau:1365`). Only the Best Roll pedestal (3a) stays. `LeaderboardService` starts with the
-`RarestCharacter` board alone, to feed the pedestal (`src/server/Main.server.luau:388-394`).
+`LeaderboardService` starts with all four `LIVE_BOARDS` (MoneyEarned, Rolls, RarestCharacter, Ascension), so each is
+written and read, and `RarestCharacter` also feeds the Best Roll pedestal (3a) (`src/server/Main.server.luau:500-506`,
+`src/shared/LeaderboardConfig.luau:25`; DD 4.43 "Sakura Dojo Hub" item 2). `Shared/SpawnArea` builds one `Board_<Id>`
+sign per board in `Workspace.SpawnArea.Leaderboards` (`src/shared/SpawnArea.luau:1494-1565`). (The code is right:
+owner 2026-12-24, "go ahead with your rulings to the questions". Was: "Leaderboards are retired ... starts with the `RarestCharacter` board alone", from DD 4.16's
+removal, which item 2 replaces.)
 
-## 2. Boards (dormant)
+## 2. Boards
 
-`src/shared/LeaderboardConfig.luau:10-17`. The data and code stay; nothing shows them.
+`src/shared/LeaderboardConfig.luau:10-25`. Every board below is live (section 1); the hub's signs show them. (Heading and
+"Written today" cells amended to the code (owner 2026-12-24, "go ahead with your rulings to the questions"); was "Boards (dormant)", MoneyEarned and Rolls "no".)
 
 | Board | Title | Store | Score | Written today |
 |---|---|---|---|---|
-| `MoneyEarned` | MONEY EARNED | `LB_MoneyEarned_v1` | `MoneyEarned` attribute | no |
-| `Rolls` | MOST ROLLS | `LB_Rolls_v1` | `Rolls` attribute | no |
+| `MoneyEarned` | MONEY EARNED | `LB_MoneyEarned_v1` | `MoneyEarned` attribute | yes |
+| `Rolls` | MOST ROLLS | `LB_Rolls_v1` | `Rolls` attribute | yes |
 | `RarestCharacter` | RAREST CHARACTER | `LB_RarestCar_v1` | the highest `Chance` among owned characters | yes |
 
 - The Speed board (`LB_Speed_v3`) was removed with the Speed stat; its store is untouched
@@ -62,9 +67,10 @@ Leaderboards are **retired**: removed from the plaza (DD 4.16, owner 2026-11-01)
   looked up once per user (fallback "Player <id>"). Every DataStore call is in `pcall`; a failure keeps the last good
   rows; with no store the labels say `NO_DATA`. The loops pause while server tests run
   (`src/server/LeaderboardService.luau:302-328`).
-- Dormant sign code: `render` writes rows into `SpawnArea/Leaderboards/Board_<Id>`, which no longer exists, so it does
-  nothing (`src/server/LeaderboardService.luau:199-225`). `SIGN_SIZE`, `SIGN_X` and `SIGN_Z` are no longer read
-  (`src/shared/LeaderboardConfig.luau:19-23`).
+- Signs: `render` writes each board's rows (`Rank`, `Name`, `Value`; an empty board says `NO_DATA` in Row1, the rest
+  blank) into `SpawnArea/Leaderboards/Board_<Id>` (`src/server/LeaderboardService.luau:198-226`). The sign sizes and
+  spacing are `LeaderboardConfig.BOARD` (`src/shared/LeaderboardConfig.luau:26-40`); the old `SIGN_SIZE`, `SIGN_X` and
+  `SIGN_Z` are gone. (Amended to the code (owner 2026-12-24, "go ahead with your rulings to the questions"); was "Dormant sign code".)
 
 | Number | Value | Where | Status |
 |---|---|---|---|
@@ -95,6 +101,14 @@ The pedestal stays and shows the best roll (DD 4.16, line 244).
   removed; it is rebuilt only when the character changes.
 - `Client/BestRollView` turns the rig at `SPIN` degrees per second, bobs it when the rig has `Hover`, and flaps parts
   named `Wing_L` / `Wing_R`; display only, nothing replicates per frame (`src/client/BestRollView.client.luau:1-67`).
+  As built (written into this spec by the owner 2026-12-24, "go ahead with your rulings to the questions"; rates **proposed**):
+  - It turns the rig about the pedestal's `Pedestal/CharacterMount`: each part's place relative to the mount is read
+    once, at first sight, from the server's placement (parts that stream in late are read when they arrive); model
+    pivots are not used. A rig with no mount does not move. A part's entry goes when its runner leaves the world.
+  - Bob (only with `Hover`): the rig rises (`LIFT` 1 + sin(2 t) x `BOB` 0.4) x `MODEL_SCALE` studs above the mount, so
+    the bob's lowest point stays above it; rate 2 radians per second.
+  - Wings: `Wing_L` and `Wing_R` flap in opposite directions about their own `PivotOffset` (the wing's inner edge),
+    `FLAP` 25 degrees x sin(5 t).
 - Contract: `src/client/UiTest/UiSpec.luau:1562-1570` (`BestRollStats`).
 
 | Number | Value | Where | Status |

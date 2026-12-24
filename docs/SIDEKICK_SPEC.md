@@ -119,6 +119,10 @@ Every boss drops its own downsized Sidekick this way (owner 2026-11-11, design d
 ## Summon page
 Layout ideas from the owner's reference (redesign 2026-11-05), no copied art. Motion through `Client/UiMotion`. This look stays on this page; moving it elsewhere needs the owner's approval.
 - Layout and look from 2026-11-19: design doc 4.45 "Hanging-scroll look", Summon (R3). Where this list differs, 4.45 wins.
+- Small text boxes (owner 2026-12-24, "go ahead with your rulings to the questions", lead's pick, delegated; design doc 4.45 "Summon 1:1 reference"): any box
+  shorter than one 13 px line (design doc 4.42) at the page's scale grows to hold one 13 px line at that scale (the
+  rate rows' titles and counts at 18 design px, the tagline at 20, and on a 874 x 402 phone, scale 0.447, any box
+  under about 29 design px); texts unchanged; a small departure from the 1:1 reference; grown sizes **proposed**.
 - Top: Gem balance, a timer bar counting to the next rotation, and Mythic Pity and Legendary Pity with their counts.
 - Poster: one view with the Mythic's actual 3D model large in the centre, the Legendaries beside it and the Rares at the ends. Big names in front, each with its rarity and rate (owner 2026-11-05), and a FEATURED sticker that makes no odds claim. Tapping it, or its **Details** button, opens Details.
 - Details also shows the Secret: only this rotation's one Secret, as a blacked-out silhouette, with "Secret" and its chance and no name column (owner 2026-11-05). Details lists rates only, no stats. `SidekickRotation` publishes the live `SecretId`; the owner accepts that clients can read it.

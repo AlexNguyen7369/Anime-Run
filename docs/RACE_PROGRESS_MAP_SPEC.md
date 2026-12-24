@@ -45,10 +45,15 @@ The look below is the one the code cites as the owner's 2026-10-27 pick; the des
 and colour is **proposed**.
 
 - Heading-up tactical view: the runner stays at the centre and the route turns under it
-  (`src/shared/RaceProgressMap.luau:93-112`; `src/client/RaceProgressMap.luau:470`). The view shows 260 studs from the
-  centre to the top or bottom edge; the width follows the canvas aspect so the route is never stretched (`VIEW_SPAN`,
-  `src/client/RaceProgressMap.luau:27`).
-- Only the current track's route is drawn, as three `Path2D` lines (`:371-379`):
+  (`src/shared/RaceProgressMap.luau:93-112`; `src/client/RaceProgressMap.luau:470`). The view shows 260 studs over the
+  whole canvas height (130 studs from the centre to the top or bottom edge); the width follows the canvas aspect so the
+  route is never stretched (`VIEW_SPAN`, `src/client/RaceProgressMap.luau:27`; `ViewPoint`'s `verticalSpan`,
+  `src/shared/RaceProgressMap.luau:96-112`). (Amended to the code by the owner 2026-12-24, "go ahead with your rulings to the questions"; was "260 studs from
+  the centre to the top or bottom edge".)
+- Only the current track's route is drawn, as three `Path2D` lines (`:371-379`). The drawn route is the road's centre
+  line (`Route = lane(0)`, `src/client/RaceProgressMap.luau:72`), while YOU runs the player's right lane beside it
+  (`PlayerRoute`, `TrackBuilder.LANE_OFFSET` 10 studs, `:73`), so the YOU marker sits a few px beside the line
+  (owner 2026-12-24, "go ahead with your rulings to the questions": keep the road centre line):
 
 | Line | Colour | Thickness | Meaning |
 |---|---|---|---|
@@ -56,7 +61,8 @@ and colour is **proposed**.
 | `RouteDriven` | violet (164, 107, 255) | 6 | behind the player |
 | `RouteAhead` | cyan (61, 224, 255) | 6 | ahead of the player |
 
-- The lines split exactly at the player's progress (`:223-265`). `Path2D` holds at most 100 control points, so the
+- The lines split exactly at the player's progress on the drawn route (the point at the player's progress share along
+  the centre line, not the point nearest YOU) (`:223-265`). `Path2D` holds at most 100 control points, so the
   visible run is thinned to 99 points per line plus the split point (`:249-250`). The lines are redrawn only when the
   view moves more than 1.5 px or turns more than 1.5 degrees, or the canvas resizes (`REBUILD_PX`, `REBUILD_COS`,
   `:29`, `:31`, `:268-284`).
@@ -99,9 +105,19 @@ and colour is **proposed**.
 
 - `RaceMap` is 360 x 260 with its canvas 340 x 196 at (10, 44) (`src/client/RollToast/Ui/RacerHud.luau:139-145`,
   `:232-238`) (**proposed**).
-- Each frame the map is anchored top right, 68 px from the top (64 at viewport height 500 or less), and at least 20 px
-  from the right edge (10 on phones). When `HudChrome`'s right column (`ShopColumn`) shows, the map keeps 8 px left of
-  it (`src/client/RaceProgressMap.luau:495-548`) (**proposed**). The map never pushes HUD entries (`:544-545`).
+- Each frame the map is placed in the right lane (`fit`, `src/client/RaceProgressMap.luau:491-552`; HUD_LAYOUT_SPEC 5
+  "Run lane", UI fix pass 2026-12-08; all **proposed**), its top-right corner fixed (`AnchorPoint` (1, 0)):
+  - Right edge: 20 px from the screen's right edge (10 at viewport height 500 or less), and 8 px (`LANE_GAP`) left of
+    `HudChrome`'s right column (`ShopColumn`) when it shows.
+  - Top: 8 px under the World label (`WorldHud/WorldLabel`) when it shows, else 8 px under the top-right pills
+    (`HudChrome/TopRight`), else 68 px from the top (64 at viewport height 500 or less).
+  - The lane ends at the screen's centre third on the left (the runner) and 8 px above the Turbo bar below. Where the
+    lane is smaller than the card, the card scales down (its `UIScale` = Ui/RacerHud's zoom, phones height / 390 clamped
+    0.85-1.15, desktop height / 720 clamped 0.6-1.4, times the lane's share, never under `LANE_MIN_SCALE` 0.4), placed
+    in whole px rounded inwards.
+  - The map has a fixed spot in the lane and never pushes HUD entries (`:548-551`).
+  (Amended to the code by the owner 2026-12-24, "go ahead with your rulings to the questions"; was "anchored top right, 68 px from the top ... keeps 8 px left of
+  the column", with no World label, pills, centre-third, Turbo or scaling rules.)
 - The World label sits right of the map, above the right column (`src/client/WorldHud.client.luau:3-5`; DD 4.47).
 
 ## 6. When it shows
@@ -125,7 +141,8 @@ and colour is **proposed**.
   "incomplete_stop_no_pb", "jump_no_pb", "non_npc_finish_no_pb").
 - Valid time: a finite number above 0 on a track of `TrackRegistry.Chain()`; keys are track numbers as strings
   (`src/server/RaceTimeService.luau:12-22`).
-- The `Start` event carries only this player's best for that track (`BestTime`; `src/server/RaceService.luau:507`); the
+- The `Start` event carries only this player's best for that track (nil during a relay; owner 2026-12-24, "go ahead with your rulings to the questions")
+  (`BestTime`; `src/server/RaceService.luau:507`); the
   `Result` event carries `BestTime` and `NewBest` (`:614-624`).
 - Saved as `RaceBestTimes` (DD 7 "Save"); World 2 keeps its own under `Worlds.W2` (DD 4.47 line 865). Unknown track
   keys of another build with a real time are kept on save (`src/server/PlayerData.luau:516-536`; DD 7 "Unknown ids are
