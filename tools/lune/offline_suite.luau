@@ -105,7 +105,7 @@ local GREEN = {
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
 		{ "Scenarios.index_card_fit", 18 }, -- 4.42: the Index card name at 13 px (BUGS index-card-name-width)
 		{ "Scenarios.index_card_pages_fit", 31 }, -- 4.42: Sidekick / Relic card names at 13 px (BUGS index-sidekick-relic-card-name-width)
-		{ "Scenarios.boss_hud_fit", 42 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits); phones too, the grid gives way (owner ruling 2026-12-24)
+		{ "Scenarios.boss_hud_fit", 24 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
@@ -229,7 +229,7 @@ local GREEN = {
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
 		{ "Scenarios.index_card_fit", 18 }, -- 4.42: the Index card name at 13 px (BUGS index-card-name-width)
 		{ "Scenarios.index_card_pages_fit", 31 }, -- 4.42: Sidekick / Relic card names at 13 px (BUGS index-sidekick-relic-card-name-width)
-		{ "Scenarios.boss_hud_fit", 42 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits); phones too, the grid gives way (owner ruling 2026-12-24)
+		{ "Scenarios.boss_hud_fit", 24 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)

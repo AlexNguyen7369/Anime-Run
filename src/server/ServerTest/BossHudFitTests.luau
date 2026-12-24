@@ -5,10 +5,6 @@
 -- sizes the grid's cells and the footer plate from the frame's scale; this judges it at the windows the UI tests use, the
 -- HUD's scale from Shared/PanelBandMath.Rect and BossHudFit.Popup as Client/BossEventUi computes it, over every
 -- character name (Shared/CharacterCatalog.Everything) and the note and warning texts the client shows.
--- Phones (owner ruling 2026-12-24, "Boss Team HUD on phones"): the same text checks as desktop; the grid gives way (it
--- wraps into rows that scroll up and down, fewer shown, BossHudFit.Grid) so the grown plate fits under it, and the slots'
--- band keeps the height the base phone cell left it (the portraits keep their sizes). Before the ruling phones kept the
--- base cell and plate: names_wrap_at_most_2, name_row_holds_lines, note_plate_holds_lines and the phone_ checks were red.
 -- Offline: lune run tools/lune/server_scenarios <1|2> Scenarios.boss_hud_fit
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local H = require(script.Parent.AcceptanceSupport)
@@ -102,36 +98,39 @@ function Tests.boss_hud_fit()
 		end
 		local contentW = fw - 2 * CONTENT.Left
 		local plate = fit.PlateSize(k, { NOTE_TEXT, TEAM_WARNING_TEXT }, fw, contentW, small)
-		local contentH = fh - (small and CONTENT.PhoneTop or CONTENT.Top) - CONTENT.Bottom
-		local grid = fit.Grid(
-			small,
-			contentH,
-			cell.H,
-			plate,
-			{ Gap = CONTENT.Gap, Inner = CONTENT.Inner, Bleed = CONTENT.Bleed, Bottom = CONTENT.Bottom }
-		)
-		-- every window, phones too (owner ruling 2026-12-24, "Boss Team HUD on phones"): names and the note at 13 px fit
-		flag(
-			tag .. "names_wrap_at_most_2",
-			worst <= fit.NAME_LINES,
-			("%d lines (%s)"):format(worst, worstName),
-			fit.NAME_LINES
-		)
-		flag(
-			tag .. "name_row_holds_lines",
-			cell.Caption * k >= worst * line - 0.01,
-			round(cell.Caption * k),
-			round(worst * line)
-		)
-		-- the footer plate: the note and the warning at 13 px, inside the frame, below the grid
-		for name, text in { note = NOTE_TEXT, warning = TEAM_WARNING_TEXT } do
-			local lines = fit.Lines(text, (plate.W - 2 * fit.Plate.Pad) * k, fit.FLOOR)
+		if small then
+			-- phones keep the base cell and plate (BossHudFit.PHONE_GROWS; OWNER_QUESTIONS "Boss Team HUD on phones"): unchanged
+			local base = fit.Cell.Phone
 			flag(
-				tag .. name .. "_plate_holds_lines",
-				plate.H * k >= lines * line - 0.01,
-				round(plate.H * k),
-				round(lines * line)
+				tag .. "phone_layout_unchanged",
+				cell.W == base.W and cell.H == base.H and cell.Caption == fit.Cell.Caption and plate.H == fit.Plate.H,
+				("cell %dx%d, plate %d"):format(cell.W, cell.H, plate.H),
+				("cell %dx%d, plate %d"):format(base.W, base.H, fit.Plate.H)
 			)
+		end
+		if not small then
+			flag(
+				tag .. "names_wrap_at_most_2",
+				worst <= fit.NAME_LINES,
+				("%d lines (%s)"):format(worst, worstName),
+				fit.NAME_LINES
+			)
+			flag(
+				tag .. "name_row_holds_lines",
+				cell.Caption * k >= worst * line - 0.01,
+				round(cell.Caption * k),
+				round(worst * line)
+			)
+			-- the footer plate: the note and the warning at 13 px, inside the frame, below the grid
+			for name, text in { note = NOTE_TEXT, warning = TEAM_WARNING_TEXT } do
+				local lines = fit.Lines(text, (plate.W - 2 * fit.Plate.Pad) * k, fit.FLOOR)
+				flag(
+					tag .. name .. "_plate_holds_lines",
+					plate.H * k >= lines * line - 0.01,
+					round(plate.H * k),
+					round(lines * line)
+				)
+			end
 		end
 		flag(
 			tag .. "plate_inside_frame",
@@ -139,38 +138,16 @@ function Tests.boss_hud_fit()
 			("%s..%s"):format(round(plate.X), round(plate.X + plate.W)),
 			fw
 		)
-		-- the grid's bottom (CONTENT.Bottom + Raise above the frame's bottom) is clear of the plate's top
 		flag(
 			tag .. "plate_below_grid",
-			plate.Bottom + plate.H <= CONTENT.Bottom + grid.Raise,
+			plate.Bottom + plate.H <= CONTENT.Bottom,
 			plate.Bottom + plate.H,
-			CONTENT.Bottom + grid.Raise
-		)
-		-- the band, the grid and the gap between fill the content, nothing past it
-		flag(
-			tag .. "band_grid_fill_content",
-			math.abs(grid.Band + CONTENT.Gap + grid.ListH + grid.Raise - contentH) < 0.01,
-			round(grid.Band + CONTENT.Gap + grid.ListH + grid.Raise),
-			contentH
+			CONTENT.Bottom
 		)
 		-- the slots' row above the grid keeps room for the portraits
-		flag(tag .. "slots_row_room", grid.Band * k >= MIN_BAND_PX, round(grid.Band * k), MIN_BAND_PX)
-		if small then
-			-- the grid gives way (it scrolls, fewer rows shown); the portraits keep the band the base phone cell left them
-			local oldBand = contentH - (fit.Cell.Phone.H + 2 * CONTENT.Bleed + CONTENT.Inner) - CONTENT.Gap
-			flag(tag .. "phone_band_kept", grid.Band == oldBand, grid.Band, oldBand)
-			flag(tag .. "phone_grid_scrolls_rows", grid.Scroll == "Y", grid.Scroll, "Y")
-			flag(tag .. "phone_grid_shows_cells", grid.ListH > 2 * CONTENT.Bleed, grid.ListH, "> " .. 2 * CONTENT.Bleed)
-		else
-			-- desktop unchanged: one row as tall as its cells and the sideways scrollbar, scrolling sideways
-			local gridH = cell.H + 2 * CONTENT.Bleed + CONTENT.Inner
-			flag(
-				tag .. "desktop_grid_one_row",
-				grid.Scroll == "X" and grid.ListH == gridH and grid.Raise == 0,
-				("%s %s"):format(grid.Scroll, tostring(grid.ListH)),
-				("X %d"):format(gridH)
-			)
-		end
+		local contentH = fh - (small and CONTENT.PhoneTop or CONTENT.Top) - CONTENT.Bottom
+		local slotsRow = contentH - (cell.H + 2 * CONTENT.Bleed + CONTENT.Inner) - CONTENT.Gap
+		flag(tag .. "slots_row_room", slotsRow * k >= MIN_BAND_PX, round(slotsRow * k), MIN_BAND_PX)
 	end
 	return r
 end

@@ -2,20 +2,20 @@
 -- The boss Team HUD's sizes from the frame's scale (docs/BOSS_EVENT_SPEC.md "Team HUD", all values proposed; docs/BUGS.md
 -- boss-prep-text-fits). Every text there reads at 13 px or more (design doc 4.42), so a box drawn small must grow in
 -- units: the grid's cells (a character's name on up to NAME_LINES lines) and the footer plate (the note, and the red
--- warning in turn). Pure math, no Instances: Client/BossEventUi lays the HUD out with it and Scenarios.boss_hud_fit and
--- tools/lune/boss_hud_phone_test judge it offline at the windows the UI tests use.
+-- warning in turn). Pure math, no Instances: Client/BossEventUi lays the HUD out with it and Scenarios.boss_hud_fit
+-- judges it offline at the windows the UI tests use.
 local Fit = {}
 
 Fit.FLOOR = 13 -- px (design doc 4.42 "Nothing under 13 px")
 Fit.CHAR_EM = 0.72 -- proposed: a generous average advance, both faces (Caption's Titillium, Item's Gotham), in em
 Fit.LINE_EM = 1.6 -- proposed: a generous line height in em
 Fit.NAME_LINES = 2 -- proposed: a name may wrap to this many lines in its cell
--- Phones grow too (owner ruling 2026-12-24, "Boss Team HUD on phones"): the cells hold their names and the plate its
--- note at 13 px, as on desktop. There the GRID gives way: the slots' band keeps its old phone height (the portraits keep
--- their sizes), the plate takes the room it needs, and the grid gets what is left and scrolls (Fit.Grid).
-Fit.PLATE_GAP = 4 -- units, proposed: between the phone grid's bottom and the grown plate's top
+-- Phones keep the base cell and plate: at a phone's scale (about 0.63) the note takes 2 lines at 13 px, taller than the
+-- room between the plate and the grid, and names on 2 lines would leave the slots' portraits about 34 px tall. Which part
+-- gives way is an owner question (docs/OWNER_QUESTIONS.md "Boss Team HUD on phones").
+Fit.PHONE_GROWS = false
 
--- Units (the HUD's own, Client/BossEventUi; desktop / phone). The phone cell is where a phone's cell starts growing.
+-- Units (the HUD's own, Client/BossEventUi; desktop / phone).
 Fit.Cell = {
 	Desktop = { W = 96, H = 100 },
 	Phone = { W = 64, H = 68 },
@@ -69,6 +69,9 @@ end
 -- base cell gives it; the cell widens until every name takes at most NAME_LINES lines.
 function Fit.CellSize(k, names, small)
 	local base, pad = small and Fit.Cell.Phone or Fit.Cell.Desktop, Fit.Cell.Pad
+	if small and not Fit.PHONE_GROWS then
+		return { W = base.W, H = base.H, Caption = Fit.Cell.Caption, Lines = 1 }
+	end
 	local w, lines = base.W, 1
 	for _ = 1, 400 do
 		lines = 1
@@ -88,9 +91,12 @@ end
 -- The footer plate at scale k in a frame frameW units wide whose content is contentW wide, for these texts (shown one at a
 -- time): { X, W, H, Bottom, Lines } in units, centred on the frame's plate. It widens to fit the longest text on one
 -- line, up to the content width, then grows as tall as its lines.
-function Fit.PlateSize(k, texts, frameW, contentW, _small) -- phones grow too (2026-12-24)
+function Fit.PlateSize(k, texts, frameW, contentW, small)
 	local p = Fit.Plate
 	local centre = (p.X + p.W / 2) * frameW
+	if small and not Fit.PHONE_GROWS then
+		return { X = p.X * frameW, W = p.W * frameW, H = p.H, Bottom = p.Bottom, Lines = 1 }
+	end
 	local need = 0
 	for _, text in texts do
 		need = math.max(need, math.ceil(Fit.Width(text, Fit.FLOOR) / k) + 2 * p.Pad)
@@ -101,25 +107,6 @@ function Fit.PlateSize(k, texts, frameW, contentW, _small) -- phones grow too (2
 		lines = math.max(lines, Fit.Lines(text, (w - 2 * p.Pad) * k, Fit.FLOOR))
 	end
 	return { X = centre - w / 2, W = w, H = math.max(p.H, lineUnits(lines, k)), Bottom = p.Bottom, Lines = lines }
-end
-
--- The band (the slots, VS, Raga and the stats) over the grid, in units, for content contentH tall whose bottom is
--- units.Bottom above the frame's bottom; units = { Gap, Inner, Bleed, Bottom } (AnimeSkin.Units, the list's bleed).
--- Returns { Band, ListH, Raise, Scroll }: the band's height, the grid's (List's) height, how far the grid's bottom sits
--- above the content's bottom, and the grid's scroll axis.
--- Desktop: a one-row grid, as tall as its cells plus the sideways scrollbar, under the band (unchanged).
--- Phone (owner ruling 2026-12-24): the band keeps the height the base phone cell left it, the grid's bottom rises clear of
--- the grown plate (PLATE_GAP), and the grid takes what is left: rows that wrap and scroll up and down, fewer of them
--- shown (less than one when a cell is taller than that room).
-function Fit.Grid(small, contentH, cellH, plate, units)
-	local gap, inner, bleed = units.Gap, units.Inner, units.Bleed
-	if not small then
-		local gridH = cellH + 2 * bleed + inner -- the cells and the sideways scrollbar
-		return { Band = contentH - gridH - gap, ListH = gridH, Raise = 0, Scroll = "X" }
-	end
-	local band = contentH - (Fit.Cell.Phone.H + 2 * bleed + inner) - gap
-	local raise = math.max(0, plate.Bottom + plate.H + Fit.PLATE_GAP - units.Bottom)
-	return { Band = band, ListH = math.max(0, contentH - raise - band - gap), Raise = raise, Scroll = "Y" }
 end
 
 return Fit

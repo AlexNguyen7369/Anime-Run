@@ -353,19 +353,18 @@ local list = make("ScrollingFrame", "List", hud, {
 	ScrollBarThickness = 6,
 	ScrollBarImageColor3 = Palette.Muted,
 	HorizontalScrollBarInset = Enum.ScrollBarInset.ScrollBar, -- the bar sits inside the area, not on cells
-	VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar, -- on a phone (rows scroll up and down), the same
 })
 local LIST_BLEED = 4 -- units: the card art reaches 3 px past each cell
 local listPadding = make("UIPadding", "Padding", list, {})
-local listGrid = make("UIGridLayout", "Grid", list, { -- desktop: one row, columns of one cell, left to right (OnLayout)
+local listGrid = make("UIGridLayout", "Grid", list, { -- one row: columns of one cell, left to right
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	FillDirection = Enum.FillDirection.Vertical,
 	FillDirectionMaxCells = 1,
 })
 -- Versus (BOSS_EVENT_SPEC "Team HUD", owner 2026-11-10, positions and sizes proposed): a band over a one-row grid. In the
 -- band, left to right: the slots (square, as big as fits), the red VS, Big Raga's portrait, then TeamDamage (Section) over
--- AverageStamina (Body). The grid runs along the bottom and scrolls sideways (on a phone its rows wrap and scroll up and
--- down, owner ruling 2026-12-24). The Note (Caption) and the red TeamWarning take the footer plate in turn.
+-- AverageStamina (Body). The grid runs along the bottom and scrolls sideways. The Note (Caption) and the red TeamWarning take the
+-- footer plate's line in turn.
 local LINE_H, PHONE_LINE_H = 40, 28
 -- The grid's cells and the footer plate grow so their text reads at 13 px (design doc 4.42; BOSS_EVENT_SPEC "Team HUD",
 -- Shared/BossHudFit): the names of the cells shown (refreshGear) and the cell size of the last layout.
@@ -380,17 +379,8 @@ hudFrame.OnLayout(function(g)
 	local cellW, cellH = cellFit.W, cellFit.H
 	local lineH = g.Small and PHONE_LINE_H or LINE_H
 	local vsW, statsW = g.Small and PHONE_VS_W or VS_W, g.Small and PHONE_STATS_W or STATS_W
-	-- The footer plate, grown to hold the note and the warning at 13 px (Shared/BossHudFit.PlateSize), and the band over
-	-- the grid (BossHudFit.Grid): on a phone the grid gives way to the plate and the band (owner ruling 2026-12-24).
-	local plate = BossHudFit.PlateSize(g.k, { NOTE_TEXT, TEAM_WARNING_TEXT }, g.W, c.W, g.Small)
-	local grid = BossHudFit.Grid(
-		g.Small,
-		c.H,
-		cellH,
-		plate,
-		{ Gap = gap, Inner = U.Inner, Bleed = LIST_BLEED, Bottom = U.Bottom }
-	)
-	local band = grid.Band
+	local gridH = cellH + 2 * LIST_BLEED + U.Inner -- the cells and the sideways scrollbar
+	local band = c.H - gridH - gap
 	local raga = math.min(band, math.floor(c.W * RAGA_SHARE))
 	local n = #slots
 	local side = math.max(1, math.min(band, (c.W - statsW - vsW - raga - 3 * gap - (n - 1) * gap) / n))
@@ -413,23 +403,15 @@ hudFrame.OnLayout(function(g)
 	g.Role(avgStamina, "Body")
 
 	local listY = c.Y + band + gap
-	g.Place(list, c.X, listY, c.W, grid.ListH)
+	g.Place(list, c.X, listY, c.W, gridH)
 	for _, edge in { "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" } do
 		listPadding[edge] = UDim.new(0, g.px(LIST_BLEED))
 	end
 	listGrid.CellSize = g.at(cellW, cellH)
 	listGrid.CellPadding = g.at(gap, gap)
-	-- Desktop: one row, scrolling sideways. Phone: rows that wrap and scroll up and down (fewer shown).
-	local wraps = grid.Scroll == "Y"
-	if (list.ScrollingDirection == Enum.ScrollingDirection.Y) ~= wraps then
-		list.CanvasPosition = Vector2.zero -- the other axis now: start at its first cell
-	end
-	list.ScrollingDirection = wraps and Enum.ScrollingDirection.Y or Enum.ScrollingDirection.X
-	list.AutomaticCanvasSize = wraps and Enum.AutomaticSize.Y or Enum.AutomaticSize.X
-	listGrid.FillDirection = wraps and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
-	listGrid.FillDirectionMaxCells = wraps and 0 or 1
-	-- Both texts take the plate's rect, and the plate art (the frame's footer line, placed this pass before the hooks)
-	-- follows.
+	-- The footer plate, grown to hold the note and the warning at 13 px (Shared/BossHudFit.PlateSize); both texts take its
+	-- rect, and the plate art (the frame's footer line, placed this pass before the hooks) follows.
+	local plate = BossHudFit.PlateSize(g.k, { NOTE_TEXT, TEAM_WARNING_TEXT }, g.W, c.W, g.Small)
 	local footer = hud:FindFirstChild("AnimeFooterLine")
 	for _, text in { footer, note, teamWarning } do
 		if text then

@@ -377,53 +377,9 @@ function Module.Build(h)
 
 	-- Everything that shows now: no two texts cross, each fits and stays on screen. At desktop, nothing of the event but the
 	-- Warning sits on a shown always-on HUD element (the BossBar replaces the roll, which hides in the event).
-	-- Phones (owner ruling 2026-12-24, "Boss Team HUD on phones"; BOSS_EVENT_SPEC "Team HUD"): the grid gives way, so the
-	-- Team HUD's note (or the warning in its place) and every grid cell's name fit their boxes at 13 px or more, the grid's
-	-- rows wrap and scroll up and down, and the grid ends above the footer plate. The rest of the phone layout (the stats
-	-- beside Raga) is not ruled and is not judged here.
-	local function checkPhoneHud(res, tag)
-		local hud, list = h.find(HUD), h.find(HUD .. "/List")
-		if not (hud and h.visible(hud) and list) then
-			return
-		end
-		local texts = { h.find(HUD .. "/Note"), h.find(HUD .. "/TeamWarning") }
-		for _, cell in list:GetChildren() do
-			local name = cell:IsA("GuiButton") and cell:FindFirstChild("CharacterName")
-			if name then
-				table.insert(texts, name)
-			end
-		end
-		local clipped, small = {}, {}
-		for _, label in texts do
-			if label and h.visible(label) and label.Text ~= "" then
-				if not label.TextFits then
-					table.insert(clipped, label:GetFullName())
-				end
-				local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
-				local least = label.TextScaled and (limit and limit.MinTextSize or 1) or label.TextSize
-				if least < 13 then
-					table.insert(small, ("%s %d px"):format(label:GetFullName(), least))
-				end
-			end
-		end
-		h.checkList(res, tag .. "_phone_text_fits", clipped)
-		h.checkList(res, tag .. "_phone_text_floor", small)
-		check(res, tag .. "_phone_grid_scrolls_rows", list.ScrollingDirection, Enum.ScrollingDirection.Y)
-		local note = h.find(HUD .. "/Note")
-		local gridBottom = h.rect(list).y + h.rect(list).h
-		h.check(
-			res,
-			tag .. "_phone_grid_above_plate",
-			gridBottom,
-			"<= the plate's top",
-			note ~= nil and gridBottom <= h.rect(note).y + Spec.Tolerance
-		)
-	end
-
 	local function checkFit(res, tag)
 		if not isDesktop() then
-			checkPhoneHud(res, tag)
-			return -- the rest of this scenario's fit is judged at desktop only
+			return -- this scenario judges the fit at desktop only
 		end
 		local texts = {}
 		for _, label in textObjects(h.find(ROOT)) do
