@@ -202,6 +202,7 @@ Performance (DD 7, line 1280, fixed): the idle duel tick allocates at most 16 KB
 - Fixed (commit 03ab3d21): S-09. A forfeit during the countdown ends the duel with no `Result` and no `DuelWins`
   (`src/server/DuelService.luau:297-299`, `:130-138`); `duel_forfeit_leave` now expects no win
   (`src/server/ServerTest/DuelTests.luau:1358-1361`).
-- PERF-14: DD 7:1280 "the idle duel tick allocates at most 16 KB per 10,000 ticks". Still open: `Tick` makes two
-  tables every Heartbeat even with no duel (`seen = {}` and `table.clone(duelOf)`,
-  `src/server/DuelService.luau:328-340`).
+- Closed (owner 2026-12-24, "go ahead with your rulings to the questions"): PERF-14, DD 7:1280 "the idle duel tick allocates at most 16 KB per 10,000 ticks".
+  `Tick` returns early when there is no duel, before it makes any table (`next(duelOf) == nil`,
+  `src/server/DuelService.luau:328-331`, which cites PERF-14); `seen = {}` and `table.clone(duelOf)` run only while a
+  duel exists (`:333-334`). Test `duel_tick_idle_no_alloc`.

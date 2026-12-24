@@ -90,8 +90,8 @@ local GREEN = {
 		{ "Scenarios.audio_sound_groups", 40 }, -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		{ "Scenarios.analytics", 132, { FRAMES = "1" } }, -- design doc 7 "Analytics" (2026-12-09; funnel steps 9-11 2026-12-16)
 		{ "Scenarios.ghost_race", 45, { FRAMES = "1" } }, -- design doc 4.54 Ghost races (2026-12-16)
-		{ "Scenarios.event_drops", 59, { FRAMES = "1" } }, -- design doc 4.55 Event drops (2026-12-16)
-		{ "Scenarios.relay", 171, { FRAMES = "1", SIGNALS = "deferred" } }, -- design doc 4.57 Relay runs, server half (2026-12-16; +10 Result.Out; +22 PR #48 fixes; +3 no seat; +6 re-review; +1 values at Result, deferred like Studio 2026-12-21; +7 leave while a leg starts, R3 2026-12-21; +4 adoption review)
+		{ "Scenarios.event_drops", 67, { FRAMES = "1" } }, -- design doc 4.55 Event drops (2026-12-16; +8 World 1 only, owner ruling 2026-12-24)
+		{ "Scenarios.relay", 185, { FRAMES = "1", SIGNALS = "deferred" } }, -- design doc 4.57 Relay runs, server half (2026-12-16; +10 Result.Out; +22 PR #48 fixes; +3 no seat; +6 re-review; +1 values at Result, deferred like Studio 2026-12-21; +7 leave while a leg starts, R3 2026-12-21; +4 adoption review; +14 skipped first clears, owner ruling 2026-12-24)
 		{ "Scenarios.upgrade_tree_look", 39 }, -- design doc 4.46 "neon dojo trim" (2026-12-08)
 		{ "Scenarios.ascension_ui", 50 }, -- design doc 4.52 Ascension UI (2026-12-09; +2 restart line; +14 perks 2026-12-16)
 		{ "Scenarios.relay_ui", 111 }, -- design doc 4.57 relay lobby UI rules (RELAY_SPEC 7, 2026-12-16; +6 accept card CardOnShow / CardClosedWhileHeld, rec7 R1 2026-12-21; +2 adoption review)
@@ -214,8 +214,8 @@ local GREEN = {
 		{ "Scenarios.audio_sound_groups", 40 }, -- design doc 4.58, AUDIO_SPEC 2: SoundGroups Get, buses, Apply, Duck
 		{ "Scenarios.analytics", 128, { FRAMES = "1" } }, -- design doc 7 "Analytics" (2026-12-09; funnel steps 9-11 2026-12-16)
 		{ "Scenarios.ghost_race", 45, { FRAMES = "1" } }, -- design doc 4.54 Ghost races (2026-12-16)
-		{ "Scenarios.event_drops", 59, { FRAMES = "1" } }, -- design doc 4.55 Event drops (2026-12-16)
-		{ "Scenarios.relay", 171, { FRAMES = "1", SIGNALS = "deferred" } }, -- design doc 4.57 Relay runs, server half (2026-12-16; +10 Result.Out; +22 PR #48 fixes; +3 no seat; +6 re-review; +1 values at Result, deferred like Studio 2026-12-21; +7 leave while a leg starts, R3 2026-12-21; +4 adoption review)
+		{ "Scenarios.event_drops", 67, { FRAMES = "1" } }, -- design doc 4.55 Event drops (2026-12-16; +8 World 1 only, owner ruling 2026-12-24)
+		{ "Scenarios.relay", 185, { FRAMES = "1", SIGNALS = "deferred" } }, -- design doc 4.57 Relay runs, server half (2026-12-16; +10 Result.Out; +22 PR #48 fixes; +3 no seat; +6 re-review; +1 values at Result, deferred like Studio 2026-12-21; +7 leave while a leg starts, R3 2026-12-21; +4 adoption review; +14 skipped first clears, owner ruling 2026-12-24)
 		{ "Scenarios.upgrade_tree_look", 39 }, -- design doc 4.46 "neon dojo trim" (2026-12-08)
 		{ "Scenarios.ascension_ui", 50 }, -- design doc 4.52 Ascension UI (2026-12-09; +2 restart line; +14 perks 2026-12-16)
 		{ "Scenarios.relay_ui", 111 }, -- design doc 4.57 relay lobby UI rules (RELAY_SPEC 7, 2026-12-16; +6 accept card CardOnShow / CardClosedWhileHeld, rec7 R1 2026-12-21; +2 adoption review)

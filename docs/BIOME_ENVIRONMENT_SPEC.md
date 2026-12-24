@@ -98,6 +98,12 @@ Let `d` be the distance from the nearest road centre line and `W/2 = 20` the roa
   (`TerrainShape.SLAB_BARE`: the 4-stud voxels draw it up to about 4). The same strip round finish slabs, the plaza and the
   VFX floor is our reading; the owner named the road. World 1 has no Grass corridor; a future World 1 theme with one would
   be changed too.
+  The owner's 2026-11-25 answer to owner question 34 ("0 to 4 is fine": 0 to 4 studs round finish slabs, the spawn
+  plaza and the effects floor, "no grass on a slab") covers the paving, not the hub's lawn: the Sakura Dojo Hub's lawn
+  between the paths keeps Grass terrain under its Grass-coloured floor parts, as built, and runs to the paving's cover
+  (owner 2026-12-24, "go ahead with your rulings to the questions", option (a), lead's pick, delegated; design doc 4.43 "Sakura Dojo Hub" item 13). No grass
+  under the paving still holds; the offline harness GRASS check covers the paving only. No 0 to 4 stud brown strip is
+  required where the lawn meets the paving: the lawn may run to the paving's cover, as built.
 
 ### 2.3 Where zones meet
 - The seam between zones n and m lies on the gap midline (equal distance). Heights blend linearly across a 32-stud
@@ -745,8 +751,11 @@ Owner redesign 2026-10-31.
 - Streaming: `Workspace.StreamingEnabled` stays on. Proposed StreamingTargetRadius 1024 and StreamingMinRadius 256, set
   in `default.project.json`. Dressing models default to `Nonatomic`; hero landmarks are `Atomic` + SLIM.
   - Loading at high speed (design doc 4.18, 2026-11-01): `Client/BiomeMeshes` preloads
-    (`ContentProvider:PreloadAsync`, each id once) every usable Mesh, Texture and Skybox row of the camera's zone and of
-    the next track when the zone changes. While the camera focus moves faster than 150 studs/s it calls
+    (`ContentProvider:PreloadAsync`, each id once) every usable Texture and Skybox row of the camera's zone and of
+    the next track when the zone changes; Mesh rows are not preloaded (`PRELOAD_KINDS`,
+    `src/client/BiomeMeshes.client.luau:29`: PreloadAsync would load a mesh id as an image), matching
+    `docs/BIOME_DRESSING_SPEC.md` "Assets" item 3 (amended to the code by the owner 2026-12-24, "go ahead with your rulings to the questions"; was "every usable
+    Mesh, Texture and Skybox row"). While the camera focus moves faster than 150 studs/s it calls
     `RequestStreamAroundAsync` 1.5 s ahead every 0.25 s (placeholders). The lane C range is 1024 studs, checked every
     0.25 s (placeholders).
 - Totals (proposed):

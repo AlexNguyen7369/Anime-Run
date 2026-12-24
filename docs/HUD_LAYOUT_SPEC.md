@@ -211,6 +211,11 @@ buttons stay pressable) now shows for every panel and popup without exception, a
 - The Daily panel has one layout on every screen: the desktop one (three columns of Days 1 to 6, Day 7 as a fourth),
   also on phones and short windows; no Day-7-below-the-grid phone layout (DD 4.46 "Daily rewards", owner 2026-12-22;
   `BoostDailyUi.client.luau` `placeDaily`).
+- The Daily panel's footer plate shows the count line (DD 4.46 "Daily rewards", owner 2026-12-24, "go ahead with your rulings to the questions"; wording
+  **proposed**), from `dailyFooter` (`src/client/BoostDailyUi.client.luau:560-574`), with n of the 7 days: before
+  today's claim `string.format("DAY %d OF %d · CLAIM TODAY'S REWARD!", nextDay, days)`; after it
+  `string.format("DAY %d OF %d · NEXT REWARD IN %dh %02dm", streak, days, hours, minutes)` (the time to the next UTC
+  day; streak at least 1). Example: "DAY 3 OF 7 · NEXT REWARD IN 5h 07m".
 - The Auto / Upgrade pair: DD 4.27: it stacks at viewport height 400 or less (`StackMaxHeight`) and hides while a
   panel is open at 500 or less (`PanelBandMath.PHONE_MAX_HEIGHT`, the phone band; owner 2026-12-09, was 400). Taller
   screens keep it drawn. Code: `HudChrome.client.luau` (`stacked`, `hideUnderPanel`); tests: `UiSpec.HiddenWhilePanelOpen`

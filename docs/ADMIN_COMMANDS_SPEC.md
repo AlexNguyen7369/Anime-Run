@@ -199,6 +199,13 @@ number is **proposed**.
 - Client only (`VfxShowcase.client.luau`): within `SHOW_RADIUS` it builds one local runner per item (the starter's
   model wearing that effect through `RunnerEffects.ApplyProfile`) and runs each around its lane; it destroys them when
   the avatar leaves. Nothing replicates.
+- As built (written into this spec by the owner 2026-12-24, "go ahead with your rulings to the questions"; numbers **proposed**):
+  - "Within `SHOW_RADIUS`" includes the edge: the avatar's `HumanoidRootPart` at `SHOW_RADIUS` or less from `CENTER`
+    (`<=`, `VfxShowcase.client.luau:57`). With no character (or no `HumanoidRootPart`) nothing is built.
+  - The runners stand at `RunnerFactory.HIP_HEIGHT` over the floor, face along their loop and move the way they face,
+    with the run cycle at the loop `SPEED` (`RunnerVisual.Advance`, `:43-51`).
+  - The local runners sit in a `Workspace.VfxShowcase` folder, each named for its item id (`:19-34`). Leaving destroys
+    the folder; coming back builds a fresh one (`:55-66`).
 - Tested offline by `tools/lune/vfx_showcase_test` (in `tools/lune/offline_suite`, 2026-12-21): built only within
   `SHOW_RADIUS`, one runner per item in order wearing it, each round its own lane at its loop radius and speed, cleared on
   leaving and built fresh on return.

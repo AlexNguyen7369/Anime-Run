@@ -64,6 +64,15 @@ aura and each trail, each copy at the item's full price (owner 2026-11-04); one 
   (`unequip_no_effect_left`).
 - Motion (orbits, rings, volume emission) plays on the client only (`src/client/RunnerEffectMotion.client.luau:1-5`).
   Under reduced motion (Roblox setting or REDUCED EFFECTS) the attachments stay at rest (`:30-38`; DD 4.20).
+  As built (written into this spec by the owner 2026-12-24, "go ahead with your rulings to the questions"; rates and sizes **proposed**, read from each
+  attachment's attributes set by `Shared/RunnerEffects`):
+  - Only Attachments tagged `RunnerFxMotion` (`RunnerEffects.MOTION_TAG`) move; untagging stops them (`:12-24`). An
+    attachment with no `FxBase` CFrame, or with no Parent, is left alone (`:32-35`); at rest means at `FxBase`.
+  - `FxMode` paths (`:40-65`): `orbit`, a circle of `FxRadius` at `FxSpin` degrees per second from `FxPhase`, in the
+    plane `FxTilt` turns (none: flat round the runner); `orbitZ`, the same circle round the wake, in the plane across
+    its z axis; `precess`, a turn in place about the runner's up axis at `FxSpin` degrees per second; `box`, a point
+    that jumps each frame to a random spot in the box of half-size `FxBox` round `FxBase`; `ring`, a point that jumps
+    each frame to a random spot on the flat ellipse of radii `FxBox.X` and `FxBox.Z`. Any other mode does not move.
 - Boss events: runners' auras and trails are toned down so the boss's effects lead (DD 4.37 line 518, owner
   2026-11-12; amounts **proposed** in `docs/BOSS_EVENT_SPEC.md` "Animation rework"). Code: emitter rate x 0.25, trail
   opacity x 0.35 on the drawn copy (`src/client/RunnerView.client.luau:89-101`).

@@ -593,8 +593,10 @@
 589. 2026-12-24 — Alex Nguyen — Owner approved dropping the Codex Backpack 3D team-slot previews branch as superseded by the Team Setup page (design doc 4.45); recorded as not merged on purpose.
 590. 2026-12-24 — Alex Nguyen — Recorded the 15 licensed music tracks as heard by the owner (write_bank.py REVIEWED_L, AudioBank regenerated, AUDIO_SPEC 8 and design doc change log).
 591. 2026-12-24 — Alex Nguyen — Fixed the World 2 ui_character_icons red: the Index portrait check now expects the taller card's art-field size IndexAnimeStyle writes (Studio W1 and W2 4/4).
+592. 2026-12-24 — Alex Nguyen — Wrote the owner's 2026-12-24 rulings on the open owner questions into the design doc, 22 specs and OWNER_QUESTIONS (rules audit PASS after attribution fixes).
+593. 2026-12-24 — Alex Nguyen — Relay legs now pay the first-clear Gems of skipped tracks and event drops roll in World 1 only (relay 185, event_drops 67 checks; offline W1 119 red 0, W2 121 red 0; rules audit PASS; Studio owed).
 
 ## What's next
-**Owner's in-game listening pass in both worlds (audio goal a5).**
+**Merge the three code lanes for the rulings (server: relay skipped-track Gems and World 1 event drops; UI: phone boss HUD grid and Summon boxes; tests: roll queue, gift click, hub grass) once their offline suites are green, then run their Studio checks when the Mac is back.**
 
-**Why this is next:** it is the last open audio deliverable; the licensed-track listen is now recorded.
+**Why this is next:** the rules are now on main, and the code lanes implement them.

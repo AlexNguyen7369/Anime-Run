@@ -53,8 +53,9 @@ Code: `Shared/CheckpointConfig` (rules and numbers), `Server/CheckpointService` 
 
 - Opened by the sensei's ProximityPrompt `OpenCheckpoints` ("Tracks", "Track overview", 10 studs,
   `src/shared/SpawnArea.luau:2215-2222`, `src/shared/CheckpointConfig.luau:15`); the prompt toggles the panel
-  (`src/client/CheckpointUi.client.luau:378-383`). The sensei stands at world (-80.0, 57.9) (DD 4.43 line 616;
-  `src/shared/CheckpointConfig.luau:9-11`).
+  (`src/client/CheckpointUi.client.luau:378-383`). The sensei stands at world (-85.7, 40.0), flanking the Race Start
+  gate's right end (**proposed**; WRS 4.5 draft 2, approved with DD 4.43 "Sakura Dojo Hub" item 9, confirmed by the
+  owner 2026-12-24, "go ahead with your rulings to the questions"; was (-80.0, 57.9), DD 4.43 "Spawn showpiece"; `src/shared/CheckpointConfig.luau:9-11`).
 - The panel uses `PanelFrame.Attach` with theme "Checkpoints" and title "Tracks" (owner 2026-10-20,
   `src/client/CheckpointUi.client.luau:89`; pinned `src/client/UiTest/UiContracts.luau:88-90`). Look: DD 4.46 Scroll
   Dojo (paper slips, vermilion rim on the checkpoint's card; `src/client/CheckpointUi.client.luau:27-35`).

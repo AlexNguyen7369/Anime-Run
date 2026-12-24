@@ -36,11 +36,10 @@ characterFacts). Tests: `Server/ServerTest/StarsTests.luau` `stars` (server, off
 - A run reads the stars once, at its start, like every other stamina source: a sale during a run changes the next run.
 - When a write to `Copies` changes the star level of a Team member (a duplicate roll, a sale, a mass sale, a World 2
   Awakening), the server refreshes the Team row (`TeamStamina<n>`) at once.
-- World 2 Awakening (4.47) still spends Copies. **Open question (owner, asked 2026-12-16)**: 4.53 names only selling as
-  lowering Copies; whether Awakening's spend may lower the Copies star level is not in the design doc.
-  As built until the owner answers: the star level is read from the Copies left (rule 1, "worked out from its saved
-  Copies"), so an Awakening can lower it; Awakening stars (`Stars` attribute, World 2) and Copies stars stack. The test
-  `w2_awaken_drops_copy_star` pins this reading and changes with the owner's answer.
+- World 2 Awakening (4.47) still spends Copies. Answered (owner 2026-12-24, "go ahead with your rulings to the questions", confirmed as built; asked
+  2026-12-16; design doc 4.53): the star level is read from the Copies left (rule 1, "worked out from its saved
+  Copies"), so spending Copies on an Awakening lowers the Copies star level; Awakening stars (`Stars` attribute, World 2)
+  and Copies stars stack. The test `w2_awaken_drops_copy_star` pins this.
 
 ## 3. Display (all **proposed**)
 

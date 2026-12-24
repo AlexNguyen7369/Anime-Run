@@ -116,10 +116,10 @@ Rule: DD 4.55 (owner 2026-12-16, picked "Weather-event drop (Recommended)"), whi
   duel or boss event, which finish no NPC race) while a weather runs (`WeatherService.Current()`), the server rolls once
   for each event-only character whose `Event` is that weather: `rain` Giyo (`ds_water`), `night` Toje (`jk_night`),
   `gold` Rojer (`sea_gold`). Clear, Aurora and no weather drop nothing.
-- Worlds (**proposed**, open for the owner): drops happen in both worlds, as DD 4.55 names no world. The three
-  characters are World 1 characters. DD 4.47 says each world's Index lists its own world's characters (so World 2's
-  Index shows no tile and no "Drops in" text for them), while ownership and Copies are shared across worlds; in World 2
-  a World 1 character runs at x0.1 cruise (DD 4.47). The alternative is World 1 only.
+- Worlds: drops happen in World 1 only; a track won in World 2 rolls no event drop (owner 2026-12-24, verbatim
+  "go ahead with your rulings to the questions", lead's pick, delegated; DD 4.55). The three characters are World 1's cast: World 1's Index lists them (DD 4.47),
+  and in World 2 a World 1 character would run at x0.1 cruise. Was: drops in both worlds (built 2026-12-16; the server
+  build changes to World 1 only).
 - Chance: 1 in `WeatherConfig.EVENT_DROP_CHANCE` = 400 per won track (**proposed**, DD 4.55). Luck never changes it:
   no weather Luck, potion, pass, stat point, relic or Ascension multiplier (**proposed**, DD 4.55). The roll uses
   `Server/EventDropService`'s random source (`Random.new()`; tests inject their own with `SetRandom`).
@@ -210,11 +210,8 @@ leaves the Team and the Discoveries quest unchanged.
 
 ## Open
 
+- Removed 2026-12-24 (owner, "go ahead with your rulings to the questions"): the Characters/*.luau:3 comments now say never rolled.
 - Fixed (commit c4bc1f5c): CORE-02 / ECON-02. After the weather multiplier the enemy's speed is capped at
   `RaceConfig.MAX_CRUISE - 1` (799, **proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:483-484`); tests
   `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`
   (`src/server/ServerTest/GemTests.luau:408-411`).
-- Stale comments, not behaviour: `src/shared/Characters/ds_water.luau:3`, `jk_night.luau:3` and `sea_gold.luau:3`
-  say "rolled only while the ... weather event runs", and `docs/CHARACTER_GACHA_SPEC.md:24` says "rollable only during
-  that weather event". DD 3, line 45: "not rollable for now". The code does not roll them
-  (`src/shared/CharacterCatalog.luau:118`). Still open.
