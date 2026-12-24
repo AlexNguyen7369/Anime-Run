@@ -591,7 +591,19 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 			-- Gems are paid here, not in rewardTrackWin: payPads shares it and beats no NPC (design doc 4.35).
 			-- BestTrack is this world's (WorldSave), so World 2 tracks pay first-clear Gems again and neither world's
 			-- clear touches the other's (design doc 4.47 "World 2 rewards", owner 2026-11-24).
-			local firstClear = track.Number > (player:GetAttribute("BestTrack") or 0)
+			local oldBest = math.max(math.floor(tonumber(player:GetAttribute("BestTrack")) or 0), 0)
+			local firstClearGems = 0
+			if track.Number > oldBest then
+				if relay then
+					-- owner ruling 2026-12-24 (design doc 4.57 (b)): a relay leg's win past the leg player's own
+					-- BestTrack also pays the first clear of every skipped track, each once (BestTrack moves past them)
+					for skipped = oldBest + 1, track.Number do
+						firstClearGems += GemConfig.FirstClear(skipped)
+					end
+				else
+					firstClearGems = GemConfig.FirstClear(track.Number)
+				end
+			end
 			reachTrack(player, track.Number)
 			rewardTrackWin(track.Number)
 			-- design doc 4.55: a won track may drop the running weather's event-only character (Server/EventDropService)
@@ -600,7 +612,7 @@ function RaceService.NewRun(runner, raceRoute, player, options)
 				warn("EventDrop: " .. tostring(dropErr))
 			end
 			BadgeAwards.RaceWon(player, track.Number) -- design doc 4.51: First Victory, World 1 Track 10
-			local gemsPaid = GemConfig.TrackWin(track.Number) + (firstClear and GemConfig.FirstClear(track.Number) or 0)
+			local gemsPaid = GemConfig.TrackWin(track.Number) + firstClearGems
 			if MoneyService.AddGems(player, gemsPaid) ~= nil then
 				AnalyticsEvents.Source(
 					player,

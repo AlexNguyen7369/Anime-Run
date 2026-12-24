@@ -57,6 +57,7 @@ function Tests.relay()
 		local npcConfig, NpcRacer = require(Shared.NpcConfig), require(Shared.NpcRacer)
 		local times, money = require(Server.RaceTimeService), require(Server.MoneyService)
 		local BigMoney = require(Shared.BigMoney)
+		local GemConfig = require(Shared.GemConfig)
 		local Squad, Duel = require(Server.SquadService), require(Server.DuelService)
 		local Analytics = require(Server.AnalyticsEvents)
 		local module = Server.PlayerData:Clone()
@@ -91,6 +92,9 @@ function Tests.relay()
 		end
 		local function balance(p)
 			return BigMoney.toNumber(money.Balance(p))
+		end
+		local function gems(p)
+			return tonumber(p:GetAttribute("Gems")) or 0
 		end
 
 		-- friends: unordered pairs
@@ -437,6 +441,7 @@ function Tests.relay()
 		end
 		times.Apply(host, { RaceBestTimes = { ["1"] = 1000 } })
 		local m0 = { [host] = balance(host), [a] = balance(a), [b] = balance(b) }
+		local g0 = { [host] = gems(host), [a] = gems(a), [b] = gems(b) }
 		ok = Relay.Launch(host)
 		flag("start_ok", ok == true)
 		flag(
@@ -483,6 +488,15 @@ function Tests.relay()
 		flag("no_race_best_time_write", times.Best(host, 1) == 1000, times.Best(host, 1), 1000)
 		flag("own_leg_best_track", host:GetAttribute("BestTrack") == 1, host:GetAttribute("BestTrack"), 1)
 		flag("no_credit_to_spectators", (a:GetAttribute("BestTrack") or 0) == 0, a:GetAttribute("BestTrack"), 0)
+		-- the host's own first clear (BestTrack 0 -> 1, nothing skipped): Track 1's win and first-clear Gems
+		local want1 = GemConfig.TrackWin(1) + GemConfig.FirstClear(1)
+		flag("own_leg_gems_track1", gems(host) - g0[host] == want1, gems(host) - g0[host], want1)
+		flag(
+			"no_gems_to_spectators_track1",
+			gems(a) == g0[a] and gems(b) == g0[b],
+			gems(a) - g0[a] + gems(b) - g0[b],
+			0
+		)
 
 		-- the host's team tires on track 2: a takes over at the same distance, the race clock running on
 		local hostRun = runOf[host]
@@ -491,6 +505,7 @@ function Tests.relay()
 		local starts2 = raceOf(a, "Start")
 		local start2 = starts2[#starts2]
 		local before = { [host] = balance(host), [a] = balance(a), [b] = balance(b) }
+		local gBefore = { [host] = gems(host), [a] = gems(a), [b] = gems(b) }
 		exhaust(host)
 		flag("host_leg_over", hostRun.Gone == true)
 		local relayA = runOf[a]
@@ -542,6 +557,17 @@ function Tests.relay()
 		)
 		flag("own_leg_credit_a", a:GetAttribute("BestTrack") == 2, a:GetAttribute("BestTrack"), 2)
 		flag("host_not_credited_for_a_leg", host:GetAttribute("BestTrack") == 1, host:GetAttribute("BestTrack"), 1)
+		-- owner ruling 2026-12-24 (design doc 4.57 (b)): a's win of Track 2 moves a's BestTrack 0 -> 2, so a is also
+		-- paid the first clear of the skipped Track 1: 2 + 10 x 1 + 10 x 2 = 32 Gems
+		local want2 = GemConfig.TrackWin(2) + GemConfig.FirstClear(1) + GemConfig.FirstClear(2)
+		flag("skipped_first_clear_literal_32", want2 == 32, want2, 32)
+		flag("own_leg_gems_skipped_first_clear", gems(a) - gBefore[a] == want2, gems(a) - gBefore[a], want2)
+		flag(
+			"no_gems_to_others_for_a_leg",
+			gems(host) == gBefore[host] and gems(b) == gBefore[b],
+			gems(host) - gBefore[host] + gems(b) - gBefore[b],
+			0
+		)
 		flag("track2_paid_host", balance(host) - before[host] >= money.Quote(host, tracks[2].Pad) - 0.5)
 
 		-- a leaves mid-leg: skipped, b takes over at the same distance
@@ -938,6 +964,56 @@ function Tests.relay()
 			"> " .. tostring(releasedAtLeave16)
 		)
 		flag("last_leave_while_leg_starts_relay_over", Relay.StateOf(h16) == "None" and Relay.StateOf(s16) == "None")
+
+		-- ===== skipped first clears (owner ruling 2026-12-24, design doc 4.57 (b)) =====
+		-- A guest whose leg wins a track past their own BestTrack is paid the first-clear Gems of every track above the
+		-- old BestTrack up to the won one, each once; tracks at or below the old BestTrack pay none.
+		local h17, m17 = newPlayer(), newPlayer()
+		befriend(h17, m17)
+		for _, p in { h17, m17 } do
+			legOptions[p] =
+				{ NpcSpeeds = { [1] = 0.001, [2] = 0.001, [3] = 0.001 }, StaminaSeconds = { 1e6, 1e6, 1e6 } }
+		end
+		m17:SetAttribute("BestTrack", 1) -- m17 cleared Track 1 before
+		Relay.Invite(h17, m17)
+		Relay.Respond(m17, true)
+		local gh17, gm17 = gems(h17), gems(m17)
+		Relay.Launch(h17)
+		finishTrack(h17, 1)
+		finishTrack(h17, 2)
+		local hostGems = GemConfig.TrackWin(1)
+			+ GemConfig.FirstClear(1)
+			+ GemConfig.TrackWin(2)
+			+ GemConfig.FirstClear(2)
+		flag("host_sequential_first_clears", gems(h17) - gh17 == hostGems, gems(h17) - gh17, hostGems)
+		flag("guest_no_gems_in_host_leg", gems(m17) == gm17, gems(m17) - gm17, 0)
+		local h17Run = runOf[h17]
+		h17Run.Driver.Index = 6 -- halfway along track 3
+		frame()
+		exhaust(h17)
+		flag("skip_guest_leg_runs", runOf[m17] ~= nil and not runOf[m17].Gone)
+		finishTrack(m17, 3)
+		-- BestTrack 1 -> 3: Track 3's win + first clears of Tracks 2 and 3 (not Track 1's) = 3 + 20 + 30 = 53
+		local want3 = GemConfig.TrackWin(3) + GemConfig.FirstClear(2) + GemConfig.FirstClear(3)
+		flag("skip_from_best1_literal_53", want3 == 53, want3, 53)
+		flag("skip_pays_only_above_old_best", gems(m17) - gm17 == want3, gems(m17) - gm17, want3)
+		flag("skip_moves_best_track", m17:GetAttribute("BestTrack") == 3, m17:GetAttribute("BestTrack"), 3)
+		flag("skip_host_no_gems_guest_leg", gems(h17) - gh17 == hostGems, gems(h17) - gh17, hostGems)
+		Relay.Leave(m17)
+		Relay.Leave(h17)
+		flag("skip_relay_over", Relay.StateOf(h17) == "None" and Relay.StateOf(m17) == "None")
+		-- never paid twice: m17 hosts a second relay and wins Tracks 1-3 again, all at or below BestTrack 3
+		Relay.Invite(m17, h17)
+		Relay.Respond(h17, true)
+		local again = gems(m17)
+		Relay.Launch(m17)
+		for t = 1, 3 do
+			finishTrack(m17, t)
+		end
+		local wins = GemConfig.TrackWin(1) + GemConfig.TrackWin(2) + GemConfig.TrackWin(3)
+		flag("first_clears_never_twice", gems(m17) - again == wins, gems(m17) - again, wins)
+		Relay.Leave(h17)
+		Relay.Leave(m17)
 	end, debug.traceback)
 	flag("relay_completed", okAll, okAll and 1 or tostring(err))
 	for _, run in runs do

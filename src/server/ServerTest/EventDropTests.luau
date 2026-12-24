@@ -34,6 +34,10 @@ function Tests.event_drops()
 		if not drops then
 			return
 		end
+		-- owner ruling 2026-12-24: drops happen in World 1 only (the event characters are World 1's cast). The checks
+		-- below judge World 1 in both suites through the seam EventDropService.WorldId; World 2's are at the end.
+		flag("event_drop_world_seam", drops.WorldId == nil, tostring(drops.WorldId), "nil")
+		drops.WorldId = 1
 
 		-- the three event-only characters, their weathers, and never in a roll list (DD 3 as amended by 4.55)
 		for event, id in EVENT_CHARS do
@@ -312,10 +316,40 @@ function Tests.event_drops()
 		traveller:SetAttribute("Travelling", nil)
 		flag("travelling_finish_not_a_win", outcome == "Lose", outcome, "Lose")
 		flag("travelling_finish_no_drop", not gacha.Owns(traveller, "ds_water"))
+
+		-- owner ruling 2026-12-24: World 2 rolls no event drop, in any weather, and asks the random source nothing
+		drops.WorldId = 2
+		hit = true
+		table.clear(asked)
+		for event, id in EVENT_CHARS do
+			weather.SetEvent(event, at)
+			local p = newPlayer()
+			local got = drops.OnTrackWon(p, 1)
+			flag("world2_no_drop_in_" .. event, got == nil and not gacha.Owns(p, id), got, "nil")
+		end
+		flag("world2_random_never_asked", #asked == 0, #asked, 0)
+		weather.SetEvent("rain", at)
+		local w2winner = newPlayer()
+		outcome = race(w2winner, 0.001)
+		flag("world2_race_win", outcome == "Win", outcome, "Win")
+		flag("world2_won_track_no_drop", not gacha.Owns(w2winner, "ds_water"))
+		-- without the seam the place's own world decides: this suite's World 1 drops, World 2 does not
+		drops.WorldId = nil
+		local WorldConfig = require(Shared.WorldConfig)
+		local placeGot = drops.OnTrackWon(newPlayer(), 1)
+		flag(
+			"place_world_decides",
+			(placeGot ~= nil) == (WorldConfig.Id == 1),
+			tostring(placeGot),
+			WorldConfig.Id == 1 and "ds_water" or "nil"
+		)
 	end, debug.traceback)
 	flag("event_drops_completed", ok, ok and 1 or tostring(err))
 	if drops and type(drops.SetRandom) == "function" then
 		drops.SetRandom(nil)
+	end
+	if drops then
+		drops.WorldId = nil
 	end
 	pcall(weather.SetEvent, "", workspace:GetServerTimeNow())
 	for _, run in runs do
