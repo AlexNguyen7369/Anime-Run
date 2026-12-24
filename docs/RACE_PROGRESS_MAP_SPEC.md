@@ -141,7 +141,7 @@ and colour is **proposed**.
   "incomplete_stop_no_pb", "jump_no_pb", "non_npc_finish_no_pb").
 - Valid time: a finite number above 0 on a track of `TrackRegistry.Chain()`; keys are track numbers as strings
   (`src/server/RaceTimeService.luau:12-22`).
-- The `Start` event carries only this player's best for that track (nil during a relay; (owner 2026-12-24, "go ahead with your rulings to the questions"))
+- The `Start` event carries only this player's best for that track (nil during a relay; owner 2026-12-24, "go ahead with your rulings to the questions")
   (`BestTime`; `src/server/RaceService.luau:507`); the
   `Result` event carries `BestTime` and `NewBest` (`:614-624`).
 - Saved as `RaceBestTimes` (DD 7 "Save"); World 2 keeps its own under `Worlds.W2` (DD 4.47 line 865). Unknown track

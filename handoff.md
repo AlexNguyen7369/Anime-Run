@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-24, lead): owner rulings on the open questions
+- Owner 2026-12-24 "go ahead with your rulings to the questions" (apply the lead's recommendations; lead's pick where none), then "shutting off mac now, go ahead and auto merge into git whenever finished with suites": merge each lane on offline green + rules audit; Studio is owed when the Mac is back.
+- Lanes: feature/alex/rulings-docs (rules, merged first), rulings-server (relay skipped-track first-clear Gems, event drops World 1 only), rulings-ui (phone boss Team HUD grid scrolls, Summon boxes grow to one 13 px line), rulings-tests (ui_roll_anim queued result not a cut, gift_account_bound_disabled retired, GRASS check paving only).
+- Waiting on the Blender MCP (Mac): World 2 batch 11 re-export and the nine Sidekick rebuilds (approved). Known red outside the suite, same on main: portal_motion_test world_gate_spot (WORLD_GATE_POS/CENTRE lookup).
+
 ## RESUME HERE (2026-12-24, lead): ui_character_icons World 2 red fixed (feature/alex/index-portrait)
 - Owner 2026-12-24: "fix the ui_character_icons failure in World 2". Cause: the check still expected the Index portrait at fromScale(0.86, 0.53); since the taller card (L13b, L36/L37) IndexAnimeStyle.placeCard sizes it 0.86 wide and CardArt - Strip - top units tall. Only drawn-portrait tiles (World 2's cast) are size-checked, so World 1 stayed green.
 - Fix is in the check only (UiContracts ui_character_icons reads IndexAnimeStyle.Card / CardArt). Studio singly: W2 ui_character_icons 4/4, W1 4/4 (new instances: W1 4f18a069-3da8-4864-919b-87c04ba673a6, W2 d7731c21-e7b5-4c83-913e-ad9c9a39aa55).
