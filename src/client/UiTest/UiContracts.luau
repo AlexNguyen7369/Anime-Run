@@ -17,6 +17,7 @@ local Spec = require(script.Parent.UiSpec)
 local DailyCardLayout = require(script.Parent:WaitForChild("DailyCardLayout"))
 local WorldConfig = require(Shared.WorldConfig)
 local Handscroll = require(script.Parent.Parent:WaitForChild("DojoHandscroll"))
+local IndexStyle = require(script.Parent.Parent:WaitForChild("IndexAnimeStyle"))
 
 local Contracts = {}
 
@@ -1045,9 +1046,16 @@ function Contracts.Build(h)
 			for _, character in Catalog.All() do
 				local tile = h.find(B.IndexGallery .. "/" .. character.Id)
 				local art = tile and tile:FindFirstChild("Art")
-				-- Index tiles: IndexAnimeStyle sets the portrait to fromScale(0.86, 0.53), on the card's pink art field
-				-- (the card's top 55%, design doc 4.46 Index frame; was 8807c71's 0.67 under 4.42)
-				local artProblem = cardArtProblem(art, character, UDim2.fromScale(0.86, 0.53))
+				-- Index tiles: the portrait is 0.86 of the card wide on the card's pink art field (design doc 4.46 Index
+				-- frame). Since the taller card (L13b, then L36/L37) the field is CardArt design units tall, not the
+				-- card's top 55%: the portrait starts 0.02/0.55 of the field down and ends above the rarity strip.
+				-- Was fromScale(0.86, 0.53), which no drawn portrait (World 2's cast) still had.
+				local card = workspace.CurrentCamera.ViewportSize.Y <= 500 and IndexStyle.Card.Phone
+					or IndexStyle.Card.Desktop
+				local field = IndexStyle.CardArt(card)
+				local top = math.floor(field * 0.02 / 0.55 + 0.5)
+				local artProblem =
+					cardArtProblem(art, character, UDim2.new(0.86, 0, 0, field - IndexStyle.Card.Strip - top))
 				if artProblem then
 					table.insert(p.index_tiles_runner_art, character.Id .. ": " .. artProblem)
 				end
