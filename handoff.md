@@ -1,9 +1,9 @@
 ## RESUME HERE (2026-12-24, lead): every branch swept; main 59670229 + this sweep
 - Owner 2026-12-24: "merge all remaining work, make sure all fronts are updated". Every branch not in main was checked by a trial merge: nothing ready was left out. The studio-owed selftests (bc9e10f3) and the W2 sRGB colour export are already on main; the 1-commit leftovers/rec7 branches hold only progress/handoff lines main has.
 - Not merged on purpose (unchanged): orch/roster/art1, orch/roster/chars1, orch/core/c1, orch/biomes/t7, feature/alex/speed-balance (old or superseded); orch/world2/w2-hero-stream, w2-t1-neighbours, feature/alex/kaiju-export (duplicate upload), kaiju-fill-b (draft); stash/world2-* (unfinished rounds); w2-layout-impact (analysis only).
-- origin/codex/backpack-team-previews (Codex, 2026-11-10, never reviewed): owner picked "Port it properly" 2026-12-24: rebuild the three 3D team-slot previews on current main as a new feature, rules first with the owner's approval, tests, Studio, PR. In progress on feature/alex/backpack-previews.
+- origin/codex/backpack-team-previews (Codex, 2026-11-10, never reviewed): owner first picked "Port it properly", then on 2026-12-24 approved the lead's recommendation to drop it: superseded by the Team Setup page (design doc 4.45, 2026-11-17), which already shows and swaps the three team members on altars. Not merged on purpose; branch kept on GitHub.
 - Board and ORCHESTRATOR_GOALS updated: rec7 and leftovers moved to Done; audio goal a0-a4 merged, a5 (owner listen) open.
-- Next: Backpack previews port; the owner's licensed-track listen.
+- Next: the owner's licensed-track listen (AUDIO_SPEC 8), then the owner's next task.
 
 ## RESUME HERE (2026-12-23 14:55, lead): audio rehaul merged to main (PR #53)
 - Owner go-ahead "keep going, merge when W2 finishes" used for PR #53 (feature/alex/audio-rehaul). Main now has DD 4.58, docs/AUDIO_SPEC.md, SAVE v22 AudioSettings, AudioBank (207 keys, 162 uploaded, all Approved), Music.client, ambience both worlds, boss/weather/portal audio, AUDIO tab sliders.

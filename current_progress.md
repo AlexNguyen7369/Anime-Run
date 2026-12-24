@@ -590,8 +590,9 @@
 586. 2026-12-23 — Alex Nguyen — Second audio rules-audit fixes: duck floor moved into AUDIO_SPEC 2, loudness check skips only gated readings (BossDefeat LUFS accepted, 490 checks), owner's 2026-12-23 licensed-track ruling written into DD section 5 and the change log, licensed rows marked "not heard yet"; merged PR #52 and origin/main in.
 587. 2026-12-23 — Alex Nguyen — Finished the audio rehaul Studio checks (W2 server 177/0, UI 139/6 same as baseline, none from audio) and merged it to main as PR #53.
 588. 2026-12-24 — Alex Nguyen — Swept every unmerged branch against main (nothing ready left out), moved rec7, leftovers and audio to Done on the board, and recorded the owner's "Port it properly" ruling for the Codex Backpack previews branch.
+589. 2026-12-24 — Alex Nguyen — Owner approved dropping the Codex Backpack 3D team-slot previews branch as superseded by the Team Setup page (design doc 4.45); recorded as not merged on purpose.
 
 ## What's next
-**Port the Backpack 3D team-slot previews (origin/codex/backpack-team-previews) onto current main: rule text for the owner's approval first, then tests, code, Studio check and PR.**
+**Owner listens to the 15 licensed tracks on the listening page and marks each Keep, Swap or Drop; then record them as heard in the bank ledger.**
 
-**Why this is next:** the owner picked "Port it properly" on 2026-12-24, and it is the only unmerged work left that the owner wants in the game.
+**Why this is next:** AUDIO_SPEC 8 says every licensed track is heard by the owner before it ships, and it is the last open audio deliverable (goal a5).
