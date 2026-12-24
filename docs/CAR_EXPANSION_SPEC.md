@@ -40,7 +40,7 @@ What a card's art (`Art`) is today:
   removed; the card shows the name (`src/client/RollToast/Ui/RacerComponents.luau:153-156`).
 - Portrait size on a card: the top 3/4, `fromScale(1, 0.75)` (`CARD_PORTRAIT_HEIGHT`, **placeholder**,
   `src/client/RollToast/Ui/RacerComponents.luau:39`). On an Index tile `IndexAnimeStyle` sets the portrait 0.86 of
-  the card wide, from just below the art field's top (about 2/55 of its height) to its rarity strip (DD 4.46 Index frame; `src/client/IndexAnimeStyle.luau:738-740`;
+  the card wide, from just below the art field's top (about 2/55 of its height) to its rarity strip (DD 4.46 Index frame; `src/client/IndexAnimeStyle.luau:762-764`;
   since 2026-12-21 the art field is a fixed height in the taller card, `IndexAnimeStyle.Card`, docs/BUGS.md
   index-card-text-under-13). Sizes are **proposed** (DD
   4.22: "Sizes, colours and cell counts are **proposed** placeholders").
