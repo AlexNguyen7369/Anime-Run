@@ -102,11 +102,14 @@ Counted around any road sample (PERF-06 `lights_near`, `lights_in_radius`).
 
 Code today:
 
-- Tunnel ceiling strips every `LightEvery` studs (default 24, `src/shared/Tunnel.luau:568`), each with one
-  SurfaceLight (Range 20, Brightness 2, Angle 120, colour CFE8FF; `src/shared/Tunnel.luau:50-51`, `:604-611`;
-  **proposed**), plus side rows on every `SIDE_LIGHTS` = 3rd strip (`src/shared/Tunnel.luau:44`).
-- Flicker: one strip in 11 flickers within 300 studs of the camera, checked every Heartbeat
-  (`src/client/BiomeEnvironment.client.luau:672-673`, `:705-724`; both placeholders in the code comment, **proposed**).
+- Tunnel ceiling strips every `LightEvery` studs (default 24, `src/shared/Tunnel.luau:568`); every strip stays Neon, and
+  every `LIGHT_STRIDE` = 3rd ceiling strip holds one SurfaceLight (attribute `Lit`) (Range 40, Brightness 2, Angle 120,
+  colour CFE8FF; `src/shared/Tunnel.luau:50-55`, `:604-611`; **proposed**; was Range 20 on every strip, PERF-06), plus
+  side rows on every `SIDE_LIGHTS` = 3rd strip (`src/shared/Tunnel.luau:44`).
+- Flicker: one lit strip in `FLICKER_EVERY` 4 (by `Lit`; with a light on every 3rd strip, about 1 strip in 12)
+  flickers within `FLICKER_DISTANCE` 300 studs of the camera, stepped `FLICKER_HZ` 20 times a second over those strips
+  only (`src/client/BiomeEnvironment.client.luau:714-765`; placeholders in the code, **proposed**; was one strip in 11,
+  checked every Heartbeat). (Range and flicker follow the code: owner 2026-12-24, "go ahead with your rulings to the questions".)
 - The audit measured 73 lights within 256 studs and 482 within 1,024 studs (PERF-06). See Open.
 
 ## 5. CanTouch
@@ -143,7 +146,8 @@ The setting is Settings > REDUCED EFFECTS: the player attribute `ReduceEffects`,
   (shorter side 500 px or less, **proposed**). The toggle still flips it." Code:
   `src/client/RollToast/RacerUiController.luau:2267-2276`.
 - UI motion: `Client/UiMotion` treats Roblox Reduced Motion or `ReduceEffects` as reduced
-  (`src/client/UiMotion.luau:28`; DD 4.20, lines 265-266).
+  (`src/client/UiMotion.luau:28`; DD 4.20, lines 265-266). Roblox Reduced Motion is read only from
+  `GuiService.ReducedMotionEnabled` (`UiMotion.ReducedMotion`, `:18-20`) (owner 2026-12-24, "go ahead with your rulings to the questions").
 - Biomes (DD 4.9, line 154: "Heavy layers follow the REDUCED EFFECTS setting."). What turns off is listed in
   BIOME_ENVIRONMENT_SPEC 8 "Quality hook": zone and landmark particles, one-shots, per-zone post-FX (Grade, Bloom,
   SunRays stay at the section 1 baseline), client-local `GlobalShadows = false`, mesh prop shadows, every second
@@ -153,8 +157,10 @@ The setting is Settings > REDUCED EFFECTS: the player attribute `ReduceEffects`,
   turn boss visual effects off completely (no particles, beams, circles, trails, flashes, light pulses or camera
   shake ...). Gameplay telegraphs stay in both modes". Details: `docs/BOSS_EVENT_SPEC.md`.
 - World 2 edge haze (DD 7 line 1102, fixed): "World 2 edge haze: at most 3 layers under REDUCED EFFECTS." Code today:
-  `EdgeHaze.Layers()` returns one layer per band, 9 bands (`src/shared/EdgeHaze.luau:15-25`, `:152-167`), and
-  `Client/EdgeHaze` does not read `ReduceEffects` (`src/client/EdgeHaze.client.luau:51`). See Open.
+  `EdgeHaze.Layers(reduced)` returns one layer per band, 9 bands, in the normal look, and only the `REDUCED_STEPS`
+  { 1, 5, 9 } (3 layers) when `reduced` (`src/shared/EdgeHaze.luau:142-167`); `Client/EdgeHaze` passes the player's
+  `ReduceEffects` attribute and rebuilds when it changes (`src/client/EdgeHaze.client.luau:54-57`, `:95-107`), so the
+  haze follows REDUCED EFFECTS (PERF-07; owner 2026-12-24, "go ahead with your rulings to the questions").
 - Runner effects (DD 7 line 1106, fixed): "Runner effects at most 400 particles per runner". Code today:
   `RunnerEffects` has no cap and does not read `ReduceEffects` (PERF-11). See Open.
 - Elf Mage arena real lights (DD 4.37 "Her colosseum, C", line 487, owner 2026-11-30; change log 2026-11-30 entry, line 1133;
@@ -187,8 +193,9 @@ Studio perf tests.
   (`src/shared/Tunnel.luau:566-598`) give 73 / 482 (audit). Ruling "Perf: lights" (PERF-06).
 - Model wrappers: DD 7 line 1099 "No one-part Model wrappers around props". `src/shared/BiomeDressing.luau:205`
   wraps every prop. Ruling "Perf: Model wrappers" (PERF-04).
-- Edge haze: DD 7 line 1102 "at most 3 layers under REDUCED EFFECTS". `src/shared/EdgeHaze.luau:152-167` always
-  returns 9 layers; `src/client/EdgeHaze.client.luau:51` ignores `ReduceEffects`. Ruling "Perf: edge haze" (PERF-07).
+- Fixed: edge haze, DD 7 line 1102 "at most 3 layers under REDUCED EFFECTS". `EdgeHaze.Layers(reduced)` returns 3
+  layers when reduced (`src/shared/EdgeHaze.luau:142-167`) and `Client/EdgeHaze` passes `ReduceEffects`
+  (`src/client/EdgeHaze.client.luau:54-57`, `:95-107`). Ruling "Perf: edge haze" (PERF-07).
 - Runner particles: DD 7 line 1106 "Runner effects at most 400 particles per runner". No cap in
   `src/shared/RunnerEffects.luau`; audit worst 599. Ruling "Perf: particles, duel tick, themes" (PERF-11).
 - Fixed (commit 1761ae8b): Elf Mage arena real lights. The ruling is in DD 4.37 "Her colosseum, C" (line 487) and

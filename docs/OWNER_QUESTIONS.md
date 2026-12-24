@@ -798,6 +798,12 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - 2026-12-16 relay (proposed, RELAY_SPEC 6): a player who presses Stop or dies mid-relay is out and is paid nothing for later wins. Should a stopped player still get the pad pay for tracks the others win after they leave?
 - 2026-12-22 relay (PR #48 review, as built under the proposed reading above, RELAY_SPEC 6): when the player on the last leg presses Stop (or dies, or leaves), the relay ends with no team exhausted. Their leg ends "Stopped" (src/server/RaceService.luau:1158-1164), so RelayService's onLegOver (src/server/RelayService.luau:424-449) takes them out with a YOU'RE OUT `Result` and nothing more (dropRunning, :381-395), finds no later leg (startLeg), skips `PayShareAll` because the reason is not "Exhausted" (:444-446), and calls finish(relay, nil) (:447; finish :360-378). So nobody gets the exhausted share: not the stopper, and not the players who already ran (design doc 4.57: "The exhausted share goes to every player too"). The others get `Lost = false` with no `Failed`, which their card shows as RELAY COMPLETE (src/client/RelayRun.luau:273-276), the title RELAY_SPEC 8 gives to "the last team exhausted". The same happens when every later player is no longer ready. Solo runs match on pay: a solo Stop pays no exhausted share either (RaceService.luau:1046 pays it only on exhaustion). Is this intended? If not, choose: (a) the others get the exhausted share when the last leg stops; (b) their card says RELAY ENDED instead of RELAY COMPLETE; (c) both.
 - 2026-12-16 relay (proposed, RELAY_SPEC 3): a won track's extras (Gems, win boost, event drop, Races quest, badges) go to the active leg's player only; pad pay goes to everyone.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): NPC pause and Party API were already answered in docs/RELAY_SPEC.md on 2026-12-16 (section 2 step 4: the NPC never pauses; section 4: the Party API is not used; design doc 4.57 (a), (c)). Nothing new.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): the defaults taken while away (star thresholds 5/15/40/100/250 and +5% Stamina per star; perks Bag +10 and trails 1/2/3 pts; event drop 1 in 400; Ghost default on; funnel steps 9-11; the drop wording; the NEW BEST toast with Ghost off; buying perks during Auto and /wipe clearing perks; the PlazaSkyLoop display runners keep the series stride) are approved as built and stay **proposed** (tunable). Lead's pick, delegated (confirmation). The display runners' stride is now written in CHARACTER_GACHA_SPEC "Series run styles"; no spec carried an "open question" label for the others.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): Stars vs Awakening: confirmed as built: spending Copies on an Awakening lowers the Copies star level (STARS_SPEC 2 and design doc 4.53 now say so). Lead's pick, delegated (confirmation).
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): Event drops: World 1 only (the event characters are World 1's cast); a track won in World 2 drops nothing. Lead's pick, delegated. Written into design doc 4.55 and WEATHER_EVENTS_SPEC "Event drops" (Worlds). The server lane implements it.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): Stop or death mid-relay (2026-12-16 bullet): confirmed as built: a player who stops, dies or leaves mid-relay is out and gets no pay, pad pay included, for later wins (RELAY_SPEC 6). The won track's extras going to the active leg's player only, with pad pay to everyone, is confirmed too (RELAY_SPEC 3). Lead's pick, delegated (confirmation).
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): Last leg out (2026-12-22 bullet): confirmed as built: when the last leg presses Stop, dies or leaves, the relay ends with no team exhausted, that leg ends "Stopped", no exhausted share is paid, and the others' card reads RELAY COMPLETE; none of (a), (b), (c). Written into RELAY_SPEC 6. Lead's pick, delegated (confirmation).
 
 ## Phone band over the team row (2026-12-21, agent 4, leftovers L5; docs/BUGS.md ui-short-window-contracts)
 - At viewport height 500 or less an open panel's band reaches the screen bottom - 8 and covers the team row (three
@@ -888,17 +894,20 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   read once, the bob's lowest point above the mount, the bob rate, wings flapping in opposite directions about
   PivotOffset, and no mount = no motion are code only (best_roll_view_test).
 - Lead's recommendation: write them into those specs as they are (rates stay **proposed**). Say if any should change.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendation: written into PANEL_ART_GIFTING_SPEC 2 (RunnerEffectMotion modes, tagged Attachments only, no FxBase or no Parent left alone) and LEADERBOARD_SPEC 3a (BestRollView) as they are; rates **proposed**.
 
 ## Bag cap: characters with no world (2026-12-21, agent 4, leftovers L25)
 - Built with the per-world bag cap: the three starter picks, the starter, Kami and ids the catalog no longer knows count
   in both worlds, as before; `punch_hero` (exclusive) is World 1, so it counts only there. Marked **proposed** in
   BAG_AND_AUTOSELL_SPEC "Space"; tests `bag_world` hold it. Say if any should count nowhere instead.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): confirmed as built: no-world characters (starter picks, starter, Kami) and unknown ids count in both worlds; `punch_hero` counts in World 1 only (BAG_AND_AUTOSELL_SPEC "Space", still **proposed**).
 
 ## BiomeAmbience behaviours pinned by its new test (2026-12-21, agent 3, leftovers L20f audit)
 - Code only, now held by biome_ambience_test: a tagged non-Model is ignored; untagging stops motion; BasePivot wins over
   GetPivot; the bob is vertical only over the pivot's x/z; the rock is a roll about the pivot's Z; ReducedStill moves
   again once ReduceEffects is off; its parts return exactly to rest. Lead's recommendation: write them into
   BIOME_DRESSING_SPEC "Ambient motion" as they are.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendation: written into BIOME_DRESSING_SPEC "Ambient motion" as they are; rates **proposed**.
 
 ## World 2 dark props: re-export batch 11 (2026-12-21, dark-props-bake; BUGS w2-dark-props)
 - The colour fix is in code and 100 of 112 World 2 meshes were re-exported 2026-11-26. 12 still use the 2026-11-23
@@ -906,10 +915,12 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   ElvenPlains RuinedCastle, Town; HauntedTunnel Mountain, School, OldWoodHouse; KaijuBase DefenseHQ; RuinedCityZ HeroHQ,
   Crater). Steps: docs/W2_REEXPORT_PLAN.md batch 11 (bake, upload with your Open Cloud key, Studio compare, apply).
 - Lead's recommendation: go. Question: upload batch 11?
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendation: go (bake, upload, Studio compare, apply; docs/W2_REEXPORT_PLAN.md batch 11). Waits on the Blender MCP and the upload path (ROBLOX_OPEN_CLOUD_KEY and ROBLOX_CREATOR_ID on the devbox).
 
 ## Biome specs disagree on mesh preloading (2026-12-21, biome-meshes-test audit)
 - BIOME_ENVIRONMENT_SPEC 8 says BiomeMeshes preloads Mesh, Texture and Skybox rows; BIOME_DRESSING_SPEC "Assets" item 3
   and the code preload Texture and Skybox only. Lead's recommendation: amend BIOME_ENVIRONMENT_SPEC 8 to match the code.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendation: BIOME_ENVIRONMENT_SPEC 8 amended to the code (Texture and Skybox only).
 
 ## Nine more Sidekicks with the block chord fault (2026-12-21, block-rebuild; BUGS w2-sidekick-block-chords)
 - side_acrobat, side_box, side_cat, side_dark, side_dragon, side_general, side_hound, side_lucky and side_shaman (built
@@ -919,6 +930,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Upload status: the 76 portraits, the 12 rebuilt models and World 2 batch 11 are ready (manifests in
   assets/review/portrait_outline_2026-12-21/ and block_normals_2026-12-21/, docs/W2_REEXPORT_PLAN.md). Uploading needs
   ROBLOX_OPEN_CLOUD_KEY and ROBLOX_CREATOR_ID on the devbox (not set).
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendation: include them: fix solid_blocks the same way, rebuild, review sheet, re-upload with the others. Waits on the Blender MCP (and the upload keys above).
 
 ## Specs that no longer match the code (2026-12-21, agent 2, leftovers L26)
 - Best Roll (corrected 2026-12-21, L30): not a question. LEADERBOARD_SPEC 17/88/102 at (83.9, 3.1) was stale spec
@@ -935,6 +947,8 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   (boards start as three, not RarestCharacter alone), 40 and 67 (code gone); RENDERING_SPEC 146 (UiMotion reads only
   ReducedMotionEnabled), 157/191 (EdgeHaze now follows REDUCED EFFECTS, PERF-07), 108 (flicker every 4 on FLICKER_HZ);
   RACE_PROGRESS_MAP_SPEC 104; SPAWN_AND_ROLLS_SPEC 22 (FLOOR_REACH gone); WEATHER_EVENTS_SPEC 217 (open item resolved).
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): Sensei: yes, the item 9 approval (assets/hub_draft/report.md draft 2) moved the Sensei to world (-85.7, 40.0) (**proposed**). Replacement notes ("was (-80.0, 57.9)") added in design doc 4.43 "Spawn showpiece" and the L5 "Kept" list, WORLD_REDESIGN_SPEC 4.2 "Unchanged" and the landmark table, and CHECKPOINT_SPEC 3. The code stays.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): stale wording, lead's recommendation (the code is right): LEADERBOARD_SPEC 1 (all four LIVE_BOARDS start) and 2 (the sign lines), RENDERING_SPEC (UiMotion, edge haze, flicker, Range), SPAWN_AND_ROLLS_SPEC (FLOOR_REACH gone), WEATHER_EVENTS_SPEC (stale sentence deleted) amended to the code. RACE_PROGRESS_MAP_SPEC 104 was not in the rulings and is unchanged.
 
 ## VFX showcase (admin /tp vfxarea) behaviours pinned by its new test (2026-12-21, agent 3, L20g audit)
 - Does "within SHOW_RADIUS" (ADMIN_COMMANDS_SPEC 7) include the edge? Code uses <=; the test leaves the edge open.
@@ -942,6 +956,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Code only, now held by vfx_showcase_test: runners at HIP_HEIGHT; facing along the loop and moving the way they face;
   run cycle at the loop SPEED; the VfxShowcase folder and runners named for their item; no character = nothing built;
   a fresh build on return. Lead's recommendation: write them into ADMIN_COMMANDS_SPEC 7 as they are.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendation: "within SHOW_RADIUS" is inclusive (<=), as coded; the behaviours are written into ADMIN_COMMANDS_SPEC 7 as they are (numbers **proposed**).
 
 ## Boss Team HUD on phones (2026-12-21, agent 2, L32; docs/BUGS.md boss-prep-text-fits)
 - Since the 13 px floor (design doc 4.42), at a phone's frame scale (about 0.63) the HUD's text no longer fits its boxes:
@@ -950,6 +965,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   way on phones: a shorter note (the spec quotes its words), a smaller grid (fewer rows visible), smaller portraits, or
   the note moved off the plate? Until answered, phones keep their old sizes and the text overflows its box (it never
   draws under 13 px).
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's pick, delegated: the grid gives way: on phones the grid shows fewer rows (it scrolls), so the note keeps its words, and names and portraits keep their sizes, all at the 13 px floor. Written into BOSS_EVENT_SPEC "Team HUD" (sizes **proposed**). The UI lane implements it.
 
 ## Hub lawn vs "no grass on a slab" (2026-12-21, grass-regression; BUGS w2-grass-through-road)
 - Since Studio run 4 (8d35df3a, 2026-12-02) the hub's lawn keeps Grass terrain under its Grass-coloured floor parts, so
@@ -960,6 +976,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Question: (a) keep the lawn as built (q34 no longer covers the hub's lawn; the harness then checks the paving only),
   or (b) Ground under the lawn's floor parts too (the lawn's colour comes from the parts only)? And should the 4-stud
   bound apply to the strip at the paving's edges?
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's pick, delegated: (a) keep the lawn as built. q34's "no grass on a slab" and the 0-4 stud strip cover the paving, not the hub lawn (design doc 4.43 item 13 keeps grass between the paths). The harness GRASS check covers the paving only (the tests lane changes it). Notes in design doc 4.43 "Sakura Dojo Hub" item 13 and BIOME_ENVIRONMENT_SPEC 2.2.
 
 ## Race progress map: drawn line and view span (2026-12-21, new-ui-race-map; RACE_PROGRESS_MAP_SPEC 3, Open item 2)
 - Which line does the map draw? The code draws the road centre while YOU runs the right lane (`LANE_OFFSET` 10 studs),
@@ -969,6 +986,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - View span: spec 3 says the view shows 260 studs from the centre to the top or bottom edge; the code (`ViewPoint`,
   `VIEW_SPAN` 260) shows 260 studs over the whole canvas height (130 centre to edge). One of the two needs correcting.
   Lead's recommendation: amend spec 3 to the code (the look was reviewed as built), unless the map should zoom out 2x.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendation: keep the road centre line; RACE_PROGRESS_MAP_SPEC 3 now says so, that YOU runs the right lane beside it, and that the split is at the player's progress on the drawn route. Spec 3's view span amended to the code: VIEW_SPAN 260 studs over the whole canvas height (130 centre to edge).
 
 ## Daily rewards: footer wording and phone layout (2026-12-21, new-ui-daily-gift; design doc 4.46, HUD spec 10)
 - Footer line: the code shows "DAY n OF 7 · CLAIM TODAY'S REWARD!" or "· NEXT REWARD IN …" on the footer plate (4.42
@@ -986,6 +1004,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   `daily_live_columns` kept and re-pointed to expect the desktop columns on every window.
 - The click `gift_account_bound_disabled` (UiSpec ~4449) still targets the VIP Gift button removed on 2026-12-08
   (GAMEPASS_SHOP_SPEC 2). Lead's recommendation: retire it (the no-pill checks in ui_gift_cards now hold the rule).
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): `gift_account_bound_disabled`: retire that click (lead's recommendation; the tests lane does it). The footer wording is not part of this ruling.
 
 ## Summon page small text boxes at the 13 px floor (2026-12-21, agent 2, L38; docs/BUGS.md summon-scroll-text-floor)
 - The Summon page is drawn 1:1 to your reference image (design doc 4.45, owner 2026-11-19). Its texts now never draw
@@ -993,6 +1012,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   counts (18 design px, 12 px at 1271 x 599), the tagline (20 = 13.3 px), and on a 874 x 402 phone (scale 0.447) any
   box under about 29 design px. There the text overflows its box. Grow those boxes (a small departure from the 1:1
   layout), shorten the texts, or accept the overflow? Until answered the boxes keep the reference sizes.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's pick, delegated: grow the boxes so each holds one 13 px line at the page's scale (a small departure from the 1:1 reference layout); texts unchanged. Written into design doc 4.45 "Summon 1:1 reference" and SIDEKICK_SPEC "Summon page". The UI lane implements it.
 
 ## Roll pause margin for long rolls (2026-12-22, agent 3, R5; docs/BUGS.md toast-idle-cut-by-next-roll; ROLL_ANIMATION_SPEC 16)
 - Spec 16 says a longer roll "waits that much more before the next roll". The server waits exactly the roll's
@@ -1003,6 +1023,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   small margin, for example 0.25 s (placeholder)? That would slow long rolls by the margin. The alternative is to
   keep the spec exact and have the test treat a queued result as not cut. Lead's recommendation: keep the spec, and
   fix the test through the test-writer, because the player sees no cut.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendation: keep spec 16 exact (no margin). ROLL_ANIMATION_SPEC now says the client queues a result that arrives during a roll's exit and a queued result is not a cut. The tests lane fixes `rolls_never_cut_an_animation`.
 
 ## Spec wording after the relay merge (2026-12-22, agent 1, L44; proposed clarifications, nothing changed)
 - RACE_PROGRESS_MAP_SPEC 128, "The Start event carries only this player's best". During a relay, BestTime is nil
@@ -1011,6 +1032,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - DUEL_SPEC Open item PERF-14 still says DuelService.Tick "makes two tables every Heartbeat even with no duel". The
   code now returns early when there is no duel (DuelService.luau ~329-331, which cites PERF-14). Can the item be
   marked closed? Lead's recommendation: close it, citing those lines.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's recommendations: RACE_PROGRESS_MAP_SPEC 7 adds "(nil during a relay)"; DUEL_SPEC PERF-14 closed, citing src/server/DuelService.luau:328-331.
 
 ## Spec text that disagrees with the code (2026-12-22, agent 1, L46 citation pass; nothing changed, owner decides)
 - LEADERBOARD_SPEC:41 says LeaderboardService starts with "the RarestCharacter board alone" (and section 1 retires
@@ -1027,6 +1049,9 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   Proposed: rewrite those sentences to describe the current code.
 Lead's recommendation: where the code's look was reviewed as built (Range, flicker, haze), amend the spec to match
 the code. The leaderboard question needs your call.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): leaderboards: the code is right: LeaderboardService starts all four LIVE_BOARDS (Sakura Dojo Hub item 2); LEADERBOARD_SPEC 1 fixed, with its stale section 2 lines (SIGN_* gone).
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): RENDERING_SPEC follows the code: Range 40, one lit strip in FLICKER_EVERY 4, edge haze Layers(reduced) follows REDUCED EFFECTS (the Open item marked fixed), UiMotion's Roblox Reduced Motion read only from GuiService.ReducedMotionEnabled.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): stale lines rewritten to the current code: WEATHER_EVENTS_SPEC Open (stale sentence deleted), SPAWN_AND_ROLLS_SPEC (FLOOR_REACH gone: the round plateau), UPGRADE_TREE_DESIGN (edge colours from Look.Tile), LEADERBOARD_SPEC 2 (SIGN_* gone).
 
 ## Relay: a guest's BestTrack jumps past uncleared tracks (2026-12-22, PR #48 merge review; design doc 4.57 (b))
 - Under rule (b), a guest who wins a track beyond their own BestTrack during their leg moves BestTrack, and so their
@@ -1037,3 +1062,4 @@ the code. The leaderboard question needs your call.
   (b) pay the skipped tracks' first-clear Gems as well;
   (c) don't move a guest's BestTrack in a relay.
   Lead's recommendation: (b), if the Gem total is acceptable; otherwise (a).
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): option (b), the lead's recommendation: when a guest's BestTrack moves past tracks during their relay leg, they are also paid the first-clear Gems of every skipped track (the tracks above the old BestTrack up to the won one). Written into design doc 4.57 (b) and RELAY_SPEC 3.

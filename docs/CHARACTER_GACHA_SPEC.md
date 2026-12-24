@@ -71,6 +71,9 @@ files, 4.23). Data and resolution: `Shared/RunStyles`; drawing: `Client/RunnerVi
   dust every run has (4.23, 4.34); at most 8 particles a second (far under the 400 a runner budget). REDUCED EFFECTS
   turns it off (with the dust). NPCs wearing the character get the pose only (4.56): the universal run's stride and
   cadence (`RunStyles.StrideFor(name, true)`), no streaks, dust or accent.
+  The 3 hub display runners (`Client/PlazaSkyLoop`, the runner lane) are neither players nor NPC rivals: they keep
+  their series' stride (`RunnerVisual.StrideOf`, `src/client/PlazaSkyLoop.client.luau:180`) (**proposed**, approved as
+  built by the owner 2026-12-24, "go ahead with your rulings to the questions").
 - Display only: no stamina, cruise, Luck or Money effect.
 
 | Series | Style | Lean | Arms back | Splay | Sway | Head up | Leg swing | Stride | Accent (colour, texture) |

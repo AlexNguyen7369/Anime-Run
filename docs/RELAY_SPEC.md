@@ -41,6 +41,10 @@ Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after
   cash-out path (4.15 checkpoint, 2.4 notice).
 - Checkpoint and `BestTrack`: each player's own saved values update only for tracks won during their own leg
   (owner 2026-12-16, design doc 4.57 (b)). Pad pay still goes to every relay player.
+- Skipped first clears: when a player's `BestTrack` moves past tracks during their relay leg (a guest with `BestTrack`
+  2 wins Track 5), they are also paid the first-clear Gems of every skipped track, the tracks above their old
+  `BestTrack` up to the won one (Tracks 3 and 4 here), besides the won track's own (owner 2026-12-24, verbatim
+  "go ahead with your rulings to the questions", option (b); design doc 4.57 (b)).
 - `RaceBestTimes` (ghost data, 4.54) is never written by a relay finish.
 - Analytics: custom event `RelayStarted` (players count) and `RelayFinished` (tracks won); no funnel step.
 - Remote: one `Remotes.Relay` RemoteEvent (the duel pattern, section 6); the server checks friendship, busy state and
@@ -55,8 +59,8 @@ Spec for design doc 4.57 "Relay runs" (owner 2026-12-16, rules only; build after
     when that player is dropped, is released back to the spawn as it lands (**proposed**, PR #48 review 2026-12-16).
   - A player answering an invite stays busy for other invites until the answer is done (the friend check yields).
   - Win extras of a track (track and first-clear Gems, the win boost, an event drop, the Races quest, badges) go to
-    the active leg's player only, with the checkpoint and `BestTrack`; pad pay goes to everyone (**proposed**, lead
-    reading 2026-12-16, follows 4.57 (b)).
+    the active leg's player only, with the checkpoint and `BestTrack`; pad pay goes to everyone (lead reading
+    2026-12-16, follows 4.57 (b); confirmed by the owner 2026-12-24, "go ahead with your rulings to the questions").
   - Checkpoint bonus (4.15): a relay is one run from Track 1 for everyone, whatever each player's saved `Checkpoint`,
     so k counts from Track 1 and a hand-off does not restart it (a hand-off is not a run end); a loss or the end of the
     relay ends the run (**proposed**, relay server build 2026-12-16).
@@ -113,9 +117,13 @@ Readings (lead 2026-12-16, approved):
 - `Remotes.NpcRace` events of a relay go to every relay player (spectators see the NPC). `Start` has no `BestTime`
   and `Result` has `NewBest = false` (no ghost, 4.54).
 - No `RunEvent` `Exhausted` in a relay: the relay `Result` replaces it. `CashOut` still goes to each paid player.
-- Stop, death or Leave mid-relay: that player is out, gets their `Result` at once and no later pay (**proposed**, open for
-  the owner: 4.57 says a player who stops "is skipped" but not whether they are still paid for later wins); if they
-  were running, the next player takes over at the same distance.
+- Stop, death or Leave mid-relay: that player is out, gets their `Result` at once and no later pay (answered, owner
+  2026-12-24, "go ahead with your rulings to the questions": confirmed as built; 4.57's "is skipped" means no pay, pad pay included, for tracks won after they are
+  out); if they were running, the next player takes over at the same distance.
+- Last leg out: when the player on the last leg presses Stop, dies or leaves (or every later player is no longer
+  ready), the relay ends with no team exhausted. That leg ends "Stopped", so the stopper gets YOU'RE OUT, no exhausted
+  share is paid to anyone (as a solo Stop pays none), and the others get their end `Result` (`Lost = false`, no
+  `Failed`: RELAY COMPLETE, section 8) (answered, owner 2026-12-24, "go ahead with your rulings to the questions": confirmed as built).
 
 Player attributes (server sets, client reads; all cleared when the relay ends):
 - `RelayState` = `"Lobby"` | `"Running"`; `RelayHost` = host userId.

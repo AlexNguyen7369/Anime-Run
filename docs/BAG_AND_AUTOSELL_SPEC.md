@@ -7,7 +7,7 @@ Relies on `docs/GAME_DESIGN_REQUIREMENTS.md` 3 and 4.36. Numbers are placeholder
 - `used` = for each `GachaData` entry of this world's cast, 1 + its `Copies` (owner 2026-12-21). The roster is shared
   across worlds (design doc 4.47), so a character of another world's cast (its catalog `World` is another place's) does
   not count toward this place's bag; it stays owned and saved, and counts in its own world. The cap is unchanged. Reading
-  (agent 4 2026-12-21, **proposed**): a character with no `World` (the starter picks, the starter and Kami, which run the same in both worlds) and an id
+  (agent 4 2026-12-21, **proposed**; confirmed as built by the owner 2026-12-24, "go ahead with your rulings to the questions"): a character with no `World` (the starter picks, the starter and Kami, which run the same in both worlds) and an id
   the catalog no longer knows count in every world, as before. The exclusive runner is World 1's (4.47), so it counts in
   World 1 only.
 - `cap` = 80 (owner) + 100 with + Inventory (owner) + 50 per owned Inventory tier (owner), 5 tiers: 430 at most.

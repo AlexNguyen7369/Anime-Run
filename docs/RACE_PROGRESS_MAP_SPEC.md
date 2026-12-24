@@ -45,10 +45,15 @@ The look below is the one the code cites as the owner's 2026-10-27 pick; the des
 and colour is **proposed**.
 
 - Heading-up tactical view: the runner stays at the centre and the route turns under it
-  (`src/shared/RaceProgressMap.luau:93-112`; `src/client/RaceProgressMap.luau:470`). The view shows 260 studs from the
-  centre to the top or bottom edge; the width follows the canvas aspect so the route is never stretched (`VIEW_SPAN`,
-  `src/client/RaceProgressMap.luau:27`).
-- Only the current track's route is drawn, as three `Path2D` lines (`:371-379`):
+  (`src/shared/RaceProgressMap.luau:93-112`; `src/client/RaceProgressMap.luau:470`). The view shows 260 studs over the
+  whole canvas height (130 studs from the centre to the top or bottom edge); the width follows the canvas aspect so the
+  route is never stretched (`VIEW_SPAN`, `src/client/RaceProgressMap.luau:27`; `ViewPoint`'s `verticalSpan`,
+  `src/shared/RaceProgressMap.luau:96-112`). (Amended to the code by the owner 2026-12-24, "go ahead with your rulings to the questions"; was "260 studs from
+  the centre to the top or bottom edge".)
+- Only the current track's route is drawn, as three `Path2D` lines (`:371-379`). The drawn route is the road's centre
+  line (`Route = lane(0)`, `src/client/RaceProgressMap.luau:72`), while YOU runs the player's right lane beside it
+  (`PlayerRoute`, `TrackBuilder.LANE_OFFSET` 10 studs, `:73`), so the YOU marker sits a few px beside the line
+  (owner 2026-12-24, "go ahead with your rulings to the questions": keep the road centre line):
 
 | Line | Colour | Thickness | Meaning |
 |---|---|---|---|
@@ -56,7 +61,8 @@ and colour is **proposed**.
 | `RouteDriven` | violet (164, 107, 255) | 6 | behind the player |
 | `RouteAhead` | cyan (61, 224, 255) | 6 | ahead of the player |
 
-- The lines split exactly at the player's progress (`:223-265`). `Path2D` holds at most 100 control points, so the
+- The lines split exactly at the player's progress on the drawn route (the point at the player's progress share along
+  the centre line, not the point nearest YOU) (`:223-265`). `Path2D` holds at most 100 control points, so the
   visible run is thinned to 99 points per line plus the split point (`:249-250`). The lines are redrawn only when the
   view moves more than 1.5 px or turns more than 1.5 degrees, or the canvas resizes (`REBUILD_PX`, `REBUILD_COS`,
   `:29`, `:31`, `:268-284`).
@@ -125,7 +131,8 @@ and colour is **proposed**.
   "incomplete_stop_no_pb", "jump_no_pb", "non_npc_finish_no_pb").
 - Valid time: a finite number above 0 on a track of `TrackRegistry.Chain()`; keys are track numbers as strings
   (`src/server/RaceTimeService.luau:12-22`).
-- The `Start` event carries only this player's best for that track (`BestTime`; `src/server/RaceService.luau:507`); the
+- The `Start` event carries only this player's best for that track (nil during a relay)
+  (`BestTime`; `src/server/RaceService.luau:507`); the
   `Result` event carries `BestTime` and `NewBest` (`:614-624`).
 - Saved as `RaceBestTimes` (DD 7 "Save"); World 2 keeps its own under `Worlds.W2` (DD 4.47 line 865). Unknown track
   keys of another build with a real time are kept on save (`src/server/PlayerData.luau:516-536`; DD 7 "Unknown ids are

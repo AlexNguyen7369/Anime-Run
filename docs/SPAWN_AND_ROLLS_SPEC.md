@@ -19,7 +19,10 @@ run pays, turbo luck and the enlarged roll view. Section numbers match the citat
   top at y 3.4) carries the SpawnLocation and the walk spawn on its top step ... Sizes are **proposed**; the
   arrangement is fixed." Code: `SpawnArea.TERRACE = { 26, 20, 14 }`, `TERRACE_STEP = 0.8`, `SPAWN_TOP` = 1 + 3 x 0.8
   = 3.4 (`src/shared/SpawnArea.luau:68-70`); the one `SpawnLocation`, neutral, no force field, on the terrace top
-  (`:1868-1875`). Plaza positions and the wider floor (DD 4.43 line 645, `FLOOR_REACH`, `src/shared/SpawnArea.luau:37`) are
+  (`:1868-1875`). Plaza positions and the floor (the square wider floor of DD 4.43 line 645 and its `FLOOR_REACH` are gone, replaced
+  by DD 4.43 "Sakura Dojo Hub" item 9's round plateau: one floor at `SpawnArea.TOP_Y` out to the rim,
+  `HubLayout.Plateau` / `HubLayout.RimAt`, no further west than `Plateau.MinX` -92, `src/shared/SpawnArea.luau:1018-1040`,
+  `src/shared/HubLayout.luau:462`) are
   ruled in DD 4.43 and `docs/WORLD_REDESIGN_SPEC.md` 4 and 4.2 (fuller layout, owner 2026-11-25), as changed by DD 4.43
   "Hub layout H1" (owner 2026-11-30; WORLD_REDESIGN_SPEC 4.4): the World Portal on the right of the spawn facing at
   (-70.51, 2.70), Market, Shop and Index in one cluster behind the spawn, no potion merchant, and a blue outline track

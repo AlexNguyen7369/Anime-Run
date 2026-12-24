@@ -196,6 +196,15 @@ copies never move.
   props move every frame (:56-98). Parts that stream in later are moved to the current pose (:29-38).
 - A model with attribute `ReducedStill` returns to rest once and stays still while the player's `ReduceEffects` is on
   (the World 2 plaza rift) (:8, :71-76). Other tagged props keep moving under REDUCED EFFECTS.
+- As built (written into this spec by the owner 2026-12-24, "go ahead with your rulings to the questions"; rates **proposed**):
+  - Only Models are moved: a tagged instance that is not a Model is ignored (:24). Untagging a model stops its motion
+    (it is dropped from the list where it stands, :45-51).
+  - The rest pose is the server's `BasePivot` when the model has one; it wins over the client's `GetPivot`, which is
+    used only when there is no `BasePivot` (:28, :35-36).
+  - The bob moves the model vertically only, over its rest pivot's x / z; the rock is a roll about the pivot's Z axis
+    (:88-91).
+  - A `ReducedStill` model moves again once `ReduceEffects` is off (:71-79). Returning to rest puts its parts back
+    exactly at their rest pose (:72-75).
 - Tested offline by `tools/lune/biome_ambience_test` (in `tools/lune/offline_suite`, 2026-12-21): spin and bob about
   BasePivot, near props only, ReducedStill at rest, late parts joining the current pose.
 
