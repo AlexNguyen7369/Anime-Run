@@ -96,6 +96,10 @@ local function fit()
 	local width = view.X / canvas.ResponsiveScale.Scale
 	local height = view.Y / canvas.ResponsiveScale.Scale
 	canvas.Size = UDim2.fromOffset(width, height)
+	if page then
+		-- boxes that grow to a 13 px line at this scale first (owner ruling 2026-12-24; Client/SummonScroll, Shared/SummonFit)
+		page.Fit(canvas.ResponsiveScale.Scale)
+	end
 	for _, obj in canvas:GetChildren() do
 		local pos = obj:GetAttribute("DesignPosition")
 		if obj:IsA("GuiObject") and pos then

@@ -10,6 +10,8 @@ local UiTheme = require(shared:WaitForChild("UiTheme"))
 local OddsFormat = require(shared:WaitForChild("OddsFormat"))
 local SidekickView = require(script.Parent:WaitForChild("SidekickView"))
 local DojoScroll = require(script.Parent:WaitForChild("DojoScroll"))
+-- The boxes that grow to hold a 13 px line at the page's scale (owner ruling 2026-12-24; Shared/SummonFit, proposed).
+local SummonFit = require(shared:WaitForChild("SummonFit"))
 
 local D = UiTheme.Dojo
 local K = UiTheme.Scroll
@@ -45,6 +47,17 @@ local function place(object, x, y, w, h, item)
 	object:SetAttribute("ScrollItem", item or nil)
 	object.Visible = true
 end
+local function placeRect(object, r, item)
+	place(object, r[1], r[2], r[3], r[4], item)
+end
+-- Moves a placed child to rect r (design px) at a new scale; its visibility and ScrollItem stay (Client/SidekickUi fit()
+-- then places it from DesignPosition).
+local function move(object, r)
+	object.Position = UDim2.fromOffset(r[1], r[2])
+	object.Size = UDim2.fromOffset(r[3], r[4])
+	object:SetAttribute("DesignPosition", Vector2.new(r[1], r[2]))
+end
+local REF = SummonFit.Ref
 
 -- Design doc 4.42 "Nothing under 13 px" (docs/BUGS.md summon-scroll-text-floor): DojoScroll.Text and the template make
 -- TextScaled texts with no UITextSizeConstraint, which follow their box down with the canvas's ResponsiveScale (0.666 at
@@ -156,13 +169,13 @@ function SummonScroll.Apply(canvas)
 		LineHeight = 0.95,
 	})
 	local subtitle = canvas.Subtitle
-	place(subtitle, 67, 196, 220, 26, true)
+	placeRect(subtitle, REF.Subtitle, true)
 	subtitle.ZIndex, subtitle.TextScaled = CONTENT_Z, true
 	subtitle.FontFace, subtitle.TextColor3 = K.Heading, K.Ink
 	subtitle.TextStrokeTransparency, subtitle.TextXAlignment = 1, Enum.TextXAlignment.Left
 	subtitle.Text = "Sidekick Banner"
 	local tagline = canvas.Tagline
-	place(tagline, 250, 200, 147, 20, true)
+	placeRect(tagline, REF.Tagline, true)
 	tagline.ZIndex, tagline.TextScaled, tagline.TextWrapped = CONTENT_Z, true, true
 	tagline.FontFace, tagline.TextColor3 = K.Body, K.Muted
 	tagline.TextStrokeTransparency, tagline.TextXAlignment = 1, Enum.TextXAlignment.Right
@@ -192,7 +205,7 @@ function SummonScroll.Apply(canvas)
 
 	-- Rotation timer as a larger red seal at the enso's lower right: "Ends in" small over the time large.
 	local timer = canvas.Timer
-	place(timer, 306, 410, 90, 54, true)
+	placeRect(timer, REF.Timer, true)
 	timer.ZIndex, timer.Rotation = CONTENT_Z + 2, 0
 	timer.BackgroundColor3, timer.BackgroundTransparency, timer.BorderSizePixel = K.Accent, 0, 0
 	timer.FontFace, timer.TextColor3, timer.TextScaled = K.BodyBold, K.SealText, true
@@ -228,7 +241,7 @@ function SummonScroll.Apply(canvas)
 			D.BrushRed,
 			{ FontFace = K.BodyBold, TextColor3 = K.SealText, Text = "" }
 		) -- the reference's darker brush red
-	place(featRate, 151, 490, 164, 27, true)
+	placeRect(featRate, REF.FeatRate, true)
 	featRate.ZIndex = CONTENT_Z
 	if not featRate:FindFirstChild("Brushed") then
 		-- Dry-brush ends on the pill.
@@ -244,18 +257,18 @@ function SummonScroll.Apply(canvas)
 		g.Parent = featRate
 	end
 	local brush = canvas:FindFirstChild("Brush") or DojoScroll.Brush("Brush", canvas, {})
-	place(brush, 68, 528, 328, 3, true)
+	placeRect(brush, REF.Brush, true)
 	brush.ZIndex = CONTENT_Z
 	-- The thin vertical rule between the rates and the pity counters.
 	local split = canvas:FindFirstChild("RateRule") or DojoScroll.Brush("RateRule", canvas, {})
-	place(split, 226, 542, 2, 132, true)
+	place(split, REF.RateRule[1], REF.Block, REF.RateRule[2], REF.BlockH, true)
 	split.ZIndex = CONTENT_Z
 	split.Fade.Rotation = 90
 	add(scrollItems, featName, featRate, brush, split)
 
 	local rates = canvas:FindFirstChild("Rates") or Instance.new("Frame")
 	rates.Name, rates.BackgroundTransparency, rates.Parent = "Rates", 1, canvas
-	place(rates, 67, 542, 150, 132, true)
+	place(rates, REF.Rates[1], REF.Block, REF.Rates[2], REF.BlockH, true)
 	rates.ZIndex = CONTENT_Z
 	local rateRows = {}
 	for i, rarity in RARITIES do
@@ -281,20 +294,23 @@ function SummonScroll.Apply(canvas)
 	end
 	add(scrollItems, rates)
 
-	for i, y in { 544, 620 } do
+	local pityRows = {}
+	for i, y in REF.Pity.Y do
+		local P = REF.Pity
 		local title_ = canvas["Pity" .. i]
-		place(title_, 236, y, 104, 18, true)
+		place(title_, P.TitleX, y, P.TitleW, P.H, true)
 		title_.Text = i == 1 and "Legendary Pity" or "Mythic Pity"
 		title_.ZIndex, title_.FontFace, title_.TextColor3 = CONTENT_Z, K.Body, K.Ink
 		title_.TextScaled, title_.TextStrokeTransparency = true, 1
 		title_.TextXAlignment = Enum.TextXAlignment.Left
 		local count = canvas["PityCount" .. i]
-		place(count, 340, y, 57, 18, true)
+		place(count, P.CountX, y, P.CountW, P.H, true)
 		count.ZIndex, count.FontFace, count.TextColor3 = CONTENT_Z, K.BodyBold, K.Ink
 		count.TextScaled, count.TextStrokeTransparency = true, 1
 		count.TextXAlignment = Enum.TextXAlignment.Right
 		local card = canvas["PityCard" .. i]
-		place(card, 236, y + 26, 161, 8, true)
+		place(card, P.TitleX, y + P.H + P.CardGap, P.CardW, P.CardH, true)
+		pityRows[i] = { Title = title_, Count = count, Card = card }
 		card.ZIndex, card.BackgroundTransparency = CONTENT_Z, 1
 		for _, d in card:GetChildren() do
 			if d:IsA("UIStroke") or d:IsA("UIGradient") then
@@ -321,6 +337,7 @@ function SummonScroll.Apply(canvas)
 	end
 
 	-- Details (the chances), Auto Sell and Info: outlined paper buttons in one row at the scroll's foot.
+	local paperButtons = {}
 	for _, spec in
 		{
 			{ "Chances", "Details", 65, 112, K.Accent, "選" },
@@ -331,7 +348,8 @@ function SummonScroll.Apply(canvas)
 		local button = canvas[spec[1]]
 		strip(button)
 		button:SetAttribute("PopButton", nil)
-		place(button, spec[3], 700, spec[4], 50, true)
+		place(button, spec[3], REF.Buttons.Y, spec[4], REF.Buttons.H, true)
+		paperButtons[button] = spec
 		button.ZIndex = CONTENT_Z
 		button.Text = spec[2]
 		DojoScroll.PaperButton(button, spec[2], {
@@ -367,9 +385,11 @@ function SummonScroll.Apply(canvas)
 		end
 		return cluster
 	end
-	for i, y in { 118, 227 } do
+	local offers = {}
+	for i, y in REF.Offer.Y do
 		local offer = canvas["Offer" .. i]
-		place(offer, 1394, y, 189, 95)
+		place(offer, REF.Offer.X, y, REF.Offer.W, REF.Offer.H)
+		offers[i] = offer
 		offer.ZIndex = CONTENT_Z
 		for _, n in { "Symbol", "PotionIcon", "Glow", "Sheen" } do
 			local o = offer:FindFirstChild(n)
@@ -381,7 +401,7 @@ function SummonScroll.Apply(canvas)
 		if prism then
 			prism.Enabled = false
 		end
-		DojoScroll.Tag(offer, i == 1 and 30 or 14)
+		DojoScroll.Tag(offer, REF.Offer.Cord[i])
 		gemArt(offer, i == 1 and 2 or 3, 0, 0, 0.45, 1)
 		for n, spec in
 			{
@@ -427,7 +447,7 @@ function SummonScroll.Apply(canvas)
 	end
 	local more = canvas.More
 	strip(more)
-	place(more, 1394, 336, 189, 79)
+	placeRect(more, REF.More)
 	more.ZIndex = CONTENT_Z
 	more.TextStrokeTransparency, more.TextTransparency, more.Text = 1, 1, "More"
 	-- The tag's gradient would tint the button's own text: its Caption child carries the label.
@@ -437,7 +457,7 @@ function SummonScroll.Apply(canvas)
 	moreCaption.Size, moreCaption.TextXAlignment = UDim2.fromScale(0.44, 0.38), Enum.TextXAlignment.Right
 	moreCaption.FontFace, moreCaption.TextColor3, moreCaption.TextScaled = K.Script, K.TagText, true
 	moreCaption.TextStrokeTransparency = 1
-	DojoScroll.Tag(more, 16)
+	DojoScroll.Tag(more, REF.MoreCord)
 	more.AutoButtonColor = false
 	-- shortcut: no uploaded chest-of-gems image exists (the relic chests are boss art); a 4-gem cluster stands in until one is uploaded.
 	gemArt(more, 4, 0, 0, 0.48, 1)
@@ -455,7 +475,7 @@ function SummonScroll.Apply(canvas)
 
 	-- Gem balance on a paper slip; the free summon on a slip beside it when it is offered.
 	local balance = canvas.Balance
-	place(balance, 1423, 655, 146, 44)
+	placeRect(balance, REF.Balance)
 	balance.ZIndex = CONTENT_Z
 	DojoScroll.Slip(balance)
 	balance.FontFace, balance.TextColor3, balance.TextScaled = K.BodyBold, K.Ink, true
@@ -481,7 +501,7 @@ function SummonScroll.Apply(canvas)
 	local freeShown = free.Visible
 	strip(free)
 	free:SetAttribute("PopButton", nil)
-	place(free, 1250, 655, 160, 44)
+	placeRect(free, REF.Free)
 	free.Visible = freeShown
 	free.ZIndex = CONTENT_Z
 	for _, d in free:GetChildren() do
@@ -509,7 +529,7 @@ function SummonScroll.Apply(canvas)
 		local button = canvas[name]
 		strip(button)
 		button:SetAttribute("PopButton", nil)
-		place(button, spec[3], 736, 148, 130)
+		place(button, spec[3], REF.Tiles.Y, REF.Tiles.W, REF.Tiles.H)
 		button.ZIndex = CONTENT_Z
 		for _, d in button:GetChildren() do
 			if d:IsA("UIScale") and d.Name == "HoverScale" then
@@ -543,7 +563,7 @@ function SummonScroll.Apply(canvas)
 		end
 	end
 	local featured = canvas.Featured
-	place(featured, 758, 549, 240, 44)
+	placeRect(featured, REF.Featured)
 	featured.BackgroundColor3, featured.BackgroundTransparency = D.FeaturedPill, 0.08
 	featured.TextColor3, featured.TextScaled = D.FeaturedText, true
 	local fg = featured:FindFirstChild("FeaturedGradient")
@@ -608,6 +628,93 @@ function SummonScroll.Apply(canvas)
 		DojoScroll.Ink(tileItems, false, 0, 0.2)
 	end
 
+	-- The page at scale k (owner ruling 2026-12-24, "Summon page small text boxes at the 13 px floor"; Shared/SummonFit,
+	-- proposed): a box shorter than one 13 px line at k grows until it holds one, a neighbour moves only when a grown box
+	-- reaches it; at desktop scales this is the reference layout. Client/SidekickUi fit() runs it (page.Fit) on each
+	-- scale before it places the page from DesignPosition.
+	local function layout(k)
+		local L = SummonFit.Layout(k)
+		move(kanji, L.Kanji)
+		move(subtitle, L.Subtitle)
+		move(tagline, L.Tagline)
+		move(timer, L.Timer)
+		pad.PaddingTop, pad.PaddingBottom = UDim.new(L.TimerPad.Top, 0), UDim.new(L.TimerPad.Bottom, 0)
+		endsIn.Position, endsIn.Size = UDim2.fromScale(0, L.EndsIn.Y), UDim2.fromScale(1, L.EndsIn.H)
+		move(featName, L.FeatName)
+		move(featRate, L.FeatRate)
+		move(brush, L.Brush)
+		move(split, L.RateRule)
+		move(rates, L.Rates)
+		for i, rarity in RARITIES do
+			local row = rateRows[rarity].Row
+			row.Position = UDim2.fromScale(0, (i - 1) * L.RateRow.Pitch)
+			row.Size = UDim2.fromScale(1, L.RateRow.H)
+		end
+		for i, row in pityRows do
+			move(row.Title, L.Pity[i].Title)
+			move(row.Count, L.Pity[i].Count)
+			move(row.Card, L.Pity[i].Card)
+		end
+		for button, spec in paperButtons do
+			move(button, { spec[3], L.Buttons.Y, spec[4], L.Buttons.H })
+			local seal = button:FindFirstChild("Seal")
+			if seal then
+				seal.Size = UDim2.fromOffset(L.Seal, L.Seal)
+			end
+		end
+		local parts = L.OfferParts
+		for i, offer in offers do
+			move(offer, L.Offers[i])
+			offer.TagCord.Size = UDim2.fromOffset(2, L.Cords[i])
+			for _, n in { "Title", "Luck", "Price" } do
+				local t = offer[n]
+				t.Position = UDim2.fromScale(t.Position.X.Scale, parts[n][1])
+				t.Size = UDim2.fromScale(t.Size.X.Scale, parts[n][2])
+			end
+			local buyPill = offer:FindFirstChild("BuyPill")
+			if buyPill then
+				buyPill.Position, buyPill.Size = UDim2.fromScale(0.7, parts.Buy[1]), UDim2.fromScale(0.26, parts.Buy[2])
+			end
+		end
+		move(more, L.More)
+		more.TagCord.Size = UDim2.fromOffset(2, L.MoreCord)
+		moreCaption.Position = UDim2.fromScale(0.5, L.MoreParts.Caption[1])
+		moreCaption.Size = UDim2.fromScale(0.44, L.MoreParts.Caption[2])
+		local arrow = more:FindFirstChild("ArrowPill")
+		if arrow then
+			arrow.Position, arrow.Size =
+				UDim2.fromScale(0.68, L.MoreParts.Arrow[1]), UDim2.fromScale(0.26, L.MoreParts.Arrow[2])
+		end
+		move(balance, L.Balance)
+		move(free, L.Free)
+		local T = L.Tile
+		for name, tile in tiles do
+			local button = canvas[name]
+			move(button, { button:GetAttribute("DesignPosition").X, T.Y, REF.Tiles.W, T.H })
+			tile.Glyph.Position, tile.Glyph.Size = UDim2.fromScale(0.1, T.Glyph[1]), UDim2.fromScale(0.8, T.Glyph[2])
+			tile.Label.Position, tile.Label.Size = UDim2.fromScale(0.06, T.Label[1]), UDim2.fromScale(0.88, T.Label[2])
+			local cost = tile.Cost
+			cost.Position = UDim2.fromScale(cost.Position.X.Scale, T.Cost[1])
+			cost.Size = UDim2.fromScale(cost.Size.X.Scale, T.Cost[2])
+			local gemIcon = button:FindFirstChild("CurrencyGem")
+			if gemIcon then
+				gemIcon.Position = UDim2.fromScale(gemIcon.Position.X.Scale, T.Cost[1] + T.Cost[2] / 2)
+			end
+			for i, y in T.Seams do
+				local seam = button:FindFirstChild("PlankSeam" .. i)
+				if seam then
+					seam.Position = UDim2.new(0, 5, y, 0)
+				end
+			end
+		end
+		move(featured, L.Featured)
+		for i = 1, 3 do
+			local rarity = canvas["Rarity" .. i]
+			rarity.Size = UDim2.fromOffset(rarity.Size.X.Offset, L.RarityH)
+		end
+	end
+	page.Fit = layout
+
 	-- Every text on the page at the floor (4.42): the template's own texts too, texts added later, a text turned to
 	-- scaled, and fixed sizes again when the canvas's scale changes (Client/SidekickUi fit())
 	local responsive = canvas:FindFirstChild("ResponsiveScale")
@@ -645,6 +752,7 @@ function SummonScroll.Apply(canvas)
 		watch(d)
 	end
 	floorAll()
+	layout(floorK)
 
 	canvas:SetAttribute("SummonTheme", "HangingScrollR3")
 	return page

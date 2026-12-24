@@ -105,7 +105,7 @@ local GREEN = {
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
 		{ "Scenarios.index_card_fit", 18 }, -- 4.42: the Index card name at 13 px (BUGS index-card-name-width)
 		{ "Scenarios.index_card_pages_fit", 31 }, -- 4.42: Sidekick / Relic card names at 13 px (BUGS index-sidekick-relic-card-name-width)
-		{ "Scenarios.boss_hud_fit", 24 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits)
+		{ "Scenarios.boss_hud_fit", 42 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits); phones too, the grid gives way (owner ruling 2026-12-24)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
@@ -229,7 +229,7 @@ local GREEN = {
 		{ "Scenarios.duel_band", 14 }, -- DUEL_SPEC 3: duel panels in the shared band, 13 px text (owner 2026-12-21)
 		{ "Scenarios.index_card_fit", 18 }, -- 4.42: the Index card name at 13 px (BUGS index-card-name-width)
 		{ "Scenarios.index_card_pages_fit", 31 }, -- 4.42: Sidekick / Relic card names at 13 px (BUGS index-sidekick-relic-card-name-width)
-		{ "Scenarios.boss_hud_fit", 24 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits)
+		{ "Scenarios.boss_hud_fit", 42 }, -- BOSS_EVENT_SPEC "Team HUD": cells and plate at 13 px (BUGS boss-prep-text-fits); phones too, the grid gives way (owner ruling 2026-12-24)
 		{ "Scenarios.world_gate_rule", 35 },
 		-- the Sakura Dojo Hub (owner 2026-11-30, WRS 4.5 "Tests"): green since the option A build (2026-12-01)
 		{ "Scenarios.hub_layout", 155 }, -- 2026-12-02: remodel draft 4 moved-piece checks, hub_koi_pond_kept (design doc 4.43 item 13)
@@ -529,6 +529,9 @@ if not only or only == 0 then
 	-- UiTest/DailyCardLayout: ui_daily_cards' card layout on BoostDailyUi's own placeDaily, desktop and phone frames; one
 	-- layout on every screen (design doc 4.46 "Daily rewards", owner 2026-12-22; L47-T)
 	tool("daily_cards_layout_test", "lune", { "run", "tools/lune/daily_cards_layout_test" })
+	-- Shared/SummonFit: the Summon page's boxes hold a 13 px line at every scale, 1:1 at desktop, neighbours in order
+	-- (owner ruling 2026-12-24, "Summon page small text boxes at the 13 px floor"; BUGS summon-scroll-text-floor)
+	tool("summon_fit_test", "lune", { "run", "tools/lune/summon_fit_test" })
 	-- L42: every UiTest module compiles and keeps its main chunk under 180 locals (past 200 the require fails in Studio)
 	tool("uitest_locals_check", "lune", { "run", "tools/lune/uitest_locals_check" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)
