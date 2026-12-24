@@ -46,7 +46,8 @@ removal, which item 2 replaces.)
 
 ## 2. Boards
 
-`src/shared/LeaderboardConfig.luau:10-25`. Every board below is live (section 1); the hub's signs show them.
+`src/shared/LeaderboardConfig.luau:10-25`. Every board below is live (section 1); the hub's signs show them. (Heading and
+"Written today" cells amended to the code (owner 2026-12-24, "go ahead with your rulings to the questions"); was "Boards (dormant)", MoneyEarned and Rolls "no".)
 
 | Board | Title | Store | Score | Written today |
 |---|---|---|---|---|
@@ -69,7 +70,7 @@ removal, which item 2 replaces.)
 - Signs: `render` writes each board's rows (`Rank`, `Name`, `Value`; an empty board says `NO_DATA` in Row1, the rest
   blank) into `SpawnArea/Leaderboards/Board_<Id>` (`src/server/LeaderboardService.luau:198-226`). The sign sizes and
   spacing are `LeaderboardConfig.BOARD` (`src/shared/LeaderboardConfig.luau:26-40`); the old `SIGN_SIZE`, `SIGN_X` and
-  `SIGN_Z` are gone.
+  `SIGN_Z` are gone. (Amended to the code (owner 2026-12-24, "go ahead with your rulings to the questions"); was "Dormant sign code".)
 
 | Number | Value | Where | Status |
 |---|---|---|---|

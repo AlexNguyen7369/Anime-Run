@@ -195,7 +195,7 @@ Studio perf tests.
   wraps every prop. Ruling "Perf: Model wrappers" (PERF-04).
 - Fixed: edge haze, DD 7 line 1102 "at most 3 layers under REDUCED EFFECTS". `EdgeHaze.Layers(reduced)` returns 3
   layers when reduced (`src/shared/EdgeHaze.luau:142-167`) and `Client/EdgeHaze` passes `ReduceEffects`
-  (`src/client/EdgeHaze.client.luau:54-57`, `:95-107`). Ruling "Perf: edge haze" (PERF-07).
+  (`src/client/EdgeHaze.client.luau:54-57`, `:95-107`). Ruling "Perf: edge haze" (PERF-07). Spec amended to the code (owner 2026-12-24, "go ahead with your rulings to the questions").
 - Runner particles: DD 7 line 1106 "Runner effects at most 400 particles per runner". No cap in
   `src/shared/RunnerEffects.luau`; audit worst 599. Ruling "Perf: particles, duel tick, themes" (PERF-11).
 - Fixed (commit 1761ae8b): Elf Mage arena real lights. The ruling is in DD 4.37 "Her colosseum, C" (line 487) and

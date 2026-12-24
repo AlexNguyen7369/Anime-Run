@@ -210,6 +210,7 @@ leaves the Team and the Discoveries quest unchanged.
 
 ## Open
 
+- Removed 2026-12-24 (owner, "go ahead with your rulings to the questions"): the Characters/*.luau:3 comments now say never rolled.
 - Fixed (commit c4bc1f5c): CORE-02 / ECON-02. After the weather multiplier the enemy's speed is capped at
   `RaceConfig.MAX_CRUISE - 1` (799, **proposed**, DD 4.49:999-1001) (`src/server/RaceService.luau:483-484`); tests
   `npc_speed_under_cap_in_every_weather_<id>`, `weather_night_npc_under_max_cruise`

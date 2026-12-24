@@ -114,7 +114,7 @@ of repeating it. Carried over from IVS (car -> character rename only).
   `Shared/UpgradeTreeLook` `Look.Tile(owned, canBuy, reason)` (`src/shared/UpgradeTreeLook.luau:23-45`; painted at
   `UpgradeTreeView.luau:231-235`): owned faces are gold (`Trim.Gold`), others dark ink (`Trim.Ink`); the edge is white
   when owned, gold when buyable, muted grey otherwise (neon dojo trim, 2026-12-08, `docs/UI_NEON_TRIM_SPEC.md` 1; was
-  cyan faces and edges in the view itself). Price line text and colour: spec section 5.
+  cyan faces and edges in the view itself; amended to the code (owner 2026-12-24, "go ahead with your rulings to the questions")). Price line text and colour: spec section 5.
 - Details pane: on hover or click, the tile's name, its effect ("+10% Money", "+50 bag spaces", "Turbo x50 / 50
   rolls", "20 WalkSpeed") and its status ("OWNED", "Previous upgrade required", "Reach Track N", "BUY • $price",
   "Not enough Money") (`src/client/RollToast/Ui/UpgradeTreeView.luau:162-188`, `:235-239`). After a buy, the server's
