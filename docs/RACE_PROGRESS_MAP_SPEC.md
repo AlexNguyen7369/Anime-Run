@@ -105,9 +105,19 @@ and colour is **proposed**.
 
 - `RaceMap` is 360 x 260 with its canvas 340 x 196 at (10, 44) (`src/client/RollToast/Ui/RacerHud.luau:139-145`,
   `:232-238`) (**proposed**).
-- Each frame the map is anchored top right, 68 px from the top (64 at viewport height 500 or less), and at least 20 px
-  from the right edge (10 on phones). When `HudChrome`'s right column (`ShopColumn`) shows, the map keeps 8 px left of
-  it (`src/client/RaceProgressMap.luau:495-548`) (**proposed**). The map never pushes HUD entries (`:544-545`).
+- Each frame the map is placed in the right lane (`fit`, `src/client/RaceProgressMap.luau:491-552`; HUD_LAYOUT_SPEC 5
+  "Run lane", UI fix pass 2026-12-08; all **proposed**), its top-right corner fixed (`AnchorPoint` (1, 0)):
+  - Right edge: 20 px from the screen's right edge (10 at viewport height 500 or less), and 8 px (`LANE_GAP`) left of
+    `HudChrome`'s right column (`ShopColumn`) when it shows.
+  - Top: 8 px under the World label (`WorldHud/WorldLabel`) when it shows, else 8 px under the top-right pills
+    (`HudChrome/TopRight`), else 68 px from the top (64 at viewport height 500 or less).
+  - The lane ends at the screen's centre third on the left (the runner) and 8 px above the Turbo bar below. Where the
+    lane is smaller than the card, the card scales down (its `UIScale` = Ui/RacerHud's zoom, phones height / 390 clamped
+    0.85-1.15, desktop height / 720 clamped 0.6-1.4, times the lane's share, never under `LANE_MIN_SCALE` 0.4), placed
+    in whole px rounded inwards.
+  - The map has a fixed spot in the lane and never pushes HUD entries (`:548-551`).
+  (Amended to the code by the owner 2026-12-24, "go ahead with your rulings to the questions"; was "anchored top right, 68 px from the top ... keeps 8 px left of
+  the column", with no World label, pills, centre-third, Turbo or scaling rules.)
 - The World label sits right of the map, above the right column (`src/client/WorldHud.client.luau:3-5`; DD 4.47).
 
 ## 6. When it shows

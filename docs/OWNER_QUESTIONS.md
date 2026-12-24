@@ -948,7 +948,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   ReducedMotionEnabled), 157/191 (EdgeHaze now follows REDUCED EFFECTS, PERF-07), 108 (flicker every 4 on FLICKER_HZ);
   RACE_PROGRESS_MAP_SPEC 104; SPAWN_AND_ROLLS_SPEC 22 (FLOOR_REACH gone); WEATHER_EVENTS_SPEC 217 (open item resolved).
 - ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): Sensei: yes, the item 9 approval (assets/hub_draft/report.md draft 2) moved the Sensei to world (-85.7, 40.0) (**proposed**). Replacement notes ("was (-80.0, 57.9)") added in design doc 4.43 "Spawn showpiece" and the L5 "Kept" list, WORLD_REDESIGN_SPEC 4.2 "Unchanged" and the landmark table, and CHECKPOINT_SPEC 3. The code stays.
-- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): stale wording, lead's recommendation (the code is right): LEADERBOARD_SPEC 1 (all four LIVE_BOARDS start) and 2 (the sign lines), RENDERING_SPEC (UiMotion, edge haze, flicker, Range), SPAWN_AND_ROLLS_SPEC (FLOOR_REACH gone), WEATHER_EVENTS_SPEC (stale sentence deleted) amended to the code. RACE_PROGRESS_MAP_SPEC 104 was not in the rulings and is unchanged.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): stale wording, lead's recommendation (the code is right): LEADERBOARD_SPEC 1 (all four LIVE_BOARDS start) and 2 (the sign lines), RENDERING_SPEC (UiMotion, edge haze, flicker, Range), SPAWN_AND_ROLLS_SPEC (FLOOR_REACH gone), WEATHER_EVENTS_SPEC (stale sentence deleted) amended to the code. RACE_PROGRESS_MAP_SPEC 5 (the map's place on screen, old line 104) amended to the code's right-lane fit (same bullet, coordinator 2026-12-24).
 
 ## VFX showcase (admin /tp vfxarea) behaviours pinned by its new test (2026-12-21, agent 3, L20g audit)
 - Does "within SHOW_RADIUS" (ADMIN_COMMANDS_SPEC 7) include the edge? Code uses <=; the test leaves the edge open.
@@ -976,7 +976,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
 - Question: (a) keep the lawn as built (q34 no longer covers the hub's lawn; the harness then checks the paving only),
   or (b) Ground under the lawn's floor parts too (the lawn's colour comes from the parts only)? And should the 4-stud
   bound apply to the strip at the paving's edges?
-- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's pick, delegated: (a) keep the lawn as built. q34's "no grass on a slab" and the 0-4 stud strip cover the paving, not the hub lawn (design doc 4.43 item 13 keeps grass between the paths). The harness GRASS check covers the paving only (the tests lane changes it). Notes in design doc 4.43 "Sakura Dojo Hub" item 13 and BIOME_ENVIRONMENT_SPEC 2.2.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): lead's pick, delegated: (a) keep the lawn as built. q34's "no grass on a slab" and the 0-4 stud strip cover the paving, not the hub lawn (design doc 4.43 item 13 keeps grass between the paths). No 0-4 stud strip is required where the lawn meets the paving (the lawn runs to the paving's cover, as built). The harness GRASS check covers the paving only (the tests lane changes it). Notes in design doc 4.43 "Sakura Dojo Hub" item 13 and BIOME_ENVIRONMENT_SPEC 2.2.
 
 ## Race progress map: drawn line and view span (2026-12-21, new-ui-race-map; RACE_PROGRESS_MAP_SPEC 3, Open item 2)
 - Which line does the map draw? The code draws the road centre while YOU runs the right lane (`LANE_OFFSET` 10 studs),
@@ -1004,7 +1004,7 @@ Not on the page, still **proposed**: `/wipe` also resets `RebirthBest`, `Ascensi
   `daily_live_columns` kept and re-pointed to expect the desktop columns on every window.
 - The click `gift_account_bound_disabled` (UiSpec ~4449) still targets the VIP Gift button removed on 2026-12-08
   (GAMEPASS_SHOP_SPEC 2). Lead's recommendation: retire it (the no-pill checks in ui_gift_cards now hold the rule).
-- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): `gift_account_bound_disabled`: retire that click (lead's recommendation; the tests lane does it). The footer wording is not part of this ruling.
+- ANSWERED 2026-12-24, owner ("go ahead with your rulings to the questions"): `gift_account_bound_disabled`: retire that click (lead's recommendation; the tests lane does it). The footer line: lead's recommendation, the code's wording written as **proposed** into design doc 4.46 "Daily rewards" and HUD_LAYOUT_SPEC 6: "DAY n OF 7 · CLAIM TODAY'S REWARD!" before today's claim, "DAY n OF 7 · NEXT REWARD IN <h>h <mm>m" after it.
 
 ## Summon page small text boxes at the 13 px floor (2026-12-21, agent 2, L38; docs/BUGS.md summon-scroll-text-floor)
 - The Summon page is drawn 1:1 to your reference image (design doc 4.45, owner 2026-11-19). Its texts now never draw

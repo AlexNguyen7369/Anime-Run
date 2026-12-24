@@ -102,7 +102,8 @@ Let `d` be the distance from the nearest road centre line and `W/2 = 20` the roa
   plaza and the effects floor, "no grass on a slab") covers the paving, not the hub's lawn: the Sakura Dojo Hub's lawn
   between the paths keeps Grass terrain under its Grass-coloured floor parts, as built, and runs to the paving's cover
   (owner 2026-12-24, "go ahead with your rulings to the questions", option (a), lead's pick, delegated; design doc 4.43 "Sakura Dojo Hub" item 13). No grass
-  under the paving still holds; the offline harness GRASS check covers the paving only.
+  under the paving still holds; the offline harness GRASS check covers the paving only. No 0 to 4 stud brown strip is
+  required where the lawn meets the paving: the lawn may run to the paving's cover, as built.
 
 ### 2.3 Where zones meet
 - The seam between zones n and m lies on the gap midline (equal distance). Heights blend linearly across a 32-stud

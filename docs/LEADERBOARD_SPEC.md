@@ -32,9 +32,10 @@ permanent.
 
 **Ascension (design doc 4.52, owner 2026-12-09):** a fourth board, "HIGHEST ASCENSION" (`Id` `Ascension`, store
 `LB_Ascension_v1`, score = the rank, written when above 0, value "Rank n", **proposed**), on the same plinth as the three
-(amends 4.43 item 2; placement and model **proposed**). It is in `LIVE_BOARDS`, so it is written and read now; `Placed =
-false` keeps the hub from building its sign until the wider plinth and fourth board mesh are approved
-(`docs/ASCENSION_SPEC.md` section 8).
+(amends 4.43 item 2; placement and model **proposed**). It is in `LIVE_BOARDS`, so it is written and read now, and no
+board has `Placed = false`, so the hub builds all four signs on the one plinth (`src/shared/LeaderboardConfig.luau:11-25`,
+`src/shared/SpawnArea.luau:1554`; `docs/ASCENSION_SPEC.md` section 8). (The code is right: owner 2026-12-24, "go ahead with your rulings to the questions". Was:
+"`Placed = false` keeps the hub from building its sign until the wider plinth and fourth board mesh are approved".)
 
 `LeaderboardService` starts with all four `LIVE_BOARDS` (MoneyEarned, Rolls, RarestCharacter, Ascension), so each is
 written and read, and `RarestCharacter` also feeds the Best Roll pedestal (3a) (`src/server/Main.server.luau:500-506`,
