@@ -2924,8 +2924,8 @@ UiSpec.RemoteFunctions = {
 	"MarketPurchase",
 	"MarketEquip",
 	"RedeemCode",
-	-- Checkpoints (Client/CheckpointUi Cards/*) and gifting (Client/GiftPicker Confirm): the checkpoint_* and
-	-- gift_* clicks Intercept them, so progression_spy must proxy them too
+	-- Checkpoints (Client/CheckpointUi Cards/*) and gifting (Client/GiftPicker Confirm): the checkpoint_* clicks Intercept
+	-- them (and did the retired gift_account_bound_disabled), so progression_spy proxies them too
 	"SetCheckpoint",
 	"PrepareGift",
 	-- Boss event (Client/BossEventUi): the boss_* clicks must never really join or leave
@@ -4572,20 +4572,9 @@ UiSpec.Gifts = {
 	-- Owner 2026-12-08 (GAMEPASS_SHOP_SPEC section 2): a no-gift section's heading or note says this instead of a pill
 	NoGifting = "no gifting",
 }
-table.insert(UiSpec.Clicks, {
-	Id = "gift_account_bound_disabled",
-	Gui = "ShopUi",
-	Path = "Backdrop/Panel/Items/Gamepasses/**/vip/Gift",
-	Prepare = {
-		Open = { "ShopUi/Backdrop" },
-		Showcase = false,
-		TargetActive = false,
-		ScrollIntoView = true,
-		Intercept = "PrepareGift",
-	},
-	NeedSetup = { "spy", "progression_spy" },
-	Expect = { Remote = false, After = { "shop_no_purchase_prompt" } },
-})
+-- retired: gift_account_bound_disabled, the click on the VIP card's Gift button, removed 2026-12-08 (GAMEPASS_SHOP_SPEC
+-- section 2: a no-gift section says "no gifting" instead of a pill); the no-pill checks in ui_gift_cards hold the rule
+-- (owner ruling 2026-12-24, OWNER_QUESTIONS "Daily rewards: footer wording and phone layout")
 
 -- Index header (reconcile 2026-10-27, Isaac's INVENTORY tabs, ccea607). docs/HUD_LAYOUT_SPEC.md sections 1 and 3:
 -- Index opens its existing panel and stays the discovery gallery of every character; consumables live in the Backpack's
