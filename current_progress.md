@@ -592,6 +592,7 @@
 588. 2026-12-24 — Alex Nguyen — Swept every unmerged branch against main (nothing ready left out), moved rec7, leftovers and audio to Done on the board, and recorded the owner's "Port it properly" ruling for the Codex Backpack previews branch.
 589. 2026-12-24 — Alex Nguyen — Owner approved dropping the Codex Backpack 3D team-slot previews branch as superseded by the Team Setup page (design doc 4.45); recorded as not merged on purpose.
 590. 2026-12-24 — Alex Nguyen — Recorded the 15 licensed music tracks as heard by the owner (write_bank.py REVIEWED_L, AudioBank regenerated, AUDIO_SPEC 8 and design doc change log).
+591. 2026-12-24 — Alex Nguyen — Fixed the World 2 ui_character_icons red: the Index portrait check now expects the taller card's art-field size IndexAnimeStyle writes (Studio W1 and W2 4/4).
 
 ## What's next
 **Owner's in-game listening pass in both worlds (audio goal a5).**

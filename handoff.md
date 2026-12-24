@@ -1,3 +1,8 @@
+## RESUME HERE (2026-12-24, lead): ui_character_icons World 2 red fixed (feature/alex/index-portrait)
+- Owner 2026-12-24: "fix the ui_character_icons failure in World 2". Cause: the check still expected the Index portrait at fromScale(0.86, 0.53); since the taller card (L13b, L36/L37) IndexAnimeStyle.placeCard sizes it 0.86 wide and CardArt - Strip - top units tall. Only drawn-portrait tiles (World 2's cast) are size-checked, so World 1 stayed green.
+- Fix is in the check only (UiContracts ui_character_icons reads IndexAnimeStyle.Card / CardArt). Studio singly: W2 ui_character_icons 4/4, W1 4/4 (new instances: W1 4f18a069-3da8-4864-919b-87c04ba673a6, W2 d7731c21-e7b5-4c83-913e-ad9c9a39aa55).
+- Next: the owner's in-game audio listening pass in both worlds.
+
 ## RESUME HERE (2026-12-24, lead): every branch swept; main 59670229 + this sweep
 - Owner 2026-12-24: "merge all remaining work, make sure all fronts are updated". Every branch not in main was checked by a trial merge: nothing ready was left out. The studio-owed selftests (bc9e10f3) and the W2 sRGB colour export are already on main; the 1-commit leftovers/rec7 branches hold only progress/handoff lines main has.
 - Not merged on purpose (unchanged): orch/roster/art1, orch/roster/chars1, orch/core/c1, orch/biomes/t7, feature/alex/speed-balance (old or superseded); orch/world2/w2-hero-stream, w2-t1-neighbours, feature/alex/kaiju-export (duplicate upload), kaiju-fill-b (draft); stash/world2-* (unfinished rounds); w2-layout-impact (analysis only).
