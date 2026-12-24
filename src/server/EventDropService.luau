@@ -3,10 +3,12 @@
 -- weather runs rolls once, 1 in WeatherConfig.EVENT_DROP_CHANCE, for every event-only character whose Event is that
 -- weather. Luck never applies. A hit goes through GachaService.Grant (first copy discovers, later ones add Copies; a
 -- drop is not a roll, so a full bag keeps it) and shows the big roll popup. Server/RaceService calls OnTrackWon on a win.
+-- World 1 only (owner ruling 2026-12-24): the event characters are World 1's cast, so World 2 rolls no drop.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local CharacterCatalog = require(Shared.CharacterCatalog)
 local WeatherConfig = require(Shared.WeatherConfig)
+local WorldConfig = require(Shared.WorldConfig)
 
 local EventDropService = {}
 
@@ -21,7 +23,10 @@ function EventDropService.SetRandom(fn)
 	random = type(fn) == "function" and fn or defaultRandom
 end
 
--- The event-only characters of weather `id` (every world's: the Index is shared, design doc 4.47).
+-- Test seam: the world a won track is judged in (nil = this place's, WorldConfig.Id).
+EventDropService.WorldId = nil
+
+-- The event-only characters of weather `id`.
 local function charactersFor(id)
 	local list = {}
 	if type(id) ~= "string" or id == "" then
@@ -37,6 +42,9 @@ end
 
 -- Called once per won NPC track. Returns the dropped character's Id, or nil.
 function EventDropService.OnTrackWon(player, _trackNumber)
+	if (EventDropService.WorldId or WorldConfig.Id) ~= 1 then
+		return nil -- owner ruling 2026-12-24: drops happen in World 1 only
+	end
 	local id = require(script.Parent.WeatherService).Current()
 	local dropped = nil
 	for _, characterId in charactersFor(id) do

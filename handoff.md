@@ -1,6 +1,7 @@
 ## RESUME HERE (2026-12-24, lead): owner rulings on the open questions
 - Owner 2026-12-24 "go ahead with your rulings to the questions" (apply the lead's recommendations; lead's pick where none), then "shutting off mac now, go ahead and auto merge into git whenever finished with suites": merge each lane on offline green + rules audit; Studio is owed when the Mac is back.
 - Lanes: feature/alex/rulings-docs (rules, merged first), rulings-server (relay skipped-track first-clear Gems, event drops World 1 only), rulings-ui (phone boss Team HUD grid scrolls, Summon boxes grow to one 13 px line), rulings-tests (ui_roll_anim queued result not a cut, gift_account_bound_disabled retired, GRASS check paving only).
+- Merged: rulings-server (PR below). Studio owed per world: server Scenarios.relay and Scenarios.event_drops, a live relay where a guest skips tracks.
 - Waiting on the Blender MCP (Mac): World 2 batch 11 re-export and the nine Sidekick rebuilds (approved). Known red outside the suite, same on main: portal_motion_test world_gate_spot (WORLD_GATE_POS/CENTRE lookup).
 
 ## RESUME HERE (2026-12-24, lead): ui_character_icons World 2 red fixed (feature/alex/index-portrait)
