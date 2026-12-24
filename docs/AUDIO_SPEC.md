@@ -152,6 +152,8 @@ No show audio, theme melody, jingle, station melody, voice line or sound-alike v
 tracks with an anime show's name or that cover anime music are not used.
 Owner 2026-12-23: a licensed title close to an anime technique or term is swapped too (MusW2Plaza "Infinite Void" →
 APM "Crystal City", 1842959451). Every licensed track is heard before it ships (owner listening pass).
+Owner 2026-12-24, "i listened, record the licensed tracks as heard": the 15 licensed picks are heard; no Swap or
+Drop was marked, so all 15 stay.
 
 ## 9. Research summary (2026-12-23)
 - Roblox competitors: rarity-escalating roll audio is the genre's audio hook (Sol's RNG, PS99 Huge hatch); music by

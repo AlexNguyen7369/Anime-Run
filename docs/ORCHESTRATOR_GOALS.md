@@ -11,7 +11,7 @@ Game rules stay in `docs/GAME_DESIGN_REQUIREMENTS.md` and the specs.
   One full compatibility check (full harness `[SERVERTEST] END fail=0` + rules audit) runs once all features are built.
 
 ## audio: Full audio rehaul (owner 2026-12-23, design doc 4.58)
-Status: active; a0-a4 merged into main (PR #53, 2026-12-23); a5 open: the owner's listen of the 15 licensed picks and the in-game listening pass
+Status: active; a0-a4 merged into main (PR #53, 2026-12-23); a5 open: the in-game listening pass (15 licensed picks heard, owner 2026-12-24)
 Owner-confirmed: 2026-12-23 (plan approved; Hybrid music, saved sliders, rules rewritten, listening page)
 Branch: feature/alex/audio-rehaul (lanes feature/alex/audio-mix, audio-cues, audio-world)
 Spec: design doc 4.58 and 4.33, docs/AUDIO_SPEC.md

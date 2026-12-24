@@ -26,7 +26,7 @@ BANK = os.path.join(ROOT, "src/shared/AudioBank.luau")
 FOLDER = os.path.join(ROOT, "assets/sfx/AudioBank")
 
 REVIEWED_S = "2026-12-23 owner, heard (listening page, 'approved all')"
-REVIEWED_L = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); not heard yet (AUDIO_SPEC 8)"
+REVIEWED_L = "2026-12-23 lead, Creator Store listing checked (APMOfficial, Roblox-licensed); 2026-12-24 heard by the owner, no Swap or Drop marked (AUDIO_SPEC 8)"
 REVIEWED_D = "2026-10-31 rules-auditor (World 1 biome ledger)"
 
 SCRIPTS = {

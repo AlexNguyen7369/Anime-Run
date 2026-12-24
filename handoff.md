@@ -3,7 +3,8 @@
 - Not merged on purpose (unchanged): orch/roster/art1, orch/roster/chars1, orch/core/c1, orch/biomes/t7, feature/alex/speed-balance (old or superseded); orch/world2/w2-hero-stream, w2-t1-neighbours, feature/alex/kaiju-export (duplicate upload), kaiju-fill-b (draft); stash/world2-* (unfinished rounds); w2-layout-impact (analysis only).
 - origin/codex/backpack-team-previews (Codex, 2026-11-10, never reviewed): owner first picked "Port it properly", then on 2026-12-24 approved the lead's recommendation to drop it: superseded by the Team Setup page (design doc 4.45, 2026-11-17), which already shows and swaps the three team members on altars. Not merged on purpose; branch kept on GitHub.
 - Board and ORCHESTRATOR_GOALS updated: rec7 and leftovers moved to Done; audio goal a0-a4 merged, a5 (owner listen) open.
-- Next: the owner's licensed-track listen (AUDIO_SPEC 8), then the owner's next task.
+- Owner 2026-12-24 "i listened, record the licensed tracks as heard": the 15 licensed picks are recorded as heard (write_bank.py REVIEWED_L, AudioBank regenerated, AUDIO_SPEC 8, design doc change log). No Keep/Swap/Drop marks reached the listening page's db, so all 15 stay.
+- Next: the owner's in-game listening pass in both worlds (goal a5), then the owner's next task.
 
 ## RESUME HERE (2026-12-23 14:55, lead): audio rehaul merged to main (PR #53)
 - Owner go-ahead "keep going, merge when W2 finishes" used for PR #53 (feature/alex/audio-rehaul). Main now has DD 4.58, docs/AUDIO_SPEC.md, SAVE v22 AudioSettings, AudioBank (207 keys, 162 uploaded, all Approved), Music.client, ambience both worlds, boss/weather/portal audio, AUDIO tab sliders.

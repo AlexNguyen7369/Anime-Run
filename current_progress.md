@@ -591,8 +591,9 @@
 587. 2026-12-23 — Alex Nguyen — Finished the audio rehaul Studio checks (W2 server 177/0, UI 139/6 same as baseline, none from audio) and merged it to main as PR #53.
 588. 2026-12-24 — Alex Nguyen — Swept every unmerged branch against main (nothing ready left out), moved rec7, leftovers and audio to Done on the board, and recorded the owner's "Port it properly" ruling for the Codex Backpack previews branch.
 589. 2026-12-24 — Alex Nguyen — Owner approved dropping the Codex Backpack 3D team-slot previews branch as superseded by the Team Setup page (design doc 4.45); recorded as not merged on purpose.
+590. 2026-12-24 — Alex Nguyen — Recorded the 15 licensed music tracks as heard by the owner (write_bank.py REVIEWED_L, AudioBank regenerated, AUDIO_SPEC 8 and design doc change log).
 
 ## What's next
-**Owner listens to the 15 licensed tracks on the listening page and marks each Keep, Swap or Drop; then record them as heard in the bank ledger.**
+**Owner's in-game listening pass in both worlds (audio goal a5).**
 
-**Why this is next:** AUDIO_SPEC 8 says every licensed track is heard by the owner before it ships, and it is the last open audio deliverable (goal a5).
+**Why this is next:** it is the last open audio deliverable; the licensed-track listen is now recorded.
