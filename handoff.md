@@ -1,3 +1,9 @@
+## RESUME HERE (2026-12-25, lead): rulings-ui + rulings-tests merged to main (feature/alex/rulings-ui-tests)
+- Owner 2026-12-25: "check anything that is completed, if completed go ahead and update main", then "merge now, skip suites". Merged rulings-ui (Summon boxes hold one 13 px line, SummonFit) and rulings-tests (ui_roll_anim queued result not a cut, gift_account_bound_disabled retired, GRASS paving only). Rules audit PASS; offline suites NOT run (owner skipped them); Studio owed both worlds (ui_fix_hud summon_text_box_holds_line, ui_roll_anim, biome_harness GRASS).
+- Audit note for the owner: SummonFit moves neighbours down when a grown box reaches them; SIDEKICK_SPEC "Summon page" could say so.
+- Not merged on purpose: feature/alex/rulings-ui-boss (boss Team HUD phone grid; ruling went back to the owner, on phones the grid shows about half a row). Stale, nothing main lacks: orch/leftovers/text-measure (progress 572 already on main), feature/alex/audio-cues (Lane B, in PR #53), feature/alex/kaiju-export (duplicate upload).
+- Next: the owner's answer on the boss Team HUD phone ruling; Studio runs above; in-game listening pass (a5).
+
 ## RESUME HERE (2026-12-24, lead): owner rulings on the open questions
 - Owner 2026-12-24 "go ahead with your rulings to the questions" (apply the lead's recommendations; lead's pick where none), then "shutting off mac now, go ahead and auto merge into git whenever finished with suites": merge each lane on offline green + rules audit; Studio is owed when the Mac is back.
 - Lanes: feature/alex/rulings-docs (rules, merged first), rulings-server (relay skipped-track first-clear Gems, event drops World 1 only), rulings-ui (phone boss Team HUD grid scrolls, Summon boxes grow to one 13 px line), rulings-tests (ui_roll_anim queued result not a cut, gift_account_bound_disabled retired, GRASS check paving only).
