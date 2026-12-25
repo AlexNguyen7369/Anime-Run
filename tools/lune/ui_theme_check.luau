@@ -578,6 +578,20 @@ do
 		place:find("cellFit.Caption", 1, true) ~= nil and place:find("UnitSize.Caption", 1, true) == nil
 	)
 	check("boss_hud_no_fixed_cells", boss:find("CELL_W", 1, true) == nil and boss:find("CELL_H", 1, true) == nil)
+	-- Phones (owner ruling 2026-12-24, "Boss Team HUD on phones"): the band and the grid come from BossHudFit.Grid, which
+	-- Scenarios.boss_hud_fit judges; on a phone the grid's rows wrap and scroll up and down (fewer shown)
+	check(
+		"boss_hud_grid_from_fit",
+		boss:find("local grid = BossHudFit.Grid(", 1, true) ~= nil
+			and boss:find("local band = grid.Band\n", 1, true) ~= nil
+			and boss:find("g.Place(list, c.X, listY, c.W, grid.ListH)", 1, true) ~= nil
+	)
+	check(
+		"boss_hud_phone_rows_scroll",
+		boss:find('local wraps = grid.Scroll == "Y"', 1, true) ~= nil
+			and boss:find("wraps and Enum.ScrollingDirection.Y or Enum.ScrollingDirection.X", 1, true) ~= nil
+			and boss:find("wraps and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical", 1, true) ~= nil
+	)
 	check("boss_hud_names_relayout", boss:find("cellNames = names", 1, true) ~= nil)
 	local test = fs.readFile("src/server/ServerTest/BossHudFitTests.luau")
 	for _, name in { "NOTE_TEXT", "TEAM_WARNING_TEXT" } do

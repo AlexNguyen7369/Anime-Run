@@ -596,8 +596,9 @@
 592. 2026-12-24 — Alex Nguyen — Wrote the owner's 2026-12-24 rulings on the open owner questions into the design doc, 22 specs and OWNER_QUESTIONS (rules audit PASS after attribution fixes).
 593. 2026-12-24 — Alex Nguyen — Relay legs now pay the first-clear Gems of skipped tracks and event drops roll in World 1 only (relay 185, event_drops 67 checks; offline W1 119 red 0, W2 121 red 0; rules audit PASS; Studio owed).
 594. 2026-12-25 — Alex Nguyen — Merged the Summon 13 px box ruling (SummonFit) and the 2026-12-24 ruling tests (roll queue not a cut, VIP gift click retired, GRASS paving only) to main; rules audit PASS, offline suites skipped on the owner's word, boss phone HUD held for the owner.
+595. 2026-12-25 — Alex Nguyen — Merged the parked boss Team HUD phone grid (rulings-ui-boss) to main on the owner's word by reverting the park commit; no suites run, Studio owed.
 
 ## What's next
-**Get the owner's answer on the boss Team HUD phone ruling (feature/alex/rulings-ui-boss), then run the owed Studio checks for the rulings in both worlds when the Mac is back.**
+**Run the owed Studio checks for the 2026-12-24 rulings in both worlds (boss_hud_fit and ui_boss on a phone viewport, ui_fix_hud Summon boxes, ui_roll_anim, relay and event_drops) plus the skipped offline suites when the Mac is back.**
 
-**Why this is next:** rulings-ui-boss is the only rulings lane left off main, and the merged lanes have no Studio or offline-suite run yet.
+**Why this is next:** every rulings lane is now on main, and none of the UI or test lanes has had a suite or Studio run.
