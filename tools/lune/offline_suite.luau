@@ -529,6 +529,9 @@ if not only or only == 0 then
 	-- UiTest/DailyCardLayout: ui_daily_cards' card layout on BoostDailyUi's own placeDaily, desktop and phone frames; one
 	-- layout on every screen (design doc 4.46 "Daily rewards", owner 2026-12-22; L47-T)
 	tool("daily_cards_layout_test", "lune", { "run", "tools/lune/daily_cards_layout_test" })
+	-- Shared/SummonFit: the Summon page's boxes hold a 13 px line at every scale, 1:1 at desktop, neighbours in order
+	-- (owner ruling 2026-12-24, "Summon page small text boxes at the 13 px floor"; BUGS summon-scroll-text-floor)
+	tool("summon_fit_test", "lune", { "run", "tools/lune/summon_fit_test" })
 	-- L42: every UiTest module compiles and keeps its main chunk under 180 locals (past 200 the require fails in Studio)
 	tool("uitest_locals_check", "lune", { "run", "tools/lune/uitest_locals_check" })
 	-- the hub's dressing table matches the layout draft's export (keys, counts, positions; design doc 4.43 items 7, 9)

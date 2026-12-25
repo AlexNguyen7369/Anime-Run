@@ -1845,10 +1845,17 @@ do
 	check("studio_summon_as_drawn", fn:find("local px = drawnPx(d)", 1, true) ~= nil)
 	check("studio_summon_floor_fails", fn:find('list(res, "summon_text_drawn_floor", small)', 1, true) ~= nil)
 	check("studio_summon_non_vacuous", fn:find('"summon_texts_found", count, ">= 1", count >= 1', 1, true) ~= nil)
+	-- Owner ruling 2026-12-24 ("Summon page small text boxes at the 13 px floor": the boxes grow): a box shorter than one
+	-- 13 px line per line of its text fails; what else overflows (the width, not ruled) stays info
+	check(
+		"studio_summon_box_holds_line",
+		fn:find("if tall < FLOOR * lines - 0.5 then", 1, true) ~= nil
+			and fn:find('list(res, "summon_text_box_holds_line", short)', 1, true) ~= nil
+	)
 	check(
 		"studio_summon_overflow_info",
-		fn:find('"summon_text_overflow_info",', 1, true) ~= nil and fn:find('open",%s*true%s*%)') ~= nil,
-		"overflow is info (pass true) while the owner question is open"
+		fn:find('"summon_text_overflow_info",', 1, true) ~= nil and fn:find('ruled[^"]*%)",%s*true%s*%)') ~= nil,
+		"the rest of the overflow is info (pass true): widths are not ruled"
 	)
 end
 

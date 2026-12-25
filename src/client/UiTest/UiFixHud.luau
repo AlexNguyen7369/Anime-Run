@@ -22,8 +22,10 @@
 --   texts follow the page's Fit scale (window height / 1080): run it at a short window (375 px) too.
 --   The Summon page (L38; docs/BUGS.md summon-scroll-text-floor): with RacerSidekicks/Canvas open, every drawn text
 --   (TextBoxes too) at 13 px or more as drawn; its fixed texts follow the canvas's ResponsiveScale, so run it on a phone
---   (874 x 402) too. A text that overflows its box at its drawn size is listed in summon_text_overflow_info, which never
---   fails: whether those boxes grow is open (docs/OWNER_QUESTIONS.md "Summon page small text boxes at the 13 px floor").
+--   (874 x 402) too. Owner ruling 2026-12-24 ("Summon page small text boxes at the 13 px floor": the boxes grow, the texts
+--   stay; Shared/SummonFit): every drawn text's box (its padding off) is at least one 13 px line tall per line of its text
+--   (summon_text_box_holds_line). A text that still overflows its box at its drawn size (its width: not ruled) is listed
+--   in summon_text_overflow_info, which never fails.
 -- ui_fix_rebirth_clip: with RacerRebirth open, every drawn text fits its box and its glyphs (TextBounds placed by its
 --   alignment) lie inside every clipping ancestor; the WARNING title's first letter starts clear of its plate's tint
 --   bar (AnimePlate), which is drawn in the title's own vermilion.
@@ -481,13 +483,14 @@ function Module.Build(h)
 		list(res, "team_text_drawn_floor", small)
 		restore()
 	end
-	-- The Summon page (see the header): the floor fails; an overflow is info until the owner rules (L38)
+	-- The Summon page (see the header): the floor and a box under one 13 px line fail (owner ruling 2026-12-24); any
+	-- other overflow is info
 	local function summonTexts(res)
 		local restore = h.setPanels({ "RacerSidekicks/Canvas" })
 		task.wait(0.5) -- the page's layout and the deferred floor
 		local gui = playerGui:FindFirstChild("RacerSidekicks")
 		local canvas = gui and gui:FindFirstChild("Canvas")
-		local small, spill, count = {}, {}, 0
+		local small, short, spill, count = {}, {}, {}, 0
 		for _, d in canvas and canvas:GetDescendants() or {} do
 			local box = d:IsA("TextBox") and (d.Text ~= "" or d.PlaceholderText ~= "")
 			if (isText(d) or box) and drawn(d) and d.AbsoluteSize.X > 0 then
@@ -495,6 +498,11 @@ function Module.Build(h)
 				local px = drawnPx(d)
 				if px < FLOOR - 0.01 then
 					table.insert(small, ("%s %q %.1fpx"):format(d:GetFullName(), d.Text, px))
+				end
+				local lines = select(2, string.gsub(d.Text, "\n", "")) + 1
+				local tall = textBox(d).Y
+				if tall < FLOOR * lines - 0.5 then
+					table.insert(short, ("%s %q box %.1f px < %d"):format(d:GetFullName(), d.Text, tall, FLOOR * lines))
 				end
 				if d.Text ~= "" and not fitsAt(d, math.max(px, FLOOR), textBox(d)) then
 					local size = textBox(d)
@@ -514,11 +522,12 @@ function Module.Build(h)
 		h.check(res, "summon_page_shown", canvas ~= nil and drawn(canvas), true, canvas ~= nil and drawn(canvas))
 		h.check(res, "summon_texts_found", count, ">= 1", count >= 1)
 		list(res, "summon_text_drawn_floor", small)
+		list(res, "summon_text_box_holds_line", short)
 		h.check(
 			res,
 			"summon_text_overflow_info",
 			#spill == 0 and "none" or (#spill .. ": " .. table.concat(spill, "; ")),
-			"info: owner question L38 open",
+			"info: widths not ruled (heights: summon_text_box_holds_line)",
 			true
 		)
 		restore()

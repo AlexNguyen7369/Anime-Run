@@ -3325,6 +3325,7 @@ function UiScenarios.SampleRoll(ev)
 		phases = { Compact = {}, Enlarged = {} }, -- { phase, t } on every Phase change
 		seen = { Compact = {}, Enlarged = {} },
 		exitSerial = {}, -- per card, its RollSerial on entering Exit
+		serial0 = {}, -- per card, its RollSerial on entering PopIn (this roll's serial)
 		ratios = {}, -- the playing card's width / its contract width, every frame it is not Idle
 		spin = {}, -- per card, sampled on entering Spin (turbo badge from pop-in, reel)
 		hold = {}, -- per card, sampled on entering Hold (landed: the roll's truth, 1x)
@@ -3393,6 +3394,7 @@ function UiScenarios.SampleRoll(ev)
 		end
 		return false
 	end
+	local prevNow = nil -- the last frame the cards were read (rec.exitFrom, rec.lastSampleT)
 	while os.clock() < limit do
 		if events.rolls[#events.rolls] ~= ev then
 			rec.interruptedAt = os.clock()
@@ -3403,6 +3405,8 @@ function UiScenarios.SampleRoll(ev)
 			continue
 		end
 		local now = os.clock()
+		rec.lastSampleT = prevNow
+		prevNow = now
 		-- The SWITCH of an emphasized roll, before its PopIn: the enlarged view opens on a figure, never on "?"
 		if ev.emphasized and not rec.seen.Enlarged.PopIn then
 			local opening = rollCards().Enlarged
@@ -3430,6 +3434,12 @@ function UiScenarios.SampleRoll(ev)
 				if phase == "Exit" and rec.exitSerial[key] == nil then
 					-- ui_toast (UiTest/ToastKeptPlaying): this serial replaced after Exit proves Idle was set
 					rec.exitSerial[key] = card:GetAttribute("RollSerial")
+					if key == rec.playKey then
+						rec.exitFrom = rec.lastSampleT or ev.t -- not Exit then: its true start is later
+					end
+				end
+				if phase == "PopIn" and rec.serial0[key] == nil then
+					rec.serial0[key] = card:GetAttribute("RollSerial")
 				end
 				if phase == "Spin" and not rec.spin[key] then
 					local badge, reel = partOf(card, "TurboBadge"), partOf(card, "Reel")
@@ -3553,6 +3563,49 @@ function UiScenarios.SampleRoll(ev)
 	end
 	if landConn then
 		landConn:Disconnect()
+	end
+	rec.lastSampleT = prevNow
+	-- Owner ruling 2026-12-24 (ROLL_ANIMATION_SPEC 16; docs/BUGS.md toast-idle-cut-by-next-roll): the next RollResult
+	-- stopped this record, but Client/RollToast queues it, so the playing card goes on. Follow only that card's Phase and
+	-- RollSerial (nothing else is sampled) until this roll's serial is replaced, Idle shows, or the roll's length has
+	-- passed: rec.tail, judged by ui_roll_anim rolls_never_cut_an_animation (UiTest/ToastKeptPlaying.NotCut).
+	local tailCard = rollCards()[rec.playKey]
+	local serial0 = rec.serial0[rec.playKey]
+	if rec.interruptedAt and not rec.idleAt and tailCard and serial0 ~= nil then
+		rec.tailPending = true
+		task.spawn(function()
+			local tail = { phases = {}, exitSerial = rec.exitSerial[rec.playKey], exitFrom = rec.exitFrom }
+			local lastPhase = last[rec.playKey]
+			local prevT = rec.lastSampleT or ev.t
+			local untilT = os.clock() + durationFor(rarityOf(ev.id), ev.emphasized, ev.interval) + 2
+			while true do
+				local now = os.clock()
+				local s, p = tailCard:GetAttribute("RollSerial"), tailCard:GetAttribute("Phase")
+				tail.laterSerial, tail.laterPhase = s, p
+				if s ~= serial0 then
+					tail.replacedAt = now -- the true replacement is earlier
+					break
+				end
+				if p ~= lastPhase then
+					lastPhase = p
+					table.insert(tail.phases, tostring(p))
+					if p == "Exit" and tail.exitSerial == nil then
+						tail.exitSerial = s
+						tail.exitFrom = prevT
+					end
+					if p == "Idle" then
+						break
+					end
+				end
+				if now > untilT then
+					break
+				end
+				prevT = now
+				RunService.Heartbeat:Wait()
+			end
+			rec.tail = tail
+			rec.tailPending = false
+		end)
 	end
 	rec.done = true
 end
@@ -7466,21 +7519,45 @@ function S.ui_roll_anim(res)
 	end
 	checkList(res, "roll_serial_counts_roll_results", serialBad)
 
-	-- 4. No RollResult arrives while the previous roll still plays (server pauses ExtraPause after long rolls)
+	-- 4. No roll animation is cut (owner ruling 2026-12-24, ROLL_ANIMATION_SPEC 16; docs/BUGS.md
+	-- toast-idle-cut-by-next-roll). The server waits exactly the roll's Duration (ExtraPause), so the next RollResult
+	-- often arrives during this roll's Exit; Client/RollToast queues it and plays it after Idle: not a cut. A record the
+	-- next RollResult stopped is judged on its card read on (rec.tail): the whole PopIn..Idle, or PopIn..Exit then this
+	-- roll's RollSerial replaced only after the Exit had room for its full length (UiTest/ToastKeptPlaying.NotCut). A
+	-- next play() that starts inside PopIn, Spin, Land, Hold or Exit still fails.
+	local ToastKeptPlaying = require(script.Parent:WaitForChild("ToastKeptPlaying"))
 	local evaluated, covered = 0, {}
 	for _, r in own do
-		if r.done and #phaseSeq(r, r.playKey) > 0 then
+		local seq = phaseSeq(r, r.playKey)
+		if r.done and #seq > 0 then
 			evaluated += 1
 			if r.interruptedAt and not r.idleAt then
-				table.insert(
-					covered,
-					("roll %d (%s, %s) cut at %s"):format(
-						r.ev.n,
-						r.ev.id,
-						rarityOf(r.ev.id),
-						seqNames(phaseSeq(r, r.playKey))
-					)
-				)
+				local tailBy = os.clock() + durationFor(rarityOf(r.ev.id), r.ev.emphasized, r.ev.interval) + 3
+				while r.tailPending and os.clock() < tailBy do
+					task.wait(0.05)
+				end
+				local tail = r.tail or { phases = {} }
+				local phases = {}
+				for _, ph in seq do
+					table.insert(phases, ph.phase)
+				end
+				for _, name in tail.phases do
+					table.insert(phases, name)
+				end
+				local interval = r.ev.interval or GachaConfig.ROLL_INTERVAL
+				local ok, got = ToastKeptPlaying.NotCut(phases, UiSpec.RollAnim.Phases, {
+					interrupted = true,
+					serial0 = r.serial0[r.playKey],
+					exitSerial = tail.exitSerial,
+					laterSerial = tail.laterSerial,
+					laterPhase = tail.laterPhase,
+					exitFrom = tail.exitFrom,
+					replacedAt = tail.replacedAt,
+					exitLength = animNum("EXIT") * math.min(1, interval / animNum("FIT_INTERVAL")),
+				})
+				if not ok then
+					table.insert(covered, ("roll %d (%s, %s) cut: %s"):format(r.ev.n, r.ev.id, rarityOf(r.ev.id), got))
+				end
 			end
 		end
 	end
