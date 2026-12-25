@@ -50,4 +50,31 @@ function ToastKeptPlaying.Judge(phases, want, e)
 		)
 end
 
+-- ui_roll_anim's rolls_never_cut_an_animation (owner ruling 2026-12-24, ROLL_ANIMATION_SPEC 16; docs/BUGS.md
+-- toast-idle-cut-by-next-roll): the server waits exactly the roll's Duration, so the next RollResult often arrives during
+-- this roll's Exit; Client/RollToast queues it and shows it after Idle. A queued result is not a cut. Judge above, and
+-- when its proof is a replaced serial (no Idle seen), the Exit must also have had room for its whole length: from the
+-- last sample before Exit was seen (exitFrom, so the true start is later) to the first sample that saw the serial
+-- replaced (replacedAt, so the true replacement is earlier) is the longest the Exit can have run. Shorter than
+-- exitLength (the scaled EXIT; play() waits it in full before Idle, task.wait never returns early) less EXIT_SLACK means
+-- the next play() started inside this Exit: a cut. Any cut before Exit already fails Judge.
+-- e: Judge's fields plus exitFrom, replacedAt (os.clock seconds) and exitLength (seconds).
+ToastKeptPlaying.EXIT_SLACK = 0.01 -- float and clock noise only
+function ToastKeptPlaying.NotCut(phases, want, e)
+	local ok, got = ToastKeptPlaying.Judge(phases, want, e)
+	local replaced = type(e.laterSerial) == "number" and type(e.exitSerial) == "number" and e.laterSerial > e.exitSerial
+	if not ok or phases[#phases] == "Idle" or not replaced then
+		return ok, got -- failed, or Idle was seen at this roll's serial
+	end
+	if type(e.exitFrom) ~= "number" or type(e.replacedAt) ~= "number" or type(e.exitLength) ~= "number" then
+		return false, got .. "; Exit's length not measured"
+	end
+	local window = e.replacedAt - e.exitFrom
+	if window < e.exitLength - ToastKeptPlaying.EXIT_SLACK then
+		return false,
+			("%s; serial replaced at most %.3f s into an Exit of %.3f s (cut)"):format(got, window, e.exitLength)
+	end
+	return true, ("%s; Exit had up to %.3f s of its %.3f s"):format(got, window, e.exitLength)
+end
+
 return ToastKeptPlaying

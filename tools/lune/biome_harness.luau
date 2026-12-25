@@ -1187,7 +1187,13 @@ local vfx = req(Shared.VfxArea)
 local vfxFloor = R.Instance.new("Part")
 vfxFloor.Size = vfx.FLOOR_SIZE
 vfxFloor.CFrame = R.CFrame.new(vfx.CENTER)
-local slabRoots = { spawnArea, vfxFloor, table.unpack(clear) }
+-- The GRASS checks' slabs: paving only (owner ruling 2026-12-24 (a), OWNER_QUESTIONS "Hub lawn vs no grass on a slab";
+-- docs/BUGS.md w2-grass-through-road): q34's "no grass on a slab" and the 0-4 stud strip hold for paving, not the hub's
+-- lawn (design doc 4.43 item 13). spawnArea, the pre-hub plaza stand-in whose box now covers the lawn, is no longer one
+-- (it was until this ruling: red on 2 slab points and 1,204 collar columns, both worlds); the hub's real paving is
+-- checked column by column (GRASS HUB below). The checkpoint aprons, WinPads and the VFX floor stay in, as strict as
+-- before.
+local grassSlabRoots = { vfxFloor, table.unpack(clear) }
 do
 	local half = R.Vector2.new(vfx.FLOOR_SIZE.X, vfx.FLOOR_SIZE.Z) / 2
 	local centre = R.Vector2.new(vfx.CENTER.X, vfx.CENTER.Z)
@@ -2238,8 +2244,9 @@ if process.env.WORLD == "2" then
 	)
 end
 -- docs/BUGS.md w2-grass-through-road: the engine grows grass blades on Grass terrain taller than the 2 studs between the
--- corridor's top and the road's, so no column under a road, its walls or a clear slab (checkpoint apron, WinPad, plaza
--- floor) is Grass. Every waypoint, across the road and its walls every 4 studs.
+-- corridor's top and the road's, so no column under a road, its walls or a paving slab (checkpoint apron, WinPad, VFX
+-- floor: grassSlabRoots, owner ruling 2026-12-24; the hub lawn may be Grass) is Grass. Every waypoint, across the road
+-- and its walls every 4 studs.
 -- GRASS HUB (docs/BUGS.md hub-mound-grass-under-paving): no column under the Sakura Dojo Hub's paving cover
 -- (HubTerrain.Cover over this world's HubRemodel: paths, plazas, polys, terraces, the koi pond, the court and the spawn
 -- terrace, grown by the kerb and margin) is Grass, on the 4-stud columns TerrainBuilder writes, every one in the hub's reach.
@@ -2269,7 +2276,7 @@ do
 			end
 		end
 	end
-	for _, root in slabRoots do
+	for _, root in grassSlabRoots do
 		local parts = root:IsA("BasePart") and { root } or root:GetDescendants()
 		for _, part in parts do
 			if part:IsA("BasePart") then
@@ -2317,7 +2324,7 @@ do
 	local COLLAR_MAX, COLLAR_MIN, HALF_VOXEL = 4, 2, 2
 	local Material = R.Enum.Material
 	local slabs = {}
-	for _, root in slabRoots do
+	for _, root in grassSlabRoots do
 		for _, part in root:IsA("BasePart") and { root } or root:GetDescendants() do
 			if part:IsA("BasePart") then
 				local cf, half = part.CFrame, part.Size / 2
