@@ -595,8 +595,9 @@
 591. 2026-12-24 — Alex Nguyen — Fixed the World 2 ui_character_icons red: the Index portrait check now expects the taller card's art-field size IndexAnimeStyle writes (Studio W1 and W2 4/4).
 592. 2026-12-24 — Alex Nguyen — Wrote the owner's 2026-12-24 rulings on the open owner questions into the design doc, 22 specs and OWNER_QUESTIONS (rules audit PASS after attribution fixes).
 593. 2026-12-24 — Alex Nguyen — Relay legs now pay the first-clear Gems of skipped tracks and event drops roll in World 1 only (relay 185, event_drops 67 checks; offline W1 119 red 0, W2 121 red 0; rules audit PASS; Studio owed).
+594. 2026-12-25 — Alex Nguyen — Merged the Summon 13 px box ruling (SummonFit) and the 2026-12-24 ruling tests (roll queue not a cut, VIP gift click retired, GRASS paving only) to main; rules audit PASS, offline suites skipped on the owner's word, boss phone HUD held for the owner.
 
 ## What's next
-**Merge the three code lanes for the rulings (server: relay skipped-track Gems and World 1 event drops; UI: phone boss HUD grid and Summon boxes; tests: roll queue, gift click, hub grass) once their offline suites are green, then run their Studio checks when the Mac is back.**
+**Get the owner's answer on the boss Team HUD phone ruling (feature/alex/rulings-ui-boss), then run the owed Studio checks for the rulings in both worlds when the Mac is back.**
 
-**Why this is next:** the rules are now on main, and the code lanes implement them.
+**Why this is next:** rulings-ui-boss is the only rulings lane left off main, and the merged lanes have no Studio or offline-suite run yet.
